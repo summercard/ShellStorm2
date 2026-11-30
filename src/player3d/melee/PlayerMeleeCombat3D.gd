@@ -397,6 +397,8 @@ func _spawn_hit_feedback(target: Node3D, result: Dictionary) -> void:
 		# 贴肉朝向：命中点在躯干中心，另给一条「从怪体中心指向玩家」的外法线，
 		# 火星才会擦着**朝向玩家那一面**飞出去，而不是绕一圈乱散。
 		context["normal"] = _hit_surface_normal(target)
+	if target is Enemy3D:
+		effect_size *= (target as Enemy3D).hit_effect_size_scale()
 	_acquire_effect(asset_id, color, effect_size, position, context)
 	_impact_feedback_count += 1
 	_last_feedback = {

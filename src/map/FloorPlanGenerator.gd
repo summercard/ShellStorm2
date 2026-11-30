@@ -373,7 +373,8 @@ static func reward_slots_from_rooms(rooms: Array) -> Array[Dictionary]:
 ##
 ## 设计源缺失或校验不通过时返回 {}（空字典），由调用方决定拒绝进入还是回退内置房表。
 static func generate_from_level_plan(
-	level_id: String, floor_number: int, run_seed: int, expedition_rotation_deg: int = 180
+	level_id: String, floor_number: int, run_seed: int, expedition_rotation_deg: int = 180,
+	apply_entry_port_locks: bool = true
 ) -> Dictionary:
 	var level_plan := LEVEL_PLAN_LOADER.load_level_plan(level_id)
 	if level_plan.is_empty():
@@ -382,11 +383,18 @@ static func generate_from_level_plan(
 	if normalized.is_empty():
 		return {}
 	var policy := (level_plan.get("generation_policy", {}) as Dictionary).duplicate(true)
-	# 只旋转远征01；旧战局显式传0。临时策略不写回设计源、不消费随机数。
-	var north_revision := level_id == "expedition_01" and expedition_rotation_deg == 180
+	var tracks_rotation := bool(policy.get("tracks_global_rotation", level_id == "expedition_01"))
+	var north_revision := tracks_rotation and expedition_rotation_deg == 180
+	var layout_seed_family := str(policy.get("layout_seed_family", level_id))
 	policy["expedition_global_rotation_deg"] = 180 if north_revision else 0
 	var templates := LEVEL_PLAN_LOADER.load_room_templates(level_id)
 	var mode := str(normalized.get("mode", "authored"))
+	var entry_port_locks_applied := false
+	if mode == "constrained":
+		for room: Dictionary in normalized.get("rooms", []):
+			if bool(room.get("lock_entry_port", false)):
+				room["lock_entry_port"] = apply_entry_port_locks
+				entry_port_locks_applied = apply_entry_port_locks
 	# —— mode = "constrained"：几何由「蓝图（L2 的房表/主路/支线挂法）+ 种子」现算 ——
 	# L2 里存的那一份房表此时只承担两件事：拓扑蓝图（key / role / parent_key）与
 	# 「生成失败时的兜底样例」。这样做的理由见 `_generate_constrained_floor` 头注释。
@@ -394,7 +402,7 @@ static func generate_from_level_plan(
 	var floor_source := normalized
 	if mode == "constrained":
 		var generated := _generate_constrained_floor(
-			level_id, floor_number, run_seed, normalized, policy, templates
+			layout_seed_family, floor_number, run_seed, normalized, policy, templates
 		)
 		if generated.is_empty():
 			used_fallback = true
@@ -430,7 +438,7 @@ static func generate_from_level_plan(
 		rooms.append(room_from_source(value as Dictionary))
 	var rng := RandomNumberGenerator.new()
 	# abci/absi 返回 int：^ 的左右操作数必须都是 int，absf 会让此处 parse error。
-	rng.seed = run_seed ^ absi(str(level_id).hash()) ^ (floor_number << 17)
+	rng.seed = run_seed ^ absi(layout_seed_family.hash()) ^ (floor_number << 17)
 	_assign_content_types_data_driven(rooms, rng, boss_floor, policy)
 	var main_path: Array[String] = []
 	for value in floor_source.get("main_path", []):
@@ -544,7 +552,9 @@ static func generate_from_level_plan(
 	plan["used_fallback"] = used_fallback
 	if floor_source.has("flow_id"):
 		plan["flow_id"] = floor_source["flow_id"]
-	if level_id == "expedition_01":
+	if entry_port_locks_applied:
+		plan["entry_port_locks_applied"] = true
+	if tracks_rotation:
 		plan["expedition_global_rotation_deg"] = 180 if north_revision else 0
 	return plan
 
@@ -1545,7 +1555,7 @@ static func _gate_plane_key(record: Dictionary, side: String, absolute: float) -
 
 
 static func _generate_constrained_floor(
-	level_id: String,
+	layout_seed_family: String,
 	floor_number: int,
 	run_seed: int,
 	blueprint: Dictionary,
@@ -1558,7 +1568,7 @@ static func _generate_constrained_floor(
 		var rng := RandomNumberGenerator.new()
 		rng.seed = (
 			run_seed
-			^ absi(str(level_id).hash())
+			^ absi(layout_seed_family.hash())
 			^ (floor_number << 17)
 			^ (attempt * 2654435761)
 		)
@@ -1910,6 +1920,7 @@ static func _constrained_slot(
 		# 与 `content_type` 那批字段是同一类坑（写了没人搬，静默失效）。
 		"floor_offset_m": float(raw.get("floor_offset_m", 0.0)),
 		"anchor_policy": str(raw.get("anchor_policy", "grid")),
+		"lock_entry_port": bool(raw.get("lock_entry_port", false)),
 		# 传送支线位点（支线秘密房间设计 §3.2）：与上面那批同一个坑 ——
 		# 槽位不带，`_constrained_floor_from` 产出的房表就没有它，
 		# `room_from_source` 再白名单也取不到，整条链静默失效。
@@ -2484,10 +2495,8 @@ static func _rotated_rect_around_origin(rect: Rect2, rotation_deg: float) -> Rec
 ## 显式端口装配：父端口世界坐标 = 子端口世界坐标，且两端朝外法线相反。
 ##
 ## **拼接自由度就在这里**（「随机拼接」的随机源）：一个连接的可行解**不唯一** ——
-## 子房端可在**开口池**（房表声明给父房的那一个 + 本房 `target` 为空的空闲开口）里任选一个，
+## 子房端可从已启用开口中选择；`lock_entry_port` 开启时只保留声明给父房的入口。
 ## 再叠 4 个整房朝向，凡满足「两端法线相反 + 锚点重合 + 不重叠」的都是合法摆法。
-## 例：`room_01`（l_turn，西/南/北×2 共四口）接安全屋南口时至少有三个解 ——
-## 用西口转 270°、用北口不转、用另一个北口不转，三者房心与朝向各不相同。
 ##
 ## 候选由 `rng` 打乱 ⇒ 同一份房表每局拼出不同版图。rng 来自
 ## `run_seed ^ level_id ^ floor ^ attempt` 且按固定调用序消费，故同一局同一房仍逐位可复现
@@ -2571,7 +2580,7 @@ static func _entry_port_pool(slot: Dictionary, declared: Dictionary) -> Array:
 	#   ① 换口 = 拿「出口口」当入口 ⇒ 整房被刚体转 90°/180°，与静态场景的烘焙朝向不符；
 	#   ② 房表声明的每个口在静态场景里对应**唯一一个门洞**，换口等于把门开到实墙上。
 	# 池里只留房表声明的那个口，这一类的落位就成为确定性结果。
-	if str(slot.get("anchor_policy", "grid")) == "static_port_layout":
+	if str(slot.get("anchor_policy", "grid")) == "static_port_layout" or bool(slot.get("lock_entry_port", false)):
 		return pool
 	var declared_id := str(declared.get("port_id", ""))
 	for value in slot.get("connection_ports", []) as Array:

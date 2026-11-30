@@ -406,8 +406,10 @@ const FLOW_ROOM_WALL_THICKNESS_M := 0.28
 ## 幕墙**门洞的上沿就是这个高度**，理由见 `_build_flow_view_walls()`。
 ## 改墙高时这里必须同步。
 const FLOW_ROOM_WALL_HEIGHT_M := 2.8
-## 静态低墙房按房间元数据读取墙高；未声明时保持 flow 原值。
-func _room_view_wall_height_m(room: DungeonRoom3D) -> float:
+## 高墙房可独立指定幕墙门洞顶，不能让整个墙高变成透景开口。
+func _room_view_curtain_opening_top_m(room: DungeonRoom3D) -> float:
+	if room_view_curtain_door_top_m > 0.0:
+		return room_view_curtain_door_top_m
 	if room == null:
 		return FLOW_ROOM_WALL_HEIGHT_M
 	var declared := float(room.get_meta("room_wall_height_m", 0.0))
@@ -532,12 +534,17 @@ const BATTLE_LEVEL_ID := "battle_level01"
 ## 设计源 id（`source/art/whitebox/tower_zones/<id>/`）。留空则跟随 expedition_run_id。
 ## 单独留一个出口是为了让「同一份设计源、两个不同 run_id」这种对照实验不必复制目录。
 @export var expedition_plan_id: String = ""
+## Empty-map expedition variant: authored Boss combat is unchanged.
+@export var expedition_non_boss_combat_enabled := true
 ## 幕墙是独立表现能力。场景可提供超出逻辑房框的围护包络（正式布局局部米）。
 @export var room_view_curtain_enabled := false
 @export var room_view_curtain_wall_thickness_m := FLOW_ROOM_WALL_THICKNESS_M
+## 相对门槛的幕墙开口上沿；0 保留原有按房高推导的规则。
+@export var room_view_curtain_door_top_m := 0.0
 @export var room_view_curtain_bounds: Dictionary[String, AABB] = {}
 @export var atmosphere_fog_density_override := -1.0
 @export var atmosphere_volumetric_fog_density_override := -1.0
+@export var facility_color_grading_profile: SceneColorGrading
 ## 测试接缝：强制 98F 回落到生成器房表，跳过区块00 授权布局接管。
 ## 生成器的结构契约（5m 网格 / 走廊计数 / 门墙归属）由 verify_tower_grid_component_alignment
 ## 在「纯净生成器」下验收；98F 被区块00 接管后的装配另由 verify_block00_floor98_assembly 验收。
@@ -553,7 +560,7 @@ const BATTLE_LEVEL_ID := "battle_level01"
 ## 也就无法断言返航落点真的能把携带物装回。写盘目标由验收换成临时路径，
 ## 场景切换仍被 `test_mode` 拦住。默认 false = 既有行为逐字不变。
 @export var force_extraction_settlement_for_test: bool = false
-@export_enum("base", "database", "disabled") var main_story_profile := "base"
+@export_enum("base", "database", "disabled", "boss_test") var main_story_profile := "base"
 @export var force_main_story_for_test := false
 
 const MAIN_STORY_SCRIPT = preload("res://src/narrative/MainStoryChapter3D.gd")
@@ -582,6 +589,8 @@ func _main_story_run_profile() -> String:
 	if main_story_profile == "disabled" or (test_mode and not force_main_story_for_test):
 		return "disabled"
 	if is_expedition():
+		if main_story_profile == "boss_test":
+			return "boss_test"
 		match get_expedition_level_id():
 			"expedition_01": return "database"
 			"99": return "boss_test"
@@ -1594,7 +1603,20 @@ func _activate_runtime_persistence() -> void:
 	if _expedition_bootstrap_failed:
 		return
 	_restore_and_register_runtime_persistence()
+	# 续局主页可能停留很久；等实际交回控制权再开，不在主页消耗电量。
+	if not is_instance_valid(_main_entry_screen):
+		_apply_expedition_entry_flashlight()
 	_finish_loading_after_persistence("远征地图已就绪" if is_expedition() else "基地场景已就绪")
+
+
+func _apply_expedition_entry_flashlight() -> void:
+	if not is_expedition() or not is_instance_valid(player):
+		return
+	var flashlight := player.get_node_or_null("PlayerFlashlight3D") as PlayerFlashlight3D
+	# 只请求开灯；零电不补、不发拒绝提示。
+	if flashlight != null and not flashlight.is_depleted():
+		flashlight.set_light_enabled(true)
+		_update_battery_hud()
 
 
 func _sync_player_input_lock() -> void:
@@ -1757,7 +1779,7 @@ func _expedition_entry_spawn_offset(entry_room: DungeonRoom3D) -> Vector3:
 		if not str(entry_room.door_targets[side_value]).is_empty():
 			front = str(side_value)
 			break
-	if get_expedition_level_id() in ["expedition_01", "expedition_03"]:
+	if _uses_database_layout() or get_expedition_level_id() == "expedition_03":
 		return Vector3(0.0, 0.05, 0.0)
 	# 其它远征关卡（现仅关02）沿用旧口径：朝前门方向偏 4 m。
 	return {
@@ -2501,7 +2523,12 @@ func _physics_process(delta: float) -> void:
 func _update_base_fog_transition(delta: float, immediate := false) -> void:
 	if _atmosphere == null or not _atmosphere.has_method("update_base_interior_fog"):
 		return
-	_atmosphere.call("update_base_interior_fog", is_player_inside_facility(), delta, immediate)
+	var inside_facility := is_player_inside_facility()
+	_atmosphere.call("update_base_interior_fog", inside_facility, delta, immediate)
+	if facility_color_grading_profile != null and GraphicsSettingsManager != null:
+		var scope := scene_file_path + "#facility" if inside_facility else scene_file_path
+		var profile := facility_color_grading_profile if inside_facility else color_grading_profile
+		GraphicsSettingsManager.set_environment_color_grading(world_environment.environment, scope, profile)
 	var room := _room_by_id.get(_current_room_id) as DungeonRoom3D
 	var profile := room.get_meta("fog_profile", {}) as Dictionary if room != null else {}
 	_atmosphere.call("set_room_fog_profile", profile, immediate)
@@ -2509,7 +2536,7 @@ func _update_base_fog_transition(delta: float, immediate := false) -> void:
 
 ## 关卡装配专属基准，不写入Player3D调试状态；F12仍回到各关自己的默认机位。
 func _camera_default_distance_offset_m() -> float:
-	if is_expedition() and (get_expedition_level_id() == SHARED_DATABASE_BOSS_LEVEL
+	if is_expedition() and (_uses_database_layout()
 		or _platform_sentinel(_room_by_id.get(_current_room_id) as DungeonRoom3D) != null):
 		return CAMERA_EXPEDITION_01_DISTANCE_OFFSET_M
 	return 0.0
@@ -2685,8 +2712,9 @@ func _apply_indoor_camera_pose() -> void:
 		player.camera.global_position += safe_feedback
 		look_target += safe_feedback
 		player.camera.look_at(look_target, Vector3.UP)
-		_clamp_flow_camera_into_room(look_target)
 		_apply_debug_camera_pose_adjustments(look_target)
+		_clamp_flow_camera_into_room()
+		_clamp_camera_below_room_ceiling()
 		return
 
 	# 远征02：profile 提供世界空间后方轴和高度，镜头不读取玩家 yaw。
@@ -2726,6 +2754,21 @@ func _apply_indoor_camera_pose() -> void:
 	var constrained := constrain_narrative_camera_pose(desired, player.global_position)
 	player.camera.global_transform = constrained
 	_apply_debug_camera_pose_adjustments(look_target)
+	_clamp_camera_below_room_ceiling()
+
+
+func _clamp_camera_below_room_ceiling() -> void:
+	var room := _room_by_id.get(_current_room_id) as DungeonRoom3D
+	if room == null:
+		room = _secret_branch_room_ids.get(_current_room_id) as DungeonRoom3D
+	if room == null or not room.has_meta("room_ceiling_bottom_m"):
+		return
+	var room_bottom := float(room.get_meta("room_ceiling_bottom_m"))
+	var roof_y := (room.get_authored_layout_world_transform() * (Vector3.UP * room_bottom)).y
+	var current := player.camera.global_position
+	var maximum_y := roof_y - CAMERA_STAIR_SLAB_CLEARANCE_M
+	if current.y > maximum_y:
+		player.camera.global_position = Vector3(current.x, maximum_y, current.z)
 
 
 func _constrain_camera_feedback_offset(origin: Vector3, offset: Vector3) -> Vector3:
@@ -2744,26 +2787,12 @@ func _constrain_camera_feedback_offset(origin: Vector3, offset: Vector3) -> Vect
 	return offset * maxf(0.0, fractions[0] - 0.02 / offset.length()) if fractions[0] < 1.0 else offset
 
 
-## 远征03（flow 关卡）专用：把镜头**水平夹在当前房间足迹内**（业主指定保留）。
-##
-## 这不是"墙碰撞避让"（那条 2026-10-28 已关掉），而是维持"一次只有一间房是舞台"
-## 的构图：镜头始终在**当前这间房的框里**，过门就是换框。
-##
-## 业主 2026-10-29 晚两次确认，别再折腾它：
-##   · 「我只要你把黑幕的出现时机还原……摄像机镜头碰撞这个怎么也给我加回来了」
-##     → 黑幕要还原成垂直密闭；镜头碰撞（本夹取）**要保留**，不是要删；
-##   · 「别改了。这个黑幕是垂直的啊 摄像机碰撞这个别改了。保留」
-##
-## 边界：只夹水平 x/z，高度 / 俯角 / 跟随距离基准一律不动。
-## 相关的是 `FlowViewWalls`（垂直整圈密闭幕墙）—— 幕墙恒显、无缺口，
-## 所以镜头贴边时看到的是自己这间，不会绕到黑墙背面去。
-##
-## ⚠️ 不要改成阻尼/插值：跨门槛那一帧房间换了、夹取边界整块搬家，
-## 阻尼会让镜头在旧框里多待 0.2~0.5s（实测过，观感更差），瞬时切框才是对的手感。
+## 房间归属切换时立即更新边界，避免镜头停在旧房间的幕墙背面。
 const FLOW_CAMERA_ROOM_INSET_M := 0.55
 
 
-func _clamp_flow_camera_into_room(look_target: Vector3) -> void:
+## 门墙可能把相机夹到原焦点前侧。保留已算好的朝向，只限制最终位置。
+func _clamp_flow_camera_into_room() -> void:
 	if not _uses_room_view_curtain() or player == null or player.camera == null:
 		return
 	var room := _room_by_id.get(_current_room_id) as DungeonRoom3D
@@ -2785,7 +2814,6 @@ func _clamp_flow_camera_into_room(look_target: Vector3) -> void:
 	if clamped.is_equal_approx(current):
 		return
 	player.camera.global_position = clamped
-	player.camera.look_at(look_target, Vector3.UP)
 
 
 ## 调试面板的镜头姿态偏移：俯仰圆轴（绕角色水平轴）+ 世界空间整体平移。
@@ -2910,14 +2938,17 @@ func constrain_narrative_camera_pose(desired: Transform3D, focus: Vector3) -> Tr
 	return safe
 
 
+func is_south_wall_camera_enabled() -> bool:
+	return GraphicsSettingsManager.is_debug_south_wall_camera_enabled(is_expedition())
+
+
+func set_debug_south_wall_camera_enabled(enabled: bool) -> void:
+	GraphicsSettingsManager.set_debug_south_wall_camera_enabled(is_expedition(), enabled)
+
+
 func _update_camera_lower_wall_lift(delta: float, refresh_probe: bool = true) -> void:
-	# —— 远征03（flow 关卡）：不做「墙进入镜头 → 抬高 + 收拢」的自动避让 ——
-	#
-	# 业主 2026-10-28：「摄像机会被自动复位（就是场景墙碰撞后）的那个功能。去掉。」
-	# 原行为是墙进镜头通道后镜头抬高 0.30m、并沿后方轴从 3.1m 收到 0.15m，
-	# 离开墙再弹回去 —— 玩家感知就是「贴墙镜头突然跳到头顶，走开又弹回来」。
-	# 这里把目标值锁死在基准值，**平滑仍在跑**，所以是"回到原位"而不是"瞬间跳"。
-	if _flow_rules_active:
+	# 停用时沿原速率回到当前场景的基准。
+	if not is_south_wall_camera_enabled():
 		_camera_lower_wall_detected = false
 		_camera_lower_wall_distance_m = -1.0
 		_camera_lower_wall_retract_active = false
@@ -3608,11 +3639,24 @@ func _append_closed_arrival_door_port(record: Dictionary, side: String) -> void:
 ## 未带朝向字段的进行中旧战局继续使用旧版，绝不迁移其世界坐标。
 ## 新战局（没有恢复快照）使用北向版；其他关卡不受影响。
 func _expedition_rotation_for_checkpoint(snapshot: Dictionary) -> int:
-	if get_expedition_level_id() != "expedition_01":
+	if not _uses_database_layout():
 		return 0
 	if snapshot.is_empty():
 		return 180
 	return int((snapshot.get("world_state", {}) as Dictionary).get("expedition_global_rotation_deg", 0))
+
+
+## New runs use the authored locks. Only an exact saved layout may opt into pre-lock geometry.
+func _generate_expedition_plan_for_checkpoint(level_id: String, rotation: int, snapshot: Dictionary) -> Dictionary:
+	var plan := FLOOR_PLAN_GENERATOR.generate_from_level_plan(level_id, 0, run_seed, rotation)
+	if snapshot.is_empty() or not bool(plan.get("entry_port_locks_applied", false)):
+		return plan
+	if bool(plan.get("valid", false)) and _expedition_saved_layout_matches_plan(snapshot, plan):
+		return plan
+	var legacy := FLOOR_PLAN_GENERATOR.generate_from_level_plan(level_id, 0, run_seed, rotation, false)
+	if bool(legacy.get("valid", false)) and _expedition_saved_layout_matches_plan(snapshot, legacy):
+		return legacy
+	return plan
 
 
 func _regenerate_floor_plans_for_current_seed() -> void:
@@ -3633,11 +3677,11 @@ func _regenerate_floor_plans_for_current_seed() -> void:
 		# 该关卡的设计源声明了 runtime_enabled=true 才走这条路；否则原样回退内置房表 ——
 		# 未登记的关卡行为与接入前一字不变（因此对既有存档零影响）。
 		if FLOOR_PLAN_GENERATOR.data_driven_enabled(expedition_level_id):
-			expedition_plan = FLOOR_PLAN_GENERATOR.generate_from_level_plan(
-				expedition_level_id, 0, run_seed, expedition_rotation
+			expedition_plan = _generate_expedition_plan_for_checkpoint(
+				expedition_level_id, expedition_rotation, _runtime_restore_snapshot
 			)
 			if expedition_plan.is_empty():
-				if expedition_level_id == "expedition_01" and expedition_rotation != 0:
+				if _uses_database_layout() and (expedition_rotation != 0 or not expedition_non_boss_combat_enabled):
 					push_warning(
 						"[TowerDescent3D] 远征北向设计源不可用，拒绝回退内置房表: %s"
 						% expedition_level_id
@@ -3647,7 +3691,7 @@ func _regenerate_floor_plans_for_current_seed() -> void:
 						"[TowerDescent3D] 远征设计源不可用，已回退内置房表: %s"
 						% expedition_level_id
 					)
-		if expedition_plan.is_empty() and expedition_level_id == "expedition_01" and expedition_rotation != 0:
+		if expedition_plan.is_empty() and _uses_database_layout() and (expedition_rotation != 0 or not expedition_non_boss_combat_enabled):
 			# 北向版没有可验证的内置降级版，拒绝静默进入随机朝向的旧七房地图。
 			expedition_plan = {
 				"valid": false, "rooms": [],
@@ -3786,6 +3830,24 @@ func _expedition_02_camera_profile_for_spec(spec: Dictionary) -> Dictionary:
 ## 抽成**公开静态函数**是为了让验证探针直接调它，而不是各自复刻一遍拼接规则
 ## （复刻的探针测不到真身，这正是那条 bug 溜过去的原因）。
 const SHARED_DATABASE_BOSS_LEVEL := "expedition_01"
+
+## 00 is an exact layout replica; all other expeditions keep their own asset route.
+static func _expedition_layout_level_id(level_id: String) -> String:
+	return SHARED_DATABASE_BOSS_LEVEL if level_id == "expedition_00" else level_id
+
+
+func _uses_database_layout() -> bool:
+	return _expedition_layout_level_id(get_expedition_level_id()) == SHARED_DATABASE_BOSS_LEVEL
+
+
+func _resolve_branch_level_id() -> String:
+	return _expedition_layout_level_id(super())
+
+
+func _on_secret_branch_room_entered(room: DungeonRoom3D, with_encounter: bool) -> void:
+	super(room, with_encounter and expedition_non_boss_combat_enabled)
+
+
 const SHARED_DATABASE_BOSS_FIELDS := ["boss_content_id", "boss_reinforcement_plan", "spawn_placements", "encounter"]
 
 
@@ -3794,6 +3856,8 @@ static func expedition_static_layout_path(
 ) -> String:
 	if level_id == "99" and runtime_room_id == "boss":
 		level_id = SHARED_DATABASE_BOSS_LEVEL
+	else:
+		level_id = _expedition_layout_level_id(level_id)
 	return (
 		"res://assets/art/environments/tower_zones/expedition/runtime/"
 		+ "room_instances/%s/" % level_id
@@ -3909,7 +3973,7 @@ func _append_plan_room_record(plan: Dictionary, spec: Dictionary, parent_id: Str
 	if bool(spec.get("procedural_shell", false)):
 		record["tower_module_shell"] = false
 		# flow 关卡的门是**双扇对开**（业主 2026-10-28：「这个门，帮我做成左右打开的」）。
-		# 只对程序化白盒房生效：塔楼与远征01/02 的门仍走缺省升降，行为逐字不变。
+		# 只对程序化白盒房生效。
 		record["door_opening_style"] = "slide"
 		# 标记「本房墙体由房间自己生成」。走廊连接器据此**不建几何** ——
 		# 见 `_room_walls_owned_by_static_layout()`。
@@ -3988,7 +4052,7 @@ func _append_plan_room_record(plan: Dictionary, spec: Dictionary, parent_id: Str
 			record["art_layer_keep_structure"] = true
 		if _uses_expedition_initial_light_roll(str(record["type"]), bool(spec.get("authored_layout_peaceful", false))) and not spec.has("authored_room_light_on"):
 			# One 50/50 roll per room, independent of spawn, furnishing and reward RNGs.
-			var key := "room_light:%s:%d:%s" % [get_expedition_level_id(), run_seed, runtime_room_id]
+			var key := "room_light:%s:%d:%s" % [_expedition_layout_level_id(get_expedition_level_id()), run_seed, runtime_room_id]
 			record["authored_room_light_on"] = key.sha256_buffer()[0] < 128
 	# 授权布局壳体（区块00）：把整房组件清单随记录带到 DungeonRoom3D.configure。
 	# 只在房表写了 authored_layout_shell 时才落字段，未接管的房间一个字段都不多。
@@ -6655,6 +6719,9 @@ func _on_room_entered(room: DungeonRoom3D) -> void:
 	if room == null or _is_duplicate_room_entry(room):
 		return
 	super(room)
+	# Keep the channel manager as an optional interaction in a combat-free room.
+	if is_expedition() and not expedition_non_boss_combat_enabled and room.room_type == "EVENT":
+		_mark_room_cleared(room, false)
 	# 换房 ⇒ 黑幕的洞跟着换（Gungeon 的"一次只有一间房是舞台"）。
 	# 必须在 `super()` 之后：`_current_room_id` 由基类更新，早读会拿到上一间。
 	_refresh_flow_view_mask()
@@ -7506,9 +7573,10 @@ func _room_view_curtain_footprint(room: DungeonRoom3D, dimensions: Vector2) -> R
 func _room_view_curtain_vertical_span(room: DungeonRoom3D) -> Vector2:
 	var bottom := room.global_position.y + FLOW_VIEW_WALL_BOTTOM_M
 	var top := room.global_position.y + FLOW_VIEW_WALL_TOP_M
-	for level_room: DungeonRoom3D in _rooms:
-		if not is_instance_valid(level_room):
+	for value: Variant in _rooms:
+		if not is_instance_valid(value):
 			continue
+		var level_room := value as DungeonRoom3D
 		var y := level_room.global_position.y
 		var bounds := room_view_curtain_bounds.get(level_room.room_id, AABB()) as AABB
 		bottom = minf(bottom, y + FLOW_VIEW_WALL_BOTTOM_M)
@@ -7643,7 +7711,7 @@ func _room_view_curtain_openings(
 		var from := maxf(u_start, axis_origin + lane - half_width)
 		var to := minf(u_end, axis_origin + lane + half_width)
 		var low := maxf(span.x, metrics.x + FLOW_VIEW_WALL_BOTTOM_M)
-		var high := minf(span.y, metrics.x + _room_view_wall_height_m(room))
+		var high := minf(span.y, metrics.x + _room_view_curtain_opening_top_m(room))
 		if to - from > 0.01 and high > low:
 			openings.append(Rect2(from, low, to - from, high - low))
 	openings.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.position.x < b.position.x)
@@ -7790,6 +7858,7 @@ func _finish_floor_bundle(floor_index: int, reason: String, context: Dictionary)
 			var expedition_beacon := _create_extraction_beacon(
 				extraction_room, "STANDARD", 30.0, false, Vector3.ZERO
 			)
+			expedition_beacon.defense_encounter_enabled = expedition_non_boss_combat_enabled
 			_extraction = expedition_beacon
 			_standard_extraction = expedition_beacon
 			_conditional_extractions["STANDARD"] = expedition_beacon
@@ -8052,9 +8121,8 @@ func _instantiate_dynamic_room(record: Dictionary) -> void:
 		"connection_ports": record.get("connection_ports", []),
 		"camera_profile": record.get("camera_profile", {}),
 		"door_endpoint_owners": record.get("door_endpoint_owners", {}),
-		# 门扇开合方式：flow 关卡（远征03）下发 `slide`（双扇对开）；
-		# 其余关卡记录里没有这个键 ⇒ 空串 ⇒ RoomDoor3D 用缺省升降，逐字不变。
-		"door_opening_style": str(record.get("door_opening_style", "")),
+		"door_opening_style": str(record.get("door_opening_style", room_door_opening_style)),
+		"door_panel_visual_scene": room_door_panel_visual,
 		"procedural_shell": bool(record.get("procedural_shell", false)),
 		"art_layer_keep_structure": bool(record.get("art_layer_keep_structure", false)),
 		"interactive_clutter": record.get("interactive_clutter", {}),
@@ -8836,6 +8904,7 @@ func _defer_gameplay_started() -> void:
 
 
 func _on_entry_transition_finished() -> void:
+	_apply_expedition_entry_flashlight()
 	_emit_gameplay_started()
 
 
@@ -9505,7 +9574,7 @@ func _build_runtime_world_save_snapshot() -> Dictionary:
 	world_state["encounter_events"] = _encounter_event_director.export_snapshot() if _encounter_event_director != null else {
 		"schema_version": 1, "next_instance_number": 1, "instances": [],
 	}
-	if is_expedition() and get_expedition_level_id() == "expedition_01":
+	if is_expedition() and _uses_database_layout():
 		world_state["expedition_global_rotation_deg"] = int(
 			(_floor_plan_snapshots.get(EXPEDITION_LAYER_INDEX, {}) as Dictionary).get("expedition_global_rotation_deg", 0)
 		)
@@ -9515,10 +9584,15 @@ func _build_runtime_world_save_snapshot() -> Dictionary:
 
 
 func _expedition_checkpoint_layout_matches(snapshot: Dictionary) -> bool:
-	if not is_expedition() or get_expedition_level_id() != "expedition_01":
+	if not is_expedition() or not _uses_database_layout():
 		return true
+	return _expedition_saved_layout_matches_plan(
+		snapshot, _floor_plan_snapshots.get(EXPEDITION_LAYER_INDEX, {}) as Dictionary
+	)
+
+
+func _expedition_saved_layout_matches_plan(snapshot: Dictionary, plan: Dictionary) -> bool:
 	var state := snapshot.get("world_state", {}) as Dictionary
-	var plan := _floor_plan_snapshots.get(EXPEDITION_LAYER_INDEX, {}) as Dictionary
 	var rotation := _expedition_rotation_for_checkpoint(snapshot)
 	if rotation not in [0, 180] or rotation != int(plan.get("expedition_global_rotation_deg", 0)):
 		return false
@@ -9838,6 +9912,7 @@ func get_tower_snapshot() -> Dictionary:
 		"camera_trailing_current_m": _camera_trailing_current_m,
 		"camera_trailing_target_m": _camera_trailing_target_m,
 		"camera_trailing_min_m": CAMERA_LOWER_WALL_MIN_TRAILING_M,
+		"camera_lower_wall_enabled": is_south_wall_camera_enabled(),
 		"camera_lower_wall_detected": _camera_lower_wall_detected,
 		"camera_lower_wall_distance_m": _camera_lower_wall_distance_m,
 		"camera_lower_wall_probe_height_m": CAMERA_LOWER_WALL_PROBE_HEIGHT_M,

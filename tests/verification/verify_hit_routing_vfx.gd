@@ -82,6 +82,7 @@ const EXPECTED_HIT_INSET_BITE_TOLERANCE := 0.05
 ## 僵尸三兄弟（含胖子僵尸）；以及一个**反例**怪种（召唤者，不属于三兄弟）
 const ZOMBIE_KINDS: Array[String] = ["melee_chaser", "ranged_caster", "fat_zombie03"]
 const NON_ZOMBIE_KIND := "summoner"
+const DAMAGE_FLASH_SCRIPT := preload("res://src/enemy3d/DamageFlash3D.gd")
 
 ## 实际会跑出 27 个样本（含循环展开）。留一点余量：真有整段用例没执行时必然跌破这里。
 const MIN_SAMPLES := 30
@@ -116,6 +117,9 @@ func _ready() -> void:
 		_check_collision_free,
 		_check_routing_predicate,
 		_check_projectile_routing,
+		_check_named_monster_hit_sizes,
+		_check_enemy_damage_flash,
+		_check_damage_flash_mesh_lifetime,
 		_check_projectile_explosion_routing,
 		_check_enchant_hits,
 		_check_melee_routing,
@@ -915,6 +919,109 @@ func _check_projectile_routing() -> void:
 	zombie.free()
 	other.free()
 	projectile.queue_free()
+
+
+func _check_named_monster_hit_sizes() -> void:
+	var pool := _pool()
+	if pool == null:
+		return
+	var projectile := PROJECTILE_SCRIPT.new() as Projectile3D
+	add_child(projectile)
+	projectile.set_physics_process(false)
+	var player := (load("res://scenes/Player3D.tscn") as PackedScene).instantiate() as Player3D
+	add_child(player)
+	player.set_physics_process(false)
+	player.melee_combat._combo_index = 0
+	var cases := [
+		["melee_chaser", true, 1.122, 1.26],
+		["ranged_caster", true, 1.122, 1.26],
+		["fat_zombie03", true, 1.122, 1.26],
+		["exploder", false, 1.02, 1.76],
+		["exploder_strong", false, 1.02, 1.76],
+		["summoner", false, 0.51, 0.88],
+		["egt_pinhead", false, 0.51, 0.88],
+	]
+	for entry: Array in cases:
+		var enemy := _spawn_enemy(entry[0])
+		var gun_id := VfxPool3D.FX01_GOO_HIT if entry[1] else VfxPool3D.FX01_METAL_SPARK_HIT
+		var melee_id := VfxPool3D.FX01_GOO_HIT if entry[1] else VfxPool3D.FX01_MELEE_IMPACT
+		pool.clear_kind(gun_id)
+		projectile._spawn_hit_effect(enemy, PROJECTILE_SCRIPT.GOO_HIT_SIZE_TARGET, PROJECTILE_SCRIPT.METAL_SPARK_SIZE_TARGET)
+		_check_borrowed_hit_size(pool, gun_id, entry[2], "%s 枪击" % entry[0])
+		pool.clear_kind(gun_id)
+		pool.clear_kind(melee_id)
+		player.melee_combat._spawn_hit_feedback(enemy, {})
+		_check_borrowed_hit_size(pool, melee_id, entry[3], "%s 近战" % entry[0])
+		pool.clear_kind(melee_id)
+		enemy.free()
+	player.queue_free()
+	projectile.queue_free()
+
+
+func _check_borrowed_hit_size(pool: VfxPool3D, id: StringName, expected: float, label: String) -> void:
+	var active: Array = pool._active.get(id, [])
+	_samples += 1
+	_expect(active.size() == 1 and is_equal_approx(active[0].effect_size, expected),
+		"%s 未借出尺寸为 %.3f 的 %s" % [label, expected, id])
+
+
+func _check_enemy_damage_flash() -> void:
+	var hit := _spawn_enemy("melee_chaser")
+	var neighbor := _spawn_enemy("melee_chaser")
+	var meshes := hit.avatar._damage_flash_meshes()
+	var neighbor_meshes := neighbor.avatar._damage_flash_meshes()
+	_samples += 1
+	_expect(not meshes.is_empty() and not neighbor_meshes.is_empty(), "闪红素材缺失")
+	if not meshes.is_empty() and not neighbor_meshes.is_empty():
+		var mesh := meshes[0] as MeshInstance3D
+		var neighbor_mesh := neighbor_meshes[0] as MeshInstance3D
+		var old_overlay := mesh.material_overlay
+		hit.take_projectile_damage(1)
+		_expect(mesh.material_overlay != old_overlay and mesh.get_instance_shader_parameter("hit_flash") == 1.0,
+			"真实枪击命中没有启动闪红")
+		_expect(neighbor_mesh.material_overlay == old_overlay, "同模型的相邻敌人也闪红")
+		hit.avatar._damage_flash.tick(0.06)
+		_expect(is_equal_approx(mesh.get_instance_shader_parameter("hit_flash"), 0.5), "闪红应线性衰减")
+		hit.take_damage(1)
+		_expect(mesh.get_instance_shader_parameter("hit_flash") == 1.0, "重复命中没有刷新闪红")
+		hit.avatar._damage_flash.tick(0.12)
+		_expect(mesh.material_overlay == old_overlay and hit.avatar._damage_flash.remaining == 0.0,
+			"0.12秒后闪红未恢复原材质")
+		hit.set_runtime_active(false)
+		hit.set_runtime_active(true)
+		hit.take_damage(1)
+		hit.set_runtime_active(false)
+		_expect(mesh.material_overlay == old_overlay, "休眠敌人残留闪红")
+	hit.free()
+	neighbor.free()
+
+
+func _check_damage_flash_mesh_lifetime() -> void:
+	var freed_mesh := MeshInstance3D.new()
+	var survivor := MeshInstance3D.new()
+	add_child(freed_mesh)
+	add_child(survivor)
+	var original_overlay := StandardMaterial3D.new()
+	survivor.material_overlay = original_overlay
+	var meshes: Array[Node] = [freed_mesh, survivor, survivor]
+	var flash := DAMAGE_FLASH_SCRIPT.new()
+	flash.start(meshes, true)
+	_expect(survivor.material_overlay != original_overlay, "闪红没有应用到存活网格")
+	freed_mesh.free()
+	flash.tick(0.06)
+	_expect(is_equal_approx(float(survivor.get_instance_shader_parameter(&"hit_flash")), 0.5),
+		"首个网格被释放后，其余网格仍应继续衰减")
+	flash.tick(0.06)
+	_expect(survivor.material_overlay == original_overlay and flash.remaining == 0.0,
+		"网格释放及重复登记后仍应恢复存活网格的原叠层")
+	flash.start(meshes, true)
+	_expect(survivor.material_overlay != original_overlay, "带失效引用重新启动闪红时跳过了有效网格")
+	var replacement_overlay := StandardMaterial3D.new()
+	survivor.material_overlay = replacement_overlay
+	flash.clear()
+	_expect(survivor.material_overlay == replacement_overlay, "清理闪红覆盖了之后写入的叠层")
+	survivor.free()
+	_samples += 1
 
 
 func _check_projectile_explosion_routing() -> void:

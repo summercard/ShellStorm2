@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_boss_room_02_static_layout.tscn" id="1_room02"]
 [ext_resource type="Script" path="res://src/world3d/PlatformSentinelEncounter3D.gd" id="2_encounter"]
@@ -9,6 +9,11 @@
 [ext_resource type="PackedScene" path="res://assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/articulated_grapple/articulated_grapple_root_top3d.tscn" id="7_grapple"]
 [ext_resource type="PackedScene" path="res://assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/perimeter_sentry/perimeter_sentry_root_top3d.tscn" id="8_sentry"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_boss_return_bridge_segment.tscn" id="9_extension"]
+
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/common_components/ceiling_deck_5m/ceiling_deck_5m_visual_top3d.glb" id="01_roof_visual"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_room_roof_1"]
+size = Vector3(80, 0.4, 20)
 
 [node name="Expedition01BossRoom02" type="Node3D"]
 metadata/schema = "shellstorm2.expedition.room_static_layout.v001"
@@ -660,6 +665,24 @@ rear_screen_parts = Array[NodePath]([NodePath("Components/诊断遥测屏幕_内
 rear_screen_chassis = Array[NodePath]([NodePath("Components/草稿巨屏_246"), NodePath("Components/草稿巨屏_247"), NodePath("Components/草稿巨屏_248")])
 
 [node name="PlatformSentinel" parent="PlatformSentinelEncounter/Deck" instance=ExtResource("4_platform")]
+
+[node name="RoomRoof" type="Node3D" parent="."]
+position = Vector3(0, 36, 0)
+metadata/room_ceiling_bottom_m = 36.0
+metadata/requires_room_roof_opt_in = true
+
+[node name="RoofSection1" type="StaticBody3D" parent="RoomRoof"]
+position = Vector3(0, 0, -60)
+collision_layer = 1
+collision_mask = 0
+metadata/top_cover_occluder = true
+
+[node name="Deck" parent="RoomRoof/RoofSection1" instance=ExtResource("01_roof_visual")]
+scale = Vector3(16, 1.5384615, 4)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomRoof/RoofSection1"]
+position = Vector3(0, 0.2, 0)
+shape = SubResource("BoxShape3D_room_roof_1")
 
 [editable path="BossRoom02"]
 

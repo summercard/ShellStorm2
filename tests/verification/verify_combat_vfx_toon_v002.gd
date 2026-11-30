@@ -212,9 +212,19 @@ func _check_muzzle_follow() -> void:
 	_expect(unbound_drift > 0.5,
 		"反向对照失效：未绑定 follow 的实例也跟上了挂点（漂移仅 %.4f m）" % unbound_drift)
 
+	var delayed_context := {"follow": anchor}
+	var last_position := followed.global_position
+	anchor.free()
+	followed.call("_process", 1.0 / 60.0)
+	_expect(not followed.has_follow_target() and followed.global_position.is_equal_approx(last_position),
+		"挂点释放后应保持特效的最后世界坐标")
+	var fallback_position := Vector3(-4.0, 3.0, 2.0)
+	followed.activate(fallback_position, Color.WHITE, 1.0, delayed_context)
+	_expect(not followed.has_follow_target() and followed.global_position.is_equal_approx(fallback_position),
+		"复借时收到已释放挂点，应按本次请求的世界坐标激活")
+
 	unbound.free()
 	followed.free()
-	anchor.free()
 
 
 ## 尺寸契约：effect_size 必须线性作用于视觉体积（业主 2026-09-21 定档 0.8 ⇒ 视觉即基准的 80%）。

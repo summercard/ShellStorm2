@@ -7,10 +7,12 @@ const PANEL_THICKNESS_M := 0.18
 const COLLISION_DEPTH_M := 0.42
 const OPEN_LIFT_CLEARANCE_M := 0.32
 const DEFAULT_MOTION_DURATION_S := 0.24
+const LOWER_OPEN_DURATION_S := 0.42
+const LOWER_CLOSE_DURATION_S := 0.36
 
-## 开合方式。**默认是升降**（`lift`），塔楼、基地99F、远征01/02 全部走它 —— 逐字不变。
-## `slide` 是双扇对开（左右滑开），只给远征03 这类 EGT 房间用（业主 2026-10-28 要求）。
+## 默认向上升起。场景可指定下沉或左右对开。
 const OPENING_STYLE_LIFT := "lift"
+const OPENING_STYLE_LOWER := "lower"
 const OPENING_STYLE_SLIDE := "slide"
 ## 双扇**可视宽度的放大系数**。
 ##
@@ -74,6 +76,7 @@ var _opening_style := OPENING_STYLE_LIFT
 var _presentation_clear_width_m := TOWER_GEOMETRY.DOOR_CLEAR_WIDTH_M
 var _collision: CollisionShape3D
 var _prompt: Label3D
+var _status_indicator: RoomDoorStatus3D
 var _panel_visual_scene: PackedScene
 var _motion_duration_s := DEFAULT_MOTION_DURATION_S
 var _collision_tracks_panel_motion := false
@@ -96,18 +99,39 @@ func set_presentation_opening(width_m: float, height_m: float) -> void:
 		shape.size = Vector3(width_m, height_m, COLLISION_DEPTH_M)
 		_collision.shape = shape
 		_collision.position.y = height_m * 0.5
+	if _status_indicator != null:
+		_status_indicator.fit_opening(width_m, height_m)
 	set_open(is_open, true)
 
 
 ## 选择开合方式。**必须在 `configure()` 之前调用** —— 面板结构在 `_build()` 里按它生成。
 func set_opening_style(style: String) -> void:
 	_opening_style = (
-		OPENING_STYLE_SLIDE if style == OPENING_STYLE_SLIDE else OPENING_STYLE_LIFT
+		style if style in [OPENING_STYLE_SLIDE, OPENING_STYLE_LOWER] else OPENING_STYLE_LIFT
 	)
 
 
 func get_opening_style() -> String:
 	return _opening_style
+
+
+func has_status_indicator() -> bool:
+	return _status_indicator != null
+
+
+func show_status(state: RoomDoorStatus3D.SignalState, discoverable: bool, waiting: bool) -> void:
+	if _status_indicator == null:
+		return
+	var travel_progress := -1.0
+	if _transitioning and _opening_style == OPENING_STYLE_LOWER:
+		var travel := _presentation_clear_height_m + OPEN_LIFT_CLEARANCE_M
+		travel_progress = clampf((_presentation_clear_height_m * 0.5 - _panel.position.y) / travel, 0.0, 1.0)
+	_status_indicator.show_state(state, discoverable, waiting, travel_progress)
+
+
+func apply_authored_panel_palette(leaf: Node3D) -> void:
+	if _status_indicator != null:
+		_status_indicator.apply_panel_palette(leaf)
 
 
 func configure(
@@ -219,6 +243,12 @@ func is_in_motion() -> bool:
 	return _transitioning
 
 
+func _motion_duration_for(opened: bool) -> float:
+	if _opening_style == OPENING_STYLE_LOWER:
+		return LOWER_OPEN_DURATION_S if opened else LOWER_CLOSE_DURATION_S
+	return _motion_duration_s
+
+
 func set_open(opened: bool, immediate := false) -> void:
 	if _transitioning and _target_open == opened and not immediate:
 		return
@@ -235,7 +265,9 @@ func set_open(opened: bool, immediate := false) -> void:
 		_set_open_slide(opened, changed, immediate)
 		return
 	var closed_y := _presentation_clear_height_m * 0.5
-	var open_y := _presentation_clear_height_m * 1.5 + OPEN_LIFT_CLEARANCE_M
+	var lowers := _opening_style == OPENING_STYLE_LOWER
+	var travel := _presentation_clear_height_m + OPEN_LIFT_CLEARANCE_M
+	var open_y := closed_y + (-travel if lowers else travel)
 	var target_y := (
 		open_y
 		if opened
@@ -246,6 +278,8 @@ func set_open(opened: bool, immediate := false) -> void:
 	if immediate or not is_inside_tree() or not changed:
 		_transitioning = false
 		_panel.position.y = target_y
+		if lowers:
+			_panel.visible = not opened
 		if _collision != null:
 			if _collision_tracks_panel_motion:
 				_collision.position.y = target_y
@@ -253,35 +287,43 @@ func set_open(opened: bool, immediate := false) -> void:
 		_refresh_prompt()
 		return
 	_transitioning = true
+	if lowers:
+		_panel.show()
 	# 专用升降门的碰撞与门板同步运动；普通房门继续保持旧的即时放行合同，
 	# 避免改变既有战斗门节奏。
 	if _collision != null:
 		_collision.set_deferred(
 			"disabled",
-			false if _collision_tracks_panel_motion else opened
+			false if _collision_tracks_panel_motion or lowers else opened
 		)
-	var full_travel := maxf(0.001, open_y - closed_y)
-	var travel_ratio := clampf(absf(target_y - _panel.position.y) / full_travel, 0.05, 1.0)
+	var travel_ratio := clampf(absf(target_y - _panel.position.y) / travel, 0.05, 1.0)
+	var motion_seconds := _motion_duration_for(opened) * travel_ratio
+	if lowers:
+		motion_seconds = maxf(0.055, motion_seconds)
 	_motion_tween = create_tween()
-	_motion_tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	_motion_tween.set_trans(Tween.TRANS_CUBIC if lowers else Tween.TRANS_QUAD)
+	_motion_tween.set_ease(Tween.EASE_IN_OUT)
 	_motion_tween.set_parallel(_collision_tracks_panel_motion and _collision != null)
 	_motion_tween.tween_property(
 		_panel,
 		"position:y",
 		target_y,
-		_motion_duration_s * travel_ratio
+		motion_seconds
 	)
 	if _collision_tracks_panel_motion and _collision != null:
 		_motion_tween.tween_property(
 			_collision,
 			"position:y",
 			target_y,
-			_motion_duration_s * travel_ratio
+			motion_seconds
 		)
 	_motion_tween.finished.connect(_on_motion_finished.bind(opened, target_y))
 	_refresh_prompt()
-	if opened and AudioManager != null:
-		AudioManager.play_sfx("door_open", -3.0)
+	if AudioManager != null:
+		if opened:
+			AudioManager.play_sfx("door_open", -3.0)
+		elif lowers:
+			AudioManager.play_sfx("door_close", -4.0)
 
 
 ## 双扇对开：两扇各占半个门洞，向左右滑出门洞，开到位后贴到门墙内侧。
@@ -392,6 +434,8 @@ func _on_motion_finished(opened: bool, target_y: float) -> void:
 	motion_finished.emit(opened)
 	if _panel != null:
 		_panel.position.y = target_y
+		if _opening_style == OPENING_STYLE_LOWER:
+			_panel.visible = not opened
 	if _collision != null:
 		if _collision_tracks_panel_motion:
 			_collision.position.y = target_y
@@ -407,6 +451,8 @@ func set_prompt_visible(_show_prompt: bool) -> void:
 
 ## 常驻圆点锚点：沿用原提示牌的位置。
 func get_interaction_dot_anchor() -> Vector3:
+	if _status_indicator != null:
+		return _status_indicator.global_position + Vector3.UP * 1.02
 	if _prompt != null and is_instance_valid(_prompt):
 		return _prompt.global_position
 	return global_position + Vector3.UP * (TOWER_GEOMETRY.DOOR_CLEAR_HEIGHT_M + 0.62)
@@ -439,7 +485,7 @@ func get_snapshot() -> Dictionary:
 		"blocks_passage": _collision != null and not _collision.disabled,
 		"transitioning": _transitioning,
 		"target_open": _target_open,
-		"motion_duration_s": _motion_duration_s,
+		"motion_duration_s": _motion_duration_for(_target_open),
 		"collision_tracks_panel_motion": _collision_tracks_panel_motion,
 		"collision_is_direct_body_child": _collision != null and _collision.get_parent() == self,
 		"panel_y": _panel.position.y if _panel != null else 0.0,
@@ -564,6 +610,11 @@ func _attach_panel_visual(panel: Node3D, width_scale: float, accent: Color) -> v
 			visual.scale = Vector3(width_scale, 1.0, 1.0)
 		# 门板宽 2.2m 是美术包的名义尺寸；缩放后碰撞仍是完整的半个门洞。
 		panel.add_child(visual)
+		var indicator := visual.get_node_or_null("DoorStatus") as RoomDoorStatus3D
+		if indicator != null:
+			indicator.reparent(self, false)
+			indicator.fit_opening(_presentation_clear_width_m, _presentation_clear_height_m)
+			_status_indicator = indicator
 		_set_geometry_shadow_casting(visual, true)
 		set_meta("visual_asset_id", str(visual.get_meta("asset_id", "")))
 		set_meta("shadow_policy", "cast_and_receive")

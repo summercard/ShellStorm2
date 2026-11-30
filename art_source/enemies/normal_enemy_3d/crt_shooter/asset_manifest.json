@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "asset_id": "ENM-CRT-SHOOTER",
+  "logical_id": "crt_shooter",
+  "display_name": "黄眼射手",
+  "category": "敌人",
+  "version": "v001",
+  "production_status": "Blender源已完成",
+  "design_doc": "docs/v0.1/design/怪物设计.md#黄眼射手单屏远程变种",
+  "source": {"path": "enm_crt_shooter_model_actions_v001.blend", "sha256": "a0e32f8554122b62ef28eb1a943c8ec309faa97288c9a8a1ded9817071e92ba2"},
+  "derived_from": {"asset_id": "ENM-CRT-LASHER", "version": "v003", "sha256": "db10d38f26961fa30e5cbd4331a361ddf549e3f99e9b221af4488929b66d0449"},
+  "screen_atlas": {"path": "crt_shooter_yellow.png", "sha256": "1e3e65a53ebbe4738e284ef9ff08491bc5bbf67fa96b56da88e025743f127123", "packed": true, "uv": "ScreenUV", "grid": [4,3], "slots": {"idle": 0, "blink": 1, "signal_loss": 2, "off": 3, "charge": 4, "fire": 5}},
+  "palette": {"path": "assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png", "packed": false, "uv": "PaletteUV"},
+  "layout": {"root": "ROOT_黄眼射手_原地", "output_collection": "02_游戏输出_黄眼射手", "preview_only_collection": "91_预演_子弹与眼部闪光_不导出", "screens": 1, "forward_blender": "-Y", "cables": 6, "cable_radius_scale": 1.2},
+  "animation": {"fps": 24, "clips": {"idle": [1,61], "move": [65,89], "attack": [93,113], "hurt": [117,129], "death": [133,169]}, "charge_screen_frame": 99, "shot_marker": "MARK_瞳孔发射点", "shot_visual_frame": 105, "death_swap_frame": 138, "root_motion": false},
+  "death_debris": {"collection": "02_死亡碎片_预切独立件", "mesh_count": 39, "live_mesh_shared": false, "from_existing_precut": true},
+  "runtime": {"godot_prefab": null, "damage_logic": false, "spawn_enabled": false, "ledger_written": false}
+}

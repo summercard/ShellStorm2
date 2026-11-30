@@ -9,6 +9,9 @@ const ROAD_COLOR := Color(0.16, 0.17, 0.17)
 const SOIL_COLOR := Color(0.105, 0.13, 0.105)
 const BASE_COLOR := Color(0.075, 0.105, 0.13)
 const RUST_COLOR := Color(0.29, 0.13, 0.055)
+const SceneColorGrading = preload("res://src/postfx/SceneColorGrading.gd")
+
+@export var color_grading_profile: SceneColorGrading
 
 var _module_count := 0
 var _ruin_count := 0
@@ -60,6 +63,7 @@ func _build_environment() -> void:
 	_world_environment.environment = environment
 	add_child(_world_environment)
 	if GraphicsSettingsManager != null:
+		GraphicsSettingsManager.set_environment_color_grading(environment, get_parent().scene_file_path, color_grading_profile)
 		GraphicsSettingsManager.register_environment(environment)
 
 	_key_light = DirectionalLight3D.new()

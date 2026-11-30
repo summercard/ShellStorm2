@@ -2,7 +2,7 @@ extends Node
 const MANAGER = preload("res://src/base/BaseManager.gd")
 const FIXTURE = preload("res://tests/verification/helpers/hologram_city_fixture.gd")
 const STORY = preload("res://src/narrative/MainStoryProgress.gd")
-const NAV_IDS := ["expedition_01", "expedition_03", "expedition_02", "expedition_04"]
+const NAV_IDS := ["expedition_01", "expedition_03", "expedition_02", "expedition_04", "expedition_00"]
 var failures: Array[String] = []
 func check(ok: bool, message: String) -> void:
 	if not ok: failures.append(message)
@@ -46,7 +46,7 @@ func _ready() -> void:
 	check(duplicate.success and duplicate.duplicate and manager.data.save_revision == revision, "重载后重复结算改变存档")
 	BaseManager.data = manager.data
 	var locked := FIXTURE.create(self)
-	check(locked.menu.LEVEL_IDS == NAV_IDS, "新档四入口顺序错误：%s" % [locked.menu.LEVEL_IDS])
+	check(locked.menu.LEVEL_IDS == NAV_IDS, "新档五个入口顺序错误：%s" % [locked.menu.LEVEL_IDS])
 	check(GameDesignConfig.expedition_level("99").get("nav_visibility", "") == "hidden" and not locked.menu.LEVEL_IDS.has("99"), "测试99未隐藏")
 	check(locked.menu.entry_state("expedition_01") == locked.menu.ENTRY_OPEN, "新档01未开放")
 	locked.menu._progress = 1.0
@@ -122,7 +122,7 @@ func _ready() -> void:
 	_check_permissions(manager, false, true, false, "旧权限重载")
 	BaseManager.data = manager.data
 	var unlocked := FIXTURE.create(self)
-	check(unlocked.menu.LEVEL_IDS == NAV_IDS, "旧档四入口顺序错误：%s" % [unlocked.menu.LEVEL_IDS])
+	check(unlocked.menu.LEVEL_IDS == NAV_IDS, "旧档五个入口顺序错误：%s" % [unlocked.menu.LEVEL_IDS])
 	check(unlocked.menu.entry_state("expedition_02") == unlocked.menu.ENTRY_OPEN, "旧明确02权限未兼容")
 	unlocked.menu._progress = 1.0
 	unlocked.menu._process(0.0)

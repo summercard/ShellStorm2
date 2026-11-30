@@ -99,9 +99,9 @@ func _ready() -> void:
 	# 早期两边各写一份硬编码数组（菜单一份、城市一份），断言又各写死数字，
 	# 结果"多一个入口"这类错误反而被两个数字同时写死给掩盖了。
 	_expect(menu._city.sites.size() == menu.LEVEL_IDS.size(), "city entry count drifted from navigation list")
-	_expect(menu.LEVEL_IDS == ["expedition_01", "expedition_03", "expedition_02", "expedition_04"], "四正式入口顺序错误或99未隐藏")
+	_expect(menu.LEVEL_IDS == ["expedition_01", "expedition_03", "expedition_02", "expedition_04", "expedition_00"], "五个入口顺序错误或99未隐藏")
 	_expect(GameDesignConfig.expedition_level("99").get("nav_visibility", "") == "hidden", "99配置未标记hidden")
-	_expect(menu._city.sites.size() == 4, "四正式入口缺失（锁定项也必须可见）")
+	_expect(menu._city.sites.size() == 5, "五个入口缺失（锁定项也必须可见）")
 	_expect(menu.entry_state("expedition_01") == menu.ENTRY_OPEN, "新档01未开放")
 	_expect(menu.entry_state("expedition_03") == menu.ENTRY_LOCKED, "未安装稀土钥匙仍开放公馆")
 	_expect(menu.entry_state("expedition_04") == menu.ENTRY_LOCKED, "新档04未锁定")

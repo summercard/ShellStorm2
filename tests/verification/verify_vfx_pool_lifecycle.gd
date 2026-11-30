@@ -24,6 +24,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	if pool.active_count(asset_id) != 0 or pool.inactive_count(asset_id) != 0:
 		failures.append("场景清理后特效池仍保留active或inactive引用")
+	_check_released_inactive(pool, asset_id, failures)
 	_check_prewarm_cleanup(pool, failures)
 	pool.queue_free()
 	await get_tree().process_frame
@@ -34,6 +35,16 @@ func _ready() -> void:
 	for failure in failures:
 		push_error(failure)
 	get_tree().quit(1)
+
+
+func _check_released_inactive(pool: VfxPool3D, asset_id: StringName, failures: Array[String]) -> void:
+	var expired := pool.acquire(asset_id, Vector3.ZERO, Color.WHITE)
+	expired.finish()
+	expired.free()
+	var replacement := pool.acquire(asset_id, Vector3.ONE, Color.RED)
+	if not is_instance_valid(replacement) or pool.active_count(asset_id) != 1 or pool.inactive_count(asset_id) != 0:
+		failures.append("借出时应跳过已释放的缓存实例并创建替补")
+	pool.clear_all()
 
 
 func _check_prewarm_cleanup(pool: VfxPool3D, failures: Array[String]) -> void:

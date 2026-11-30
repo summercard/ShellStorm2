@@ -1198,7 +1198,9 @@ func _spawn_hit_effect(
 	var size: float = goo_size if is_zombie else metal_size
 	var spawn_position: Vector3 = global_position if world_position == null else world_position
 	if collider is Enemy3D:
-		spawn_position = (collider as Enemy3D).hit_effect_anchor(
+		var enemy := collider as Enemy3D
+		size *= enemy.hit_effect_size_scale()
+		spawn_position = enemy.hit_effect_anchor(
 			spawn_position, hit_context.get("normal", Vector3.ZERO) as Vector3
 		)
 	elif collider is EnemyHitVolume3D and world_position == null:

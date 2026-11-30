@@ -111,6 +111,7 @@ func _verify_look_model() -> void:
 		check(false, "feedback must accept world-owned directional wall constraint")
 	# Exercise the real flow branch without assembling an unrelated full level.
 	var flow := TowerDescent3D.new()
+	flow.expedition_mode = true
 	flow.player = Player3D.new()
 	flow.add_child(flow.player)
 	flow.set("_flow_rules_active", true)
@@ -174,6 +175,7 @@ func _verify_wall_fixture() -> void:
 		previous_position = camera.global_position
 	check(feedback.look_offset.is_zero_approx(), "actual camera basis and body projection must block held south pointer")
 	check(max_angle < 0.0001 and max_step < 0.0001, "held south pointer must not oscillate settled camera orientation or position")
+	await _verify_wall_camera_toggle(owner)
 	if not capture_dir.is_empty():
 		await _verify_fixture_pointer(owner)
 	for pointer in [size * Vector2(0.05, 0.5), size * Vector2(0.95, 0.95), size * Vector2(0.5, 0.05)]:
@@ -234,6 +236,7 @@ func _verify_wall_fixture() -> void:
 	var rear: Vector3 = owner.call("_camera_profile_trailing_direction")
 	feedback.advance_look(1.0, Vector2(0, 600), size, Vector3.FORWARD, -rear, true)
 	check(is_zero_approx(feedback.look_offset.dot(rear)), "rotated owner blocks its rear direction")
+	owner.expedition_mode = true
 	owner.set("_flow_rules_active", true)
 	owner.call("_update_camera_lower_wall_lift", 1.0 / 60.0, false)
 	feedback.advance_look(1.0, Vector2(0, 600), size, Vector3.FORWARD, -rear, true)
@@ -241,6 +244,106 @@ func _verify_wall_fixture() -> void:
 	print("CAMERA_WALL_FIXTURE ", {"distance": distance, "settled_angle_span": max_angle, "settled_position_step": max_step, "boundary_retracted_frames": retracted_frames})
 	owner.queue_free()
 	await get_tree().process_frame
+
+
+func _verify_wall_camera_toggle(owner: TowerDescent3D) -> void:
+	var player := owner.player
+	var panel := player.get_node("FlashlightTweakerLayer/FlashlightColorTweaker") as FlashlightColorTweaker
+	var persist_path := "user://postfx_tuning.json"
+	var persist_before := FileAccess.get_sha256(persist_path) if FileAccess.file_exists(persist_path) else ""
+	var has_window := DisplayServer.get_name() != "headless"
+	if has_window:
+		UiCursorMode.bind_world(player.aim_cursor, func() -> UiCursorMode.Presentation: return UiCursorMode.Presentation.AIM)
+		_send_p_key()
+		check(panel.is_visible_in_tree() and UiCursorMode.get_presentation() == UiCursorMode.Presentation.UI, "P opens debug menu and gives it the pointer")
+		var tab := panel.get_node("Root/TabBar/TabButton_4") as Button
+		await get_tree().process_frame
+		await get_tree().process_frame
+		_click_debug_control(tab)
+		await get_tree().process_frame
+	else:
+		panel._select_tab(FlashlightColorTweaker.TabId.CAMERA_FOG)
+	var toggle := panel.find_child("SouthWallCameraToggle", true, false) as CheckButton
+	check(toggle != null and toggle.button_pressed, "south wall toggle defaults to on")
+	if toggle == null:
+		return
+	if has_window:
+		check(toggle.is_visible_in_tree(), "camera tab click exposes the south wall toggle")
+		await get_tree().process_frame
+		_click_debug_control(toggle)
+	else:
+		toggle.button_pressed = false
+	check(not owner.is_south_wall_camera_enabled(), "menu button disables the tower wall camera for the session")
+	var raised_height := player.camera.position.y
+	owner._update_camera_lower_wall_lift(1.0 / 60.0, true)
+	owner._apply_indoor_camera_pose()
+	check(player.camera.position.y < raised_height and player.camera.position.y > TowerDescent3D.CAMERA_HEIGHT_M, "disabling by the wall starts a smooth return")
+	check(not owner._camera_lower_wall_detected and not owner._camera_lower_wall_retract_active and owner._camera_wall_look_direction.is_zero_approx(), "disabling clears the wall hit, retraction and look constraint")
+	owner._update_camera_lower_wall_lift(5.0, true)
+	owner._apply_indoor_camera_pose()
+	check(player.camera.position.is_equal_approx(Vector3(0.0, TowerDescent3D.CAMERA_HEIGHT_M, TowerDescent3D.CAMERA_DEFAULT_TRAILING_M)), "disabled camera settles at its baseline beside the wall")
+	check(absf(owner._find_lower_camera_wall_distance() - 0.35) < 0.001, "camera switch leaves the tagged collision in place")
+	var fresh_panel := FlashlightColorTweaker.new()
+	player.add_child(fresh_panel)
+	fresh_panel._select_tab(FlashlightColorTweaker.TabId.CAMERA_FOG)
+	var fresh_toggle := fresh_panel.find_child("SouthWallCameraToggle", true, false) as CheckButton
+	check(fresh_toggle != null and not fresh_toggle.button_pressed, "a new panel reads the session's disabled setting")
+	fresh_panel.queue_free()
+	await fresh_panel.tree_exited
+	_verify_expedition_wall_camera_toggle(owner, panel, toggle)
+	if has_window:
+		_click_debug_control(toggle)
+		_send_p_key()
+		check(not panel.visible and UiCursorMode.get_presentation() == UiCursorMode.Presentation.AIM, "closing P menu restores the aiming pointer")
+	else:
+		toggle.button_pressed = true
+	check(owner.is_south_wall_camera_enabled(), "menu button re-enables tower wall camera")
+	owner._update_camera_lower_wall_lift(5.0, true)
+	owner._apply_indoor_camera_pose()
+	check(owner._camera_lower_wall_detected and owner._camera_lower_wall_retract_active and player.camera.position.y > raised_height - 0.001, "re-enabling beside the same wall restores lift and retraction")
+	await get_tree().create_timer(0.5).timeout
+	var persist_after := FileAccess.get_sha256(persist_path) if FileAccess.file_exists(persist_path) else ""
+	check(persist_before == persist_after, "wall camera toggle does not persist to the post-processing file")
+	owner.set_debug_south_wall_camera_enabled(true)
+
+
+func _verify_expedition_wall_camera_toggle(
+	owner: TowerDescent3D, panel: FlashlightColorTweaker, toggle: CheckButton
+) -> void:
+	owner.expedition_mode = true
+	owner._flow_rules_active = true
+	panel._select_tab(FlashlightColorTweaker.TabId.CAMERA_FOG)
+	check(not toggle.disabled and not toggle.button_pressed, "expedition menu defaults to off and can be changed")
+	owner._update_camera_lower_wall_lift(5.0, true)
+	check(not owner._camera_lower_wall_detected and is_zero_approx(owner._camera_lift_current_m), "expedition defaults to no lift beside a tagged wall")
+	toggle.button_pressed = true
+	owner._update_camera_lower_wall_lift(5.0, true)
+	check(owner._camera_lower_wall_retract_active and owner._camera_lift_current_m > 0.29, "expedition can explicitly enable lift and retraction")
+	owner.expedition_mode = false
+	owner._flow_rules_active = false
+	panel._select_tab(FlashlightColorTweaker.TabId.CAMERA_FOG)
+	check(not toggle.button_pressed and not owner.is_south_wall_camera_enabled(), "turning on the expedition toggle leaves the tower setting off")
+	GraphicsSettingsManager.set_debug_south_wall_camera_enabled(true, false)
+	owner._update_camera_lower_wall_lift(5.0, true)
+
+
+func _send_p_key() -> void:
+	for pressed in [true, false]:
+		var key := InputEventKey.new()
+		key.physical_keycode = KEY_P
+		key.pressed = pressed
+		get_viewport().push_input(key, true)
+
+
+func _click_debug_control(control: Control) -> void:
+	var pointer := control.get_global_transform_with_canvas() * (control.size * 0.5)
+	for pressed in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.position = pointer
+		click.global_position = pointer
+		click.pressed = pressed
+		get_viewport().push_input(click, true)
 
 
 func _verify_fixture_pointer(owner: TowerDescent3D) -> void:
@@ -488,8 +591,9 @@ func _verify_lower_wall_look(level: TowerDescent3D, path: String) -> void:
 				min_height = minf(min_height, player.camera.global_position.y)
 				max_height = maxf(max_height, player.camera.global_position.y)
 		check(max_height - min_height < 0.001, path + " sustained down look must not oscillate camera height")
-		if is_flow:
-			check(detections == 0 and feedback.look_offset.z > 1.6, "flow without wall lift must retain downward look")
+		check(level.is_south_wall_camera_enabled() != level.is_expedition(), path + " uses the correct scene default")
+		if not level.is_south_wall_camera_enabled():
+			check(detections == 0 and feedback.look_offset.z > 1.6, path + " without wall lift must retain downward look")
 		else:
 			check(detections == 180, path + " wall must stay detected every frame while dragging down")
 			check(is_zero_approx(feedback.look_offset.z), path + " downward look is blocked against lower wall")

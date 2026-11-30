@@ -2,6 +2,34 @@
   "date": "2026-11-19",
   "sources": [
     {
+      "path": "art_source/enemies/normal_enemy_3d/crt_orb/enm_crt_orb_model_actions_v002.blend",
+      "bytes": 2383196,
+      "family": "art_source/enemies/normal_enemy_3d/crt_orb/enm_crt_orb_model_actions_VERSION.blend",
+      "version": [2],
+      "sha256": "24d91b4173a743a5746760671b2926d2bd1e8fda912eb3caa940c9fd16b483e7"
+    },
+    {
+      "path": "art_source/enemies/normal_enemy_3d/crt_shooter/enm_crt_shooter_model_actions_v001.blend",
+      "bytes": 1701623,
+      "family": "art_source/enemies/normal_enemy_3d/crt_shooter/enm_crt_shooter_model_actions_VERSION.blend",
+      "version": [1],
+      "sha256": "a0e32f8554122b62ef28eb1a943c8ec309faa97288c9a8a1ded9817071e92ba2"
+    },
+    {
+      "path": "art_source/enemies/normal_enemy_3d/crt_lasher/enm_crt_lasher_model_actions_v003.blend",
+      "bytes": 1620013,
+      "family": "art_source/enemies/normal_enemy_3d/crt_lasher/enm_crt_lasher_model_actions_VERSION.blend",
+      "version": [3],
+      "sha256": "db10d38f26961fa30e5cbd4331a361ddf549e3f99e9b221af4488929b66d0449"
+    },
+    {
+      "path": "art_source/enemies/normal_enemy_3d/interferer/enm_interferer_model_actions_v001.blend",
+      "bytes": 6006483,
+      "family": "art_source/enemies/normal_enemy_3d/interferer/enm_interferer_model_actions_VERSION.blend",
+      "version": [1],
+      "sha256": "248deb24f37e7a5f9675a518cf3ac63b920652581380beeb5c5e21e882268edd"
+    },
+    {
       "path": "art_source/characters/npc/channel_manager/chr_npc_channel_manager_model_v002.blend",
       "bytes": 4178393,
       "family": "art_source/characters/npc/channel_manager/chr_npc_channel_manager_model_VERSION.blend",
@@ -12046,13 +12074,22 @@
       "sha256": "0f2d015109d22aae698e270f0ffdb6256eec50ebbc90405105be8717e9ea5a47"
     },
     {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v021/component_packages/manor_rug_bedroom/manor_rug_bedroom_source_v021.blend",
-      "bytes": 756469,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/v021/component_packages/manor_rug_bedroom/manor_rug_bedroom_source_v021.blend",
+      "path": "art_source/environments/tower_zones/expedition/source/common_components/v022/component_packages/manor_rug_bedroom/manor_rug_bedroom_source_v022.blend",
+      "bytes": 729548,
+      "family": "art_source/environments/tower_zones/expedition/source/common_components/VERSION/component_packages/manor_rug_bedroom/manor_rug_bedroom_source_VERSION.blend",
       "version": [
-        21
+        22
       ],
-      "sha256": "dc40b80d6b0e137f0a6e1be00afaa932d1c243293a51f0059f4505ab4662f436"
+      "sha256": "3a20f5a643bce0cfa120e8c46f173ce37bc60680d22ad35a9343b38434162fd4"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/common_components/v022/component_packages/manor_rug_bedroom/export/v022/manor_rug_bedroom_optimized_v022.blend",
+      "bytes": 729548,
+      "family": "art_source/environments/tower_zones/expedition/source/common_components/VERSION/component_packages/manor_rug_bedroom/export/VERSION/manor_rug_bedroom_optimized_VERSION.blend",
+      "version": [
+        22
+      ],
+      "sha256": "59a7735057db029918e1660ae8b1b410126746bd1d881fced21f2715c5a9325b"
     },
     {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v021/component_packages/manor_rug_lounge/manor_rug_lounge_source_v021.blend",
@@ -12645,6 +12682,24 @@
       ],
       "role": "animation",
       "sha256": "c0a286975637a07253e99bd647f296fbd04fefa73b48e6d92535eaa3048a7de1"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_01_door_leaf/door_leaf_source_v001.blend",
+      "bytes": 272448,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_01_door_leaf/door_leaf_source_VERSION.blend",
+      "version": [
+        1
+      ],
+      "sha256": "9cf391fc602550bc93b1018b3c5869fbbad9a3398b864bd09f6206b4629af21c"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_01_door_leaf/door_status_fixture_source_v001.blend",
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_01_door_leaf/door_status_fixture_source_VERSION.blend",
+      "version": [
+        1
+      ],
+      "bytes": 624431,
+      "sha256": "bb80ee21e71a9ae85f788d09b8fbc1e3518a0818b2b9c317445e8228b36f68a4"
     }
   ],
   "authoring_root": "art_source",

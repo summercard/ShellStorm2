@@ -1,3 +1,23 @@
+- 2026-11-30 · PLAYER-LIGHT · [远征手电默认开启与九分钟续航](2026-11-30_expedition_flashlight.md)。远征通用开灯，基础档每格 180 秒，保留旧档电量。
+
+- 2026-11-30 · WORLD-PLAN / SAVE-RUN · [远征00/01固定1号房进出口](2026-11-30_expedition_fixed_opening.md)。新局 A 进 B 出，已开行动按原图续局。
+
+- 2026-11-30 · WORLD-PLAN / WORLD-ENTRY · [远征00空图复刻](2026-11-30_expedition00.md)。保留两阶段首领及奖励，关闭普通刷怪与撤离拦截。
+
+- 2026-11-30 · ENEMY-AI / ASSET-PIPELINE · [甩线怪 Blender 首版](2026-11-30_crt_lasher_blender.md)。独立单屏近战怪及五段动作。
+
+- 2026-11-30 · ENEMY-AI / ASSET-PIPELINE · [干扰者 Blender 首版](2026-11-30_interferer_blender.md)。三变种共用母版和动作，Blender 专项通过，未接入游戏。
+
+- 2026-11-30 · WORLD-PLAN / ASSET-PIPELINE · [远征03馆藏陈列室展柜靠墙](CHANGELOG.md#2026-11-30--远征03馆藏陈列室展柜靠墙)。20组柜体连台面物移至墙边，全部合法门槽专项净空通过。
+
+- 2026-11-30 · PLAYER-STATE / WORLD-PLAN · [远征门墙镜头偏转修复](2026-11-30_expedition_doorway_camera.md)。远征 01 和 03 共用房间边界逻辑。
+
+- 2026-11-30 · ENEMY-AI · [小僵尸原地近战](2026-11-30_small_zombie_stationary_melee.md)。普通与强化小僵尸按原地挥击动画完成命中和收招。
+
+- 2026-11-29 至 11-30 · PLAYER-STATE · [南墙自动抬镜调试开关](2026-11-29_south_wall_camera_toggle.md)。P 键「镜头雾气」页可原地切换，99F 基地默认开，远征默认关。
+
+- 2026-11-29 · GRAPHICS-POSTFX · [场景与关卡色调配方](2026-11-29_scene_color_grading.md)。99F 基地及远征 01 接入图 1 配方，远征 03 使用工程默认。P 键调色按场景保存。
+
 - TOOLING / WORLD-PLAN / ASSET-PIPELINE · [调试区报错修复：场景 UID 与项目配置](2026-11-27_debug_area_uid_and_project_config_repair.md)。修复4组重复场景UID，恢复完整项目配置；Godot编辑器诊断、场景UID、远征墙高与关卡解耦检查通过，文档既有11条断链和技能镜像空白未处理。
 
 - ASSET-PIPELINE / WORLD-PLAN · [远征01低墙与黑色幕墙](2026-11-26_expedition_wall_height_contract.md)。12 间非 Boss 房外围墙改为 2.8m，保留工业风与特殊高墙；桌面 Forward+ 专项及截图见记录。

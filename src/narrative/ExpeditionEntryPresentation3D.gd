@@ -73,12 +73,13 @@ func prepare(player: Node3D, params: Dictionary = {}) -> bool:
 	if not is_instance_valid(avatar):
 		restore()
 		return false
-	var root := (avatar as Object).get("visual_root") as Node3D
-	if not is_instance_valid(root) or not root.is_visible_in_tree():
+	var root_value: Variant = avatar.get("visual_root")
+	var root := root_value as Node3D if is_instance_valid(root_value) else null
+	if root == null or not root.is_visible_in_tree():
 		restore()
 		return false
-	var state_ring := (avatar as Object).get("lock_ring") as Node3D
-	var state_root := state_ring.get_parent() if is_instance_valid(state_ring) else null
+	var state_ring: Variant = avatar.get("lock_ring")
+	var state_root: Node = state_ring.get_parent() if is_instance_valid(state_ring) else null
 	var meshes: Array[MeshInstance3D] = []
 	for child in root.find_children("*", "MeshInstance3D", true, false):
 		var mesh := child as MeshInstance3D
@@ -101,9 +102,9 @@ func prepare(player: Node3D, params: Dictionary = {}) -> bool:
 	_hologram.shader = _shader
 	for mesh in meshes:
 		_materials.append({
-			"mesh": mesh, "material_override": mesh.material_override,
+			"mesh_id": mesh.get_instance_id(), "material_override": mesh.material_override,
 			"material_overlay": mesh.material_overlay, "cast_shadow": mesh.cast_shadow,
-			"transparency": mesh.transparency, "ghost": null,
+			"transparency": mesh.transparency, "ghost_id": 0,
 		})
 		mesh.material_overlay = null
 		mesh.material_override = _hologram
@@ -116,8 +117,8 @@ func _update_scan(progress: float) -> void:
 	# The hologram and the pooled effect sample the same live model bounds and clock.
 	var parts: Array[AABB] = []
 	for entry in _materials:
-		var mesh := entry["mesh"] as MeshInstance3D
-		if not is_instance_valid(mesh) or not mesh.is_visible_in_tree():
+		var mesh := instance_from_id(entry["mesh_id"]) as MeshInstance3D
+		if mesh == null or not mesh.is_visible_in_tree():
 			continue
 		var bounds := mesh.global_transform * mesh.get_aabb()
 		_world_bounds = bounds if parts.is_empty() else _world_bounds.merge(bounds)
@@ -173,12 +174,13 @@ func tick(delta: float) -> void:
 	var weight := smoothstep(0.0, 1.0, clampf((_elapsed - _rebuild_seconds) / _solidify_seconds, 0.0, 1.0))
 	_hologram.set_shader_parameter("opacity", 1.0 - weight)
 	for entry in _materials:
-		var mesh := entry["mesh"] as MeshInstance3D
-		var ghost := entry["ghost"] as MeshInstance3D
-		if is_instance_valid(mesh):
-			mesh.transparency = lerpf(1.0, float(entry["transparency"]), weight)
-			if is_instance_valid(ghost):
-				ghost.transform = mesh.transform
+		var mesh := instance_from_id(entry["mesh_id"]) as MeshInstance3D
+		if mesh == null:
+			continue
+		mesh.transparency = lerpf(1.0, float(entry["transparency"]), weight)
+		var ghost := instance_from_id(entry["ghost_id"]) as MeshInstance3D
+		if ghost != null:
+			ghost.transform = mesh.transform
 	if weight >= 1.0:
 		_restore_materials()
 		_solid = true
@@ -265,8 +267,8 @@ func _begin_solidify() -> void:
 	_solidifying = true
 	# 独立全息副层逐渐消退；真实几何使用原材质和原shader渐入，不近似重建原材质。
 	for entry in _materials:
-		var mesh := entry["mesh"] as MeshInstance3D
-		if not is_instance_valid(mesh):
+		var mesh := instance_from_id(entry["mesh_id"]) as MeshInstance3D
+		if mesh == null:
 			continue
 		var ghost := MeshInstance3D.new()
 		ghost.mesh = mesh.mesh
@@ -279,7 +281,7 @@ func _begin_solidify() -> void:
 		ghost.transform = mesh.transform
 		for index in mesh.get_blend_shape_count():
 			ghost.set_blend_shape_value(index, mesh.get_blend_shape_value(index))
-		entry["ghost"] = ghost
+		entry["ghost_id"] = ghost.get_instance_id()
 		mesh.transparency = 1.0
 		mesh.material_override = entry["material_override"]
 		mesh.material_overlay = entry["material_overlay"]
@@ -307,14 +309,14 @@ func restore() -> void:
 
 func _restore_materials() -> void:
 	for entry in _materials:
-		var mesh: Variant = entry["mesh"]
-		if is_instance_valid(mesh):
+		var mesh := instance_from_id(entry["mesh_id"]) as MeshInstance3D
+		if mesh != null:
 			mesh.material_override = entry["material_override"]
 			mesh.material_overlay = entry["material_overlay"]
 			mesh.cast_shadow = entry["cast_shadow"]
 			mesh.transparency = entry["transparency"]
-		var ghost: Variant = entry["ghost"]
-		if is_instance_valid(ghost):
+		var ghost := instance_from_id(entry["ghost_id"]) as MeshInstance3D
+		if ghost != null:
 			ghost.visible = false
 			ghost.queue_free()
 	_materials.clear()

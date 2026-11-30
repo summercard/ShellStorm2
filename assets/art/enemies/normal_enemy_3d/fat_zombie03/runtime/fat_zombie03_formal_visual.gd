@@ -273,10 +273,11 @@ func _speed_ratio() -> float:
 const HURT_POSE_MAX_SPEED := 0.45
 ## 走路 / 跑步分界（相对满速）。与其他两只同口径。
 const RUN_SPEED_RATIO := 0.62
-func flash_hit(play_hit_pose := true) -> void:
+func flash_hit(play_hit_pose := true, show_material_flash := true) -> void:
 	if _state == "dead":
 		return
-	_flash_time = FLASH_DURATION
+	if show_material_flash:
+		_flash_time = FLASH_DURATION
 	_hurt_pose_allowed = play_hit_pose
 	if play_hit_pose:
 		_light_time = 0.0

@@ -1,0 +1,68 @@
+{
+  "asset_id": "ENV-EXPEDITION-L01-DOOR-LEAF",
+  "asset_version": "v003",
+  "variant_parent_asset_id": "ENV-TOWER-DOOR-LEAF-5M",
+  "source_blend": "art_source/environments/tower_zones/expedition/source/expedition_01_door_leaf/door_leaf_source_v001.blend",
+  "derived_from_blend": "art_source/environments/tower_descent_3d/source/door_leaf_5m/env_tower_door_leaf_5m_source_v001.blend",
+  "export_script": "art_source/environments/tower_zones/expedition/source/expedition_01_door_leaf/export_door_leaf.py",
+  "runtime_glb": "assets/art/environments/tower_zones/expedition/components/expedition_01_door_leaf/door_leaf_visual_top3d.glb",
+  "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/expedition_01_door_leaf/door_leaf_root_top3d.tscn",
+  "runtime_level": "scenes/ExpeditionLevel01_3D.tscn",
+  "status_indicator_node": "DoorStatus",
+  "shared_palette": "assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png",
+  "palette_rows_top_down": {
+    "panel": [
+      8,
+      10
+    ],
+    "frame": [
+      6,
+      10
+    ],
+    "normal": [
+      4,
+      9
+    ],
+    "ready": [
+      5,
+      7
+    ],
+    "locked": [
+      2,
+      6
+    ]
+  },
+  "triangle_count": 6837,
+  "leaf_bounds_godot_m": [
+    2.2,
+    2.492,
+    0.18
+  ],
+  "origin_contract": "bottom_center",
+  "forward_axis": "+Z",
+  "collision_owner": "RoomDoor3D",
+  "sha256": {
+    "source_blend": "9cf391fc602550bc93b1018b3c5869fbbad9a3398b864bd09f6206b4629af21c",
+    "runtime_glb": "4d3af7d891c6c0dca9bf2e604ea2aeb06b459bbf0baf29411a1927a7b2e3a122",
+    "runtime_prefab": "9ed7e950b15dbaae9d90e559e01498522941187f96b8708120f5a0104c29ad13",
+    "fixture_source_blend": "bb80ee21e71a9ae85f788d09b8fbc1e3518a0818b2b9c317445e8228b36f68a4",
+    "fixture_runtime_glb": "7c26582214a75dee7b55e8ba4f8808ee893a2a815c49458fda356568348ef169",
+    "signal_lenses_shader": "172cff5bf40499838885e0436100cf61e456d1d1a82f8aac83fd178153b87410",
+    "signal_halo_shader": "dec6cb0a1c37fbe7078e62eb793f3fff071ad82e1a1aea09a0c8aef9ba027e0c"
+  },
+  "fixture_source_blend": "art_source/environments/tower_zones/expedition/source/expedition_01_door_leaf/door_status_fixture_source_v001.blend",
+  "fixture_export_script": "art_source/environments/tower_zones/expedition/source/expedition_01_door_leaf/export_door_status_fixture.py",
+  "fixture_runtime_glb": "assets/art/environments/tower_zones/expedition/components/expedition_01_door_leaf/door_status_fixture_visual_top3d.glb",
+  "fixture_triangle_count": 1976,
+  "fixture_bounds_godot_m": [
+    1.66,
+    0.257,
+    0.6
+  ],
+  "signal_lenses_shader": "assets/art/environments/tower_zones/expedition/runtime/expedition_01_door_leaf/door_status_lenses.gdshader",
+  "signal_halo_shader": "assets/art/environments/tower_zones/expedition/runtime/expedition_01_door_leaf/door_status_halo.gdshader",
+  "signal_emission_strength": 5.0,
+  "opening_confirmation_seconds": 0.18,
+  "opening_travel_seconds": 0.42,
+  "closing_travel_seconds": 0.36
+}

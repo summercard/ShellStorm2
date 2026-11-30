@@ -47,6 +47,7 @@ const SITE_ANCHORS := {
 	"expedition_01": {"position": Vector3(5, 2.9, 1), "clear_radius": 2.8, "marker_x": 0.0, "marker_scale": 1.0, "clear_stage": "grid"},
 	"expedition_02": {"position": Vector3(-4, 2.7, -5), "clear_radius": 2.5, "marker_x": -0.6, "marker_scale": 0.95, "clear_stage": "post"},
 	"expedition_04": {"position": Vector3(4.4, 2.8, -5.2), "clear_radius": 2.5, "marker_x": -0.6, "marker_scale": 0.95, "clear_stage": "post", "sightline": 1.9},
+	"expedition_00": {"position": Vector3(0, 3.3, -7.5), "clear_radius": 2.0, "marker_x": 0.0, "marker_scale": 0.88, "clear_stage": "post", "sightline": 1.5},
 	"99": {"position": Vector3(7.0, 2.8, -4.5), "clear_radius": 1.8, "marker_x": -0.6, "marker_scale": 0.62, "clear_stage": "post", "sightline": 1.3},
 }
 ## 情报室近景镜头在**全息城局部坐标**里的位置。

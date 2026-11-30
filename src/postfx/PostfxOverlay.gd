@@ -1,10 +1,6 @@
 extends Node
 ## 全屏后处理 overlay autoload：屏幕空间颗粒 + 色相。
-## 由 FlashlightColorTweaker P 键面板写入，本节点直接改 ShaderMaterial
-## uniform，所有 viewport 同步生效。visible=false 时不渲染（节流）。
-##
-## 不走 GraphicsSettingsManager 调试钩子——Environment 在 Godot 4.6 里
-## 没有 grain_*/hue 属性，本节点是真正能调出效果的途径。
+## 颗粒由调参面板写入，色相读取当前世界的场景配方及调试覆盖。
 
 const GRAIN_SHADER_PATH := "res://assets/shaders/postfx_grain.gdshader"
 
@@ -21,6 +17,7 @@ var _grain_enabled := DEFAULT_GRAIN_ENABLED
 var _grain_strength := DEFAULT_GRAIN_STRENGTH
 var _grain_size := DEFAULT_GRAIN_SIZE
 var _hue_shift := DEFAULT_HUE_SHIFT
+var _applied_hue_shift := DEFAULT_HUE_SHIFT
 
 
 func _ready() -> void:
@@ -28,6 +25,13 @@ func _ready() -> void:
 	_build_tree()
 	_apply_uniforms()
 	_update_visibility()
+
+
+func _process(_delta: float) -> void:
+	var hue := get_hue_shift()
+	if not is_equal_approx(hue, _applied_hue_shift):
+		_apply_hue_shift(hue)
+		_update_visibility()
 
 
 func _build_tree() -> void:
@@ -73,6 +77,9 @@ func get_grain_size() -> float:
 
 
 func get_hue_shift() -> float:
+	var world := get_viewport().find_world_3d()
+	if world != null and GraphicsSettingsManager != null:
+		return GraphicsSettingsManager.get_scene_hue_shift(world.environment, _hue_shift)
 	return _hue_shift
 
 
@@ -129,7 +136,7 @@ func reset_to_defaults() -> void:
 func has_any_effect() -> bool:
 	if _grain_enabled and _grain_strength > 0.0001:
 		return true
-	return _hue_shift > 0.0001
+	return get_hue_shift() > 0.0001
 
 
 # ---------- 内部 ----------
@@ -145,4 +152,9 @@ func _apply_uniforms() -> void:
 		return
 	_material.set_shader_parameter("grain_strength", _grain_strength)
 	_material.set_shader_parameter("grain_size", _grain_size)
-	_material.set_shader_parameter("hue_shift", _hue_shift)
+	_apply_hue_shift(get_hue_shift())
+
+
+func _apply_hue_shift(hue: float) -> void:
+	_applied_hue_shift = hue
+	_material.set_shader_parameter("hue_shift", hue)

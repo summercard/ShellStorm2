@@ -13,6 +13,8 @@
         "docs/v0.1/design/scene_void_erosion.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-11-30_expedition_doorway_camera.md",
+        "docs/v0.1/development/2026-11-29_south_wall_camera_toggle.md",
         "docs/v0.1/development/2026-11-26_cyber_void_fatal_design.md",
         "docs/v0.1/development/2026-11-22_cursor_crosshair_handoff.md",
         "docs/v0.1/development/history/03_玩家与操作_历史记录.md",
@@ -72,12 +74,21 @@
         "docs/v0.1/15.1_技术施工_电力系统.md"
       ],
       "development_records": [
-        "docs/v0.1/development/history/03_玩家与操作_历史记录.md"
+        "docs/v0.1/development/history/03_玩家与操作_历史记录.md",
+        "docs/v0.1/development/2026-11-30_expedition_flashlight.md"
       ],
       "verification": [
         {
           "kind": "scene",
           "id": "verify_3d_flashlight_charge_flow"
+        },
+        {
+          "kind": "scene",
+          "id": "verify_expedition_departure_carry"
+        },
+        {
+          "kind": "scene",
+          "id": "verify_expedition_resume_entry"
         }
       ],
       "status": "partial"
@@ -373,6 +384,7 @@
       "owner": "FloorPlanGenerator",
       "design_docs": [
         "docs/v0.1/design/远征关卡01设计.md",
+        "docs/v0.1/design/远征关卡00设计.md",
         "docs/v0.1/05_技术施工_关卡生成与爬楼.md",
         "docs/v0.1/05.1_关卡区块设计.md",
         "docs/v0.1/design/远征03房间类型制作计划.md",
@@ -381,6 +393,9 @@
         "docs/v0.1/design/远征墙高与场景资产路由规范.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-11-30_expedition_doorway_camera.md",
+        "docs/v0.1/development/2026-11-30_expedition00.md",
+        "docs/v0.1/development/2026-11-30_expedition_fixed_opening.md",
         "docs/v0.1/development/2026-11-22_expedition01_room_curtain.md",
         "docs/v0.1/development/2026-11-16_expedition01_combat_feel.md",
         "docs/v0.1/development/2026-11-02_enemy_spawn_boundary.md",
@@ -399,6 +414,16 @@
         "docs/v0.1/development/2026-11-26_expedition_wall_height_contract.md"
       ],
       "verification": [
+        {
+          "kind": "scene",
+          "id": "verify_expedition_fixed_opening",
+          "suite": "core"
+        },
+        {
+          "kind": "scene",
+          "id": "verify_expedition_level00_flow",
+          "suite": "core"
+        },
         {
           "kind": "scene",
           "id": "verify_expedition01_room_curtain",
@@ -782,10 +807,13 @@
         "docs/v0.1/06A_怪物AI系统完整设计_评审稿.md",
         "docs/v0.1/06_技术施工_怪物精英与Boss.md",
         "docs/v0.1/design/怪物设计.md",
+        "docs/v0.1/design/干扰者设计.md",
         "docs/v0.1/design/胖子僵尸03动作设计.md",
         "docs/v0.1/design/胖子僵尸03运行配置.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-11-30_interferer_blender.md",
+        "docs/v0.1/development/2026-11-30_small_zombie_stationary_melee.md",
         "docs/v0.1/development/2026-11-20_enemy_narrative_hold.md",
         "docs/v0.1/development/2026-11-16_exploder_speed30.md",
         "docs/v0.1/development/2026-11-16_exploder_mech_animation_import.md",
@@ -869,6 +897,11 @@
         {
           "kind": "scene",
           "id": "verify_fat_zombie03_death_visibility"
+        },
+        {
+          "kind": "scene",
+          "id": "verify_enemy_attack_stance",
+          "suite": "core"
         },
         {
           "kind": "scene",
@@ -1951,9 +1984,14 @@
         "docs/v0.1/development/2026-09-23_p2_media_and_traceability_repair.md",
         "docs/v0.1/development/2026-09-24_design_contract_backfill.md",
         "docs/v0.1/development/2026-11-02_camera_damage_defeat_feedback.md",
-        "docs/v0.1/development/2026-11-02_feedback_revision.md"
+        "docs/v0.1/development/2026-11-02_feedback_revision.md",
+        "docs/v0.1/development/2026-11-29_scene_color_grading.md"
       ],
       "verification": [
+        {
+          "kind": "scene",
+          "id": "verify_scene_color_grading"
+        },
         {
           "kind": "scene",
           "id": "verify_graphics_settings_ui_flow"

@@ -3,6 +3,22 @@ extends Node
 const TRAINING_SCENE := preload("res://scenes/TrainingRange3D.tscn")
 
 
+class DeathFixture extends Dungeon3D:
+	var death_returns := 0
+
+	func _ready() -> void:
+		# Keep the real HUD and death callbacks without building a floor.
+		set_process(false)
+		set_physics_process(false)
+		player.set_physics_process(false)
+		_cursor_world_ready = true
+		UiCursorMode.bind_world(player.aim_cursor, _cursor_context)
+
+	func _finish_run(success: bool) -> void:
+		if not success:
+			death_returns += 1
+
+
 class LoadingFixture extends ExpeditionLoadingScreen:
 	var fail_request := true
 
@@ -94,6 +110,7 @@ func _run() -> void:
 	await _check_state("loading hands off to new world", mode.AIM, Input.MOUSE_MODE_CONFINED_HIDDEN, next_reticle)
 	next_reticle.queue_free()
 	await _check_state("world exit to menu", mode.UI, Input.MOUSE_MODE_VISIBLE)
+	await _check_death_confirmation()
 
 	if _failures.is_empty():
 		print("CURSOR_CROSSHAIR_FLOW_OK samples=%d native_mouse=%s" % [_samples, _native_mouse])
@@ -101,6 +118,38 @@ func _run() -> void:
 		for failure in _failures:
 			push_error("CURSOR_CROSSHAIR_FLOW_FAIL: " + failure)
 	get_tree().quit(0 if _failures.is_empty() else 1)
+
+
+func _check_death_confirmation() -> void:
+	var dungeon_scene := load("res://scenes/Dungeon3D.tscn") as PackedScene
+	var instance := dungeon_scene.instantiate()
+	instance.set_script(DeathFixture)
+	var dungeon := instance as DeathFixture
+	dungeon.test_mode = true
+	add_child(dungeon)
+	var mode := UiCursorMode.Presentation
+	var reticle := dungeon.player.aim_cursor
+	dungeon.player.current_hp = 0
+	dungeon._on_player_death_animation_finished()
+	await _check_state("death transition", mode.HIDDEN, Input.MOUSE_MODE_HIDDEN, reticle)
+	dungeon._on_defeat_transition_finished(dungeon._run_generation)
+	await _check_state("death confirmation", mode.UI, Input.MOUSE_MODE_VISIBLE, reticle)
+
+	var dialog := dungeon.get_node_or_null("HUD/DeathConfirmationDialog")
+	var confirm := dialog.find_child("ConfirmButton", true, false) as Button if dialog else null
+	_expect(confirm != null and confirm.has_focus(), "death confirmation should focus the return button")
+	if confirm != null:
+		await get_tree().create_timer(0.2).timeout
+		var center := confirm.get_global_rect().get_center()
+		for pressed in [true, false]:
+			var click := InputEventMouseButton.new()
+			click.button_index = MOUSE_BUTTON_LEFT
+			click.position = center
+			click.pressed = pressed
+			get_viewport().push_input(click, true)
+		_expect(dungeon.death_returns == 1, "left-click must submit one death return")
+	dungeon.queue_free()
+	await _check_state("death world exit", mode.UI, Input.MOUSE_MODE_VISIBLE)
 
 
 func _settle() -> void:

@@ -265,6 +265,8 @@ core_scenes=(
   verify_common_wall_door_components_v004
   verify_battle_wall_floor_facility_kit
   verify_central_expedition_hologram_facility
+  verify_expedition_fixed_opening
+  verify_expedition_level00_flow
   verify_expedition_level01_flow
   verify_secret_branch_flow
   verify_expedition_room_static_scenes
@@ -563,6 +565,7 @@ manual_scenes=(
   # 2026-11-11：须由 run_expedition01_flow_integration.py 在 Autoload 前隔离；登记不代表通过。
   verify_expedition01_reward_flow
   verify_expedition01_flow_integration
+  verify_scene_color_grading
   verify_boss_reinforcement_airdrop
   # 必须由隔离外部 runner 在 Autoload 前设置 SHELLSTORM_MAIN_STORY_ISOLATED=1。
   # integration 的 user:// 含 main_story_integration；其余三项含 main_story_performance。
@@ -609,6 +612,7 @@ renderer_scenes=(
   # 专用隔离Runner专项仅登记，禁止full目录扫描误收进普通无头批跑。
   verify_expedition01_reward_flow
   verify_expedition01_flow_integration
+  verify_scene_color_grading
   verify_world_environment_audio_flow
   # full/aggregate full 通过此排除表选场景；以下归属仍唯一为 manual，
   # 不能让目录扫描把缺专用隔离环境的主线验收混进无头自动套件。

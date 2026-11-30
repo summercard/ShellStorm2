@@ -388,6 +388,7 @@ func _verify_expedition01_avoidance(owner: TowerDescent3D, player: Player3D, fai
 	_owner_check(absf(float(owner.call("_camera_lower_wall_retract_trigger_m")) - 6.214302) < 0.0001,
 		failures, "01收镜阈值必须覆盖新机位水平后移")
 	# 墙内表面5.80m，位于上一版01阈值5.414与新阈值6.214之间；沿用旧阈值应漏报。
+	owner.set_debug_south_wall_camera_enabled(true)
 	var wall := _camera_test_box(Vector3(20, 20, 0.3), Vector3(0, 10, 5.95), "camera_lower_wall")
 	owner.add_child(wall)
 	await get_tree().physics_frame
@@ -405,6 +406,7 @@ func _verify_expedition01_avoidance(owner: TowerDescent3D, player: Player3D, fai
 	_owner_check(not bool(owner.get("_camera_lower_wall_retract_active")), failures, "移除墙后收镜必须自然解除")
 	_owner_check(player.camera.position.distance_to(_expected_default_camera_position(2.6)) < 0.0001,
 		failures, "墙体避障必须自然恢复01新默认")
+	owner.set_debug_south_wall_camera_enabled(false)
 	player.camera_feedback.reset()
 	# 窄顶盖只覆盖新Z=6.214、不覆盖上一版5.414；下表面11.80高于上一版相机Y。
 	var slab := _camera_test_box(Vector3(4, 0.2, 0.3), Vector3(0, 11.90, 6.214302), "camera_ceiling_occluder")

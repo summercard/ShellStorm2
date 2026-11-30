@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "slug": "interferer",
+  "display_name": "干扰者",
+  "category": "敌人",
+  "version": "v001",
+  "production_status": "Blender源已完成",
+  "design_doc": "docs/v0.1/design/干扰者设计.md",
+  "source":{"path":"enm_interferer_model_actions_v001.blend","sha256":"248deb24f37e7a5f9675a518cf3ac63b920652581380beeb5c5e21e882268edd"},
+  "derived_from":{"asset_id":"CHR-NPC-CHANNEL-MANAGER","version":"v002","source_crt_ids":[5,2,6,1,10,9],"reused":["rigid housing assemblies and controls","curved screen geometry","status LEDs","CRT signal node graph"],"excluded":["fixed base","anchoring feeds","NPC animation and logic"]},
+  "root": "ROOT_干扰者_原地",
+  "origin": "centred at floor datum",
+  "blender_forward": "-Y",
+  "output": {"shared_collection":"01_共用控制_线足_灯组", "preview_collection":"90_展示与验收_不导出", "tiers": 2,"crt_per_tier": 3,"cable_feet": 12,"size_m_at_frame_1":[2.85019,3.12348,2.90527]},
+  "material": {"palette":"assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png","palette_uv":"PaletteUV","variant_palette_uvs":["PaletteUV_B","PaletteUV_C"],"screen_uv":"ScreenUV","screen_atlas_grid":[4,3],"screen_atlas_cell_px":[480,360],"open_eye_slot":0,"blink_slot":1,"skill_slots":[2,3,4,5,6,7],"primary_skill_slot":5,"screen_art_provenance":"生成眼睛与信号底图；本地合成准确字卡。上游未返回模型版本，不能核实是否为 image-2／2.5／2.6。"},
+  "animation": {"fps":24,"root_motion":false,"tracks":"shared rigid-object animation and cable shape-key deformation; per-variant screen channels","clips":{"idle":{"frames":[1,73],"loop":true},"move":{"frames":[75,104],"loop":true},"cast":{"frames":[105,141],"loop":false}},"skill_preview_frame":125},
+  "variants": [
+    {"asset_id":"ENM-INTERFERER-A","logical_id":"interferer_a","collection":"02_游戏输出_A_干扰者","skill_key":"disrupt","skill_name":"破坏","atlas":"crt_interferer_a.png"},
+    {"asset_id":"ENM-INTERFERER-B","logical_id":"interferer_b","collection":"02_游戏输出_B_干扰者","skill_key":"recruit","skill_name":"招募","atlas":"crt_interferer_b.png"},
+    {"asset_id":"ENM-INTERFERER-C","logical_id":"interferer_c","collection":"02_游戏输出_C_干扰者","skill_key":"extend_time","skill_name":"加时","atlas":"crt_interferer_c.png"}
+  ],
+  "atlas_sha256": {
+    "crt_interferer_a.png": "e49fd5756053a765f4fe98ca2f15f890d499acc597ce4cb7a8694ad71c1f2894",
+    "crt_interferer_b.png": "db6f92e921b43f0d759bc68d831f31ba60e40c19c01d83cf76806bd10788e390",
+    "crt_interferer_c.png": "d853a2c033d59a074a163798eee80ed2d8aca5adfa43ea99d2676b315183ddb5"
+  },
+  "runtime":{"godot_prefab":null,"godot_imported":false,"in_spawn_pool":false,"gameplay_skill_implemented":false}
+}

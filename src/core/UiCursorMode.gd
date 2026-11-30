@@ -51,6 +51,14 @@ func bind_overlay(owner: Node, context: Callable) -> void:
 	_refresh()
 
 
+func unbind_overlay(owner: Node) -> void:
+	var owner_id := owner.get_instance_id()
+	if not _overlays.erase(owner_id):
+		return
+	owner.tree_exited.disconnect(_release_overlay.bind(owner_id))
+	_refresh()
+
+
 func get_presentation() -> Presentation:
 	if not _overlays.is_empty():
 		var top: Callable = _overlays.values().back()

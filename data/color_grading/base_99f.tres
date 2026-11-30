@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/postfx/SceneColorGrading.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+enabled = true
+hue_shift = 0.0
+brightness = 0.91
+contrast = 1.23
+saturation = 1.06

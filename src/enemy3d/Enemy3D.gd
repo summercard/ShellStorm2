@@ -75,6 +75,7 @@ const HIT_EFFECT_BITE_M := 0.03
 ## 精英同族（如「巨大化 · 小僵尸」）一并适用 —— 它们本来就没有倒地动画（走压扁回收），
 ## 统一成一套表现，避免「同一只怪换个词缀就换一种死法」。
 const ZOMBIE_KINDS: Array[String] = ["melee_chaser", "ranged_caster", "fat_zombie03", "fat_zombie21"]
+const LARGE_HIT_EFFECT_SIZE_SCALE := 2.0
 ## 死亡走 FX01-19 `VFX-ZOMBIE-GOO-DEATH-3D`（绿方块爆开 + 抛物线飞溅 + 地面液体 + 绿色冲击波）的怪种。
 ## 胖子僵尸不在本名单：它走独立的 FX01-17 原版蓝色爆炸。
 const GOO_DEATH_KINDS: Array[String] = ["melee_chaser", "ranged_caster"]
@@ -1964,7 +1965,12 @@ func _process(delta: float) -> void:
 			avatar.sync_elite_presentation(arms_taker_combat.presentation_context())
 			_ensure_elite_hit_volumes()
 		else:
-			avatar.sync_presentation(ai_state, _state_time, Vector2(get_real_velocity().x, get_real_velocity().z).length(), _telegraph_duration(), _recovery_duration(), get_effective_move_speed())
+			var motion := get_real_velocity()
+			var speed := Vector2(motion.x, motion.z).length()
+			var pose_state := ai_state
+			if ai_state == "chase" and speed <= 0.05 and _uses_stationary_zombie_melee():
+				pose_state = "idle"
+			avatar.sync_presentation(pose_state, _state_time, speed, _telegraph_duration(), _recovery_duration(), get_effective_move_speed())
 		_sync_animated_hit_volumes()
 	_tick_overhead_health_bar_delay(delta)
 	# 已加载但尚未进入近距离 AI 圈的怪物仍需低成本监听真实受光刺激。
@@ -2455,9 +2461,10 @@ func _physics_process(delta: float) -> void:
 			if _state_time > float(_active_profile.get("stagger", 0.16)):
 				transition_to("chase")
 	var clap_locked := enemy_kind == "fat_zombie03" and (ai_state in ["attack", "recovery"] or (ai_state == "telegraph" and _state_time >= 1.0))
+	var zombie_swing_locked := ai_state in ["attack", "recovery"] and _uses_stationary_zombie_melee()
 	if monitor_combat != null:
 		monitor_combat.face_target(to_target,delta)
-	elif not clap_locked:
+	elif not clap_locked and not zombie_swing_locked:
 		_update_facing(to_target, delta)
 
 
@@ -2558,25 +2565,22 @@ func _tick_chase(to_target: Vector3, distance: float, delta: float) -> void:
 	var monitor_facing_ready := monitor_combat == null or (not monitor_combat.turning and (-global_basis.z).normalized().dot(to_target.normalized()) >= 0.97)
 	if arms_taker_combat != null and arms_taker_combat.try_chase_action(to_target, distance, delta):
 		return
-	# ⚠ `_has_line_of_sight` 必须放在**最后一个条件**：它是射线，放在前面会让每帧每只怪
-	# 都打一条射线（30 只怪 = 30 条/帧）。短路到最后时，只有「已进射程 + 冷却已好」
-	# 那几帧才会真的投射 —— 也就是「正要开火」的那一瞬。
-	#
-	# 为什么必须有这条：没有它，怪只要**水平距离**够就会开火，隔着墙也照打。
-	# 子弹撞墙消失，玩家看不到弹道，只会觉得「怪在墙后面莫名其妙一直放技能」。
-	# 原作对此有明确行为（`Bullet Kin` 会翻桌找掩体、`Confirmed` 强调 "stopping to fire"），
-	# 且弹幕游戏的公平性原则要求「看不见的火力不该存在」。
-	if (
-		arms_taker_combat == null and distance <= attack_range and _attack_timer <= 0.0 and monitor_facing_ready
-		and not _egt_skips_attack_window()
-		and _has_line_of_sight(_target)
-	):
-		var channel := "ranged" if _is_ranged_style() else "melee"
-		if MonsterAIManager == null or MonsterAIManager.request_attack_token(self, _target, channel):
-			_last_attack_result = "token_granted"
-			transition_to("telegraph")
-			return
-		_last_attack_result = "token_wait"
+	if arms_taker_combat == null and distance <= attack_range:
+		var ready_to_attack := _attack_timer <= 0.0 and monitor_facing_ready and not _egt_skips_attack_window()
+		var hold_melee_position := _uses_stationary_zombie_melee()
+		# 仅在射程内准备出手或等待挥击时做视线查询。隔墙的目标继续走寻路。
+		if (ready_to_attack or hold_melee_position) and _has_line_of_sight(_target):
+			if ready_to_attack:
+				var channel := "ranged" if _is_ranged_style() else "melee"
+				if MonsterAIManager == null or MonsterAIManager.request_attack_token(self, _target, channel):
+					_last_attack_result = "token_granted"
+					transition_to("telegraph")
+					return
+				_last_attack_result = "token_wait"
+			if hold_melee_position:
+				_tick_attack_stance(delta)
+				_commit_motion(delta)
+				return
 	var effective_move_speed := get_effective_move_speed()
 	var desired_direction := _navigation_direction(_target.global_position, to_target)
 	var desired := desired_direction * effective_move_speed * _slow_factor
@@ -2884,6 +2888,10 @@ func _resolve_attack_cooldown() -> float:
 	return cooled * randf_range(1.0 - jitter, 1.0 + jitter)
 
 
+func _uses_stationary_zombie_melee() -> bool:
+	return _table_kind() == "melee_chaser" and elite_behavior_id != "armed_rush"
+
+
 func _perform_attack(to_target: Vector3, distance: float) -> void:
 	if _narrative_holds_combat():
 		return
@@ -2902,7 +2910,14 @@ func _perform_attack(to_target: Vector3, distance: float) -> void:
 			_target.call("apply_silence", 1.8)
 		return
 	match _table_kind():
-		"fat_zombie03", "fat_zombie21":
+		"melee_chaser" when elite_behavior_id == "armed_rush":
+			_external_velocity = to_target.normalized() * 7.2
+			_external_timer = 0.16
+			if distance <= attack_range + 0.65 and is_instance_valid(_target) and _target.has_method("take_damage"):
+				if _target.has_method("notify_attacked_by"):
+					_target.call("notify_attacked_by", self)
+				_target.call("take_damage", contact_damage, false, to_target.normalized())
+		"melee_chaser", "fat_zombie03", "fat_zombie21":
 			_last_attack_result = "miss"
 			if distance <= attack_range and (-global_basis.z).dot(to_target.normalized()) >= 0.5 and is_instance_valid(_target) and _has_line_of_sight(_target) and _target.has_method("take_damage"):
 				if _target.has_method("notify_attacked_by"):
@@ -2920,13 +2935,6 @@ func _perform_attack(to_target: Vector3, distance: float) -> void:
 		"boss":
 			var boss_skill := _next_boss_skill()
 			_perform_boss_skill(boss_skill, to_target)
-		"melee_chaser":
-			_external_velocity = to_target.normalized() * 7.2
-			_external_timer = 0.16
-			if distance <= attack_range + 0.65 and is_instance_valid(_target) and _target.has_method("take_damage"):
-				if _target.has_method("notify_attacked_by"):
-					_target.call("notify_attacked_by", self)
-				_target.call("take_damage", contact_damage, false, to_target.normalized())
 		"ambusher":
 			_external_velocity = to_target.normalized() * 9.4
 			_external_timer = 0.28
@@ -3464,8 +3472,7 @@ func _perform_egt_attack(to_target: Vector3, distance: float) -> void:
 			_perform_egt_contact(to_target, distance)
 
 
-## 接触型复刻怪（布洛布三阶）：贴身后短突进 + 命中结算，与 `melee_chaser` 同构，
-## **不新增策略** —— EGT 这三只本来就是"走向玩家、接触伤害"。
+## 接触型复刻怪（布洛布三阶）：贴身后短突进并结算接触伤害。
 func _perform_egt_contact(to_target: Vector3, distance: float) -> void:
 	_external_velocity = to_target.normalized() * 6.4
 	_external_timer = 0.16
@@ -4553,7 +4560,7 @@ func take_damage(amount: int, critical := false, hit_direction := Vector3.ZERO, 
 	_update_boss_phase()
 	_last_hit_direction = hit_direction
 	_hit_knockback = maxf(0.0, hit_knockback)
-	avatar.flash_hit()
+	avatar.flash_hit(true, previous_hp > current_hp)
 	# 只留一处飘字。历史上这里还有一行 `_spawn_effect("VFX-DAMAGE-NUMBER-3D", 0.72)`
 	# 与下一行双发：它不带 context.text_value ⇒ 飘出一个 "0"（2026-09-21 审计 P0-1）。
 	_spawn_damage_number(applied, critical, _damage_element)
@@ -4721,6 +4728,7 @@ func _tick_fate_statuses(delta: float) -> void:
 			var applied := maxi(1, int(round(float(state["damage"]) * float(state["ratio"]) * int(state["stacks"]) * ticks)))
 			current_hp = maxi(0, current_hp - applied)
 			health_changed.emit(self, current_hp, max_hp)
+			avatar.flash_hit(false, true)
 			_spawn_damage_number(applied, false, "poison" if str(key).begins_with("poison") else "fire")
 			if current_hp <= 0:
 				var source: Variant = state["source"]
@@ -4755,7 +4763,7 @@ func _tick_damage_over_time(delta: float) -> void:
 	var applied := maxi(1, int(ceil(float(_dot_damage) * 0.2)))
 	current_hp = maxi(0, current_hp - applied)
 	health_changed.emit(self, current_hp, max_hp)
-	avatar.flash_hit()
+	avatar.flash_hit(true, true)
 	_spawn_damage_number(applied, false)
 	if current_hp <= 0:
 		_die(DeathCause.LETHAL_DAMAGE)
@@ -5122,7 +5130,7 @@ func _tick_illumination_effects(delta: float) -> void:
 		# 它不是"被打了一下"，而是每秒结算一次的环境消耗；播受击动画的后果是
 		# 怪一边在跑一边每 1 s 被塞一段 hurt 段 ⇒ 视觉上整只怪在**漂移**，
 		# 而且玩家读不出"这是被哪一发打中的"。要读的信息由血条 + 头顶「太阳」状态给。
-		# 只对真正挨打（`take_damage` 路径）留闪白与硬直。
+		# 闪红与硬直属于攻击反馈。
 		_spawn_damage_number(applied, false)
 		if current_hp <= 0:
 			_die()
@@ -5578,8 +5586,9 @@ func _apply_unique_elite_attack_behavior(to_target: Vector3) -> void:
 
 
 func _behavior_role() -> String:
+	if _uses_stationary_zombie_melee():
+		return "stationary_melee"
 	return str({
-		"melee_chaser": "rush_melee",
 		"ranged_caster": "strafe_three_shot_volley",
 		"summoner": "summon_and_heal_support",
 		"shielded": "frontal_block_tank",
@@ -5860,6 +5869,12 @@ func uses_no_corpse_death() -> bool:
 ## —— 两边都读这一个入口，避免「枪击是一种读法、近战又是另一种」。
 func uses_goo_hit_burst() -> bool:
 	return ZOMBIE_KINDS.has(_asset_kind())
+
+
+## 仅使用玩法怪种，强化种继承自己的基础档位。
+func hit_effect_size_scale() -> float:
+	var kind := _table_kind()
+	return LARGE_HIT_EFFECT_SIZE_SCALE if kind == "exploder" or ZOMBIE_KINDS.has(kind) else 1.0
 
 
 ## 把碰撞壳上的命中点**摆到模型面上**：`hit_point` 是物理相交点（落在碰撞壳表面），

@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://df8gbh67j2hy8"]
 
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_01_low_h28/wall_standard_5m_h28/wall_standard_5m_h28_root_top3d.tscn" id="1_2waf1"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_01_low_h28/wall_door_5m_h28/wall_door_5m_h28_root_top3d.tscn" id="2_3jakm"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_01_low_h28/wall_corner_l_5m_h28/wall_corner_l_5m_h28_root_top3d.tscn" id="3_hkbvk"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/common_components/wall_standard_5m/wall_standard_5m_root_top3d.tscn" id="1_2waf1"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/common_components/wall_door_5m/wall_door_5m_root_top3d.tscn" id="2_3jakm"]
+[ext_resource type="PackedScene" path="res://assets/art/props/dungeon_3d/prp_corner_l_5m.tscn" id="3_hkbvk"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/common_components/floor_tile_flush/floor_tile_flush_c01_root_top3d.tscn" id="4_yowur"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/common_components/floor_tile_flush/floor_tile_flush_c02_root_top3d.tscn" id="5_5o5se"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/entry_safe_room/floor_base/floor_base_root_top3d.tscn" id="6_jom57"]
@@ -13,8 +13,6 @@
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/entry_safe_room/north_server_03/north_server_03_root_top3d.tscn" id="12_sth28"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/entry_safe_room/north_server_04/north_server_04_root_top3d.tscn" id="13_7tsw3"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/entry_safe_room/north_server_05/north_server_05_root_top3d.tscn" id="14_shkg4"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/entry_safe_room/north_broken_core/north_broken_core_root_top3d.tscn" id="15_oy8ej"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/entry_safe_room/north_nexus_sign/north_nexus_sign_root_top3d.tscn" id="16_6w6t0"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/entry_safe_room/east_repair_bay/east_repair_bay_root_top3d.tscn" id="17_io8ky"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/entry_safe_room/east_robot_arm/east_robot_arm_root_top3d.tscn" id="18_ujcw8"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/entry_safe_room/office_planter/office_planter_root_top3d.tscn" id="19_i86jp"]
@@ -23,9 +21,14 @@
 [ext_resource type="Script" uid="uid://dmwls48f10kdl" path="res://src/world3d/WastelandLight3D.gd" id="900_authored_light"]
 [ext_resource type="Script" uid="uid://dgieqgeh1moll" path="res://src/world3d/RoomLightSwitch3D.gd" id="901_authored_switch"]
 
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/common_components/ceiling_deck_5m/ceiling_deck_5m_visual_top3d.glb" id="01_roof_visual"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_room_roof_1"]
+size = Vector3(15, 0.26, 15)
+
 [node name="ExpeditionRoomStaticLayout" type="Node3D" unique_id=1285477218]
-metadata/room_wall_height_m = 2.8
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 0, 0, 0)
+metadata/room_wall_height_m = 12.0
 metadata/asset_id = "ENV-BATTLE-L01-SAFE-ENTRY"
 metadata/asset_version = "v007"
 metadata/art_source = "entry_safe_room/v007"
@@ -69,21 +72,24 @@ metadata/authored_room_device = "light_switch"
 
 [node name="SafeRoomWall_North_Solid" parent="." unique_id=773283510 instance=ExtResource("1_2waf1")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, -7.5)
+metadata/visual_bounds_size_m = Vector3(5, 11.9, 0.303)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "east"
 metadata/stair_lobby_native_direction = "north"
-metadata/shadow_policy = "cast_and_receive"
 
 [node name="SafeRoomWall_South_Door" parent="." unique_id=1475731263 instance=ExtResource("2_3jakm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7.5)
+metadata/visual_bounds_size_m = Vector3(5, 11.9, 0.365)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "west"
 metadata/stair_lobby_native_direction = "south"
-metadata/shadow_policy = "cast_and_receive"
 
 [node name="SafeRoomWall_East_Door" parent="." unique_id=1479122162 instance=ExtResource("2_3jakm")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7.5, 0, 0)
+metadata/visual_bounds_size_m = Vector3(5, 11.9, 0.365)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "south"
 metadata/stair_lobby_native_direction = "east"
-metadata/shadow_policy = "cast_and_receive"
 
 [node name="CameraOnlyDoorWall_South_I00" type="StaticBody3D" parent="." unique_id=1174704208]
 process_mode = 3
@@ -96,9 +102,10 @@ metadata/tower_wall_direction = "south"
 
 [node name="SafeRoomWall_West_Solid" parent="." unique_id=1392021891 instance=ExtResource("1_2waf1")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -7.5, 0, 0)
+metadata/visual_bounds_size_m = Vector3(5, 11.9, 0.303)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "north"
 metadata/stair_lobby_native_direction = "west"
-metadata/shadow_policy = "cast_and_receive"
 
 [node name="Imported_CornerL5M_NW" parent="." unique_id=1607062319 instance=ExtResource("3_hkbvk")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -7.5, 0, -7.5)
@@ -196,18 +203,6 @@ metadata/room_package_id = "north_server_04"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.65, -0.010000008, -6.5408)
 metadata/room_package_id = "north_server_05"
 
-[node name="SafeRoomPackage_north_broken_core" parent="." unique_id=1759229221 instance=ExtResource("15_oy8ej")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1920929e-08, -5.9846)
-metadata/room_package_id = "north_broken_core"
-
-[node name="SafeRoomPackage_north_broken_core" parent="SafeRoomPackage_north_broken_core" unique_id=1098654663 instance=ExtResource("15_oy8ej")]
-transform = Transform3D(-0.63481134, 0, 0.77266717, 0, 1, 0, -0.77266717, 0, -0.63481134, -5.5541897, 1.1920929e-08, 11.620886)
-metadata/room_package_id = "north_broken_core"
-
-[node name="SafeRoomPackage_north_nexus_sign" parent="." unique_id=1759769862 instance=ExtResource("16_6w6t0")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2749996, -7.1653)
-metadata/room_package_id = "north_nexus_sign"
-
 [node name="SafeRoomPackage_east_repair_bay" parent="." unique_id=1687506693 instance=ExtResource("17_io8ky")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7184, 1.1920929e-08, -4.3675)
 metadata/room_package_id = "east_repair_bay"
@@ -221,7 +216,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0047, 0.08, 0.7192)
 metadata/room_package_id = "office_planter"
 
 [node name="SafeRoomPackage_maintenance_chair" parent="." unique_id=1338429088 instance=ExtResource("20_jee1a")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5341, 0.010000003, -3.05)
+transform = Transform3D(0.6547582, 0, 0.7558384, 0, 1, 0, -0.7558384, 0, 0.6547582, -4.4953136, 0.010000003, -4.4070873)
 metadata/room_package_id = "maintenance_chair"
 
 [node name="ConnectionPorts" type="Node3D" parent="." unique_id=2093137702]
@@ -256,3 +251,20 @@ transform = Transform3D(1.1924881e-08, 0, 1, 0, 1, 0, -1, 0, 1.1924881e-08, 7.5,
 metadata/editor_preview_only = true
 metadata/runtime_hidden = true
 metadata/door_direction = "south"
+
+[node name="RoomRoof" type="Node3D" parent="."]
+position = Vector3(0, 11.9, 0)
+metadata/room_ceiling_bottom_m = 11.9
+
+[node name="RoofSection1" type="StaticBody3D" parent="RoomRoof"]
+position = Vector3(0, 0, 0)
+collision_layer = 1
+collision_mask = 0
+metadata/top_cover_occluder = true
+
+[node name="Deck" parent="RoomRoof/RoofSection1" instance=ExtResource("01_roof_visual")]
+scale = Vector3(3, 1, 3)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomRoof/RoofSection1"]
+position = Vector3(0, 0.13, 0)
+shape = SubResource("BoxShape3D_room_roof_1")

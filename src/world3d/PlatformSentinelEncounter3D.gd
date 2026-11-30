@@ -805,9 +805,9 @@ func _on_barrage_round_retired(round: Projectile3D) -> void:
 
 
 func _cancel_rounds() -> void:
-	for round: Projectile3D in _rounds.duplicate():
+	for round: Variant in _rounds.duplicate():
 		if is_instance_valid(round):
-			round.cancel()
+			(round as Projectile3D).cancel()
 	_rounds.clear()
 
 

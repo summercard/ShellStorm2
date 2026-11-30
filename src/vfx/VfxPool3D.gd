@@ -274,14 +274,17 @@ func acquire(asset_id: StringName, world_pos: Vector3, color: Color, size: float
 		return null
 	var eff: VfxEffectBase3D = null
 	var inactive_bucket: Array = _inactive[asset_id]
-	if not inactive_bucket.is_empty():
-		eff = inactive_bucket.pop_back()
-	else:
+	while eff == null and not inactive_bucket.is_empty():
+		var candidate: Variant = inactive_bucket.pop_back()
+		if is_instance_valid(candidate) and candidate.is_inside_tree() and not candidate.is_queued_for_deletion():
+			eff = candidate as VfxEffectBase3D
+	if eff == null:
 		eff = create_unpooled(asset_id)
 		if eff == null:
 			push_error("VfxPool3D: instantiate failed for '%s'" % asset_id)
 			return null
-		_spawn_parent.add_child(eff)
+		var parent := _spawn_parent if is_instance_valid(_spawn_parent) and _spawn_parent.is_inside_tree() else self
+		parent.add_child(eff)
 	eff.activate(world_pos, color, size, context)
 	_active[asset_id].append(eff)
 	# 监听 retired 信号，retire 时回收到 inactive

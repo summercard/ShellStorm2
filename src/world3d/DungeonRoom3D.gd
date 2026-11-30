@@ -711,6 +711,7 @@ var connection_ports: Array = []
 ## 本房门扇的开合方式。缺省 `lift`（升降），与既有全部关卡逐字一致；
 ## flow 关卡（远征03）由记录下发 `slide`（双扇对开，业主 2026-10-28 要求）。
 var door_opening_style := "lift"
+var door_panel_visual_scene: PackedScene
 ## 仅由 expedition_02 的关卡数据提供；空字典表示沿用默认镜头。
 var camera_profile: Dictionary = {}
 ## side -> bool。显式端口关卡中一条边只有父端为 true；子端绑定同一扇共享门。
@@ -785,6 +786,7 @@ func configure(config: Dictionary) -> void:
 	art_layer_keep_structure = bool(config.get("art_layer_keep_structure", art_layer_keep_structure))
 	connection_ports = (config.get("connection_ports", connection_ports) as Array).duplicate(true)
 	door_opening_style = str(config.get("door_opening_style", door_opening_style))
+	door_panel_visual_scene = config.get("door_panel_visual_scene") as PackedScene
 	camera_profile = (config.get("camera_profile", camera_profile) as Dictionary).duplicate(true)
 	door_endpoint_owners = (
 		config.get("door_endpoint_owners", door_endpoint_owners) as Dictionary
@@ -1554,6 +1556,19 @@ func _static_layout_contains_low_wall_asset(node: Node) -> bool:
 		if _static_layout_contains_low_wall_asset(child):
 			return true
 	return false
+
+
+## A shared room may contain an optional extension for a specific host scene.
+func _filter_optional_room_roof(layout: Node3D) -> void:
+	var host := get_parent()
+	while host != null:
+		if bool(host.get_meta("enable_optional_room_roof", false)):
+			return
+		host = host.get_parent()
+	for roof in layout.find_children("RoomRoof", "Node3D", true, false):
+		if bool(roof.get_meta("requires_room_roof_opt_in", false)):
+			roof.get_parent().remove_child(roof)
+			roof.free()
 
 
 func _declared_static_layout_wall_height_m(node: Node) -> float:
@@ -2838,6 +2853,8 @@ func _door_panel_visual(target_room_id: String, visual_scene_path := "") -> Pack
 		var port_scene := load(visual_scene_path) as PackedScene
 		if port_scene != null:
 			return port_scene
+	if door_panel_visual_scene != null and not target_room_id.is_empty():
+		return door_panel_visual_scene
 	if theme != null and theme.door_panel_visual_scene != null:
 		return theme.door_panel_visual_scene
 	if door_opening_style == RoomDoor3D.OPENING_STYLE_SLIDE:
@@ -2849,6 +2866,13 @@ func _door_panel_visual(target_room_id: String, visual_scene_path := "") -> Pack
 	):
 		return BASE99_DOOR_LIFT_PREFAB
 	return TOWER_DOOR_LEAF_PREFAB
+
+
+func _door_opening_style_for_target(target_room_id: String) -> String:
+	# 场景的下沉门样式用于共享通道。安全屋独立退局门沿用原式。
+	if target_room_id.is_empty() and door_opening_style == RoomDoor3D.OPENING_STYLE_LOWER:
+		return RoomDoor3D.OPENING_STYLE_LIFT
+	return door_opening_style
 
 
 ## 清掉门扇视觉里可能内嵌的静态碰撞。
@@ -2892,7 +2916,7 @@ func _build_door_for_port(port: Dictionary, dimensions: Vector2) -> bool:
 	if door == null:
 		push_error("通用RoomDoor3D Prefab实例化失败")
 		return false
-	door.set_opening_style(door_opening_style)
+	door.set_opening_style(_door_opening_style_for_target(target_id))
 	if str(port.get("door_visual_scene", "")) == MANOR_PLAN.BOSS_PANEL:
 		door.set_presentation_opening(width, TOWER_GEOMETRY.DOOR_CLEAR_HEIGHT_M)
 	door.configure(
@@ -3455,6 +3479,7 @@ func _build_shell() -> void:
 				# 两者都是刚体级操作（转 + 挪一件），**其余实例一件不动**。
 				_align_static_layout_to_room(static_layout)
 				if static_layout != null:
+					_filter_optional_room_roof(static_layout)
 					_raise_expedition_02_static_walls_to_ceiling(static_layout)
 					static_layout.name = (
 						"SafeRoomArtRoot" if room_id == "start" else "AuthoredLayoutArtRoot"
@@ -3498,6 +3523,7 @@ func _build_shell() -> void:
 						"walk_surface_owner",
 						"walk_surface_scene",
 						"room_wall_height_m",
+						"room_ceiling_bottom_m",
 					]:
 						# 「根优先、命中即止」向下找一层，**不是**只读根：绑定壳
 						# （99 / 远征01 的 `f00_boss_static_layout.tscn`）里房间是
@@ -6066,7 +6092,7 @@ func _build_door(direction: String, target_room_id: String, dimensions: Vector2)
 	#   不随楼层主题换材质；
 	#   其余（普通战斗房 / BOSS 房 / 入口安全房）—— 塔楼 A 套门扇，与门墙共用 +Z 约定。
 	# 原先战斗房传 null 走程序化深色方块门板；2026-09-19 起统一换成正式门扇。
-	door.set_opening_style(door_opening_style)
+	door.set_opening_style(_door_opening_style_for_target(target_room_id))
 	door.configure(
 		direction, target_room_id, theme.accent_color, _door_panel_visual(target_room_id)
 	)
@@ -7295,7 +7321,11 @@ func _adopt_static_port_door_visuals(static_layout: Node3D) -> void:
 				continue
 		if bool(door.get_meta("authored_port_visual", false)):
 			continue
-		door.set_presentation_opening(5.02, 6.225)
+		const ARMORED_DOOR_HEIGHT_M := 6.225
+		door.set_presentation_opening(5.02, ARMORED_DOOR_HEIGHT_M)
+		var closed_panel_transform := door.global_transform.translated_local(
+			Vector3.UP * ARMORED_DOOR_HEIGHT_M * 0.5
+		)
 		var panel := door.get_node("DoorPanel") as Node3D
 		var old_visual := panel.get_node_or_null("ImportedDoorVisual")
 		if old_visual != null:
@@ -7308,7 +7338,10 @@ func _adopt_static_port_door_visuals(static_layout: Node3D) -> void:
 			if leaf == null:
 				push_error("Authored port door leaf missing: %s" % source_name)
 				continue
-			leaf.reparent(imported, true)
+			var closed_leaf_transform := closed_panel_transform.affine_inverse() * leaf.global_transform
+			leaf.reparent(imported, false)
+			leaf.transform = closed_leaf_transform
+			door.apply_authored_panel_palette(leaf)
 			for body in leaf.find_children("*", "StaticBody3D", true, false):
 				(body as StaticBody3D).collision_layer = 0
 		door.set_meta("authored_port_visual", true)

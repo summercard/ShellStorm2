@@ -1,14 +1,19 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_01_low_h28/wall_corner_l_5m_h28/wall_corner_l_5m_h28_root_top3d.tscn" id="1_uhtc8"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_01_low_h28/wall_standard_5m_h28/wall_standard_5m_h28_root_top3d.tscn" id="2_i4nng"]
+[ext_resource type="PackedScene" path="res://assets/art/props/dungeon_3d/prp_corner_l_5m.tscn" id="1_uhtc8"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/common_components/wall_standard_5m/wall_standard_5m_root_top3d.tscn" id="2_i4nng"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/common_components/floor_tile_flush/floor_tile_flush_c01_root_top3d.tscn" id="3_4xnsq"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/common_components/floor_tile_flush/floor_tile_flush_c02_root_top3d.tscn" id="4_cjx40"]
 [ext_resource type="Script" path="res://src/world3d/WastelandLight3D.gd" id="900_authored_light"]
 [ext_resource type="Script" path="res://src/world3d/RoomLightSwitch3D.gd" id="901_authored_switch"]
 
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/common_components/ceiling_deck_5m/ceiling_deck_5m_visual_top3d.glb" id="01_roof_visual"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_room_roof_1"]
+size = Vector3(25, 0.26, 25)
+
 [node name="ExpeditionRoomStaticLayout" type="Node3D" unique_id=1365010487]
-metadata/room_wall_height_m = 2.8
+metadata/room_wall_height_m = 12.0
 metadata/asset_id = "EXPEDITION-GENERIC-SHELL-EXTRACTION"
 metadata/asset_version = "runtime_generated"
 metadata/authored_room_id = "extraction"
@@ -61,88 +66,114 @@ metadata/authored_room_device = "light_switch"
 
 [node name="Imported_CornerL5M_CORNER_EXTRACTION_SW" type="Node3D" parent="." unique_id=389362879 instance=ExtResource("1_uhtc8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, 12.5)
+metadata/visual_bounds_size_m = Vector3(5.15, 11.9, 5.15)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_corner = "SW"
 metadata/segment_index = 1
 metadata/material_variant = "B"
 
 [node name="Imported_CornerL5M_CORNER_EXTRACTION_SE" type="Node3D" parent="." unique_id=1859485621 instance=ExtResource("1_uhtc8")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12.5, 0, 12.5)
+metadata/visual_bounds_size_m = Vector3(5.15, 11.9, 5.15)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_corner = "SE"
 metadata/segment_index = 0
 metadata/material_variant = "A"
 
 [node name="Imported_CornerL5M_CORNER_EXTRACTION_NE" type="Node3D" parent="." unique_id=1357679712 instance=ExtResource("1_uhtc8")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 12.5, 0, -12.5)
+metadata/visual_bounds_size_m = Vector3(5.15, 11.9, 5.15)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_corner = "NE"
 metadata/segment_index = 1
 metadata/material_variant = "B"
 
 [node name="Imported_CornerL5M_CORNER_EXTRACTION_NW" type="Node3D" parent="." unique_id=1684667229 instance=ExtResource("1_uhtc8")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -12.5, 0, -12.5)
+metadata/visual_bounds_size_m = Vector3(5.15, 11.9, 5.15)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_corner = "NW"
 metadata/segment_index = 0
 metadata/material_variant = "A"
 
 [node name="WALL_east_xp40_p142_5" type="Node3D" parent="." unique_id=1159271473 instance=ExtResource("2_i4nng")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12.5, 0, 5)
+metadata/visual_bounds_size_m = Vector3(5, 11.9, 0.303)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "east"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-LOW-WALL-STANDARD-5M"
+metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/shadow_policy = "cast_and_receive"
 
 [node name="WALL_east_xp40_p147_5" type="Node3D" parent="." unique_id=903857463 instance=ExtResource("2_i4nng")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12.5, 0, 0)
+metadata/visual_bounds_size_m = Vector3(5, 11.9, 0.303)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "east"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-LOW-WALL-STANDARD-5M"
+metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/shadow_policy = "cast_and_receive"
 
 [node name="WALL_east_xp40_p152_5" type="Node3D" parent="." unique_id=1071333097 instance=ExtResource("2_i4nng")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12.5, 0, -5)
+metadata/visual_bounds_size_m = Vector3(5, 11.9, 0.303)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "east"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-LOW-WALL-STANDARD-5M"
+metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/shadow_policy = "cast_and_receive"
 
 [node name="WALL_south_yp135_p22_5" type="Node3D" parent="." unique_id=517622975 instance=ExtResource("2_i4nng")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 12.5)
+metadata/visual_bounds_size_m = Vector3(5, 11.9, 0.303)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "south"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-LOW-WALL-STANDARD-5M"
+metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/shadow_policy = "cast_and_receive"
 
 [node name="WALL_south_yp135_p27_5" type="Node3D" parent="." unique_id=1084249417 instance=ExtResource("2_i4nng")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12.5)
+metadata/visual_bounds_size_m = Vector3(5, 11.9, 0.303)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "south"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-LOW-WALL-STANDARD-5M"
+metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/shadow_policy = "cast_and_receive"
 
 [node name="WALL_south_yp135_p32_5" type="Node3D" parent="." unique_id=252473136 instance=ExtResource("2_i4nng")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 12.5)
+metadata/visual_bounds_size_m = Vector3(5, 11.9, 0.303)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "south"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-LOW-WALL-STANDARD-5M"
+metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/shadow_policy = "cast_and_receive"
 
 [node name="WALL_north_yp160_p22_5" type="Node3D" parent="." unique_id=1993741478 instance=ExtResource("2_i4nng")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -5, 0, -12.5)
+metadata/visual_bounds_size_m = Vector3(5, 11.9, 0.303)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "north"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-LOW-WALL-STANDARD-5M"
+metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/shadow_policy = "cast_and_receive"
 
 [node name="WALL_north_yp160_p27_5" type="Node3D" parent="." unique_id=478297956 instance=ExtResource("2_i4nng")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, -12.5)
+metadata/visual_bounds_size_m = Vector3(5, 11.9, 0.303)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "north"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-LOW-WALL-STANDARD-5M"
+metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/shadow_policy = "cast_and_receive"
 
 [node name="WALL_north_yp160_p32_5" type="Node3D" parent="." unique_id=1283649624 instance=ExtResource("2_i4nng")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 5, 0, -12.5)
+metadata/visual_bounds_size_m = Vector3(5, 11.9, 0.303)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "north"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-LOW-WALL-STANDARD-5M"
+metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/shadow_policy = "cast_and_receive"
 
@@ -1257,3 +1288,20 @@ metadata/side = "west"
 metadata/lane_m = 0.0
 metadata/outward = Vector2(-1, 0)
 metadata/connected = true
+
+[node name="RoomRoof" type="Node3D" parent="."]
+position = Vector3(0, 11.9, 0)
+metadata/room_ceiling_bottom_m = 11.9
+
+[node name="RoofSection1" type="StaticBody3D" parent="RoomRoof"]
+position = Vector3(0, 0, 0)
+collision_layer = 1
+collision_mask = 0
+metadata/top_cover_occluder = true
+
+[node name="Deck" parent="RoomRoof/RoofSection1" instance=ExtResource("01_roof_visual")]
+scale = Vector3(5, 1, 5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomRoof/RoofSection1"]
+position = Vector3(0, 0.13, 0)
+shape = SubResource("BoxShape3D_room_roof_1")

@@ -1595,7 +1595,7 @@ metadata/grid_unit_m = 5.0
 [node name="ThemedLayout" type="Node3D" parent="ArtComponents" unique_id=552031651]
 
 [node name="Theme_001_Wall_console" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1700080062 instance=ExtResource("6_xjioj")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -15.199999, 0.1, -11)
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -16.9, 0.1, -14.2375)
 metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -1621,7 +1621,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
 shape = SubResource("BoxShape3D_iaduv")
 
 [node name="Theme_002_ExhibitFlower" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=219699174 instance=ExtResource("6_iaduv")]
-transform = Transform3D(1.25,0,0,0,1.25,0,0,0,1.25,-15.199999,1.8,-11)
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, -16.9, 1.8, -14.2375)
 metadata/asset_id = "ENV-EXP03-MANOR-FLOWER-ARRANGEMENT"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -1642,7 +1642,7 @@ metadata/theme_placement = "馆藏陈列室"
 metadata/authored_prop_scale = 1.25
 
 [node name="Theme_004_Wall_console" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=23987345 instance=ExtResource("6_xjioj")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 17.8, 0.1, -13.8)
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 17.8, 0.1, -14.2375)
 metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -1668,7 +1668,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
 shape = SubResource("BoxShape3D_vsml6")
 
 [node name="Theme_006_WallLamp_02" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1511710890 instance=ExtResource("7_vsml6")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 17.8, 1.8, -13.8)
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 17.8, 1.8, -14.2375)
 metadata/asset_id = "ENV-EXP03-MANOR-TABLE-LAMP"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -1714,7 +1714,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68786, 0)
 shape = SubResource("BoxShape3D_s44yw")
 
 [node name="Theme_008_Wall_console" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1219805142 instance=ExtResource("6_xjioj")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -8.2, 0.1, -11.4)
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -10, 0.1, -14.38525)
 metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -1740,7 +1740,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
 shape = SubResource("BoxShape3D_c2e26")
 
 [node name="Theme_009_ExhibitFlower" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=788534844 instance=ExtResource("6_iaduv")]
-transform = Transform3D(1.25,0,0,0,1.25,0,0,0,1.25,-7.72599983,1.79999995,-11.3999996)
+transform = Transform3D(0.875, 0, 0, 0, 0.875, 0, 0, 0, 0.875, -9.6681999, 1.29, -14.38525)
 metadata/asset_id = "ENV-EXP03-MANOR-FLOWER-ARRANGEMENT"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -1761,7 +1761,7 @@ metadata/theme_placement = "馆藏陈列室"
 metadata/authored_prop_scale = 1.25
 
 [node name="Theme_010_WallLamp_03" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=977377568 instance=ExtResource("7_vsml6")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2,-8.91231823,1.79999995,-11.3999996)
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -10.498623, 1.29, -14.38525)
 metadata/asset_id = "ENV-EXP03-MANOR-TABLE-LAMP"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -1781,7 +1781,7 @@ metadata/grid_unit_m = 0.0
 metadata/theme_placement = "馆藏陈列室"
 
 [node name="Theme_011_Wall_console" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=641671431 instance=ExtResource("6_xjioj")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -5, 0.1, -11.4)
+transform = Transform3D(0, 0, -1.4, 0, 1.4, 0, 1.4, 0, 0, -19.38525, 0.1, -12.5)
 metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -1807,7 +1807,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
 shape = SubResource("BoxShape3D_dd710")
 
 [node name="Theme_012_ExhibitFlower" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=259255911 instance=ExtResource("6_iaduv")]
-transform = Transform3D(1.25,0,0,0,1.25,0,0,0,1.25,-5,1.8,-11.4)
+transform = Transform3D(0, 0, -0.875, 0, 0.875, 0, 0.875, 0, 0, -19.38525, 1.29, -12.5)
 metadata/asset_id = "ENV-EXP03-MANOR-FLOWER-ARRANGEMENT"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -1854,7 +1854,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68786, 0)
 shape = SubResource("BoxShape3D_xwojr")
 
 [node name="Theme_015_Wall_console" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1687720171 instance=ExtResource("6_xjioj")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0.1, -11.4)
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0, 0.1, -14.38525)
 metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -1880,7 +1880,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
 shape = SubResource("BoxShape3D_aymc6")
 
 [node name="Theme_017_WallLamp_05" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=682922882 instance=ExtResource("7_vsml6")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 1.8, -11.4)
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0, 1.29, -14.38525)
 metadata/asset_id = "ENV-EXP03-MANOR-TABLE-LAMP"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -1900,14 +1900,14 @@ metadata/grid_unit_m = 0.0
 metadata/theme_placement = "馆藏陈列室"
 
 [node name="WallLamp_05_Light" type="OmniLight3D" parent="ArtComponents/ThemedLayout" unique_id=1537199785]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -14.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -14.38525)
 light_color = Color(1, 0.7, 0.4, 1)
 light_energy = 2.5
 omni_range = 6.75
 omni_attenuation = 1.45
 
 [node name="Theme_018_Wall_console" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1566644223 instance=ExtResource("6_xjioj")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 5, 0.1, -11.4)
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 10, 0.1, -14.38525)
 metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -1933,7 +1933,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
 shape = SubResource("BoxShape3D_l8106")
 
 [node name="Theme_019_ExhibitFlower" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1334600408 instance=ExtResource("6_iaduv")]
-transform = Transform3D(1.25,0,0,0,1.25,0,0,0,1.25,5.47399998,1.79999995,-11.3999996)
+transform = Transform3D(0.875, 0, 0, 0, 0.875, 0, 0, 0, 0.875, 10.3318, 1.29, -14.38525)
 metadata/asset_id = "ENV-EXP03-MANOR-FLOWER-ARRANGEMENT"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -1954,7 +1954,7 @@ metadata/theme_placement = "馆藏陈列室"
 metadata/authored_prop_scale = 1.25
 
 [node name="Theme_020_WallLamp_06" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=383796448 instance=ExtResource("7_vsml6")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2,4.28768158,1.79999995,-11.3999996)
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 9.5013771, 1.29, -14.38525)
 metadata/asset_id = "ENV-EXP03-MANOR-TABLE-LAMP"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -2000,7 +2000,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68786, 0)
 shape = SubResource("BoxShape3D_q16iy")
 
 [node name="Theme_022_Wall_console" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=512141748 instance=ExtResource("6_xjioj")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 11.8, 0.1, -11.4)
+transform = Transform3D(0, 0, 1.4, 0, 1.4, 0, -1.4, 0, 0, 19.38525, 0.1, -12.5)
 metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -2026,7 +2026,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
 shape = SubResource("BoxShape3D_prpjo")
 
 [node name="Theme_023_ExhibitFlower" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=952677887 instance=ExtResource("6_iaduv")]
-transform = Transform3D(1.25,0,0,0,1.25,0,0,0,1.25,11.8,1.8,-11.4)
+transform = Transform3D(0, 0, 0.875, 0, 0.875, 0, -0.875, 0, 0, 19.38525, 1.29, -12.5)
 metadata/asset_id = "ENV-EXP03-MANOR-FLOWER-ARRANGEMENT"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -2047,7 +2047,7 @@ metadata/theme_placement = "馆藏陈列室"
 metadata/authored_prop_scale = 1.25
 
 [node name="Theme_025_Wall_console" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1673888794 instance=ExtResource("6_xjioj")]
-transform = Transform3D(-2, 0, -1.7484555e-07, 0, 2, 0, 1.7484555e-07, 0, -2, -16.4, 0.1, 10.799999)
+transform = Transform3D(0, 0, -1.4, 0, 1.4, 0, 1.4, 0, 0, -19.38525, 0.1, 0)
 metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -2073,7 +2073,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
 shape = SubResource("BoxShape3D_7ktps")
 
 [node name="Theme_027_WallLamp_08" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=809826516 instance=ExtResource("7_vsml6")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -16.4, 1.8, 10.799999)
+transform = Transform3D(0, 0, 1.4, 0, 1.4, 0, -1.4, 0, 0, -19.38525, 1.29, 0)
 metadata/asset_id = "ENV-EXP03-MANOR-TABLE-LAMP"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -2119,7 +2119,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68786, 0)
 shape = SubResource("BoxShape3D_buefa")
 
 [node name="Theme_029_Wall_console" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=694014531 instance=ExtResource("6_xjioj")]
-transform = Transform3D(-2, 0, -1.7484555e-07, 0, 2, 0, 1.7484555e-07, 0, -2, 16.199999, 0.1, 11)
+transform = Transform3D(-2, 0, 0, 0, 2, 0, 0, 0, -2, 16.8, 0.1, 14.2375)
 metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -2145,7 +2145,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
 shape = SubResource("BoxShape3D_8nlp0")
 
 [node name="Theme_030_ExhibitFlower" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=950507155 instance=ExtResource("6_iaduv")]
-transform = Transform3D(-1.25,0,-1.09278475e-07,0,1.25,0,1.09278475e-07,0,-1.25,15.7259989,1.79999995,11)
+transform = Transform3D(-1.25, 0, 0, 0, 1.25, 0, 0, 0, -1.25, 16.326, 1.7999999, 14.2375)
 metadata/asset_id = "ENV-EXP03-MANOR-FLOWER-ARRANGEMENT"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -2166,7 +2166,7 @@ metadata/theme_placement = "馆藏陈列室"
 metadata/authored_prop_scale = 1.25
 
 [node name="Theme_031_WallLamp_09" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=415352083 instance=ExtResource("7_vsml6")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2,16.9123173,1.79999995,11)
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 17.512318, 1.7999999, 14.2375)
 metadata/asset_id = "ENV-EXP03-MANOR-TABLE-LAMP"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -2186,7 +2186,7 @@ metadata/grid_unit_m = 0.0
 metadata/theme_placement = "馆藏陈列室"
 
 [node name="Theme_032_Wall_console" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1181040208 instance=ExtResource("6_xjioj")]
-transform = Transform3D(-2, 0, -1.7484555e-07, 0, 2, 0, 1.7484555e-07, 0, -2, -8.4, 0.1, 11.4)
+transform = Transform3D(-1.4, 0, 0, 0, 1.4, 0, 0, 0, -1.4, -10, 0.1, 14.38525)
 metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -2212,7 +2212,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
 shape = SubResource("BoxShape3D_7l7yg")
 
 [node name="Theme_033_ExhibitFlower" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1684628747 instance=ExtResource("6_iaduv")]
-transform = Transform3D(-1.25,0,-1.09278475e-07,0,1.25,0,1.09278475e-07,0,-1.25,-8.4,1.8,11.4)
+transform = Transform3D(-0.875, 0, 0, 0, 0.875, 0, 0, 0, -0.875, -10, 1.29, 14.38525)
 metadata/asset_id = "ENV-EXP03-MANOR-FLOWER-ARRANGEMENT"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -2233,7 +2233,7 @@ metadata/theme_placement = "馆藏陈列室"
 metadata/authored_prop_scale = 1.25
 
 [node name="Theme_035_Wall_console" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1107450205 instance=ExtResource("6_xjioj")]
-transform = Transform3D(-2, 0, -1.7484555e-07, 0, 2, 0, 1.7484555e-07, 0, -2, -3.4, 0.1, 11.4)
+transform = Transform3D(-1.4, 0, 0, 0, 1.4, 0, 0, 0, -1.4, 10, 0.1, 14.38525)
 metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -2259,7 +2259,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
 shape = SubResource("BoxShape3D_48i6q")
 
 [node name="Theme_037_WallLamp_11" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1064499431 instance=ExtResource("7_vsml6")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -3.4, 1.8, 11.4)
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 10, 1.29, 14.38525)
 metadata/asset_id = "ENV-EXP03-MANOR-TABLE-LAMP"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -2279,7 +2279,7 @@ metadata/grid_unit_m = 0.0
 metadata/theme_placement = "馆藏陈列室"
 
 [node name="Theme_038_Wall_console" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=640606925 instance=ExtResource("6_xjioj")]
-transform = Transform3D(-2, 0, -1.7484555e-07, 0, 2, 0, 1.7484555e-07, 0, -2, 0, 0.1, 11.4)
+transform = Transform3D(-1.4, 0, 0, 0, 1.4, 0, 0, 0, -1.4, 5, 0.1, 14.38525)
 metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -2305,7 +2305,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
 shape = SubResource("BoxShape3D_8fqk8")
 
 [node name="Theme_039_ExhibitFlower" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1735527923 instance=ExtResource("6_iaduv")]
-transform = Transform3D(-1.25,0,-1.09278475e-07,0,1.25,0,1.09278475e-07,0,-1.25,-0.474000037,1.79999995,11.3999996)
+transform = Transform3D(-0.875, 0, 0, 0, 0.875, 0, 0, 0, -0.875, 4.6682, 1.29, 14.38525)
 metadata/asset_id = "ENV-EXP03-MANOR-FLOWER-ARRANGEMENT"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -2326,7 +2326,7 @@ metadata/theme_placement = "馆藏陈列室"
 metadata/authored_prop_scale = 1.25
 
 [node name="Theme_040_WallLamp_12" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=475082734 instance=ExtResource("7_vsml6")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2,0.712318599,1.79999995,11.3999996)
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 5.498623, 1.29, 14.38525)
 metadata/asset_id = "ENV-EXP03-MANOR-TABLE-LAMP"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -2346,7 +2346,7 @@ metadata/grid_unit_m = 0.0
 metadata/theme_placement = "馆藏陈列室"
 
 [node name="WallLamp_12_Light" type="OmniLight3D" parent="ArtComponents/ThemedLayout" unique_id=1607611960]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 14.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.498623, 1.4, 14.38525)
 light_color = Color(1, 0.7, 0.4, 1)
 light_energy = 2.5
 omni_range = 6.75
@@ -2379,7 +2379,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68786, 0)
 shape = SubResource("BoxShape3D_j00yk")
 
 [node name="Theme_042_CollectionStand" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1355500902 instance=ExtResource("6_xjioj")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -14, 0.1, -7)
+transform = Transform3D(0, 0, -1.4, 0, 1.4, 0, 1.4, 0, 0, -19.38525, 0.1, -5)
 metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -2405,7 +2405,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
 shape = SubResource("BoxShape3D_oyob5")
 
 [node name="Theme_043_CollectionStand_Documents" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=724998946 instance=ExtResource("9_s44yw")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -13.4, 1.8, -7)
+transform = Transform3D(0, 0, -1.4, 0, 1.4, 0, 1.4, 0, 0, -19.38525, 1.29, -5.42)
 metadata/asset_id = "ENV-EXP03-MANOR-DESK-DOCUMENTS"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -2425,7 +2425,7 @@ metadata/grid_unit_m = 0.0
 metadata/theme_placement = "馆藏陈列室"
 
 [node name="Theme_044_CollectionStand_Lamp" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1958214021 instance=ExtResource("7_vsml6")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -14.6, 1.8, -7)
+transform = Transform3D(0, 0, -1.4, 0, 1.4, 0, 1.4, 0, 0, -19.38525, 1.29, -4.58)
 metadata/asset_id = "ENV-EXP03-MANOR-TABLE-LAMP"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -2465,7 +2465,7 @@ metadata/grid_unit_m = 0.0
 metadata/theme_placement = "馆藏陈列室"
 
 [node name="Theme_046_CollectionStand" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1677185523 instance=ExtResource("6_xjioj")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -14, 0.1, 7)
+transform = Transform3D(0, 0, -1.4, 0, 1.4, 0, 1.4, 0, 0, -19.38525, 0.1, 5)
 metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -2491,7 +2491,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
 shape = SubResource("BoxShape3D_54jm5")
 
 [node name="Theme_047_CollectionStand_Documents" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1843849370 instance=ExtResource("9_s44yw")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -13.4, 1.8, 7)
+transform = Transform3D(0, 0, -1.4, 0, 1.4, 0, 1.4, 0, 0, -19.38525, 1.29, 4.58)
 metadata/asset_id = "ENV-EXP03-MANOR-DESK-DOCUMENTS"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -2511,7 +2511,7 @@ metadata/grid_unit_m = 0.0
 metadata/theme_placement = "馆藏陈列室"
 
 [node name="Theme_048_CollectionStand_Lamp" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=682049911 instance=ExtResource("7_vsml6")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -14.6, 1.8, 7)
+transform = Transform3D(0, 0, -1.4, 0, 1.4, 0, 1.4, 0, 0, -19.38525, 1.29, 5.42)
 metadata/asset_id = "ENV-EXP03-MANOR-TABLE-LAMP"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -2551,7 +2551,7 @@ metadata/grid_unit_m = 0.0
 metadata/theme_placement = "馆藏陈列室"
 
 [node name="Theme_050_CollectionStand" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1800562375 instance=ExtResource("6_xjioj")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 14, 0.1, -7)
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 15.1, 0.1, -14.360625)
 metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -2577,7 +2577,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
 shape = SubResource("BoxShape3D_bxd4r")
 
 [node name="Theme_051_CollectionStand_Documents" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=609199719 instance=ExtResource("9_s44yw")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 14.6, 1.8, -7)
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 15.55, 1.375, -14.360625)
 metadata/asset_id = "ENV-EXP03-MANOR-DESK-DOCUMENTS"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -2597,7 +2597,7 @@ metadata/grid_unit_m = 0.0
 metadata/theme_placement = "馆藏陈列室"
 
 [node name="Theme_052_CollectionStand_Lamp" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1030828523 instance=ExtResource("7_vsml6")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 13.4, 1.8, -7)
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 14.65, 1.375, -14.360625)
 metadata/asset_id = "ENV-EXP03-MANOR-TABLE-LAMP"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -2637,7 +2637,7 @@ metadata/grid_unit_m = 0.0
 metadata/theme_placement = "馆藏陈列室"
 
 [node name="Theme_054_CollectionStand" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1768775964 instance=ExtResource("6_xjioj")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 14, 0.1, 7)
+transform = Transform3D(0, 0, 2, 0, 2, 0, -2, 0, 0, 19.2375, 0.1, 10.4)
 metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -2663,7 +2663,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
 shape = SubResource("BoxShape3D_klo7c")
 
 [node name="Theme_055_CollectionStand_Documents" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=548554749 instance=ExtResource("9_s44yw")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 14.6, 1.8, 7)
+transform = Transform3D(0, 0, 2, 0, 2, 0, -2, 0, 0, 19.2375, 1.8, 11)
 metadata/asset_id = "ENV-EXP03-MANOR-DESK-DOCUMENTS"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -2683,7 +2683,7 @@ metadata/grid_unit_m = 0.0
 metadata/theme_placement = "馆藏陈列室"
 
 [node name="Theme_056_CollectionStand_Lamp" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=750394289 instance=ExtResource("7_vsml6")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 13.4, 1.8, 7)
+transform = Transform3D(0, 0, 2, 0, 2, 0, -2, 0, 0, 19.2375, 1.8, 9.8)
 metadata/asset_id = "ENV-EXP03-MANOR-TABLE-LAMP"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -3715,7 +3715,7 @@ metadata/grid_unit_m = 0.0
 metadata/theme_placement = "馆藏陈列室"
 
 [node name="Theme_101_InnerExhibit_Counter" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1015374921 instance=ExtResource("6_xjioj")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -7, 0.1, -6)
+transform = Transform3D(0, 0, -1.04, 0, 1.04, 0, 1.04, 0, 0, -19.4739, 0.1, -9.7)
 metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -3741,7 +3741,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
 shape = SubResource("BoxShape3D_glj77")
 
 [node name="Theme_102_InnerExhibit_Counter_Documents" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1300919652 instance=ExtResource("9_s44yw")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.3999996, 1.8, -6)
+transform = Transform3D(0, 0, -1.04, 0, 1.04, 0, 1.04, 0, 0, -19.4739, 0.984, -10.012)
 metadata/asset_id = "ENV-EXP03-MANOR-DESK-DOCUMENTS"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -3761,14 +3761,14 @@ metadata/grid_unit_m = 0.0
 metadata/theme_placement = "馆藏陈列室"
 
 [node name="InnerExhibit_Counter_Lamp_Light" type="OmniLight3D" parent="ArtComponents/ThemedLayout" unique_id=2140513847]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.3, 1.4, -6)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -19.4739, 1.4, -9.544)
 light_color = Color(1, 0.7, 0.4, 1)
 light_energy = 2.5
 omni_range = 6.75
 omni_attenuation = 1.45
 
 [node name="Theme_104_InnerExhibit_Exhibit" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=197783431 instance=ExtResource("6_iaduv")]
-transform = Transform3D(1.25,0,0,0,1.25,0,0,0,1.25,-7,1.8,-6)
+transform = Transform3D(0, 0, -0.65, 0, 0.65, 0, 0.65, 0, 0, -19.4739, 0.984, -9.7)
 metadata/asset_id = "ENV-EXP03-MANOR-FLOWER-ARRANGEMENT"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -3861,7 +3861,7 @@ metadata/grid_unit_m = 0.0
 metadata/theme_placement = "馆藏陈列室"
 
 [node name="Theme_108_InnerExhibit_Counter" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=180190106 instance=ExtResource("6_xjioj")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -7, 0.1, 6)
+transform = Transform3D(-1.4, 0, 0, 0, 1.4, 0, 0, 0, -1.4, -5, 0.1, 14.38525)
 metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -3887,7 +3887,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
 shape = SubResource("BoxShape3D_vwyi8")
 
 [node name="Theme_109_InnerExhibit_Counter_Documents" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1715314439 instance=ExtResource("9_s44yw")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.3999996, 1.8, 6)
+transform = Transform3D(-1.4, 0, 0, 0, 1.4, 0, 0, 0, -1.4, -5.4200003, 1.29, 14.38525)
 metadata/asset_id = "ENV-EXP03-MANOR-DESK-DOCUMENTS"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -3907,7 +3907,7 @@ metadata/grid_unit_m = 0.0
 metadata/theme_placement = "馆藏陈列室"
 
 [node name="Theme_110_InnerExhibit_Counter_Lamp" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=529801148 instance=ExtResource("7_vsml6")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -7.6000004, 1.8, 6)
+transform = Transform3D(-1.4, 0, 0, 0, 1.4, 0, 0, 0, -1.4, -4.5799997, 1.29, 14.38525)
 metadata/asset_id = "ENV-EXP03-MANOR-TABLE-LAMP"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -3927,7 +3927,7 @@ metadata/grid_unit_m = 0.0
 metadata/theme_placement = "馆藏陈列室"
 
 [node name="InnerExhibit_Counter_Lamp_Light2" type="OmniLight3D" parent="ArtComponents/ThemedLayout" unique_id=1072001950]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.3, 1.4, 6)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.79, 1.4, 14.38525)
 light_color = Color(1, 0.7, 0.4, 1)
 light_energy = 2.5
 omni_range = 6.75
@@ -4006,7 +4006,7 @@ metadata/grid_unit_m = 0.0
 metadata/theme_placement = "馆藏陈列室"
 
 [node name="Theme_115_InnerExhibit_Counter" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=648679932 instance=ExtResource("6_xjioj")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 7, 0.1, -6)
+transform = Transform3D(0, 0, 1.4, 0, 1.4, 0, -1.4, 0, 0, 19.38525, 0.1, 0)
 metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -4032,7 +4032,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
 shape = SubResource("BoxShape3D_7msgd")
 
 [node name="Theme_116_InnerExhibit_Counter_Documents" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=2105949849 instance=ExtResource("9_s44yw")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 7.6000004, 1.8, -6)
+transform = Transform3D(0, 0, 1.4, 0, 1.4, 0, -1.4, 0, 0, 19.38525, 1.29, 0.42000028)
 metadata/asset_id = "ENV-EXP03-MANOR-DESK-DOCUMENTS"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -4052,14 +4052,14 @@ metadata/grid_unit_m = 0.0
 metadata/theme_placement = "馆藏陈列室"
 
 [node name="InnerExhibit_Counter_Lamp_Light3" type="OmniLight3D" parent="ArtComponents/ThemedLayout" unique_id=2030944017]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7, 1.4, -6)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.38525, 1.4, -0.21)
 light_color = Color(1, 0.7, 0.4, 1)
 light_energy = 2.5
 omni_range = 6.75
 omni_attenuation = 1.45
 
 [node name="Theme_118_InnerExhibit_Exhibit" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=224288274 instance=ExtResource("6_iaduv")]
-transform = Transform3D(1.25,0,0,0,1.25,0,0,0,1.25,7,1.8,-6)
+transform = Transform3D(0, 0, 0.875, 0, 0.875, 0, -0.875, 0, 0, 19.38525, 1.29, 0)
 metadata/asset_id = "ENV-EXP03-MANOR-FLOWER-ARRANGEMENT"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -4152,7 +4152,7 @@ metadata/grid_unit_m = 0.0
 metadata/theme_placement = "馆藏陈列室"
 
 [node name="Theme_122_InnerExhibit_Counter" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1427611581 instance=ExtResource("6_xjioj")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 7, 0.1, 6)
+transform = Transform3D(0, 0, 2, 0, 2, 0, -2, 0, 0, 19.2375, 0.1, 13.3)
 metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -4178,7 +4178,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
 shape = SubResource("BoxShape3D_phwvn")
 
 [node name="Theme_123_InnerExhibit_Counter_Documents" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=870095713 instance=ExtResource("9_s44yw")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 7.6000004, 1.8, 6)
+transform = Transform3D(0, 0, 2, 0, 2, 0, -2, 0, 0, 19.2375, 1.8, 13.9)
 metadata/asset_id = "ENV-EXP03-MANOR-DESK-DOCUMENTS"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -4198,7 +4198,7 @@ metadata/grid_unit_m = 0.0
 metadata/theme_placement = "馆藏陈列室"
 
 [node name="Theme_124_InnerExhibit_Counter_Lamp" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1504447679 instance=ExtResource("7_vsml6")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.3999996, 1.8, 6)
+transform = Transform3D(0, 0, 2, 0, 2, 0, -2, 0, 0, 19.2375, 1.8, 12.7)
 metadata/asset_id = "ENV-EXP03-MANOR-TABLE-LAMP"
 metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
@@ -4218,7 +4218,7 @@ metadata/grid_unit_m = 0.0
 metadata/theme_placement = "馆藏陈列室"
 
 [node name="InnerExhibit_Counter_Lamp_Light4" type="OmniLight3D" parent="ArtComponents/ThemedLayout" unique_id=1358452819]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7, 1.4, 6)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.2375, 1.4, 13)
 light_color = Color(1, 0.7, 0.4, 1)
 light_energy = 2.5
 omni_range = 6.75

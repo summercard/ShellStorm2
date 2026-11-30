@@ -36,14 +36,24 @@ func _run() -> void:
 	tower.player.global_position = base_spawn
 	await _tap(KEY_ESCAPE, JOY_BUTTON_START, true)
 	check(menu.is_pause_open() and tree.paused, "Esc/Start opens real pause")
-	check(menu.expedition_99_button.is_visible_in_tree() and menu.expedition_99_button.get_global_rect().end.y <= get_viewport().get_visible_rect().end.y, "base test entry fits inside viewport")
+	check(menu.scene_testing_button.is_visible_in_tree(), "scene testing entry is visible on pause main page")
 	check(menu.resume_button.has_focus(), "resume owns default focus")
-	check(menu.graphics_button.is_visible_in_tree() and menu.controls_button.is_visible_in_tree() and menu.training_range_button.is_visible_in_tree() and menu.reset_game_save_button.is_visible_in_tree(), "other pause actions remain")
+	check(menu.graphics_button.is_visible_in_tree() and menu.controls_button.is_visible_in_tree() and menu.reset_game_save_button.is_visible_in_tree(), "other pause actions remain")
+	await _tap(KEY_DOWN, JOY_BUTTON_DPAD_DOWN, false)
+	await _tap(KEY_DOWN, JOY_BUTTON_DPAD_DOWN, false)
+	check(menu.scene_testing_button.has_focus(), "directional input reaches scene testing button")
+	if not menu.scene_testing_button.has_focus():
+		get_tree().quit(1)
+		return
+	await _tap(KEY_ENTER, JOY_BUTTON_A, true)
+	check(menu.scene_testing_page.visible and not menu.main_page.visible, "scene testing opens a child page")
+	check(menu.training_range_button.is_visible_in_tree() and menu.expedition_99_button.is_visible_in_tree() and menu.expedition_99_button.get_global_rect().end.y <= get_viewport().get_visible_rect().end.y, "scene test entries fit inside viewport")
+	check(menu.training_range_button.has_focus(), "scene testing defaults to training range")
 	for i in range(6):
 		if menu.expedition_99_button.has_focus():
 			break
-		await _tap(KEY_UP, JOY_BUTTON_DPAD_UP, false)
-	check(menu.expedition_99_button.has_focus(), "directional input reaches test button")
+		await _tap(KEY_DOWN, JOY_BUTTON_DPAD_DOWN, false)
+	check(menu.expedition_99_button.has_focus(), "directional input reaches expedition 99 test button")
 	if not menu.expedition_99_button.has_focus():
 		get_tree().quit(1)
 		return

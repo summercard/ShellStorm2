@@ -8,7 +8,10 @@ static func policy(level_id: String) -> Dictionary:
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
 		if parsed is Dictionary and int(parsed.get("schema_version", 0)) == 1:
 			_policies = parsed.get("policies", {})
-	return (_policies.get(level_id, {}) as Dictionary).duplicate(true)
+	var rules := _policies.get(level_id, {}) as Dictionary
+	if rules.has("inherits"):
+		rules = _policies.get(str(rules["inherits"]), {}) as Dictionary
+	return rules.duplicate(true)
 
 static func allows(level_id: String, stable_id: String) -> bool:
 	# 历史稳定 ID 仍可被识别/读档，但退役卡不再进入新报价。

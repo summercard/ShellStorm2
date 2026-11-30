@@ -296,6 +296,7 @@ static func normalize_floor(level_id: String, floor_number: int) -> Dictionary:
 			"rotation_deg": float(raw.get("template_rotation_deg", 0.0)),
 			"floor_offset_m": float(raw.get("floor_offset_m", 0.0)),
 			"anchor_policy": str(raw.get("anchor_policy", "grid")),
+			"lock_entry_port": raw.get("lock_entry_port", false) == true,
 			"content_type": str(raw.get("content_type", "")),
 			"boss_content_id": str(raw.get("boss_content_id", "")),
 			"boss_reinforcement_plan": boss_reinforcement_plan,

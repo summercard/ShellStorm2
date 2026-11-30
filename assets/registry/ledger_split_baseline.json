@@ -1,5 +1,5 @@
 {
- "asset_count": 1502,
+ "asset_count": 1503,
  "assets": {
   "ART-PALETTE-FACILITY-LOWLIGHT-DOPAMINE": {
    "c": "场景",
@@ -1689,7 +1689,7 @@
   "ENM-BOMBER-FRUIT01": {
    "c": "敌人",
    "d": "enemies",
-   "v": "f71d66c5b64b89b48cda577185178ae9071fa04b74ce82dd9988bd21f6097008"
+   "v": "907fba01cb19fa7cc8589c353764546f30b57d5cd6376818bbbd788a90310d5b"
   },
   "ENM-BOMBER-GRENAT01": {
    "c": "敌人",
@@ -1744,7 +1744,7 @@
   "ENM-BOSS-MONITOR002-3D": {
    "c": "敌人",
    "d": "enemies",
-   "v": "8c480f435a3c46c29e46d5d00675a8234223b95e14fed2bfda70460f1e7503ce"
+   "v": "8085ee9fd99e8fb55ca8ee476ee34b8478d4c3c607ec082bc2e6e77d051e55df"
   },
   "ENM-BOSS-PLATFORM-SENTINEL-3D": {
    "c": "敌人",
@@ -1754,7 +1754,7 @@
   "ENM-BOSS-PLATFORM-SENTINEL-ARTICULATED-GRAPPLE": {
    "c": "敌人",
    "d": "enemies",
-   "v": "0d5040351ca5cb2736e42cf7f5d58d62022cc1e61f98ad482d8340af16d2f125"
+   "v": "44edb6bce4b51b620fef14f62a0b033434983b64911bdbdc04f33314ab00b5a0"
   },
   "ENM-BOSS-PLATFORM-SENTINEL-CORNER-BEACON": {
    "c": "敌人",
@@ -1844,7 +1844,7 @@
   "ENM-MELEE-FUNGBOAR01": {
    "c": "敌人",
    "d": "enemies",
-   "v": "eef03b217f288415d27ced7a30bc45868f82a7968d6e7bace39fcaa2b013b77e"
+   "v": "3512aa1e4aa60a78c5895adf3fc704d1b63161fe416a63e567a6d8d36e90defc"
   },
   "ENM-MELEE-KEYBULLET01": {
    "c": "敌人",
@@ -1864,12 +1864,12 @@
   "ENM-NORMAL-FAT-ZOMBIE03": {
    "c": "敌人",
    "d": "enemies",
-   "v": "96774661a5aaa22ce6679d6a8de4c020fa53375c96ccf47ac453937ce6bca75e"
+   "v": "dfc5be2868880d333c83f7eebae6ee5e78279acaa9283c9debeb1002cbef782d"
   },
   "ENM-NORMAL-FAT-ZOMBIE21": {
    "c": "敌人",
    "d": "enemies",
-   "v": "a1a4363d23b9692b4781cb86fa19b7eeb8f419ef21f3e11b2316c3dc396487e5"
+   "v": "7b0779e90ada0e3833f235a8836cf64ffb4a5b4f2965a1c6fed940757249dccd"
   },
   "ENM-NORMAL-GUNNUT01": {
    "c": "敌人",
@@ -1924,7 +1924,7 @@
   "ENM-RANGED-SPORESHOOTER01": {
    "c": "敌人",
    "d": "enemies",
-   "v": "bc74e7efe5498f6b04a0301d8eb3f307c4cf71b91a2ec8f620c3711c83523751"
+   "v": "afb4f53e4ef5c1c85786371118f8b3454cec8512e61283ff90d9961300ed3a1e"
   },
   "ENM-RANGED-VETERANKIN01": {
    "c": "敌人",
@@ -2704,12 +2704,12 @@
   "ENV-EXPEDITION-BOSS-B-EXIT-LEAF-A": {
    "c": "场景",
    "d": "scenes",
-   "v": "cd29d8ba61c563d95fd0e8a8f412a946742e8db8f97a8dde63fdbfbdd5038f68"
+   "v": "6a20fa9b3b8a8dcd440ae7173460459ee3762c0007d67caefc33487447a4658b"
   },
   "ENV-EXPEDITION-BOSS-B-EXIT-LEAF-B": {
    "c": "场景",
    "d": "scenes",
-   "v": "660a1b2d8a23e1df109bf0bd2ea63111f8ba73ff5fc5f15344d75eeb1f2f1a47"
+   "v": "8679ebe27ddc6cceeecae33be03e51011bec620de709397eff7b77af9f8019fe"
   },
   "ENV-EXPEDITION-BOSS-B-EXIT-PASSAGE": {
    "c": "场景",
@@ -2880,6 +2880,11 @@
    "c": "场景",
    "d": "scenes",
    "v": "4a074a97f09c8ba66dfacc6a0753573cc8eedcda6410bf191468e890f46af41b"
+  },
+  "ENV-EXPEDITION-L01-DOOR-LEAF": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "faf1b93539b19107e747c908653cd92975faaf5f0f4446d6131004ffbad651a4"
   },
   "ENV-EXPEDITION-L01-L-CORRIDOR": {
    "v": "74db9a3149e9a142c3202cec58aff1e0fc32e7ff150ea8373faceda0c2d65834",
@@ -6189,7 +6194,7 @@
   "ENV-TOWER-DOOR-LEAF-5M": {
    "c": "场景",
    "d": "scenes",
-   "v": "5f99845a37b631e2cafb329d67782ad533a22baaa864706450b9043bef9db66f"
+   "v": "d070b530b041b9f39e64ce05bce23e99d152a95967dd3b40bf546c74ac95983b"
   },
   "ENV-TOWER-FLOOR-TILE-5M": {
    "c": "场景",
@@ -7094,7 +7099,7 @@
   "VFX-GOO-HIT-3D": {
    "c": "特效",
    "d": "vfx",
-   "v": "828f3670bb416e441e8ddf377527891bc9503a4cb22a698f4d81a906daaf8a30"
+   "v": "aef58f57f24b8d01259df732224b8c3acf3643aa85c95bc0c3e39efba5499b35"
   },
   "VFX-HAZARD-FIELD-3D": {
    "c": "特效",
@@ -7139,7 +7144,7 @@
   "VFX-MELEE-IMPACT-3D": {
    "c": "特效",
    "d": "vfx",
-   "v": "21f07f96f63bc9e0f264eff0b135f73034556df658beb6d85c23caa67f35784e"
+   "v": "cd8a1856bb594dbf4999e4e92990f89f7401886c56e89f55b6c9c04c387f25b8"
   },
   "VFX-MELEE-SLASH-3D": {
    "c": "特效",
@@ -7149,7 +7154,7 @@
   "VFX-METAL-SPARK-HIT-3D": {
    "c": "特效",
    "d": "vfx",
-   "v": "d9382e324704fd95e0a5c05f3177b7a7ebd297a183729f59470984e5097328a7"
+   "v": "6eabde97d717a4afa26d0fec12a3de52dafc8c3f8b3d34f6b5edbc65f81d6e5b"
   },
   "VFX-MONSTER-ROAR-ICON-3D": {
    "c": "特效",
@@ -7165,6 +7170,11 @@
    "c": "特效",
    "d": "vfx",
    "v": "f9207ed0d7cc0de2eb9a1706c31d7e005e8b1e39f15b344087bc0c9c669bf006"
+  },
+  "VFX-PLAYER-AIM-BEAM-3D": {
+   "v": "1137b00d914fc7a967f5b1c8d499823daf1eb00ab7fa37cde6c14c8b41cbf055",
+   "c": "特效",
+   "d": "vfx"
   },
   "VFX-PLAYER-FLASHLIGHT-3D": {
    "c": "特效",
@@ -7505,18 +7515,13 @@
    "c": "武器",
    "d": "weapons",
    "v": "918186220c780d9577a3613bed28f1296566d34b936419730c330b714d4d0bab"
-  },
-  "VFX-PLAYER-AIM-BEAM-3D": {
-   "v": "1137b00d914fc7a967f5b1c8d499823daf1eb00ab7fa37cde6c14c8b41cbf055",
-   "c": "特效",
-   "d": "vfx"
   }
  },
  "captured_at": "2026-11-24",
  "category_counts": {
   "角色": 26,
   "敌人": 62,
-  "场景": 859,
+  "场景": 860,
   "场景道具": 52,
   "基地资产包": 114,
   "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_rug_lounge/env_manor_rug_lounge_root_top3d.tscn": 1,
@@ -7533,29 +7538,29 @@
   "音乐": 9
  },
  "column_digests": {
-  "1": "571cc72deef5bece27811487e17c498fc0f18fc454b00893229f94a14765c0b3",
-  "2": "e3c660c2d44f47ac57f72a9b6ffcbbe2aa2ed976c66685049f97845bc62ebd6a",
-  "3": "b26460517d43715e242746b0b9015bfe2552d58c1ec5adcfa71178d47107394d",
-  "4": "501b6dd6c4792ab1acad7de054861ed5ee222a74c3528db56ab6a952ee61dad7",
-  "5": "99502cfffa8d461f44f71df2f8e9fabf4265f42616b812ee4949e722d334acc7",
-  "6": "d2160b901c5b049c04888937f8628472cf9cbfbfab28cd2eaf5e6a5400d48e31",
-  "7": "2302f78d0979a325faf39f34a81321d0d77040079fb683cc23c70eda40781dac",
-  "8": "31ee2cf2eb4025ac8157b142981e842dd20daac59f063597de853e035af85082",
-  "9": "944de3fe706c465973d41290babce0ebde8aeedd9c5699320fecad2e12dacfbf",
-  "10": "1aadc07092f327e29c235d9e740f0c46d227e3e168462da67264d3bf915dd1c0",
-  "11": "6a78a61a0da16124e8810d266d605d25adaa17d73d268e4622653d19faa1e2f9",
-  "12": "26b87d8a0d58f6c7b479e0ce8893fad8b25f6bf84ae3a33d9965126a4710559a",
-  "13": "60e3b43be968b5f35b29d0583cf15bbc35bf4d6f5148719a96a6293e5e63ec41",
-  "14": "00bce6e06fe47784d075d86a30c52ec84b57010c3d3f46d4805f4d270bd829f6",
-  "15": "ea70933568196cb54f468e00207c7554ea1730ce5f27d4d69c6d5d2f85e579ee",
-  "16": "c7606457a7f87cc5daa12324c713bf6dc16c97f1d84b38666d7dc4ac06c2894a",
-  "17": "7a7e3932eb5a0f144104eac29fade9d0256e7559a001ace19e923e239f63bfc2",
-  "20": "c6e64f58cf211124340e0bc7f5ee86944bb5c227447af0e6089d361cfafcd6cf",
-  "21": "9ec8b8d854a23326c4f398f239cfb8056a551e9876e50d14530ef756250a1457",
-  "22": "96a54ad680a4da247983917ed590cae5a5ae6fa8c2e7bf84d16bb30ce09c52c1",
-  "23": "89712abf74a360438839919d2d5227574d202ffd3ef2a6a06b2db8e5226690d1",
-  "24": "3cc91599260b73e044ebe8dcb77d05638bfc8b23f3edf98072d3d84b835aa469",
-  "25": "9b36978fb3a893f6bee648dde543f1adf4ff83dfc9dbdbc090ad1ef7293de7ff"
+  "1": "566e14e66ee8f49ee82b43ded1533a2f9acb1f3e1a779dbe7bf9f038e802ffd1",
+  "2": "6cf9eb91acc0e83304cd0469cd006d4028ef0f7ec2c197af621e30c6b5ba5c6e",
+  "3": "67ce5c57656f03163f13182fe6c2d9bc58cef6ffa8d1cbfd9c34a0e94f66b855",
+  "4": "b2c0f9f479311abbf43a6468312e66a8e01a515c1dd33fdc980637904df9130e",
+  "5": "d26f7f675022029c9dacf78647e902cec85d6061029f401e2d56bee07403fc0b",
+  "6": "b92b8cddb009c1a1a745f5bf3c5e82fd7fe24aa8ef6ed5609e2cdb4417e1f730",
+  "7": "04508ec843a008683fac55e5298245b992ea2f95910baea1fa1f453166feef75",
+  "8": "3358bdc7c4ee8305c2fefec805fc5d252e5eac495678be9debd2948846515cdb",
+  "9": "9b0b3a13970474fb563f74f8d26345e3a03624a7e42ce88f2f94fe05aca4a645",
+  "10": "eb0cbe3cf003e3fabfbf1aae2042be001d91600671a45071e4be2a2dc42a9e5f",
+  "11": "433f90088903da22d6a739b47a6f9b6561909d58eb63d711091da5a3fd9ad0de",
+  "12": "67ba242ba02b226ea493d03c681ad90aad1395894d69225c70e22984e5455de1",
+  "13": "fba228fdb6db334e280d5cd47bee2eb94b4b22853d4b7fc8f00f37326a0d50cf",
+  "14": "44fc332250e234223569630f106aadfd226b3081a1bb70cf0993901cbb951526",
+  "15": "d1d2a285a7c35f29c41e3e85a453ec990715c0f238402cf07dbd9b951c1dbdcd",
+  "16": "7f59756292d5a4e394bcfd07971f8bf9883bb632f804ad71586bdf77ef0928b9",
+  "17": "e76452e21373fd14a538f1f9c8fb3dc8dab4d3d04012ed8bc89338259a074dcc",
+  "20": "6da8c4879f10cfd88f22a836f4ed2d8ed714dc051714ff7bd93fd5130ae09bea",
+  "21": "843e6189ac65256940e21a8a2ca9a6c3556c6e2cd4d43d47ee140ac639ebac3f",
+  "22": "f5ff6ce9b2a62da28b780784aab49167789804a2e03d7c8cdc86e20201fcad18",
+  "23": "6566b68c77bad6c1115604dc766a35df8410c947df197e9cac237710a1c88691",
+  "24": "5496eaa56140d1d2f56541c8b6b867b19015d06fbb4cef8d2aee9d5b6134aece",
+  "25": "e0dec55915c3f902657208c5bc9d2909259e1b6d634f6aaf0dc532d42f2f618d"
  },
  "columns": [
   "AssetID",
@@ -7732,7 +7737,7 @@
   "3D-敌人": "88fedfcd0603cd92aca2574df6e88ca7a7243ac03df105e42dd678a939dd1814",
   "3D-武器": "507f387042335d14fc4782386a2c083e509e0f530ba4997293cebf0b925c19f2",
   "3D-物品": "9fc161a00357ebe1d3d2054de92ddcb04f16e1d8a7ba797e2da2183175a2845f",
-  "3D-特效": "bc291938c12178c8de4cbd7d02c48d88c2cd9fee34689b3abdd60dd24441b9d2",
+  "3D-特效": "931d628961380ab512e0bf802a715db38efc29f5788a163a65c1f07d5ab563cc",
   "3D-角色": "3f2ee8eb49eab5f4986a636dce574020c47599ec49bd6e5525a914f334cb9411",
   "3D-设施": "878b6c589b6249493dec3c8e36a95c0d3b3ffa364f8831270c714c0d3625839b",
   "3D-道具": "25f7d8ed65aa88d7f01ff468c43c35601d5e24d9bb0eab1e2c45d3e183866d40",

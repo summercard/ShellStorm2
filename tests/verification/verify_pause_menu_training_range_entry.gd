@@ -44,13 +44,26 @@ func _check_compat_base(failures: Array[String]) -> void:
 	else:
 		if not base_pause.is_training_range_available():
 			failures.append("training range entry is not available in the compat base")
-		var button := base_pause.get_node_or_null(
-			"Center/Panel/Margin/MainPage/TrainingRangeButton"
+		var scene_button := base_pause.get_node_or_null(
+			"Center/Panel/Margin/MainPage/SceneTestingButton"
 		) as Button
-		if button == null:
-			failures.append("pause menu has no training range button")
-		elif button.visible and button.disabled:
-			failures.append("training range button is disabled while in the compat base")
+		if scene_button == null:
+			failures.append("pause menu has no scene testing button")
+		elif scene_button.visible and scene_button.disabled:
+			failures.append("scene testing button is disabled while in the compat base")
+		else:
+			scene_button.emit_signal("pressed")
+			await get_tree().process_frame
+			if not base_pause.scene_testing_page.visible or base_pause.main_page.visible:
+				failures.append("scene testing button does not open its child page")
+			if base_pause.get_node_or_null(
+				"Center/Panel/Margin/SceneTestingPage/TrainingRangeButton"
+			) == null:
+				failures.append("scene testing page has no training range entry")
+			if base_pause.get_node_or_null(
+				"Center/Panel/Margin/SceneTestingPage/Expedition99Button"
+			) == null:
+				failures.append("scene testing page has no expedition 99 entry")
 	for facility in get_tree().get_nodes_in_group("base_facility"):
 		if not base.is_ancestor_of(facility):
 			continue

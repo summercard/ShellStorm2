@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://jjkr2db3qd3o"]
 
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/cable_coil/cable_coil_root_top3d.tscn" id="1_vf3xf"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/ceiling_deck_40m/ceiling_deck_40m_root_top3d.tscn" id="2_pix2k"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/repair_island/repair_island_root_top3d.tscn" id="9_pgw6g"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/corner_guard/corner_guard_root_top3d.tscn" id="10_aixpn"]
@@ -16,25 +15,23 @@
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/server_rack_b/server_rack_b_root_top3d.tscn" id="20_gpaui"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/server_rack_c/server_rack_c_root_top3d.tscn" id="21_p1k2n"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/server_rack_d/server_rack_d_root_top3d.tscn" id="22_ciugn"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/server_bus/server_bus_root_top3d.tscn" id="23_6a7bx"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/service_cart/service_cart_root_top3d.tscn" id="24_j4xj8"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/cable_reel/cable_reel_root_top3d.tscn" id="25_6ew6e"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/service_terminal/service_terminal_root_top3d.tscn" id="26_3xlq3"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/shelf/shelf_root_top3d.tscn" id="27_3glxw"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/shelving/shelving_root_top3d.tscn" id="28_tx3c8"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/wall_screen/wall_screen_root_top3d.tscn" id="30_0lgf0"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/wall_service/wall_service_root_top3d.tscn" id="31_v5l3j"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/workbench_a/workbench_a_root_top3d.tscn" id="33_ksar3"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/workbench_b/workbench_b_root_top3d.tscn" id="34_ar6dn"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_01_low_h28/wall_corner_l_5m_h28/wall_corner_l_5m_h28_root_top3d.tscn" id="35_ph377"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_01_low_h28/wall_standard_5m_h28/wall_standard_5m_h28_root_top3d.tscn" id="36_qt5y6"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_01_low_h28/wall_door_5m_h28/wall_door_5m_h28_root_top3d.tscn" id="37_3logn"]
+[ext_resource type="PackedScene" path="res://assets/art/props/dungeon_3d/prp_corner_l_5m.tscn" id="35_ph377"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/common_components/wall_standard_5m/wall_standard_5m_root_top3d.tscn" id="36_qt5y6"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/common_components/wall_door_5m/wall_door_5m_root_top3d.tscn" id="37_3logn"]
 [ext_resource type="PackedScene" path="res://assets/art/props/dungeon_3d/prp_wasteland_light_root_top3d.tscn" id="38_7me4y"]
 [ext_resource type="PackedScene" path="res://assets/art/props/dungeon_3d/prp_room_light_switch_root_top3d.tscn" id="40_ft4y7"]
 [ext_resource type="PackedScene" uid="uid://240efj44ame1" path="res://assets/art/environments/tower_zones/expedition/runtime/common_components/secret_door/secret_door_root_top3d.tscn" id="42_3y156"]
 
 [node name="ExpeditionRoomStaticLayout" type="Node3D" unique_id=192594339]
-metadata/room_wall_height_m = 2.8
+metadata/room_ceiling_bottom_m = 16.93142
+metadata/room_wall_height_m = 12.0
 metadata/asset_id = "ENV-EXPEDITION-L01-DB-ROOM-TYPE-LAYOUT"
 metadata/asset_version = "v014"
 metadata/authored_room_id = "room_06"
@@ -61,11 +58,6 @@ metadata/static_layout_only = true
 metadata/dynamic_runtime_owned = Array[String](["RoomDoor3D", "RoomTrigger", "RuntimeDetail", "NavigationRegion3D"])
 metadata/connection_port_count = 2
 metadata/authored_room_devices = true
-
-[node name="ENV-EXPEDITION-L01-DB-CABLE_COIL_WALL" parent="." unique_id=1647759201 instance=ExtResource("1_vf3xf")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -8.9, 3.5135, -19.66)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-CABLE_COIL"
-metadata/authored_slot_role = "room_type_component"
 
 [node name="ENV-EXPEDITION-L01-DB-CEILING_DECK_-2" parent="." unique_id=1978805913 instance=ExtResource("2_pix2k")]
 transform = Transform3D(-4.3711374e-08, 0, 8.422764, 0, 1, 0, -0.9999997, 0, -3.681707e-07, -1.0166388, 16.93142, -8.9436604e-08)
@@ -399,11 +391,6 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -13.
 metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-SERVER_RACK_D"
 metadata/authored_slot_role = "room_type_component"
 
-[node name="ENV-EXPEDITION-L01-DB-REAR_SERVER_BUS" parent="." unique_id=658599092 instance=ExtResource("23_6a7bx")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -13.595997, 0.02, 11)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-SERVER_BUS"
-metadata/authored_slot_role = "room_type_component"
-
 [node name="ENV-EXPEDITION-L01-DB-REAR_SERVICE_CART_00" parent="." unique_id=678466915 instance=ExtResource("24_j4xj8")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -12.057522, -0.0085, 16.5)
 metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-SERVICE_CART"
@@ -454,16 +441,6 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3.97
 metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-SHELVING"
 metadata/authored_slot_role = "room_type_component"
 
-[node name="ENV-EXPEDITION-L01-DB-WALL_SCREEN_BANK" parent="." unique_id=115457329 instance=ExtResource("30_0lgf0")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11.655, 3.525, -17.73)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-WALL_SCREEN"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="ENV-EXPEDITION-L01-DB-WALL_SERVICE_RUN" parent="." unique_id=978343926 instance=ExtResource("31_v5l3j")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.035, 3.05, 3.6192013e-08)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-WALL_SERVICE"
-metadata/authored_slot_role = "room_type_component"
-
 [node name="ENV-EXPEDITION-L01-DB-WORKBENCH_L_EAST" parent="." unique_id=261412314 instance=ExtResource("33_ksar3")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10.756401, 0.045, -12.360362)
 metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-WORKBENCH_A"
@@ -512,88 +489,88 @@ metadata/material_variant = "A"
 
 [node name="GenericShell_WALL_west_xm145_m177_5" parent="." unique_id=2144895701 instance=ExtResource("36_qt5y6")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 10, 0, -12.5)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "east"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-LOW-WALL-STANDARD-5M"
+metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
-metadata/shadow_policy = "cast_and_receive"
 
 [node name="GenericShell_WALL_west_xm145_m172_5" parent="." unique_id=1407423207 instance=ExtResource("36_qt5y6")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 10, 0, -7.5)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "east"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-LOW-WALL-STANDARD-5M"
+metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
-metadata/shadow_policy = "cast_and_receive"
 
 [node name="GenericShell_WALL_west_xm140_m157_5" parent="." unique_id=257555451 instance=ExtResource("36_qt5y6")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 5, 0, 7.5)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "east"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-LOW-WALL-STANDARD-5M"
+metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
-metadata/shadow_policy = "cast_and_receive"
 
 [node name="GenericShell_WALL_west_xm140_m152_5" parent="." unique_id=1963818234 instance=ExtResource("36_qt5y6")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 5, 0, 12.5)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "east"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-LOW-WALL-STANDARD-5M"
+metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
-metadata/shadow_policy = "cast_and_receive"
 
 [node name="GenericShell_WALL_east_xm120_m177_5" parent="." unique_id=1040049584 instance=ExtResource("36_qt5y6")]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -15, 0, -12.5)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "west"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-LOW-WALL-STANDARD-5M"
+metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
-metadata/shadow_policy = "cast_and_receive"
 
 [node name="GenericShell_WALL_east_xm120_m172_5" parent="." unique_id=1595389717 instance=ExtResource("36_qt5y6")]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -15, 0, -7.5)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "west"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-LOW-WALL-STANDARD-5M"
+metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
-metadata/shadow_policy = "cast_and_receive"
 
 [node name="GenericShell_WALL_east_xm120_m167_5" parent="." unique_id=2134516836 instance=ExtResource("36_qt5y6")]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -15, 0, -2.5)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "west"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-LOW-WALL-STANDARD-5M"
+metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
-metadata/shadow_policy = "cast_and_receive"
 
 [node name="GenericShell_WALL_east_xm120_m162_5" parent="." unique_id=1743907916 instance=ExtResource("36_qt5y6")]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -15, 0, 2.5)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "west"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-LOW-WALL-STANDARD-5M"
+metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
-metadata/shadow_policy = "cast_and_receive"
 
 [node name="GenericShell_WALL_east_xm120_m157_5" parent="." unique_id=960473607 instance=ExtResource("36_qt5y6")]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -15, 0, 7.5)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "west"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-LOW-WALL-STANDARD-5M"
+metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
-metadata/shadow_policy = "cast_and_receive"
 
 [node name="GenericShell_WALL_east_xm120_m152_5" parent="." unique_id=545543022 instance=ExtResource("36_qt5y6")]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -15, 0, 12.5)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "west"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-LOW-WALL-STANDARD-5M"
+metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
-metadata/shadow_policy = "cast_and_receive"
 
 [node name="GenericShell_WALL_south_ym185_m137_5" parent="." unique_id=1747313046 instance=ExtResource("36_qt5y6")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 2.5, 0, -20)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "north"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-LOW-WALL-STANDARD-5M"
+metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
-metadata/shadow_policy = "cast_and_receive"
 
 [node name="GenericShell_DOORWALL_south_ym185_m132_5" parent="." unique_id=1321452573 instance=ExtResource("37_3logn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -20)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "north"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-LOW-WALL-DOOR-5M"
+metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-DOOR-5M"
 metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/authored_door_wall_promoted = true
-metadata/shadow_policy = "cast_and_receive"
 
 [node name="CameraOnlyDoorWall_North_I00" type="StaticBody3D" parent="." unique_id=999946804]
 process_mode = 3
@@ -606,24 +583,24 @@ metadata/tower_wall_direction = "north"
 
 [node name="GenericShell_WALL_south_ym185_m127_5" parent="." unique_id=1759084422 instance=ExtResource("36_qt5y6")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -7.5, 0, -20)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "north"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-LOW-WALL-STANDARD-5M"
+metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
-metadata/shadow_policy = "cast_and_receive"
 
 [node name="GenericShell_WALL_north_ym160_m142_5" parent="." unique_id=1180714516 instance=ExtResource("36_qt5y6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 5)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "south"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-LOW-WALL-STANDARD-5M"
+metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
-metadata/shadow_policy = "cast_and_receive"
 
 [node name="GenericShell_WALL_north_ym145_m127_5" parent="." unique_id=1790102119 instance=ExtResource("36_qt5y6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, 20)
+metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "south"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-LOW-WALL-STANDARD-5M"
+metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
-metadata/shadow_policy = "cast_and_receive"
 
 [node name="ConnectionPorts" type="Node3D" parent="." unique_id=382789837]
 metadata/connection_port_count = 2
@@ -667,7 +644,7 @@ collision_layer = 0
 metadata/authored_room_device = "wall_switch"
 
 [node name="SecretDoor_S2" parent="." unique_id=1165222136 instance=ExtResource("42_3y156")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 14.600006, 0, 7.5)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 4.5357294, 0, 7.5)
 metadata/secret_site_id = "S2"
 metadata/secret_pair_id = 0
 metadata/secret_role = "exit"

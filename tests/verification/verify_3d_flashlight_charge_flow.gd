@@ -35,8 +35,10 @@ func _ready() -> void:
 
 	# 1. §10.6 #1 — 99F基地内保持进入时电量，2秒不掉电且不自动充电
 	await _assert_charge_no_drain_in_facility(flashlight, failures)
+	_assert_expedition_entry_policy(player, flashlight, failures)
 	# 2. §10.6 #2 — 出基地开启后掉电,关闭立刻停止
 	await _assert_drain_and_stop(flashlight, dungeon, failures)
+	_assert_nine_minute_cells(flashlight, dungeon, failures)
 	# 3. 基地外短时使用后关灯再开,未满 2% 的耗电不能被退回
 	await _assert_toggle_preserves_partial_drain(flashlight, failures)
 	# 4. §10.6 #4 — 0% 自动关 + depleted 信号
@@ -61,7 +63,7 @@ func _ready() -> void:
 	await _assert_reveal_multiplier(flashlight, dungeon, failures)
 
 	if failures.is_empty():
-		var summary := "13/13 OK: facility pause without auto-charge, drain/stop, toggle preservation, depleted, batteries, visual module profiles, persisted module hydration, HUD, shop, checkpoints, module persistence and reveal"
+		var summary := "15/15 OK: facility pause without auto-charge, expedition entry policy, drain/stop, three 180s cells, toggle preservation, depleted, batteries, visual module profiles, persisted module hydration, HUD, shop, checkpoints, module persistence and reveal"
 		print("VERIFY_3D_FLASHLIGHT_CHARGE_FLOW_OK: %s" % summary)
 		get_tree().quit(0)
 		return
@@ -118,6 +120,27 @@ func _assert_charge_no_drain_in_facility(flashlight: PlayerFlashlight3D, failure
 	# 在测试 2 单独验证。
 
 
+## 用真实手电验证共用进场命令，不加载整套地图资源。
+func _assert_expedition_entry_policy(player: Player3D, flashlight: PlayerFlashlight3D, failures: Array[String]) -> void:
+	var assembler := TowerDescent3D.new()
+	assembler.player = player
+	flashlight.set_light_enabled(false)
+	flashlight.set_charge_ratio(0.37)
+	assembler._apply_expedition_entry_flashlight()
+	if flashlight.is_light_enabled():
+		failures.append("Non-expedition assembler must not turn on the flashlight")
+	assembler.expedition_mode = true
+	assembler._apply_expedition_entry_flashlight()
+	if not flashlight.is_light_enabled() or not is_equal_approx(flashlight.get_charge_ratio(), 0.37):
+		failures.append("Expedition entry must turn on the flashlight without refilling it")
+	flashlight.set_charge_ratio(0.0)
+	assembler._apply_expedition_entry_flashlight()
+	if flashlight.is_light_enabled() or not flashlight.is_depleted():
+		failures.append("Expedition entry must not turn on or refill a depleted flashlight")
+	flashlight.restore_charge(1.0)
+	assembler.free()
+
+
 # 2. §10.6 #2
 func _assert_drain_and_stop(flashlight: PlayerFlashlight3D, dungeon: Dungeon3D, failures: Array[String]) -> void:
 	# 只关心"开启后第一个 2% 步进"的信号,HUD 显示细节同理。
@@ -135,29 +158,29 @@ func _assert_drain_and_stop(flashlight: PlayerFlashlight3D, dungeon: Dungeon3D, 
 		time_label = panel.find_child("BatteryTimeLabel", true, false) as Label
 	if panel == null or panel.find_children("BatteryCell_*", "Panel", false, false).size() != 3 or time_label == null:
 		failures.append("Avatar battery cells / BatteryTimeLabel missing")
-	# 让 _tick_battery_blink 至少跑一次,time label 才会从"FULL · 基地内"切到"05:00"。
+	# 让 _tick_battery_blink 至少跑一次，HUD 开始显示倒计时。
 	await get_tree().process_frame
 	# 首个 2% 步进前采样剩余时间 / 时间文本,1 秒后再采样。
-	# 这条专门防"每 6 秒跳一次"的回归:ratio 应仍为 100%,但 secs 应已下降约 1。
+	# 防倒计时跟随内部步进跳秒：ratio 仍为 100%，但秒数应已下降。
 	var secs_at_t0 := flashlight.get_estimated_remaining_seconds()
 	var time_text_t0 := time_label.text if time_label != null else ""
-	if secs_at_t0 <= 0.0 or secs_at_t0 >= 320.0:
+	if secs_at_t0 < 539.0 or secs_at_t0 > 540.0 + 0.00001:
 		failures.append("Remaining seconds out of range at start (got %f)" % secs_at_t0)
 	await _wait_physics(1.0)
 	var ratio_after_1s := flashlight.get_charge_ratio()
 	var secs_at_t1 := flashlight.get_estimated_remaining_seconds()
 	var time_text_t1 := time_label.text if time_label != null else ""
 	if ratio_after_1s < 1.0:
-		failures.append("Charge dropped within 1s, first 2%% step expected near 6s (got %f)" % ratio_after_1s)
+		failures.append("Charge dropped within 1s, first 2%% step expected near 10.8s (got %f)" % ratio_after_1s)
 	if secs_at_t1 >= secs_at_t0 - 0.5:
 		failures.append("Remaining seconds did not drop over 1s (t0=%f, t1=%f)" % [secs_at_t0, secs_at_t1])
 	if time_label != null and time_text_t0 == time_text_t1:
 		failures.append("BatteryTimeLabel did not tick between t=0 and t=1s (both '%s')" % time_text_t0)
-	# 2% step 验证: 基础档满电大约 300 秒耗尽(每 2% 一格,共 50 格)；每格约 6 秒。
-	# 此前已等了 1 秒,这里再跑 6 秒,首个 2% 步进应已发生,且幅度不应超过 2% ± 浮点误差。
+	# 内部 2% 步进间隔为 10.8 秒，不等于 HUD 的 180 秒一格。
+	# 此前已等 1 秒，再跑 11 秒，只应发生一次 2% 步进。
 	var ratio_before := flashlight.get_charge_ratio()
 	var saw_step := false
-	for _i in 360:  # 6s @ 60Hz
+	for _i in 660:  # 11s @ 60Hz
 		await get_tree().physics_frame
 		var current := flashlight.get_charge_ratio()
 		var delta := ratio_before - current
@@ -167,24 +190,55 @@ func _assert_drain_and_stop(flashlight: PlayerFlashlight3D, dungeon: Dungeon3D, 
 			saw_step = true
 		ratio_before = current
 	if not saw_step:
-		failures.append("No 2%% drain step observed within 7 seconds")
+		failures.append("No 2%% drain step observed within 12 seconds")
 	# 信号 + HUD 同步：charge_changed 应在第一个步进时发；三格电芯仍为满格。
 	if _charge_changed_count < 1:
 		failures.append("charge_changed not emitted after first 2%% drain step (count=%d)" % _charge_changed_count)
 	if not is_equal_approx(_last_charge_ratio, 0.98):
 		failures.append("First drain step ratio != 0.98 (got %f)" % _last_charge_ratio)
-	# 倒计时在开启后应 > 0 且接近基础档剩余时长(小于 320 秒)
+	# 跑过第一个步进后只应过了约 12 秒。
 	var secs := flashlight.get_estimated_remaining_seconds()
-	if secs <= 0.0 or secs >= 320.0:
+	if secs <= 520.0 or secs >= 530.0:
 		failures.append("Remaining seconds out of range after enabling (got %f)" % secs)
 	var after_on := flashlight.get_charge_ratio()
 	if after_on >= 1.0 or after_on <= 0.0:
-		failures.append("Flashlight did not drain during 7s on (got %f)" % after_on)
+		failures.append("Flashlight did not drain during 12s on (got %f)" % after_on)
 	flashlight.set_light_enabled(false)
 	var stopped := flashlight.get_charge_ratio()
 	await _wait_physics(1.0)
 	if not is_equal_approx(flashlight.get_charge_ratio(), stopped):
 		failures.append("Flashlight continued draining after toggle off")
+
+
+## 直接推进真实组件的物理 tick；不让专项等待 9 分钟。
+func _assert_nine_minute_cells(flashlight: PlayerFlashlight3D, dungeon: Dungeon3D, failures: Array[String]) -> void:
+	flashlight.restore_charge(1.0)
+	flashlight.set_in_facility(false)
+	flashlight.set_light_enabled(true)
+	for elapsed in range(541):
+		if elapsed > 0:
+			flashlight._physics_process(1.0)
+		if elapsed not in [0, 179, 180, 359, 360, 539, 540]:
+			continue
+		dungeon._tick_battery_blink(0.0)
+		var expected_cells := int(ceil(float(540 - elapsed) / 180.0))
+		var cells := dungeon._hud_battery_cell_prev_filled.count(true)
+		var remaining := flashlight.get_estimated_remaining_seconds()
+		var expected_label := "%02d:%02d" % [int((540 - elapsed) / 60.0), (540 - elapsed) % 60]
+		if elapsed == 540:
+			expected_label += " · 耗尽"
+		var label: Label = dungeon._hud_battery_time_label
+		if cells != expected_cells or not is_equal_approx(remaining, float(540 - elapsed)) or label == null or label.text != expected_label or flashlight.is_light_enabled() != (elapsed < 540):
+			failures.append("t=%ds expected %d cells / %s, got %d / %s (%.6fs, on=%s)" % [elapsed, expected_cells, expected_label, cells, label.text if label != null else "missing", remaining, flashlight.is_light_enabled()])
+	# 旧档可以带入不足 2% 的余量：1% = 5.4 秒，不应等到 10.8 秒才熄灯。
+	flashlight.set_charge_ratio(0.01)
+	flashlight.set_light_enabled(true)
+	flashlight._physics_process(5.39)
+	if not flashlight.is_light_enabled():
+		failures.append("1%% charge switched off before 5.4s")
+	flashlight._physics_process(0.01)
+	if flashlight.is_light_enabled() or not flashlight.is_depleted():
+		failures.append("1%% charge did not switch off at 5.4s")
 
 
 # 3. 基地外关灯再开不得退回已累计、但尚未到 2% 一格的耗电。
@@ -280,7 +334,7 @@ func _assert_module_swap(flashlight: PlayerFlashlight3D, _dungeon: Dungeon3D, fa
 	flashlight.set_in_facility(true)
 	if not bool(flashlight.set_module("advanced")):
 		failures.append("advanced module swap was rejected inside facility")
-	# 5.0 / 7.0 = 0.7142857... 强化档满电 420s。从源码常量读,避免浮点近似漂移。
+	# 5.0 / 7.0 = 0.7142857... 强化档保持装备倍率。
 	var advanced_drain_expected: float = PlayerFlashlight3D.FLASHLIGHT_MODULE_PROFILES["advanced"]["drain"]
 	if not is_equal_approx(flashlight.get_drain_multiplier(), advanced_drain_expected):
 		failures.append("advanced drain != %f (got %f)" % [advanced_drain_expected, flashlight.get_drain_multiplier()])

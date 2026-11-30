@@ -296,6 +296,8 @@ var _distinction_root: Node3D
 ## 该容器用的锚点表（诊断与验收读取，确认"按哪个模型摆的"）。
 var _distinction_anchors: Dictionary = {}
 var _formal_elite_root: Node3D
+const DamageFlash := preload("res://src/enemy3d/DamageFlash3D.gd")
+var _damage_flash := DamageFlash.new()
 ## 普通与强化僵尸的双眼红光。
 var _eye_glow: StrongVariantEyeGlow3D
 ## 发光眼所挂的骨骼绑点（`BoneAttachment3D`，挂在 `Head` 骨上）。
@@ -326,6 +328,7 @@ func configure_boss_content(content_id: String) -> bool:
 	var scene := _cached_scene(str(profile.get("presentation_scene", "")))
 	if scene == null:
 		return false
+	_damage_flash.clear()
 	if _formal_boss_root != null and is_instance_valid(_formal_boss_root):
 		_root.remove_child(_formal_boss_root)
 		_formal_boss_root.queue_free()
@@ -368,6 +371,8 @@ func configure_elite_content(content_id: String, asset_id: String, scene_path: S
 
 func set_ai_state(state_id: String) -> void:
 	ai_state = state_id
+	if state_id == "dormant":
+		_damage_flash.clear()
 	if _base_kind == "exploder" and has_formal_normal() and state_id == "dead":
 		# 只读玩法已提交标志；通知发生在死亡当帧，不等下一次 _process。
 		var enemy := get_parent()
@@ -393,20 +398,39 @@ static func get_footprint_profile(kind: String) -> Dictionary:
 	return (FOOTPRINT_PROFILES.get(lookup, FOOTPRINT_PROFILES["melee_chaser"]) as Dictionary).duplicate()
 
 
-## 受击反馈。`play_hit_pose = false` 时**只闪白、不播受击姿态**。
-##
-## 存在这个开关的唯一理由：太阳伤害是每秒结算的环境消耗，不是"挨了一下"。
-## 给它播受击姿态会让怪在跑动中反复被塞进 hurt 段 ⇒ 表现为整只怪漂移
-## （见 `Enemy3D._tick_illumination_effects` 的注释与 2026-10-31 业主报单）。
-func flash_hit(play_hit_pose := true) -> void:
-	if has_animated_boss():_formal_boss_root.flash_hit()
+## 命中确认后使用共用闪红。技能预警与完全格挡仍可调用原表现。
+func flash_hit(play_hit_pose := true, damage_confirmed := false) -> void:
+	if damage_confirmed:
+		var meshes: Array[Node] = []
+		if _damage_flash.remaining <= 0.0:
+			meshes = _damage_flash_meshes()
+		_damage_flash.start(meshes, true)
+	if has_animated_boss() and play_hit_pose:
+		_formal_boss_root.flash_hit()
 	if has_formal_normal():
-		_formal_normal_root.flash_hit(play_hit_pose)
-	# 真骨骼动画的精英（`elite_arms_taker`）同样需要受击反馈；
-	# 纯静态表现的精英（`rift_boar_armed`）没有 `flash_hit`，会被方法探测挡掉。
-	flash_elite_hit(play_hit_pose)
-	if _shell_material != null:
+		_formal_normal_root.flash_hit(play_hit_pose, not damage_confirmed)
+	flash_elite_hit(play_hit_pose, not damage_confirmed)
+	if not damage_confirmed and _shell_material != null:
 		_shell_material.albedo_color = Color(1.0, 0.78, 0.60)
+
+
+func _damage_flash_meshes() -> Array[Node]:
+	if is_instance_valid(_formal_boss_root) and _formal_boss_root.has_method("get_damage_flash_meshes"):
+		return _formal_boss_root.get_damage_flash_meshes()
+	var visual: Node3D
+	for candidate: Variant in [_formal_boss_root, _formal_normal_root, _formal_elite_root, _root]:
+		if is_instance_valid(candidate):
+			visual = candidate as Node3D
+			break
+	var meshes: Array[Node] = []
+	if not is_instance_valid(visual):
+		return meshes
+	for mesh: MeshInstance3D in visual.find_children("*", "MeshInstance3D", true, false):
+		if mesh.mesh != null and mesh != _tell_ring and (
+			not is_instance_valid(_eye_socket) or not _eye_socket.is_ancestor_of(mesh)
+		):
+			meshes.append(mesh)
+	return meshes
 
 
 func get_formal_death_duration() -> float:
@@ -463,6 +487,7 @@ func get_component_snapshot() -> Dictionary:
 
 
 func _process(delta: float) -> void:
+	_damage_flash.tick(delta)
 	_elapsed += delta
 	# 强化怪的发光眼要等一帧：GLB 刚实例化时骨架位姿与挂点世界矩阵还没解析完。
 	# 见 `_setup_eye_socket` 的说明（同帧就算会把眼睛送到脚底）。
@@ -498,6 +523,7 @@ func _process(delta: float) -> void:
 
 
 func _rebuild() -> void:
+	_damage_flash.clear()
 	for child in get_children():
 		child.queue_free()
 	_root = Node3D.new()
@@ -839,6 +865,7 @@ func _apply_formal_tint() -> void:
 
 
 func disable_formal_normal() -> void:
+	_damage_flash.clear()
 	if is_instance_valid(_formal_normal_root):
 		_root.remove_child(_formal_normal_root)
 		_formal_normal_root.queue_free()
@@ -908,10 +935,10 @@ func sync_presentation(
 
 ## 精英受击闪白 / 受击姿态。`play_hit_pose=false` 用于太阳伤害
 ## （每秒结算一次，插姿态会让怪反复被塞受击段而看起来在漂移）。
-func flash_elite_hit(play_hit_pose := true) -> void:
+func flash_elite_hit(play_hit_pose := true, show_material_flash := true) -> void:
 	if _formal_elite_root != null and is_instance_valid(_formal_elite_root) \
 			and _formal_elite_root.has_method("flash_hit"):
-		_formal_elite_root.call("flash_hit", play_hit_pose)
+		_formal_elite_root.call("flash_hit", play_hit_pose, show_material_flash)
 
 
 func _add_claws(radius: float, height: float) -> void:

@@ -57,11 +57,11 @@ func tick(delta: float, target: Node3D) -> void:
 	if _target_is_dead(_last_target):
 		return
 	for entry in _entries:
-		var weapon := entry.get("weapon") as WeaponModel3D
-		if not is_instance_valid(weapon):
+		var weapon := _live_weapon(entry)
+		if weapon == null:
 			continue
-		var mount := entry.get("mount") as Node3D
-		var origin := mount.global_position if is_instance_valid(mount) else owner_enemy.global_position
+		var mount: Variant = entry.get("mount")
+		var origin: Vector3 = mount.global_position if is_instance_valid(mount) else owner_enemy.global_position
 		var direction := (_last_target.global_position + Vector3.UP * 0.72 - origin).normalized()
 		if direction.length_squared() <= 0.0001:
 			continue
@@ -120,8 +120,8 @@ func import_state(state: Dictionary) -> bool:
 			continue
 		var entry := _entries[index]
 		entry["reserve_ammo"] = maxi(0, int((saved as Dictionary).get("reserve_ammo", 0)))
-		var weapon := entry.get("weapon") as WeaponModel3D
-		if is_instance_valid(weapon):
+		var weapon := _live_weapon(entry)
+		if weapon != null:
 			weapon.restore_runtime_state((saved as Dictionary).get("runtime", {}) as Dictionary)
 		_sync_entry(entry)
 	return _entries.size() == items.size()
@@ -130,8 +130,8 @@ func import_state(state: Dictionary) -> bool:
 func get_presentation_snapshot() -> Dictionary:
 	var weapons: Array[Dictionary] = []
 	for entry in _entries:
-		var weapon := entry.get("weapon") as WeaponModel3D
-		var snapshot := weapon.get_snapshot() if is_instance_valid(weapon) else {}
+		var weapon := _live_weapon(entry)
+		var snapshot := weapon.get_snapshot() if weapon != null else {}
 		snapshot["slot"] = int(entry.get("slot", weapons.size()))
 		snapshot["reserve_ammo"] = maxi(0, int(entry.get("reserve_ammo", 0)))
 		snapshot["mount_name"] = str((entry.get("mount") as Node).name) if is_instance_valid(entry.get("mount")) else ""
@@ -179,8 +179,8 @@ func _update_firing_context() -> void:
 		target_group = ENEMY_TARGET_GROUP
 		projectile_mask = ENEMY_PROJECTILE_MASK
 	for entry in _entries:
-		var weapon := entry.get("weapon") as WeaponModel3D
-		if is_instance_valid(weapon):
+		var weapon := _live_weapon(entry)
+		if weapon != null:
 			weapon.configure_firing_context(true, target_group, projectile_mask)
 
 
@@ -192,8 +192,8 @@ func _ensure_weapon_models() -> void:
 		entry["mount"] = mount
 		if not is_instance_valid(mount):
 			continue
-		var weapon := entry.get("weapon") as WeaponModel3D
-		if is_instance_valid(weapon):
+		var weapon := _live_weapon(entry)
+		if weapon != null:
 			continue
 		var tree := entry.get("tree") as WeaponAssemblyTree
 		if tree == null:
@@ -223,7 +223,7 @@ func _resolve_mounts() -> Array[Node3D]:
 		var provided: Variant = visual.call("get_weapon_mount_points")
 		if provided is Array:
 			for point in provided as Array:
-				if point is Node3D and is_instance_valid(point):
+				if is_instance_valid(point) and point is Node3D:
 					result.append(point as Node3D)
 	if result.size() >= MAX_WEAPONS:
 		return result.slice(0, MAX_WEAPONS)
@@ -241,7 +241,7 @@ func _resolve_visual_root() -> Node3D:
 	var avatar := owner_enemy.get_node_or_null("Avatar")
 	if avatar != null and avatar.has_method("get_animated_elite_root"):
 		var visual: Variant = avatar.call("get_animated_elite_root")
-		return visual as Node3D if visual is Node3D else null
+		return visual as Node3D if is_instance_valid(visual) else null
 	return null
 
 
@@ -259,10 +259,15 @@ func _provide_reload_ammo(requested: int, slot: int) -> int:
 	return loaded
 
 
+func _live_weapon(entry: Dictionary) -> WeaponModel3D:
+	var weapon: Variant = entry.get("weapon")
+	return weapon as WeaponModel3D if is_instance_valid(weapon) else null
+
+
 func _sync_entry(entry: Dictionary) -> void:
-	var weapon := entry.get("weapon") as WeaponModel3D
+	var weapon := _live_weapon(entry)
 	var instance: WeaponInstance = entry.get("instance") as WeaponInstance
-	if not is_instance_valid(weapon) or instance == null:
+	if weapon == null or instance == null:
 		return
 	instance.current_ammo = weapon.current_ammo
 	entry["item"] = instance.to_item_dictionary()
@@ -270,8 +275,8 @@ func _sync_entry(entry: Dictionary) -> void:
 
 func _clear_entries() -> void:
 	for entry in _entries:
-		var weapon := entry.get("weapon") as WeaponModel3D
-		if is_instance_valid(weapon):
+		var weapon := _live_weapon(entry)
+		if weapon != null:
 			weapon.set_reload_ammo_provider(Callable())
 			weapon.clear_weapon()
 			weapon.queue_free()

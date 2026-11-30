@@ -4,6 +4,17 @@ extends Node
 signal settings_changed(settings: Dictionary)
 signal debug_postfx_changed(settings: Dictionary)
 
+const SceneColorGrading = preload("res://src/postfx/SceneColorGrading.gd")
+const COLOR_SCOPE_META := &"presentation_color_grading_scope"
+const COLOR_PROFILE_META := &"presentation_color_grading_profile"
+const COLOR_GRADING_FIELDS := {
+	"debug_postfx_adjustment_enabled": "enabled",
+	"debug_postfx_adjustment_brightness": "brightness",
+	"debug_postfx_adjustment_contrast": "contrast",
+	"debug_postfx_adjustment_saturation": "saturation",
+	"hue_shift": "hue_shift",
+}
+
 const SAVE_PATH := "user://graphics_settings.cfg"
 const SECTION := "graphics"
 const DEFAULT_SETTINGS := {
@@ -57,6 +68,12 @@ const SHADOW_FILTER_QUALITIES := {
 
 var _settings: Dictionary = DEFAULT_SETTINGS.duplicate(true)
 var _environments: Array[WeakRef] = []
+var _default_color_grading := SceneColorGrading.new()
+var _scene_color_debug: Dictionary = {}
+
+## Session-only camera settings for the P debug menu.
+var _debug_tower_wall_camera_enabled := true
+var _debug_expedition_wall_camera_enabled := false
 
 # 调试后处理覆盖：仅供 FlashlightColorTweaker 等临时调试工具写入，
 # 不进入 DEFAULT_SETTINGS / 持久化 cfg，不影响玩家画质档位。键名以
@@ -154,6 +171,100 @@ func register_environment(environment: Environment) -> void:
 
 func apply_to_environment(environment: Environment) -> void:
 	_apply_environment(environment)
+
+
+func set_environment_color_grading(
+	environment: Environment, scope: String, profile: SceneColorGrading
+) -> void:
+	var target_profile := profile if profile != null else _default_color_grading
+	if get_color_grading_scope(environment) == scope and _get_color_profile(environment) == target_profile:
+		return
+	environment.set_meta(COLOR_SCOPE_META, scope)
+	environment.set_meta(COLOR_PROFILE_META, profile)
+	_apply_color_grading(environment)
+
+
+func get_color_grading_scope(environment: Environment) -> String:
+	return str(environment.get_meta(COLOR_SCOPE_META, "")) if environment != null else ""
+
+
+func get_color_grading_snapshot(environment: Environment) -> Dictionary:
+	var scope := get_color_grading_scope(environment)
+	var profile := _get_color_profile(environment)
+	var overrides: Dictionary = _debug_postfx if scope.is_empty() else _scene_color_debug.get(scope, {})
+	var color: Dictionary = {}
+	for key in COLOR_GRADING_FIELDS:
+		color[key] = overrides.get(key, profile.get(COLOR_GRADING_FIELDS[key]))
+	return color
+
+
+func get_scene_hue_shift(environment: Environment, legacy_hue: float) -> float:
+	var scope := get_color_grading_scope(environment)
+	if scope.is_empty():
+		return legacy_hue
+	if not is_enabled("color_grading"):
+		return 0.0
+	var overrides: Dictionary = _scene_color_debug.get(scope, {})
+	var profile := _get_color_profile(environment)
+	if not bool(overrides.get("debug_postfx_adjustment_enabled", profile.enabled)):
+		return 0.0
+	return float(overrides.get("hue_shift", profile.hue_shift))
+
+
+func apply_scene_color_debug(scope: String, values: Dictionary) -> void:
+	if scope.is_empty():
+		return
+	if values.is_empty():
+		_scene_color_debug.erase(scope)
+	else:
+		var overrides: Dictionary = _scene_color_debug.get(scope, {})
+		for key in values:
+			if not COLOR_GRADING_FIELDS.has(key):
+				continue
+			var value: Variant = values[key]
+			if key == "debug_postfx_adjustment_enabled":
+				if value is bool:
+					overrides[key] = value
+			elif (value is float or value is int) and is_finite(float(value)):
+				overrides[key] = clampf(float(value), 0.0, 1.0 if key == "hue_shift" else 2.0)
+		if not overrides.is_empty():
+			_scene_color_debug[scope] = overrides
+	for reference in _environments:
+		var environment := reference.get_ref() as Environment
+		if get_color_grading_scope(environment) == scope:
+			_apply_color_grading(environment)
+
+
+func get_scene_color_debug_snapshot() -> Dictionary:
+	return _scene_color_debug.duplicate(true)
+
+
+func _get_color_profile(environment: Environment) -> SceneColorGrading:
+	if environment != null and environment.has_meta(COLOR_PROFILE_META):
+		return environment.get_meta(COLOR_PROFILE_META) as SceneColorGrading
+	return _default_color_grading
+
+
+func _apply_color_grading(environment: Environment) -> void:
+	var color := get_color_grading_snapshot(environment)
+	var enabled := bool(color["debug_postfx_adjustment_enabled"])
+	if not get_color_grading_scope(environment).is_empty() or not _debug_postfx.has("debug_postfx_adjustment_enabled"):
+		enabled = enabled and is_enabled("color_grading")
+	environment.adjustment_enabled = enabled
+	environment.adjustment_brightness = float(color["debug_postfx_adjustment_brightness"])
+	environment.adjustment_contrast = float(color["debug_postfx_adjustment_contrast"])
+	environment.adjustment_saturation = float(color["debug_postfx_adjustment_saturation"])
+
+
+func is_debug_south_wall_camera_enabled(in_expedition: bool) -> bool:
+	return _debug_expedition_wall_camera_enabled if in_expedition else _debug_tower_wall_camera_enabled
+
+
+func set_debug_south_wall_camera_enabled(in_expedition: bool, enabled: bool) -> void:
+	if in_expedition:
+		_debug_expedition_wall_camera_enabled = enabled
+	else:
+		_debug_tower_wall_camera_enabled = enabled
 
 
 func get_renderer_summary() -> String:
@@ -367,10 +478,7 @@ func _apply_environment(environment: Environment) -> void:
 	_set_property(environment, "volumetric_fog_temporal_reprojection_amount", 0.90)
 
 	_set_property(environment, "fog_enabled", is_enabled("distance_fog"))
-	_set_property(environment, "adjustment_enabled", is_enabled("color_grading"))
-	_set_property(environment, "adjustment_brightness", 1.01)
-	_set_property(environment, "adjustment_contrast", 1.07)
-	_set_property(environment, "adjustment_saturation", 1.04)
+	_apply_color_grading(environment)
 	_set_property(environment, "tonemap_mode", Environment.TONE_MAPPER_FILMIC)
 	_set_property(environment, "tonemap_exposure", 1.12)
 	_set_property(environment, "tonemap_white", 1.18)
@@ -393,30 +501,6 @@ func _apply_debug_postfx_overrides(environment: Environment) -> void:
 			environment,
 			"glow_anisotropy_expansion",
 			float(_debug_postfx["debug_postfx_anisotropy_expansion"])
-		)
-	if _debug_postfx.has("debug_postfx_adjustment_enabled"):
-		_set_property(
-			environment,
-			"adjustment_enabled",
-			bool(_debug_postfx["debug_postfx_adjustment_enabled"])
-		)
-	if _debug_postfx.has("debug_postfx_adjustment_brightness"):
-		_set_property(
-			environment,
-			"adjustment_brightness",
-			float(_debug_postfx["debug_postfx_adjustment_brightness"])
-		)
-	if _debug_postfx.has("debug_postfx_adjustment_contrast"):
-		_set_property(
-			environment,
-			"adjustment_contrast",
-			float(_debug_postfx["debug_postfx_adjustment_contrast"])
-		)
-	if _debug_postfx.has("debug_postfx_adjustment_saturation"):
-		_set_property(
-			environment,
-			"adjustment_saturation",
-			float(_debug_postfx["debug_postfx_adjustment_saturation"])
 		)
 	if _debug_postfx.has("debug_postfx_adjustment_hue"):
 		# Godot 4.6 Environment 没有 adjustment_hue 属性；色相偏移改走

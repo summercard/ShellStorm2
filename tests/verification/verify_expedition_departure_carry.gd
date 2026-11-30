@@ -47,6 +47,7 @@ func _ready() -> void:
 
 	await _verify_marker_survives_scene_unload(failures)
 	await _verify_marked_departure(failures)
+	await _verify_empty_battery_departure(failures)
 	await _verify_unmarked_control(failures)
 	await _verify_tower_still_takes_base_branch(failures)
 
@@ -173,6 +174,12 @@ func _verify_marked_departure(failures: Array[String]) -> void:
 			"手电电量没带过来：%.3f，期望 %.3f"
 			% [float(flashlight.get_charge_ratio()), CARRY_FLASHLIGHT_CHARGE]
 		)
+	elif not flashlight.is_light_enabled():
+		failures.append("远征带入非零电量但没有自动开灯")
+	else:
+		var beam := flashlight.get_node_or_null("FlashlightKit/ForwardBeam") as SpotLight3D
+		if beam == null or not beam.is_visible_in_tree() or beam.light_energy <= 0.0:
+			failures.append("远征自动开灯没有点亮真实主聚光灯")
 
 	if str(tower.player.get_equipped_backpack_item().get("id", "")) != CARRY_BACKPACK_ID:
 		failures.append("装备背包没带过来")
@@ -214,6 +221,26 @@ func _verify_marked_departure(failures: Array[String]) -> void:
 	tower.queue_free()
 	await get_tree().process_frame
 	print("DEPARTURE_CARRY_STAGE_OK marked_expedition")
+
+
+func _verify_empty_battery_departure(failures: Array[String]) -> void:
+	_reset_base_data()
+	var fixture := _build_fixture()
+	var marked := fixture["snapshot"] as Dictionary
+	marked[Dungeon3D.MISSION_OPERATIONS_DEPARTURE_CARRY_KEY] = true
+	marked["flashlight_charge_ratio"] = 0.0
+	if not BaseManager.set_active_run_checkpoint(marked, "probe_departure_empty_battery"):
+		failures.append("探针无法写入 0% 电量的出发快照")
+		return
+	var expedition = await _spawn_expedition()
+	if expedition == null:
+		failures.append("远征场景装配失败，无法判定 0% 电量")
+		return
+	var flashlight := expedition.player.get_node_or_null("PlayerFlashlight3D") as PlayerFlashlight3D
+	if flashlight == null or not flashlight.is_depleted() or flashlight.is_light_enabled():
+		failures.append("带 0% 电量进入远征后不应补电或开灯")
+	expedition.queue_free()
+	await get_tree().process_frame
 
 
 ## 反向对照：同一份快照去掉出发标记 ⇒ 一条也不许装回。
@@ -270,6 +297,9 @@ func _verify_tower_still_takes_base_branch(failures: Array[String]) -> void:
 		)
 	if not (tower._runtime_departure_carry_snapshot as Dictionary).is_empty():
 		failures.append("塔楼场景误用了出发交接通道")
+	var flashlight := tower.player.get_node_or_null("PlayerFlashlight3D") as PlayerFlashlight3D
+	if flashlight == null or flashlight.is_light_enabled():
+		failures.append("普通塔楼不应套用远征自动开灯")
 	var backpack: InventoryModule = tower.get_inventory_module()
 	if backpack == null or backpack.get_item_count(CARRY_POTION_ID) != CARRY_POTION_COUNT:
 		failures.append("塔楼基地重登没有装回携带物")

@@ -340,9 +340,10 @@ func sync_state(state: String, state_time: float, speed: float, telegraph_durati
 		action = "death"
 	sync_context({"state":state, "action_id":action, "time":time, "speed":speed, "base_speed":base_speed})
 
-func flash_hit(_play_hit_pose := true) -> void:
+func flash_hit(_play_hit_pose := true, show_material_flash := true) -> void:
 	# Hurt poses are selected only by the authoritative stagger state.
-	_flash_time = FLASH_DURATION
+	if show_material_flash:
+		_flash_time = FLASH_DURATION
 
 func get_presentation_snapshot() -> Dictionary:
 	var playback_speed := 1.0

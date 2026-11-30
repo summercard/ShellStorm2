@@ -345,7 +345,7 @@ _暂无登记。_
 
 ### PERFORMANCE —— 帧预算、流送、长测、画质与后处理
 
-_暂无登记。_
+- 2026-11-29 · GRAPHICS-POSTFX · 99F 基地及远征 01 共用图 1 色调，远征 03 使用工程默认。场景可独立声明配方，P 键调色按场景保存。见[主设计](../v0.1/design/时间日夜与画质设计.md#场景与关卡色调graphics-postfx-r3)和[开发记录](../v0.1/development/2026-11-29_scene_color_grading.md)。
 
 ### TRAINING —— 独立靶场与武器预览
 

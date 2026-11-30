@@ -1,11 +1,11 @@
 extends Node3D
-## 验收：怪物**攻击姿态要站住**（`telegraph` / `attack` 不自主位移）。
+## 验收：怪物攻击姿态与小僵尸原地挥击、收招。
 ##
 ## 业主 2026-11-09：「怪物在攻击玩家的时候，会一边攻击一边移动，这样看起来非常不舒服。
 ## 我需要怪物攻击的时候停下来，攻击后在进行移动……应该是进入攻击范围后，直接进行攻击，
 ## 此时是停下的，攻击完成后，继续行动。」
 ##
-## ## 判据只钉三条事实，不钉实现写法
+## ## 验收判据
 ##   A. 前摇开始后 `v / a` 帧内必须刹到 0，且**刹住之后不许再起速**（a = `BRAKE_MPS2`）。
 ##      —— 这一条对旧实现会红：复刻怪保留 35% 步速、塔楼怪 18 m/s² 慢刹，
 ##      两者都超出 55 m/s² 的停车距离。
@@ -80,6 +80,8 @@ func _ready() -> void:
 
 	await _stance_brake()
 	await _approach_not_broken()
+	await _small_zombie_stationary_swing()
+	await _small_zombie_dodged_swing()
 	await _knockback_not_swallowed()
 	await _volley_holds_recovery()
 	await _self_move_residue_cleared()
@@ -218,6 +220,90 @@ func _approach_not_broken() -> void:
 		enemy.queue_free()
 		await get_tree().process_frame
 	target.position = Vector3(0, 0.05, -6)
+
+
+func _small_zombie_stationary_swing() -> void:
+	const DT := 1.0 / 60.0
+	for kind in ["melee_chaser", "melee_chaser_strong"]:
+		var enemy := _enemy(kind)
+		target.position = Vector3(0, 0.05, -enemy.attack_range * 0.85)
+		_bind(enemy)
+		var hits := target.damage_events
+		var origin := _flat(enemy.global_position)
+		enemy.transition_to("chase")
+		for _frame in range(60):
+			_step(enemy, DT)
+			if enemy.ai_state == "recovery":
+				break
+		check(enemy.ai_state == "recovery" and target.damage_events == hits + 1,
+			"%s did not land a single swing and enter recovery" % kind)
+		var drift := 0.0
+		var peak_speed := 0.0
+		for _frame in range(30):
+			_step(enemy, DT)
+			drift = maxf(drift, origin.distance_to(_flat(enemy.global_position)))
+			peak_speed = maxf(peak_speed, _flat(enemy.velocity).length())
+		check(enemy.ai_state == "chase" and target.damage_events == hits + 1,
+			"%s did not finish recovery or hit again before cooldown" % kind)
+		check(drift <= 0.01 and peak_speed <= 0.05,
+			"%s moved after hitting: %.3f m, %.3f m/s" % [kind, drift, peak_speed])
+		enemy.call("_process", DT)
+		var pose: Dictionary = enemy.avatar.get_component_snapshot().get("presentation", {})
+		check(pose.get("clip") == "idle", "%s should play idle while waiting in range" % kind)
+		target.position = Vector3(0, 0.05, -8.0)
+		var start_z := enemy.global_position.z
+		for _frame in range(24):
+			_step(enemy, DT)
+		check(enemy.global_position.z < start_z - 0.1, "%s did not resume chase" % kind)
+		enemy.call("_process", DT)
+		pose = enemy.avatar.get_component_snapshot().get("presentation", {})
+		check(pose.get("clip") == "running", "%s should play running after resuming chase" % kind)
+		print("SMALL_ZOMBIE_SWING %s drift=%.4f peak=%.4f damage_events=%d" % [
+			kind, drift, peak_speed, target.damage_events - hits,
+		])
+		enemy.queue_free()
+		await get_tree().process_frame
+
+
+func _small_zombie_dodged_swing() -> void:
+	const DT := 1.0 / 60.0
+	for dodge in ["backstep", "sidestep", "cover"]:
+		var enemy := _enemy("melee_chaser")
+		target.position = Vector3(0, 0.05, -enemy.attack_range * 0.85)
+		_bind(enemy)
+		enemy.transition_to("chase")
+		for _frame in range(60):
+			_step(enemy, DT)
+			if enemy.ai_state == "attack":
+				break
+		check(enemy.ai_state == "attack", "%s did not reach the swing frame" % dodge)
+		var wall: StaticBody3D
+		match dodge:
+			"backstep":
+				target.position.z = -enemy.attack_range - 0.3
+			"sidestep":
+				target.position = Vector3(enemy.attack_range * 0.85, 0.05, 0)
+			"cover":
+				wall = StaticBody3D.new()
+				var collision := CollisionShape3D.new()
+				var box := BoxShape3D.new()
+				box.size = Vector3(2, 2, 0.1)
+				collision.shape = box
+				wall.add_child(collision)
+				wall.position = Vector3(0, 1, target.position.z * 0.55)
+				add_child(wall)
+				await get_tree().physics_frame
+		var hits := target.damage_events
+		var facing := enemy.rotation.y
+		_step(enemy, DT)
+		check(enemy.ai_state == "recovery" and target.damage_events == hits,
+			"%s still took damage from a missed swing" % dodge)
+		_step(enemy, DT)
+		check(is_equal_approx(enemy.rotation.y, facing), "%s turned during the swing or recovery" % dodge)
+		enemy.queue_free()
+		if wall != null:
+			wall.queue_free()
+		await get_tree().process_frame
 
 
 ## C. 前摇里挨近战击退必须真的被推走（外力不能因为"站住"被吞）。

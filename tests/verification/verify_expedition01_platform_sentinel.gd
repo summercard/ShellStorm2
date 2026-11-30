@@ -108,7 +108,7 @@ func _run() -> void:
 	if "--hp-only" in OS.get_cmdline_user_args():
 		_finish()
 		return
-	var screen := deck._rear_rest.keys()[0] as Node3D
+	var screen := instance_from_id(deck._rear_rest.keys()[0]) as Node3D
 	var screen_rest := screen.position
 	check(not await _rail_projectile(), "old perimeter collision does not block a phase-one projectile")
 	var intro_deadline := Time.get_ticks_msec() + 150000
@@ -200,7 +200,8 @@ func _run() -> void:
 	await get_tree().physics_frame
 	check(deck.find_children("Rail_*", "", true, false).is_empty(), "perimeter guardrails remain absent in combat")
 	var fascia_top := -INF
-	for fascia: Node3D in deck._lift_fascias:
+	for fascia_id in deck._lift_fascias:
+		var fascia := instance_from_id(fascia_id) as Node3D
 		for mesh: MeshInstance3D in fascia.find_children("*", "MeshInstance3D", true, false):
 			fascia_top = maxf(fascia_top, fight.to_local(mesh.to_global(mesh.get_aabb().end)).y)
 	check(fascia_top < 0.0, "the lifted outer shell stays below the walk surface")
@@ -409,10 +410,10 @@ func _verify_arm_feedback_only() -> void:
 		for surface in range(mesh.mesh.get_surface_count()):
 			var material := mesh.get_active_material(surface) as ShaderMaterial
 			all_red = all_red and material != null and material.shader.resource_path.ends_with("room_alloy.gdshader")
-	check(all_red and fight.grapples[1]._hit_flash_remaining == 0.0, "all active surfaces flash, with no flash on neighboring arms")
+	check(all_red and fight.grapples[1]._damage_flash.remaining == 0.0, "all active surfaces flash, with no flash on neighboring arms")
 	await _capture("arm_hit_red")
 	await get_tree().create_timer(0.16).timeout
-	check(arm._hit_flash_remaining == 0.0, "hit flash expires")
+	check(arm._damage_flash.remaining == 0.0, "hit flash expires")
 	var tile: Node3D = deck._tile_mounts[arm.mount_tile]
 	var point: Vector3 = (tile.get_meta("rest") as Transform3D).origin
 	target.take_damage(FIGHT.ARM_HP)

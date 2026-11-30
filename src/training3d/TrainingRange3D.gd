@@ -51,7 +51,10 @@ const TEST_SUPPLY_BATCH := [
 ## 必须是 static：它要跨场景切换存活，而切场景后登记它的旧节点已被释放。
 static var _origin_scene_path := ""
 
+const SceneColorGrading = preload("res://src/postfx/SceneColorGrading.gd")
+
 @export var test_mode := false
+@export var color_grading_profile: SceneColorGrading
 
 @onready var player: Player3D = $Player3D
 @onready var environment_kit: TrainingRangeEnvironment3D = $EnvironmentKit
@@ -148,6 +151,7 @@ func _configure_environment() -> void:
 	environment.fog_density = 0.008
 	world_environment.environment = environment
 	if GraphicsSettingsManager != null:
+		GraphicsSettingsManager.set_environment_color_grading(environment, scene_file_path, color_grading_profile)
 		GraphicsSettingsManager.register_environment(environment)
 
 

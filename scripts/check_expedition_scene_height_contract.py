@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""静态验收远征01低墙、远征03墙高及场景资产路由契约。"""
+"""静态验收远征01高墙/幕墙、远征03墙高及场景资产路由契约。"""
 from __future__ import annotations
 
 import argparse
@@ -25,8 +25,12 @@ EXP03_RUNTIME_PLAN = LEVEL_RUNTIME_ROOT / "expedition_03" / "level_plan.json"
 EXP03_TEMPLATE_ROOT = LEVEL_RUNTIME_ROOT / "expedition_03" / "room_templates"
 EXP03_SOURCE_TEMPLATE_ROOT = LEVEL_SOURCE_ROOT / "expedition_03" / "v001" / "data" / "room_templates"
 EXP01_ROOM_ROOT = Path("assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01")
-EXP01_LOW_WALL_ROOT = Path("assets/art/environments/tower_zones/expedition/runtime/expedition_01_low_h28")
-EXP01_COMPONENT_CATALOG = Path("art_source/environments/tower_zones/expedition/source/expedition_01_low_h28/v001/component_catalog.json")
+EXP01_FAMILY = "expedition_01_high_walls"
+EXP01_LOGICAL_WALL_M = 12.0
+EXP01_VISUAL_WALL_M = 11.9
+EXP01_CURTAIN_DOOR_TOP_M = 2.8
+EXP01_SCENE = Path("scenes/ExpeditionLevel01_3D.tscn")
+EXP01_INACTIVE_LOW_WALL_ROOT = "runtime/expedition_01_low_h28/"
 EXP01_BOSS_MANIFESTS = (
     Path("data/level_plans/expedition_01/component_packages/boss_arena/远征关卡01_白模_boss竞技场_50x40m/asset_manifest.json"),
     Path("art_source/design/whitebox/tower_zones/expedition_01/v001/data/component_packages/boss_arena/远征关卡01_白模_boss竞技场_50x40m/asset_manifest.json"),
@@ -117,13 +121,11 @@ def check_exp01_templates(errors: list[str]) -> int:
         if not isinstance(data, dict):
             continue
         checked += 1
-        assert_close(errors, f"{runtime}: wall_height_m", data.get("wall_height_m", -1.0), 2.8)
-        assert_close(errors, f"{runtime}: logical_wall_height_m", data.get("logical_wall_height_m", -1.0), 2.8)
-        assert_close(errors, f"{runtime}: visual_wall_height_m", data.get("visual_wall_height_m", -1.0), 2.8)
-        if data.get("asset_family") != "expedition_01_low_h28":
-            fail(errors, f"{runtime}: asset_family must be expedition_01_low_h28")
-        if not str(data.get("runtime_wall_scene_prefix", "")).endswith("expedition_01_low_h28/"):
-            fail(errors, f"{runtime}: missing low-wall runtime scene prefix")
+        assert_close(errors, f"{runtime}: wall_height_m", data.get("wall_height_m", -1.0), EXP01_VISUAL_WALL_M)
+        assert_close(errors, f"{runtime}: logical_wall_height_m", data.get("logical_wall_height_m", -1.0), EXP01_LOGICAL_WALL_M)
+        assert_close(errors, f"{runtime}: visual_wall_height_m", data.get("visual_wall_height_m", -1.0), EXP01_VISUAL_WALL_M)
+        if data.get("asset_family") != EXP01_FAMILY or "runtime_wall_scene_prefix" in data:
+            fail(errors, f"{runtime}: expected {EXP01_FAMILY}, not a single prefab prefix")
         door = data.get("door_contract", {})
         assert_close(errors, f"{runtime}: door width", door.get("width_m", -1.0), 2.2)
         assert_close(errors, f"{runtime}: door clear height", door.get("height_m", -1.0), 2.5)
@@ -136,16 +138,17 @@ def check_exp01_floor_projection(errors: list[str]) -> tuple[int, dict[str, Any]
     if not isinstance(floor, dict):
         return 0, None
     assert_close(errors, "expedition_01 floor spacing", floor.get("wall_contract", {}).get("floor_spacing_m", -1.0), 12.0)
-    assert_close(errors, "expedition_01 floor logical wall", floor.get("wall_contract", {}).get("logical_wall_height_m", -1.0), 2.8)
-    assert_close(errors, "expedition_01 floor visual wall", floor.get("wall_contract", {}).get("visual_wall_height_m", -1.0), 2.8)
-    if floor.get("asset_family") != "expedition_01_low_h28":
-        fail(errors, "expedition_01 floor asset_family must be expedition_01_low_h28")
+    assert_close(errors, "expedition_01 floor logical wall", floor.get("wall_contract", {}).get("logical_wall_height_m", -1.0), EXP01_LOGICAL_WALL_M)
+    assert_close(errors, "expedition_01 floor visual wall", floor.get("wall_contract", {}).get("visual_wall_height_m", -1.0), EXP01_VISUAL_WALL_M)
+    if floor.get("asset_family") != EXP01_FAMILY:
+        fail(errors, f"expedition_01 floor asset_family must be {EXP01_FAMILY}")
     preserved = floor.get("preserved_exceptions", {})
     if preserved.get("room_08_internal_barrier_count") != 15:
         fail(errors, "expedition_01 floor must declare 15 preserved room_08 internal barriers")
     if preserved.get("room_08_internal_barrier_collision_preserved") is not True:
         fail(errors, "expedition_01 floor must preserve room_08 internal barrier collision")
     curtain = floor.get("room_view_curtain", {})
+    assert_close(errors, "expedition_01 floor curtain opening top", curtain.get("door_opening_top_above_sill_m", -1.0), EXP01_CURTAIN_DOOR_TOP_M)
     for key in ("enabled",):
         if curtain.get(key) is not True:
             fail(errors, f"expedition_01 floor room_view_curtain.{key} must be true")
@@ -159,8 +162,14 @@ def check_exp01_floor_projection(errors: list[str]) -> tuple[int, dict[str, Any]
     return len(EXP01_FORMAL_ROOM_SCENES), floor
 
 
-def check_exp01_scene_instances(errors: list[str], floor: dict[str, Any] | None) -> int:
+def check_exp01_scene_instances(errors: list[str], floor: dict[str, Any] | None, prefabs: set[str]) -> tuple[int, int]:
     checked = 0
+    used: set[str] = set()
+    scene = DEFAULT_ROOT / EXP01_SCENE
+    scene_text = scene.read_text(encoding="utf-8") if scene.is_file() else ""
+    for token in (f"metadata/room_wall_height_m = {EXP01_LOGICAL_WALL_M}", f'metadata/asset_family = "{EXP01_FAMILY}"', "room_view_curtain_enabled = true", f"room_view_curtain_door_top_m = {EXP01_CURTAIN_DOOR_TOP_M}"):
+        if token not in scene_text.splitlines():
+            fail(errors, f"{scene}: missing {token}")
     for room_key, scene_name in EXP01_FORMAL_ROOM_SCENES.items():
         path = DEFAULT_ROOT / EXP01_ROOM_ROOT / scene_name
         if not path.is_file():
@@ -168,10 +177,13 @@ def check_exp01_scene_instances(errors: list[str], floor: dict[str, Any] | None)
             continue
         checked += 1
         text = path.read_text(encoding="utf-8", errors="replace")
-        if not re.search(r"metadata/room_wall_height_m\s*=\s*2\.8(?:\s|$)", text):
-            fail(errors, f"{path}: missing root metadata room_wall_height_m=2.8")
-        if room_key != "entry" and "runtime/expedition_01_low_h28/" not in text:
-            fail(errors, f"{path}: missing expedition_01_low_h28 wall prefab reference")
+        if f"metadata/room_wall_height_m = {EXP01_LOGICAL_WALL_M}" not in text.splitlines():
+            fail(errors, f"{path}: missing root metadata room_wall_height_m={EXP01_LOGICAL_WALL_M}")
+        references = re.findall(r'^\[ext_resource type="PackedScene"[^\n]*path="res://([^"]+)"[^\n]*id="([^"]+)"', text, re.M)
+        shell_refs = {ref for ref, ref_id in references if ref in prefabs and re.search(r'^\[node [^\n]*instance=ExtResource\("' + re.escape(ref_id) + r'"\)', text, re.M)}
+        if not shell_refs or EXP01_INACTIVE_LOW_WALL_ROOT in text or 'ENV-EXPEDITION-L01-LOW-' in text:
+            fail(errors, f"{path}: expected historical wall instances and no active low-wall references")
+        used.update(shell_refs)
         if room_key == "room_08":
             enclosure_count = len(re.findall(r"\[node name=\"EquipmentEnclosure_[^\"]+\"", text))
             if enclosure_count != 15:
@@ -190,42 +202,18 @@ def check_exp01_scene_instances(errors: list[str], floor: dict[str, Any] | None)
             for port in rooms[room_key].get("connection_ports", []):
                 if "position_m" not in port or "target" not in port:
                     fail(errors, f"expedition_01 {room_key}: original door/port contract is incomplete")
-    return checked
-
-
-def check_low_wall_prefabs(errors: list[str]) -> int:
-    catalog_path = DEFAULT_ROOT / EXP01_COMPONENT_CATALOG
-    if not catalog_path.is_file():
-        fail(errors, f"missing low-wall component catalog: {catalog_path}")
-        return 0
-    try:
-        catalog = load_json(catalog_path)
-    except json.JSONDecodeError as exc:
-        fail(errors, f"invalid low-wall component catalog: {exc}")
-        return 0
-    expected_slugs = {item.get("slug") for item in catalog if isinstance(item, dict)}
-    checked = 0
-    for item in catalog:
-        if not isinstance(item, dict):
-            continue
-        prefab = item.get("prefab_path", "")
+    if used != prefabs:
+        fail(errors, f"historical wall prefabs not used: {sorted(prefabs - used)}")
+    for prefab in sorted(used):
         path = DEFAULT_ROOT / prefab
         if not path.is_file():
-            fail(errors, f"missing low-wall prefab: {path}")
+            fail(errors, f"missing historical wall prefab: {path}")
             continue
-        checked += 1
-        if not str(prefab).startswith(EXP01_LOW_WALL_ROOT.as_posix() + "/") or not str(prefab).endswith("_h28_root_top3d.tscn"):
-            fail(errors, f"low-wall prefab violates common prefix/suffix: {prefab}")
-        text = path.read_text(encoding="utf-8", errors="replace")
-        for token in ("metadata/asset_family = \"expedition_01_low_h28\"", "metadata/wall_visual_height_m = 2.8", "metadata/wall_logical_height_m = 2.8"):
-            if token not in text:
-                fail(errors, f"{path}: missing {token}")
-        if item.get("slug") in {"wall_door_5m_h28", "door_wall_h28"}:
-            if "metadata/door_clear_width_m = 2.2" not in text or "metadata/door_clear_height_m = 2.5" not in text:
-                fail(errors, f"{path}: missing 2.2x2.5 door contract")
-    if len(expected_slugs) != 11:
-        fail(errors, f"low-wall component catalog expected 11 entries, got {len(expected_slugs)}")
-    return checked
+        text = path.read_text(encoding="utf-8")
+        models = re.findall(r'^\[ext_resource [^\n]*path="res://([^"\n]+\.glb)"', text, re.M)
+        if not models or any(not (DEFAULT_ROOT / model).is_file() for model in models) or "BoxShape3D" not in text:
+            fail(errors, f"{path}: missing historical visual or collision")
+    return checked, len(used)
 
 
 def check_manifest_contract(errors: list[str]) -> int:
@@ -236,11 +224,11 @@ def check_manifest_contract(errors: list[str]) -> int:
             fail(errors, f"missing or invalid Boss manifest: {path}")
             continue
         checked += 1
-        low = manifest.get("non_boss_wall_contract", {})
-        if low.get("asset_family") != "expedition_01_low_h28":
-            fail(errors, f"{path}: missing non-Boss low-wall family")
-        if low.get("runtime_scene_suffix") != "_h28_root_top3d.tscn":
-            fail(errors, f"{path}: missing low-wall scene suffix")
+        wall = manifest.get("non_boss_wall_contract", {})
+        if wall.get("asset_family") != EXP01_FAMILY or "runtime_scene_suffix" in wall:
+            fail(errors, f"{path}: missing historical non-Boss wall routing")
+        assert_close(errors, f"{path}: non-Boss logical height", wall.get("logical_wall_height_m", -1.0), EXP01_LOGICAL_WALL_M)
+        assert_close(errors, f"{path}: non-Boss visual height", wall.get("visual_wall_height_m", -1.0), EXP01_VISUAL_WALL_M)
         boss = manifest.get("boss_exception", {})
         if boss.get("preserve") is not True or boss.get("room_template") != "boss_deep_shaft_80x100":
             fail(errors, f"{path}: Boss deep-shaft exception not preserved")
@@ -321,10 +309,10 @@ def main() -> int:
     exp03_source = check_level_plan_projection(errors, DEFAULT_ROOT / EXP03_SOURCE_PLAN, DEFAULT_ROOT / EXP03_RUNTIME_PLAN, "expedition_03 level_plan")
     if exp01_source is not None:
         assert_close(errors, "expedition_01 floor_spacing_m", exp01_source.get("floor_spacing_m", -1.0), 12.0)
-        assert_close(errors, "expedition_01 logical_wall_height_m", exp01_source.get("logical_wall_height_m", -1.0), 2.8)
-        assert_close(errors, "expedition_01 visible_wall_height_m", exp01_source.get("visible_wall_height_m", -1.0), 2.8)
-        if exp01_source.get("asset_family") != "expedition_01_low_h28":
-            fail(errors, "expedition_01 level_plan asset_family must be expedition_01_low_h28")
+        assert_close(errors, "expedition_01 logical_wall_height_m", exp01_source.get("logical_wall_height_m", -1.0), EXP01_LOGICAL_WALL_M)
+        assert_close(errors, "expedition_01 visible_wall_height_m", exp01_source.get("visible_wall_height_m", -1.0), EXP01_VISUAL_WALL_M)
+        if exp01_source.get("asset_family") != EXP01_FAMILY:
+            fail(errors, f"expedition_01 level_plan asset_family must be {EXP01_FAMILY}")
     if exp03_source is not None:
         assert_close(errors, "expedition_03 floor_height_m", exp03_source.get("floor_height_m", -1.0), 12.0)
         assert_close(errors, "expedition_03 visible_wall_height_m", exp03_source.get("visible_wall_height_m", -1.0), 2.8)
@@ -332,8 +320,10 @@ def main() -> int:
 
     formal_count, exp01_floor = check_exp01_floor_projection(errors)
     exp01_template_count = check_exp01_templates(errors)
-    exp01_scene_count = check_exp01_scene_instances(errors, exp01_floor)
-    low_wall_prefab_count = check_low_wall_prefabs(errors)
+    contracts = {item.get("contract_id"): item for item in contract.get("contracts", []) if isinstance(item, dict)}
+    high_contract = contracts.get(EXP01_FAMILY, {})
+    prefabs = set(high_contract.get("allowed_runtime_wall_prefabs", []))
+    exp01_scene_count, exp01_prefab_count = check_exp01_scene_instances(errors, exp01_floor, prefabs)
     manifest_count = check_manifest_contract(errors)
     exp03_template_count = check_exp03_templates(errors)
     forbidden_hits = scan_json_text(DEFAULT_ROOT / LEVEL_RUNTIME_ROOT / "expedition_03", FORBIDDEN_EXP03_TOKENS)
@@ -341,18 +331,19 @@ def main() -> int:
         fail(errors, hit)
     manor_prefab_count = check_manor_prefabs(DEFAULT_ROOT, errors)
 
-    contracts = {item.get("contract_id"): item for item in contract.get("contracts", []) if isinstance(item, dict)}
-    low_contract = contracts.get("expedition_01_low_h28", {})
     legacy_contract = contracts.get("expedition_tower_h12_legacy", {})
-    if low_contract.get("asset_family") != "expedition_01_low_h28":
-        fail(errors, "machine contract missing expedition_01_low_h28")
-    if low_contract.get("formal_non_boss_layouts", {}).get("expected_count") != 12:
+    if high_contract.get("asset_family") != EXP01_FAMILY or len(prefabs) != 11:
+        fail(errors, "machine contract must list the eleven historical expedition_01 wall prefabs")
+    assert_close(errors, "machine contract logical height", high_contract.get("logical_wall_height_m", -1.0), EXP01_LOGICAL_WALL_M)
+    assert_close(errors, "machine contract visual height", high_contract.get("visual_wall_height_m", -1.0), EXP01_VISUAL_WALL_M)
+    assert_close(errors, "machine contract curtain opening top", high_contract.get("room_view_curtain", {}).get("door_opening_top_above_sill_m", -1.0), EXP01_CURTAIN_DOOR_TOP_M)
+    if high_contract.get("formal_non_boss_layouts", {}).get("expected_count") != 12:
         fail(errors, "machine contract must require 12 expedition_01 non-Boss formal layouts")
     if legacy_contract.get("asset_family") != "tower_h12":
         fail(errors, "machine contract missing legacy tower_h12 contract")
     if contracts.get("expedition_03_manor_h28", {}).get("asset_family") != "manor_h28":
         fail(errors, "machine contract missing expedition_03_manor_h28")
-    if low_contract.get("asset_family") == contracts.get("expedition_03_manor_h28", {}).get("asset_family"):
+    if high_contract.get("asset_family") == contracts.get("expedition_03_manor_h28", {}).get("asset_family"):
         fail(errors, "expedition_01 and expedition_03 asset families must differ")
 
     result = {
@@ -360,7 +351,7 @@ def main() -> int:
         "expedition_01_formal_non_boss_layouts_checked": exp01_scene_count,
         "expedition_01_formal_non_boss_layouts_expected": formal_count,
         "expedition_01_templates_checked": exp01_template_count,
-        "expedition_01_low_wall_prefabs_checked": low_wall_prefab_count,
+        "expedition_01_historical_wall_prefabs_checked": exp01_prefab_count,
         "expedition_01_boss_manifests_checked": manifest_count,
         "expedition_03_templates_checked": exp03_template_count,
         "manor_prefabs_checked": manor_prefab_count,

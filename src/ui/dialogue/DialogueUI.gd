@@ -577,12 +577,14 @@ func _finish(outcome: String) -> void:
 func mount_choice_controls(controls: Array[Control]) -> void:
 	_unmount_choice_controls()
 	_mounted_choice_controls = controls.duplicate()
-	for control: Control in _mounted_choice_controls:
-		if control == null or not is_instance_valid(control):
+	for value: Variant in _mounted_choice_controls:
+		if not is_instance_valid(value):
 			continue
+		var control := value as Control
 		if control.get_parent() != null:
 			control.get_parent().remove_child(control)
-		_dialogue_column.add_child(control)
+		if is_instance_valid(control):
+			_dialogue_column.add_child(control)
 	_apply_choice_layout(true)
 
 
@@ -592,9 +594,9 @@ func unmount_choice_controls() -> void:
 
 
 func _unmount_choice_controls() -> void:
-	for control: Control in _mounted_choice_controls:
-		if control != null and is_instance_valid(control) and control.get_parent() == _dialogue_column:
-			_dialogue_column.remove_child(control)
+	for control: Variant in _mounted_choice_controls:
+		if is_instance_valid(control) and control.get_parent() == _dialogue_column:
+			_dialogue_column.remove_child(control as Control)
 	_mounted_choice_controls.clear()
 
 

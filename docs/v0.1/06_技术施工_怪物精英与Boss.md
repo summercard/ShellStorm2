@@ -607,6 +607,8 @@ last_sample_world_position
 
 ### 7.8 独立怪物 AI 管理器与视野系统
 
+小僵尸的原地近战由 `Enemy3D._tick_chase` 负责到位等待与发起前摇，由 `_perform_attack` 和胖子僵尸共用正面近战命中分支。`_last_attack_result` 记录 `hit` 或 `miss`，收招结束释放攻击令牌。普通与强化小僵尸走同一逻辑，独立精英「背枪的裂口爬虫」沿用 `armed_rush`。见[小僵尸近战行为](design/怪物设计.md#小僵尸近战行为)。
+
 原先 `Enemy3D` 内嵌最近玩家搜索、视线、记忆、搜索和追击判定；**当前正式工程已接入** `MonsterAIManager` / `MonsterVisionSystem3D` 作为感知与调度层，`Enemy3D` 仍执行移动、攻击、生命和有限状态切换。下列结构是现行分工与继续收敛的目标，不再把“全无管理器”描述为当前事实：
 
 ```text

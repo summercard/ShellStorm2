@@ -202,7 +202,8 @@ static func validate_normalized(
 	# 为什么要有这一关：盒子写错（引用不存在的 box_id、盒心跑到房外、盒尺寸撑出房、
 	# stage 下标越界）在运行时全部表现为「这房不出怪 / 出怪位置离奇」，且**不会报错**。
 	# 静态层拦住是唯一能把「写错了」与「没生效」分开的地方。
-	errors.append_array(_validate_spawn_boxes(rooms, center_by_key, size_by_key, normalized))
+	errors.append_array(_validate_spawn_boxes(rooms, center_by_key, size_by_key, normalized,
+		bool(policy.get("allow_empty_spawn_box_rooms", false))))
 	# —— 门槽：设计源数据 vs 几何推导（05.2 §3.3 / §8 S2 断言）——
 	# 这是盯住「跨语言门槽镜像」的那条会失败的断言：设计源写了 ports 就必须与
 	# RoomDoorLane 的推导逐字段一致，不一致直接报错，绝不静默采信任何一侧。
@@ -1078,7 +1079,8 @@ static func _validate_spawn_boxes(
 	rooms: Array,
 	center_by_key: Dictionary,
 	size_by_key: Dictionary,
-	normalized: Dictionary
+	normalized: Dictionary,
+	allow_empty_spawn_box_rooms := false
 ) -> Array[String]:
 	var errors: Array[String] = []
 	var boxes_only := bool(normalized.get("spawn_boxes_only", false))
@@ -1112,7 +1114,9 @@ static func _validate_spawn_boxes(
 			(room.get("encounter", {}) as Dictionary).get("trigger", {}) as Dictionary
 		).is_empty()
 		if boxes_only and hostile and not trigger_encounter:
-			if placements.is_empty():
+			# A deliberately empty box-only room uses the existing empty-room clear
+			# path; other plans still fail if they accidentally omit their boxes.
+			if placements.is_empty() and not allow_empty_spawn_box_rooms:
 				errors.append("spawn_boxes_missing_for_hostile_room:%s" % key)
 			if not (room.get("enemy_spawn_plan", {}) as Dictionary).is_empty():
 				errors.append("enemy_spawn_plan_on_spawn_boxes_layer:%s" % key)

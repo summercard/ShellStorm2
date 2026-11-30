@@ -62,6 +62,7 @@ var _blended: Array[Transform3D] = []
 var _blend_from: Array[Transform3D] = []
 var _blend_time := 1.0
 var _emerging_meshes: Array[MeshInstance3D] = []
+var _damage_flash_meshes: Array[Node] = []
 var activation_fx: Node3D
 
 func _ready() -> void:
@@ -101,6 +102,8 @@ func _ready() -> void:
 		elif str(mesh.name) == "Screen code texture":
 			_code = ShaderMaterial.new();_code.shader = CODE_SHADER
 			_code.set_shader_parameter("code_texture",load(BASE+"screen_code.png"));mesh.material_override = _code
+		else:
+			_damage_flash_meshes.append(mesh)
 	# Logical markers attach to the sampled authored bones, without moving the hands.
 	for pair in [["KeyboardSocket","prop_socket.L"],["CableTipSocket","cable_16"],["ScreenSocket","monitor_tilt"]]:
 		var attachment := BoneAttachment3D.new();attachment.bone_name = skeleton.get_bone_name(_bone_map[(motion.bones as Array).find(pair[1])]);skeleton.add_child(attachment)
@@ -117,6 +120,10 @@ func _process(delta: float) -> void:
 
 func flash_hit() -> void:
 	hit_timer = 10.0/30.0
+
+
+func get_damage_flash_meshes() -> Array[Node]:
+	return _damage_flash_meshes
 
 func sync_context(context: Dictionary, blend := true) -> void:
 	if skeleton == null:return

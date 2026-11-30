@@ -153,8 +153,8 @@ func _sample_pose() -> void:
 	_visual.transform = _visual_transform
 
 
-func flash_hit(_play_hit_pose := true) -> void:
-	if _state == "dead":
+func flash_hit(_play_hit_pose := true, show_material_flash := true) -> void:
+	if not show_material_flash or _state == "dead":
 		return
 	# 源只有两段，受击仅闪白，不借 explode 冒充 hurt。
 	_flash_time = FLASH_DURATION

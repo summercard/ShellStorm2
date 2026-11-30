@@ -69,15 +69,14 @@ func _retire() -> void:
 
 # 跟随契约实现
 func _bind_follow(context: Dictionary) -> void:
-	_follow = context.get("follow") as Node3D
-	if _follow != null and not is_instance_valid(_follow):
-		_follow = null
+	var target: Variant = context.get("follow")
+	_follow = target as Node3D if is_instance_valid(target) else null
 	var offset: Variant = context.get("follow_local_offset", Vector3.ZERO)
 	_follow_local_offset = (offset as Vector3) if offset is Vector3 else Vector3.ZERO
 
 ## 是否绑定了仍然可用的跟随挂点（挂点被移出树时自动退化为世界锚定）。
 func has_follow_target() -> bool:
-	return _follow != null and is_instance_valid(_follow) and _follow.is_inside_tree()
+	return is_instance_valid(_follow) and _follow.is_inside_tree()
 
 ## 特效当前应处的世界坐标：按挂点本地偏移换算；无挂点时保持现状。
 func follow_position() -> Vector3:

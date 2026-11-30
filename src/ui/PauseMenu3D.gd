@@ -34,9 +34,13 @@ const PRISM_RAIL_WIDTH := 820.0
 @onready var return_to_base_hint: Label = $Center/Panel/Margin/MainPage/ReturnToBaseHint
 @onready var reset_game_save_button: Button = $Center/Panel/Margin/MainPage/ResetGameSaveButton
 @onready var reset_game_save_hint: Label = $Center/Panel/Margin/MainPage/ResetGameSaveHint
-@onready var training_range_button: Button = $Center/Panel/Margin/MainPage/TrainingRangeButton
-@onready var expedition_99_button: Button = $Center/Panel/Margin/MainPage/Expedition99Button
-@onready var training_range_hint: Label = $Center/Panel/Margin/MainPage/TrainingRangeHint
+@onready var scene_testing_button: Button = $Center/Panel/Margin/MainPage/SceneTestingButton
+@onready var scene_testing_page: VBoxContainer = $Center/Panel/Margin/SceneTestingPage
+@onready var scene_testing_hint: Label = $Center/Panel/Margin/SceneTestingPage/SceneTestingHint
+@onready var scene_testing_back_button: Button = $Center/Panel/Margin/SceneTestingPage/BackButton
+@onready var training_range_button: Button = $Center/Panel/Margin/SceneTestingPage/TrainingRangeButton
+@onready var expedition_99_button: Button = $Center/Panel/Margin/SceneTestingPage/Expedition99Button
+@onready var training_range_hint: Label = $Center/Panel/Margin/SceneTestingPage/TrainingRangeHint
 @onready var reset_game_save_dialog: ConfirmationDialog = $ResetGameSaveDialog
 @onready var main_page: VBoxContainer = $Center/Panel/Margin/MainPage
 @onready var graphics_page: VBoxContainer = $Center/Panel/Margin/GraphicsPage
@@ -92,8 +96,10 @@ func _ready() -> void:
 	controls_button.pressed.connect(_show_controls_page)
 	# 失败态返城会替换整个场景；等 GUI 输入派发结束后再执行。
 	return_to_base_button.pressed.connect(_request_return_to_base, CONNECT_DEFERRED)
+	scene_testing_button.pressed.connect(_show_scene_testing_page)
 	training_range_button.pressed.connect(_request_training_range, CONNECT_DEFERRED)
 	expedition_99_button.pressed.connect(_request_expedition_99, CONNECT_DEFERRED)
+	scene_testing_back_button.pressed.connect(_show_main_page)
 	reset_game_save_button.pressed.connect(_request_game_save_reset)
 	reset_game_save_dialog.confirmed.connect(_confirm_game_save_reset)
 	back_button.pressed.connect(_show_main_page)
@@ -114,7 +120,7 @@ func try_consume_pause_input() -> bool:
 			reset_game_save_dialog.hide()
 			reset_game_save_button.grab_focus()
 			return true
-		if graphics_page.visible or controls_page.visible:
+		if graphics_page.visible or controls_page.visible or scene_testing_page.visible:
 			_show_main_page()
 			return true
 		return false
@@ -166,8 +172,10 @@ func close_entry_settings() -> void:
 	resume_button.text = _resume_button_default_text
 	return_to_base_button.visible = true
 	return_to_base_hint.visible = true
+	scene_testing_button.visible = true
 	training_range_button.visible = true
 	training_range_hint.visible = true
+	scene_testing_hint.visible = true
 	reset_game_save_button.visible = true
 	reset_game_save_hint.visible = true
 	_refresh_return_to_base_action()
@@ -179,8 +187,10 @@ func close_entry_settings() -> void:
 func _apply_entry_settings_overrides() -> void:
 	return_to_base_button.visible = false
 	return_to_base_hint.visible = false
+	scene_testing_button.visible = false
 	training_range_button.visible = false
 	training_range_hint.visible = false
+	scene_testing_hint.visible = false
 	_set_expedition_99_visible(false)
 	reset_game_save_button.visible = false
 	reset_game_save_hint.visible = false
@@ -221,6 +231,7 @@ func _apply_prism_pause_style() -> void:
 	set_meta("ui_style_exempt", true)
 	_build_prism_pause_chrome()
 	_style_prism_main_page()
+	_style_prism_scene_testing_page()
 	_style_prism_graphics_page()
 	_style_prism_controls_page()
 	_style_prism_reset_dialog()
@@ -324,8 +335,7 @@ func _style_prism_main_page() -> void:
 	var row_specs: Array = [
 		[graphics_button, "ghost"],
 		[controls_button, "ghost"],
-		[training_range_button, "ghost"],
-		[expedition_99_button, "ghost"],
+		[scene_testing_button, "ghost"],
 		[return_to_base_button, "muted"],
 		[reset_game_save_button, "danger"],
 	]
@@ -382,9 +392,53 @@ func _style_prism_main_page() -> void:
 ## 挂在"每次打开"而不是 _ready：首次构建时控件尺寸还是 0，第一帧没有意义。
 func _stagger_main_page_rows() -> void:
 	UIFX.prism_fade_stagger([
-		graphics_button, controls_button, training_range_button, expedition_99_button,
+		graphics_button, controls_button, scene_testing_button,
 		return_to_base_button, reset_game_save_button, resume_button,
 	], 0.028, 0.14)
+
+
+func _style_prism_scene_testing_page() -> void:
+	var header := get_node_or_null("Center/Panel/Margin/SceneTestingPage/Header") as HBoxContainer
+	if header != null:
+		var title := header.get_node_or_null("Title") as Label
+		if title != null:
+			_apply_prism_badge_to_label(title, 22, 4)
+			title.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		if header.get_node_or_null("PrismHeaderLine") == null:
+			var line := UIStyleFactory.make_prism_rule(Color(1.0, 1.0, 1.0, 0.50), 1.0)
+			line.name = "PrismHeaderLine"
+			line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			line.custom_minimum_size = Vector2(60, 1)
+			header.add_child(line)
+			header.move_child(line, 1)
+	_insert_prism_chevron_below(scene_testing_page, header)
+	var rule_node := scene_testing_page.get_node_or_null("Rule") as HSeparator
+	if rule_node != null:
+		rule_node.add_theme_stylebox_override("separator", _make_prism_separator_style(0.28))
+	var scene_testing_rows: Array = [training_range_button, expedition_99_button]
+	for button in scene_testing_rows:
+		if button == null:
+			continue
+		UIStyleFactory.apply_prism_row_button(button, "ghost", 22, 5)
+		button.custom_minimum_size = Vector2(PRISM_RAIL_WIDTH, 52)
+		button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	for i in range(scene_testing_rows.size() - 1, -1, -1):
+		var row_button := scene_testing_rows[i] as Button
+		if row_button == null:
+			continue
+		UIStyleFactory.attach_prism_row_rule(
+			row_button, 0.20, str(row_button.name), PRISM_RAIL_WIDTH
+		)
+	for hint in [training_range_hint, scene_testing_hint]:
+		if hint == null:
+			continue
+		UIStyleFactory.apply_prism_label(hint, "faint", 1, 12)
+		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		hint.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	UIStyleFactory.apply_prism_button(scene_testing_back_button, "ghost", 2, 16, 3)
+	scene_testing_back_button.custom_minimum_size = Vector2(210, 46)
+	_attach_prism_keycap(scene_testing_back_button, "ESC")
 
 
 # ---------- 画面设置页 ----------
@@ -670,6 +724,16 @@ func _show_main_page() -> void:
 		_apply_entry_settings_overrides()
 
 
+func _show_scene_testing_page() -> void:
+	_hide_sub_pages()
+	main_page.visible = false
+	scene_testing_page.visible = true
+	UIFX.switch_page_fade(scene_testing_page)
+	_refresh_training_range_action()
+	_refresh_expedition_99_action()
+	training_range_button.grab_focus()
+
+
 func _show_controls_page() -> void:
 	_hide_sub_pages()
 	main_page.visible = false
@@ -684,6 +748,7 @@ func _show_controls_page() -> void:
 func _hide_sub_pages() -> void:
 	graphics_page.visible = false
 	controls_page.visible = false
+	scene_testing_page.visible = false
 
 
 ## 页头状态行：只描述「现在是谁在操作」，不参与任何输入判定。

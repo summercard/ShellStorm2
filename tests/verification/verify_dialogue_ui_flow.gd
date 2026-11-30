@@ -39,6 +39,7 @@ func _ready() -> void:
 	await _check_auto_advance_completes(ui)
 	await _check_close_aborts(ui)
 	_check_empty_text_ignored(ui)
+	_check_released_choice_control(ui)
 	_finish()
 
 
@@ -190,6 +191,21 @@ func _check_empty_text_ignored(ui: Node) -> void:
 	var run_id: String = ui.call("announce", "   ", 0.0)
 	_expect(run_id.is_empty(), "空白文本应返回空 run_id 且不驱动 UI")
 	_expect(not bool(ui.call("is_active")), "空白文本不应让对话变为激活态")
+
+
+func _check_released_choice_control(ui: Node) -> void:
+	var released := Control.new()
+	var remaining := Control.new()
+	var controls: Array[Control] = [released, remaining]
+	ui.mount_choice_controls(controls)
+	_expect(remaining.get_parent() == ui.get("_dialogue_column"), "选项未挂入对话栏")
+	released.free()
+	ui.unmount_choice_controls()
+	_expect(remaining.get_parent() == null, "前一个选项被释放后，其余选项仍应卸载")
+	ui.mount_choice_controls(controls)
+	_expect(remaining.get_parent() == ui.get("_dialogue_column"), "重新挂载时应跳过已释放选项")
+	ui.unmount_choice_controls()
+	remaining.free()
 
 
 func _finish() -> void:

@@ -6,6 +6,7 @@ const SLAM_RADIUS := 3.80
 const SLAM_YAW_LIMIT := 0.94
 const SLAM_MIN_REACH := 5.25
 const SLAM_EXTENSION_CLEARANCE := 1.10
+const DamageFlash := preload("res://src/enemy3d/DamageFlash3D.gd")
 
 @export var grapple := false
 @export var mount_tile: StringName
@@ -23,8 +24,7 @@ var _recoil := -1
 var _fire_pose := Transform3D.IDENTITY
 var _meshes: Array[Node] = []
 var _camera_cutaway := 0.0
-var _hit_flash_remaining := 0.0
-const HIT_FLASH_SECONDS := 0.12
+var _damage_flash := DamageFlash.new()
 var _cutaway_surfaces: Array[Array] = []
 var _standby_bones: Array[int] = []
 var _standby_rest: Array[Quaternion] = []
@@ -77,22 +77,12 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if not grapple or _hit_flash_remaining <= 0.0:
-		return
-	_hit_flash_remaining = maxf(0.0, _hit_flash_remaining - delta)
-	_apply_hit_flash(_hit_flash_remaining / HIT_FLASH_SECONDS)
+	_damage_flash.tick(delta)
 
 
 func flash_hit() -> void:
-	if not grapple:
-		return
-	_hit_flash_remaining = HIT_FLASH_SECONDS
-	_apply_hit_flash(1.0)
-
-
-func _apply_hit_flash(strength: float) -> void:
-	for mesh: MeshInstance3D in _meshes:
-		mesh.set_instance_shader_parameter("hit_flash", clampf(strength, 0.0, 1.0))
+	if grapple:
+		_damage_flash.start(_meshes)
 
 
 func set_slam_warning(elapsed: float, windup: float) -> void:

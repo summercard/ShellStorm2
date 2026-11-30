@@ -33,7 +33,7 @@ var _pool_rest_position := Vector3.ZERO
 var _pool_rest_scale := 1.0
 var _pool_tail_tints: Dictionary[ShaderMaterial, Color] = {}
 var _pool_tail_batches: Dictionary[MultiMesh, Array] = {}
-var _pool_tail_meshes: Dictionary[MeshInstance3D, Transform3D] = {}
+var _pool_tail_meshes: Dictionary[int, Transform3D] = {}
 var _pool_tail_started := false
 var _prewarm := false
 
@@ -137,7 +137,7 @@ func _recede_pool(progress: float) -> void:
 				_pool_tail_batches[batch] = transforms
 			elif draw is MeshInstance3D:
 				var mesh := draw as MeshInstance3D
-				_pool_tail_meshes[mesh] = mesh.transform
+				_pool_tail_meshes[mesh.get_instance_id()] = mesh.transform
 			var material := draw.material_override as ShaderMaterial
 			if material != null:
 				var tint: Variant = material.get_shader_parameter("tint")
@@ -151,8 +151,11 @@ func _recede_pool(progress: float) -> void:
 			var at: Transform3D = transforms[i]
 			at.basis = at.basis.scaled(Vector3.ONE * scale_factor)
 			batch.set_instance_transform(i, at)
-	for draw in _pool_tail_meshes:
-		var at := _pool_tail_meshes[draw]
+	for mesh_id in _pool_tail_meshes:
+		var draw := instance_from_id(mesh_id) as MeshInstance3D
+		if draw == null:
+			continue
+		var at := _pool_tail_meshes[mesh_id]
 		at.basis = at.basis.scaled(Vector3.ONE * scale_factor)
 		draw.transform = at
 	_pool.global_position = _pool_rest_position - Vector3.UP * (POOL_SINK_M * eased)

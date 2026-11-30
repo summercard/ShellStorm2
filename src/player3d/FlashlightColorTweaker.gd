@@ -9,9 +9,7 @@ extends PanelContainer
 ##   后保留新值。
 ##
 ## 后处理 tab：各向异性（glow_anisotropy_strength/expansion）+ 滤镜色彩
-##   调整（adjustment_enabled + brightness/contrast/saturation）。所有
-##   写入经 GraphicsSettingsManager.set_debug_postfx() 落到 in-memory
-##   调试覆盖层，不污染玩家画质档和持久化 cfg。
+##   调整（开关、色相、亮度、对比度、饱和度）。色彩调整按当前场景保存调试覆盖。
 ##
 ## 预留 tab：测试工具位。目前放「一键解锁远征关卡02」——
 ##   正式解锁路径是通关远征关卡01，这里直接改存档跳过前置，仅供调试。
@@ -162,6 +160,7 @@ var _reserved_expedition_status: Label
 var _reserved_currency_status: Label
 
 # 镜头雾气 tab 控件引用
+var _south_wall_camera_toggle: CheckButton
 var _camera_pitch_value_label: Label
 var _camera_dolly_value_label: Label
 var _camera_pan_value_label: Label
@@ -176,6 +175,7 @@ var _scene_volumetric_fog_density_label: Label
 var _player3d: Player3D
 var _atmosphere: Node
 var _readout_refresh_accumulator := 0.0
+var _postfx_color_scope := ""
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -193,6 +193,7 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(430, 0)
 	_build_ui()
 	UIStyleFactory.apply_prism_tree(self, {"button_role": "auto"})
+	visibility_changed.connect(_sync_panel_cursor)
 	GameManager.currency_changed.connect(_on_reserved_currency_changed)
 	_resolve_flashlight()
 	_select_tab(TabId.LIGHT)
@@ -239,10 +240,20 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-## 镜头雾气页的活读数：只在「面板可见 + 该页激活」时按固定间隔跑，
-## 页面没开时一帧都不多花。
+func _sync_panel_cursor() -> void:
+	if is_visible_in_tree():
+		UiCursorMode.bind_overlay(self, func() -> UiCursorMode.Presentation: return UiCursorMode.Presentation.UI)
+	else:
+		UiCursorMode.unbind_overlay(self)
+
+
+## 面板打开时同步换区后的色彩读数，镜头雾气活读数按固定间隔刷新。
 func _process(delta: float) -> void:
-	if not visible or _active_tab != TabId.CAMERA_FOG:
+	if not visible:
+		return
+	if GraphicsSettingsManager.get_color_grading_scope(_get_world_environment()) != _postfx_color_scope:
+		_sync_postfx_from_manager()
+	if _active_tab != TabId.CAMERA_FOG:
 		return
 	_readout_refresh_accumulator += delta
 	if _readout_refresh_accumulator < CAMERA_FOG_READOUT_REFRESH_SECONDS:
@@ -271,16 +282,17 @@ func _sync_postfx_from_manager() -> void:
 	if not is_instance_valid(_postfx_aniso_strength_slider):
 		return
 	var snap := _get_debug_postfx_snapshot()
+	var environment := _get_world_environment()
+	_postfx_color_scope = GraphicsSettingsManager.get_color_grading_scope(environment)
+	var color := GraphicsSettingsManager.get_color_grading_snapshot(environment)
 	_block_postfx_signals(true)
 	_postfx_aniso_strength_slider.value = float(snap.get("debug_postfx_anisotropy_strength", 0.0))
 	_postfx_aniso_expansion_slider.value = float(snap.get("debug_postfx_anisotropy_expansion", 0.0))
-	_postfx_adjustment_toggle.button_pressed = bool(snap.get("debug_postfx_adjustment_enabled", true))
-	_postfx_brightness_slider.value = float(snap.get("debug_postfx_adjustment_brightness", 1.0))
-	_postfx_contrast_slider.value = float(snap.get("debug_postfx_adjustment_contrast", 1.0))
-	_postfx_saturation_slider.value = float(snap.get("debug_postfx_adjustment_saturation", 1.0))
+	_postfx_adjustment_toggle.button_pressed = bool(color["debug_postfx_adjustment_enabled"])
+	_postfx_brightness_slider.value = float(color["debug_postfx_adjustment_brightness"])
+	_postfx_contrast_slider.value = float(color["debug_postfx_adjustment_contrast"])
+	_postfx_saturation_slider.value = float(color["debug_postfx_adjustment_saturation"])
 
-	# 噪点 + 色相走 PostfxOverlay autoload，不再走 GraphicsSettingsManager
-	# 调试钩子（Environment 里没有这些属性）。
 	var overlay := _get_postfx_overlay()
 	if overlay != null:
 		_postfx_grain_toggle.button_pressed = bool(overlay.is_grain_enabled())
@@ -292,6 +304,8 @@ func _sync_postfx_from_manager() -> void:
 		_postfx_grain_strength_slider.value = 0.0
 		_postfx_grain_size_slider.value = 1.0
 		_postfx_hue_slider.value = 0.0
+	if not _postfx_color_scope.is_empty():
+		_postfx_hue_slider.value = float(color["hue_shift"])
 
 	_postfx_tv_toggle.button_pressed = bool(snap.get("debug_postfx_tv_distortion_enabled", false))
 	_postfx_tv_glow_aniso_slider.value = float(snap.get("debug_postfx_tv_glow_anisotropy", 0.0))
@@ -386,6 +400,11 @@ func _block_postfx_signals(block: bool) -> void:
 	_postfx_tv_glow_hdr_scale_slider.set_block_signals(block)
 	_base_fog_density_slider.set_block_signals(block)
 	_base_volumetric_fog_density_slider.set_block_signals(block)
+
+func _get_world_environment() -> Environment:
+	var world := get_viewport().find_world_3d()
+	return world.environment if world != null else null
+
 
 func _get_debug_postfx_snapshot() -> Dictionary:
 	if GraphicsSettingsManager != null and GraphicsSettingsManager.has_method("get_debug_postfx_snapshot"):
@@ -808,7 +827,7 @@ func _on_relock_expedition02_pressed() -> void:
 
 
 # ---------- 镜头雾气 tab ----------
-# 两块内容，共同点：都只在「本次运行 + 本场景」内有效，一律不落盘。
+# 姿态偏移和雾气覆盖随场景释放，塔楼与远征各自保留本次运行的抬镜设置。
 #
 # ① 镜头（临时）：以角色为轴的姿态偏移，三套 —— 俯仰圆轴 / 前后推拉 / 上下左右平移。
 #    角度 5°/次、位移 0.2 m/次，每次点击把当前累计值打在行尾。
@@ -827,6 +846,14 @@ func _build_camera_fog_page(parent: Container) -> void:
 	var cam_title := Label.new()
 	cam_title.text = "镜头（临时 · 只改姿态，不记录）"
 	page.add_child(cam_title)
+
+	_south_wall_camera_toggle = CheckButton.new()
+	_south_wall_camera_toggle.name = "SouthWallCameraToggle"
+	_south_wall_camera_toggle.text = "南墙自动抬镜"
+	_south_wall_camera_toggle.tooltip_text = "贴墙时抬高并收近镜头。基地与远征各自保留本次游戏的设置。"
+	_south_wall_camera_toggle.focus_mode = Control.FOCUS_NONE
+	_south_wall_camera_toggle.toggled.connect(_on_south_wall_camera_toggled)
+	page.add_child(_south_wall_camera_toggle)
 
 	var cam_hint := Label.new()
 	cam_hint.text = "以角色为轴：俯仰 / 前后 / 上下左右。角度 5°/次，位移 0.2 m/次，仅本次运行有效。"
@@ -951,9 +978,29 @@ func _add_button_row(parent: Container, label_text: String, buttons: Array) -> L
 	return value_lbl
 
 
+func _find_south_wall_camera_owner() -> Node:
+	var ancestor := get_parent()
+	while ancestor != null:
+		if ancestor.has_method("is_south_wall_camera_enabled"):
+			return ancestor
+		ancestor = ancestor.get_parent()
+	return null
+
+
+func _on_south_wall_camera_toggled(enabled: bool) -> void:
+	var owner := _find_south_wall_camera_owner()
+	if owner != null:
+		owner.call("set_debug_south_wall_camera_enabled", enabled)
+
+
 func _refresh_camera_value_labels() -> void:
 	if _camera_pitch_value_label == null:
 		return
+	var owner := _find_south_wall_camera_owner()
+	_south_wall_camera_toggle.disabled = owner == null
+	_south_wall_camera_toggle.set_pressed_no_signal(
+		owner != null and bool(owner.call("is_south_wall_camera_enabled"))
+	)
 	if _player3d == null:
 		_resolve_flashlight()
 	var pitch := 0.0
@@ -1282,29 +1329,35 @@ func _on_aniso_expansion_changed(value: float) -> void:
 
 func _on_adjustment_toggle_changed(pressed: bool) -> void:
 	_refresh_postfx_controls_enabled()
-	if GraphicsSettingsManager != null:
-		GraphicsSettingsManager.set_debug_postfx("debug_postfx_adjustment_enabled", pressed)
+	_set_color_debug("debug_postfx_adjustment_enabled", pressed)
 
 func _on_hue_changed(value: float) -> void:
 	_postfx_hue_label.text = "%.3f" % value
-	var overlay := _get_postfx_overlay()
-	if overlay != null:
-		overlay.set_hue_shift(value)
+	_set_color_debug("hue_shift", value)
 
 func _on_brightness_changed(value: float) -> void:
 	_postfx_brightness_label.text = "%.2f" % value
-	if GraphicsSettingsManager != null:
-		GraphicsSettingsManager.set_debug_postfx("debug_postfx_adjustment_brightness", value)
+	_set_color_debug("debug_postfx_adjustment_brightness", value)
 
 func _on_contrast_changed(value: float) -> void:
 	_postfx_contrast_label.text = "%.2f" % value
-	if GraphicsSettingsManager != null:
-		GraphicsSettingsManager.set_debug_postfx("debug_postfx_adjustment_contrast", value)
+	_set_color_debug("debug_postfx_adjustment_contrast", value)
 
 func _on_saturation_changed(value: float) -> void:
 	_postfx_saturation_label.text = "%.2f" % value
-	if GraphicsSettingsManager != null:
-		GraphicsSettingsManager.set_debug_postfx("debug_postfx_adjustment_saturation", value)
+	_set_color_debug("debug_postfx_adjustment_saturation", value)
+
+
+func _set_color_debug(key: String, value: Variant) -> void:
+	_postfx_color_scope = GraphicsSettingsManager.get_color_grading_scope(_get_world_environment())
+	if not _postfx_color_scope.is_empty():
+		GraphicsSettingsManager.apply_scene_color_debug(_postfx_color_scope, {key: value})
+	elif key == "hue_shift":
+		var overlay := _get_postfx_overlay()
+		if overlay != null:
+			overlay.set_hue_shift(float(value))
+	else:
+		GraphicsSettingsManager.set_debug_postfx(key, value)
 
 
 # ---------- 噪点 + 色相（走 PostfxOverlay）----------
@@ -1381,6 +1434,8 @@ func _on_base_volumetric_fog_density_changed(value: float) -> void:
 
 func _on_clear_postfx_pressed() -> void:
 	if GraphicsSettingsManager != null:
+		var scope := GraphicsSettingsManager.get_color_grading_scope(_get_world_environment())
+		GraphicsSettingsManager.apply_scene_color_debug(scope, {})
 		GraphicsSettingsManager.clear_debug_postfx()
 	var overlay := _get_postfx_overlay()
 	if overlay != null:
@@ -1394,10 +1449,9 @@ func _on_clear_postfx_pressed() -> void:
 # 把后处理与基地雾气 tab 的全部控件值导出成一行 JSON，同时走三条通道：
 #   1) 控制台带 [POSTFX-EXPORT] 前缀（便于日志 grep）
 #   2) 系统剪贴板（Ctrl+V 即可粘贴）
-#   3) user://postfx_export.json（便于外部脚本直接读文件）
-# 以控件当前值为唯一真源 —— 面板显示什么就导出什么，不依赖
-# GraphicsSettingsManager 里“改过才有键”的稀疏覆盖表。
+#   3) user://postfx_tuning.json（按场景写入实际调试覆盖）
 const POSTFX_PERSIST_PATH := "user://postfx_tuning.json"
+const SCENE_COLOR_PERSIST_KEY := "color_grading_by_scene"
 
 
 func _collect_postfx_params() -> Dictionary:
@@ -1427,7 +1481,8 @@ func _collect_postfx_params() -> Dictionary:
 func _on_export_postfx_pressed() -> void:
 	# 参数本来就一直在自动落盘；这个按钮只是把“当前这一套”额外
 	# 打印到控制台并复制到剪贴板，便于贴给别人或存档。
-	var line := _write_persist_file()
+	_write_persist_file()
+	var line := JSON.stringify(_collect_postfx_params())
 	print("[POSTFX-EXPORT] %s" % line)
 	DisplayServer.clipboard_set(line)
 	_status_label.text = "调试参数已导出 · 剪贴板 + 日志 + %s" % POSTFX_PERSIST_PATH
@@ -1497,14 +1552,24 @@ func _exit_tree() -> void:
 		_write_persist_file()
 
 
-func _write_persist_file() -> String:
-	var line := JSON.stringify(_collect_postfx_params())
+func _write_persist_file() -> void:
+	var data := _collect_postfx_params()
+	var scopes := GraphicsSettingsManager.get_scene_color_debug_snapshot()
+	if not _postfx_color_scope.is_empty():
+		# 在场景内保存只写稀疏覆盖，避免把当前配方复制成下次启动的覆盖值。
+		var previous := _load_persisted_postfx()
+		for key in GraphicsSettingsManager.COLOR_GRADING_FIELDS:
+			if previous.has(key):
+				data[key] = previous[key]
+			else:
+				data.erase(key)
+	data[SCENE_COLOR_PERSIST_KEY] = scopes
+	var line := JSON.stringify(data)
 	var file := FileAccess.open(POSTFX_PERSIST_PATH, FileAccess.WRITE)
 	if file != null:
 		# 单独一行 + 结尾换行，便于外部脚本按行读取。
 		file.store_string(line + "\n")
 		file.close()
-	return line
 
 
 func _load_persisted_postfx() -> Dictionary:
@@ -1532,6 +1597,11 @@ func _apply_persisted_postfx() -> void:
 	# 例如 hue_shift），overlay 侧走 apply_grain（噪点 + 色相）。
 	if GraphicsSettingsManager != null:
 		GraphicsSettingsManager.apply_debug_postfx(data)
+		var by_scene: Variant = data.get(SCENE_COLOR_PERSIST_KEY, {})
+		if by_scene is Dictionary:
+			for scope in by_scene:
+				if scope is String and by_scene[scope] is Dictionary:
+					GraphicsSettingsManager.apply_scene_color_debug(scope, by_scene[scope])
 	var overlay := _get_postfx_overlay()
 	if overlay != null:
 		overlay.apply_grain(

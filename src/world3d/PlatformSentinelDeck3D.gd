@@ -38,12 +38,12 @@ var _tile_mounts: Dictionary[StringName, Node3D] = {}
 var _side_bridges: Array[StaticBody3D] = []
 var _bridge_visuals: Array[Node3D] = []
 var _collapse: Dictionary
-var _rear_rest: Dictionary[Node3D, Vector3] = {}
+var _rear_rest: Dictionary[int, Vector3] = {}
 var _rear_tween: Tween
 var _rear_displays: Array[Node3D] = []
 var _feed_faces: Array[MeshInstance3D] = []
 var _feed := Vector2.ZERO
-var _lift_fascias: Dictionary[Node3D, Vector3] = {}
+var _lift_fascias: Dictionary[int, Vector3] = {}
 var _gun_alert := 0.0
 var _arm_tile_clocks: Dictionary[StringName, float] = {}
 const ARM_TILE_WARNING_SECONDS := 0.85
@@ -76,7 +76,7 @@ func _ready() -> void:
 	(arena.get_node("ArenaGate") as BossRoom02ArenaGate3D).set_platform_barriers_enabled(false)
 	for path in rear_screen_parts + rear_screen_chassis:
 		var node := arena.get_node(path) as Node3D
-		_rear_rest[node] = node.position
+		_rear_rest[node.get_instance_id()] = node.position
 		if node.has_method("set_signal_picture") and node.get("screen_material") != null:
 			_rear_displays.append(node)
 	set_rear_signal(SignalPicture.MONITOR)
@@ -140,7 +140,7 @@ func _ready() -> void:
 		tile.set_meta("sectors", sectors)
 		for part: Node3D in tile.get_children():
 			if part.name.begins_with("Fascia_"):
-				_lift_fascias[part] = part.position
+				_lift_fascias[part.get_instance_id()] = part.position
 			for value in part.find_children("*", "MeshInstance3D", true, false):
 				var mesh := value as MeshInstance3D
 				if mesh.name.contains("Corner") and mesh.name.ends_with("_Emissive"):
@@ -163,26 +163,32 @@ func _ready() -> void:
 
 func set_rear_signal(picture: SignalPicture, burst := false) -> void:
 	for slot in range(_rear_displays.size()):
-		_rear_displays[slot].call("set_signal_picture", picture, slot, burst)
+		var display: Variant = _rear_displays[slot]
+		if is_instance_valid(display):
+			display.call("set_signal_picture", picture, slot, burst)
 
 
 func set_rear_screen_retraction(retracted: bool, animate := false) -> void:
 	if _rear_tween != null:
 		_rear_tween.kill()
 		_rear_tween = null
-	if animate:
-		_rear_tween = create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
-	for node in _rear_rest:
-		var destination := _rear_rest[node] + Vector3.FORWARD * (rear_screen_travel if retracted else 0.0)
+	for node_id in _rear_rest:
+		var node := instance_from_id(node_id) as Node3D
+		if node == null:
+			continue
+		var destination := _rear_rest[node_id] + Vector3.FORWARD * (rear_screen_travel if retracted else 0.0)
 		if animate:
+			if _rear_tween == null:
+				_rear_tween = create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
 			_rear_tween.tween_property(node, "position", destination, 1.45)
 		else:
 			node.position = destination
 
 
 func rear_screens_are_retracted() -> bool:
-	for node in _rear_rest:
-		if not node.position.is_equal_approx(_rear_rest[node] + Vector3.FORWARD * rear_screen_travel):
+	for node_id in _rear_rest:
+		var node := instance_from_id(node_id) as Node3D
+		if node != null and not node.position.is_equal_approx(_rear_rest[node_id] + Vector3.FORWARD * rear_screen_travel):
 			return false
 	return true
 
@@ -190,8 +196,10 @@ func rear_screens_are_retracted() -> bool:
 # Cosmetic outer lift housings follow the launch, not the walkable deck or its colliders.
 func sample_launch_lift(elapsed: float) -> void:
 	var lift := -1.25 * (1.0 - smoothstep(0.18, 2.65, elapsed))
-	for fascia in _lift_fascias:
-		fascia.position = _lift_fascias[fascia] + Vector3.UP * lift
+	for node_id in _lift_fascias:
+		var fascia := instance_from_id(node_id) as Node3D
+		if fascia != null:
+			fascia.position = _lift_fascias[node_id] + Vector3.UP * lift
 
 
 # The existing encounter clock gates the presentation; it never reads this material back.

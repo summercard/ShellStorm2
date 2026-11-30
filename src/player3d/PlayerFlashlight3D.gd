@@ -13,12 +13,13 @@ signal state_changed(state_id: String, context: Dictionary)
 const ENVIRONMENT_RENDER_LAYER := GameDesignConfig.RENDER_LAYER_WORLD
 const AVATAR_RENDER_LAYER := GameDesignConfig.RENDER_LAYER_PLAYER
 
-const FLASHLIGHT_CHARGE_DRAIN_PER_SECOND := 1.0 / 300.0  # 基础档满电 300s (5 分钟)
-const FLASHLIGHT_DRAIN_STEP := 0.02  # 每"格"消耗 2% 电量(基础档 6 秒一格)
+const FLASHLIGHT_CHARGE_DRAIN_PER_SECOND := 1.0 / 540.0  # 基础档 HUD 3 格 × 180s
+const FLASHLIGHT_DRAIN_STEP := 0.02  # 内部提交步长，不等于 HUD 电芯。
+const CHARGE_EPSILON := 1.0e-9  # 避免浮点余数把耗尽拖到下一个物理帧或扣电步长。
 const FLASHLIGHT_MODULE_PROFILES := {
-	"basic":     {"drain": 1.00, "reveal": 1.00, "range": 1.00, "energy": 1.00}, # 300s
-	"advanced":  {"drain": 5.0 / 7.0, "reveal": 1.20, "range": 1.20, "energy": 1.10}, # 420s
-	"efficient": {"drain": 0.50, "reveal": 0.85, "range": 0.85, "energy": 0.90}, # 600s
+	"basic":     {"drain": 1.00, "reveal": 1.00, "range": 1.00, "energy": 1.00},
+	"advanced":  {"drain": 5.0 / 7.0, "reveal": 1.20, "range": 1.20, "energy": 1.10},
+	"efficient": {"drain": 0.50, "reveal": 0.85, "range": 0.85, "energy": 0.90},
 }
 const FLASHLIGHT_REVEAL_BOOST_BASE := 1.7  # 开启(on 且未耗尽)时基础倍率
 const FLASHLIGHT_TIER_THRESHOLDS := [0.60, 0.30, 0.10, 0.01]
@@ -206,15 +207,17 @@ func toggle_light() -> bool:
 ## 每物理 tick 由 Player3D 推送 facility 状态。
 ## 基地内只暂停消耗，不再自动补电；补电必须通过基地恢复设施或电池。
 ## 基地外:每秒累计实际耗电量,
-## 每达到 2% ("一格") 触发一次 consume_charge。
+## 每达到 2% 提交一次；低于一个步长的尾段在实际归零时提交。
 func _physics_process(delta: float) -> void:
-	if _in_facility:
+	if _in_facility or not _enabled or _charge_ratio <= 0.0:
 		return
-	if _enabled and _charge_ratio > 0.0:
-		_drain_accumulator += FLASHLIGHT_CHARGE_DRAIN_PER_SECOND * _drain_multiplier * delta
-		while _drain_accumulator >= FLASHLIGHT_DRAIN_STEP and _charge_ratio > 0.0:
-			_drain_accumulator -= FLASHLIGHT_DRAIN_STEP
-			consume_charge(FLASHLIGHT_DRAIN_STEP)
+	_drain_accumulator += FLASHLIGHT_CHARGE_DRAIN_PER_SECOND * _drain_multiplier * delta
+	while _charge_ratio > 0.0:
+		var step := minf(FLASHLIGHT_DRAIN_STEP, _charge_ratio)
+		if _drain_accumulator + CHARGE_EPSILON < step:
+			break
+		_drain_accumulator = maxf(_drain_accumulator - step, 0.0)
+		consume_charge(step)
 
 
 ## 递减电量。跨 0 时自动关闭灯具并发 depleted。
@@ -224,8 +227,9 @@ func consume_charge(amount: float) -> void:
 		return
 	var was_enabled := _enabled
 	var new_ratio := _charge_ratio - amount
-	if new_ratio <= 0.0:
+	if new_ratio <= CHARGE_EPSILON:
 		_charge_ratio = 0.0
+		_drain_accumulator = 0.0
 		_tier = _compute_tier(_charge_ratio)
 		charge_changed.emit(_charge_ratio, _tier)
 		if was_enabled:
@@ -322,6 +326,11 @@ func get_charge_ratio() -> float:
 	return _charge_ratio
 
 
+## 实时余量只供显示；持久化与物品系统继续读取已提交的电量比例。
+func get_effective_charge_ratio() -> float:
+	return maxf(_charge_ratio - _drain_accumulator, 0.0)
+
+
 func get_tier() -> int:
 	return _tier
 
@@ -354,9 +363,7 @@ func is_in_facility() -> bool:
 ## - _enabled == false: 0(关闭时不消耗,但保留语义给 HUD 显示"OFF · --%")
 ## - _charge_ratio <= 0.0: 0
 ## - _in_facility == true: INF(基地内不消耗，但不会自动补满)
-## - 其他: 把"已落到 _charge_ratio 的离散电量"与"物理帧间累计、尚未跨档的 _drain_accumulator"
-##   一起除以每秒实际耗电率,得到真正的剩余秒数。这样 _charge_ratio 每约 6 秒才掉一格,
-##   但剩余秒数会随 _drain_accumulator 在帧间连续递减,HUD 才能逐秒倒计时。
+## - 其他：用扣除尚未提交耗电后的实时余量，除以实际每秒耗电率。
 func get_estimated_remaining_seconds() -> float:
 	if _in_facility:
 		return INF
@@ -367,7 +374,7 @@ func get_estimated_remaining_seconds() -> float:
 	var per_second := FLASHLIGHT_CHARGE_DRAIN_PER_SECOND * _drain_multiplier
 	if per_second <= 0.0:
 		return INF
-	return maxf(_charge_ratio - _drain_accumulator, 0.0) / per_second
+	return get_effective_charge_ratio() / per_second
 
 
 ## 0=高、1=中、2=低、3=临界、4=耗尽。

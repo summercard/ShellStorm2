@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ExpeditionLevel01_3D.tscn" id="1_database"]
+
+[node name="ExpeditionLevel00_3D" instance=ExtResource("1_database")]
+expedition_run_id = "expedition_00"
+expedition_non_boss_combat_enabled = false
+main_story_profile = "boss_test"
+
+[node name="Expedition" parent="Blocks" index="0"]
+metadata/display_name = "远征00 · CloseAI数据库"
+metadata/level_code = "远征关卡00"
+metadata/level_number = 0

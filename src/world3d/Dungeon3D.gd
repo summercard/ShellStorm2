@@ -333,8 +333,13 @@ const BASE_INVENTORY_CAPACITY := 40
 ## 压在角色身上，抬高后与头顶拉开约 0.8m。
 const PLAYER_BARK_HEIGHT_M := 2.55
 
+const SceneColorGrading = preload("res://src/postfx/SceneColorGrading.gd")
+
 @export var gameplay_theme: MapThemeProfile
 @export var visual_theme: DungeonTheme3D
+@export var color_grading_profile: SceneColorGrading
+@export_enum("lift", "lower") var room_door_opening_style := "lift"
+@export var room_door_panel_visual: PackedScene
 @export var run_seed_override := -1
 @export var test_mode := false
 @export var enable_fate_tutorial_in_test := false
@@ -418,6 +423,8 @@ var _encounter_event_completed_history: Array[String] = []
 var _room_neighbors: Dictionary = {}
 var _open_edges: Dictionary = {}
 var _pending_room_door_open_edges: Dictionary = {}
+var _room_door_open_request_serial := 0
+var _door_status_room_id := ""
 var _corridor_by_edge: Dictionary = {}
 var _spawned_key_rooms: Dictionary = {}
 ## 旧存档字段保留只读兼容，但运行时钥匙余额恒为零。
@@ -584,7 +591,7 @@ var _dot_anchor_cache := Vector3.ZERO
 var _dot_visible_cache := false
 var _reference_hud_root: Control = null
 var _hud_corner_transition_tween: Tween = null
-var _hud_corners: Dictionary = {}
+var _hud_corners: Dictionary[int, Dictionary] = {}
 var _hud_corner_progress := 0.0
 var _hud_corners_obscured := false
 var _hud_coin_progress := 0.0
@@ -2062,6 +2069,8 @@ func _process(delta: float) -> void:
 	if _encounter_event_director != null:
 		_encounter_event_director.tick(delta)
 	_tick_room_encounter_triggers(delta)
+	if room_door_panel_visual != null:
+		_refresh_room_door_indicators()
 	_emit_flow_bark(_current_room_id, "enter")
 	_tick_encounter_countdown_hud()
 	_tick_bless_dead(delta)
@@ -3183,18 +3192,23 @@ func _hud_int(value: int) -> int:
 
 
 func _register_hud_corner(node: Control, retreat: Vector2) -> void:
-	if not is_instance_valid(node) or _hud_corners.has(node):
+	if not is_instance_valid(node):
 		return
-	_hud_corners[node] = {
+	var node_id := node.get_instance_id()
+	if _hud_corners.has(node_id):
+		return
+	_hud_corners[node_id] = {
 		"offsets": Vector4(node.offset_left, node.offset_top, node.offset_right, node.offset_bottom),
 		"retreat": retreat,
 	}
 
 
 func _apply_hud_corner(node: Control) -> void:
-	if not is_instance_valid(node) or not _hud_corners.has(node):
+	if not is_instance_valid(node):
 		return
-	var entry: Dictionary = _hud_corners[node]
+	var entry := _hud_corners.get(node.get_instance_id(), {}) as Dictionary
+	if entry.is_empty():
+		return
 	var original: Vector4 = entry["offsets"]
 	var progress := _hud_coin_progress if node == loot_label else _hud_corner_progress
 	var offset: Vector2 = entry["retreat"] * progress
@@ -3209,8 +3223,11 @@ func _apply_hud_corner(node: Control) -> void:
 
 func _set_hud_corner_progress(progress: float) -> void:
 	_hud_corner_progress = progress
-	for node: Control in _hud_corners:
-		if node != loot_label:
+	for node_id in _hud_corners.keys():
+		var node := instance_from_id(node_id) as Control
+		if node == null:
+			_hud_corners.erase(node_id)
+		elif node != loot_label:
 			_apply_hud_corner(node)
 
 
@@ -3222,8 +3239,8 @@ func _set_hud_coin_progress(progress: float) -> void:
 func _sync_hud_corners(inventory_open: bool) -> void:
 	if _hud_corners.is_empty():
 		return
-	var world_clock := _reference_hud_root.get_node_or_null("WorldDateTimeHUD") as Control
-	if is_instance_valid(world_clock) and not _hud_corners.has(world_clock):
+	var world_clock := _reference_hud_root.get_node_or_null("WorldDateTimeHUD") as Control if is_instance_valid(_reference_hud_root) else null
+	if world_clock != null and not _hud_corners.has(world_clock.get_instance_id()):
 		_register_hud_corner(world_clock, Vector2(420, -300))
 		_apply_hud_corner(world_clock)
 	var obscured := inventory_open or _has_exclusive_modal()
@@ -3287,6 +3304,8 @@ func _cursor_context() -> UiCursorMode.Presentation:
 	if is_main_entry_input_locked() or _has_exclusive_modal():
 		return UiCursorMode.Presentation.UI
 	if is_instance_valid(_inventory_ui) and _inventory_ui.is_inventory_open():
+		return UiCursorMode.Presentation.UI
+	if is_instance_valid(_death_dialog) and _death_dialog.is_visible_in_tree():
 		return UiCursorMode.Presentation.UI
 	if _is_player_dead():
 		return UiCursorMode.Presentation.HIDDEN
@@ -3551,6 +3570,7 @@ func _configure_environment() -> void:
 	environment.fog_height_density = 0.0  # 纯距离雾，关闭高度差异
 	world_environment.environment = environment
 	if GraphicsSettingsManager != null:
+		GraphicsSettingsManager.set_environment_color_grading(environment, scene_file_path, color_grading_profile)
 		GraphicsSettingsManager.register_environment(environment)
 	key_light.light_color = visual_theme.key_light_color.lerp(Color(1.0, 0.54, 0.24), 0.18)
 	key_light.light_energy = 0.10
@@ -4054,8 +4074,8 @@ func _prepare_layout_rooms() -> void:
 			"connection_ports": record.get("connection_ports", []),
 			"camera_profile": record.get("camera_profile", {}),
 			"door_endpoint_owners": record.get("door_endpoint_owners", {}),
-			# 门扇开合方式：未声明的关卡得到空串 ⇒ RoomDoor3D 用缺省升降，行为逐字不变。
-			"door_opening_style": str(record.get("door_opening_style", "")),
+			"door_opening_style": str(record.get("door_opening_style", room_door_opening_style)),
+			"door_panel_visual_scene": room_door_panel_visual,
 			# 传送支线位点（支线秘密房间设计 §3.2）：与其余房间级字段同样逐级透传。
 			# 未声明位点的房间得到空字典 ⇒ 一个节点都不建，行为逐字不变。
 			"secret_site": record.get("secret_site", {}),
@@ -5304,18 +5324,22 @@ func set_room_seal(room_id: String, sealed: bool, reason: String = "") -> void:
 		return
 	for direction_value in room.door_targets.keys():
 		var direction := str(direction_value)
+		var peer_id := str(room.door_targets[direction_value])
 		var local_door := room.get_door_node(direction)
+		var door := local_door
+		if door == null:
+			# 共享门可能由对端持有。
+			var peer := _room_by_id.get(peer_id) as DungeonRoom3D
+			if is_instance_valid(peer):
+				door = peer.get_door_node_towards(room_id)
+		if door == null:
+			continue
+		if door.get_opening_style() == RoomDoor3D.OPENING_STYLE_LOWER:
+			_pending_room_door_open_edges.erase(_edge_key(room_id, peer_id))
 		if local_door != null:
 			room.set_door_open(direction, false)
-			continue
-		# 本房没有这扇门 ⇒ 它是共享边，门扇在对端。按"通向哪一间"去对端取同一扇门。
-		var peer_id := str(room.door_targets[direction_value])
-		var peer := _room_by_id.get(peer_id) as DungeonRoom3D
-		if peer == null or not is_instance_valid(peer):
-			continue
-		var peer_door := peer.get_door_node_towards(room_id)
-		if peer_door != null:
-			peer_door.set_open(false)
+		else:
+			door.set_open(false)
 
 
 ## 房间肃清、解封之后的关卡级收尾。基类什么都不做。
@@ -10219,13 +10243,49 @@ func _door_policy_towards(room_id: String, target_room_id: String) -> Dictionary
 	return policy
 
 
+func _room_door_needs_clear(room: DungeonRoom3D, target_id: String) -> bool:
+	return not room.cleared and bool(_door_policy_towards(room.room_id, target_id).get("requires_clear", true))
+
+
+func _refresh_room_door_indicators() -> void:
+	if _door_status_room_id != _current_room_id:
+		_project_room_door_indicators(_door_status_room_id, false)
+		_door_status_room_id = _current_room_id
+	_project_room_door_indicators(_door_status_room_id, true)
+
+
+func _project_room_door_indicators(room_id: String, active: bool) -> void:
+	var room := _room_by_id.get(room_id) as DungeonRoom3D
+	if room == null:
+		return
+	for direction: String in room.door_targets:
+		var door := room.get_door_node(direction)
+		if door == null or not door.has_status_indicator():
+			continue
+		var target_id := str(room.door_targets[direction])
+		var edge := _edge_key(room_id, target_id)
+		var pending := _pending_room_door_open_edges.has(edge)
+		var discoverable := active and (not door.is_open or pending)
+		var state := RoomDoorStatus3D.SignalState.NORMAL
+		if discoverable:
+			if (
+				_completed or _room_is_sealed(room_id) or _door_fate_active
+				or (not bool(_open_edges.get(edge, false)) and _room_door_needs_clear(room, target_id))
+			):
+				state = RoomDoorStatus3D.SignalState.LOCKED
+			else:
+				state = RoomDoorStatus3D.SignalState.READY
+		var waiting := pending and not door.is_open and state == RoomDoorStatus3D.SignalState.READY
+		door.show_status(state, discoverable, waiting)
+
+
 func _try_open_room_door(target_room_id: String) -> bool:
 	if target_room_id.is_empty() or _current_room_id.is_empty():
 		return false
 	# 封住期间一律拒绝，且**必须放在 `_open_edges` 早退之前**：
 	# 来路那条边本来就是开启状态，否则会走到「通道已经开启」分支直接放行。
 	if _room_is_sealed(_current_room_id):
-		status_label.text = "门扇已落下 · 击退所有波次才能离开"
+		status_label.text = "通道已封锁 · 击退所有波次才能离开"
 		return false
 	if _door_fate_active:
 		status_label.text = "先选择当前命运卡片，再开启下一扇门"
@@ -10234,22 +10294,21 @@ func _try_open_room_door(target_room_id: String) -> bool:
 	if _pending_room_door_open_edges.has(edge):
 		status_label.text = "门扇开启中…"
 		return true
-	# 门策略优先读**房间按方向声明的** `door_policies` —— 和平区（区块00）就是靠它把
-	# 「清房 / 钥匙 / 命运卡」三项全部关掉的。只有房间没声明该方向时才回落到默认策略。
-	# ⛔ 老实现直接调 `_door_policy_for_edge()`（硬编码三项全 true），于是和平区那句
-	# 「门只做普通开关」是**空承诺**：98F 每扇门都要清房 + 消耗房间钥匙（2026-09-22 人报）。
-	var policy := _door_policy_towards(_current_room_id, target_room_id)
-	if bool(_open_edges.get(edge, false)):
+	var current := _room_by_id.get(_current_room_id) as DungeonRoom3D
+	var door := current.get_door_node_towards(target_room_id) if current != null else null
+	var lowers := door != null and door.get_opening_style() == RoomDoor3D.OPENING_STYLE_LOWER
+	var edge_open := bool(_open_edges.get(edge, false))
+	if edge_open and (not lowers or door.is_open):
 		# 边已开启也要刷新门视觉：默认开的 vertical edge
 		# （如成顶↔99层基地）会在首次走到门附近时同时勾起门。
 		_refresh_edge_visuals(_current_room_id, target_room_id, true)
 		status_label.text = "通道已经开启"
 		return true
-	var current := _room_by_id.get(_current_room_id) as DungeonRoom3D
 	if current == null:
 		return false
-	_repair_room_progress(current)
-	if bool(policy.get("requires_clear", true)) and not current.cleared:
+	if not edge_open:
+		_repair_room_progress(current)
+	if not edge_open and _room_door_needs_clear(current, target_room_id):
 		if current.room_type == "EVENT":
 			status_label.text = (
 				"先清除本房异常敌群，才能开启房门"
@@ -10259,18 +10318,39 @@ func _try_open_room_door(target_room_id: String) -> bool:
 		else:
 			status_label.text = "先清理当前房间，才能开启房门"
 		return false
-	_pending_room_door_open_edges[edge] = true
+	_room_door_open_request_serial += 1
+	var request := _room_door_open_request_serial
+	_pending_room_door_open_edges[edge] = request
 	status_label.text = "门扇开启中…"
-	_open_room_edge_after_pause(_current_room_id, target_room_id, edge)
+	_open_room_edge_after_pause(_current_room_id, target_room_id, edge, request, door if lowers else null)
 	return true
 
 
-func _open_room_edge_after_pause(from_room_id: String, target_room_id: String, edge: String) -> void:
-	# 点击后先留出可读停顿，再让RoomDoor3D执行升降动画；边状态在动画完成前不提交。
+func _open_room_edge_after_pause(
+	from_room_id: String, target_room_id: String, edge: String, request: int,
+	lowering_door: RoomDoor3D = null
+) -> void:
+	var waits_for_panel := lowering_door != null
 	await get_tree().create_timer(0.18, false).timeout
-	if not _pending_room_door_open_edges.has(edge) or _completed:
+	if _pending_room_door_open_edges.get(edge, -1) != request:
+		return
+	if waits_for_panel and is_instance_valid(lowering_door) and not _completed and not _room_is_sealed(from_room_id):
+		lowering_door.set_open(true)
+		while (
+			_pending_room_door_open_edges.get(edge, -1) == request
+			and is_instance_valid(lowering_door) and lowering_door.is_open and lowering_door.is_in_motion()
+		):
+			await get_tree().process_frame
+	# A seal can cancel this request and a retry can already own the same edge.
+	if _pending_room_door_open_edges.get(edge, -1) != request:
 		return
 	_pending_room_door_open_edges.erase(edge)
+	if _completed:
+		return
+	if waits_for_panel and (
+		not is_instance_valid(lowering_door) or not lowering_door.is_open or _room_is_sealed(from_room_id)
+	):
+		return
 	_open_edges[edge] = true
 	if MonsterAIManager != null and player != null:
 		MonsterAIManager.broadcast_sound_stimulus(player.global_position, 6.5, "door_open", player)
@@ -14406,9 +14486,8 @@ func _update_battery_hud() -> void:
 	var flashlight := player.get_node_or_null("PlayerFlashlight3D")
 	if flashlight == null or _hud_battery_cells.is_empty():
 		return
-	var ratio := clampf(float(flashlight.get_charge_ratio()), 0.0, 1.0)
 	var tier := int(flashlight.get_tier())
-	_apply_battery_fill_color(tier, ratio)
+	_apply_battery_fill_color(tier, flashlight.get_effective_charge_ratio())
 	_last_battery_tier = tier
 	_refresh_battery_time_label(flashlight)
 
@@ -14431,7 +14510,7 @@ func _refresh_battery_time_label(flashlight: Node) -> void:
 	if is_inf(secs) or secs <= 0.0:
 		_hud_battery_time_label.text = "FULL"
 		return
-	var total := int(ceil(secs))
+	var total := maxi(1, int(ceil(secs - 1.0e-7)))
 	var mm := total / 60
 	var ss := total % 60
 	_hud_battery_time_label.text = "%02d:%02d" % [mm, ss]
@@ -14452,7 +14531,10 @@ func _apply_battery_fill_color(tier: int, ratio: float) -> void:
 			color = Color(0.96, 0.30, 0.18)
 		_:
 			color = Color(0.86, 0.20, 0.18)
-	var active_cells := int(ceil(ratio * _hud_battery_cells.size())) if ratio > 0.0 else 0
+	# 实时余量按三等分决定格数，不等待内部 2% 电量步长。
+	var active_cells := maxi(1, int(ceil(ratio * _hud_battery_cells.size() - 1.0e-9))) if ratio > 0.0 else 0
+	if tier == _last_battery_tier and _hud_battery_cell_prev_filled.size() == _hud_battery_cells.size() and _hud_battery_cell_prev_filled.count(true) == active_cells:
+		return
 	while _hud_battery_cell_prev_filled.size() < _hud_battery_cells.size():
 		_hud_battery_cell_prev_filled.append(false)
 	for index in _hud_battery_cells.size():
@@ -14555,12 +14637,8 @@ func _tick_battery_blink(delta: float) -> void:
 		target_alpha = 1.0 if phase < 0.5 else 0.30
 	_hud_battery_blink_visible = target_alpha
 	_hud_battery_panel.modulate.a = target_alpha
-	# 倒计时每秒变化一次,但 2% 一格的耗电模式会让秒数频繁跳。
-	# 这里用 process 帧频率刷新文本:消耗期间 mm:ss 走得很顺。
-	if player != null:
-		var flashlight := player.get_node_or_null("PlayerFlashlight3D")
-		if flashlight != null:
-			_refresh_battery_time_label(flashlight)
+	# 格数和秒数都需读取实时余量，不能只在内部 2% 步进时刷新。
+	_update_battery_hud()
 
 
 func _can_use_special_item() -> bool:

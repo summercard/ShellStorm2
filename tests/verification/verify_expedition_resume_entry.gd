@@ -6,6 +6,7 @@ const RUN_SEED := 77001199
 const MAX_WAIT_FRAMES := 180
 const WATCHDOG_SECONDS := 90.0
 const EXPECTED_TRANSITION_SECONDS := 1.15
+const SAVED_FLASHLIGHT_CHARGE := 0.37
 
 var _original_save_path := ""
 var _original_data: BaseData = null
@@ -65,6 +66,7 @@ func _run_real_resume_verification() -> void:
 	saved_snapshot["current_room_id"] = combat_room_id
 	saved_snapshot["player_position"] = [combat_position.x, combat_position.y, combat_position.z]
 	saved_snapshot["runtime_map_id"] = "expedition_01"
+	saved_snapshot["flashlight_charge_ratio"] = SAVED_FLASHLIGHT_CHARGE
 	if not bool(saved_snapshot.get("valid", false)):
 		failures.append("fixture build_runtime_save_snapshot 没有生成 valid snapshot")
 	if str(saved_snapshot.get("current_room_id", "")) != combat_room_id:
@@ -235,6 +237,9 @@ func _verify_presenting_menu(
 		failures.append("主页展示期间 HUD 没有隐藏")
 	if not tower.player.input_locked:
 		failures.append("主页展示期间玩家输入没有锁定")
+	var flashlight := tower.player.get_node_or_null("PlayerFlashlight3D") as PlayerFlashlight3D
+	if flashlight == null or flashlight.is_light_enabled() or not is_equal_approx(flashlight.get_charge_ratio(), SAVED_FLASHLIGHT_CHARGE):
+		failures.append("远征续局主页等待时手电应关闭并保留读档电量")
 	if _gameplay_started_count != 0:
 		failures.append("主页展示期间 gameplay_started 不应触发：%d" % _gameplay_started_count)
 	if entry.get_node_or_null("Screen/MenuPanel/Margin/Content/StartButton") == null:
@@ -322,6 +327,9 @@ func _verify_settings_and_start(
 		failures.append("主页过渡后玩家输入锁没有归还")
 	if not tower.get_node("HUD").visible:
 		failures.append("主页过渡后 HUD 没有归还")
+	var flashlight := tower.player.get_node_or_null("PlayerFlashlight3D") as PlayerFlashlight3D
+	if flashlight == null or not flashlight.is_light_enabled() or not is_equal_approx(flashlight.get_charge_ratio(), SAVED_FLASHLIGHT_CHARGE):
+		failures.append("远征续局交回控制权时应按原电量自动开灯")
 	_compare_state(baseline, _state_signature(tower), "主页过渡后的状态", failures)
 
 

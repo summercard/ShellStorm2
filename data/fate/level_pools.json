@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "policies": {
+    "expedition_00": {"inherits": "expedition_01"},
     "expedition_01": {
       "policy_id": "expedition_01_starter",
       "revision": 1,

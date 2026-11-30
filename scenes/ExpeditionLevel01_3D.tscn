@@ -1,9 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/Dungeon3D.tscn" id="1_base"]
 [ext_resource type="Script" path="res://src/world3d/TowerDescent3D.gd" id="2_tower"]
 [ext_resource type="Resource" path="res://data/map_themes/iron_frontier.tres" id="3_gameplay"]
 [ext_resource type="Resource" path="res://assets/art/environments/dungeon_3d/env_iron_frontier_kit_top3d_v001.tres" id="4_visual"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_01_door_leaf/door_leaf_root_top3d.tscn" id="5_door"]
+[ext_resource type="Resource" path="res://data/color_grading/base_99f.tres" id="6_color"]
 
 [sub_resource type="Environment" id="Environment_editor_runtime_match"]
 background_mode = 1
@@ -23,12 +25,17 @@ fog_density = 0.04
 script = ExtResource("2_tower")
 gameplay_theme = ExtResource("3_gameplay")
 visual_theme = ExtResource("4_visual")
+color_grading_profile = ExtResource("6_color")
 expedition_mode = true
 expedition_run_id = "expedition_01"
-metadata/room_wall_height_m = 2.8
-metadata/asset_family = "expedition_01_low_h28"
+room_door_opening_style = "lower"
+room_door_panel_visual = ExtResource("5_door")
+metadata/room_wall_height_m = 12.0
+metadata/asset_family = "expedition_01_high_walls"
+metadata/enable_optional_room_roof = true
 room_view_curtain_enabled = true
 room_view_curtain_wall_thickness_m = 0.3
+room_view_curtain_door_top_m = 2.8
 room_view_curtain_bounds = Dictionary[String, AABB]({
 "boss": AABB(-40, -36.4, -70, 80, 72.8, 120)
 })

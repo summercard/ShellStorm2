@@ -299,10 +299,11 @@ func _smooth_base_speed(base_speed: float) -> void:
 	_base_speed = lerpf(_base_speed, base_speed, weight)
 
 
-func flash_hit(play_hit_pose := true) -> void:
+func flash_hit(play_hit_pose := true, show_material_flash := true) -> void:
 	if _state == "dead":
 		return
-	_flash_time = FLASH_DURATION
+	if show_material_flash:
+		_flash_time = FLASH_DURATION
 	if play_hit_pose:
 		_hurt_pose_allowed = true
 		_hurt_time = 0.0

@@ -106,9 +106,9 @@ func sync_state(
 	elif state in ["attack", "recovery"] and not _slam_fx_fired and _sample >= contact - 0.00001:
 		_fire_slam_fx()
 
-func flash_hit(_play_hit_pose := true) -> void:
+func flash_hit(_play_hit_pose := true, show_material_flash := true) -> void:
 	# 当前源无 hurt/hit_light，保留闪白，不伪造全身或局部受击动作。
-	if _state not in ["dead", "death_warning"]:
+	if show_material_flash and _state not in ["dead", "death_warning"]:
 		_flash_time = FLASH_DURATION
 		HitFlash.apply(_materials, _flash_baseline, 1.0)
 

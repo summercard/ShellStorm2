@@ -1,0 +1,445 @@
+{
+  "schema": "shellstorm2.battle.level_plan",
+  "schema_version": 1,
+  "level_id": "expedition_00",
+  "level_name_zh": "远征关卡00",
+  "block_id": "expedition",
+  "floor_rule_version": 2,
+  "grid_unit_m": 5.0,
+  "wall_thickness_m": 0.3,
+  "floor_height_m": 12.0,
+  "floor_spacing_m": 12.0,
+  "logical_wall_height_m": 12.0,
+  "visible_wall_height_m": 11.9,
+  "asset_family": "expedition_01_high_walls",
+  "site": {
+    "size_m": [
+      250.0,
+      250.0
+    ],
+    "center_m": [
+      2.5,
+      2.5
+    ]
+  },
+  "core": {
+    "size_m": [
+      65.0,
+      65.0
+    ],
+    "center_m": [
+      2.5,
+      2.5
+    ]
+  },
+  "floors": [
+    {
+      "floor_number": 0,
+      "floor_index": 0,
+      "sequence_index": 0,
+      "rule": "normal",
+      "plan": "floors/floor_00.json"
+    }
+  ],
+  "room_templates": [
+    "safe_15x15",
+    "corridor_45x40",
+    "db_70x50",
+    "office_60x70",
+    "bridge_60x50",
+    "boss_50x40",
+    "boss_deep_shaft_80x100",
+    "extraction_25x25",
+    "std_25x25"
+  ],
+  "furnishing": {
+    "fixed_lobby_clutter_enabled": false
+  },
+  "generation_policy": {
+    "min_main_content_rooms": 10,
+    "branch_count_range": [
+      0,
+      0
+    ],
+    "max_attempts": 1,
+    "target_occupancy_ratio": 0.42,
+    "reference_room_cost_m2": 1450.0,
+    "enforce_core_exclusion": false,
+    "enforce_area_budget": false,
+    "content_type_pool": [
+      "COMBAT",
+      "COMBAT",
+      "COMBAT",
+      "COMBAT",
+      "COMBAT",
+      "SCAVENGE",
+      "SCAVENGE",
+      "SCAVENGE",
+      "STORAGE",
+      "EVENT"
+    ],
+    "content_template_pool": [
+      "corridor_45x40",
+      "db_70x50",
+      "office_60x70",
+      "bridge_60x50",
+      "std_25x25"
+    ],
+    "authored_layout_shell": true,
+    "pin_content_templates": true,
+    "runtime_enabled": true,
+    "tracks_global_rotation": true,
+    "layout_seed_family": "expedition_01",
+    "allow_empty_spawn_box_rooms": true
+  },
+  "provenance": {
+    "mode": "constrained",
+    "cloned_from": "expedition_01",
+    "note": "保留同种子版图、两阶段首领和奖励；移除途中编成并禁止普通箱拟态。"
+  },
+  "monster_rules": {
+    "schema": "shellstorm2.battle.monster_rules",
+    "schema_version": 1,
+    "note": "远征01 专属怪物规则。本段**不进 layout_id**（改它不会让既有存档失配），别的关卡不写本段即逐字走原常量。stats.per_kind 是**绝对最终值**：hp=最终 max_hp、damage=最终接触伤害、speed=最终米/秒，直接赋值、不再参与楼层缩放与主题倍率（写 350 就是 350）。本关小僵尸移动速度冻结为 `3.5 × 0.70 = 2.45 m/s`；`melee_chaser_strong` 继承该基础移动速度。ai 是 AI 手感参数，**缺键即回退全局常量**；房间级可用 encounter.monster_ai 覆盖同名键（与关卡级合并，房间级优先）。death_explosion 是**被打死时**的自爆：damage 为固定值（不走 contact_damage，故不受楼层/主题缩放影响）、**敌我通吃**（半径内所有单位，含相邻敌对怪与玩家，故自爆可连锁引爆其它胖子僵尸）；radius_m 是伤害半径，sfx_radius_m 是爆炸声响传播半径（只影响 AI 听觉、不造成伤害）；enabled=false 或 damage<=0 即视为不自爆。zone 是自爆后**留在地面的持续伤害场**（业主 2026-10-14「在地上留一个持续伤害的范围效果，持续3秒」）：duration_sec 持续秒数、damage_per_tick 每跳伤害、tick_interval_sec 结算间隔（首跳排在 tick_interval，死亡当帧已结算过一次爆炸伤害，故不重复命中）、radius_m 缺省沿用爆炸半径（同一片杀伤范围，不另立第二份口径）；选区口径与爆炸完全一致 —— 敌对怪走空间注册表含同房过滤、玩家走 player_3d 组，**敌我通吃**。不写 zone 段或 enabled=false 即不生成场地。currency 是**独立于物品掉落**的货币通道（100% 必掉，不受 empty_chance 影响）。",
+    "stats": {
+      "per_kind": {
+        "melee_chaser": {
+          "hp": 99,
+          "damage": 18,
+          "speed": 2.45
+        },
+        "fat_zombie03": {
+          "hp": 198,
+          "damage": 35,
+          "speed": 1.5
+        },
+        "ranged_caster": {
+          "hp": 150,
+          "damage": 30
+        },
+        "boss": {
+          "hp": 8000
+        }
+      }
+    },
+    "ai": {
+      "preactivation_range_m": 38.0,
+      "engage_distance_m": 13.5,
+      "lost_sight_sec": 1.15,
+      "vision_range_dark_m": 8.5,
+      "vision_range_artificial_m": 13.5,
+      "vision_range_sunlight_m": 15.5,
+      "proximity_awareness_m": 4.8,
+      "alert_share_radius_m": 10.0
+    },
+    "strong_variant": {
+      "enabled": true,
+      "chance": 0.03,
+      "suppressed_rooms": [
+        "room_03",
+        "room_04",
+        "room_06",
+        "room_09",
+        "room_10"
+      ],
+      "note": "2026-11-16：适用普通怪独立3%概率强化；仅五个倒计时房抑制随机升级，显式编成仍生效。普通房取消显式强化，Boss及秘密子图原编成保持。 2026-11-20：炸弹果加入同一升级池，room_08 为实际入口；强化HP统一×4，刷怪概率及房间门禁不变。"
+    },
+    "death_explosion": {
+      "fat_zombie03": {
+        "enabled": true,
+        "damage": 180,
+        "radius_m": 5.0,
+        "sfx_radius_m": 20.0,
+        "zone": {
+          "enabled": true,
+          "duration_sec": 3.0,
+          "damage_per_tick": 24,
+          "tick_interval_sec": 0.5
+        },
+        "warning_sec": 1.75
+      }
+    },
+    "projectile": {
+      "visual_scale": 1.8,
+      "hit_allies_kinds": [
+        "exploder"
+      ]
+    },
+    "currency": {
+      "note": "货币（金币 `extraction_points`）**独立掉落通道**：所有被击败的怪 100% 必掉，**不属于物品掉落**，故不受 monster_drop_table.empty_chance 影响（业主 2026-10-14）。数量按「怪种 + 楼层」分档：优先 per_tier（精英/Boss）> per_kind > default；实际数量 = round(base + per_floor × floor)。**数量越多，地面货币模型越大**（分档常量在 GroundLootPickup3D.CURRENCY_SCALE_TIERS）。",
+      "per_tier": {
+        "elite": {
+          "base": 50,
+          "per_floor": 20
+        },
+        "boss": {
+          "base": 200,
+          "per_floor": 20
+        }
+      },
+      "per_kind": {
+        "melee_chaser": {
+          "base": 4,
+          "per_floor": 1
+        },
+        "ranged_caster": {
+          "base": 7,
+          "per_floor": 1
+        },
+        "exploder": {
+          "base": 8,
+          "per_floor": 2
+        },
+        "ambusher": {
+          "base": 8,
+          "per_floor": 2
+        },
+        "summoner": {
+          "base": 12,
+          "per_floor": 3
+        },
+        "fat_zombie03": {
+          "base": 20,
+          "per_floor": 4
+        }
+      },
+      "default": {
+        "base": 4,
+        "per_floor": 1
+      }
+    }
+  },
+  "monster_drop_table": {
+    "schema": "shellstorm2.monster_drop_table",
+    "schema_version": 1,
+    "source_csv": "docs/v0.1/data/怪物掉落表_地图x怪物.csv",
+    "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "rows": [],
+    "legacy_fallback": false,
+    "variant_legacy_fallback": true,
+    "empty_chance": 0.4,
+    "note": "2026-11-10 业主调整：远征01 **普通怪只掉金币、不掉其它物资**。做法：legacy_fallback=false（表即完整清单，未登记的普通怪不掉物品）＋rows 清空；金币走 monster_rules.currency 独立通道（100% 必掉），不受影响。强化怪不变：variant_legacy_fallback=true 让强化变种（MonsterVariants.is_variant）仍回退通用公式（含 25% 枪械保底），empty_chance 对其口径不变。"
+  },
+  "door_policy": {
+    "schema": "shellstorm2.door_policy",
+    "schema_version": 1,
+    "note": "业主 2026-11-06：「玩家开门不会弹命运卡」「门不需要钥匙，只要清理怪物完成自动变成可以开启状态」。本关所有门（含 room_10→boss、boss→撤离屋）统一走这一段；安全屋→room_01 的入口交通门仍由 TowerDescent3D 的固定接口全放行（requires_clear 也为 false），不受本段影响。requires_clear 保留 = 清完怪门才可开，只是不再消耗钥匙、不再弹三选一。命运卡改由宝箱的购买界面发放（见 clear_drops）。",
+    "requires_clear": true,
+    "requires_key": false,
+    "triggers_fate": false
+  },
+  "economy": {
+    "schema": "shellstorm2.level_economy",
+    "schema_version": 1,
+    "note": "钥匙经济整体退役（2026-11-06）。判据是能力 `_room_key_economy_enabled()`：本段 false ⇒ 开局不发初始钥匙、清房不再掉钥匙、状态栏不再写「钥匙已掉落」、命运卡池剔除「太阳钥印」这类只发钥匙的空卡。清房那一格改由 clear_drops 掉宝箱/补给。",
+    "room_keys_enabled": false
+  },
+  "clear_drops": {
+    "schema": "shellstorm2.battle.clear_drops",
+    "schema_version": 1,
+    "note": "清房掉落（2026-11-07）：普通战斗房清房必掉普通宝箱，不再直接发物品或钥匙；Boss 保底高级宝箱。品质与拟态仍由 (run_seed, room_id) 的独立稳定哈希决定，读档/流送重建不重掷。",
+    "content_room": {
+      "chest_chance": 1.0,
+      "note": "普通战斗房清房必掉1只普通宝箱；不走 fallback_pool 的物品补给分支。"
+    },
+    "boss": {
+      "chest_count": 1,
+      "min_quality": "rare",
+      "note": "Boss 箱是保底，不掷概率，挂在「首领阵亡」而不是「房间肃清」上（倒下后增援可能还在跑）。min_quality=rare 只提下限、不改权重：同一份权重下 common+uncommon 占 88%，打了 Boss 却开出一只普通箱和体感不符；剔除后按 rare 10 / epic 2 归一 ⇒ 83% / 17%。不想要这层保底就把 min_quality 设为空串。"
+    },
+    "chest": {
+      "note": "保留原奖励与品质；Boss外的普通箱不生成拟态敌人。",
+      "quality_weights": {
+        "common": 62.0,
+        "uncommon": 26.0,
+        "rare": 10.0,
+        "epic": 2.0
+      },
+      "chest_tier": "normal",
+      "reward_pool_id": "loot_floor_1_2",
+      "drop_count": 2,
+      "mimic": {
+        "chance": 0.2,
+        "monster_kind": "egt_mimic"
+      }
+    },
+    "fallback_pool": [
+      {
+        "item_id": "item_health_potion",
+        "count": 1,
+        "weight": 40.405,
+        "note": "权重沿用远征03 清房权重池（删掉钥匙行后的相对值），只保留有对应物的两类"
+      },
+      {
+        "item_id": "item_ammo_pack",
+        "count": {
+          "min": 30,
+          "max": 50
+        },
+        "weight": 3.045,
+        "note": "备弹·数量区间与怪物掉落表同口径"
+      }
+    ],
+    "fallback_pool_note": "**刻意不含货币**：本关金币由击杀收益单独决定，FateEconomyService 的报价基准就是按这个收益算的；清房再掺货币会把基准抬高，卡价整体上浮。远征01 的金币口径不动。",
+    "room_guarantees": [
+      {
+        "id": "exp01_opening_weapon_or_ammo",
+        "note": "2026-11-11 最终冻结：首枪节点固定为room_02普通清房箱，一局一次追加恰好1把蓝色霰弹枪或步枪（稳定哈希二选一、锁定标准弹）和100发普通弹药。保留exp01_opening_weapon_or_ammo原ID；candidate_rooms仅用运行时ID room_02，不用f00_room_02。不再在01/02间随机选房，也不在room_02.additional_weapon重复发枪。保底沿原箱账冻结/恢复，不替换普通消耗品与该房100%命运凭据。",
+        "candidate_rooms": [
+          "room_02"
+        ],
+        "weapon_choices": [
+          "weapon_shotgun",
+          "weapon_rifle"
+        ],
+        "weapon_grade": "blue",
+        "weapon_count": 1,
+        "items": [
+          {
+            "item_id": "item_ammo_pack",
+            "count": 100
+          }
+        ],
+        "bullet_module_id": "mod_bullet_standard"
+      }
+    ],
+    "room_overrides": {
+      "room_01": {
+        "grants": [
+          {
+            "item_id": "item_health_potion",
+            "count": 1
+          }
+        ],
+        "mimic_chance": 0.0
+      },
+      "room_02": {
+        "grants": [
+          {
+            "item_id": "item_ammo_pack",
+            "count": 80
+          }
+        ],
+        "mimic_chance": 0.0,
+        "fate_card_chance": 1.0,
+        "fate_common_offer": true
+      },
+      "room_03": {
+        "grants": [
+          {
+            "item_id": "item_ammo_pack",
+            "count": 140
+          }
+        ],
+        "mimic_chance": 0.0
+      },
+      "room_04": {
+        "grants": [
+          {
+            "item_id": "item_ammo_pack",
+            "count": 200
+          },
+          {
+            "item_id": "item_health_potion",
+            "count": 1
+          }
+        ],
+        "mimic_chance": 0.0
+      },
+      "room_05": {
+        "grants": [
+          {
+            "item_id": "item_ammo_pack",
+            "count": 280
+          }
+        ],
+        "mimic_chance": 0.0
+      },
+      "room_06": {
+        "grants": [
+          {
+            "item_id": "item_ammo_pack",
+            "count": 220
+          }
+        ],
+        "mimic_chance": 0.0
+      },
+      "room_07": {
+        "grants": [
+          {
+            "item_id": "item_ammo_pack",
+            "count": 200
+          },
+          {
+            "item_id": "item_health_potion",
+            "count": 1
+          }
+        ],
+        "mimic_chance": 0.0,
+        "fate_card_chance": 1.0,
+        "additional_weapon": {
+          "weapon_id": "weapon_rifle",
+          "grade": "purple",
+          "bullet_module_id": "mod_bullet_standard"
+        }
+      },
+      "room_08": {
+        "grants": [
+          {
+            "item_id": "item_ammo_pack",
+            "count": 180
+          }
+        ],
+        "mimic_chance": 0.0
+      },
+      "room_09": {
+        "grants": [
+          {
+            "item_id": "item_ammo_pack",
+            "count": 220
+          }
+        ],
+        "mimic_chance": 0.0
+      },
+      "room_10": {
+        "grants": [
+          {
+            "item_id": "item_ammo_pack",
+            "count": 580
+          },
+          {
+            "item_id": "item_health_potion",
+            "count": 2
+          }
+        ],
+        "mimic_chance": 0.0
+      }
+    }
+  },
+  "flow_barks": [
+    {
+      "id": "exp01_safe_enter",
+      "room_id": "entry",
+      "on": "enter",
+      "text": "备用通道已开。找到核心终端。",
+      "first_run_only": true,
+      "duration_sec": 4.0
+    },
+    {
+      "id": "exp01_room04_clear",
+      "room_id": "room_04",
+      "on": "clear",
+      "text": "备用电源接入，前面的桥能通了。",
+      "first_run_only": true,
+      "duration_sec": 4.0
+    },
+    {
+      "id": "exp01_room10_clear",
+      "room_id": "room_10",
+      "on": "clear",
+      "text": "终端就在门后。补好弹药再进去。",
+      "first_run_only": true,
+      "duration_sec": 4.0
+    }
+  ]
+}
