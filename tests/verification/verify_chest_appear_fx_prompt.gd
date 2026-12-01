@@ -46,7 +46,7 @@ func _ready() -> void:
 		print(
 			"CHEST_APPEAR_FX_PROMPT_OK: appear fx uses teleport-in / size / gold tint / ground lift; "
 			+ "room entry plays it once; loot light binds to model without shadow; "
-			+ "prompt stays hidden; both tiers unfold over 0.84s with beam-before-chest timing; interrupted unfold closes without jumping; restored open chest stays dark"
+			+ "prompt stays hidden; both tiers unfold over 0.84s with beam-before-chest timing and real floor light (no disc); open, interrupted unfold, mimic handoff and restore clean up the stage"
 		)
 		get_tree().quit(0)
 		return
@@ -320,19 +320,34 @@ func _case_spotlight_unfolds() -> void:
 			continue
 		var spot := stage.get_node("ChestSpotlight") as SpotLight3D
 		var key := stage.get_node("ChestSpotlightKeyLight") as OmniLight3D
-		_expect(is_zero_approx(spot.light_energy) and is_zero_approx(key.light_energy), "聚光灯初帧不能直接全亮")
+		var floor_light := stage.get_node_or_null("ChestGroundLight") as OmniLight3D
+		_expect(stage.get_node_or_null("ChestSpotlightPool") == null, "不能用圆盘叠画地面：%s" % tier)
+		_expect(floor_light != null, "地面必须使用真实 OmniLight3D：%s" % tier)
+		if floor_light == null:
+			chest.queue_free()
+			continue
+		var lid_height := 1.416 if tier == "advanced" else 1.18
+		var floor_color := Color(1.0, 0.27, 0.37) if tier == "advanced" else Color(1.0, 0.73, 0.36)
+		_expect(floor_light.position.is_equal_approx(Vector3(0.0, lid_height + 0.20, 0.0)), "地面灯必须在各档箱盖正上方 0.20 m")
+		_expect(is_equal_approx(floor_light.omni_range, 2.35) and is_equal_approx(floor_light.omni_attenuation, -0.35), "地面灯范围/衰减不匹配")
+		_expect(floor_light.light_color.is_equal_approx(floor_color) and not floor_light.shadow_enabled, "地面灯档位色不符或启用了阴影")
+		_expect(is_zero_approx(spot.light_energy) and is_zero_approx(key.light_energy) and is_zero_approx(floor_light.light_energy), "聚光灯初帧不能直接全亮")
 		_expect(is_equal_approx(stage.scale.x, 0.04), "聚光灯初帧应收窄至4%")
 		await _wait(0.18)
 		_expect(stage.scale.x > 0.04 and stage.scale.x < 1.0, "展开中段应处于初态和终态之间")
 		_expect(spot.light_energy > 0.0 and spot.light_energy < 7.0, "聚光灯亮度应同步渐亮")
+		_expect(is_equal_approx(floor_light.light_energy / 1.15, spot.light_energy / 7.0), "地面灯必须与顶部聚光同步渐亮")
 		_expect(not (chest.get("_visual_root") as Node3D).visible, "光效完成前宝箱模型不能提前出现")
 		await _wait(0.72)
 		_expect(is_equal_approx(stage.scale.x, 1.0), "0.84秒后光束应完全展开")
-		_expect(is_equal_approx(spot.light_energy, 7.0) and is_equal_approx(key.light_energy, 2.0), "开灯终态亮度不正确")
+		_expect(is_equal_approx(spot.light_energy, 7.0) and is_equal_approx(key.light_energy, 2.0) and is_equal_approx(floor_light.light_energy, 1.15), "开灯终态亮度不正确")
 		_expect((chest.get("_visual_root") as Node3D).visible, "光效完成后宝箱模型才出现")
-		chest.call("_dismiss_chest_spotlight")
-		await _wait(0.40)
-		_expect(not is_instance_valid(stage), "收灯结束必须释放全部光效")
+		chest.commit_opened()
+		await _wait(0.68)
+		_expect(is_instance_valid(floor_light) and floor_light.light_energy > 0.0 and floor_light.light_energy < 1.15, "弹盖后地面灯应渐暗而非突然消失")
+		await _wait(0.32)
+		_expect(not is_instance_valid(stage) and not is_instance_valid(floor_light), "收灯结束必须释放包括真实地面灯在内的全部演出灯")
+		_expect(chest.find_child("ChestLootLight", true, false) != null, "普通开箱不能移除原暖白近地灯")
 		chest.queue_free()
 		await get_tree().process_frame
 	var interrupted := _make_chest()
@@ -345,6 +360,16 @@ func _case_spotlight_unfolds() -> void:
 	await _wait(0.40)
 	_expect(not is_instance_valid(interrupted_stage), "中断展开后必须正常收灯")
 	interrupted.queue_free()
+	var mimic := _make_chest()
+	add_child(mimic)
+	await _wait(0.90)
+	var mimic_stage := mimic.get_node("ChestSpotlightStage") as Node3D
+	var mimic_floor := mimic_stage.get_node_or_null("ChestGroundLight") as OmniLight3D
+	var handed_model := mimic.commit_mimic_reveal(true)
+	_expect(handed_model != null and handed_model.find_child("ChestGroundLight", true, false) == null, "拟态接手模型时不能带走真实地面灯")
+	await _wait(0.40)
+	_expect(not is_instance_valid(mimic_stage) and not is_instance_valid(mimic_floor), "拟态收灯后不得残留地面灯")
+	mimic.queue_free()
 	var restored := _make_chest()
 	add_child(restored)
 	restored.restore_opened_state(true)

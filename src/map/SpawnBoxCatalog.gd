@@ -42,6 +42,8 @@ const ALLOWED_BOX_TYPES: Array[String] = [
 	"melee_chaser", "ranged_caster", "summoner",
 	"exploder", "ambusher",
 	"fat_zombie03_strong", "melee_chaser_strong", "ranged_caster_strong", MonsterVariants.EXPLODER_STRONG,
+	# CRT 升级体系：只能由关卡显式盒编成点名，不进入任何普通随机池。
+	"crt_lasher", "crt_shooter", "crt_orb", "interferer_a", "interferer_b", "interferer_c",
 	"elite", "boss",
 	# —— 远征03 复刻怪（逐只列出，不用前缀通配）——
 	"egt_bullet_kin", "egt_bandana_kin", "egt_veteran_kin",
@@ -215,6 +217,8 @@ static func resolve_placement_box(placement: Dictionary) -> Dictionary:
 
 
 ## 共享盒与实例覆盖共用的严格清单校验；不输出日志，便于负向验证。
+## `type_pool` 是显式的、可复现的随机怪种池：只用于作者点名的盒内条目，
+## 不会把 CRT 敌人放进全局随机池。
 static func validate_spawn_entries(value: Variant, source: String = "") -> Array[String]:
 	var errors: Array[String] = []
 	if not value is Array or (value as Array).is_empty():
@@ -227,11 +231,26 @@ static func validate_spawn_entries(value: Variant, source: String = "") -> Array
 			continue
 		var entry := entry_value as Dictionary
 		for key in entry:
-			if key not in ["type", "count", "delay_sec"]:
+			if key not in ["type", "type_pool", "count", "delay_sec", "crt_start_powered"]:
 				errors.append("spawn_box_entry_unknown_field:%s:%d:%s" % [source, index, str(key)])
-		var type_value: Variant = entry.get("type", null)
-		if not type_value is String or not ALLOWED_BOX_TYPES.has(str(type_value)):
-			errors.append("spawn_box_entry_type_invalid:%s:%d:%s" % [source, index, str(type_value)])
+		var has_type := entry.has("type") and entry.get("type") is String and not str(entry.get("type", "")).is_empty()
+		var has_pool := entry.has("type_pool")
+		if has_type and has_pool:
+			errors.append("spawn_box_entry_type_and_pool_both_set:%s:%d" % [source, index])
+		elif has_type:
+			var type_value := str(entry.get("type", ""))
+			if not ALLOWED_BOX_TYPES.has(type_value):
+				errors.append("spawn_box_entry_type_invalid:%s:%d:%s" % [source, index, type_value])
+		elif has_pool:
+			var pool_value: Variant = entry.get("type_pool", null)
+			if not pool_value is Array or (pool_value as Array).is_empty():
+				errors.append("spawn_box_entry_type_pool_invalid:%s:%d" % [source, index])
+			else:
+				for pool_type in pool_value as Array:
+					if not pool_type is String or not ALLOWED_BOX_TYPES.has(str(pool_type)):
+						errors.append("spawn_box_entry_type_pool_member_invalid:%s:%d:%s" % [source, index, str(pool_type)])
+		else:
+			errors.append("spawn_box_entry_type_missing:%s:%d" % [source, index])
 		var count: Variant = entry.get("count", null)
 		var valid_count := _positive_integer(count)
 		if count is Dictionary:
@@ -244,6 +263,9 @@ static func validate_spawn_entries(value: Variant, source: String = "") -> Array
 				valid_count = float(range_count["min"]) <= float(range_count["max"])
 		if not valid_count:
 			errors.append("spawn_box_entry_count_invalid:%s:%d:%s" % [source, index, str(count)])
+		var powered: Variant = entry.get("crt_start_powered", false)
+		if not powered is bool:
+			errors.append("spawn_box_entry_crt_start_powered_invalid:%s:%d" % [source, index])
 		var delay: Variant = entry.get("delay_sec", 0.0)
 		if not _finite_number(delay) or float(delay) < 0.0:
 			errors.append("spawn_box_entry_delay_invalid:%s:%d" % [source, index])
@@ -358,11 +380,18 @@ static func _normalize_spawns(raw_spawns: Array) -> Array[Dictionary]:
 		var count: Variant = entry["count"]
 		var minimum := int(count["min"]) if count is Dictionary else int(count)
 		var maximum := int(count["max"]) if count is Dictionary else int(count)
+		var type_pool: Array[String] = []
+		var raw_pool: Variant = entry.get("type_pool", [])
+		if raw_pool is Array:
+			for pool_type in raw_pool as Array:
+				type_pool.append(str(pool_type))
 		spawns.append({
-			"type": str(entry["type"]),
+			"type": str(entry.get("type", "")),
+			"type_pool": type_pool,
 			"count_min": minimum,
 			"count_max": maximum,
 			"delay_sec": float(entry.get("delay_sec", 0.0)),
+			"crt_start_powered": bool(entry.get("crt_start_powered", false)),
 		})
 	return spawns
 

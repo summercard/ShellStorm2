@@ -130,8 +130,7 @@ const LOOT_LIGHT_RANGE := 3.0
 ## 高于 0.6 又够不到地面 —— 光斑会缩到只剩箱子脚下一点点。
 const LOOT_LIGHT_LIFT := 0.45
 
-## 宝箱沿用主页面的同一套「角色聚光灯」参数，不另造一套光效。
-## 普通箱用鲜亮黄色，高级箱用鲜亮酒红色；颜色只改变光，不改变收灯曲线。
+## 保留主页面聚光演出的光柱与灯光曲线；地面亮区由独立的真实灯照出来。
 const CHEST_SPOTLIGHT_HEIGHT_M := 5.2
 const CHEST_SPOTLIGHT_ENERGY := 7.0
 const CHEST_SPOTLIGHT_RANGE_M := 8.0
@@ -139,19 +138,15 @@ const CHEST_SPOTLIGHT_ANGLE := 34.0
 const CHEST_SPOTLIGHT_BEAM_BOTTOM_RADIUS_M := 1.45
 const CHEST_SPOTLIGHT_BEAM_APEX_RADIUS_M := 0.09
 const CHEST_SPOTLIGHT_BEAM_STRENGTH := 0.230
-const CHEST_SPOTLIGHT_POOL_RADIUS_M := 1.75
-## 地面光只做提示，不当第二盏主灯：半透明中心 + 柔化边缘，避免整块硬黄圆。
-const CHEST_SPOTLIGHT_POOL_ALPHA := 0.26
-const CHEST_SPOTLIGHT_POOL_EDGE_START := 0.58
-## 光从上方落下并完成展开；原0.42s放慢一倍，给「先见光、后见箱」留出节奏。
+## 光从上方落下并完成展开，先见光、后见箱。
 const CHEST_SPOTLIGHT_APPEAR_DURATION_S := 0.84
 const CHEST_SPOTLIGHT_DISMISS_DURATION_S := 0.30
 const CHEST_SPOTLIGHT_DISMISS_END_SCALE := 0.04
-const CHEST_SPOTLIGHT_APPEAR_START_Y_SCALE := 0.12
 const NORMAL_CHEST_SPOTLIGHT_COLOR := Color(1.0, 0.78, 0.08)
-const SPOTLIGHT_BEAM_SHADER := preload("res://assets/shaders/chest_spotlight_beam.gdshader")
-const SPOTLIGHT_POOL_SHADER := preload("res://assets/shaders/chest_spotlight_pool.gdshader")
 const ADVANCED_CHEST_SPOTLIGHT_COLOR := Color(0.72, 0.08, 0.16)
+const ADVANCED_CHEST_GROUND_LIGHT_COLOR := Color(1.0, 0.27, 0.37)
+const SPOTLIGHT_BEAM_SHADER := preload("res://assets/shaders/chest_spotlight_beam.gdshader")
+const GROUND_LIGHT_SCENE := preload("res://assets/art/items_weapons/props/reward_chests/runtime/chest_ground_light.tscn")
 
 var _chest_spotlight_stage: Node3D
 var _chest_spotlight_dismiss_tween: Tween
@@ -208,6 +203,7 @@ var _opened := false
 var _open_phase: int = OpenPhase.CLOSED
 var _opened_visual_applied := false
 var _player_in_range := false
+var _visual_model: RewardChestVisual3D
 var _visual_root: Node3D
 var _lid_pivot: Node3D
 var _prompt: Label3D
@@ -219,6 +215,29 @@ var _glow_material: StandardMaterial3D
 ## 它跟着一起灭，不需要在三条消失路径上各写一次。
 var _loot_light: OmniLight3D
 var _collision: CollisionShape3D
+var _solid_body: StaticBody3D
+
+
+static func body_dimensions(tier: String) -> Vector3:
+	return Vector3(1.45, 1.18, 1.40) * (1.2 if tier == "advanced" else 1.0)
+
+
+## 使用胶囊的水平保守投影；玩家站到箱顶也不能触发实体交接。
+func body_overlaps_player(actor: Player3D, yaw: float) -> bool:
+	if not is_instance_valid(actor) or not is_instance_valid(actor.virtual_collision_capsule):
+		return false
+	var collider := actor.virtual_collision_capsule
+	var capsule := collider.shape as CapsuleShape3D
+	if capsule == null:
+		return false
+	var dimensions := body_dimensions(chest_tier)
+	var delta := Basis(Vector3.UP, yaw).inverse() * (collider.global_position - global_position)
+	var height := capsule.height * collider.global_basis.y.length() * 0.5
+	if delta.y + height < 0.0 or delta.y - height > dimensions.y + 0.14:
+		return false
+	var radius := capsule.radius * maxf(collider.global_basis.x.length(), collider.global_basis.z.length())
+	var edge := Vector2(maxf(0.0, absf(delta.x) - dimensions.x * 0.5), maxf(0.0, absf(delta.z) - dimensions.z * 0.5))
+	return edge.length() < radius + 0.012
 ## `_visual_root` 的静止高度。爆点的上跳/落回都相对它算，
 ## 不写死 0 —— 将来给箱子加底座偏移时动画不会把它拽回地面。
 var _visual_base_y := 0.0
@@ -613,7 +632,7 @@ func _apply_opened_visual_state() -> void:
 		_visual_root.position.y = _visual_base_y
 		_visual_root.scale = Vector3.ONE
 	if _collision != null:
-		_collision.disabled = true
+		_collision.set_deferred("disabled", true)
 	if _lid_pivot != null:
 		_lid_pivot.rotation.x = deg_to_rad(-LID_OPEN_DEGREES)
 
@@ -661,7 +680,30 @@ func is_opened() -> bool:
 ##
 ## 本函数**不发奖励、不刷怪**：怪由 `Dungeon3D` 生成，物资也在 `Dungeon3D` 那边挂到怪身上。
 ## 箱子只把「我没了」这件事演完，然后消失 —— 否则怪会跟箱子叠在同一个位置互相遮挡。
-func commit_mimic_reveal() -> void:
+func commit_mimic_reveal(handoff := false) -> RewardChestVisual3D:
+	if handoff:
+		if _opened:
+			return null
+		_opened = true
+		_open_phase = OpenPhase.OPENED
+		_player_in_range = false
+		_dismiss_chest_spotlight()
+		if is_instance_valid(_loot_light):
+			_loot_light.hide()
+			_loot_light.queue_free()
+		_vanish_for_mimic()
+		var model := _visual_model
+		_visual_model = null
+		_visual_root = null
+		_lid_pivot = null
+		_glow = null
+		opened.emit(self)
+		return model
+	_play_legacy_mimic_reveal()
+	return null
+
+
+func _play_legacy_mimic_reveal() -> void:
 	if _opened:
 		return
 	_opened = true
@@ -703,8 +745,12 @@ func _vanish_for_mimic() -> void:
 	if _visual_root != null:
 		_visual_root.visible = false
 	if _collision != null:
-		_collision.disabled = true
-	monitoring = false
+		_collision.set_deferred("disabled", true)
+	if is_instance_valid(_solid_body):
+		_solid_body.collision_layer = 0
+		_solid_body.queue_free()
+		_solid_body = null
+	set_deferred("monitoring", false)
 	if _prompt != null:
 		_prompt.visible = false
 
@@ -825,6 +871,7 @@ func _build_visual() -> void:
 		visual.reparent(self, false)
 	if not visual.is_node_ready():
 		visual.refresh_handles()
+	_visual_model = visual
 	_visual_root = visual.visual_root
 	_lid_pivot = visual.lid_pivot
 	_glow = visual.glow
@@ -841,15 +888,26 @@ func _build_visual() -> void:
 
 	_build_loot_light()
 
-	var dimensions := Vector3(1.45, 1.18, 1.40)
-	if chest_tier == "advanced":
-		dimensions *= 1.2
+	var dimensions := body_dimensions(chest_tier)
 	var shape := BoxShape3D.new()
-	shape.size = dimensions + Vector3(0.30, 0.30, 0.30)
+	shape.size = dimensions + Vector3(0.62, 0.30, 0.62)
 	_collision = CollisionShape3D.new()
 	_collision.position.y = dimensions.y * 0.5
 	_collision.shape = shape
+	_collision.disabled = true
 	add_child(_collision)
+	_solid_body = StaticBody3D.new()
+	_solid_body.name = "ChestSolidBody"
+	_solid_body.collision_layer = 1
+	_solid_body.collision_mask = 0
+	var solid_shape := BoxShape3D.new()
+	solid_shape.size = dimensions
+	var solid := CollisionShape3D.new()
+	solid.name = "CollisionShape3D"
+	solid.position.y = dimensions.y * 0.5
+	solid.shape = solid_shape
+	_solid_body.add_child(solid)
+	add_child(_solid_body)
 
 	var prompt_color := body_tint.lightened(0.55) if body_tint.a > 0.0 else trim_color.lightened(0.3)
 	var slot := _warmed_tier_slot()
@@ -870,8 +928,7 @@ func _build_visual() -> void:
 	_build_chest_spotlight()
 
 
-## 复用主页面的聚光灯视觉：光柱、地面光斑、真实主光三件套。
-## 这里只换颜色和宿主，不新做另一种光效；开箱时沿用主页面同一条 0.30s 收灯曲线。
+## 光柱和灯同进同出；箱下亮区只用实际照明，不再叠一张贴地圆盘。
 func _build_chest_spotlight() -> void:
 	if _chest_spotlight_stage != null and is_instance_valid(_chest_spotlight_stage):
 		return
@@ -879,23 +936,31 @@ func _build_chest_spotlight() -> void:
 	if slot != null:
 		_chest_spotlight_stage = slot.get_node_or_null("ChestSpotlightStage") as Node3D
 	if _chest_spotlight_stage == null:
-		var color := ADVANCED_CHEST_SPOTLIGHT_COLOR if chest_tier == "advanced" else NORMAL_CHEST_SPOTLIGHT_COLOR
-		_chest_spotlight_stage = _make_spotlight_stage(color)
+		_chest_spotlight_stage = _make_spotlight_stage(chest_tier == "advanced")
 		add_child(_chest_spotlight_stage)
 	else:
 		_chest_spotlight_stage.reparent(self, false)
+	if body_tint.a > 0.0:
+		var floor_light := _chest_spotlight_stage.get_node("ChestGroundLight") as OmniLight3D
+		floor_light.light_color = body_tint.lightened(0.5)
 	# 在首个可渲染帧之前置零，避免全亮一帧再开始展开。
 	_apply_chest_spotlight_progress(0.0, _chest_spotlight_stage)
 	call_deferred("_play_chest_spotlight_appear")
 
 
-static func _make_spotlight_stage(color: Color) -> Node3D:
+static func _make_spotlight_stage(advanced: bool) -> Node3D:
+	var color := ADVANCED_CHEST_SPOTLIGHT_COLOR if advanced else NORMAL_CHEST_SPOTLIGHT_COLOR
 	var stage := Node3D.new()
 	stage.name = "ChestSpotlightStage"
 	stage.set_meta("reused_main_entry_spotlight", true)
 	stage.add_child(_make_spotlight_beam(color))
-	stage.add_child(_make_spotlight_pool(color))
 	_add_spotlight_lamps(stage, color)
+	var floor_light := GROUND_LIGHT_SCENE.instantiate() as OmniLight3D
+	if advanced:
+		floor_light.position.y += 1.416 - 1.18 # 两档均在各自箱盖上方 0.20 m。
+		floor_light.light_color = ADVANCED_CHEST_GROUND_LIGHT_COLOR
+	floor_light.set_meta("full_energy", floor_light.light_energy)
+	stage.add_child(floor_light)
 	return stage
 
 
@@ -971,30 +1036,9 @@ func _apply_chest_spotlight_progress(t: float, stage: Node3D) -> void:
 		var mat := beam.material_override as ShaderMaterial
 		if mat != null:
 			mat.set_shader_parameter("beam_strength", CHEST_SPOTLIGHT_BEAM_STRENGTH * t)
-	var pool := stage.get_node_or_null("ChestSpotlightPool") as MeshInstance3D
-	if pool != null:
-		var pool_mat := pool.get_active_material(0) as ShaderMaterial
-		if pool_mat != null:
-			pool_mat.set_shader_parameter("pool_alpha", CHEST_SPOTLIGHT_POOL_ALPHA * t)
-
-
-static func _make_spotlight_pool(color: Color) -> MeshInstance3D:
-	var material := ShaderMaterial.new()
-	material.shader = SPOTLIGHT_POOL_SHADER
-	material.set_shader_parameter("pool_color", color)
-	material.set_shader_parameter("pool_alpha", CHEST_SPOTLIGHT_POOL_ALPHA)
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = CHEST_SPOTLIGHT_POOL_RADIUS_M * 0.92
-	mesh.bottom_radius = CHEST_SPOTLIGHT_POOL_RADIUS_M
-	mesh.height = 0.018
-	mesh.radial_segments = 32
-	mesh.material = material
-	var pool := MeshInstance3D.new()
-	pool.name = "ChestSpotlightPool"
-	pool.mesh = mesh
-	pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	pool.position.y = 0.02
-	return pool
+	var floor_light := stage.get_node_or_null("ChestGroundLight") as OmniLight3D
+	if floor_light != null:
+		floor_light.light_energy = float(floor_light.get_meta("full_energy")) * t
 
 
 static func _make_spotlight_beam(color: Color) -> MeshInstance3D:
@@ -1031,7 +1075,7 @@ static func make_render_warmup_sample() -> Node3D:
 		var accent := NORMAL_CHEST_SPOTLIGHT_COLOR if scene == NORMAL_VISUAL_SCENE else ADVANCED_CHEST_SPOTLIGHT_COLOR
 		visual.ready.connect(_set_closed_model_appearance.bind(visual, accent), CONNECT_ONE_SHOT)
 		slot.add_child(visual)
-		slot.add_child(_make_spotlight_stage(accent))
+		slot.add_child(_make_spotlight_stage(scene == ADVANCED_VISUAL_SCENE))
 		slot.add_child(_make_hidden_prompt(CLOSED_PROMPT_TEXT, accent.lightened(0.3)))
 	return sample
 

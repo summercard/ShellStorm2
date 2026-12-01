@@ -6,10 +6,17 @@
 [node name="RewardChestVisual3D" type="Node3D"]
 script = ExtResource("1_script")
 metadata/asset_id = "PRP-3D-REWARD-CHEST-NORMAL"
-metadata/asset_version = "v001"
+metadata/asset_version = "v004"
+metadata/package_metadata = "v004"
 metadata/dimensions_m = Vector3(1.45, 1.18, 1.4)
+metadata/source_geometry_dimensions_m = Vector3(1.45, 1.18, 1.4)
+metadata/geometry_scale = 1.0
 metadata/root_scale_contract = Vector3(1, 1, 1)
 metadata/front_axis = "+Z"
+metadata/up_axis = "+Y"
 metadata/model_kind = "reward_chest_visual"
+metadata/material_roles = ["SS2_Mimic_Shell", "SS2_Mimic_Armor", "SS2_Mimic_Emitter", "SS2_Mimic_Steel", "SS2_Mimic_Inner", "SS2_Mimic_Teeth", "SS2_Mimic_OpenGlow"]
+metadata/animation_contract = ["land", "open", "mimic_transform", "mimic_idle", "mimic_walk", "mimic_shoot_lr", "mimic_pounce", "mimic_swallow", "mimic_chew", "mimic_spit", "mimic_recover", "mimic_hit", "mimic_death"]
+metadata/mimic_transform_seconds = 1.4
 
 [node name="ImportedModel" parent="." instance=ExtResource("2_glb")]

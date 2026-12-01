@@ -83,6 +83,9 @@ const TURN_SPEED := 7.0
 const TALK_TURN_SPEED := 14.0
 const ARRIVE_EPSILON := 0.08
 const DWELL_SECONDS := 1.6
+const AMBIENT_RADIUS := 6.0
+const AMBIENT_FLOOR_TOLERANCE := 0.8
+const AMBIENT_HOLD_SECONDS := 2.5
 
 ## 一句台词的停留时间：够读完一句 20 字左右的中文，期间按 E 可提前推进。
 const BUBBLE_HOLD_SECONDS := 6.0
@@ -207,6 +210,12 @@ var _patrol_world_from_anchors: Array[Vector3] = []
 var _patrol_target := 0
 var _dwelling := false
 var _dwell_left := 0.0
+var _ambient_routes: Array[Dictionary] = []
+var _ambient_route := -1
+var _ambient_rng := RandomNumberGenerator.new()
+var _ambient_cooldown := 0.0
+var _ambient_last_line := ""
+var _ambient_bark := false
 var _moving := false
 var _elapsed := 0.0
 var _gait_phase := 0.0
@@ -336,6 +345,7 @@ func is_story_standby() -> bool:
 ## 调用即停巡；`end_scripted_appearance()` 之前不会自己走开，也不会被
 ## `refresh_story_state()` 拽去迎宾点位。
 func begin_scripted_appearance(point: Vector3, look_point: Vector3) -> void:
+	_clear_ambient_bark()
 	_end_dialogue_session("beat", true)
 	_end_dialogue_session("talk", true)
 	_begin_dialogue_session("scripted")
@@ -366,6 +376,8 @@ func end_scripted_appearance() -> void:
 	_scripted_facing_active = false
 	hide_dialogue()
 	_end_dialogue_session("scripted")
+	if _ambient_route >= 0:
+		_patrol_target = _nearest_patrol_index()
 	# 演出结束后才重新求值节拍：装备好锚点、玩家已能操作，这时站过去才看得见。
 	refresh_story_state()
 
@@ -520,6 +532,7 @@ func _present_dialogue(text: String, auto_sec := -1.0, extra_metadata: Dictionar
 	var clean := text.strip_edges()
 	if clean.is_empty() or _bark == null:
 		return false
+	_clear_ambient_bark()
 	var auto := auto_sec if auto_sec > 0.0 else DialogueUI.line_hold_for_text(clean)
 	# 示意框自己也算一个兜底停留：底栏被顶掉时（interrupt 不发旧 run 的 aborted）
 	# 至少会在预计结束时间自行收起，不会永久挂在头上。
@@ -826,9 +839,59 @@ func _build_patrol() -> void:
 ## 用世界坐标覆盖巡逻线。必须在节点进树**之后**调用（或用 `call_deferred`），
 ## 否则 `global_transform` 还没算出来。少于 2 点 ⇒ 原地待机。
 func set_patrol_world(points: Array[Vector3]) -> void:
+	_clear_ambient_bark()
+	_ambient_route = -1
+	_ambient_routes.clear()
 	_patrol_world_from_anchors = points.duplicate()
 	if is_node_ready():
 		_adopt_patrol_points(_patrol_world_from_anchors)
+
+
+## 调用方保留安全旧巡逻线。拒绝整组不完整数据，不接半条路线。
+func set_ambient_routes(routes: Array[Dictionary]) -> bool:
+	if not is_node_ready() or _patrol_world.is_empty() or routes.size() < 2:
+		return false
+	var hub := _patrol_world[0]
+	var ids := {}
+	for route in routes:
+		var points: Array = route.get("points", [])
+		var id := str(route.get("id", ""))
+		var stop := int(route.get("stop_index", -1))
+		if id.is_empty() or ids.has(id) or stop <= 0 or stop >= points.size():
+			return false
+		if float(route.get("speed", 0.0)) <= 0.0 or float(route.get("dwell", 0.0)) <= 0.0:
+			return false
+		if NpcCatalog.get_ambient_lines(npc_id, str(route.get("behavior", ""))).is_empty():
+			return false
+		for index in points.size():
+			var point = points[index]
+			if not point is Vector3 or not point.is_finite() or absf(point.y - hub.y) > ARRIVE_EPSILON:
+				return false
+			if index == 0 and not hub.is_equal_approx(point):
+				return false
+			if index > 0 and point.distance_to(points[index - 1]) <= ARRIVE_EPSILON:
+				return false
+		if hub.distance_to(points[-1]) <= ARRIVE_EPSILON:
+			return false
+		ids[id] = true
+	_ambient_routes = routes.duplicate(true)
+	_ambient_rng.randomize()
+	_ambient_cooldown = _ambient_rng.randf_range(12.0, 20.0)
+	_select_ambient_route(0)
+	return true
+
+
+func _select_ambient_route(index: int) -> void:
+	_ambient_route = index
+	_patrol_world.assign(_ambient_routes[index]["points"])
+	_patrol_target = 1
+
+
+func _ambient_behavior() -> String:
+	if _ambient_route < 0 or not _dwelling or not patrol_enabled or _talk_engaged or _scripted_active or _story_standby or _story_beat_delivered:
+		return ""
+	var route := _ambient_routes[_ambient_route]
+	return str(route["behavior"]) if _patrol_target == int(route["stop_index"]) else ""
 
 
 func _adopt_patrol_points(points: Array[Vector3]) -> void:
@@ -881,6 +944,7 @@ func _apply_story_state() -> void:
 	if _pending_beat.is_empty():
 		_exit_story_standby()
 		return
+	_clear_ambient_bark()
 	_story_beat_delivered = false
 	if not _has_standby:
 		# 装配顺序问题，不是错误：`_ready()` 里求值时 `set_standby_world()` 还没被调用，
@@ -1060,7 +1124,50 @@ func _process(delta: float) -> void:
 		_warn_missing_standby_once()
 	_tick_story_beat()
 	_tick_patrol(delta)
+	_tick_ambient_bark(delta)
 	_tick_pose(delta)
+
+
+func _tick_ambient_bark(delta: float) -> void:
+	if _ambient_route < 0 or _bark == null:
+		return
+	_ambient_cooldown = maxf(0.0, _ambient_cooldown - delta)
+	if not patrol_enabled or not is_visible_in_tree() or _talk_engaged or _player_in_range or _scripted_active or not _pending_beat.is_empty() or _dialogue_visible or DialogueUI.is_active() or NarrativeDirector.is_playing():
+		_clear_ambient_bark()
+		return
+	var behavior := _ambient_behavior()
+	if not _ambient_bark and (_ambient_cooldown > 0.0 or behavior.is_empty()):
+		return
+	var listener := get_tree().get_first_node_in_group("player_3d") as Node3D
+	if listener == null:
+		_clear_ambient_bark()
+		return
+	var offset := listener.global_position - global_position
+	if absf(offset.y) > AMBIENT_FLOOR_TOLERANCE or Vector2(offset.x, offset.z).length_squared() > AMBIENT_RADIUS * AMBIENT_RADIUS:
+		_clear_ambient_bark()
+		return
+	if _ambient_bark:
+		_ambient_bark = _bark.is_speaking()
+		return
+	if _bark.is_speaking():
+		return
+	var lines := NpcCatalog.get_ambient_lines(npc_id, behavior)
+	if lines.size() > 1:
+		lines.erase(_ambient_last_line)
+	if not lines.is_empty():
+		var line := lines[_ambient_rng.randi_range(0, lines.size() - 1)]
+		if _bark.say_text(line, AMBIENT_HOLD_SECONDS):
+			_ambient_bark = true
+			_ambient_last_line = line
+			_ambient_cooldown = _ambient_rng.randf_range(22.0, 38.0)
+
+
+func _clear_ambient_bark() -> void:
+	if not _ambient_bark:
+		return
+	_ambient_bark = false
+	if _bark != null:
+		_bark.hide_now()
 
 
 func _tick_patrol(delta: float) -> void:
@@ -1096,19 +1203,34 @@ func _tick_patrol(delta: float) -> void:
 		_dwell_left -= delta
 		if _dwell_left <= 0.0:
 			_dwelling = false
-			_patrol_target = (_patrol_target + 1) % _patrol_world.size()
+			_step_patrol_target()
 		return
 	var target := _patrol_world[_patrol_target]
 	var to_target := target - global_position
 	to_target.y = 0.0
-	if to_target.length() <= ARRIVE_EPSILON:
-		_dwelling = true
-		_dwell_left = DWELL_SECONDS
+	var distance := to_target.length()
+	var route := _ambient_routes[_ambient_route] if _ambient_route >= 0 else {}
+	if distance <= ARRIVE_EPSILON:
+		_moving = false
+		if route.is_empty() or _patrol_target == int(route["stop_index"]):
+			_dwelling = true
+			_dwell_left = float(route.get("dwell", DWELL_SECONDS))
+		else:
+			_step_patrol_target()
 		return
-	var direction := to_target.normalized()
+	var direction := to_target / distance
 	_moving = true
-	global_position += direction * WALK_SPEED * delta
+	global_position += direction * minf(distance, float(route.get("speed", WALK_SPEED)) * delta)
 	_yaw_target = atan2(-direction.x, -direction.z)
+
+
+func _step_patrol_target() -> void:
+	if _ambient_route >= 0 and _patrol_target == 0:
+		# 所有路线只在共用接驳点切换；不允许同一路线连选。
+		var next := _ambient_rng.randi_range(0, _ambient_routes.size() - 2)
+		_select_ambient_route(next + int(next >= _ambient_route))
+	else:
+		_patrol_target = (_patrol_target + 1) % _patrol_world.size()
 
 
 ## 朝向插值 + 关节姿态。`_yaw` 独立保存，见字段注释。
@@ -1154,6 +1276,7 @@ func _tick_pose(delta: float) -> void:
 		_foot_l.position = _base_foot_l + (Vector3(0.0, maxf(0.0, wave) * 0.055, wave * 0.115) if _moving else Vector3.ZERO)
 	if _foot_r != null:
 		_foot_r.position = _base_foot_r + (Vector3(0.0, maxf(0.0, -wave) * 0.055, -wave * 0.115) if _moving else Vector3.ZERO)
+	var behavior := _ambient_behavior()
 	var gesture_phase := clampf(sin(_elapsed * 3.2) * 0.5 + 0.5, 0.0, 1.0)
 	if _hand_l != null:
 		_hand_l.position = _base_hand_l
@@ -1178,6 +1301,33 @@ func _tick_pose(delta: float) -> void:
 		_ear_l.rotation = _base_ear_l + Vector3(0.0, 0.0, sin(_elapsed * 2.2) * 0.06)
 	if _ear_r != null:
 		_ear_r.rotation = _base_ear_r + Vector3(0.0, 0.0, sin(_elapsed * 2.2 + 1.1) * 0.06)
+	_apply_ambient_pose(behavior)
+
+
+func _apply_ambient_pose(behavior: String) -> void:
+	if behavior.is_empty():
+		return
+	var duration := float(_ambient_routes[_ambient_route]["dwell"])
+	var phase := 1.0 - clampf(_dwell_left / duration, 0.0, 1.0)
+	var weight := sin(phase * PI)
+	match behavior:
+		"listen":
+			if _head_joint != null:
+				_head_joint.rotation.z += 0.16 * weight
+			if _ear_l != null:
+				_ear_l.rotation.z += 0.20 * weight
+		"inspect":
+			if _head_joint != null:
+				_head_joint.rotation.x = -0.24 * weight
+			if _hand_r != null:
+				_hand_r.position += Vector3(0.0, 0.08, -0.16) * weight
+		"stretch":
+			if _body_joint != null:
+				_body_joint.rotation.z += 0.10 * sin(phase * TAU) * weight
+			if _hand_l != null:
+				_hand_l.position += Vector3(-0.10, 0.13, -0.09) * weight
+			if _hand_r != null:
+				_hand_r.position += Vector3(0.10, 0.13, -0.09) * weight
 
 
 # —— 交互协议（PlayerInteractionController3D）——
@@ -1316,6 +1466,7 @@ func advance_dialogue() -> Dictionary:
 
 
 func hide_dialogue() -> void:
+	_clear_ambient_bark()
 	_end_dialogue_session("talk")
 	_end_dialogue_session("beat", true)
 	if _bark != null:
@@ -1353,6 +1504,7 @@ func _on_body_entered(body: Node3D) -> void:
 		return
 	_player_in_range = true
 	_player = body
+	_clear_ambient_bark()
 	_refresh_prompt_visibility()
 
 
@@ -1399,6 +1551,9 @@ func get_snapshot() -> Dictionary:
 		"patrol_enabled": patrol_enabled,
 		"patrol_target": _patrol_target,
 		"patrol_point_count": _patrol_world.size(),
+		"ambient_route_id": str(_ambient_routes[_ambient_route]["id"]) if _ambient_route >= 0 else "",
+		"ambient_behavior": _ambient_behavior(),
+		"ambient_bark": _bark.get_current_text() if _ambient_bark and _bark != null and _bark.is_speaking() else "",
 		"dwelling": _dwelling,
 		"position": global_position,
 		"yaw": rotation.y,

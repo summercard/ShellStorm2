@@ -1,0 +1,113 @@
+{
+  "schema": "shellstorm2.component_manifest",
+  "asset_id": "ENV-TOWER-CABLE-STAIN-CLAMP",
+  "name": "塔楼缆线污渍夹环",
+  "version": "v002",
+  "block_id": "stairs",
+  "floor_range": "98F-97F",
+  "component_family": "cable_ring",
+  "front_axis": "Godot -Z (Blender +Y)",
+  "cable_axis": "Godot local Z (Blender local Y)",
+  "origin_contract": "ring center at (0,0,0)",
+  "dimensions_blender_xyz_m": [
+    0.48,
+    0.28,
+    0.5
+  ],
+  "bbox_min_blender_xyz_m": [
+    -0.24,
+    -0.125,
+    -0.26
+  ],
+  "bbox_max_blender_xyz_m": [
+    0.24,
+    0.155,
+    0.24
+  ],
+  "cable_od_m": 0.3,
+  "ring_inner_diameter_m": 0.35,
+  "source_blend": "art_source/environments/tower_descent_3d/source/f97_cable_route/env_tower_cable_stain_clamp_source_v002.blend",
+  "optimized_blend": "art_source/environments/tower_descent_3d/source/f97_cable_route/env_tower_cable_stain_clamp_optimized_v002.blend",
+  "glb": "assets/art/environments/tower_descent_3d/components/f97_cable_route/env_tower_cable_stain_clamp_root_top3d.glb",
+  "source_sha256": "99194aebeece52b46e9500d288343b08645a61bfd963e0692127a8f75e0cfe34",
+  "optimized_sha256": "5490ce4f7f97dc0cff4c457ff3176882a3e98d6bbb63249bb88489abdbe70e29",
+  "glb_sha256": "7bf655223d21792a9907ec3b54cbd7cba9dc4b400594e5accd20024b747125c6",
+  "glb_node_count": 1,
+  "glb_mesh_count": 1,
+  "glb_material_count": 3,
+  "glb_image_count": 0,
+  "glb_texture_count": 0,
+  "triangles": 924,
+  "material_roles": [
+    "01_精工金属_紫色骨架",
+    "02_细腻哑光_青绿大面",
+    "03_清漆反光_紫粉点缀"
+  ],
+  "palette": "assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png",
+  "palette_uv_contract": "Three surface roles are driven by area-bearing PaletteUV islands only; Blender Closest; Godot shared nearest palette post-import; GLB has no image or tint.",
+  "collision_owner": "none",
+  "copyright": "原创程序化几何；无第三方素材；项目共享色盘仅作外链依赖",
+  "palette_cells_bottom_left_zero_index": {
+    "01_精工金属_紫色骨架": [
+      4,
+      2
+    ],
+    "02_细腻哑光_青绿大面": [
+      5,
+      4
+    ],
+    "03_清漆反光_紫粉点缀": [
+      6,
+      1
+    ]
+  },
+  "palette_swatches": {
+    "01_精工金属_紫色骨架": "#311262",
+    "02_细腻哑光_青绿大面": "#145F56",
+    "03_清漆反光_紫粉点缀": "#6A2045"
+  },
+  "emissive": false,
+  "revision_note": "Removed yellow markers. Clamp keeps two ordinary metal rivets. Geometry and transforms of retained armor/fastener parts were locked.",
+  "optimization": {
+    "source_version": "v002",
+    "optimized_version": "v002",
+    "source_sha256_before": "99194aebeece52b46e9500d288343b08645a61bfd963e0692127a8f75e0cfe34",
+    "source_sha256_after": "99194aebeece52b46e9500d288343b08645a61bfd963e0692127a8f75e0cfe34",
+    "v001_triangles_before_art_edit": 1032,
+    "triangles_before": 924,
+    "triangles_after": 924,
+    "triangles_exported": 924,
+    "reduction_ratio": 0.0,
+    "triangle_budget": null,
+    "operations": [
+      "scope to output collection",
+      "evaluate existing bevels",
+      "remove only invalid or duplicate triangles within one part",
+      "retire unused vertices",
+      "merge non-emissive pieces, preserve evaluated normals and material boundaries",
+      "per-triangle palette-safe UV islands"
+    ],
+    "removal_counts": {
+      "unlinked_vertices": 0
+    },
+    "retained_geometry_lock_v001": "d82205aa0344429f4f752a00b1e8e9f7188315e10e531858b2ca9121e05212c4",
+    "retained_geometry_lock_v002": "d82205aa0344429f4f752a00b1e8e9f7188315e10e531858b2ca9121e05212c4",
+    "prior_bbox_blender_xyz_m": [
+      [
+        -0.24,
+        -0.125,
+        -0.26
+      ],
+      [
+        0.24,
+        0.155,
+        0.245
+      ]
+    ],
+    "roles_triangles": {
+      "01_精工金属_紫色骨架": 600,
+      "03_清漆反光_紫粉点缀": 216,
+      "02_细腻哑光_青绿大面": 108
+    }
+  }
+}

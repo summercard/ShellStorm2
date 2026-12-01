@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://n82acfwvscn7"]
 
+[ext_resource type="PackedScene" uid="uid://dhwpsufxln0le" path="res://assets/art/environments/tower_zones/expedition/components/common_components/ceiling_deck_5m/ceiling_deck_5m_visual_top3d.glb" id="01_roof_visual"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/access_console_a/access_console_a_root_top3d.tscn" id="1_w4j0a"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/access_console_b/access_console_b_root_top3d.tscn" id="2_nh5m6"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/crate/crate_root_top3d.tscn" id="3_lxje5"]
@@ -27,8 +28,6 @@
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/server_rack/server_rack_root_top3d.tscn" id="enclosure_rack"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/base_facility_3d/runtime/env_base99_remaining_facilities/industrial_water_tank/industrial_water_tank_root_top3d.tscn" id="enclosure_tank"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/common_components/wall_standard_5m/wall_standard_5m_root_top3d.tscn" id="enclosure_wall"]
-
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/common_components/ceiling_deck_5m/ceiling_deck_5m_visual_top3d.glb" id="01_roof_visual"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_room_roof_1"]
 size = Vector3(40, 0.26, 45)
@@ -114,6 +113,30 @@ metadata/authored_slot_role = "room_type_component"
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.5035725, -0.07416201, -6.8293915)
 metadata/authored_component_id = "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_A"
 metadata/authored_slot_role = "room_type_component"
+
+[node name="东南暖色轮廓灯4" type="OmniLight3D" parent="." unique_id=284045605]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.180866, 3.1598988, -15.369785)
+light_color = Color(0.78357303, 0, 0.13873062, 1)
+light_energy = 0.209
+shadow_enabled = true
+omni_range = 5.297
+omni_attenuation = -2.612
+
+[node name="东南暖色轮廓灯3" type="OmniLight3D" parent="." unique_id=1898781115]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.33374, 4.8111095, 20.354221)
+light_color = Color(0.78357303, 0, 0.13873062, 1)
+light_energy = 0.209
+shadow_enabled = true
+omni_range = 7.071
+omni_attenuation = -2.612
+
+[node name="东南暖色轮廓灯2" type="OmniLight3D" parent="." unique_id=1158736972]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5588317, 0)
+light_color = Color(2.4065375e-08, 0.29758415, 0.31894702, 1)
+light_energy = 0.209
+shadow_enabled = true
+omni_range = 6.634
+omni_attenuation = -3.342
 
 [node name="ENV-EXPEDITION-L-CORRIDOR-HANGING_CABLE_GALLERY_B" parent="." unique_id=1310701541 instance=ExtResource("7_wgpw7")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -19.3526, 4.035, -10.847799)
@@ -1328,19 +1351,17 @@ metadata/room08_enclosure_authoring = true
 metadata/equipment_zone = "SE"
 metadata/placement_role = "west_wall_flush"
 
-[node name="RoomRoof" type="Node3D" parent="."]
-position = Vector3(0, 11.9, 0)
+[node name="RoomRoof" type="Node3D" parent="." unique_id=2130858744]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.9, 0)
 metadata/room_ceiling_bottom_m = 11.9
 
-[node name="RoofSection1" type="StaticBody3D" parent="RoomRoof"]
-position = Vector3(0, 0, 0)
-collision_layer = 1
+[node name="RoofSection1" type="StaticBody3D" parent="RoomRoof" unique_id=1051686453]
 collision_mask = 0
 metadata/top_cover_occluder = true
 
-[node name="Deck" parent="RoomRoof/RoofSection1" instance=ExtResource("01_roof_visual")]
-scale = Vector3(8, 1, 9)
+[node name="Deck" parent="RoomRoof/RoofSection1" unique_id=979508012 instance=ExtResource("01_roof_visual")]
+transform = Transform3D(8, 0, 0, 0, 1, 0, 0, 0, 9, 0, 0, 0)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomRoof/RoofSection1"]
-position = Vector3(0, 0.13, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomRoof/RoofSection1" unique_id=1831376747]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
 shape = SubResource("BoxShape3D_room_roof_1")

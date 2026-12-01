@@ -254,8 +254,11 @@ func _validate_stairwell_5m_contract(
 				and int(body.get_meta("stair_flight_plane_count", 0)) == 2
 				and int(body.get_meta("stair_surface_segment_count_per_flight", 0)) == 1
 			)
-	if camera_slab_count != 1 or lower_camera_slab_count != 1:
-		failures.append("%s must keep only the lower-flight camera slab" % connector.name)
+	var expected_slabs := 1
+	if connector.name == "Stair_B":
+		expected_slabs = 4 + int(connector.get_meta("stair_approach_upper_module_count", 0)) + int(connector.get_meta("stair_approach_lower_module_count", 0))
+	if camera_slab_count != expected_slabs or lower_camera_slab_count != 1:
+		failures.append("%s has incorrect stair/approach camera slab coverage" % connector.name)
 	if camera_wall_proxy_count != 1:
 		failures.append("%s v002 south-wall camera-only collision proxy is missing" % connector.name)
 	if guard_collision_count != 6:

@@ -1,0 +1,113 @@
+{
+  "schema": "shellstorm2.component_manifest",
+  "asset_id": "ENV-TOWER-ARMOR-PEELED",
+  "name": "塔楼装甲剥落",
+  "version": "v002",
+  "block_id": "stairs",
+  "floor_range": "98F-97F",
+  "component_family": "armor_facing",
+  "damage_state": "peeled",
+  "front_axis": "Godot +Z (Blender -Y)",
+  "origin_contract": "root at (0,0,0); Blender Z=0 maps to Godot Y=0",
+  "dimensions_blender_xyz_m": [
+    4.6,
+    0.345,
+    3.49534
+  ],
+  "bbox_min_blender_xyz_m": [
+    -2.3,
+    -0.205,
+    0.0
+  ],
+  "bbox_max_blender_xyz_m": [
+    2.3,
+    0.14,
+    3.49534
+  ],
+  "normal_projection_m": 0.205,
+  "source_blend": "art_source/environments/tower_descent_3d/source/f97_cable_route/env_tower_armor_peeled_source_v002.blend",
+  "optimized_blend": "art_source/environments/tower_descent_3d/source/f97_cable_route/env_tower_armor_peeled_optimized_v002.blend",
+  "glb": "assets/art/environments/tower_descent_3d/components/f97_cable_route/env_tower_armor_peeled_root_top3d.glb",
+  "source_sha256": "db73b82dd05befbc4a2b53095ae4bb9b6a94d25b7831d6cd74595c39c44be7a2",
+  "optimized_sha256": "72535adeabf00a9e4c176930d89d9e3f7d775c3e1a4eae3d256cd598c86a628e",
+  "glb_sha256": "9ddb8161ec77d1387c065db4cc5e292b9901f03e5f4a452f8624a7bdf58b7b0b",
+  "glb_node_count": 1,
+  "glb_mesh_count": 1,
+  "glb_material_count": 3,
+  "glb_image_count": 0,
+  "glb_texture_count": 0,
+  "triangles": 3064,
+  "material_roles": [
+    "01_精工金属_紫色骨架",
+    "02_细腻哑光_青绿大面",
+    "03_清漆反光_紫粉点缀"
+  ],
+  "palette": "assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png",
+  "palette_uv_contract": "Three surface roles are driven by area-bearing PaletteUV islands only; Blender Closest; Godot shared nearest palette post-import; GLB has no image or tint.",
+  "collision_owner": "none",
+  "copyright": "原创程序化几何；无第三方素材；项目共享色盘仅作外链依赖",
+  "design_reason": "shallow peel with torn skin, lifted lips and exposed ribbed backing",
+  "palette_cells_bottom_left_zero_index": {
+    "01_精工金属_紫色骨架": [
+      4,
+      2
+    ],
+    "02_细腻哑光_青绿大面": [
+      5,
+      4
+    ],
+    "03_清漆反光_紫粉点缀": [
+      6,
+      1
+    ]
+  },
+  "palette_swatches": {
+    "01_精工金属_紫色骨架": "#311262",
+    "02_细腻哑光_青绿大面": "#145F56",
+    "03_清漆反光_紫粉点缀": "#6A2045"
+  },
+  "emissive": false,
+  "revision_note": "Removed yellow markers. Clamp keeps two ordinary metal rivets. Geometry and transforms of retained armor/fastener parts were locked.",
+  "optimization": {
+    "source_version": "v002",
+    "optimized_version": "v002",
+    "source_sha256_before": "db73b82dd05befbc4a2b53095ae4bb9b6a94d25b7831d6cd74595c39c44be7a2",
+    "source_sha256_after": "db73b82dd05befbc4a2b53095ae4bb9b6a94d25b7831d6cd74595c39c44be7a2",
+    "v001_triangles_before_art_edit": 3280,
+    "triangles_before": 3064,
+    "triangles_after": 3064,
+    "triangles_exported": 3064,
+    "reduction_ratio": 0.0,
+    "triangle_budget": null,
+    "operations": [
+      "scope to output collection",
+      "evaluate existing bevels",
+      "remove only invalid or duplicate triangles within one part",
+      "retire unused vertices",
+      "merge non-emissive pieces, preserve evaluated normals and material boundaries",
+      "per-triangle palette-safe UV islands"
+    ],
+    "removal_counts": {
+      "unlinked_vertices": 0
+    },
+    "retained_geometry_lock_v001": "f390da2bf4a7ae40c35a85bd4ddfde53274388bc4a8bf1cb5917a05a090bf9b8",
+    "retained_geometry_lock_v002": "f390da2bf4a7ae40c35a85bd4ddfde53274388bc4a8bf1cb5917a05a090bf9b8",
+    "prior_bbox_blender_xyz_m": [
+      [
+        -2.3,
+        -0.205,
+        0.0
+      ],
+      [
+        2.3,
+        0.14,
+        3.49534
+      ]
+    ],
+    "roles_triangles": {
+      "02_细腻哑光_青绿大面": 364,
+      "01_精工金属_紫色骨架": 1320,
+      "03_清漆反光_紫粉点缀": 1380
+    }
+  }
+}

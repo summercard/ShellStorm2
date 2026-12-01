@@ -4,7 +4,13 @@
 
 [node name="ExpeditionLevel00_3D" instance=ExtResource("1_database")]
 expedition_run_id = "expedition_00"
-expedition_non_boss_combat_enabled = false
+run_seed_override = 77032875
+indoor_camera_base_pullback_m = 2.6
+expedition_non_boss_combat_enabled = true
+expedition_secret_combat_enabled = false
+room_ceiling_light_only = true
+require_entry_reachable_spawns = true
+expedition_extraction_defense_enabled = false
 main_story_profile = "boss_test"
 
 [node name="Expedition" parent="Blocks" index="0"]

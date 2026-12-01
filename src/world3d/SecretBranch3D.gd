@@ -188,6 +188,7 @@ var _authored_doors: Dictionary = {}
 var _room_copy_watch_armed := false
 ## 本次装配一共清掉了几扇「房间 TSCN 带来的摆位锚点副本」（诊断用）。
 var _pruned_room_copies := 0
+var room_ceiling_light_only := false
 ## 共享房壳足迹缓存：壳路径 -> {size: Vector2, door_sides: Array}。
 ## 同一份壳在一次装配里只会被不同房间重复用到，量一次就够。
 var _shell_footprints: Dictionary = {}
@@ -1122,6 +1123,7 @@ func _spawn_branch_room(
 	room.configure({
 		"room_id": room_id,
 		"room_type": "COMBAT",
+		"room_ceiling_light_only": room_ceiling_light_only,
 		"size_class": "medium",
 		"custom_dimensions": size,
 		"doors": doors,

@@ -638,3 +638,30 @@ metadata/side = "west"
 metadata/lane_m = 2.5
 metadata/outward = Vector2(-1, 0)
 metadata/connected = true
+
+[node name="东南暖色轮廓灯2" type="OmniLight3D" parent="." unique_id=769410293]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.79498, 6.213169, 2.2049313)
+light_color = Color(0.78357303, 0, 0.13873062, 1)
+light_energy = 0.209
+shadow_enabled = true
+omni_range = 7.491
+omni_attenuation = -2.612
+
+[node name="东南暖色轮廓灯" type="OmniLight3D" parent="." unique_id=267154403]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.094671, 5.949127, 2.799437)
+light_color = Color(0.84050864, 0.22804025, 0.25952944, 1)
+light_energy = 0.209
+shadow_enabled = true
+omni_range = 7.491
+omni_attenuation = -2.612
+
+[node name="中央冷色主灯" type="OmniLight3D" parent="." unique_id=1409267926]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.780176, 2.184957, 2.511827)
+light_color = Color(0.71727926, 0.4402505, 0.09558355, 1)
+light_energy = 3.889
+light_indirect_energy = 7.112
+light_volumetric_fog_energy = 9.629
+light_size = 0.084
+shadow_enabled = true
+omni_range = 12.728
+omni_attenuation = 1.944

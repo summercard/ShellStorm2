@@ -1,0 +1,37 @@
+{
+  "schema": "shellstorm2.scene.component_plan",
+  "version": "v001",
+  "frozen_on": "2026-12-01",
+  "block_id": "stairs",
+  "floor_range": "98F-97F",
+  "design_scope": "98F office passage and 97F maintenance branch",
+  "design_doc": "docs/v0.1/05.1_关卡区块设计.md",
+  "ledger_page": "scenes#3D-场景通用",
+  "layout_owner": "Godot PackedScene; no regeneration at runtime",
+  "room_owned_geometry": false,
+  "room_template": "safe_15x15",
+  "unit": "meter",
+  "coordinate_system": "Godot Y up, north -Z; offsets below are from the lower landing door socket",
+  "grid_m": 5,
+  "floor_y_world_m": -35.9,
+  "door_socket_world_m": [-52.5, -35.9, -8.5],
+  "footprints_xz_m": {
+    "vestibule": [0, -3, 9, 6],
+    "passage": [3, -43, 6, 40],
+    "west_office": [-12, -23, 15, 15],
+    "east_office": [9, -38, 15, 15]
+  },
+  "doors_local_m": {"entrance": [0, 0, 0], "west_office": [3, 0, -15.5], "east_office": [9, 0, -30.5], "terminus": [6, 0, -43]},
+  "component_budget": {"limit": 50, "planned": 19, "remaining": 31},
+  "reused_components": ["ENV-TOWER-STAIRWELL-ROOFTOP-12M", "ENV-TOWER-STAIRWELL-TURN-RAIL", "ENV-TOWER-FLOOR-TILE-5M", "ENV-TOWER-WALL-SOLID-5M", "ENV-TOWER-WALL-DOOR-5M", "ENV-TOWER-DOOR-LEAF-5M", "ENV-BATTLE-L01-SAFE-ENTRY/central_terminal_island", "ENV-BATTLE-L01-SAFE-ENTRY/maintenance_chair", "ENV-BATTLE-L01-SAFE-ENTRY/office_planter", "ENV-BATTLE-L01-SAFE-ENTRY/north_server_05", "PRP-BLOCK00-CABLE-HANGING", "PRP-BLOCK00-DEBRIS-CLUSTER"],
+  "new_components": [
+    {"component_id":"ENV-TOWER-ARMOR-PEELED", "component_family":"armor_facing", "variant_axis":"damage_state", "variant_value":"peeled", "variant_reason":"expose ribbed backing under a torn edge", "scope":"room_type_local", "front_axis":"+Z", "allowed_rotations_y_deg":[0,90,180,270]},
+    {"component_id":"ENV-TOWER-ARMOR-BREACHED", "component_family":"armor_facing", "variant_axis":"damage_state", "variant_value":"breached", "variant_reason":"large punched split with projecting metal petals", "scope":"room_type_local", "front_axis":"+Z", "allowed_rotations_y_deg":[0,90,180,270]},
+    {"component_id":"ENV-TOWER-CABLE-STAIN-CLAMP", "component_family":"cable_ring", "variant_axis":null, "scope":"room_type_local", "front_axis":"-Z", "allowed_rotations_y_deg":[0,90,180,270]},
+    {"component_id":"ENV-TOWER-PATH-CABLE-30CM", "component_family":"cable_path", "variant_axis":null, "scope":"room_type_local", "front_axis":"-Z", "allowed_rotations_y_deg":[0,90,180,270], "source_role":"Godot editable Curve3D; reusable 0.30 m sweep, not an authored position-specific mesh"},
+    {"component_id":"VFX-TOWER-CABLE-ARC-3D", "component_family":"environment_arc", "variant_axis":null, "scope":"room_type_local", "front_axis":"-Z", "allowed_rotations_y_deg":[0,90,180,270], "source_role":"native ambient VFX prefab"}
+  ],
+  "engineering_support": ["no-art collision slabs and shadow cover", "authored room markers and standard traffic-door sockets"],
+  "lighting_rule": "Match the 99F east door source in door coordinates and change color to red; distant fixtures do not add shadow lights.",
+  "dressing_rule": "First 5m intact; shallow peel, opened ribs, severe split, then cable convergence. Nominal cable OD 0.30m, separate staggered fastenings at 5m arc-length intervals. No new gameplay obstacle or damage from wires, wall dressings and VFX."
+}

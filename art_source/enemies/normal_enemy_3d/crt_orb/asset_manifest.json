@@ -5,14 +5,18 @@
   "display_name": "滚屏球怪",
   "category": "敌人",
   "subtype": "normal",
-  "version": "v002",
-  "production_status": "Blender源已完成",
+  "version": "v003",
+  "production_status": "原型已接入",
   "design_doc": "docs/v0.1/design/滚屏球怪设计.md",
-  "source": {"path": "enm_crt_orb_model_actions_v002.blend", "sha256": "24d91b4173a743a5746760671b2926d2bd1e8fda912eb3caa940c9fd16b483e7"},
+  "source": {"path": "enm_crt_orb_model_actions_v003.blend", "sha256": "f7dfc3e82651b3f44a0f227e49fafedeadc38d934d8e14c36280db32c7c47119"},
+  "wake": {"scene":"WAKE crt_orb","fps":24,"crt_off":[1,13],"crt_boot":[16,52],"runtime_glb":"res://assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_wake.glb","sha256":"7c43c6a83ae835778e0352e15ce405bfc973dd43eecb1bd73259cbb8ed3a71b3","combat_clips_imported":["crt_idle","crt_move","crt_attack","crt_hurt"],"crt_attack_source":"attack_gray","death_clip_imported":false},
   "derived_from": {"asset_id": "ENM-CRT-SHOOTER", "version": "v001", "sha256": "a0e32f8554122b62ef28eb1a943c8ec309faa97288c9a8a1ded9817071e92ba2", "monitor_scale": 1.04},
+  "runtime_screen": "res://assets/shaders/crt_enemy_screen.gdshader",
+  "runtime_death": {"clip":"crt_death","path":"res://assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_death.glb","sha256":"141fbd4d87f9dfc9db29252a42824122d81cf2b85445ee6826de57de813d3bc2","source_frames":[201,244],"break_frame":211,"fragments":18},
   "screen_atlases": {"gray": {"path": "crt_orb_gray.png", "sha256": "b9454cf3e14ea2f4c81c0cc3c74f8a5ffb6204f38b1e8a6bf6f03ccf46c95e53"}, "yellow": {"path": "crt_orb_yellow.png", "sha256": "7ce4ee605d94cda3a966b7e037367edc6954aa4789b40c8cced5d3b3402199a5"}, "orange": {"path": "crt_orb_orange.png", "sha256": "d258b9f73d5abb9e091855cfbde0462f313a209a75497b54a406d0e12af549e9"}},
   "layout": {"standing_size_m": [3.4396, 3.15, 2.7567], "max_height_m": 3.4043, "screens": {"gray": 2, "yellow": 3, "orange": 2}, "top_gap_screen": 7, "cables": 6, "cable_root_diameter_m": 0.248, "forward_blender": "-Y", "output_collection": "02_游戏输出_滚屏球怪", "preview_only_collection": "91_预演特效_不导出"},
   "animation": {"fps": 24, "root_motion": false, "clips": {"idle": [1,49], "move": [53,101], "attack_gray": [105,130], "attack_yellow": [137,160], "attack_orange": [167,190], "hurt": [193,199], "death": [201,244]}, "roll_preview": {"degrees": 90, "visual_travel_m": 1.9635}, "screen_selection": {"rule": "highest positive dot between world screen normal and direction from orb center to player", "tie": "lowest screen index", "lock": "windup through recovery", "preview_screens": [1,4,5,7]}, "attack_release_frames": {"gray_melee": 119, "yellow_homing_skill_preview_only": 149, "orange_lob": 179, "top_screen_preview_only": 259}, "extra_preview_clip": [248,278], "active_screen_limit": 1, "death_swap_frame": 211, "melee_visual_reach_m": 2.58, "debris_visual_scatter_m": 4.2025},
   "death_debris": {"collection": "02_死亡碎块_预切独立件", "mesh_count": 18, "counts": {"housing": 7, "glass": 7, "wire": 4}, "from_existing_precut": true, "live_mesh_shared": false},
-  "runtime": {"godot_prefab": null, "damage_logic": false, "homing_skill_implemented": false, "spawn_enabled": false, "ledger_written": false}
+  "runtime": {"godot_prefab": null, "wake_integrated": true, "damage_logic": false, "prototype_contact_attack": true, "homing_skill_implemented": false, "spawn_enabled": false, "ledger_written": true},
+  "ledger_registration": {"domain":"enemies","row":73,"ledger_revision":"v0.1.65"}
 }

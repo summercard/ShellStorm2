@@ -199,6 +199,9 @@ const BASE99_ROOFTOP_STAIR_DOOR_LOCKED_REASON := "无法开启 · 需要钥匙"
 const BASE99_ROOFTOP_STAIR_DOOR_SIGN_LIFT_M := 1.55
 const BASE99_ROOFTOP_STAIR_DOOR_SIGN_FONT_SIZE := 30
 
+# The centered corridor GLB extends +0.1505m above its origin. This branch
+# shares a flush walk plane with the office and the stair's upper landing.
+const OFFICE_APPROACH_TILE_ORIGIN_Y := -0.1505
 const STAIR_WIDTH := TOWER_GEOMETRY.PASSAGE_WIDTH_M
 const STAIR_RUN := TOWER_GEOMETRY.RUN_LENGTH_M
 const STAIR_LANE_SPACING := TOWER_GEOMETRY.LANE_CENTER_SPACING_M
@@ -261,11 +264,15 @@ const CAMERA_WALL_LOOK_RELEASE_LIFT_EPSILON_M := 0.01
 const CAMERA_LOWER_WALL_RETRACT_RATE := 10.0
 const CAMERA_LOWER_WALL_EXTEND_RATE := 4.5
 const CAMERA_LOWER_WALL_MAX_RAY_HITS := 8
+# Base pushable seats also enable layer 5 in the player's mask. Use a dedicated
+# channel for the new passage proxies so they can span the breach without blocking it.
+const OFFICE_SOUTH_WALL_CAMERA_LAYER := 1 << 5
+const STAIR_UNDERSIDE_CAMERA_LAYER := 1 << 6
 const CAMERA_WALL_COLLISION_MASK := (
-	1 | GameDesignConfig.COLLISION_LAYER_CAMERA_ONLY
+	1 | GameDesignConfig.COLLISION_LAYER_CAMERA_ONLY | OFFICE_SOUTH_WALL_CAMERA_LAYER
+	| STAIR_UNDERSIDE_CAMERA_LAYER
 )
-# 楼梯的上下两跑斜楼板会压低局部净高。只查询导入楼梯明确
-# 标记的两块Flight_Walkable，不让普通房间楼板或其他碰撞改变镜头体验。
+# 只查询明确标记的楼梯、接驳楼板及房型顶盖，不让普通地板误压镜头。
 const CAMERA_STAIR_SLAB_PROBE_START_HEIGHT_M := 1.31
 const CAMERA_STAIR_SLAB_CLEARANCE_M := 0.28
 const CAMERA_STAIR_SLAB_MIN_HEIGHT_M := 1.25
@@ -273,6 +280,8 @@ const CAMERA_STAIR_SLAB_RECOVER_RATE := 5.0
 const CAMERA_STAIR_SLAB_MAX_RAY_HITS := 8
 const CAMERA_STAIR_SLAB_LATERAL_OFFSETS_M := [-0.24, 0.0, 0.24]
 const CAMERA_STAIR_SLAB_TOP_SURFACE_TOLERANCE_M := 0.20
+# Near plane (0.10m) + cosmetic shake (up to 0.19m) + 0.11m of edge margin.
+const CAMERA_STAIR_FINAL_CLEARANCE_M := 0.40
 const STAIR_ARRIVAL_INTERACTION_DISTANCE_M := 3.4
 # 楼梯资产位于65m核心外侧：沿外法线预留20m、沿折返方向预留30m。
 # 该占位参与整层布局规划，普通/随机房间不得进入；楼梯大厅自身作为接口例外。
@@ -485,6 +494,9 @@ var _camera_stair_slab_detected := false
 var _camera_stair_slab_clearance_height_m := -1.0
 var _camera_stair_slab_drop_target_m := 0.0
 var _camera_stair_slab_drop_current_m := 0.0
+var _camera_stair_final_drop_m := 0.0
+var _camera_stair_final_travel := 1.0
+var _stair_camera_guard_shapes: Array[CollisionShape3D] = []
 var _camera_profile_active := false
 var _camera_profile_height_target_m := CAMERA_HEIGHT_M
 var _camera_profile_height_current_m := CAMERA_HEIGHT_M
@@ -534,10 +546,15 @@ const BATTLE_LEVEL_ID := "battle_level01"
 ## 设计源 id（`source/art/whitebox/tower_zones/<id>/`）。留空则跟随 expedition_run_id。
 ## 单独留一个出口是为了让「同一份设计源、两个不同 run_id」这种对照实验不必复制目录。
 @export var expedition_plan_id: String = ""
-## Empty-map expedition variant: authored Boss combat is unchanged.
+## Expedition combat capabilities are independent: main-path combat may be active
+## while optional secret-branch combat and extraction interception remain disabled.
 @export var expedition_non_boss_combat_enabled := true
+@export var expedition_secret_combat_enabled := true
+@export var expedition_extraction_defense_enabled := true
 ## 幕墙是独立表现能力。场景可提供超出逻辑房框的围护包络（正式布局局部米）。
 @export var room_view_curtain_enabled := false
+## Negative retains the historical level-specific base distance (including the 01 reference).
+@export var indoor_camera_base_pullback_m := -1.0
 @export var room_view_curtain_wall_thickness_m := FLOW_ROOM_WALL_THICKNESS_M
 ## 相对门槛的幕墙开口上沿；0 保留原有按房高推导的规则。
 @export var room_view_curtain_door_top_m := 0.0
@@ -904,7 +921,7 @@ func _capture_room_runtime_state(room_id: String) -> void:
 	var room := _room_by_id.get(room_id) as DungeonRoom3D
 	# A shell-only room has no bound switch. Its false query is not a light state.
 	var keep_saved_light := is_instance_valid(room) and not room._detail_built and (
-		_uses_expedition_initial_light_roll(room.room_type, room.authored_layout_peaceful)
+		room_ceiling_light_only or _uses_expedition_initial_light_roll(room.room_type, room.authored_layout_peaceful)
 	)
 	var saved_light: Variant = null
 	if keep_saved_light:
@@ -1347,6 +1364,9 @@ var _expedition_entry_ceremony_notified := false
 
 
 func _ready() -> void:
+	var office_route := _office_north_route()
+	if office_route != null:
+		office_route.set_route_active(false)
 	# super 与楼层预热均可能生成 Boss；先提供控制器，但装配结束前不轮询剧情。
 	_ensure_main_story_controller()
 	process_physics_priority = 100
@@ -1455,7 +1475,7 @@ func _ready() -> void:
 	_install_world_time_hud()
 	_install_atmosphere()
 	# The authored cloud prefab owns all visual geometry and motion. It only receives world bounds.
-	var outdoor_clouds := get_node_or_null("OutdoorClouds") as VfxEffectBase3D
+	var outdoor_clouds := get_node_or_null("OutdoorClouds") as VfxCloudSea3D
 	if outdoor_clouds != null:
 		outdoor_clouds.configure(Color.WHITE, 1.0, {
 			"world_root": self,
@@ -1464,6 +1484,8 @@ func _ready() -> void:
 			"floor_99_y": -FLOOR_HEIGHT,
 			"enabled": not is_expedition(),
 		})
+		# 开场提交和普通到达的顺序不同；用同一个已装配场景重新提供避让范围。
+		_register_office_cloud_keepouts()
 	# 自动化/编辑器验证固定从楼顶开始，避免读取或改写开发者的真实存档。
 	var starts_on_rooftop := _should_start_on_rooftop_for_entry()
 	if is_expedition():
@@ -2256,7 +2278,13 @@ func _rebuild_floor_stage(floor_index: int, loading_frame_budget := false) -> vo
 	# （见 TowerFloorStage3D.support_keep_out_rects）。必须在 add_child 之前写入 ——
 	# stage 的 _build_support() 在它自己的 _ready() 里跑。
 	stage.set("support_keep_out_rects", _authored_layout_keep_out_rects(floor_index))
-	stage.set("authored_support_holes", _component_owned_support_rects(floor_index))
+	var support_holes := _component_owned_support_rects(floor_index)
+	var office_passage := _office_north_passage_layout(floor_index)
+	if not office_passage.is_empty():
+		stage.set("tower_shell_override", office_passage["shell_override"])
+		var exact_holes: Array[Rect2] = [office_passage["well"], office_passage["passage"]]
+		stage.set("exact_floor_holes", exact_holes)
+	stage.set("authored_support_holes", support_holes)
 	stage.set("offset_floor_patches", _offset_floor_patches(floor_index))
 	var rooftop_route := get_node_or_null("Blocks/Rooftop/CrossTowerRoute")
 	if floor_index == 0 and not is_expedition() and rooftop_route != null:
@@ -2268,6 +2296,62 @@ func _rebuild_floor_stage(floor_index: int, loading_frame_budget := false) -> vo
 		"Expedition" if is_expedition() else "Floor_%d" % (100 - floor_index)
 	)
 	_floor_stages[floor_index] = stage
+	if floor_index == Block00MasterOfficeLayout3D.FLOOR_INDEX and not is_expedition():
+		_bind_office_north_route(stage, office_passage)
+
+
+func _office_north_passage_layout(floor_index: int) -> Dictionary:
+	if is_expedition() or floor_index != Block00MasterOfficeLayout3D.FLOOR_INDEX:
+		return {}
+	var office := _find_record(NEW_GAME_OPENING_ROOM_ID)
+	if str(office.get("authored_layout_asset_id", "")) != Block00MasterOfficeLayout3D.LAYOUT_ASSET_ID:
+		return {}
+	var layout := Block00MasterOfficeLayout3D.north_passage_layout(office.get("position", Vector3.ZERO) as Vector3)
+	var shell := TowerFloorStage3D.TOWER_SHELL_WORLD_RECT
+	var well := layout.get("well", Rect2()) as Rect2
+	var grid := TOWER_GEOMETRY.GRID_UNIT_M
+	var west_edge := minf(shell.position.x, floorf((well.position.x - grid) / grid) * grid)
+	var north_edge := minf(shell.position.y, floorf((well.position.y - grid) / grid) * grid)
+	layout["shell_override"] = Rect2(west_edge, north_edge, shell.end.x - west_edge, shell.end.y - north_edge)
+	return layout
+
+
+func _office_north_route() -> OfficeNorthRoute3D:
+	return get_node_or_null("Blocks/Stairs/OfficeNorthPassage") as OfficeNorthRoute3D
+
+
+func _bind_office_north_route(stage: Node3D, layout: Dictionary) -> void:
+	var route := _office_north_route()
+	if route == null:
+		return
+	# The 98F structural cutout is the only immutable fitting point. Room, door,
+	# light and dressing transforms inside the PackedScene belong to the author.
+	if not layout.is_empty():
+		var anchor := layout["stair_origin"] as Vector2
+		var interface_point := Vector3(anchor.x, stage.global_position.y, anchor.y)
+		if route.global_position.distance_to(interface_point) > 0.01:
+			route.set_route_active(false)
+			_register_office_cloud_keepouts()
+			push_error("[TowerDescent3D] 98–97F route fitting no longer matches the 98F stair cutout")
+			return
+		route.bind_traffic_doors(player)
+		for value in route.find_children("*", "CollisionShape3D", true, false):
+			var shape := value as CollisionShape3D
+			if shape.shape is BoxShape3D and bool(shape.get_parent().get_meta("camera_stair_slab", false)) \
+					and not _stair_camera_guard_shapes.has(shape):
+				_stair_camera_guard_shapes.append(shape)
+	route.set_route_active(not layout.is_empty())
+	_register_office_cloud_keepouts()
+
+
+func _register_office_cloud_keepouts() -> void:
+	var route := _office_north_route()
+	var clouds := get_node_or_null("OutdoorClouds") as VfxCloudSea3D
+	if clouds == null or route == null:
+		return
+	var pieces := route.cloud_keepouts()
+	route.set_meta("outdoor_cloud_keepouts", pieces)
+	clouds.register_runtime_keepouts("office_north", pieces)
 
 
 ## 入口安全房自持正式地砖（3×3 格 = 15×15m），必须从整层通用地砖里挖掉，
@@ -2490,6 +2574,8 @@ func _physics_process(delta: float) -> void:
 		player.camera_feedback.reset()
 		_camera_lower_wall_retract_active = false
 		_camera_wall_look_direction = Vector3.ZERO
+		_camera_stair_final_drop_m = 0.0
+		_camera_stair_final_travel = 1.0
 		return
 	var planar_velocity := Vector2(player.velocity.x, player.velocity.z)
 	var player_is_moving := planar_velocity.length_squared() > 0.01
@@ -2512,11 +2598,14 @@ func _physics_process(delta: float) -> void:
 	_update_camera_profile(delta)
 	_update_camera_lower_wall_lift(delta, refresh_camera_probes)
 	_update_camera_stair_slab_drop(delta, refresh_camera_probes)
-	_apply_indoor_camera_pose()
+	_apply_indoor_camera_pose(delta)
 	# v0.1：墙体透明淡化会在摄像机碰撞时留下概率性消失状态。
 	# 避障沿既定轴缩短距离，墙材质永不被运行时改写。
 	_update_floor_visibility_state()
 	if refresh_camera_probes:
+		var route := _office_north_route()
+		if route != null:
+			route.refresh_local_dressing(player.global_position)
 		_update_camera_occlusion_silhouette()
 
 
@@ -2536,6 +2625,8 @@ func _update_base_fog_transition(delta: float, immediate := false) -> void:
 
 ## 关卡装配专属基准，不写入Player3D调试状态；F12仍回到各关自己的默认机位。
 func _camera_default_distance_offset_m() -> float:
+	if indoor_camera_base_pullback_m >= 0.0:
+		return indoor_camera_base_pullback_m
 	if is_expedition() and (_uses_database_layout()
 		or _platform_sentinel(_room_by_id.get(_current_room_id) as DungeonRoom3D) != null):
 		return CAMERA_EXPEDITION_01_DISTANCE_OFFSET_M
@@ -2670,7 +2761,7 @@ func _current_camera_profile_id() -> String:
 	return str(room.camera_profile.get("id", ""))
 
 
-func _apply_indoor_camera_pose() -> void:
+func _apply_indoor_camera_pose(delta := 0.0) -> void:
 	if player == null or player.camera == null:
 		return
 	player.camera_feedback.world_pose_managed = true
@@ -2715,6 +2806,8 @@ func _apply_indoor_camera_pose() -> void:
 		_apply_debug_camera_pose_adjustments(look_target)
 		_clamp_flow_camera_into_room()
 		_clamp_camera_below_room_ceiling()
+		if not is_expedition():
+			_guard_final_stair_camera_pose(delta)
 		return
 
 	# 远征02：profile 提供世界空间后方轴和高度，镜头不读取玩家 yaw。
@@ -2755,6 +2848,74 @@ func _apply_indoor_camera_pose() -> void:
 	player.camera.global_transform = constrained
 	_apply_debug_camera_pose_adjustments(look_target)
 	_clamp_camera_below_room_ceiling()
+
+
+func _guard_final_stair_camera_pose(delta: float) -> void:
+	var camera := player.camera
+	var desired := camera.global_position
+	var focus := player.global_position + Vector3.UP * 0.75
+	var minimum_y := player.global_position.y + 0.25
+	var safe_y := desired.y
+	var padding := Vector3.ONE * CAMERA_STAIR_FINAL_CLEARANCE_M
+	var nearby: Array[CollisionShape3D] = []
+	var index := _stair_camera_guard_shapes.size() - 1
+	while index >= 0:
+		var shape := _stair_camera_guard_shapes[index]
+		if not is_instance_valid(shape) or shape.is_queued_for_deletion():
+			_stair_camera_guard_shapes.remove_at(index)
+		elif not shape.disabled and shape.is_visible_in_tree():
+			var box := shape.shape as BoxShape3D
+			var half := box.size * 0.5 + padding
+			var feet := shape.to_local(player.global_position)
+			var eye := shape.to_local(desired)
+			var bounds := AABB(-half, half * 2.0)
+			var start := shape.to_local(focus)
+			var low := shape.to_local(Vector3(desired.x, minimum_y, desired.z))
+			# Keep the walking slope in the final segment test: avoiding a second
+			# board can move an initially safe camera through the slope beneath it.
+			if bounds.intersects(AABB(start, Vector3.ZERO).expand(eye).expand(low)):
+				nearby.append(shape)
+				var on_top := feet.y >= box.size.y * 0.5 - CAMERA_STAIR_SLAB_TOP_SURFACE_TOLERANCE_M
+				var over_footprint := absf(feet.x) <= half.x and absf(feet.z) <= half.z
+				var up_y := shape.global_basis.y.y
+				if not (on_top and over_footprint) and start.y < box.size.y * 0.5 and up_y > 0.1 and eye.y > -half.y:
+					var underneath := desired - Vector3.UP * ((eye.y + half.y + 0.015) / up_y)
+					var local := shape.to_local(underneath)
+					if underneath.y >= minimum_y and absf(local.x) <= half.x and absf(local.z) <= half.z:
+						safe_y = minf(safe_y, underneath.y)
+		index -= 1
+
+	var recover := exp(-CAMERA_STAIR_SLAB_RECOVER_RATE * delta)
+	var drop := maxf(desired.y - safe_y, _camera_stair_final_drop_m * recover if delta > 0.0 else 0.0)
+	var lowered := desired
+	lowered.y -= minf(drop, maxf(0.0, desired.y - minimum_y))
+	# Vertical correction handles the underside. Also test the complete line from
+	# the actor toward the corrected pose: a side edge can still slice through it.
+	var travel := 1.0
+	for shape in nearby:
+		var box := shape.shape as BoxShape3D
+		var half := box.size * 0.5 + padding
+		var start := shape.to_local(focus)
+		var end := shape.to_local(lowered)
+		var bounds := AABB(-half, half * 2.0)
+		if bounds.has_point(start):
+			# The anchor may already touch the padded volume near a seam. Only
+			# count a hit there if the line reaches the actual board, not the pad.
+			bounds = AABB(-box.size * 0.5, box.size)
+		var hit: Variant = bounds.intersects_segment(start, end)
+		if hit is Vector3:
+			var length := start.distance_to(end)
+			if length > 0.001:
+				travel = minf(travel, maxf(0.0, (start.distance_to(hit as Vector3) - 0.02) / length))
+	if delta > 0.0:
+		_camera_stair_final_drop_m = drop if drop > 0.001 else 0.0
+		travel = minf(travel, 1.0 - (1.0 - _camera_stair_final_travel) * recover)
+		_camera_stair_final_travel = travel if travel < 0.999 else 1.0
+	var safe := focus.lerp(lowered, travel)
+	if not safe.is_equal_approx(desired):
+		camera.global_position = safe
+		if safe.distance_squared_to(focus) > 0.01 and (safe - focus).slide(Vector3.UP).length_squared() > 0.0001:
+			camera.look_at(focus, Vector3.UP)
 
 
 func _clamp_camera_below_room_ceiling() -> void:
@@ -3845,7 +4006,7 @@ func _resolve_branch_level_id() -> String:
 
 
 func _on_secret_branch_room_entered(room: DungeonRoom3D, with_encounter: bool) -> void:
-	super(room, with_encounter and expedition_non_boss_combat_enabled)
+	super(room, with_encounter and expedition_secret_combat_enabled)
 
 
 const SHARED_DATABASE_BOSS_FIELDS := ["boss_content_id", "boss_reinforcement_plan", "spawn_placements", "encounter"]
@@ -3995,6 +4156,11 @@ func _append_plan_room_record(plan: Dictionary, spec: Dictionary, parent_id: Str
 	# 判定只按字段本身，未声明的房间一个字段都不多 —— 塔楼与远征01/02 行为不变。
 	if bool(spec.get("authored_layout_peaceful", false)):
 		record["authored_layout_peaceful"] = true
+		if is_expedition() and not bool(spec.get("procedural_shell", false)):
+			# Static authored tower rooms do not use the flow seal path, but the
+			# authored peaceful contract still owns the no-encounter decision.
+			record["encounter_plan"] = {"stages": []}
+			record["enemy_spawn_plan"] = {"disabled": true}
 	if str(spec.get("anchor_policy", "grid")) == "static_port_layout":
 		record["position"] = _plan_world_position(plan, spec)
 		record["grid_position_adjusted"] = false
@@ -4050,7 +4216,7 @@ func _append_plan_room_record(plan: Dictionary, spec: Dictionary, parent_id: Str
 		# 于是烘焙文件里那套按旧门位摆的墙原样进游戏（门位一变就错位）。
 		if get_expedition_level_id() == "expedition_03":
 			record["art_layer_keep_structure"] = true
-		if _uses_expedition_initial_light_roll(str(record["type"]), bool(spec.get("authored_layout_peaceful", false))) and not spec.has("authored_room_light_on"):
+		if not room_ceiling_light_only and _uses_expedition_initial_light_roll(str(record["type"]), bool(spec.get("authored_layout_peaceful", false))) and not spec.has("authored_room_light_on"):
 			# One 50/50 roll per room, independent of spawn, furnishing and reward RNGs.
 			var key := "room_light:%s:%d:%s" % [_expedition_layout_level_id(get_expedition_level_id()), run_seed, runtime_room_id]
 			record["authored_room_light_on"] = key.sha256_buffer()[0] < 128
@@ -4137,6 +4303,10 @@ func _append_plan_room_record(plan: Dictionary, spec: Dictionary, parent_id: Str
 		# reward_plan / chest_placements 上各踩过一次同形状的坑）。
 		if not bool(furnishing_plan.get("fixed_lobby_clutter_enabled", true)):
 			record["fixed_lobby_clutter_enabled"] = false
+	# 区块00等固定布局可按房间声明关闭安全房五件易碎物；
+	# 不按关卡 ID 分支，未声明的房间仍保持默认 true。
+	if spec.has("fixed_lobby_clutter_enabled"):
+		record["fixed_lobby_clutter_enabled"] = bool(spec.get("fixed_lobby_clutter_enabled", true))
 
 
 func _uses_expedition_initial_light_roll(room_type: String, peaceful: bool) -> bool:
@@ -4745,7 +4915,8 @@ func _build_corridor(
 		outward,
 		rooftop_variant
 	)
-	_add_unified_stair_support(connector, upper_interface, outward, tangent)
+	var complete_camera_slabs := upper_floor_number == 99 and lower_floor_number == 98
+	_add_unified_stair_support(connector, upper_interface, outward, tangent, -FLOOR_HEIGHT, complete_camera_slabs)
 	for point_index in range(points.size() - 1):
 		_add_stair_segment(
 			connector,
@@ -4754,10 +4925,10 @@ func _build_corridor(
 			point_index
 		)
 	_build_stair_approach_corridor(
-		connector, upper_door, upper_interface, "Upper"
+		connector, upper_door, upper_interface, "Upper", -1, false, complete_camera_slabs
 	)
 	_build_stair_approach_corridor(
-		connector, lower_interface, lower_door, "Lower"
+		connector, lower_interface, lower_door, "Lower", -1, false, complete_camera_slabs
 	)
 	_configure_stairwell_camera_walls(connector)
 
@@ -5264,7 +5435,10 @@ func _build_stair_approach_corridor(
 	connector: Node3D,
 	start: Vector3,
 	end: Vector3,
-	label: String
+	label: String,
+	open_south_module := -1,
+	flush_floor := false,
+	camera_slabs := false
 ) -> void:
 	var delta := end - start
 	delta.y = 0.0
@@ -5298,10 +5472,17 @@ func _build_stair_approach_corridor(
 		]
 		# 与水平走廊同一口径：v002 地砖顶面自带 +0.1505m，摆放点落在行走面即可。
 		floor_tile.position = module_center
+		if flush_floor:
+			floor_tile.position.y += OFFICE_APPROACH_TILE_ORIGIN_Y
+			floor_tile.scale.z = TOWER_GEOMETRY.PASSAGE_WIDTH_M / TOWER_GEOMETRY.GRID_UNIT_M
 		floor_tile.set_meta("asset_id", "ENV-TOWER-FLOOR-TILE-5M")
 		floor_tile.set_meta("stair_approach_corridor", true)
+		if camera_slabs:
+			_add_stair_approach_camera_slab(connector, floor_tile)
 		connector.add_child(floor_tile)
 		for side_sign in [-1.0, 1.0]:
+			if side_sign > 0.0 and module_index == open_south_module:
+				continue
 			var wall := TOWER_WALL_SCENE.instantiate() as Node3D
 			wall.name = "StairApproachWall_%s_%s_I%02d" % [
 				label,
@@ -5335,27 +5516,36 @@ func _build_stair_approach_corridor(
 			if along_x
 			else ("West" if side_sign < 0.0 else "East")
 		)
-		_add_connector_box(
-			connector,
-			"StairApproachWall_%s_%s" % [label, side_name],
-			center
-			+ perpendicular * side_sign
-			* (TOWER_GEOMETRY.PASSAGE_WIDTH_M * 0.5)
-			+ Vector3.UP * (FLOOR_HEIGHT * 0.5),
-			(
-				Vector3(length, FLOOR_HEIGHT, 0.30)
-				if along_x
-				else Vector3(0.30, FLOOR_HEIGHT, length)
-			),
-			Vector3.ZERO,
-			false,
-			true,
-			along_x and side_sign > 0.0
-		)
+		var runs := [Vector2(0.0, length)]
+		if side_sign > 0.0 and open_south_module >= 0:
+			var gap_start := open_south_module * TOWER_GEOMETRY.GRID_UNIT_M
+			runs = [Vector2(0.0, gap_start), Vector2(gap_start + TOWER_GEOMETRY.GRID_UNIT_M, length)]
+		for span: Vector2 in runs:
+			var span_length := span.y - span.x
+			if span_length <= 0.0:
+				continue
+			_add_connector_box(
+				connector,
+				"StairApproachWall_%s_%s" % [label, side_name],
+				center + direction * ((span.x + span.y - length) * 0.5)
+				+ perpendicular * side_sign * (TOWER_GEOMETRY.PASSAGE_WIDTH_M * 0.5)
+				+ Vector3.UP * (FLOOR_HEIGHT * 0.5),
+				Vector3(span_length, FLOOR_HEIGHT, 0.30) if along_x else Vector3(0.30, FLOOR_HEIGHT, span_length),
+				Vector3.ZERO, false, true, along_x and side_sign > 0.0
+			)
 	connector.set_meta(
 		"stair_approach_%s_module_count" % label.to_lower(),
 		module_count
 	)
+
+
+func _add_stair_approach_camera_slab(connector: Node3D, tile: Node3D) -> void:
+	# Read the actual module envelope (including the office entry half tile).
+	# Do not span the doorway or fill the gap between the two flights.
+	var bounds := tile.transform * TOWER_GEOMETRY.resolve_visual_bounds(tile)
+	if bounds.has_volume():
+		_add_stair_camera_box(connector, "%sCameraSlab" % tile.name, bounds.get_center(),
+			bounds.size, Vector3.ZERO, STAIR_UNDERSIDE_CAMERA_LAYER, "approach")
 
 
 func _configure_stairwell_camera_walls(connector: Node3D) -> void:
@@ -5414,8 +5604,11 @@ func _configure_stairwell_camera_walls(connector: Node3D) -> void:
 	proxy.add_child(collision)
 
 
-func _add_unified_stair_support(root: Node3D, origin: Vector3, outward: Vector3, tangent: Vector3) -> void:
-	# 平台完整宽度与梯跑端点共用同一组顶点；仅外边界封边，内部无立面。
+func _add_unified_stair_support(
+	root: Node3D, origin: Vector3, outward: Vector3, tangent: Vector3,
+	lower_floor_y := -FLOOR_HEIGHT, complete_camera_slabs := false
+) -> void:
+	# 平台完整宽度与梯跑端点共用同一组顶点；专用底板存在时，不重复生成下平台。
 	var xs := [0.0, TOWER_GEOMETRY.STAIR_LOWER_LANE_OFFSET_M - STAIR_WIDTH * 0.5,
 		TOWER_GEOMETRY.STAIR_LOWER_LANE_OFFSET_M + STAIR_WIDTH * 0.5,
 		TOWER_GEOMETRY.STAIR_UPPER_LANE_OFFSET_M - STAIR_WIDTH * 0.5,
@@ -5423,12 +5616,13 @@ func _add_unified_stair_support(root: Node3D, origin: Vector3, outward: Vector3,
 	var start := TOWER_GEOMETRY.STAIR_RUN_START_M
 	var end := TOWER_GEOMETRY.STAIR_RUN_END_M
 	var quads: Array = []
+	var landing_levels := [0.0, lower_floor_y] if is_equal_approx(lower_floor_y, -FLOOR_HEIGHT) else [0.0]
 	for i in range(xs.size() - 1):
-		for level in [0.0, -FLOOR_HEIGHT]:
+		for level in landing_levels:
 			quads.append([Vector3(xs[i], level, -2.5), Vector3(xs[i+1], level, -2.5), Vector3(xs[i+1], level, start), Vector3(xs[i], level, start)])
 		quads.append([Vector3(xs[i], -FLOOR_HEIGHT * 0.5, end), Vector3(xs[i+1], -FLOOR_HEIGHT * 0.5, end), Vector3(xs[i+1], -FLOOR_HEIGHT * 0.5, 27.5), Vector3(xs[i], -FLOOR_HEIGHT * 0.5, 27.5)])
 	for lane in [1, 3]:
-		var start_height := -FLOOR_HEIGHT if lane == 1 else 0.0
+		var start_height := lower_floor_y if lane == 1 else 0.0
 		var end_height := -FLOOR_HEIGHT * 0.5
 		# 每跑只用一个从坡脚到坡顶的平面；可见踏步不参与角色碰撞。
 		quads.append([
@@ -5485,12 +5679,69 @@ func _add_unified_stair_support(root: Node3D, origin: Vector3, outward: Vector3,
 	collision.set_meta("persistent_stair_support", true)
 	body.add_child(collision)
 	root.add_child(body)
-	_add_lower_flight_camera_slab(root, origin, outward, tangent)
+	if complete_camera_slabs:
+		_add_complete_stair_camera_slabs(root, origin, outward, tangent)
+	else:
+		_add_lower_flight_camera_slab(root, origin, outward, tangent)
 	_add_upper_landing_guards(root, origin, outward, tangent)
 
 
+func _add_complete_stair_camera_slabs(root: Node3D, origin: Vector3, outward: Vector3, tangent: Vector3) -> void:
+	# Both v021 stair meshes share these measured Walkable dimensions. The decorative
+	# steps sit on 5m-wide inclined slabs, not on the 6m-wide player support ramps.
+	const FLIGHT_SLOPE_DROP := 5.983
+	const FLIGHT_DEPTH := 0.30
+	const FLIGHT_END_OFFSET := 0.0085
+	var half_drop := FLOOR_HEIGHT * 0.5
+	var yaw := atan2(tangent.x, tangent.z)
+	for upper in [false, true]:
+		var lane := TOWER_GEOMETRY.STAIR_UPPER_LANE_OFFSET_M if upper else TOWER_GEOMETRY.STAIR_LOWER_LANE_OFFSET_M
+		var start_y := -FLIGHT_END_OFFSET if upper else -FLOOR_HEIGHT + FLIGHT_END_OFFSET
+		var end_y := -half_drop + FLIGHT_END_OFFSET if upper else -half_drop - FLIGHT_END_OFFSET
+		var a := origin + outward * lane + tangent * TOWER_GEOMETRY.STAIR_RUN_START_M + Vector3.UP * start_y
+		var b := origin + outward * lane + tangent * TOWER_GEOMETRY.STAIR_RUN_END_M + Vector3.UP * end_y
+		var pitch := atan2(FLIGHT_SLOPE_DROP, TOWER_GEOMETRY.RUN_LENGTH_M) * (1.0 if upper else -1.0)
+		var rotation := Vector3(pitch, yaw, 0.0)
+		var normal := Basis.from_euler(rotation) * Vector3.UP
+		_add_stair_camera_box(root, "UpperFlightCameraSlab" if upper else "LowerFlightCameraSlab",
+			(a + b) * 0.5 - normal * FLIGHT_DEPTH * 0.5,
+			Vector3(TOWER_GEOMETRY.GRID_UNIT_M, FLIGHT_DEPTH, a.distance_to(b)), rotation,
+			STAIR_UNDERSIDE_CAMERA_LAYER, "upper" if upper else "lower")
+	# Upper and turn landings have different footprints. Keep the center of the
+	# stairwell open along the flights; a single box covering the well would not.
+	for row in [["UpperLandingCameraSlab", 0.0, 15.0, -2.6221, 3.3779, 0.0],
+			["TurnLandingCameraSlab", 0.3615, 14.5341, 18.0071, 23.0071, -half_drop]]:
+		var center := origin + outward * ((float(row[1]) + float(row[2])) * 0.5)
+		center += tangent * ((float(row[3]) + float(row[4])) * 0.5)
+		center.y += float(row[5]) - FLIGHT_DEPTH * 0.5
+		_add_stair_camera_box(root, str(row[0]), center,
+			Vector3(float(row[2]) - float(row[1]), FLIGHT_DEPTH, float(row[4]) - float(row[3])),
+			Vector3(0.0, yaw, 0.0), STAIR_UNDERSIDE_CAMERA_LAYER, "landing")
+
+
+func _add_stair_camera_box(root: Node3D, slab_name: String, center: Vector3, size: Vector3,
+	rotation: Vector3, layer: int, role: String) -> void:
+	var body := StaticBody3D.new()
+	body.name = slab_name
+	body.position = center
+	body.rotation = rotation
+	body.collision_layer = layer
+	body.collision_mask = 0
+	body.set_meta("camera_stair_slab", true)
+	body.set_meta("camera_stair_slab_role", role)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collision.shape = shape
+	body.add_child(collision)
+	root.add_child(body)
+	_stair_camera_guard_shapes.append(collision)
+
+
 func _add_lower_flight_camera_slab(
-	root: Node3D, origin: Vector3, outward: Vector3, tangent: Vector3
+	root: Node3D, origin: Vector3, outward: Vector3, tangent: Vector3,
+	camera_layer := GameDesignConfig.COLLISION_LAYER_CAMERA_ONLY,
+	lower_floor_y := -FLOOR_HEIGHT
 ) -> void:
 	var run_start := TOWER_GEOMETRY.STAIR_RUN_START_M
 	var run_end := TOWER_GEOMETRY.STAIR_RUN_END_M
@@ -5498,7 +5749,7 @@ func _add_lower_flight_camera_slab(
 		origin
 		+ outward * TOWER_GEOMETRY.STAIR_LOWER_LANE_OFFSET_M
 		+ tangent * run_start
-		- Vector3.UP * FLOOR_HEIGHT
+		+ Vector3.UP * lower_floor_y
 	)
 	var end := (
 		origin
@@ -5513,7 +5764,7 @@ func _add_lower_flight_camera_slab(
 	body.position = (start + end) * 0.5
 	body.rotation.y = atan2(tangent.x, tangent.z)
 	body.rotation.x = -atan2(delta.y, planar_length)
-	body.collision_layer = GameDesignConfig.COLLISION_LAYER_CAMERA_ONLY
+	body.collision_layer = camera_layer
 	body.collision_mask = 0
 	body.set_meta("camera_stair_slab", true)
 	body.set_meta("camera_stair_slab_role", "lower")
@@ -5525,6 +5776,7 @@ func _add_lower_flight_camera_slab(
 	collision.shape = shape
 	body.add_child(collision)
 	root.add_child(body)
+	_stair_camera_guard_shapes.append(collision)
 
 
 func _add_upper_landing_guards(
@@ -5786,6 +6038,17 @@ func _refresh_edge_visuals(a: String, b: String, opened: bool) -> void:
 		)
 
 
+## 仅供已登记到达的端门重开：路线和楼层事务不由门板的自动关门撤销。
+func _can_reopen_committed_stair_door(edge: String, door: RoomDoor3D) -> bool:
+	return (
+		bool(_open_edges.get(edge, false))
+		and str(_edge_kind_by_key.get(edge, "")) == "vertical"
+		and not _boss_descent_gate_edges.has(edge)
+		and int(_floor_seed_gate_edges.get(edge, -1)) in _generated_floor_indices
+		and _simple_transit_component_for(door) != null
+	)
+
+
 func _find_nearby_stair_arrival() -> Dictionary:
 	if player == null or _current_room_id.is_empty():
 		return {}
@@ -5798,7 +6061,6 @@ func _find_nearby_stair_arrival() -> Dictionary:
 			connector == null
 			or not bool(connector.get_meta("is_vertical_connector", false))
 			or not bool(_open_edges.get(edge, false))
-			or bool(_vertical_arrival_open.get(edge, false))
 		):
 			continue
 		var upper_id := str(connector.get_meta("from_room_id", ""))
@@ -5817,6 +6079,8 @@ func _find_nearby_stair_arrival() -> Dictionary:
 		)
 		var lower_door := lower_room.get_door_node(lower_side)
 		if lower_door == null or lower_door.is_open:
+			continue
+		if bool(_vertical_arrival_open.get(edge, false)) and not _can_reopen_committed_stair_door(edge, lower_door):
 			continue
 		var distance := player.global_position.distance_to(lower_door.global_position)
 		if distance > nearest_distance:
@@ -5908,6 +6172,11 @@ func _activate_stair_arrival(candidate: Dictionary) -> bool:
 	var lower_door := candidate.get("lower_door") as RoomDoor3D
 	if edge.is_empty() or lower_room == null or lower_door == null:
 		return false
+	if bool(_vertical_arrival_open.get(edge, false)):
+		if not _can_reopen_committed_stair_door(edge, lower_door):
+			return false
+		# 已提交的普通交通门只重开本端，仍走原有开门权限与动画，不再写档。
+		return _open_bound_simple_room_edge_door(lower_door, lower_room.room_id, lower_door.target_room_id, edge)
 	if _boss_descent_gate_edges.has(edge):
 		_pending_airlock_candidate = candidate.duplicate()
 		_show_airlock_warning()
@@ -6624,6 +6893,11 @@ func _stage_flow_room_entry(room: DungeonRoom3D) -> void:
 ## 这是**覆盖**基类的同名方法：`Dungeon3D._on_room_entered()` 里对
 ## `HOSTILE_ROOM_TYPES` 的调用会动态派发到这里。
 func _spawn_room_enemies(room: DungeonRoom3D) -> bool:
+	if room != null and room.authored_layout_peaceful:
+		_alive_by_room[room.room_id] = 0
+		_room_wave_queues[room.room_id] = []
+		_mark_room_cleared(room, false)
+		return true
 	var sentinel := _bind_platform_sentinel(room)
 	if sentinel != null and sentinel.is_pending():
 		return true
@@ -6816,8 +7090,8 @@ func _install_simple_transit_door_components() -> void:
 				doors.append(facility_door)
 	# 98↔99 楼梯间门的下端（区块00 门厅东门）：2026-09-21 主人指定按普通门办，
 	# 与 99F 基地门同一套组件（E 开 + 走远自动关）。这里**只挂组件**，不登记
-	# E 交互候选绑定：从 98F 侧开门走 `_try_open_room_door` 的普通交通门通道，
-	# 从 99F 侧下行仍由 `stair_arrival` 原子提交 FloorBundle，两边都不被抢。
+	# E 交互候选绑定：从门厅内侧走 `_try_open_room_door`，从楼梯间侧走 `stair_arrival`。
+	# 后者首次先提交 FloorBundle；已到达且门自动关闭后，只重开本端门板。
 	# 上端是 `facility` 东门，已在上面按基地门挂过同一组件。
 	var lobby_room := _room_by_id.get("floor_01_entry") as DungeonRoom3D
 	if lobby_room != null:
@@ -7094,6 +7368,11 @@ func get_interaction_candidate(interacting_player: Player3D) -> Dictionary:
 		)
 		return_candidate["stair_candidate"] = stair_return
 		candidates.append(return_candidate)
+	var office_route := _office_north_route()
+	if office_route != null and _physical_floor_index() == OfficeNorthRoute3D.FLOOR_INDEX:
+		for door in office_route.get_route_doors():
+			if _closed_door_is_in_range(door, SimpleTransitDoor3D.INTERACTION_DISTANCE_M):
+				candidates.append(_make_door_interaction_candidate(door, "office_97_transit", "", 95))
 	var ordinary := super(interacting_player)
 	if not ordinary.is_empty():
 		candidates.append(ordinary)
@@ -7123,6 +7402,15 @@ func perform_interaction(
 				str(candidate.get("target_room_id", "")),
 				str(candidate.get("edge_key", ""))
 			)
+		"office_97_transit":
+			var door := candidate.get("door") as RoomDoor3D
+			var route := _office_north_route()
+			if route == null or door not in route.get_route_doors() or not _closed_door_is_in_range(door, SimpleTransitDoor3D.INTERACTION_DISTANCE_M):
+				return false
+			if not door.is_openable():
+				status_label.text = "端门封闭"
+				return true
+			return _request_simple_transit_door_open(door)
 		"stair_arrival":
 			return _activate_stair_arrival(
 				candidate.get("stair_candidate", {}) as Dictionary
@@ -7858,7 +8146,7 @@ func _finish_floor_bundle(floor_index: int, reason: String, context: Dictionary)
 			var expedition_beacon := _create_extraction_beacon(
 				extraction_room, "STANDARD", 30.0, false, Vector3.ZERO
 			)
-			expedition_beacon.defense_encounter_enabled = expedition_non_boss_combat_enabled
+			expedition_beacon.defense_encounter_enabled = expedition_extraction_defense_enabled
 			_extraction = expedition_beacon
 			_standard_extraction = expedition_beacon
 			_conditional_extractions["STANDARD"] = expedition_beacon
@@ -8113,6 +8401,8 @@ func _instantiate_dynamic_room(record: Dictionary) -> void:
 		# 入口安全房中央五件固定易碎陈设：与上一条同一口径，记录里没有这个键 ⇒ true。
 		"fixed_lobby_clutter_enabled": bool(record.get("fixed_lobby_clutter_enabled", true)),
 		"authored_room_light_on": bool(record.get("authored_room_light_on", false)),
+		"room_ceiling_light_only": room_ceiling_light_only,
+		"require_entry_reachable_spawn": require_entry_reachable_spawns and (record.get("encounter", {}) as Dictionary).get("spawn_mode", "") == "preplaced" and str(record.get("type", "")) != "BOSS",
 		"authored_layout_instances": record.get("authored_layout_instances", []),
 		"static_layout_scene_path": str(record.get("static_layout_scene_path", "")),
 		# 美术复用键的主体（`RuntimeRoomArtSource.describe()` 拿它当文件名前缀）。
@@ -8276,6 +8566,11 @@ func _unload_completed_segment(lower_floor_index: int) -> void:
 		if stage != null and is_instance_valid(stage):
 			stage.queue_free()
 		_floor_stages.erase(floor_index)
+		if floor_index == Block00MasterOfficeLayout3D.FLOOR_INDEX:
+			var route := _office_north_route()
+			if route != null:
+				route.set_route_active(false)
+				_register_office_cloud_keepouts()
 		var elevator := _elevator_facilities_by_floor.get(_floor_number_from_index(floor_index)) as BaseFacility3D
 		if elevator != null and is_instance_valid(elevator):
 			var bay := elevator.get_parent()
@@ -8360,6 +8655,10 @@ func _install_facilities() -> void:
 	if editor_guide != null:
 		editor_guide.visible = false
 	_collect_facility_art_nodes(_facility_art_layout, facility_floor.global_position)
+	for value in _facility_art_layout.find_children("*", "CollisionShape3D", true, false):
+		var shape := value as CollisionShape3D
+		if shape.shape is BoxShape3D and bool(shape.get_parent().get_meta("base99_walkable_collision", false)):
+			_stair_camera_guard_shapes.append(shape)
 	_install_base_rooftop_transit_door(facility_floor)
 	if _facility_nodes.size() != 8:
 		push_error("基地美术布置层应包含8个交互设施，当前为%d个" % _facility_nodes.size())
@@ -8371,8 +8670,8 @@ func _install_facilities() -> void:
 ## 房间流送/隐藏时它跟着一起走。**不装进 `BaseWorld3D.tscn`**：那个场景是
 ## "基地与荒野"旧兼容场景，不是 99F 室内基地（2026-11-02 第一版就装错了）。
 ##
-## 位置：读布置层上两个作者锚点（起点 / 巡逻终点），**代码不写死坐标**。
-## 锚点缺失时只警告、不装 —— 宁可没有 NPC，也不要让它站到墙里。
+## 日常路线从布置层上的起点与终点生成，共用起点换路；迎宾用独立锚点。
+## 日常锚点缺失时只警告、不装 —— 宁可没有 NPC，也不要让它站到墙里。
 func _install_base_npc() -> void:
 	if _base_npc != null:
 		return
@@ -8401,6 +8700,7 @@ func _install_base_npc() -> void:
 	# 世界坐标交给 NPC 自己缓存：房间本身有位置/旋转，这里把锚点的世界点直接给它，
 	# 避免"房间旋转算两遍"。
 	npc.set_patrol_world([start_anchor.global_position, end_anchor.global_position])
+	npc.set_ambient_routes(_build_base_npc_routes(start_anchor.global_position, end_anchor.global_position))
 	# 迎宾站位：锚点缺失时退回巡逻起点（NPC 仍会站定并招呼，只是位置不在归航点旁）。
 	var standby_anchor := anchor_root.get_node_or_null(BASE_NPC_ANCHOR_STANDBY) as Node3D
 	if standby_anchor == null:
@@ -8412,6 +8712,23 @@ func _install_base_npc() -> void:
 	else:
 		npc.set_standby_world(standby_anchor.global_position, FACILITY_LOGOUT_SPAWN)
 	_base_npc = npc
+
+
+## 日常路线只描在原巡逻线两侧。锚点决定布局，NPC 不读取基地或场景节点。
+func _build_base_npc_routes(start: Vector3, end: Vector3) -> Array[Dictionary]:
+	var axis := end - start
+	if absf(axis.y) > 0.08 or axis.length() < 1.5:
+		return []
+	var side := Vector3(-axis.z, 0.0, axis.x).normalized()
+	return [
+		{"id": "listen_walk", "points": [start, end], "stop_index": 1,
+			"behavior": "listen", "speed": 1.05, "dwell": 2.4},
+		{"id": "inspect_loop", "points": [start, start.lerp(end, 0.45) + side * 0.65,
+			end, start.lerp(end, 0.55) - side * 0.65], "stop_index": 2,
+			"behavior": "inspect", "speed": 0.95, "dwell": 3.0},
+		{"id": "stretch_stop", "points": [start, start.lerp(end, 0.55) - side * 0.60],
+			"stop_index": 1, "behavior": "stretch", "speed": 0.85, "dwell": 2.6},
+	]
 
 
 ## 基地层的**只读** NPC 投影。巡逻/对话状态归 `NpcCharacter3D` 自己持有，
@@ -9488,6 +9805,9 @@ func get_facility_count() -> int:
 
 
 func _runtime_current_floor_index() -> int:
+	var route := _office_north_route()
+	if route != null and player != null and route.owns_lower_position(player.global_position):
+		return Block00MasterOfficeLayout3D.FLOOR_INDEX
 	if player == null:
 		return int(_room_floor_index.get(_current_room_id, 0))
 	var position := player.global_position if player.is_inside_tree() else player.position
@@ -9501,6 +9821,9 @@ func _runtime_current_room_id_for_save() -> String:
 	if player == null:
 		return _current_room_id
 	var position := player.global_position if player.is_inside_tree() else player.position
+	var route := _office_north_route()
+	if route != null and route.owns_lower_position(position):
+		return "floor_01_entry"
 	var floor_index := _runtime_current_floor_index()
 	# 保存归属与实时归属使用同一严格内部体积。楼梯和门槛不属于任何房间，
 	# 此时保留最后一个合法房间；禁止再用“最近房间”或读档2米容差猜测。

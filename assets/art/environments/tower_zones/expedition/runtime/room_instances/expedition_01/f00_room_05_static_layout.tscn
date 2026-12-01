@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://cfkv8u7uwn6oh"]
 
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/bridge_girder/bridge_girder_root_top3d.tscn" id="1_jnxov"]
+[ext_resource type="PackedScene" uid="uid://dhwpsufxln0le" path="res://assets/art/environments/tower_zones/expedition/components/common_components/ceiling_deck_5m/ceiling_deck_5m_visual_top3d.glb" id="01_roof_visual"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/bridge_guardrail/bridge_guardrail_root_top3d.tscn" id="2_mkjh4"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/half_partition/half_partition_root_top3d.tscn" id="3_tahw7"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/longitudinal_tie/longitudinal_tie_root_top3d.tscn" id="4_x87og"]
@@ -36,8 +37,6 @@
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/mid_gallery/mid_gallery_root_top3d.tscn" id="35_rbh6a"]
 [ext_resource type="Script" uid="uid://dmwls48f10kdl" path="res://src/world3d/WastelandLight3D.gd" id="900_authored_light"]
 [ext_resource type="Script" uid="uid://dgieqgeh1moll" path="res://src/world3d/RoomLightSwitch3D.gd" id="901_authored_switch"]
-
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/common_components/ceiling_deck_5m/ceiling_deck_5m_visual_top3d.glb" id="01_roof_visual"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_room_roof_1"]
 size = Vector3(30, 0.26, 60)
@@ -1374,38 +1373,80 @@ metadata/outward = Vector2(0, -1)
 metadata/connected = true
 
 [node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=644071859]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.101021, -8.341553, 8.130344)
-light_color = Color(0.23921569, 0.5529412, 0.5529412, 1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.072813, -9.474475, 8.130344)
+light_color = Color(0.1738056, 0.5163387, 0.80207765, 1)
 light_energy = 4.826
+omni_range = 7.197
+omni_attenuation = -0.46
 
 [node name="OmniLight3D" type="OmniLight3D" parent="OmniLight3D" unique_id=2046455820]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.356431, 1.1602631, -16.188892)
-light_color = Color(0.23921569, 0.5529412, 0.5529412, 1)
-light_energy = 4.826
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.356431, -0.21147728, -17.364754)
+light_color = Color(0.1738056, 0.5163387, 0.80207765, 1)
+light_energy = 4.476
+omni_range = 7.647
+omni_attenuation = -0.314
+
+[node name="OmniLight3D" type="OmniLight3D" parent="OmniLight3D/OmniLight3D" unique_id=1407540301]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.356431, -2.3960352, 10.667776)
+light_color = Color(0.1738056, 0.5163387, 0.80207765, 1)
+light_energy = 4.476
+omni_range = 7.647
+omni_attenuation = -0.314
 
 [node name="OmniLight3D2" type="OmniLight3D" parent="OmniLight3D" unique_id=608582215]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.524223, 2.6213493, 1.0511017)
-light_color = Color(0.23921569, 0.5529412, 0.5529412, 1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.0099, -1.394084, -2.5334272)
+light_color = Color(0.1738056, 0.5163387, 0.80207765, 1)
 light_energy = 4.826
+omni_range = 7.197
+omni_attenuation = -0.46
+
+[node name="OmniLight3D2" type="OmniLight3D" parent="OmniLight3D/OmniLight3D2" unique_id=860738685]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.67813206, -0.8190117, -7.826538)
+light_color = Color(0.1738056, 0.5163387, 0.80207765, 1)
+light_energy = 4.826
+omni_range = 6.374
+omni_attenuation = -0.606
 
 [node name="OmniLight3D" type="OmniLight3D" parent="OmniLight3D/OmniLight3D2" unique_id=1561075368]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.87505245, -2.8860264, -16.188892)
-light_color = Color(0.23921569, 0.5529412, 0.5529412, 1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.87505245, 1.5095692, -16.188892)
+light_color = Color(0.1738056, 0.5163387, 0.80207765, 1)
 light_energy = 4.826
+omni_range = 6.374
+omni_attenuation = -0.606
 
-[node name="RoomRoof" type="Node3D" parent="."]
-position = Vector3(0, 11.9, 0)
+[node name="RoomRoof" type="Node3D" parent="." unique_id=1137444693]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.9, 0)
 metadata/room_ceiling_bottom_m = 11.9
 
-[node name="RoofSection1" type="StaticBody3D" parent="RoomRoof"]
-position = Vector3(0, 0, 0)
-collision_layer = 1
+[node name="RoofSection1" type="StaticBody3D" parent="RoomRoof" unique_id=317483166]
 collision_mask = 0
 metadata/top_cover_occluder = true
 
-[node name="Deck" parent="RoomRoof/RoofSection1" instance=ExtResource("01_roof_visual")]
-scale = Vector3(6, 1, 12)
+[node name="Deck" parent="RoomRoof/RoofSection1" unique_id=946297752 instance=ExtResource("01_roof_visual")]
+transform = Transform3D(6, 0, 0, 0, 1, 0, 0, 0, 12, 0, 0, 0)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomRoof/RoofSection1"]
-position = Vector3(0, 0.13, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomRoof/RoofSection1" unique_id=564696027]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
 shape = SubResource("BoxShape3D_room_roof_1")
+
+[node name="中央冷色主灯2" type="OmniLight3D" parent="." unique_id=989026820]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2714157, 1.5761251, 28.168365)
+light_color = Color(0.71727926, 0.4402505, 0.09558355, 1)
+light_energy = 3.889
+light_indirect_energy = 7.112
+light_volumetric_fog_energy = 9.629
+light_size = 0.084
+shadow_enabled = true
+omni_range = 12.728
+omni_attenuation = 1.944
+
+[node name="中央冷色主灯" type="OmniLight3D" parent="." unique_id=402405030]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5939324, 1.7321484, -27.42047)
+light_color = Color(0.71727926, 0.4402505, 0.09558355, 1)
+light_energy = 3.889
+light_indirect_energy = 7.112
+light_volumetric_fog_energy = 9.629
+light_size = 0.084
+shadow_enabled = true
+omni_range = 12.728
+omni_attenuation = 1.944

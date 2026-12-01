@@ -61,6 +61,8 @@ func evaluate_target(
 			"target_instance_id": target.get_instance_id(),
 		}
 	var forward := -enemy.global_transform.basis.z
+	if enemy.has_method("get_vision_forward"):
+		forward = enemy.call("get_vision_forward") as Vector3
 	forward.y = 0.0
 	forward = forward.normalized()
 	var direction := offset.normalized() if distance > 0.001 else forward

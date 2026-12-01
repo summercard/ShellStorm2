@@ -4,15 +4,19 @@
   "logical_id": "crt_lasher",
   "display_name": "甩线怪",
   "category": "敌人",
-  "version": "v003",
-  "production_status": "Blender源已完成",
+  "version": "v004",
+  "production_status": "原型已接入",
   "design_doc": "docs/v0.1/design/甩线怪设计.md",
-  "source": {"path": "enm_crt_lasher_model_actions_v003.blend", "sha256": "db10d38f26961fa30e5cbd4331a361ddf549e3f99e9b221af4488929b66d0449"},
+  "source": {"path": "enm_crt_lasher_model_actions_v004.blend", "sha256": "ef01ac08c7ed25821db33a37d333cbf6d378fdc863755366d4bb7c48831f034a"},
+  "wake": {"scene":"WAKE crt_lasher","fps":24,"crt_off":[1,13],"crt_boot":[16,52],"runtime_glb":"res://assets/art/enemies/normal_enemy_3d/crt_lasher/components/enm_crt_lasher_wake.glb","sha256":"b6e9d44e8bbd68653030c01b733276852b3115e8539740cd705f333aab483b7f","combat_clips_imported":["crt_idle","crt_move","crt_attack","crt_hurt"],"death_clip_imported":false},
+  "runtime_screen": "res://assets/shaders/crt_enemy_screen.gdshader",
+  "runtime_death": {"clip":"crt_death","path":"res://assets/art/enemies/normal_enemy_3d/crt_lasher/components/enm_crt_lasher_death.glb","sha256":"ca6ea4c8d1749c4b0f8cf039a88f093516a2c1ccfb24929474fc181aeac4a18e","source_frames":[133,169],"break_frame":138,"fragments":39},
   "derived_from": {"asset_id": "ENM-INTERFERER-A", "component": "CRT_04", "mesh_scale_from_source": 1.09, "reused": ["housing, knobs and aerials", "curved screen", "status lights", "rear patch lead", "CRT shader, amber recolor of eye art"]},
   "screen_atlas": {"path": "crt_lasher_amber.png", "sha256": "4088a21b522cb66016a1b68bd7ebbaffacb75379b89f1a67f3a2163d999c8227", "packed": true, "uv": "ScreenUV", "grid": [4,3], "slots": {"open": 0, "blink": 1, "signal_loss": 2, "off": 3}},
   "palette": {"path": "assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png", "uv": "PaletteUV", "packed": false},
   "layout": {"root": "ROOT_甩线怪_原地", "output_collection": "02_游戏输出_甩线怪", "show_collection": "90_展示_相机灯光与地面", "size_m": [1.8295,1.6843,1.9971], "root_zero": true, "forward_blender": "-Y", "screens": 1, "cables": 6, "death_fragments": {"housing": 12, "glass": 13, "hardware": 2, "wire": 12}},
   "animation": {"fps": 24, "clips": {"idle": {"frames": [1,61], "loop": true}, "move": {"frames": [65,89], "loop": true}, "attack": {"frames": [93,113], "loop": false}, "hurt": {"frames": [117,129], "loop": false}, "death": {"frames": [133,169], "loop": false}}, "impact_reference_frame": 105, "break_frame": 138, "proposed_attack_sector": {"root_reach_m": 1.95, "half_angle_deg": 24}, "measured_tip": {"reach_m": 1.926, "angle_deg": 12.59}, "root_motion": false},
   "death_debris": {"collection": "02_死亡碎片_预切独立件", "root": "FX_ROOT_预切碎片", "geometry_source": "reused_v001_precut_meshes", "source_version": "v001", "mesh_count": 39, "live_mesh_modified": false, "live_mesh_shared": false, "append_standalone": true, "source_external_textures": 1, "portable_preview_palette_packed": true, "visibility_switch_frame": 138, "settled_from_frame": 165},
-  "runtime": {"godot_prefab": null, "spawn_enabled": false, "damage_logic": false, "ledger_written": false}
+  "runtime": {"godot_prefab": null, "wake_integrated": true, "spawn_enabled": false, "damage_logic": true, "ledger_written": true},
+  "ledger_registration": {"domain":"enemies","row":71,"ledger_revision":"v0.1.65"}
 }

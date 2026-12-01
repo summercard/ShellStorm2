@@ -341,8 +341,28 @@ def main() -> int:
         fail(errors, "machine contract must require 12 expedition_01 non-Boss formal layouts")
     if legacy_contract.get("asset_family") != "tower_h12":
         fail(errors, "machine contract missing legacy tower_h12 contract")
-    if contracts.get("expedition_03_manor_h28", {}).get("asset_family") != "manor_h28":
+    manor_contract = contracts.get("expedition_03_manor_h28", {})
+    if manor_contract.get("asset_family") != "manor_h28":
         fail(errors, "machine contract missing expedition_03_manor_h28")
+    upper = manor_contract.get("runtime_upper_perimeter", {})
+    assert_close(errors, "expedition_03 upper wall starts on manor components", upper.get("bottom_m", -1.0), 2.8)
+    assert_close(errors, "expedition_03 upper wall top", upper.get("top_m", -1.0), 11.9)
+    assert_close(errors, "expedition_03 upper wall inner thickness", upper.get("inner_half_thickness_m", -1.0), 0.15)
+    if upper.get("collision_layer") != 1:
+        fail(errors, "expedition_03 upper perimeter must own matching world-layer collision")
+    for level in ("00", "03", "99"):
+        path = DEFAULT_ROOT / f"scenes/ExpeditionLevel{level}_3D.tscn"
+        scene_lines = path.read_text(encoding="utf-8").splitlines() if path.is_file() else []
+        required = ["indoor_camera_base_pullback_m = 2.6"]
+        if level == "00":
+            required.append('[ext_resource type="PackedScene" path="res://scenes/ExpeditionLevel01_3D.tscn" id="1_database"]')
+        else:
+            required.extend(["room_view_curtain_enabled = true", "room_view_curtain_wall_thickness_m = 0.3", "room_view_curtain_door_top_m = 2.8"])
+        if level == "03":
+            required.extend([f"metadata/room_upper_wall_bottom_m = {upper.get('bottom_m')}", f"metadata/room_upper_wall_top_m = {upper.get('top_m')}"])
+        for token in required:
+            if token not in scene_lines:
+                fail(errors, f"{path}: missing room-view setting {token}")
     if high_contract.get("asset_family") == contracts.get("expedition_03_manor_h28", {}).get("asset_family"):
         fail(errors, "expedition_01 and expedition_03 asset families must differ")
 

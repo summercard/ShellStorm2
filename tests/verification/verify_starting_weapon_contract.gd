@@ -77,9 +77,9 @@ const SPRINKLER_MAGAZINE := 100
 const EXPECTED_RANGES := {
 	"bp_pistol": 15.0,
 	"bp_shotgun": 7.0,
-	"bp_rifle": 20.0,
+	"bp_rifle": 40.0,
 	"bp_launcher": 18.0,
-	"bp_starter_rifle": 20.0,
+	"bp_starter_rifle": 40.0,
 }
 
 ## 豌豆手枪的弹匣与弹速/射速/换弹。

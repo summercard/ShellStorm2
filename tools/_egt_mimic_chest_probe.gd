@@ -21,9 +21,11 @@ const FATE_BRIDGE_PATH := "/root/FateCardGameBridge"
 const ROLL_SAMPLES := 4000
 const ROLL_TOLERANCE := 0.015
 
-## 拟态从开箱到消失的动画时长（`TreasureChest3D.MIMIC_SHAKE_SECONDS` + 0.34）。
-## 按时间等而不是按帧等 —— 改动画时长时这里会自动跟上。
-const REVEAL_SETTLE_SEC := TreasureChest3D.MIMIC_SHAKE_SECONDS + 0.34 + 0.1
+## 同帧交接视觉，留少量时间给碰撞状态同步。
+const REVEAL_SETTLE_SEC := 0.1
+const COMBAT := preload("res://src/enemy3d/ChestMimicCombat3D.gd")
+const ENEMY := preload("res://assets/art/enemies/enemy_3d/enm_ecosystem_kit_root_top3d_v001.tscn")
+const PLAYER := preload("res://scenes/Player3D.tscn")
 
 var failures: Array[String] = []
 
@@ -36,6 +38,9 @@ func _check(condition: bool, message: String) -> void:
 func _ready() -> void:
 	print("=== EGT_MIMIC_CHEST_PROBE 宝箱拟态 ===")
 	_verify_rolls()
+	await _verify_combat()
+	await _verify_range_and_volley()
+	await _verify_chest_placement()
 	await _verify_runtime()
 	_finish()
 
@@ -117,8 +122,182 @@ func _verify_rolls() -> void:
 
 
 # ---------------------------------------------------------------------------
+# D. 真角色 / 碰撞 / 动画，独立布置以固定走位与障碍。
+
+func _verify_combat() -> void:
+	for scenario in ["miss", "hit", "wall", "death", "detach", "transform"]:
+		var arena := Node3D.new()
+		add_child(arena)
+		_add_test_box(arena, Vector3(0, -0.2, 0), Vector3(20, 0.4, 20))
+		var actor := PLAYER.instantiate() as Player3D
+		actor.position = Vector3(0, 0.04, 2.7)
+		arena.add_child(actor)
+		actor.set_combat_enabled(true)
+		var mimic := ENEMY.instantiate() as Enemy3D
+		mimic.stage_configure_after_ready()
+		arena.add_child(mimic)
+		mimic.configure_from_enemy_data({"enemy_type": "egt_mimic", "chest_mimic": true})
+		if scenario == "wall":
+			_add_test_box(arena, Vector3(0, 0.85, 1.55), Vector3(4, 1.7, 0.16))
+		for _frame in 4:
+			await get_tree().physics_frame
+		var hp := actor.current_hp
+		var original_target := actor.global_position
+		mimic.activate_chest_mimic(null, "advanced" if scenario == "transform" else "normal", actor, scenario != "transform", 0.0)
+		var combat := mimic.chest_mimic_combat
+		_check(combat.player != null and is_instance_valid(combat.mouth) and is_instance_valid(combat.muzzles[0]) and is_instance_valid(combat.muzzles[1]), "%s 缺少真实动画或模型挂点" % scenario)
+		_check(not actor.input_locked and actor.current_hp == hp, "%s 前摇就锁了人或扣血" % scenario)
+		if scenario == "transform":
+			_check(combat.phase == "transform", "慢分支没有播放变形")
+			_check(await _wait_combat_phase(combat, "idle", 100), "变形后没有回到正常战斗")
+		else:
+			_check(combat.phase == "direct" and combat.point.is_equal_approx(original_target), "首扑没有在前摇开始时冻结目标")
+			if scenario == "miss":
+				actor.global_position.x += 2.2
+			if scenario in ["miss", "wall"]:
+				_check(await _wait_combat_phase(combat, "recover", 135), "%s 扑空没有收招" % scenario)
+				_check(actor.current_hp == hp and not actor.input_locked and combat.point.is_equal_approx(original_target), "%s 追踪改点、隔墙捕获或误伤" % scenario)
+			else:
+				var caught := await _wait_combat_phase(combat, "swallow", 135)
+				_check(caught and actor.current_hp < hp and actor.is_control_fully_locked() and actor.avatar.visible, "%s 缺口部命中、真实伤害、可见角色或完整锁定（phase=%s mouth=%s player=%s）" % [scenario, combat.phase, combat._mouth_position(), actor.global_position])
+				if caught and scenario == "death":
+					mimic.global_position.y += 0.25
+					mimic.take_damage(999999)
+					_check(not actor.input_locked and not actor.aim_locked and combat.phase == "dead", "敌人死亡没释放玩家 / 没进死亡片段")
+					_check(absf(combat.visual.global_position.y) < 0.02, "死亡散架平面没有对齐真实地面")
+				elif caught and scenario == "detach":
+					mimic.queue_free()
+					for _frame in 3:
+						await get_tree().physics_frame
+					_check(not actor.input_locked and not actor.aim_locked and actor.get_mimic_capture_phase().is_empty(), "敌人被移除后未释放")
+				elif caught:
+					var stages := {}
+					var hit_hp := actor.current_hp
+					var before_spit := actor.global_position
+					for _frame in 160:
+						await get_tree().physics_frame
+						var stage := actor.get_mimic_capture_phase()
+						if stage.is_empty():
+							break
+						stages[stage] = true
+						_check(actor.is_control_fully_locked(), "捕获阶段中途放开操作")
+					_check(stages.has("knockdown") and stages.has("stand") and not actor.input_locked and not actor.aim_locked, "缺倒地/起身，或起身没有释放：%s" % stages)
+					_check(actor.current_hp == hit_hp and actor.global_position.distance_to(before_spit) > 0.5, "吐出未产生位移，或额外扣血")
+		arena.queue_free()
+		await get_tree().process_frame
+	print("  战斗：首扑锁点 / 闪躲 / 隔墙 / 伤害与捕获 / 吐出起身 / 死亡与移除 / 慢变形")
+
+
+func _verify_range_and_volley() -> void:
+	var arena := Node3D.new()
+	add_child(arena)
+	_add_test_box(arena, Vector3(0, -0.2, 0), Vector3(48, 0.4, 48))
+	var pool := ProjectilePool3D.new()
+	arena.add_child(pool)
+	var actor := PLAYER.instantiate() as Player3D
+	actor.position = Vector3(0, 0.04, 11.2)
+	arena.add_child(actor)
+	actor.set_combat_enabled(true)
+	var mimic := ENEMY.instantiate() as Enemy3D
+	mimic.stage_configure_after_ready()
+	arena.add_child(mimic)
+	mimic.configure_from_enemy_data({"enemy_type": "egt_mimic", "chest_mimic": true})
+	mimic.activate_chest_mimic(null, "normal", actor, false, 0.0)
+	var combat := mimic.chest_mimic_combat as COMBAT
+	var walked := await _wait_combat_phase(combat, "walk", 135)
+	_check(walked and combat.player.current_animation == &"mimic_walk", "射程外没有步行追击并播放新步态")
+	var start := mimic.global_position
+	var gait_time := combat.player.current_animation_position
+	for _frame in 4:
+		await get_tree().physics_frame
+	_check(mimic.global_position.distance_to(start) > 0.05 and not is_equal_approx(combat.player.current_animation_position, gait_time), "位移没有推进步态")
+	actor.global_position = mimic.global_position + Vector3(0, 0.04, 9.5)
+	var pounced := await _wait_combat_phase(combat, "pounce", 20)
+	_check(pounced and absf((combat.point - mimic.global_position).z - 9.5) < 0.10, "9.5 m 没锁定远距离扑击")
+	if pounced:
+		var locked := combat.point
+		actor.global_position.x += 2.6
+		var recovered := await _wait_combat_phase(combat, "recover", 105)
+		_check(recovered and combat.point.is_equal_approx(locked) and not actor.input_locked and mimic.global_position.z - start.z > 8.0, "远扑未到固定点、误捕闪躲玩家或没有收招")
+		actor.global_position = mimic.global_position + Vector3(0, 0.04, 9.5)
+		var ordinary := await _wait_combat_phase(combat, "shoot", 50)
+		_check(ordinary and combat._pounce_cooldown > 0.0, "扑击还在冷却时，9.5 m 未切成普通攻击")
+		if ordinary:
+			await _wait_combat_phase(combat, "recover", 100)
+			_check(int(pool.get_snapshot()["peak_active"]) == 8, "第一轮普攻没有实际发出 8 枚环弹：%s" % pool.get_snapshot())
+			# 放到近距离（低于常规扑击下限），观察下一轮交替到 12 发。
+			actor.global_position = mimic.global_position + Vector3(0, 0.04, 5.5)
+			if await _wait_combat_phase(combat, "shoot", 160):
+				var before := int(pool.get_snapshot()["active"])
+				await _wait_combat_phase(combat, "recover", 100)
+				_check(combat._shot_directions.size() == 12 and int(pool.get_snapshot()["peak_active"]) >= 12 and before <= 8, "第二轮普攻没有实发 12 枚交替弹幕")
+			else:
+				_check(false, "近距离没有第二轮普攻")
+	arena.queue_free()
+	await get_tree().process_frame
+	print("  新动作：步态 / 9.5 m 锁点扑击 / 扑击 CD 内普攻 / 8 与 12 发交替")
+
+
+func _wait_combat_phase(combat: COMBAT, wanted: String, max_frames: int) -> bool:
+	for _frame in max_frames:
+		if combat.phase == wanted:
+			return true
+		await get_tree().physics_frame
+	return combat.phase == wanted
+
+
+func _add_test_box(host: Node3D, at: Vector3, dimensions: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.position = at
+	var shape := BoxShape3D.new()
+	shape.size = dimensions
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	body.add_child(collision)
+	host.add_child(body)
+
+
+# ---------------------------------------------------------------------------
 # B + C. 运行时全链路
 # ---------------------------------------------------------------------------
+
+func _verify_chest_placement() -> void:
+	var room := DungeonRoom3D.new()
+	add_child(room)
+	room.set_stream_state(DungeonRoom3D.STREAM_SHELL_READY)
+	_add_test_box(room, Vector3(0, -0.2, 0), Vector3(40, 0.4, 40))
+	_add_test_box(room, Vector3(0, 0.6, 0), Vector3(2.4, 1.2, 2.4))
+	var actor := PLAYER.instantiate() as Player3D
+	actor.position = Vector3(0, 0.04, 2.25)
+	add_child(actor)
+	actor.set_combat_enabled(true)
+	var drop := room.spawn_runtime_chest({"id": "solid_probe", "chest_tier": "advanced"}, Vector2.ZERO)
+	_check(is_instance_valid(drop), "房心被家具占据后没有找到安全落点")
+	if is_instance_valid(drop):
+		var center := drop.global_position
+		var separation := Vector2(center.x - actor.global_position.x, center.z - actor.global_position.z).length()
+		_check(separation >= 2.2 and maxf(absf(center.x), absf(center.z)) >= 2.05 and Vector2(center.x, center.z).length() < 4.0, "近房心落点没有避开玩家与家具：%s" % center)
+		# 从背离家具的一侧做水平探测，避免测到家具而不是箱子。
+		var outside := Vector3(signf(center.x), 0, 0) if absf(center.x) > absf(center.z) else Vector3(0, 0, signf(center.z))
+		actor.global_position = center + outside * 2.0 + Vector3.UP * 0.08
+		for _frame in 3:
+			await get_tree().physics_frame
+		var collision := KinematicCollision3D.new()
+		var from := actor.global_transform
+		from.origin = center + outside * 2.0 + Vector3.UP * 0.12
+		var hit := actor.test_move(from, -outside * 2.0, collision)
+		_check(hit and collision.get_collider() == drop._solid_body, "闭箱没有实际挡住玩家胶囊：点=%s / 首碰=%s" % [center, collision.get_collider() if hit else null])
+		var states := room.get_persistent_detail_state("treasure_chests")
+		var stored: Array = states["solid_probe"]["offset"]
+		_check(Vector2(float(stored[0]), float(stored[1])).is_equal_approx(Vector2(center.x, center.z)), "房间账未保存实际落点")
+		drop.free()
+		room._rebuild_runtime_chests(states)
+		var rebuilt := room.find_chest_by_id("solid_probe")
+		_check(is_instance_valid(rebuilt) and rebuilt.global_position.is_equal_approx(center), "流送重建没有复用原落点")
+	actor.queue_free()
+	room.queue_free()
+	await get_tree().process_frame
+
 
 func _verify_runtime() -> void:
 	print("\n--- B/C 运行时 ---")
@@ -195,6 +374,16 @@ func _verify_runtime() -> void:
 	var room_cleared_before := room.cleared
 	chest._player_in_range = true
 
+	var chest_origin := chest.global_position
+	var original_visual := chest._visual_model
+	var dimensions := TreasureChest3D.body_dimensions(chest.chest_tier)
+	# 重现老档/传送导致与箱体重叠：拒绝这一次交接，不能吃掉宝箱或扣血。
+	tower.player.global_position = chest_origin + Vector3.UP * 0.25
+	var hp_before := tower.player.current_hp
+	tower._on_chest_open_requested(room, chest)
+	_check(not chest.is_opened() and tower.player.current_hp == hp_before and room.get_pending_chest_grants().is_empty(), "重叠交接没有安全拒绝，或写入了奖励账")
+	# 一步退到实体外侧，仍处于近距离开箱位置。
+	tower.player.global_position = chest_origin + chest.global_basis.z.normalized() * (dimensions.z * 0.5 + 0.44) + Vector3.UP * 0.03
 	tower._on_chest_open_requested(room, chest)
 
 	# ⚠ **不 await 就取怪**：`_spawn_enemy_batch` 是同步 `add_child`，怪当帧就在索引里。
@@ -234,7 +423,7 @@ func _verify_runtime() -> void:
 		"开拟态箱后状态栏没有提示拟态（实际：『%s』）" % tower.status_label.text
 	)
 
-	# 刷出来的怪：必须是配置的 kind、必须在本房索引里、必须不与玩家重叠。
+	# 刷出来的怪必须承接同一个箱体，不能把模型瞬移到玩家外侧。
 	_check(
 		mimicked.enemy_kind == "egt_mimic",
 		"刷出的怪 kind=%s，配置是 egt_mimic" % mimicked.enemy_kind
@@ -243,11 +432,11 @@ func _verify_runtime() -> void:
 		mimicked.global_position.x - tower.player.global_position.x,
 		mimicked.global_position.z - tower.player.global_position.z
 	).length()
-	_check(
-		gap >= Dungeon3D.CHEST_MIMIC_MIN_SPAWN_DISTANCE_M - 0.05,
-		"拟态贴脸刷出（离玩家 %.2fm，下限 %.2fm）—— 生成当帧就会结算接触伤害"
-		% [gap, Dungeon3D.CHEST_MIMIC_MIN_SPAWN_DISTANCE_M]
-	)
+	var planar_origin_error := Vector2(mimicked.global_position.x - chest_origin.x, mimicked.global_position.z - chest_origin.z).length()
+	_check(planar_origin_error <= 0.12 and absf(mimicked.global_position.y - chest_origin.y) < 0.13, "拟态没有贴地在原箱位置现形：%s → %s" % [chest_origin, mimicked.global_position])
+	var mimic_box := mimicked.collision_shape.shape as BoxShape3D
+	_check(chest._solid_body == null and mimic_box != null and (mimic_box.size * mimicked.global_basis.get_scale().abs()).is_equal_approx(dimensions), "箱体和拟态没有交接同档实体盒")
+	_check(mimicked.chest_mimic_combat != null and mimicked.chest_mimic_combat.visual == original_visual and original_visual.get_parent() == mimicked, "开箱没有把同一个视觉实例交给战斗体")
 	var half := room.get_dimensions() * 0.5
 	var local := room.global_transform.affine_inverse() * mimicked.global_position
 	_check(

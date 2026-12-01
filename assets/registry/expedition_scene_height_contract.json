@@ -110,6 +110,13 @@
       "visual_top_clearance_m": 0.0,
       "floor_spacing_m": 12.0,
       "collision_policy": "component_or_manor_shell_2p8",
+      "runtime_upper_perimeter": {
+        "bottom_m": 2.8,
+        "top_m": 11.9,
+        "inner_half_thickness_m": 0.15,
+        "collision_layer": 1,
+        "scope": "runtime_room_perimeter_only"
+      },
       "asset_family": "manor_h28",
       "runtime_wall_owner": "ManorShellPlan",
       "allowed_runtime_wall_families": [

@@ -218,6 +218,7 @@ var _clear_drop_settled: Dictionary = {}
 var _clear_drop_plans: Dictionary = {}
 var _clear_drop_config: Dictionary = {}
 var _clear_drop_delivery: Dictionary = {}
+var _clear_chest_retry_elapsed := 0.0
 var _flow_barks: Array = []
 var _flow_barks_fired: Dictionary = {}
 var _flow_bark_text := ""
@@ -340,6 +341,8 @@ const SceneColorGrading = preload("res://src/postfx/SceneColorGrading.gd")
 @export var color_grading_profile: SceneColorGrading
 @export_enum("lift", "lower") var room_door_opening_style := "lift"
 @export var room_door_panel_visual: PackedScene
+@export var room_ceiling_light_only := false
+@export var require_entry_reachable_spawns := false
 @export var run_seed_override := -1
 @export var test_mode := false
 @export var enable_fate_tutorial_in_test := false
@@ -2032,7 +2035,7 @@ func _try_settle_encounter_room_clear(room_id: String) -> void:
 	var room := _room_by_id.get(room_id) as DungeonRoom3D
 	if room == null or room.cleared:
 		return
-	if room.room_type == "EVENT" and not _resolved_event_rooms.has(room_id):
+	if room.room_type == "EVENT" and _event_requires_resolution_for_clear(room) and not _resolved_event_rooms.has(room_id):
 		return
 	_mark_room_cleared(room, true)
 	status_label.text = "遭遇结束 · 房间肃清"
@@ -2080,6 +2083,7 @@ func _process(delta: float) -> void:
 	_tick_boss_reinforcements(delta)
 	_tick_battery_blink(delta)
 	_tick_enemy_preactivation(delta)
+	_tick_pending_clear_chest(delta)
 	_hud_run_elapsed += delta
 	var elapsed_seconds := int(_hud_run_elapsed)
 	if _hud_timer_label != null and elapsed_seconds != _hud_last_elapsed_second:
@@ -4069,6 +4073,7 @@ func _prepare_layout_rooms() -> void:
 			# 入口安全房中央五件固定易碎陈设：与上一条同一口径，记录里没有这个键 ⇒ true。
 			"fixed_lobby_clutter_enabled": bool(record.get("fixed_lobby_clutter_enabled", true)),
 			"authored_room_light_on": bool(record.get("authored_room_light_on", false)),
+			"room_ceiling_light_only": room_ceiling_light_only,
 			"authored_layout_instances": record.get("authored_layout_instances", []),
 			"static_layout_scene_path": str(record.get("static_layout_scene_path", "")),
 			"connection_ports": record.get("connection_ports", []),
@@ -4160,6 +4165,7 @@ func _create_secret_branches() -> void:
 		Callable(self, "_on_secret_branch_room_entered"),
 		Callable(self, "_set_secret_branch_status")
 	)
+	branch_node.room_ceiling_light_only = room_ceiling_light_only
 	branch_node.build()
 	_secret_branch = branch_node
 
@@ -4925,6 +4931,8 @@ func _on_room_entered(room: DungeonRoom3D) -> void:
 		_capture_room_runtime_state(previous_runtime_room_id)
 	_current_room_id = room.room_id
 	_last_main_room_id = room.room_id
+	if room.require_entry_reachable_spawn:
+		room.set_spawn_entry(player.global_position, previous_runtime_room_id)
 	_observe_roaming_elite_room(room)
 	call_deferred("_retry_pending_character_fate_pickups", room.room_id)
 	room_entered.emit(room)
@@ -4963,7 +4971,7 @@ func _on_room_entered(room: DungeonRoom3D) -> void:
 		if _event_room_has_authored_combat(room):
 			_event_combat_rooms[room.room_id] = true
 			_spawn_room_enemies(room)
-			if event_ready:
+			if event_ready and _event_requires_resolution_for_clear(room):
 				status_label.text = "事件房：清除异常敌群，并按 E 使用紫色光柱"
 			else:
 				status_label.text = "事件房：清除异常敌群"
@@ -4989,6 +4997,10 @@ func _on_room_entered(room: DungeonRoom3D) -> void:
 ## 该房于是被当成「纯事件房」：`_event_combat_rooms` 不登记 ⇒
 ## 事件终端一结算就走到 `_mark_room_cleared()`，**敌群还在场上就把去路门放行**。
 ## 所以判据必须与「编排战斗由谁承载」同步扩，不能只认其中一种。
+func _event_requires_resolution_for_clear(room: DungeonRoom3D) -> bool:
+	return bool(room.encounter.get("requires_event_resolution", true))
+
+
 func _event_room_has_authored_combat(room: DungeonRoom3D) -> bool:
 	if room == null or room.room_type != "EVENT":
 		return false
@@ -5674,6 +5686,10 @@ func _collect_box_stage_entries(
 	for spawn_value in (box.get("spawns", []) as Array):
 		var spawn := spawn_value as Dictionary
 		var type_id := str(spawn.get("type", ""))
+		var type_pool: Array = spawn.get("type_pool", []) as Array
+		if type_id.is_empty() and not type_pool.is_empty():
+			# Explicit author pool: deterministic per run/room/box RNG, never a global random pool.
+			type_id = str(type_pool[rng.randi_range(0, type_pool.size() - 1)])
 		var count := _roll_box_count(spawn, rng)
 		if count > 0 and type_id != "elite" and type_id != "boss":
 			# 先乘后加：`(抽签 × 倍率) + 增量`。顺序固定 ⇒ 同 seed 结果可复现。
@@ -5688,6 +5704,7 @@ func _collect_box_stage_entries(
 			"type": type_id,
 			"count": count,
 			"delay_sec": 0.0 if room.encounter.get("spawn_mode", "") == "preplaced" else float(placement.get("box_delay", 0.0)) + float(spawn.get("delay_sec", 0.0)),
+			"crt_start_powered": bool(spawn.get("crt_start_powered", false)),
 		})
 		total += count
 	if total <= 0:
@@ -5708,12 +5725,12 @@ func _collect_box_stage_entries(
 		var angle := deg_to_rad(float(placement["box_rotation"]))
 		for local_point in room._box_sample_points(center, (placement["box_size"] as Vector2) * 0.5, cos(angle), sin(angle), room._spawn_clearance()):
 			safe_candidates.append(room.to_global(local_point))
-		if safe_candidates.is_empty():
+		if safe_candidates.is_empty() and not (preplaced and room.require_entry_reachable_spawn):
 			_room_spawn_blocked[room.room_id] = true
 			push_error("[Dungeon3D] 授权盒没有合法候选，拒绝生成且不发奖励：%s:%d" % [room.room_id, instance_index])
 			return geometry_prepared
 		for index in total:
-			available.append(safe_candidates[index % safe_candidates.size()])
+			available.append(safe_candidates[index % safe_candidates.size()] if not safe_candidates.is_empty() else room.to_global(Vector3(center.x, 0.0, center.y)))
 	else:
 		# 限距盒在实到时才定最终位置。只有普通盒需要现在散点并裁掉排不下的条目。
 		var points := room.spawn_points_in_box(
@@ -5751,6 +5768,8 @@ func _collect_box_stage_entries(
 			# `spawn_delay_sec` 是延迟键，非 0 的条目会被摘进 `_pending_delayed_spawns`。
 			config["spawn_position"] = point
 			config["spawn_index"] = cursor - 1
+			if bool(item.get("crt_start_powered", false)):
+				config["crt_start_powered"] = true
 			if not config.has("persistent_id"):
 				config["persistent_id"] = "%s:box_%d:unit_%d" % [room.room_id, instance_index, cursor - 1]
 			# Monitor encounter: center the boss only; retain the authored escort placements.
@@ -5982,6 +6001,9 @@ func _resolve_spawn_position(
 	var bound_to_room := _uses_room_bound_spawn(config)
 	if index < positions.size():
 		var point := positions[index] as Vector3
+		# 机械拟态沿用已通过宝箱落点校验的箱底；不能拿普通怪的更大净空去改落点。
+		if bool(config.get("chest_mimic", false)) and str(config.get("enemy_type", "")) == "egt_mimic":
+			return point
 		return room.resolve_enemy_spawn_position(point, geometry_prepared) if bound_to_room else point
 	var embedded: Variant = config.get("spawn_position", null)
 	if embedded is Vector3:
@@ -6603,6 +6625,7 @@ func _prepare_revealed_hostile_room(room: DungeonRoom3D) -> bool:
 	if (
 		room == null
 		or room.room_type not in HOSTILE_ROOM_TYPES
+		or room.require_entry_reachable_spawn
 		or _spawned_rooms.has(room.room_id)
 	):
 		return false
@@ -6681,6 +6704,8 @@ func _preselect_preplaced_room(room: DungeonRoom3D, configs: Array[Dictionary], 
 		return float((ca["spawn_safe_candidates"] as Array).size()) / (groups[a] as Array).size() < float((cb["spawn_safe_candidates"] as Array).size()) / (groups[b] as Array).size())
 	var points: Array[Vector3] = []
 	points.resize(configs.size())
+	var fallback: Array[Vector3] = []
+	var fallback_ready := false
 	for box_index in order:
 		var indices: Array = groups[box_index]
 		var config := configs[int(indices[0])]
@@ -6688,6 +6713,21 @@ func _preselect_preplaced_room(room: DungeonRoom3D, configs: Array[Dictionary], 
 			config["spawn_safe_candidates"], indices.size(), float(config["spawn_box_min_spacing_m"]),
 			player.global_position if is_instance_valid(player) else Vector3.INF,
 			float(config["spawn_min_player_distance_m"]), occupied, run_seed ^ room.room_id.hash() ^ int(box_index))
+		if chosen.size() != indices.size() and room.require_entry_reachable_spawn:
+			if not fallback_ready:
+				fallback = room.entry_reachable_spawn_candidates()
+				fallback_ready = true
+			var anchor: Vector3 = config["spawn_position"]
+			fallback.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_squared_to(anchor) < b.distance_squared_to(anchor))
+			var spacing := maxf(DungeonRoom3D.ENEMY_BODY_RADIUS_M * 2.0 + 0.1, float(config["spawn_box_min_spacing_m"]))
+			var used: Array[Vector3] = occupied.duplicate()
+			used.append_array(chosen)
+			for candidate in fallback:
+				if room._safe_spawn_distances_valid(candidate, player.global_position, float(config["spawn_min_player_distance_m"]), []) and not used.any(func(p: Vector3) -> bool: return p.distance_to(candidate) < spacing):
+					chosen.append(candidate)
+					used.append(candidate)
+					if chosen.size() == indices.size():
+						break
 		if chosen.size() != indices.size():
 			return {"ok": false, "error": "preplaced_capacity_insufficient", "room": room.room_id, "box": box_index, "required": indices.size(), "selected": chosen.size(), "candidates": (config["spawn_safe_candidates"] as Array).size(), "spacing_m": maxf(DungeonRoom3D.ENEMY_BODY_RADIUS_M * 2.0 + 0.1, float(config["spawn_box_min_spacing_m"]))}
 		for index in indices.size():
@@ -7572,6 +7612,87 @@ func _on_split_requested(source: Enemy3D, child_kind: String, count: int) -> voi
 	_reserve_room_spawn(room_id, configs, positions)
 
 
+const CRT_RULES := preload("res://src/enemy3d/CrtEnemyRules.gd")
+
+
+func is_crt_room_player(room_id: String, target: Node3D) -> bool:
+	var room := _room_by_id.get(room_id) as DungeonRoom3D
+	return not _completed and target == player and is_instance_valid(player) and player.current_hp > 0 and _is_current_room(room_id) and is_instance_valid(room) and room.is_streamed() and not room.cleared
+
+
+func can_crt_reserve_revive(enemy: Enemy3D) -> bool:
+	var room := _room_by_id.get(enemy.room_id) as DungeonRoom3D
+	return not _completed and is_instance_valid(room) and room.is_streamed() and not room.cleared and _is_current_room(enemy.room_id) and enemy.enemy_kind != "boss" and not bool(enemy.enemy_data.get("crt_revive_disabled", false)) and _counts_for_room_clear(enemy.enemy_data) and (_enemy_nodes_by_room.get(enemy.room_id, []) as Array).has(enemy)
+
+
+func _crt_occupied(room_id: String, excluded: Enemy3D) -> Array[Vector3]:
+	var occupied: Array[Vector3] = []
+	if is_instance_valid(player):
+		occupied.append(player.global_position)
+	for value in _enemy_nodes_by_room.get(room_id, []):
+		if not is_instance_valid(value):
+			continue
+		var enemy := value as Enemy3D
+		if enemy != null and enemy != excluded and enemy.current_hp > 0:
+			occupied.append(enemy.global_position)
+	return occupied
+
+
+func find_crt_revive_position(enemy: Enemy3D) -> Vector3:
+	if not can_crt_reserve_revive(enemy):
+		return Vector3.INF
+	var room := _room_by_id[enemy.room_id] as DungeonRoom3D
+	var requested: Array[Vector3] = [enemy.global_position]
+	var positions := room.resolve_narrative_floor_positions(requested, _crt_occupied(enemy.room_id, enemy), CRT_RULES.SUPPORT_RADIUS)
+	if positions.is_empty() or not CRT_RULES.in_range(positions[0], enemy.global_position, CRT_RULES.SUPPORT_RADIUS):
+		return Vector3.INF
+	return positions[0]
+
+
+func request_crt_recruit(source: Enemy3D, cast_serial: int) -> bool:
+	if not is_instance_valid(source) or source.crt_support_role() != "recruit" or cast_serial <= 0:
+		return false
+	var id := source.room_id
+	if not is_crt_room_player(id, player) or not (_enemy_nodes_by_room.get(id, []) as Array).has(source) or _room_spawn_blocked.has(id):
+		return false
+	var room := _room_by_id[id] as DungeonRoom3D
+	var owner := source.get_persistent_id()
+	if cast_serial <= int(source.get_meta("crt_last_recruit", 0)):
+		return false
+	source.set_meta("crt_last_recruit", cast_serial)
+	var owned := 0
+	for value in _enemy_nodes_by_room.get(id, []):
+		if is_instance_valid(value) and value is Enemy3D and value.ai_state != "dead" and str(value.enemy_data.get("crt_recruit_owner", "")) == owner:
+			owned += 1
+	for reservation in _reserved_room_spawns.get(id, []):
+		for entry in reservation.get("configs", []):
+			if str(entry.get("crt_recruit_owner", "")) == owner:
+				owned += 1
+	if owned >= CRT_RULES.RECRUIT_CAP or int(_alive_by_room.get(id, 0)) >= 8:
+		return false
+	var occupied := _crt_occupied(id, null)
+	for reservation in _reserved_room_spawns.get(id, []):
+		for point in reservation.get("positions", []):
+			occupied.append(Vector3(float(point[0]), float(point[1]), float(point[2])))
+	var seed_key := "%s:%s:%d" % [id, owner, cast_serial]
+	var angle := TAU * float(posmod(seed_key.hash(), 1024)) / 1024.0
+	var requested: Array[Vector3] = [source.global_position + Vector3(cos(angle), 0.0, sin(angle)) * 2.5]
+	var positions := room.resolve_narrative_floor_positions(requested, occupied, CRT_RULES.SUPPORT_RADIUS)
+	if positions.is_empty() or not CRT_RULES.in_range(positions[0], source.global_position, CRT_RULES.SUPPORT_RADIUS):
+		return false
+	var kind: String = CRT_RULES.RECRUITS[posmod((seed_key + ":kind").hash(), CRT_RULES.RECRUITS.size())]
+	var config := _monster_injector.generate_explicit_enemy(kind, int(source.enemy_data.get("floor", 1)), int(source.enemy_data.get("floor_level", 1)))
+	if config.is_empty():
+		return false
+	config["persistent_id"] = "%s:crt_recruit:%d" % [owner, cast_serial]
+	config["crt_recruit_owner"] = owner
+	if bool(source.enemy_data.get("crt_start_powered", false)):
+		config["crt_start_powered"] = true
+	var batch: Array[Dictionary] = [config]
+	_reserve_room_spawn(id, batch, positions)
+	return true
+
+
 func _on_summon_requested(source: Enemy3D, count: int) -> void:
 	if _completed or not is_instance_valid(source) or not (_enemy_nodes_by_room.get(source.room_id, []) as Array).has(source):
 		return
@@ -8442,11 +8563,14 @@ const CHEST_MIMIC_MIN_SPAWN_DISTANCE_M := 3.0
 func _reveal_chest_mimic(room: DungeonRoom3D, chest: TreasureChest3D) -> void:
 	if room == null or chest == null:
 		return
+	var kind := str(chest.mimic_monster_kind)
+	if kind == "egt_mimic" and chest.body_overlaps_player(player, chest.global_rotation.y):
+		status_label.text = "请离开箱体后再开启"
+		return
 	var grants := _resolve_chest_grants(room, chest)
 	if grants.is_empty():
 		status_label.text = "宝箱奖励暂不可用 · 宝箱保留"
 		return
-	var kind := str(chest.mimic_monster_kind)
 	var base_type: Dictionary = MonsterInjector.BASE_ENEMY_TYPES.get(kind, {})
 	if base_type.is_empty():
 		# 箱子已经没了、物资也没落地。必须吼出来 —— 否则表现是「开了个空箱」，
@@ -8472,9 +8596,9 @@ func _reveal_chest_mimic(room: DungeonRoom3D, chest: TreasureChest3D) -> void:
 		"counts_for_room_clear": false,
 	}
 	var before: Array = (_enemy_nodes_by_room.get(room.room_id, []) as Array).duplicate()
-	var spawned := _spawn_enemy_batch(
-		room, [config], true, false, [_chest_mimic_spawn_position(room, chest)]
-	)
+	var use_chest_body := kind == "egt_mimic"
+	var spawn_point := chest.global_position if use_chest_body else _chest_mimic_spawn_position(room, chest)
+	var spawned := _spawn_enemy_batch(room, [config], true, false, [spawn_point])
 	var mimicked: Enemy3D = null
 	for value in _enemy_nodes_by_room.get(room.room_id, []):
 		if before.has(value):
@@ -8496,16 +8620,25 @@ func _reveal_chest_mimic(room: DungeonRoom3D, chest: TreasureChest3D) -> void:
 		"position": [origin.x, origin.y, origin.z],
 		"status": "mimic_alive",
 	})
-	chest.commit_mimic_reveal()
+	if use_chest_body:
+		var yaw := chest.global_rotation.y
+		var model := chest.commit_mimic_reveal(true)
+		# 独立盐只选演出分支，不推进奖励 RNG，也不写新存档字段。
+		var direct := posmod(("mimic_open:%d:%s:%s" % [run_seed, room.room_id, chest.chest_id]).hash(), 2) == 0
+		if direct and is_instance_valid(player):
+			var offset := player.global_position - spawn_point
+			# 斜角贴边开箱时，转向后的盒角也不能扫进玩家。
+			var pounce_yaw := atan2(offset.x, offset.z)
+			direct = not chest.body_overlaps_player(player, pounce_yaw)
+		mimicked.activate_chest_mimic(model, chest.chest_tier, player, direct, yaw)
+	else:
+		chest.commit_mimic_reveal()
+		mimicked.reveal_disguise_now()
 	if _map_fate_triggers != null:
 		_map_fate_triggers.on_container_opened("treasure_chest")
 	mimicked.set_meta("chest_mimic", true)
 	mimicked.set_meta("chest_id", chest.chest_id)
 	_queue_runtime_autosave("chest_mimic_revealed")
-	# 出生即现形。`egt_mimic` 的 profile 里带 `disguise`（伪装态静止 / 不攻击 / **不吃伤害**），
-	# 那是给它「在房间里蹲着装箱子」用的；而这里它已经当着玩家的面从箱子里咬出来了，
-	# 再伪装就等于刷出一只打不动的假箱子。
-	mimicked.reveal_disguise_now()
 	status_label.text = "宝箱是拟态！击破它才能拿回箱内物资"
 
 
@@ -8543,6 +8676,20 @@ func _restore_chest_mimic_identity(config: Dictionary, persistent_id: String, ro
 		config["chest_id"] = persistent_id.trim_prefix(prefix)
 	if str(config.get("enemy_type", "")).is_empty():
 		config["enemy_type"] = "egt_mimic"
+
+
+func _prepare_restored_mimic_visual(enemy: Enemy3D, room: DungeonRoom3D) -> void:
+	if enemy.chest_mimic_combat == null:
+		return
+	var chest_id := str(enemy.enemy_data.get("chest_id", ""))
+	var chest := room.find_chest_by_id(chest_id)
+	var tier := chest.chest_tier if is_instance_valid(chest) else "normal"
+	if not is_instance_valid(chest):
+		for placement in room.chest_placements:
+			if str(placement.get("id", "")) == chest_id:
+				tier = str(placement.get("chest_tier", "normal"))
+				break
+	enemy.prepare_restored_chest_mimic(tier)
 
 
 ## 拟态被击杀：把开箱时抽好的那份物资（含命运卡凭据）散落到世界。
@@ -9996,7 +10143,7 @@ func _mark_room_cleared(room: DungeonRoom3D, _spawn_key: bool) -> void:
 	if room == null:
 		return
 	if room.room_type == "EVENT" and _event_room_has_authored_combat(room):
-		if not _resolved_event_rooms.has(room.room_id) or _room_has_pending_combat(room):
+		if _room_has_pending_combat(room) or (_event_requires_resolution_for_clear(room) and not _resolved_event_rooms.has(room.room_id)):
 			return
 	var was_cleared := room.cleared
 	room.cleared = true
@@ -10197,28 +10344,33 @@ func _apply_clear_drop(room: DungeonRoom3D, drop: Dictionary, context: String) -
 	_queue_runtime_autosave("clear_drop_delivered")
 
 
-## 清房箱子的落点：**玩家身前的房内空位**，与钥匙时代的落点同一套算法。
-##
-## 直接摆房心不行 —— 房心常常是刷怪盒中心、也是玩家走位穿过的地方，箱子会立在
-## 一群怪中间或人脚下。取「玩家 → 房心」方向退 2.2 m 后夹回房内，玩家一转身就看得到，
-## 又不会被墙吞掉。玩家不在本房（例如被击退到隔壁）时退回房心。
-func _clear_drop_offset(room: DungeonRoom3D) -> Vector2:
-	var spawn_offset := Vector2.ZERO
-	if player != null and is_instance_valid(player) and _current_room_id == room.room_id:
-		var player_local := room.to_local(player.global_position)
-		var toward_center := Vector2(-player_local.x, -player_local.z)
-		if toward_center.length_squared() <= 0.001:
-			var fallback_angle := fmod(float(room.room_seed) * 0.731, TAU)
-			toward_center = Vector2(cos(fallback_angle), sin(fallback_angle))
-		toward_center = toward_center.normalized() * 2.2
-		spawn_offset = Vector2(player_local.x, player_local.z) + toward_center
-	var dimensions := room.get_dimensions()
-	# 2.1 m 留白 = 箱子半宽 (~0.64) + 玩家胶囊半径 + 一条能绕过去的过道。
-	var safe_half_x := maxf(1.0, dimensions.x * 0.5 - 2.1)
-	var safe_half_z := maxf(1.0, dimensions.y * 0.5 - 2.1)
-	spawn_offset.x = clampf(spawn_offset.x, -safe_half_x, safe_half_x)
-	spawn_offset.y = clampf(spawn_offset.y, -safe_half_z, safe_half_z)
-	return spawn_offset
+## 通用箱优先房心；关卡可以提供专用锚点，仍由房间做相同的净空校验。
+func _clear_drop_offset(_room: DungeonRoom3D) -> Vector2:
+	return Vector2.ZERO
+
+
+## 落点暂被占用时，在当前房用原冻结奖励重试，不重复交付已完成的频道。
+func _tick_pending_clear_chest(delta: float) -> void:
+	if not _clear_drop_delivery.has(_current_room_id) or _clear_drop_settled.has(_current_room_id):
+		_clear_chest_retry_elapsed = 0.0
+		return
+	var ledger := _clear_drop_delivery[_current_room_id] as Dictionary
+	if bool(ledger.get("chest_done", false)) or not _clear_drop_plans.has(_current_room_id):
+		return
+	var drop := _clear_drop_plans[_current_room_id] as Dictionary
+	if str(drop.get("kind", "")) != "chest":
+		return
+	_clear_chest_retry_elapsed += delta
+	if _clear_chest_retry_elapsed < 0.5:
+		return
+	_clear_chest_retry_elapsed = 0.0
+	var room := _room_by_id.get(_current_room_id) as DungeonRoom3D
+	if not is_instance_valid(room):
+		return
+	if is_room_boss_defeated(room.room_id):
+		_ensure_boss_chest_drop(room.room_id)
+	else:
+		_ensure_room_clear_drop(room)
 
 
 ## 取「从 `room_id` 走向 `target_room_id` 这扇门」的策略：**优先房间声明的那份**，
@@ -12135,6 +12287,7 @@ func _restore_room_runtime_state(room_id: String) -> void:
 						value.set_meta("chest_id", (value as Enemy3D).enemy_data.get("chest_id", ""))
 					_normalize_narrative_02_stationary_data((value as Enemy3D).enemy_data, room_id)
 					(value as Enemy3D).import_runtime_state(enemy_state)
+					_prepare_restored_mimic_visual(value as Enemy3D, room)
 					_configure_story_enemy(value as Enemy3D)
 					_roaming_elite.bind_actor(value as Enemy3D)
 					repaired_enemy_position = _repair_restored_enemy_room_position(value as Enemy3D, room) or repaired_enemy_position
@@ -12190,6 +12343,7 @@ func _restore_room_runtime_state(room_id: String) -> void:
 			enemy.boss_activation_completed.connect(_on_boss_activation_completed)
 			enemy.health_changed.connect(_on_enemy_health_changed)
 			enemy.import_runtime_state(enemy_state)
+			_prepare_restored_mimic_visual(enemy, room)
 			_configure_story_enemy(enemy)
 			_roaming_elite.bind_actor(enemy)
 			repaired_enemy_position = _repair_restored_enemy_room_position(enemy, room) or repaired_enemy_position

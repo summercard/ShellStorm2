@@ -188,6 +188,9 @@ const BULLET_GEOMETRY_NEUTRAL := {
 }
 
 const BULLET_GEOMETRY_BY_GUN_TAG := {
+	# 步枪族（2026-12-01 业主：「步枪的子弹太小了，放大一倍」⇒ ×2）。
+	# `bp_rifle` 与 `bp_starter_rifle` 都带 `rifle` tag，视觉与判定半径同步放大。
+	"rifle": {"scale": 2.0, "axial": 1.0, "grow_from": 1.0, "grow_duration": 0.0},
 	# 豌豆手枪（2026-10-30 业主：「子弹出去那个特效大小，就那个模型帮我放大一倍」⇒ ×2）。
 	# 2026-11-02 业主：「角色的子弹从原来的 2 倍改成 1.8 倍」⇒ ×1.8。
 	#   只动手枪这一条：霰弹的 ×2 是 2026-10-14「子弹太小了，出生和结束都增加 2 倍」的另一条裁定，

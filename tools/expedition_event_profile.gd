@@ -143,6 +143,7 @@ func _run() -> void:
 		await _frames(label, 35, 1.85 if observe_wave else 0.0)
 		encounter["alive_after_window"] = tower._alive_by_room.get(next, 0)
 		encounter["navigation_refreshes"] = room.get_meta("furnishing_navigation_refresh_count", 0)
+		encounter["last_navigation_collect_ms"] = room.get_meta("furnishing_navigation_collect_ms", -1.0)
 		encounter["last_navigation_build_ms"] = room.get_meta("furnishing_navigation_build_ms", -1.0)
 		for value in tower._enemy_nodes_by_room.get(next, []):
 			if hit_count >= 3:

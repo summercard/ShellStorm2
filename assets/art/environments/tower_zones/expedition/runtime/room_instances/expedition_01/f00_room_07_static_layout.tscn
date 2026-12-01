@@ -1,15 +1,14 @@
 [gd_scene format=3 uid="uid://drn16i33axyi4"]
 
 [ext_resource type="PackedScene" path="res://assets/art/props/dungeon_3d/prp_corner_l_5m.tscn" id="1_huqkv"]
+[ext_resource type="PackedScene" uid="uid://dhwpsufxln0le" path="res://assets/art/environments/tower_zones/expedition/components/common_components/ceiling_deck_5m/ceiling_deck_5m_visual_top3d.glb" id="01_roof_visual"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/common_components/wall_standard_5m/wall_standard_5m_root_top3d.tscn" id="2_rj58s"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/common_components/wall_door_5m/wall_door_5m_root_top3d.tscn" id="3_d8g3m"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/common_components/floor_tile_flush/floor_tile_flush_c01_root_top3d.tscn" id="4_dqr52"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/common_components/floor_tile_flush/floor_tile_flush_c02_root_top3d.tscn" id="5_fy2uy"]
-[ext_resource type="PackedScene" path="res://assets/art/props/dungeon_3d/prp_wasteland_light_root_top3d.tscn" id="6_123lo"]
+[ext_resource type="PackedScene" uid="uid://l8uuoqhv7onl" path="res://assets/art/props/dungeon_3d/prp_wasteland_light_root_top3d.tscn" id="6_123lo"]
 [ext_resource type="PackedScene" path="res://assets/art/props/dungeon_3d/prp_room_light_switch_root_top3d.tscn" id="8_n1x43"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/common_components/secret_door/secret_door_root_top3d.tscn" id="10_jucth"]
-
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/common_components/ceiling_deck_5m/ceiling_deck_5m_visual_top3d.glb" id="01_roof_visual"]
+[ext_resource type="PackedScene" uid="uid://240efj44ame1" path="res://assets/art/environments/tower_zones/expedition/runtime/common_components/secret_door/secret_door_root_top3d.tscn" id="10_jucth"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_room_roof_1"]
 size = Vector3(25, 0.26, 25)
@@ -48,6 +47,30 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 12.5
 metadata/tower_wall_corner = "SW"
 metadata/segment_index = 1
 metadata/material_variant = "B"
+
+[node name="东南暖色轮廓灯4" type="OmniLight3D" parent="." unique_id=1074795589]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.510499, 6.243261, 0)
+light_color = Color(0.78357303, 0, 0.13873062, 1)
+light_energy = 0.209
+shadow_enabled = true
+omni_range = 11.458
+omni_attenuation = -2.028
+
+[node name="东南暖色轮廓灯3" type="OmniLight3D" parent="." unique_id=856063348]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.185869, -9.065357)
+light_color = Color(0.78357303, 0, 0.13873062, 1)
+light_energy = 0.209
+shadow_enabled = true
+omni_range = 7.491
+omni_attenuation = -2.612
+
+[node name="东南暖色轮廓灯2" type="OmniLight3D" parent="." unique_id=2102754770]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.37186575, 4.8575153, 8.914593)
+light_color = Color(0.78357303, 0, 0.13873062, 1)
+light_energy = 0.209
+shadow_enabled = true
+omni_range = 7.491
+omni_attenuation = -2.612
 
 [node name="Imported_CornerL5M_CORNER_ROOM_07_SE" parent="." unique_id=1207723195 instance=ExtResource("1_huqkv")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -12.5, 0, -12.5)
@@ -146,7 +169,7 @@ metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/shadow_policy = "cast_and_receive"
 
 [node name="WALL_south_ym210_xp50_5" parent="." unique_id=2139706697 instance=ExtResource("2_rj58s")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 5.0, 0, -12.5)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 5, 0, -12.5)
 metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "north"
 metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
@@ -154,7 +177,7 @@ metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/shadow_policy = "cast_and_receive"
 
 [node name="WALL_south_yp12p5_xm100_5" parent="." unique_id=2139706698 instance=ExtResource("2_rj58s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, 0, 12.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 12.5)
 metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "south"
 metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
@@ -162,7 +185,7 @@ metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/shadow_policy = "cast_and_receive"
 
 [node name="WALL_south_yp12p5_xm50_5" parent="." unique_id=2139706699 instance=ExtResource("2_rj58s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0, 0, 12.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 12.5)
 metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "south"
 metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
@@ -170,7 +193,7 @@ metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/shadow_policy = "cast_and_receive"
 
 [node name="WALL_south_yp12p5_xp50_5" parent="." unique_id=2139706700 instance=ExtResource("2_rj58s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0, 0, 12.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 12.5)
 metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "south"
 metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
@@ -178,7 +201,7 @@ metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/shadow_policy = "cast_and_receive"
 
 [node name="WALL_south_yp12p5_xp100_5" parent="." unique_id=2139706701 instance=ExtResource("2_rj58s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0, 0, 12.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 12.5)
 metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "south"
 metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
@@ -186,7 +209,7 @@ metadata/authored_source_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/shadow_policy = "cast_and_receive"
 
 [node name="DOORWALL_south_yp12p5_xp0_5" parent="." unique_id=2139706702 instance=ExtResource("3_d8g3m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 12.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12.5)
 metadata/grid_unit_m = 5.0
 metadata/tower_wall_direction = "south"
 metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-DOOR-5M"
@@ -393,19 +416,17 @@ metadata/secret_role = "entry"
 metadata/secret_door_position_source = "authored"
 metadata/secret_door_position_kept_manual = false
 
-[node name="RoomRoof" type="Node3D" parent="."]
-position = Vector3(0, 11.9, 0)
+[node name="RoomRoof" type="Node3D" parent="." unique_id=459739622]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.9, 0)
 metadata/room_ceiling_bottom_m = 11.9
 
-[node name="RoofSection1" type="StaticBody3D" parent="RoomRoof"]
-position = Vector3(0, 0, 0)
-collision_layer = 1
+[node name="RoofSection1" type="StaticBody3D" parent="RoomRoof" unique_id=480934873]
 collision_mask = 0
 metadata/top_cover_occluder = true
 
-[node name="Deck" parent="RoomRoof/RoofSection1" instance=ExtResource("01_roof_visual")]
-scale = Vector3(5, 1, 5)
+[node name="Deck" parent="RoomRoof/RoofSection1" unique_id=657663637 instance=ExtResource("01_roof_visual")]
+transform = Transform3D(5, 0, 0, 0, 1, 0, 0, 0, 5, 0, 0, 0)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomRoof/RoofSection1"]
-position = Vector3(0, 0.13, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomRoof/RoofSection1" unique_id=2125236850]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
 shape = SubResource("BoxShape3D_room_roof_1")

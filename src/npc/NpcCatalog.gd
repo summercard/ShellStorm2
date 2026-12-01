@@ -48,6 +48,22 @@ const DEFINITIONS := {
 	},
 }
 
+# 独立于交谈和剧情，不进底栏或剧情历史。
+const AMBIENT_LINES := {
+	NPC_BASE99_GREEN: {
+		"listen": ["嗯？……是风。", "今天比昨天安静。", "又是那阵风。", "脚步声？听错了。"],
+		"inspect": ["这一段没问题。", "好，记下了。", "再看一眼……行。", "这边还是老样子。"],
+		"stretch": ["站久了腰都直了。", "啧，肩膀有点僵。", "活动一下，别生锈。", "呼……继续走。"],
+	},
+}
+
+
+static func get_ambient_lines(npc_id: String, behavior: String) -> Array[String]:
+	var lines: Array[String] = []
+	lines.assign(AMBIENT_LINES.get(npc_id, {}).get(behavior, []))
+	return lines
+
+
 # —— 剧情节拍（一次性迎宾） ——
 #
 # 与 `lines` 的分工：`lines` 是**随时可聊**的循环台词；`story_beats` 是**只播一次**的

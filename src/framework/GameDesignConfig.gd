@@ -57,7 +57,7 @@ const TRAINING_SCENE_3D := "res://scenes/TrainingRange3D.tscn"
 ## `nav_visibility` 决定它**要不要出现在情报室里**，缺省 `"always"`：
 ## - `"always"`：恒列出。适用于"玩家随时该看到"的关卡。
 ## - `"on_unlock"`：玩家解锁后才列出（仅保留给旧式可见性策略）。
-## - `"hidden"`：保留在清单和开发接口，但不进入正式情报室导航（测试99）。
+## - `"hidden"`：保留在清单和开发接口，但不进入正式情报室导航（测试00/99）。
 ## 注意这与"能不能真的出发"是两件事 —— 后者由 `unlock_policy` + 到达场景是否存在共同决定。
 ##
 ## `unlock_policy` 决定**能不能真的出发**，缺省 `"always"`：
@@ -140,7 +140,7 @@ const EXPEDITION_LEVELS: Array[Dictionary] = [
 		"scene_3d": "res://scenes/ExpeditionLevel00_3D.tscn",
 		"nav_order": 50,
 		"nav_badge": "00  /  EXPEDITION",
-		"nav_visibility": "always",
+		"nav_visibility": "hidden",
 		"unlock_policy": "always",
 	},
 	{

@@ -82,8 +82,10 @@ const EXPECTED_TRIS := {
 ## 不引用被测常量 —— 否则常量改坏时期望跟着变，断言永远绿（同 skill §6.9 的自印证反例）。
 ## 语义：scale = 各向同性尺寸倍率；axial = 沿飞行轴拉长倍率；
 ##       grow_from / grow_duration = 出生尺寸比例与长满所需秒数。
-## 三条诉求：霰弹枪由小变大且整体 ×2（scale 2.00 / grow_from 0.42 / 0.30s）、
-##           榴弹枪更大（scale 1.55）、狙击枪更长（axial 2.0 且横向收到 0.95），其余枪一律中性。
+## 三条原有诉求：霰弹枪由小变大且整体 ×2（scale 2.00 / grow_from 0.42 / 0.30s）、
+##           榴弹枪更大（scale 1.55）、狙击枪更长（axial 2.0 且横向收到 0.95）。
+## 2026-12-01 追加：步枪族子弹视觉与判定半径 ×2（scale 2.00），步枪射程另由
+## verify_starting_weapon_contract 钉 20m → 40m；本表只负责弹体几何。其余枪一律中性。
 ## 弹体视觉基准尺寸以 `WeaponModel3D.BULLET_GEOMETRY_NEUTRAL` 的 1.00 为标尺。
 ##
 ## ⚠ 2026-10-30 起**手枪不再等于中性档**：业主「子弹出去那个特效大小，就那个模型帮我放大一倍」
@@ -96,9 +98,9 @@ const EXPECTED_GUN_GEOMETRY := {
 	"bp_launcher": {"scale": 1.55, "axial": 1.0, "grow_from": 1.00, "grow_duration": 0.00},
 	"bp_sniper": {"scale": 0.95, "axial": 2.0, "grow_from": 1.00, "grow_duration": 0.00},
 	"bp_pistol": {"scale": 1.80, "axial": 1.0, "grow_from": 1.00, "grow_duration": 0.00},
-	"bp_rifle": {"scale": 1.00, "axial": 1.0, "grow_from": 1.00, "grow_duration": 0.00},
+	"bp_rifle": {"scale": 2.00, "axial": 1.0, "grow_from": 1.00, "grow_duration": 0.00},
 	"bp_machinegun": {"scale": 1.00, "axial": 1.0, "grow_from": 1.00, "grow_duration": 0.00},
-	"bp_starter_rifle": {"scale": 1.00, "axial": 1.0, "grow_from": 1.00, "grow_duration": 0.00},
+	"bp_starter_rifle": {"scale": 2.00, "axial": 1.0, "grow_from": 1.00, "grow_duration": 0.00},
 	"bp_sprinkler": {"scale": 1.00, "axial": 1.0, "grow_from": 1.00, "grow_duration": 0.00},
 	"bp_charge": {"scale": 1.00, "axial": 1.0, "grow_from": 1.00, "grow_duration": 0.00},
 }
@@ -417,6 +419,14 @@ func _check_gun_size_differentiation() -> void:
 		var pistol_radius := float(pistol_snap.get("collision_radius", -1.0))
 		_expect(absf(pistol_radius - 0.12 * 1.8) < 0.0001,
 			"手枪碰撞半径应随 ×1.8 视觉放大到 0.216，实测 " + str(pistol_radius))
+	var rifle_snap := _fire_once("bp_rifle")
+	_samples += 1
+	if rifle_snap.is_empty():
+		_failures.append("碰撞跟随视觉：步枪开火后没有投射物")
+	else:
+		var rifle_radius := float(rifle_snap.get("collision_radius", -1.0))
+		_expect(absf(rifle_radius - 0.24) < 0.0001,
+			"步枪碰撞半径应随 ×2 视觉放大到 0.24，实测 " + str(rifle_radius))
 
 	# 轴向的几何真值：核心件的局部长轴真的被拉伸（不是只写了个字段）。
 	var effect := _instantiate(STANDARD_SCENE)

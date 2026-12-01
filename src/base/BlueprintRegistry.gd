@@ -587,7 +587,7 @@ func _create_gunbody_rifle() -> AssemblyNode:
 	var node := AssemblyNode.new(AssemblyNode.NodeType.GUN_BODY, "GunBody_Rifle")
 	node.tags = ["rifle", "automatic", "assault"]
 	node.set_base_stats({
-		"damage": 60, "fire_rate": 6.0, "bullet_count": 1, "range": 20,
+		"damage": 60, "fire_rate": 6.0, "bullet_count": 1, "range": 40,
 		"spread": 0.07, "reload_time": 2.2, "magazine_size": 30,
 	})
 	return node
@@ -620,7 +620,7 @@ func _create_gunbody_starter_rifle() -> AssemblyNode:
 	var node := AssemblyNode.new(AssemblyNode.NodeType.GUN_BODY, "GunBody_StarterRifle")
 	node.tags = ["rifle", "automatic", "assault", "starter_rifle"]
 	node.set_base_stats({
-		"damage": 50, "fire_rate": 5.0, "bullet_count": 1, "range": 20,
+		"damage": 50, "fire_rate": 5.0, "bullet_count": 1, "range": 40,
 		"spread": 0.07, "reload_time": 1.8, "magazine_size": 30,
 	})
 	return node

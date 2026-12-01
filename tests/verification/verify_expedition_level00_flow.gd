@@ -6,6 +6,13 @@ const FATE_POLICY := preload("res://src/weapons/FateOfferPolicy.gd")
 const LEVEL := "expedition_00"
 const BASE := "expedition_01"
 const SEED := 77001199
+const FIXED_LAYOUT_SEED := 77032875
+const FIXED_LAYOUT_ID := "f00_11b43cd596040012"
+const STATS := {
+	"crt_lasher": Vector2i(129, 23), "crt_shooter": Vector2i(195, 39), "crt_orb": Vector2i(257, 46),
+	"interferer_a": Vector2i(83, 10), "interferer_b": Vector2i(83, 10), "interferer_c": Vector2i(83, 10),
+	"exploder": Vector2i(164, 39),
+}
 var failures := 0
 var checks := 0
 
@@ -19,25 +26,59 @@ func _ready() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	var expected_user_dir := OS.get_environment("SS_EXP00_EXPECT_USER_DIR").replace("\\", "/").simplify_path()
+	if not expected_user_dir.is_empty():
+		var actual_user_dir := OS.get_user_data_dir().replace("\\", "/").simplify_path()
+		var actual_save := ProjectSettings.globalize_path(BaseManager.save_path).replace("\\", "/").simplify_path()
+		if actual_user_dir.nocasecmp_to(expected_user_dir) != 0 or not actual_save.to_lower().begins_with(actual_user_dir.to_lower() + "/"):
+			printerr("EXPEDITION00_FAIL isolation mismatch: ", actual_user_dir, " / ", actual_save)
+			get_tree().quit(1)
+			return
+		print("EXPEDITION00_ISOLATION ", actual_user_dir, " / ", actual_save)
 	check(GameDesignConfig.default_expedition_level_id() == BASE, "01 remains default")
 	check(BaseManager.is_expedition_level_unlocked(LEVEL), "00 is independently unlocked")
 	check(GameDesignConfig.select_expedition_level(LEVEL) and GameDesignConfig.consume_pending_expedition_level_id() == LEVEL, "00 routes from the expedition catalog")
 	check(GameDesignConfig.expedition_level_scene(LEVEL) == MAP.resource_path, "catalog points to the exact 00 scene")
 	check(not FATE_POLICY.policy(BASE).is_empty() and FATE_POLICY.policy(LEVEL) == FATE_POLICY.policy(BASE), "same fate rewards policy")
-	for seed_value: int in [SEED, 2026, 514, 10001, 11]:
+	for seed_value: int in [SEED, FIXED_LAYOUT_SEED, 2026, 514, 10001, 11]:
 		_verify_plan(seed_value)
-	print("EXPEDITION00_PLAN seed_samples=5 checks=", checks, " failed=", failures)
+	print("EXPEDITION00_PLAN seed_samples=6 checks=", checks, " failed=", failures)
 	var tower := MAP.instantiate() as TowerDescent3D
 	tower.test_mode = true
 	tower.force_main_story_for_test = true
-	tower.run_seed_override = SEED
+	check(tower.run_seed_override == FIXED_LAYOUT_SEED, "official 00 scene pins the new run seed")
 	add_child(tower)
 	await get_tree().physics_frame
 	check(tower.get_runtime_map_id() == LEVEL and tower.get_expedition_level_id() == LEVEL, "00 uses its own checkpoint and data IDs")
 	check(not tower._snapshot_matches_runtime_map({"runtime_map_id": BASE}) and tower._snapshot_matches_runtime_map({"runtime_map_id": LEVEL}), "00 rejects 01 checkpoint")
 	check(tower._main_story_run_profile() == "boss_test", "00 retains both Boss encounters without formal story progression")
 	check(tower._room_by_id.size() == 13, "actual scene has 13 rooms")
+	check(tower.run_seed == FIXED_LAYOUT_SEED, "real fresh run uses its scene seed without a test override")
 	if tower._room_by_id.size() == 13:
+		_verify_fixed_layout(tower)
+	var event_source := tower._room_by_id.get("room_09") as DungeonRoom3D
+	if event_source != null:
+		check(not tower._event_requires_resolution_for_clear(event_source), "00 event interaction is optional")
+		var base_event := GENERATOR.generate_from_level_plan(BASE, 0, SEED).get("rooms", []) as Array
+		for row: Dictionary in base_event:
+			if row.get("id") == "room_09":
+				check(bool((row.get("encounter", {}) as Dictionary).get("requires_event_resolution", true)), "01 event still requires resolution")
+	if tower._room_by_id.size() == 13:
+		var base := load("res://scenes/ExpeditionLevel01_3D.tscn").instantiate() as TowerDescent3D
+		check(not base.room_ceiling_light_only and not base.require_entry_reachable_spawns and base.run_seed_override < 0, "01 keeps its original room and seed policies")
+		base.free()
+		var entry := tower._room_by_id["start"] as DungeonRoom3D
+		entry.ensure_detail_built()
+		_verify_room_lighting(entry, true)
+		check(entry.set_room_light_on(false), "entry switch accepts an explicit off state")
+		tower._capture_room_runtime_state(entry.room_id)
+		check(tower._segment_runtime_state[entry.room_id].get("room_light_on") == false, "safety room saves player-selected off")
+		entry._unload_runtime_detail()
+		tower._restore_room_runtime_state(entry.room_id)
+		entry.ensure_detail_built()
+		check(not entry.is_room_light_on(), "saved off overrides the safety room default after rebuild")
+		entry.apply_runtime_detail_state({"room_light_on": true})
+		check(entry.is_room_light_on(), "explicit restore turns the safety room ceiling back on")
 		await _verify_rooms(tower)
 		await _verify_finale(tower)
 	print("EXPEDITION00_FLOW_", "OK" if failures == 0 else "FAILED", " checks=", checks, " failed=", failures)
@@ -57,14 +98,52 @@ func _verify_plan(seed_value: int) -> void:
 		var a := (source_rows[i] as Dictionary).duplicate(true)
 		var b := (rows[i] as Dictionary).duplicate(true)
 		var id := str(b.get("id", ""))
-		if id != "boss":
-			check((b.get("spawn_placements", []) as Array).is_empty() and (b.get("encounter", {}) as Dictionary).is_empty(), "00 has no scripted spawns in %s" % id)
+		if id.begins_with("room_"):
+			check(not (b.get("spawn_placements", []) as Array).is_empty(), "00 has authored CRT groups in %s" % id)
+			check(not (b.get("encounter", {}) as Dictionary).is_empty(), "00 has a direct/preplaced encounter in %s" % id)
 			for key in ["spawn_placements", "encounter"]:
 				a.erase(key)
 				b.erase(key)
 		check(a == b, "same room geometry/content (outside spawn plan): seed=%d %s" % [seed_value, id])
 		check(TowerDescent3D.expedition_static_layout_path(LEVEL, id) == TowerDescent3D.expedition_static_layout_path(BASE, id), "same art route: %s" % id)
 	check(not (source_rows[1].get("spawn_placements", []) as Array).is_empty(), "01 retains ordinary monsters")
+
+func _verify_fixed_layout(tower: TowerDescent3D) -> void:
+	var plan := tower._floor_plan_snapshots.get(0, {}) as Dictionary
+	check(bool(plan.get("valid", false)) and not bool(plan.get("used_fallback", true)) and plan.get("layout_id") == FIXED_LAYOUT_ID, "official scene assembles the selected layout fingerprint")
+	var route: Array[String] = ["start"]
+	for i in range(1, 11):
+		route.append("room_%02d" % i)
+	route.append_array(["boss", "extraction"])
+	for i in range(route.size() - 1):
+		var a := tower._room_by_id[route[i]] as DungeonRoom3D
+		var b := tower._room_by_id[route[i + 1]] as DungeonRoom3D
+		var out_port := a.get_connection_port_towards(b.room_id)
+		var in_port := b.get_connection_port_towards(a.room_id)
+		check(not out_port.is_empty() and not in_port.is_empty(), "reciprocal runtime doors: %s → %s" % [a.room_id, b.room_id])
+		if out_port.is_empty() or in_port.is_empty():
+			continue
+		check(_port_world(a, out_port).distance_to(_port_world(b, in_port)) < 0.02, "wall-to-wall threshold: %s → %s" % [a.room_id, b.room_id])
+		check(b.global_position.z <= a.global_position.z + 0.01, "room centers never turn back south: %s → %s" % [a.room_id, b.room_id])
+	var entry := tower._room_by_id["start"] as DungeonRoom3D
+	var bridge := tower._room_by_id["room_05"] as DungeonRoom3D
+	var before_boss := tower._room_by_id["room_10"] as DungeonRoom3D
+	var boss := tower._room_by_id["boss"] as DungeonRoom3D
+	var extraction := tower._room_by_id["extraction"] as DungeonRoom3D
+	check(entry.get_connection_port_towards("room_01").get("side") == "north", "safe room starts northward")
+	check(bridge.get_dimensions() == Vector2(30.0, 60.0) and bridge.get_connection_port_towards("room_04").get("side") == "south" and bridge.get_connection_port_towards("room_06").get("side") == "north", "05 bridge is 30×60 with the south entrance and north exit")
+	var boss_entry := boss.get_connection_port_towards("room_10")
+	check(before_boss.get_connection_port_towards("boss").get("side") == "north" and boss_entry.get("side") == "south" and is_equal_approx(float(boss_entry.get("height_m", 0.0)), 12.0), "10 north door aligns with high south door of the boss")
+	check(is_zero_approx(float(tower._plan_spec(plan, "boss").get("rotation_deg", -1.0))) and boss.global_position.z < before_boss.global_position.z and extraction.global_position.z < boss.global_position.z, "boss has the native upright orientation and the finale sits north")
+	print("EXPEDITION00_FIXED seed=", tower.run_seed, " layout=", plan.get("layout_id"), " entry=", entry.global_position,
+		" bridge_in=", _port_world(bridge, bridge.get_connection_port_towards("room_04")),
+		" bridge_out=", _port_world(bridge, bridge.get_connection_port_towards("room_06")), " boss=", boss.global_position)
+
+
+func _port_world(room: DungeonRoom3D, port: Dictionary) -> Vector3:
+	var point: Array = port.get("position_m", [0.0, 0.0])
+	return room.to_global(Vector3(float(point[0]), float(port.get("height_m", 0.0)), float(point[1])))
+
 
 func _verify_rooms(tower: TowerDescent3D) -> void:
 	for i in range(1, 11):
@@ -73,23 +152,144 @@ func _verify_rooms(tower: TowerDescent3D) -> void:
 		check(room != null, "room exists: %s" % id)
 		if room == null:
 			continue
-		tower.player.global_position = room.global_position + Vector3.UP * 0.1
+		var previous_id := "start" if i == 1 else "room_%02d" % (i - 1)
+		var next_id := "boss" if i == 10 else "room_%02d" % (i + 1)
+		var port := room.get_connection_port_towards(previous_id)
+		check(not port.is_empty(), "main-path entrance exists: %s" % id)
+		if port.is_empty():
+			continue
+		var pos: Array = port["position_m"]
+		var outward: Array = port["outward"]
+		# Spawn distance is tested from the actual doorway, not by teleporting onto a spawn box.
+		var entrance := room.to_global(Vector3(float(pos[0]) - float(outward[0]) * 0.35,
+			float(port.get("height_m", 0.0)) + 0.12, float(pos[1]) - float(outward[1]) * 0.35))
+		tower.player.global_position = entrance
 		tower.player.velocity = Vector3.ZERO
 		tower._on_room_entered(room)
-		await get_tree().process_frame
-		check(room.cleared and not tower._room_has_pending_combat(room) and int(tower._alive_by_room.get(id, 0)) == 0, "empty room advances without a fight: %s" % id)
-		var chest := room.find_chest_by_id("drop_%s" % id)
-		check(chest != null and not chest.mimic, "original clear chest remains but is not a mimic: %s" % id)
-		print("EXPEDITION00_ROOM ", id, " cleared=", room.cleared, " enemies=", tower._alive_by_room.get(id, 0))
+		_verify_room_lighting(room)
+		check(room.require_entry_reachable_spawn and room._spawn_reach_active and not room._spawn_reach_cells.is_empty(), "connected spawn filter enabled and rooted: %s" % id)
+		var workstations: Array[AABB] = []
+		if i == 3:
+			for node in room._authored_static_layout_root().find_children("work_cluster*", "Node3D", true, false):
+				var size: Vector3 = node.get_meta("bounds_size_m", Vector3.ZERO)
+				if size != Vector3.ZERO:
+					workstations.append((node as Node3D).global_transform * AABB(Vector3(-size.x * 0.5, 0.0, -size.z * 0.5), size))
+			check(not workstations.is_empty(), "03 has the real office workstations")
+		var spawned := (tower._enemy_nodes_by_room.get(id, []) as Array).duplicate()
+		var count_range := _authored_count(room)
+		check(not tower._room_spawn_blocked.has(id) and spawned.size() >= count_range.x and spawned.size() <= count_range.y,
+			"%s direct spawn count %d expected %s" % [id, spawned.size(), str(count_range)])
+		check(not room.cleared and tower._room_has_pending_combat(room) and not tower.try_open_room_door(next_id), "live enemies gate exit: %s" % id)
+		check(room.find_chest_by_id("drop_%s" % id) == null, "no premature clear chest: %s" % id)
+		var interferers_by_group := {}
+		var bomb_count := 0
+		for enemy: Enemy3D in spawned:
+			var kind := enemy.enemy_kind
+			check(STATS.has(kind), "%s authored kind: %s" % [id, kind])
+			check(room._safe_spawn_geometry_valid(enemy.global_position), "enemy is on supported reachable floor: %s" % id)
+			if i == 3:
+				check(not workstations.any(func(bounds: AABB) -> bool:
+						return bounds.grow(0.34).has_point(enemy.global_position)), "03 enemy is outside authored desk volumes")
+			var stats: Vector2i = STATS.get(kind, Vector2i.ZERO)
+			check(Vector2i(enemy.max_hp, enemy.contact_damage) == stats, "%s actual HP/DMG: %s %d/%d" % [id, kind, enemy.max_hp, enemy.contact_damage])
+			check(Vector2(enemy.global_position.x, enemy.global_position.z).distance_to(Vector2(entrance.x, entrance.z)) >= 5.99, "spawn is at least 6m from doorway: %s" % id)
+			if kind == "exploder":
+				bomb_count += 1
+			else:
+				var state := str(enemy.get_state_snapshot().get("crt_power_phase", ""))
+				check(state == "active" and enemy.ai_state in ["idle", "patrol"], "%s initial %s: %s/%s" % [id, kind, state, enemy.ai_state])
+			if kind.begins_with("interferer_"):
+				var group := enemy.get_persistent_id().get_slice(":", 1)
+				interferers_by_group[group] = int(interferers_by_group.get(group, 0)) + 1
+		check(interferers_by_group.size() == (room.spawn_placements.size() if i >= 4 else 0)
+			and not interferers_by_group.values().any(func(n: int) -> bool: return n != 1), "one interferer per group from room 04: %s" % id)
+		check(bomb_count == int({2: 2, 5: 2, 8: 3}.get(i, 0)), "authored bomb count: %s = %d" % [id, bomb_count])
 		if i == 9:
 			check(is_instance_valid(tower._channel_manager_encounter), "room 09 keeps its optional NPC")
+		if tower._room_spawn_blocked.has(id) or spawned.is_empty():
+			continue
+		# Kill through the real damage/death path, including any delayed death accounting.
+		for enemy: Enemy3D in spawned:
+			if is_instance_valid(enemy):
+				enemy.take_damage(enemy.max_hp * 10)
+		var time_left := 240
+		while not room.cleared and time_left > 0:
+			time_left -= 1
+			await get_tree().physics_frame
+		check(room.cleared and not tower._room_has_pending_combat(room), "real kills settle room: %s" % id)
+		await get_tree().process_frame # Clear rewards are queued with call_deferred.
+		var chest := room.find_chest_by_id("drop_%s" % id)
+		check(chest != null and not chest.mimic, "clear chest appears after combat, no mimic: %s" % id)
+		check(tower.try_open_room_door(next_id), "clear unlocks next door: %s" % id)
+		print("EXPEDITION00_ROOM ", id, " spawned=", spawned.size(), " cleared=", room.cleared, " bombs=", bomb_count)
+		await get_tree().process_frame
 	check(is_instance_valid(tower._secret_branch), "secret branch remains in the scene")
+	if is_instance_valid(tower._secret_branch):
+		var branch_rooms: Dictionary = tower._secret_branch._branch_rooms
+		check(not branch_rooms.is_empty(), "real secret rooms are present for lighting checks")
+		for record: Dictionary in branch_rooms.values():
+			var branch_room := record["room"] as DungeonRoom3D
+			branch_room.ensure_detail_built()
+			_verify_room_lighting(branch_room)
 	var probe := DungeonRoom3D.new()
 	probe.room_id = "secret_0_0"
 	tower._on_secret_branch_room_entered(probe, true)
 	check(tower._current_room_id == probe.room_id and not tower._spawned_rooms.has(probe.room_id), "secret branch handles entry but skips combat")
 	tower._secret_branch_room_ids.erase(probe.room_id)
 	probe.free()
+
+func _verify_room_lighting(room: DungeonRoom3D, starts_on := false) -> void:
+	var id := room.room_id
+	var ceiling := room._central_light
+	var switches := room._all_room_light_switches()
+	check(room.room_ceiling_light_only and is_instance_valid(ceiling) and not switches.is_empty(), "single-ceiling policy has a fixture and switch: %s" % id)
+	if not is_instance_valid(ceiling) or switches.is_empty():
+		return
+	check(room.is_room_light_on() == starts_on and ceiling.is_light_enabled() == starts_on, "ceiling default %s: %s" % [starts_on, id])
+	var art := room._authored_static_layout_root()
+	if art != null and art.get_node_or_null("RoomCeilingLight") is WastelandLight3D:
+		check(ceiling == art.get_node("RoomCeilingLight"), "original upper fixture is the bound light: %s" % id)
+	if art != null and art.has_meta("shared_layout_source"):
+		check(art.is_ancestor_of(ceiling) and ceiling.get_parent().get_parent() == art
+			and str(ceiling.get_parent().get_meta("room_id", "")) == str(art.get_meta("authored_layout_room_id", "")),
+			"switch uses the borrowed room's top fixture, not a generated duplicate: %s" % id)
+	if id == "start":
+		var fill := art.get_node_or_null("中央冷色主灯") as Light3D if art != null else null
+		check(fill != null and is_equal_approx(fill.light_energy, 5.137) and fill.visible, "safety room keeps authored native fill")
+	if id == "room_02":
+		var additional := art.get_node_or_null("RoomCeilingLight/RoomCeilingLight") as WastelandLight3D if art != null else null
+		check(additional != null and not additional.is_light_enabled(), "02's same-named nested fixture keeps authored off state")
+	var fixture_states := {}
+	for lamp in room._collect_wasteland_lights(room):
+		if lamp != ceiling:
+			fixture_states[lamp] = lamp.is_light_enabled()
+	var native_states := {}
+	for lamp: Light3D in room._supplemental_room_lights:
+		native_states[lamp] = [lamp.light_energy, lamp.visible, lamp.shadow_enabled]
+	for wall_switch in switches:
+		check(wall_switch.get_snapshot().get("controlled_light_count") == 1, "one lamp per switch: %s" % id)
+		for expected in [not starts_on, starts_on]:
+			check(wall_switch.toggle_light() and ceiling.is_light_enabled() == expected and room.is_room_light_on() == expected, "wall switch flips only the ceiling: %s" % id)
+			for lamp: WastelandLight3D in fixture_states:
+				check(lamp.is_light_enabled() == fixture_states[lamp], "independent fixture unchanged: %s/%s" % [id, lamp.name])
+			for lamp: Light3D in native_states:
+				check([lamp.light_energy, lamp.visible, lamp.shadow_enabled] == native_states[lamp], "authored native lamp unchanged: %s/%s" % [id, lamp.name])
+		check(room.is_room_light_on() == starts_on, "default restored after switch test: %s" % id)
+	print("EXPEDITION00_LIGHT ", id, " default_on=", starts_on, " switches=", switches.size(),
+		" independent_fixtures=", fixture_states.size(), " independent_native_lights=", native_states.size())
+
+
+func _authored_count(room: DungeonRoom3D) -> Vector2i:
+	var result := Vector2i.ZERO
+	for placement: Dictionary in room.spawn_placements:
+		for entry: Dictionary in placement.get("spawn_overrides", []):
+			var count: Variant = entry["count"]
+			if count is Dictionary:
+				result += Vector2i(int(count["min"]), int(count["max"]))
+			else:
+				result += Vector2i.ONE * int(count)
+	return result
+
 
 func _verify_finale(tower: TowerDescent3D) -> void:
 	# This headless test jumps directly to the mechanical handoff. Do not start a
@@ -103,6 +303,7 @@ func _verify_finale(tower: TowerDescent3D) -> void:
 		return
 	room.ensure_shell_built()
 	room.ensure_detail_built()
+	_verify_room_lighting(room)
 	var fight := tower._bind_platform_sentinel(room)
 	check(fight != null, "Boss room retains the real platform controller")
 	if fight == null:
@@ -143,6 +344,7 @@ func _verify_finale(tower: TowerDescent3D) -> void:
 		tower.player.global_position = beacon.global_position + Vector3.UP * 0.12
 		tower.player.velocity = Vector3.ZERO
 		tower._on_room_entered(extraction_room)
+		_verify_room_lighting(extraction_room)
 		await get_tree().physics_frame
 		check(beacon.force_start_for_test() and tower._extraction_encounter_instance_id.is_empty(), "real extraction start has no encounter queue")
 		beacon.abort_extraction()

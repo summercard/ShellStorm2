@@ -1,0 +1,17 @@
+[gd_scene load_steps=2 format=3]
+
+; Stable AssetID: ENV-TOWER-ARMOR-BREACHED
+; 独立装饰组件；GLB 仅含可见网格，正式场景不附带碰撞。
+; 装饰面为局部 Godot +Z；组件无碰撞，正式房间负责摆位。
+
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_descent_3d/components/f97_cable_route/env_tower_armor_breached_root_top3d.glb" id="1_visual"]
+
+[node name="EnvTowerArmorBreachedRootTop3D" type="Node3D"]
+metadata/asset_id = "ENV-TOWER-ARMOR-BREACHED"
+metadata/asset_version = "v002"
+metadata/source_blend = "res://art_source/environments/tower_descent_3d/source/f97_cable_route/env_tower_armor_breached_optimized_v002.blend"
+metadata/bounds_blender_xyz_m = Vector3(4.6, 0.415, 3.4953)
+metadata/collision_owner = "none"
+metadata/collision_method = "visual-only decorative component; no collision"
+
+[node name="ImportedModel" parent="." instance=ExtResource("1_visual")]

@@ -11,30 +11,50 @@ const SHARED_PALETTE_POST_IMPORT_SCRIPT := "res://tools/asset_pipeline/scene_fac
 const DOOR_PALETTE_POST_IMPORT_SCRIPT := "res://tools/asset_pipeline/scene_facility_door_visual_post_import.gd"
 const ALLOWED_PALETTE_POST_IMPORT_SCRIPTS := [SHARED_PALETTE_POST_IMPORT_SCRIPT, DOOR_PALETTE_POST_IMPORT_SCRIPT]
 const MINIMUM_GLB_COUNT := 44
+const F97_ARMOR_ROOT := "res://assets/art/environments/tower_descent_3d/components/f97_cable_route"
+const F97_ARMOR_FILES := [
+	"env_tower_armor_peeled_root_top3d.glb",
+	"env_tower_armor_breached_root_top3d.glb",
+	"env_tower_cable_stain_clamp_root_top3d.glb",
+]
+# Godot UVs are top-down; Blender's PaletteUV cells are bottom-up.
+const F97_ARMOR_PALETTE_CELLS := {
+	"01_精工金属_紫色骨架": Vector2i(4, 7),
+	"02_细腻哑光_青绿大面": Vector2i(5, 5),
+	"03_清漆反光_紫粉点缀": Vector2i(6, 8),
+}
 const COMPONENT_ROOTS := [
+	F97_ARMOR_ROOT,
 	"res://assets/art/environments/base_facility_3d/components",
 	"res://assets/art/props/base_world_3d/components",
 	"res://assets/art/environments/tower_zones/battle/components/common_components",
 	"res://assets/art/environments/tower_zones/expedition/components/common_components/boss_door_ritual",
 	"res://assets/art/environments/tower_zones/expedition/components/common_components/manor_door_double",
 ]
-## 只有这批目录强制「GLB 必须外链公共色盘 + 不内嵌图片」，
-## 因为它们全部出自 v003 之后的统一流水线；更早的基地/道具 GLB 走各自的历史机制，
-## 把它们一起要求会得到大量与本次改动无关的红灯。
+## 这些目录使用统一的后处理导入契约。早期基地/道具 GLB 保留原有绑定方式。
 const PALETTE_CONTRACT_ROOTS := [
+	F97_ARMOR_ROOT,
 	"res://assets/art/environments/tower_zones/battle/components/common_components",
 ]
+
+
 func _ready() -> void:
 	var failures: Array[String] = []
 	_validate_palette_import_contract(failures)
 	_validate_runtime_palette(failures)
+	var armor_only := OS.get_cmdline_user_args().has("--f97-armor-only")
+	var roots := [F97_ARMOR_ROOT] if armor_only else COMPONENT_ROOTS
+	var contract_roots := [F97_ARMOR_ROOT] if armor_only else PALETTE_CONTRACT_ROOTS
 	var glbs: Array[String] = []
-	for root in COMPONENT_ROOTS:
+	for root in roots:
 		_collect_glbs(root, glbs)
-	_expect(glbs.size() >= MINIMUM_GLB_COUNT, "场景/设施GLB数量异常: %d" % glbs.size(), failures)
+	if not armor_only:
+		_expect(glbs.size() >= MINIMUM_GLB_COUNT, "场景/设施GLB数量异常: %d" % glbs.size(), failures)
+	for file in F97_ARMOR_FILES:
+		_expect(glbs.has(F97_ARMOR_ROOT.path_join(file)), "缺少97F装甲组件: %s" % file, failures)
 	var material_count := 0
 	var contract_glbs: Array[String] = []
-	for contract_root in PALETTE_CONTRACT_ROOTS:
+	for contract_root in contract_roots:
 		_collect_glbs(contract_root, contract_glbs)
 	for path in glbs:
 		var packed := load(path) as PackedScene
@@ -44,12 +64,14 @@ func _ready() -> void:
 		var instance := packed.instantiate()
 		var asset_failures: Array[String] = []
 		material_count += _validate_materials(instance, path, asset_failures)
+		if path.get_base_dir() == F97_ARMOR_ROOT and F97_ARMOR_FILES.has(path.get_file()):
+			_validate_f97_armor_materials(instance, path, asset_failures)
 		instance.free()
 		failures.append_array(asset_failures)
 	_expect(contract_glbs.size() > 0, "没有可校验导入契约的组件GLB", failures)
 	for path in contract_glbs:
 		_validate_glb_import_contract(path, failures)
-	for root in COMPONENT_ROOTS:
+	for root in roots:
 		_validate_no_duplicate_png(root, failures)
 	_expect(material_count > 0, "没有找到可验证的场景/设施材质", failures)
 	if failures.is_empty():
@@ -154,6 +176,38 @@ func _validate_materials(root: Node, asset_path: String, failures: Array[String]
 	for child in root.get_children():
 		count += _validate_materials(child, asset_path, failures)
 	return count
+
+
+func _validate_f97_armor_materials(root: Node, path: String, failures: Array[String]) -> void:
+	var parts := root.find_children("*", "MeshInstance3D", true, false)
+	if root is MeshInstance3D:
+		parts.push_front(root)
+	var roles_seen := {}
+	for part in parts:
+		var mesh_instance := part as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		for surface in mesh_instance.mesh.get_surface_count():
+			var material := mesh_instance.get_active_material(surface) as BaseMaterial3D
+			var role := String(material.resource_name) if material != null else ""
+			if not F97_ARMOR_PALETTE_CELLS.has(role):
+				failures.append("97F装甲或环扣有非标准或遗留发光材质: %s (%s)" % [path, role])
+				continue
+			roles_seen[role] = true
+			_expect(not material.emission_enabled and material.albedo_color.is_equal_approx(Color.WHITE),
+				"97F装甲只能由公共色盘着色，不能自发光或另加底色: %s (%s)" % [path, role], failures)
+			var arrays := mesh_instance.mesh.surface_get_arrays(surface)
+			var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV] if arrays[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
+			var cell: Vector2i = F97_ARMOR_PALETTE_CELLS[role]
+			var safe_corner := Vector2(cell) * 0.1 + Vector2(0.005, 0.005)
+			var safe_uv := Rect2(safe_corner, Vector2(0.09, 0.09))
+			var all_in_cell := not uvs.is_empty()
+			for uv in uvs:
+				if not safe_uv.has_point(uv):
+					all_in_cell = false
+					break
+			_expect(all_in_cell, "97F装甲或环扣采到错误色格: %s (%s)" % [path, role], failures)
+	_expect(roles_seen.size() == F97_ARMOR_PALETTE_CELLS.size(), "97F装甲的三种表面角色不齐: %s" % path, failures)
 
 
 func _collect_glbs(path: String, result: Array[String]) -> void:

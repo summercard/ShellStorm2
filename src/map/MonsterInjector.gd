@@ -10,6 +10,7 @@ extends RefCounted
 ## 若此处也乘一遍，Enemy3D 的「原怪基线 → 实际值」比例还原会把倍率算两遍
 ## （实测会把 ×2 放大成 ×4）。`name` 与 `MonsterVariants.display_name_of()` 必须一致，
 ## 由 `verify_strong_variant_monsters` 断言钉住。
+const CRT := preload("res://src/enemy3d/CrtEnemyRules.gd")
 const BASE_ENEMY_TYPES := {
 	"fat_zombie03": {"name": "胖子僵尸", "hp_base": 100, "damage_base": 8, "speed": 20.5714286},
 	"melee_chaser": { "name": "小僵尸", "hp_base": 25, "damage_base": 5, "speed": 80 },
@@ -70,6 +71,12 @@ const BASE_ENEMY_TYPES := {
 
 const ENEMY_PRESENTATION := {
 	"fat_zombie03": {"emoji": "尸", "color": Color(0.38, 0.43, 0.26), "ai_type": "chase"},
+	"interferer_a": {"emoji": "破", "color": Color(0.82, 0.10, 0.22), "ai_type": "support"},
+	"interferer_b": {"emoji": "招", "color": Color(0.12, 0.70, 0.46), "ai_type": "support"},
+	"interferer_c": {"emoji": "时", "color": Color(0.24, 0.52, 0.92), "ai_type": "support"},
+	"crt_lasher": {"emoji": "甩", "color": Color(0.62, 0.20, 0.14), "ai_type": "chase"},
+	"crt_shooter": {"emoji": "眼", "color": Color(0.96, 0.76, 0.16), "ai_type": "ranged"},
+	"crt_orb": {"emoji": "球", "color": Color(0.62, 0.34, 0.17), "ai_type": "chase"},
 	"melee_chaser": { "emoji": "尸", "color": Color(0.95, 0.28, 0.24, 1.0), "ai_type": "chase" },
 	"ranged_caster": { "emoji": "🍄", "color": Color(0.62, 0.35, 1.0, 1.0), "ai_type": "ranged" },
 	"summoner": { "emoji": "🐝", "color": Color(0.95, 0.70, 0.16, 1.0), "ai_type": "summoner" },
@@ -445,6 +452,14 @@ func generate_split_child(child_kind: String, floor: int, floor_level: int) -> D
 		return {}
 	return _generate_basic_enemy(child_kind, floor, floor_level, false)
 
+
+## 显式指定的非随机子代/召唤物。与死亡分裂共用「不升级」口径，
+## 但单独命名，避免把 CRT 招募误读成分裂链。未知 ID 返回空配置。
+func generate_explicit_enemy(type_id: String, floor: int, floor_level: int) -> Dictionary:
+	if not is_authorable_enemy_type(type_id):
+		return {}
+	return _generate_basic_enemy(type_id, floor, floor_level, false)
+
 ## 子图房间编成：**固定 5 只强化怪 + 2 只普通怪**，顺序「先强化、后普通」。
 ##
 ## `allow_strong = false` 是这条口径的关键：`_generate_basic_enemy` 的默认出口会按
@@ -593,7 +608,7 @@ func _roll_pool_wave(wave: Dictionary, rng: RandomNumberGenerator) -> Array:
 ## 走本通道会以普通外壳出场，绕过 Boss 逻辑，故设计源禁用。
 ## static：校验器需要在不构造实例的前提下复用同一判据（单一实现，禁止复刻）。
 static func is_authorable_enemy_type(type_id: String) -> bool:
-	return type_id != "boss" and (BASE_ENEMY_TYPES.has(type_id) or MonsterVariants.is_variant(type_id))
+	return type_id != "boss" and (BASE_ENEMY_TYPES.has(type_id) or CRT.PROFILES.has(type_id) or MonsterVariants.is_variant(type_id))
 
 
 ## 生成随机敌人
@@ -671,6 +686,9 @@ func _generate_basic_enemy(
 	var variant_base := MonsterVariants.base_of(resolved_type)
 	var base_kind := variant_base if not variant_base.is_empty() else resolved_type
 	var base: Dictionary = BASE_ENEMY_TYPES.get(base_kind, BASE_ENEMY_TYPES["melee_chaser"])
+	if CRT.PROFILES.has(base_kind):
+		var spec: Dictionary = CRT.PROFILES[base_kind]
+		base = {"name": spec["name"], "hp_base": spec["hp"], "damage_base": spec["damage"], "speed": float(spec["speed"]) * 24.0}
 	var scaling: Dictionary = FLOOR_SCALING.get(floor, FLOOR_SCALING[1])
 	var presentation: Dictionary = ENEMY_PRESENTATION.get(base_kind, ENEMY_PRESENTATION["melee_chaser"])
 	

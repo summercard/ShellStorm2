@@ -87,7 +87,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, -80, 110)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, -80, -70)
 
 [node name="open_world_chunk_square_100x101" parent="AuthoredCityChunks" instance=ExtResource("square_100_authored")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -110, -40, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -140, -40, 0)
 
 [node name="open_world_chunk_square_100x105" parent="AuthoredCityChunks" instance=ExtResource("square_100_authored")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, -40, -260)

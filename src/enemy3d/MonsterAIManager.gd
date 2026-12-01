@@ -492,6 +492,8 @@ func _build_decision(enemy: CharacterBody3D, record: Dictionary, now: int) -> Di
 	var illumination := enemy.call("get_illumination_snapshot") as Dictionary if enemy.has_method("get_illumination_snapshot") else {}
 	var light_state := str(illumination.get("illumination_state", "darkness"))
 	var vision_range := _vision_range_for_light_state(light_state, enemy)
+	if enemy.has_method("get_minimum_vision_range"):
+		vision_range = maxf(vision_range, float(enemy.call("get_minimum_vision_range")))
 	var forced_target_id := int(record.get("forced_target_instance_id", 0))
 	if forced_target_id > 0 and now <= int(record.get("forced_target_until_msec", 0)):
 		var forced_target := instance_from_id(forced_target_id) as Node3D

@@ -226,6 +226,10 @@ var additional_visual_holes: Array[Rect2] = []
 ## Self-supporting authored rooms (deep shafts) own their floor collisions.
 ## Remove the underlying stage slab as well as its visual tiles in these footprints.
 var authored_support_holes: Array[Rect2] = []
+## Component-owned floor patches with off-grid edges: clip both tiles and support at the exact boundary.
+var exact_floor_holes: Array[Rect2] = []
+## Optional authored extension of the tower stage, aligned to the standard 5m grid.
+var tower_shell_override := Rect2()
 var offset_floor_patches: Array[Dictionary] = []
 ## —— 承重保底：授权房间足迹 ——
 ## 楼梯井洞口的平面矩形是**固定塔楼常量**（_stair_hole_world_rect），按「楼梯出口房的墙
@@ -313,6 +317,8 @@ func configure(
 	_has_content_bounds = content_bounds.size.x > 0.0 and content_bounds.size.y > 0.0
 	stair_hole_sides.assign(holes)
 	additional_visual_holes.assign(extra_visual_holes)
+	if not tower_shell_override.has_area():
+		tower_shell_override = Rect2()
 
 
 var loading_frame_budget_enabled := false
@@ -811,7 +817,7 @@ func _uses_tower_shell_rect() -> bool:
 
 func _floor_grid_dimensions() -> Vector2i:
 	if _uses_tower_shell_rect():
-		return TOWER_SHELL_GRID_DIMENSIONS
+		return Vector2i((_tower_shell_rect().size / GRID_UNIT).round())
 	if _has_content_bounds:
 		return Vector2i(
 			int(round(content_world_rect.size.x / GRID_UNIT)),
@@ -828,9 +834,13 @@ func _floor_map_dimensions() -> Vector2:
 	return _floor_world_rect().size
 
 
+func _tower_shell_rect() -> Rect2:
+	return tower_shell_override if tower_shell_override.has_area() else TOWER_SHELL_WORLD_RECT
+
+
 func _floor_world_rect() -> Rect2:
 	if _uses_tower_shell_rect():
-		return TOWER_SHELL_WORLD_RECT
+		return _tower_shell_rect()
 	if _has_content_bounds:
 		return content_world_rect
 	return Rect2(-MAP_HALF, -MAP_HALF, MAP_SIZE, MAP_SIZE)
@@ -842,7 +852,7 @@ func _outer_grid_count() -> int:
 
 func _outer_grid_dimensions() -> Vector2i:
 	if _uses_tower_shell_rect():
-		return TOWER_SHELL_GRID_DIMENSIONS
+		return Vector2i((_tower_shell_rect().size / GRID_UNIT).round())
 	if _has_content_bounds:
 		# 独立单层关卡：外墙贴着内容外框走，不套塔楼的整块 250×250。
 		return _floor_grid_dimensions()
@@ -859,7 +869,7 @@ func _outer_map_dimensions() -> Vector2:
 
 func _outer_world_rect() -> Rect2:
 	if _uses_tower_shell_rect():
-		return TOWER_SHELL_WORLD_RECT
+		return _tower_shell_rect()
 	if _has_content_bounds:
 		return content_world_rect
 	return Rect2(-MAP_HALF, -MAP_HALF, MAP_SIZE, MAP_SIZE)
@@ -973,16 +983,20 @@ func _build_floor() -> void:
 				# 房间自带正式地砖顶掉通用砖：只减少可视覆盖，承重碰撞不受影响。
 				_additional_visual_hole_tile_count += 1
 				continue
-			var x := floor_rect.position.x + GRID_UNIT * (float(x_index) + 0.5)
-			var z := floor_rect.position.y + GRID_UNIT * (float(z_index) + 0.5)
-			var transform := Transform3D(
-				Basis.IDENTITY,
-				Vector3(x, floor_visual_y, z)
-			)
-			if (x_index + z_index) % 2 == 0:
-				light_transforms.append(transform)
-			else:
-				dark_transforms.append(transform)
+			var tile := Rect2(floor_rect.position + Vector2(point) * GRID_UNIT, Vector2.ONE * GRID_UNIT)
+			var tile_parts: Array[Rect2] = [tile]
+			for hole in exact_floor_holes:
+				tile_parts = _subtract_exact_floor_hole(tile_parts, hole)
+			for part in tile_parts:
+				var center := part.get_center()
+				var transform := Transform3D(
+					Basis.from_scale(Vector3(part.size.x / GRID_UNIT, 1.0, part.size.y / GRID_UNIT)),
+					Vector3(center.x, floor_visual_y, center.y)
+				)
+				if (x_index + z_index) % 2 == 0:
+					light_transforms.append(transform)
+				else:
+					dark_transforms.append(transform)
 	for patch in offset_floor_patches:
 		var patch_rect := patch["rect"] as Rect2
 		var nx := roundi(patch_rect.size.x / GRID_UNIT)
@@ -1672,22 +1686,19 @@ func _build_support() -> void:
 	for rect in rectangles:
 		if rect.size.x <= 0 or rect.size.y <= 0:
 			continue
-		var shape := BoxShape3D.new()
-		shape.size = Vector3(
-			float(rect.size.x) * GRID_UNIT,
-			FLOOR_THICKNESS,
-			float(rect.size.y) * GRID_UNIT
-		)
-		var collision := CollisionShape3D.new()
-		collision.name = "SupportRect_%02d" % _support_rect_count
-		collision.position = Vector3(
-			floor_rect.position.x + (float(rect.position.x) + float(rect.size.x) * 0.5) * GRID_UNIT,
-			-FLOOR_THICKNESS * 0.5,
-			floor_rect.position.y + (float(rect.position.y) + float(rect.size.y) * 0.5) * GRID_UNIT
-		)
-		collision.shape = shape
-		_support_root.add_child(collision)
-		_support_rect_count += 1
+		var parts: Array[Rect2] = [Rect2(floor_rect.position + Vector2(rect.position) * GRID_UNIT, Vector2(rect.size) * GRID_UNIT)]
+		for hole in exact_floor_holes:
+			parts = _subtract_exact_floor_hole(parts, hole)
+		for part in parts:
+			var shape := BoxShape3D.new()
+			shape.size = Vector3(part.size.x, FLOOR_THICKNESS, part.size.y)
+			var collision := CollisionShape3D.new()
+			collision.name = "SupportRect_%02d" % _support_rect_count
+			var center := part.get_center()
+			collision.position = Vector3(center.x, -FLOOR_THICKNESS * 0.5, center.y)
+			collision.shape = shape
+			_support_root.add_child(collision)
+			_support_rect_count += 1
 
 	for patch in offset_floor_patches:
 		var patch_rect := patch["rect"] as Rect2
@@ -1790,6 +1801,25 @@ func _world_rect_to_grid(world_rect: Rect2) -> Rect2i:
 		int(round(world_rect.size.x / GRID_UNIT)),
 		int(round(world_rect.size.y / GRID_UNIT))
 	)
+
+
+func _subtract_exact_floor_hole(rectangles: Array[Rect2], hole: Rect2) -> Array[Rect2]:
+	var result: Array[Rect2] = []
+	for rect in rectangles:
+		var cut := rect.intersection(hole)
+		if not cut.has_area():
+			result.append(rect)
+			continue
+		var pieces: Array[Rect2] = [
+			Rect2(rect.position, Vector2(cut.position.x - rect.position.x, rect.size.y)),
+			Rect2(cut.end.x, rect.position.y, rect.end.x - cut.end.x, rect.size.y),
+			Rect2(cut.position.x, rect.position.y, cut.size.x, cut.position.y - rect.position.y),
+			Rect2(cut.position.x, cut.end.y, cut.size.x, rect.end.y - cut.end.y),
+		]
+		for piece in pieces:
+			if piece.has_area():
+				result.append(piece)
+	return result
 
 
 func _subtract_hole(rectangles: Array[Rect2i], hole: Rect2i) -> Array[Rect2i]:

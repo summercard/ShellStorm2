@@ -1,17 +1,19 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/art/weapons/weapon_3d/components/hair_dryer/wpn_hair_dryer_visual_top3d_v003.glb" id="1_visual"]
 
+[ext_resource type="Script" path="res://assets/art/weapons/weapon_3d/runtime/WeaponLocalVisual.gd" id="2_motion"]
+
 [node name="吹风机" type="Node3D"]
+script = ExtResource("2_motion")
 metadata/asset_name_cn = "吹风机"
 metadata/logic_id = "bp_pistol"
-metadata/source_blend = "res://assets/art/weapons/weapon_3d/source/hair_dryer/wpn_hair_dryer_source_v003.blend"
+metadata/source_blend = "art_source/weapons/weapon_3d/source/hair_dryer/wpn_hair_dryer_source_v007.blend"
 metadata/grip_contract = "root origin = HandJointR = palm sphere center; visible handle/trigger corrected around root"
-metadata/grip_visual_offset = Vector3(0, -0.122838, -0.168785)
 metadata/forward_axis = "-Z"
+metadata/visual_revision = "v007"
 
 [node name="VisualRoot" parent="." instance=ExtResource("1_visual")]
-position = Vector3(0, -0.122838, -0.168785)
 
 [node name="GripSocket" type="Marker3D" parent="."]
 position = Vector3(0.000000, 0.000000, 0.000000)

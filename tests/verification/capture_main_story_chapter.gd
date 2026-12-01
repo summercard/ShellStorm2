@@ -451,7 +451,7 @@ func _capture_map(player: Node3D) -> void:
 		states[id] = menu.entry_state(id)
 		if states[id] == "locked": locked += 1
 	_map_evidence = {"scene": "res://scenes/RogueMapSelectMenu.tscn", "fixture": false, "host_test_mode": true, "states": states, "installed_count": menu.call("_main_story_deposited_count")}
-	check(menu.LEVEL_IDS.size() == 5 and menu.LEVEL_IDS.has("expedition_00"), "地图列出原四入口与远征00")
+	check(menu.LEVEL_IDS == ["expedition_01", "expedition_03", "expedition_02", "expedition_04"], "地图只列出原四个正式入口")
 	if _chapter_code == "031":
 		check(locked == 3 and states.get("expedition_01") == "open", "新档仅数据中心开放、三个入口红锁")
 	else:

@@ -26,6 +26,13 @@ visual_theme = ExtResource("4_visual")
 expedition_mode = true
 expedition_run_id = "99"
 expedition_plan_id = "99"
+indoor_camera_base_pullback_m = 2.6
+room_view_curtain_enabled = true
+room_view_curtain_wall_thickness_m = 0.3
+room_view_curtain_door_top_m = 2.8
+room_view_curtain_bounds = Dictionary[String, AABB]({
+"boss": AABB(-40, -36.4, -70, 80, 72.8, 120)
+})
 return_scene_path = "res://scenes/TowerDescent3D.tscn"
 
 [node name="WorldEnvironment" parent="." index="0"]

@@ -145,6 +145,11 @@ const BODY_SCALE_BY_KIND := {
 	"shielded": 1.2,
 	"summoner": 1.2,
 	"boss": BOSS_SIZE_MULTIPLIER,
+	# The interferers previously inherited the summoner's 1.20 size.
+	"interferer_a": 1.20 * 0.80,
+	"interferer_b": 1.20 * 0.80,
+	"interferer_c": 1.20 * 0.80,
+	"crt_orb": 1.10,
 	# =========================================================================
 	# 远征03 复刻怪：族内变种的区分体系（2026-10-29）
 	#
@@ -759,6 +764,7 @@ const SOURCE_DAMAGE_BASE := {
 	"fat_zombie03_strong", "melee_chaser_strong", "ranged_caster_strong",
 	"egt_bullet_kin", "egt_bandana_kin", "egt_veteran_kin",
 	"egt_red_shotgun", "egt_blue_shotgun",
+	"interferer_a", "interferer_b", "interferer_c", "crt_lasher", "crt_shooter", "crt_orb",
 	"egt_blobulon", "egt_blobuloid", "egt_blobulin",
 	"egt_pinhead", "egt_nitra", "egt_bullat", "egt_gunsinger",
 	"egt_cardinal", "egt_hollowpoint", "egt_veteran_shotgun", "egt_king_bullat",
@@ -772,6 +778,25 @@ const SOURCE_DAMAGE_BASE := {
 var max_hp := 58
 var current_hp := 58
 var move_speed := 3.7
+const CRT := preload("res://src/enemy3d/CrtEnemyRules.gd")
+var _crt_power_phase := "active"
+var _crt_boot_elapsed := 0.0
+var _crt_cast := ""
+var _crt_ring_cd := 0.0
+var _crt_ring_elapsed := -1.0
+var _crt_ring_pulses := 0
+var _crt_recruit_cd := 0.0
+var _crt_serial := 0
+var _crt_aura_timer := 0.0
+var _crt_boost := false
+var _crt_base_hp := 0
+var _crt_base_damage := 0
+var _crt_revive_layer := 0
+var _crt_revive_mask := 0
+var _crt_revive_pending := false
+var _crt_revived := false
+var _crt_revive_clock_active := false
+var _crt_markers: Dictionary = {}
 var contact_damage := 12
 var attack_range := 1.35
 var attack_cooldown := 1.05
@@ -1011,6 +1036,8 @@ var _last_motion_position := Vector3.ZERO
 var _patrol_step := 0
 var _boss_skill_bag: Array[String] = []
 var _boss_skill_index := 0
+const CHEST_MIMIC_COMBAT_PATH := "res://src/enemy3d/ChestMimicCombat3D.gd"
+var chest_mimic_combat: RefCounted
 var monitor_combat: MonitorBossCombat
 var arms_taker_combat: EliteArmsTakerCombat
 ## 3D 第 3 层。挂有动画受击盒的敌人将此层从移动圆柱交给独立代理。
@@ -1234,6 +1261,8 @@ static func kind_table_lookup(table: Dictionary, kind: String, fallback: Variant
 
 
 static func profile_for(kind: String) -> Dictionary:
+	if CRT.PROFILES.has(kind):
+		return CRT.PROFILES[kind]
 	if not MonsterVariants.is_variant(kind):
 		return PROFILES.get(kind, PROFILES["melee_chaser"]) as Dictionary
 	var base_kind := MonsterVariants.base_of(kind)
@@ -1256,9 +1285,39 @@ static func profile_for(kind: String) -> Dictionary:
 
 
 func apply_profile(kind: String, build_visual := true) -> void:
-	var known := PROFILES.has(kind) or MonsterVariants.is_variant(kind)
+	if chest_mimic_combat != null:
+		chest_mimic_combat.cancel()
+		if is_instance_valid(chest_mimic_combat.visual):
+			chest_mimic_combat.visual.hide()
+			chest_mimic_combat.visual.queue_free()
+		chest_mimic_combat = null
+	if is_instance_valid(avatar):
+		avatar.show()
+	var known := PROFILES.has(kind) or CRT.PROFILES.has(kind) or MonsterVariants.is_variant(kind)
+	_crt_cast = ""
+	_crt_ring_cd = 0.0
+	_crt_ring_elapsed = -1.0
+	_crt_ring_pulses = 0
+	_crt_recruit_cd = 0.0
+	_crt_serial = 0
+	_crt_aura_timer = 0.0
+	_crt_revive_pending = false
+	_crt_revived = false
+	_crt_boost = false
+	_crt_base_hp = 0
+	_crt_base_damage = 0
+	if is_in_group("crt_support_source"):
+		remove_from_group("crt_support_source")
+	for visual in _crt_markers.values():
+		if is_instance_valid(visual):
+			visual.queue_free()
+	_crt_markers.clear()
+	if is_instance_valid(avatar):
+		avatar.scale = Vector3.ONE
 	enemy_kind = kind if known else "melee_chaser"
 	_active_profile = profile_for(enemy_kind)
+	if _active_profile.has("crt_support"):
+		add_to_group("crt_support_source")
 	# 体型 = 原怪的**物种层级** × 变种的**体型倍率**，两段分开乘。
 	# 这样物种层级仍只有一份真源：强化胖子跟随胖子的 1.0，
 	# 将来胖子调成 1.1，强化胖子自动跟着变 1.65 而不是停在 1.5。
@@ -1291,6 +1350,14 @@ func apply_profile(kind: String, build_visual := true) -> void:
 		avatar.set_ambush_revealed(enemy_kind != "ambusher" or _ambush_triggered)
 	_apply_presentation_scale()
 	_ensure_overhead_health_bar()
+	_crt_power_phase = "active"
+	_crt_boot_elapsed = 0.0
+	if build_visual and avatar != null and avatar.prepare_crt_visual():
+		if not bool(enemy_data.get("crt_start_powered", false)):
+			_crt_power_phase = "off"
+		_sync_crt_power_presentation()
+	elif is_instance_valid(_overhead_health_root) and current_hp > 0:
+		_overhead_health_root.show()
 	_strafe_sign = -1.0 if get_instance_id() % 2 == 0 else 1.0
 	_reset_egt_state()
 
@@ -1403,10 +1470,17 @@ func configure_from_enemy_data(data: Dictionary, prepared_elite_visual: Node3D =
 	_elite_attack_counter = 0
 	_elite_behavior_trigger_count = 0
 	_variant_scale_multiplier = 1.0
-	apply_profile(str(data.get("enemy_type", enemy_kind)))
+	var kind := str(data.get("enemy_type", enemy_kind))
+	var chest_mimic := kind == "egt_mimic" and bool(data.get("chest_mimic", false))
+	apply_profile(kind, not chest_mimic)
+	if chest_mimic:
+		chest_mimic_combat = (load(CHEST_MIMIC_COMBAT_PATH) as GDScript).new(self)
+		_disguised = false
+		if avatar != null:
+			avatar.hide()
 	var profile_hp := max_hp
 	var profile_damage := contact_damage
-	var source_hp_base := float(SOURCE_HP_BASE.get(_table_kind(), profile_hp))
+	var source_hp_base := float(_active_profile["hp"]) if CRT.PROFILES.has(enemy_kind) else float(SOURCE_HP_BASE.get(_table_kind(), profile_hp))
 	var source_max_hp := maxf(1.0, float(data.get("max_hp", data.get("hp", source_hp_base))))
 	var source_current_hp := clampf(float(data.get("hp", source_max_hp)), 0.0, source_max_hp)
 	_source_hp_scale = maxf(0.05, source_max_hp / maxf(1.0, source_hp_base))
@@ -1753,6 +1827,8 @@ func export_runtime_state() -> Dictionary:
 		"state_time": _state_time,
 		"death_warning_remaining_sec": _death_warning_remaining_sec,
 		"death_warning_duration_sec": _death_warning_duration_sec,
+		"crt": {"revive_pending": _crt_revive_pending, "revived": _crt_revived, "base_hp": _crt_base_hp if _crt_boost else max_hp, "base_damage": _crt_base_damage if _crt_boost else contact_damage, "boosted": _crt_boost, "ring_cd": _crt_ring_cd, "ring_remaining": maxf(0.0, CRT.RING_DURATION - _crt_ring_elapsed) if _crt_ring_elapsed >= 0.0 else 0.0, "recruit_cd": _crt_recruit_cd, "serial": _crt_serial} if CRT.PROFILES.has(enemy_kind) or _crt_revive_pending or _crt_revived or _crt_boost else {},
+		"crt_power": {"phase": _crt_power_phase, "elapsed_sec": _crt_boot_elapsed} if CRT.WAKE_VISUALS.has(enemy_kind) else {},
 		"death_cause": int(_death_cause),
 		"state_reason": _last_state_reason,
 		"last_known_target_position": [
@@ -1884,6 +1960,30 @@ func import_runtime_state(state: Dictionary) -> bool:
 		arms_taker_combat.cancel()
 		arms_taker_combat.electric_cooldown = clampf(float(state.get("arms_taker_electric_cooldown", 0.0)), 0.0, EliteArmsTakerCombat.ELECTRIC_COOLDOWN)
 	var saved_ai_state := str(state.get("ai_state", "idle"))
+	if CRT.WAKE_VISUALS.has(enemy_kind) and is_instance_valid(avatar) and avatar.get_crt_clip() != &"":
+		var power: Dictionary = state.get("crt_power", {}) if state.get("crt_power", {}) is Dictionary else {}
+		var phase := str(power.get("phase", "active")) # Pre-feature saves contained already-active CRTs.
+		_crt_power_phase = phase if phase in ["off", "boot", "active"] else "active"
+		_crt_boot_elapsed = clampf(float(power.get("elapsed_sec", 0.0)), 0.0, CRT.BOOT_SECONDS) if _crt_power_phase == "boot" else 0.0
+		_sync_crt_power_presentation()
+	var crt_state := state.get("crt", {}) as Dictionary
+	_crt_revived = bool(crt_state.get("revived", false))
+	_crt_ring_cd = clampf(float(crt_state.get("ring_cd", 0.0)), 0.0, CRT.RING_COOLDOWN)
+	_crt_recruit_cd = clampf(float(crt_state.get("recruit_cd", 0.0)), 0.0, CRT.RECRUIT_INTERVAL)
+	_crt_serial = maxi(0, int(crt_state.get("serial", 0)))
+	var saved_ring_remaining := clampf(float(crt_state.get("ring_remaining", 0.0)), 0.0, CRT.RING_DURATION)
+	if saved_ring_remaining > 0.0 and _crt_ring_cd > 0.0:
+		_crt_ring_elapsed = CRT.RING_DURATION - saved_ring_remaining
+		_crt_ring_pulses = clampi(ceili(_crt_ring_elapsed / CRT.RING_PERIOD), 0, 3)
+		_crt_mark("ring", true, CRT.RING_RADIUS, Color(0.66, 0.89, 1.0), 0.09)
+	if bool(crt_state.get("boosted", false)):
+		_crt_base_hp = maxi(1, int(crt_state.get("base_hp", max_hp)))
+		_crt_base_damage = maxi(0, int(crt_state.get("base_damage", contact_damage)))
+		_crt_boost = false
+		_crt_set_boost(true)
+	if saved_ai_state == "death_warning" and bool(crt_state.get("revive_pending", false)) and not _crt_revived:
+		_begin_crt_revive(clampf(float(state.get("death_warning_remaining_sec", CRT.REVIVE_TIME)), 0.0, CRT.REVIVE_TIME))
+		return true
 	# 生效帧不能跨卸载边界继续伤害；重新进房时退回可读的警戒状态。
 	if saved_ai_state in ["telegraph", "attack", "recovery", "stagger"]:
 		saved_ai_state = "alert"
@@ -1903,6 +2003,18 @@ func import_runtime_state(state: Dictionary) -> bool:
 
 
 func set_runtime_active(active: bool, presentation_ready_when_inactive := false) -> void:
+	if chest_mimic_combat != null:
+		if not active:
+			chest_mimic_combat.cancel()
+	_crt_revive_clock_active = active
+	if _crt_revive_pending:
+		visible = active or presentation_ready_when_inactive
+		set_process(active)
+		return
+	if not active:
+		_crt_end_ring()
+		if _crt_boost:
+			_crt_set_boost(false)
 	if ai_state in ["dead", "death_warning"]:
 		# 房间AI休眠不得暂停倒地或回收；尸体显隐仍由PlayerVision3D管理。
 		_runtime_ai_active = false
@@ -1936,10 +2048,16 @@ func is_runtime_ai_active() -> bool:
 ## 屏幕外指示箭头据此不给它画箭头 —— 否则玩家还没走到跟前，箭头就把伏击点报出来了。
 ## 与 `_ambush_triggered` 是同一事实，只是对外给一个只读名字。
 func is_concealed_in_world() -> bool:
-	return (enemy_kind == "ambusher" and not _ambush_triggered) or (arms_taker_combat != null and arms_taker_combat.phased_out)
+	return _crt_power_phase != "active" or (enemy_kind == "ambusher" and not _ambush_triggered) or (arms_taker_combat != null and arms_taker_combat.phased_out)
 
 
 func _process(delta: float) -> void:
+	if _crt_revive_pending:
+		if _crt_revive_clock_active and not _narrative_holds_combat():
+			_death_warning_remaining_sec = maxf(0.0, _death_warning_remaining_sec - delta)
+			if _death_warning_remaining_sec <= 0.00001:
+				_finish_crt_revive()
+		return
 	if ai_state == "death_warning":
 		if _narrative_holds_combat():
 			if is_instance_valid(_death_warning_vfx):
@@ -1957,6 +2075,10 @@ func _process(delta: float) -> void:
 	if ai_state == "dead":
 		# 死亡进度不依赖已经退出战斗的物理AI。
 		_state_time += delta
+		if CRT.WAKE_VISUALS.has(enemy_kind):
+			if not is_instance_valid(avatar) or avatar.sample_crt_death(_state_time):
+				queue_free()
+			return
 	if avatar != null:
 		if monitor_combat != null:
 			avatar.sync_boss_presentation(monitor_combat.presentation_context())
@@ -1970,7 +2092,7 @@ func _process(delta: float) -> void:
 			var pose_state := ai_state
 			if ai_state == "chase" and speed <= 0.05 and _uses_stationary_zombie_melee():
 				pose_state = "idle"
-			avatar.sync_presentation(pose_state, _state_time, speed, _telegraph_duration(), _recovery_duration(), get_effective_move_speed())
+			avatar.sync_presentation(pose_state, _state_time, speed, _telegraph_duration(), _recovery_duration(), get_effective_move_speed(), delta)
 		_sync_animated_hit_volumes()
 	_tick_overhead_health_bar_delay(delta)
 	# 已加载但尚未进入近距离 AI 圈的怪物仍需低成本监听真实受光刺激。
@@ -2166,20 +2288,80 @@ func interrupt_for_narrative() -> void:
 		avatar.sync_presentation("idle", 0.0, 0.0, _telegraph_duration(), _recovery_duration(), get_effective_move_speed())
 
 
+## CRT power sits before perception/actions, independent of streamed-room dormant.
+func _sync_crt_power_presentation() -> void:
+	if is_instance_valid(avatar):
+		avatar.sample_crt_visual(_crt_power_phase, _crt_boot_elapsed)
+	if is_instance_valid(_overhead_health_root):
+		_overhead_health_root.visible = _crt_power_phase == "active" and current_hp > 0
+
+
+func _start_crt_boot() -> void:
+	if _crt_power_phase != "off" or not _runtime_ai_active or current_hp <= 0 or _narrative_holds_combat() or bool(enemy_data.get("narrative_stationary", false)):
+		return
+	_crt_power_phase = "boot"
+	velocity = Vector3.ZERO
+	_external_velocity = Vector3.ZERO
+	_external_timer = 0.0
+	_sync_crt_power_presentation()
+
+
+func _tick_crt_power(delta: float) -> bool:
+	if _crt_power_phase == "active":
+		return false
+	if not _runtime_ai_active or bool(enemy_data.get("narrative_stationary", false)):
+		return true
+	# Only the current room's living player can wake a powered-off monitor by proximity.
+	if _crt_power_phase == "off":
+		for member in get_tree().get_nodes_in_group("player_3d"):
+			var candidate := member as Node3D
+			if _crt_player_eligible(candidate, CRT.WAKE_RADIUS):
+				_start_crt_boot()
+				break
+	else:
+		_crt_boot_elapsed = minf(CRT.BOOT_SECONDS, _crt_boot_elapsed + delta)
+		if _crt_boot_elapsed >= CRT.BOOT_SECONDS:
+			_crt_power_phase = "active"
+			if MonsterAIManager != null:
+				MonsterAIManager.invalidate_enemy(self)
+			transition_to("idle", "crt_boot_complete")
+		_sync_crt_power_presentation()
+	# No separation or horizontal locomotion while the shell is on the ground.
+	velocity.x = 0.0
+	velocity.z = 0.0
+	_apply_gravity(delta)
+	move_and_slide()
+	return true
+
+
 func _physics_process(delta: float) -> void:
 	if _narrative_holds_combat():
+		if chest_mimic_combat != null:
+			chest_mimic_combat.cancel()
+		_crt_cancel_cast()
+		if _crt_boost:
+			_crt_set_boost(false)
+		for marker in _crt_markers.values():
+			if is_instance_valid(marker):
+				marker.hide()
 		if monitor_combat != null and monitor_combat.story_activation_requested and not monitor_combat.activation_completed:
 			monitor_combat.tick_activation(delta)
 			if monitor_combat.activation_completed:
 				boss_activation_completed.emit(self)
 		return
-	if ai_state == "death_warning":
+	if ai_state in ["dead", "death_warning", "defeated"]:
 		return
+	if _tick_crt_power(delta):
+		return
+	_tick_crt_receiver(delta)
+	_tick_crt_ring(delta)
 	_tick_fate_statuses(delta)
 	if ai_state == "death_warning":
 		return
 	_sync_fate_visuals()
 	if _fate_freeze_remaining > 0.0 and ai_state != "dead":
+		if chest_mimic_combat != null:
+			chest_mimic_combat.cancel()
 		_fate_freeze_remaining = maxf(0.0, _fate_freeze_remaining - delta)
 		velocity = Vector3.ZERO
 		return
@@ -2280,6 +2462,9 @@ func _physics_process(delta: float) -> void:
 		MonsterAIManager.update_enemy_spatial(self)
 	_ai_decision = MonsterAIManager.evaluate_enemy(self) if MonsterAIManager != null else {}
 	_apply_ai_decision(_ai_decision)
+	if chest_mimic_combat != null:
+		chest_mimic_combat.tick(delta, _target as Player3D if is_instance_valid(_target) else null)
+		return
 	# 脱战静默计时 ⇒ 启动过程重新武装。
 	# 放在 `_apply_ai_decision` 之后，读的是本帧刚解析出来的目标，不留一帧错位。
 	# 语义：连续无目标满 `REARM_AFTER_SECONDS` 才算「真的脱战了」，
@@ -2344,7 +2529,11 @@ func _physics_process(delta: float) -> void:
 			if _state_time >= float(_active_profile["stagger"]):
 				transition_to("idle", "stagger_no_target_finished")
 			return
-		if enemy_kind == "fat_zombie03" and ai_state in ["telegraph", "attack", "recovery"]:
+		if CRT.PROFILES.has(enemy_kind) and ai_state in ["telegraph", "attack"]:
+			_crt_cast = ""
+			_last_attack_result = "target_lost"
+			transition_to("search", "crt_target_lost")
+		elif enemy_kind == "fat_zombie03" and ai_state in ["telegraph", "attack", "recovery"]:
 			if MonsterAIManager != null:
 				MonsterAIManager.release_attack_token(self)
 			transition_to("search", "clap_target_lost")
@@ -2561,7 +2750,171 @@ func _update_facing(to_target: Vector3, delta: float) -> void:
 	rotation.y = lerp_angle(rotation.y, atan2(-to_target.x, -to_target.z), minf(1.0, delta * turn_rate))
 
 
+func crt_support_role() -> String:
+	if _crt_power_phase != "active":
+		return ""
+	if current_hp <= 0 or not is_runtime_ai_active() or ai_state in ["dormant", "death_warning", "dead", "defeated"] or _narrative_holds_combat():
+		return ""
+	if bool(enemy_data.get("narrative_stationary", false)):
+		return ""
+	return str(_active_profile.get("crt_support", ""))
+
+
+func _crt_covered_by(role: String) -> bool:
+	if room_id.is_empty():
+		return false
+	for candidate in get_tree().get_nodes_in_group("crt_support_source"):
+		var source := candidate as Enemy3D
+		if source != null and source != self and not source.is_queued_for_deletion() and source.room_id == room_id and source.crt_support_role() == role and CRT.in_range(source.global_position, global_position, CRT.SUPPORT_RADIUS):
+			return true
+	return false
+
+
+func _crt_mark(key: String, active: bool, radius: float, tint: Color, height: float) -> void:
+	if not active and not _crt_markers.has(key):
+		return
+	var visual := _crt_markers.get(key) as MeshInstance3D
+	if not is_instance_valid(visual):
+		visual = CRT.marker(key, radius, tint)
+		add_child(visual)
+		_crt_markers[key] = visual
+	visual.scale = Vector3.ONE / maxf(scale.x, 0.01)
+	visual.position.y = height / maxf(scale.y, 0.01)
+	visual.visible = active
+
+
+func _crt_set_boost(enabled: bool) -> void:
+	if _crt_boost == enabled:
+		return
+	var ratio := float(current_hp) / float(maxi(1, max_hp))
+	if enabled:
+		_crt_base_hp = max_hp
+		_crt_base_damage = contact_damage
+		_crt_boost = true
+		max_hp = maxi(1, roundi(_crt_base_hp * CRT.DISRUPT_FACTOR))
+		contact_damage = maxi(0, roundi(float(_crt_base_damage) * CRT.DISRUPT_FACTOR))
+	else:
+		_crt_boost = false
+		max_hp = maxi(1, _crt_base_hp)
+		contact_damage = maxi(0, _crt_base_damage)
+	current_hp = clampi(roundi(max_hp * ratio), 1 if current_hp > 0 else 0, max_hp)
+	if is_instance_valid(avatar):
+		avatar.scale = Vector3.ONE * (CRT.DISRUPT_FACTOR if enabled else 1.0)
+	health_changed.emit(self, current_hp, max_hp)
+
+
+func _crt_cancel_cast(end_active_ring := true) -> void:
+	_crt_cast = ""
+	if end_active_ring:
+		_crt_end_ring()
+	if is_instance_valid(avatar) and ai_state in ["telegraph", "attack", "recovery"]:
+		avatar.sync_presentation("idle", 0.0, 0.0, _telegraph_duration(), _recovery_duration(), get_effective_move_speed())
+
+
+func _tick_crt_receiver(delta: float) -> void:
+	_crt_aura_timer -= delta
+	if _crt_aura_timer > 0.0:
+		return
+	_crt_aura_timer = 0.15
+	if not _crt_boost and _crt_markers.is_empty() and not enemy_data.has("crt_recruit_owner") and get_tree().get_node_count_in_group("crt_support_source") == 0:
+		return
+	var live := current_hp > 0 and is_runtime_ai_active() and ai_state != "dormant"
+	_crt_set_boost(live and _crt_covered_by("disrupt"))
+	_crt_mark("disrupt", _crt_boost, 0.85, Color(1.0, 0.22, 0.16), 0.62)
+	_crt_mark("recruit", live and enemy_data.has("crt_recruit_owner"), 0.72, Color(0.19, 1.0, 0.44), 0.40)
+	_crt_mark("rewind", live and not _crt_revived and _crt_covered_by("extend_time"), 0.78, Color(0.35, 0.74, 1.0), 0.28)
+
+
+func _crt_player_eligible(target: Node3D, radius: float) -> bool:
+	if not is_instance_valid(target) or not target.is_in_group("player_3d") or not CRT.in_range(global_position, target.global_position, radius):
+		return false
+	var host := get_tree().current_scene
+	return host != null and host.has_method("is_crt_room_player") and bool(host.call("is_crt_room_player", room_id, target)) and _has_line_of_sight(target)
+
+
+func _crt_choose_cast(target: Node3D) -> String:
+	if crt_support_role().is_empty():
+		return ""
+	if _crt_ring_cd <= 0.0 and _crt_player_eligible(target, CRT.RING_RADIUS):
+		return "ring"
+	if crt_support_role() == "recruit" and _crt_recruit_cd <= 0.0 and _crt_player_eligible(target, CRT.SUPPORT_RADIUS):
+		return "recruit"
+	return ""
+
+
+func _crt_can_continue_cast() -> bool:
+	return not _crt_cast.is_empty() and _crt_player_eligible(_target, CRT.RING_RADIUS if _crt_cast == "ring" else CRT.SUPPORT_RADIUS)
+
+
+func _crt_end_ring() -> void:
+	if _crt_ring_elapsed >= 0.0:
+		_crt_ring_elapsed = -1.0
+		_crt_mark("ring", false, CRT.RING_RADIUS, Color.WHITE, 0.09)
+
+
+func _tick_crt_ring(delta: float) -> void:
+	_crt_ring_cd = maxf(0.0, _crt_ring_cd - delta)
+	_crt_recruit_cd = maxf(0.0, _crt_recruit_cd - delta)
+	if _crt_ring_elapsed < 0.0:
+		return
+	_crt_ring_elapsed += delta
+	# Ticks are tied to elapsed time, not render frames. Use a bounded three-pulse window.
+	while _crt_ring_pulses * CRT.RING_PERIOD < CRT.RING_DURATION and _crt_ring_elapsed + 0.00001 >= _crt_ring_pulses * CRT.RING_PERIOD:
+		_crt_ring_pulses += 1
+		for member in get_tree().get_nodes_in_group("player_3d"):
+			var target := member as Node3D
+			if _crt_player_eligible(target, CRT.RING_RADIUS) and target.has_method("take_damage") and effective_contact_damage() > 0:
+				if target.has_method("notify_attacked_by"):
+					target.call("notify_attacked_by", self)
+				target.call("take_damage", effective_contact_damage(), false, (target.global_position - global_position).normalized())
+	if _crt_ring_elapsed + 0.00001 >= CRT.RING_DURATION:
+		_crt_ring_elapsed = -1.0
+		_crt_mark("ring", false, CRT.RING_RADIUS, Color.WHITE, 0.09)
+
+
+func _crt_release_cast() -> void:
+	if not _crt_can_continue_cast():
+		_crt_cancel_cast(false)
+		_last_attack_result = "crt_cast_cancelled"
+		return
+	var cast := _crt_cast
+	_crt_cast = ""
+	if cast == "ring":
+		_crt_ring_cd = CRT.RING_COOLDOWN
+		_crt_ring_elapsed = 0.0
+		_crt_ring_pulses = 0
+		_crt_mark("ring", true, CRT.RING_RADIUS, Color(0.66, 0.89, 1.0), 0.09)
+		_last_attack_result = "crt_ring_released"
+		_tick_crt_ring(0.0)
+	elif cast == "recruit":
+		_crt_recruit_cd = CRT.RECRUIT_INTERVAL
+		_crt_serial += 1
+		var host := get_tree().current_scene
+		var reserved := host != null and host.has_method("request_crt_recruit") and bool(host.call("request_crt_recruit", self, _crt_serial))
+		_last_attack_result = "crt_recruit_reserved" if reserved else "crt_recruit_rejected"
+
+
 func _tick_chase(to_target: Vector3, distance: float, delta: float) -> void:
+	if _active_profile.has("crt_support"):
+		var skill := _crt_choose_cast(_target)
+		if not skill.is_empty():
+			_crt_cast = skill
+			transition_to("telegraph", "crt_" + skill)
+			return
+		# Support never falls through to the generic attack branch. Approach until
+		# the ring position is actually reachable, even when recruitment is cooling down.
+		if _crt_player_eligible(_target, CRT.RING_RADIUS):
+			_tick_attack_stance(delta)
+		else:
+			var direction := _navigation_direction(_target.global_position, to_target)
+			var desired := _apply_local_avoidance(direction * get_effective_move_speed() * _slow_factor, to_target)
+			_steer_planar(desired, minf(1.0, delta * 5.5))
+			_push_planar(_external_velocity)
+			_commit_motion(delta)
+			_track_stuck_recovery(delta, desired)
+			return
+		_commit_motion(delta)
+		return
 	var monitor_facing_ready := monitor_combat == null or (not monitor_combat.turning and (-global_basis.z).normalized().dot(to_target.normalized()) >= 0.97)
 	if arms_taker_combat != null and arms_taker_combat.try_chase_action(to_target, distance, delta):
 		return
@@ -2826,6 +3179,8 @@ func _get_player_in_proximity(radius: float) -> Node3D:
 func _is_ranged_style() -> bool:
 	if enemy_kind in ["ranged_caster", "summoner", "boss"]:
 		return true
+	if CRT.PROFILES.has(enemy_kind):
+		return str(_active_profile.get("crt_attack", "")) == "shot" or _active_profile.has("crt_support")
 	# 复刻怪的"手位"由**攻击骨架**推出，不再逐个列举 —— 第二批加了 21 只，
 	# 继续用白名单就要维护 33 行，且漏一只的后果是"远程怪走上前来贴脸"（很难看出来）。
 	# 判定依据：会往远处投弹 / 施法的走远程手位；扑、炸、撞、逃走近战手位。
@@ -2893,7 +3248,29 @@ func _uses_stationary_zombie_melee() -> bool:
 
 
 func _perform_attack(to_target: Vector3, distance: float) -> void:
-	if _narrative_holds_combat():
+	if _crt_power_phase != "active" or _narrative_holds_combat():
+		return
+	if _active_profile.has("crt_support"):
+		_crt_release_cast()
+		return
+	if _active_profile.has("crt_attack"):
+		_attack_timer = _resolve_attack_cooldown()
+		_last_attack_result = "miss"
+		if not is_instance_valid(_target) or distance > attack_range or not _has_line_of_sight(_target):
+			return
+		if _active_profile["crt_attack"] == "shot":
+			_fire_projectile(to_target, effective_contact_damage(), Color(1.0, 0.87, 0.18))
+			_last_attack_result = "committed"
+		else:
+			# The root basis also carries the presentation scale. The cone uses unit
+			# vectors on the ground plane so changing body size cannot change its angle.
+			var forward := Vector3(-global_basis.z.x, 0.0, -global_basis.z.z).normalized()
+			var direction := Vector3(to_target.x, 0.0, to_target.z).normalized()
+			if forward.dot(direction) >= cos(deg_to_rad(24.0)) and _target.has_method("take_damage"):
+				if _target.has_method("notify_attacked_by"):
+					_target.call("notify_attacked_by", self)
+				_target.call("take_damage", effective_contact_damage(), false, direction)
+				_last_attack_result = "hit"
 		return
 	# 自动化与技能预演允许传入显式方向而不绑定目标；实际近战命中仍要求
 	# 当前目标有效，避免悬空引用造成重复结算。
@@ -4089,6 +4466,33 @@ func reveal_disguise_now() -> void:
 	_reveal_disguise()
 
 
+## 感知共用入口：机械宝箱模型朝 +Z，其它怪物仍朝 -Z。
+func get_vision_forward() -> Vector3:
+	return global_basis.z if chest_mimic_combat != null else -global_basis.z
+
+
+func get_minimum_vision_range() -> float:
+	# 已展开的宝箱要能看见 7–10 m 扑击带，并留出射程之外的追击距离。
+	return MonsterVisionSystem3D.DEFAULT_VISION_RANGE if chest_mimic_combat != null else 0.0
+
+
+func activate_chest_mimic(model: RewardChestVisual3D, tier: String, opener: Player3D, opening_pounce: bool, yaw: float) -> void:
+	if chest_mimic_combat == null:
+		reveal_disguise_now()
+		return
+	if model != null:
+		chest_mimic_combat.attach(model)
+	else:
+		chest_mimic_combat.ensure_visual(tier)
+	chest_mimic_combat.activate(opener, opening_pounce, yaw)
+
+
+func prepare_restored_chest_mimic(tier: String) -> void:
+	if chest_mimic_combat != null:
+		chest_mimic_combat.cancel()
+		chest_mimic_combat.ensure_visual(tier)
+
+
 ## 游荡（枪精灵）：不贴脸，绕着房间中心的一个随机点飘，到点换目标。
 func _tick_egt_wander(delta: float) -> void:
 	var spec: Variant = _active_profile.get("wander", null)
@@ -4425,7 +4829,7 @@ func _explode() -> void:
 ## `_die()` + 自爆；而它反向炸到本怪时会被 `take_damage` 首行的 `ai_state == "dead"`
 ## 直接挡掉 ⇒ **不存在无限递归**。
 ## 仇恨不转移：怪物 AI 的目标只从 `player_3d` 组里取，故「怪炸怪」只掉血、不会互殴。
-func _detonate_death_explosion() -> void:
+func _detonate_death_explosion(show_visual := true) -> void:
 	var damage := int(_death_explosion.get("damage", 0))
 	var radius := maxf(0.5, float(_death_explosion.get("radius_m", 0.0)))
 	var sfx_radius := float(_death_explosion.get("sfx_radius_m", 20.0))
@@ -4433,7 +4837,7 @@ func _detonate_death_explosion() -> void:
 	if is_instance_valid(_death_warning_vfx):
 		_death_warning_vfx.detonate()
 		_death_warning_vfx = null
-	else:
+	elif show_visual:
 		_spawn_fat_death_burst()
 	if damage <= 0:
 		return
@@ -4570,6 +4974,7 @@ func take_damage(amount: int, critical := false, hit_direction := Vector3.ZERO, 
 	elif current_hp <= 0:
 		_die(DeathCause.LETHAL_DAMAGE)
 	else:
+		_start_crt_boot()
 		if AudioManager != null:
 			if critical:
 				AudioManager.play_crit_sfx()
@@ -4579,7 +4984,9 @@ func take_damage(amount: int, critical := false, hit_direction := Vector3.ZERO, 
 			_begin_elite_escape()
 		elif monitor_combat != null:
 			monitor_combat.on_damage(applied,critical,hit_knockback,interrupt_movement)
-		elif interrupt_movement and (enemy_kind != "fat_zombie03" or critical or hit_knockback >= 0.8 or applied >= max_hp * 0.08):
+		elif chest_mimic_combat != null:
+			chest_mimic_combat.on_hit(interrupt_movement and (critical or hit_knockback >= 0.8))
+		elif _crt_power_phase == "active" and interrupt_movement and (enemy_kind != "fat_zombie03" or critical or hit_knockback >= 0.8 or applied >= max_hp * 0.08):
 			transition_to("stagger")
 
 
@@ -4770,7 +5177,9 @@ func _tick_damage_over_time(delta: float) -> void:
 
 
 func transition_to(state_id: String, reason := "") -> bool:
-	if ai_state == "death_warning" and state_id not in ["death_warning", "dead"]:
+	if _crt_power_phase != "active" and state_id not in ["idle", "dormant", "death_warning", "dead", "defeated"]:
+		return false
+	if ai_state == "death_warning" and state_id not in ["death_warning", "dead"] and not (state_id in ["alert", "idle"] and reason == "crt_revived" and _crt_revived and current_hp > 0):
 		return false
 	if not VALID_STATES.has(state_id) or ai_state == "dead" and state_id != "dead":
 		return false
@@ -4795,6 +5204,9 @@ func transition_to(state_id: String, reason := "") -> bool:
 	# 不清就会看到「已经被打死的怪在半空中继续打三连发」。
 	# 只清这三种：`recovery → chase` 期间连发本来就要打完，那条不能动。
 	if state_id in ["stagger", "dormant", "death_warning", "dead"]:
+		if chest_mimic_combat != null and state_id in ["death_warning", "dead"]:
+			chest_mimic_combat.cancel()
+		_crt_cancel_cast(state_id != "stagger")
 		if monitor_combat != null and state_id in ["dormant", "dead"]:
 			monitor_combat.cancel_story_activation()
 		_pending_volleys.clear()
@@ -5053,7 +5465,10 @@ func get_state_snapshot() -> Dictionary:
 		"navigation_agent_ready": _navigation_agent != null,
 		"attack_token_channel": str(MonsterAIManager.get_enemy_snapshot(self).get("attack_token_channel", "")) if MonsterAIManager != null else "",
 		"behavior_role": _behavior_role(),
-		"component_snapshot": avatar.get_component_snapshot() if avatar != null else {},
+		"crt_power_phase": _crt_power_phase,
+		"crt_boot_elapsed": _crt_boot_elapsed,
+		"crt": {"role": crt_support_role(), "boosted": _crt_boost, "revive_pending": _crt_revive_pending, "revived": _crt_revived, "ring_cd": _crt_ring_cd, "ring_remaining": maxf(0.0, CRT.RING_DURATION - _crt_ring_elapsed) if _crt_ring_elapsed >= 0.0 else 0.0, "recruit_cd": _crt_recruit_cd, "serial": _crt_serial},
+		"component_snapshot": avatar.get_component_snapshot() if avatar != null else {}
 	}
 
 
@@ -5100,7 +5515,13 @@ func get_illumination_move_multiplier() -> float:
 
 
 func get_effective_move_speed() -> float:
-	return move_speed * get_illumination_move_multiplier() * _haste_factor
+	return move_speed * get_illumination_move_multiplier() * _haste_factor * (CRT.DISRUPT_FACTOR if _crt_boost else 1.0)
+
+
+func effective_contact_damage() -> int:
+	# A 光环已经在 `_crt_set_boost()` 中写入 contact_damage；这里不能再乘一次。
+	# 本函数只保留给 CRT 电流环和定向 CRT 攻击调用，避免 B 被 A 覆盖时变成 1.44 倍。
+	return contact_damage
 
 
 func get_attack_frequency_multiplier() -> float:
@@ -5586,6 +6007,10 @@ func _apply_unique_elite_attack_behavior(to_target: Vector3) -> void:
 
 
 func _behavior_role() -> String:
+	if _active_profile.has("crt_support"):
+		return "crt_support_%s" % str(_active_profile["crt_support"])
+	if _active_profile.has("crt_attack"):
+		return "crt_%s" % str(_active_profile["crt_attack"])
 	if _uses_stationary_zombie_melee():
 		return "stationary_melee"
 	return str({
@@ -5717,10 +6142,69 @@ func _begin_death_warning(remaining: float, duration: float) -> void:
 	_death_warning_vfx = _spawn_fat_death_burst(duration, duration - remaining)
 
 
+func _begin_crt_revive(remaining: float) -> void:
+	_crt_revive_pending = true
+	_crt_revive_clock_active = _runtime_ai_active
+	_crt_revive_layer = collision_layer
+	_crt_revive_mask = collision_mask
+	_death_warning_remaining_sec = remaining
+	_death_warning_duration_sec = CRT.REVIVE_TIME
+	current_hp = 0
+	_crt_set_boost(false)
+	_clear_fate_visuals()
+	transition_to("death_warning", "crt_revive_pending")
+	velocity = Vector3.ZERO
+	collision_layer = 0
+	collision_mask = 0
+	set_physics_process(false)
+	set_process(_crt_revive_clock_active)
+	if is_instance_valid(avatar):
+		avatar.visible = false
+	if is_instance_valid(_overhead_health_root):
+		_overhead_health_root.visible = false
+	for marker in _crt_markers.values():
+		if is_instance_valid(marker):
+			marker.hide()
+	_crt_mark("pending_revive", true, 0.9, Color(0.21, 0.64, 1.0), 0.07)
+
+
+func _finish_crt_revive() -> void:
+	var host := get_tree().current_scene
+	var landing := Vector3.INF
+	if host != null and host.has_method("find_crt_revive_position"):
+		landing = host.call("find_crt_revive_position", self) as Vector3
+	_crt_revive_pending = false
+	_crt_mark("pending_revive", false, 0.9, Color.WHITE, 0.07)
+	if not landing.is_finite():
+		_commit_death()
+		return
+	_crt_revived = true
+	_death_warning_remaining_sec = 0.0
+	_death_warning_duration_sec = 0.0
+	_fate_statuses.clear()
+	_fate_freeze_remaining = 0.0
+	global_position = landing
+	current_hp = maxi(1, ceili(max_hp * CRT.REVIVE_HP_RATIO))
+	collision_layer = _crt_revive_layer
+	collision_mask = _crt_revive_mask
+	if is_instance_valid(avatar):
+		avatar.visible = true
+	transition_to("alert" if _crt_power_phase == "active" else "idle", "crt_revived")
+	set_runtime_active(true)
+	if CRT.WAKE_VISUALS.has(enemy_kind):
+		_sync_crt_power_presentation()
+	health_changed.emit(self, current_hp, max_hp)
+	_spawn_effect("VFX-IMPACT-3D", 0.9)
+
+
 func _die(cause := DeathCause.OTHER) -> void:
 	if ai_state in ["dead", "defeated", "death_warning"] or _elite_defeat_active:
 		return
 	_death_cause = cause
+	var host := get_tree().current_scene
+	if cause == DeathCause.LETHAL_DAMAGE and not _crt_revived and not _vanish_requested and get_tree().get_node_count_in_group("crt_support_source") > 0 and host != null and host.has_method("can_crt_reserve_revive") and bool(host.call("can_crt_reserve_revive", self)) and _crt_covered_by("extend_time"):
+		_begin_crt_revive(CRT.REVIVE_TIME)
+		return
 	var warning := _death_warning_seconds()
 	if warning > 0.0 and not _vanish_requested:
 		_begin_death_warning(warning, warning)
@@ -5755,7 +6239,8 @@ func _commit_death() -> void:
 		return
 	_clear_fate_visuals()
 	transition_to("dead")
-	if AudioManager != null:
+	var crt_death := CRT.WAKE_VISUALS.has(enemy_kind)
+	if AudioManager != null and not crt_death:
 		AudioManager.play_enemy_die_sfx()
 	if elite_modifier_id == "Elite.SpawnOnDeath":
 		summon_requested.emit(self, 3)
@@ -5770,7 +6255,7 @@ func _commit_death() -> void:
 	# 规格非空 ⇒ 表现 + 伤害结算一起走；规格为空但本怪是胖子僵尸 ⇒ 只留**表现**
 	# （见 `_detonate_death_explosion`：视觉那一行不受 damage 影响）。
 	if not _death_explosion.is_empty():
-		_detonate_death_explosion()
+		_detonate_death_explosion(not crt_death)
 	elif _asset_kind() == "fat_zombie03":
 		_spawn_fat_death_burst()
 	# —— 远征03 复刻怪的死亡行为（2026-10-29）——
@@ -5785,10 +6270,8 @@ func _commit_death() -> void:
 		_perform_death_split()
 	collision_layer = 0
 	collision_mask = 0
-	# 死亡表现分两路：僵尸三兄弟**没有尸体** ⇒ 不进死亡显隐组
-	# （那个组是给 PlayerVision3D 管尸体显隐用的；没有尸体还留在组里只会留个空壳）。
+	# 短时死亡模型仍由视野系统管理；只有无模型死亡的僵尸不进该组。
 	var no_corpse := uses_no_corpse_death()
-	var goo_death := uses_goo_death_burst()
 	if not no_corpse:
 		add_to_group(GROUP_DEATH_VISUAL_3D)
 	_runtime_ai_active = false
@@ -5797,7 +6280,16 @@ func _commit_death() -> void:
 	set_process(true)
 	if _overhead_health_root != null:
 		_overhead_health_root.visible = false
-	if goo_death:
+	if crt_death:
+		velocity = Vector3.ZERO
+		_external_velocity = Vector3.ZERO
+		_external_timer = 0.0
+		for marker in _crt_markers.values():
+			if is_instance_valid(marker):
+				marker.hide()
+		if is_instance_valid(avatar):
+			avatar.begin_crt_death(_crt_power_phase == "active")
+	elif uses_goo_death_burst():
 		_spawn_goo_death_burst()
 	elif _asset_kind() != "fat_zombie03":
 		# 胖子僵尸的死亡表现已在上面的自爆分支里出过（表现 ≠ 玩法：不管有没有伤害规格）
@@ -5813,7 +6305,22 @@ func _commit_death() -> void:
 			scene.call("commit_roaming_elite_death", self, death_context)
 		else:
 			EliteRosterService.settle(elite_id, elite_encounter_instance_id, "killed", death_context)
-	if no_corpse:
+	if crt_death:
+		# `killed` is synchronous; the room must settle before the visual can retire.
+		if MonsterAIManager != null:
+			MonsterAIManager.unregister_enemy(self)
+		remove_from_group("enemy_3d")
+		remove_from_group("damageable_3d")
+		return
+	if chest_mimic_combat != null:
+		if MonsterAIManager != null:
+			MonsterAIManager.unregister_enemy(self)
+		remove_from_group("enemy_3d")
+		remove_from_group("damageable_3d")
+		var mimic_death_tween := create_tween()
+		mimic_death_tween.tween_interval(chest_mimic_combat.play_death() + 0.20)
+		mimic_death_tween.tween_callback(queue_free)
+	elif no_corpse:
 		# **去掉倒地动画**（业主 2026-10-14，两轮点名：先小僵尸/警察僵尸，再胖子僵尸）：
 		# 不再等 `get_formal_death_duration()` 把「dead」段（倒地）播完、也不再留尸体
 		# —— 模型本帧即收起、节点本帧回收，死亡表现完全交给各自的特效。
@@ -5842,6 +6349,8 @@ func _commit_death() -> void:
 ## 还会留一具尸体。这条缺口只有"按资产判"能补上：
 ## 长得像僵尸的，就该按僵尸的规矩死。
 func _asset_kind() -> String:
+	if chest_mimic_combat != null:
+		return "egt_mimic"
 	if arms_taker_combat != null:
 		return EliteArmsTakerCombat.ID
 	var proxied := EnemyAvatar3D.resolve_asset_kind(enemy_kind)
@@ -5852,7 +6361,7 @@ func _asset_kind() -> String:
 ## 本怪是否走「绿色方块爆开」死亡表现（小僵尸 / 警察僵尸，见 `GOO_DEATH_KINDS`）。
 ## 判据走 `_asset_kind()`：借了僵尸模型的复刻怪同样适用。
 func uses_goo_death_burst() -> bool:
-	return GOO_DEATH_KINDS.has(_asset_kind())
+	return not CRT.WAKE_VISUALS.has(enemy_kind) and GOO_DEATH_KINDS.has(_asset_kind())
 
 
 ## 本怪死亡后**没有尸体、也不播倒地动画**（僵尸三兄弟，见 `ZOMBIE_KINDS`）。
@@ -5860,7 +6369,7 @@ func uses_goo_death_burst() -> bool:
 ##   前者管「用哪个特效」，本函数管「要不要留一具躯干」。
 ## 胖子僵尸两条都为真值之一（自爆表现 + 不留尸体）。
 func uses_no_corpse_death() -> bool:
-	return ZOMBIE_KINDS.has(_asset_kind())
+	return chest_mimic_combat == null and not CRT.WAKE_VISUALS.has(enemy_kind) and ZOMBIE_KINDS.has(_asset_kind())
 
 
 ## 本怪是否为**战斗命中特效**的分流对象：打中它时用 FX01-20（`VFX-GOO-HIT-3D`，
@@ -5971,81 +6480,34 @@ func _ray_box_enter_distance(box: AABB, origin: Vector3, direction: Vector3) -> 
 ## 一旦把「第一次调用时算出来的盒子」缓存下来，就可能缓存到**只有占位件 / 只挂了一半**
 ## 的那一版 ⇒ 之后再也不重算，贴肉量按错误的体型算，特效时对时错（真渲染里表现为
 ## 「还是悬在壳边上」，而单测里因为调用时机不同却是对的 —— 两边永远对不上）。
-## 本函数只在**命中时**被调一次（不是每帧），树也浅（十来个节点），重算的开销可以忽略。
-##
-## ⚠ 而且**必须按命中高度切一层薄片**，不能用整只怪的包围盒（见 `_visual_local_slab_aabb`）。
-func _visual_local_aabb() -> AABB:
-	var box := AABB()
-	var has := false
-	for mesh_node in _collect_meshes(avatar):
-		if mesh_node.mesh == null:
-			continue
-		if not _is_shown_under_avatar(mesh_node):
-			continue
-		# 换算到本节点局部空间（去掉 Enemy3D 自身的缩放/旋转/位移）
-		var local := global_transform.affine_inverse() * mesh_node.global_transform * mesh_node.get_aabb()
-		if not has:
-			box = local
-			has = true
-		else:
-			box = box.merge(local)
-	return box
-
-
-## **命中高度处**的模型横截面包围盒（本节点局部空间，Y 只留一条薄带）。
-##
-## ⚠ 为什么不能直接用整只怪的包围盒：那是**全高**的并集 —— 只要头顶的丸子头往后凸一点、
-## 或者脚边有件宽东西，整盒的 Z 半宽就被它们撑到 0.62，而**胸口那一层**实际只有 0.33。
-## 于是「还差多少才贴到身上」被算小了 0.29m，特效停在壳边上 ——
-## **真渲染实拍就是这样**：解析读数说「距模型 0.000」，画面里特效却明显在圆柱壳外圈。
-## 判据与观感对不上的根因就在这：读者要的是「贴在**被打那一层**的肉上」。
-##
-## ⚠ 本函数只给「横截面」用（`_visual_local_hit_box` 会把 Y 换回全高）。
-## **不要**直接拿这条薄带去跑射线：薄带在 Y 上只有 ±0.21m，斜向的射线会在碰到侧面之前
-## 先从 Y 面穿出去 ⇒ 判成「打不到模型」⇒ 退让量掉成 0、落点重新悬空
-## （实测：零法线兜底的斜向射线因此差 0.354m）。
-func _visual_local_slab_aabb(local_y: float, band: float) -> AABB:
-	var low := local_y - band
-	var high := local_y + band
+## 一次命中只遍历一次当前可见网格。X/Z 按命中高度切片，Y 保留全高，
+## 层内没有可见件时回退到整盒。每次重新读取变换，兼容动作、换模与部件显隐。
+func _visual_local_aabb(local_y := INF) -> AABB:
+	var meshes: Array[MeshInstance3D] = []
+	_collect_meshes(avatar, meshes)
+	var inverse := global_transform.affine_inverse()
+	var full := AABB()
+	var has_mesh := false
 	var min_x := INF
 	var min_z := INF
 	var max_x := -INF
 	var max_z := -INF
-	for mesh_node in _collect_meshes(avatar):
-		if mesh_node.mesh == null:
+	for mesh_node in meshes:
+		if mesh_node.mesh == null or not _is_shown_under_avatar(mesh_node):
 			continue
-		if not _is_shown_under_avatar(mesh_node):
-			continue
-		var local := global_transform.affine_inverse() * mesh_node.global_transform * mesh_node.get_aabb()
-		# 该件的 Y 区间与这条薄带不重叠 ⇒ 它长在别的高度上，不属于这一层的体型
-		if local.position.y + local.size.y < low or local.position.y > high:
+		var local := inverse * mesh_node.global_transform * mesh_node.get_aabb()
+		full = full.merge(local) if has_mesh else local
+		has_mesh = true
+		if local.end.y < local_y - HIT_EFFECT_SLAB_BAND_M or local.position.y > local_y + HIT_EFFECT_SLAB_BAND_M:
 			continue
 		min_x = minf(min_x, local.position.x)
 		min_z = minf(min_z, local.position.z)
-		max_x = maxf(max_x, local.position.x + local.size.x)
-		max_z = maxf(max_z, local.position.z + local.size.z)
-	if min_x > max_x or min_z > max_z:
-		# 这一层没有任何可视件（例如命中点高过头顶）⇒ 退回整只怪的包围盒
-		return _visual_local_aabb()
-	return AABB(
-		Vector3(min_x, low, min_z),
-		Vector3(maxf(0.001, max_x - min_x), maxf(0.001, band * 2.0), maxf(0.001, max_z - min_z))
-	)
-
-
-## 射线求交用的「命中盒」：**X/Z 取命中高度那一层的横截面**，**Y 用整只怪的全高**。
-##
-## 两个空间各取所需，缺一不可：
-##   · X/Z 用横截面 ⇒ 贴肉量按「被打那一层的肉有多宽」算（而不是被头顶/脚部的宽件撑大后算小）；
-##   · Y 用全高     ⇒ 斜向射线不会在碰到侧面之前先从薄带的上/下面穿出去。
-func _visual_local_hit_box(local_y: float, band: float, full: AABB) -> AABB:
-	var slab := _visual_local_slab_aabb(local_y, band)
-	return AABB(
-		Vector3(slab.position.x, full.position.y, slab.position.z),
-		Vector3(slab.size.x, full.size.y, slab.size.z)
-	)
-
-
+		max_x = maxf(max_x, local.end.x)
+		max_z = maxf(max_z, local.end.z)
+	if min_x > max_x:
+		return full
+	return AABB(Vector3(min_x, full.position.y, min_z),
+		Vector3(maxf(0.001, max_x - min_x), full.size.y, maxf(0.001, max_z - min_z)))
 ## 该网格是否**真的在画**：自身可见，且直到 `avatar`（不含）之前的每一层祖先都可见。
 ## ⚠ 必须滤两层（都踩过坑）：
 ##   ① 占位件（`_core` / `_shell` / `_appendages`）在挂上正式模型后会被隐藏，网格数据还在 ——
@@ -6075,20 +6537,16 @@ func _visual_world_aabb() -> AABB:
 ## 太厚又会把别的高度上的宽件算进来（回到整盒的老问题）。0.30m ≈ 躯干一层。
 func _visual_world_hit_box(hit_point: Vector3) -> AABB:
 	var local_point := global_transform.affine_inverse() * hit_point
-	return global_transform * _visual_local_hit_box(
-		local_point.y, HIT_EFFECT_SLAB_BAND_M, _visual_local_aabb()
-	)
+	return global_transform * _visual_local_aabb(local_point.y)
 
 
-func _collect_meshes(root: Node) -> Array[MeshInstance3D]:
-	var found: Array[MeshInstance3D] = []
+func _collect_meshes(root: Node, found: Array[MeshInstance3D]) -> void:
 	if root == null:
-		return found
+		return
 	if root is MeshInstance3D:
 		found.append(root as MeshInstance3D)
 	for child in root.get_children():
-		found.append_array(_collect_meshes(child))
-	return found
+		_collect_meshes(child, found)
 
 
 ## 生成 FX01-19 `VFX-ZOMBIE-GOO-DEATH-3D`：出生点取**胸口**（与 `_spawn_effect` 同口径），
@@ -6664,6 +7122,8 @@ func _clear_fate_visuals() -> void:
 	_fate_visuals.clear()
 
 func _exit_tree() -> void:
+	if chest_mimic_combat != null:
+		chest_mimic_combat.cancel()
 	_cancel_death_warning_vfx()
 	if monitor_combat != null:
 		monitor_combat.cancel_story_activation()

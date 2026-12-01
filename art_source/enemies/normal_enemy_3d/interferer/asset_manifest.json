@@ -3,10 +3,23 @@
   "slug": "interferer",
   "display_name": "干扰者",
   "category": "敌人",
-  "version": "v001",
-  "production_status": "Blender源已完成",
+  "version": "v002",
+  "production_status": "原型已接入",
   "design_doc": "docs/v0.1/design/干扰者设计.md",
-  "source":{"path":"enm_interferer_model_actions_v001.blend","sha256":"248deb24f37e7a5f9675a518cf3ac63b920652581380beeb5c5e21e882268edd"},
+  "gameplay_design": {
+    "revision": "r2",
+    "status": "design_only",
+    "role": "support",
+    "support_radius_m": 10,
+    "disrupt": {"scale_multiplier": 1.2, "damage_multiplier": 1.2, "max_hp_multiplier": 1.2, "move_speed_multiplier": 1.2, "stacks": false, "receiver_vfx": "red_fault_outline"},
+    "recruit": {"enemy_ids": ["crt_lasher", "crt_shooter"], "units_per_success": 1, "interval_sec": null, "weights": null, "max_live_per_caster": null, "receiver_vfx": "green_connection_marker"},
+    "extend_time": {"revive_delay_sec": 5, "max_revives_per_unit": 1, "revive_hp_ratio": null, "receiver_vfx": "blue_rewind_ring"},
+    "proximity_electric_ring": {"variants": ["interferer_a", "interferer_b", "interferer_c"], "duration_sec": 3, "cooldown_sec": 10, "cooldown_starts_on": "release", "trigger_radius_m": null, "effect_radius_m": null, "damage": null, "hit_interval_sec": null}
+  },
+  "source":{"path":"enm_interferer_model_actions_v002.blend","sha256":"7a75e9445f06fe73f2967574535808b7ad227bae96aeb1391a7299d8b29057d5"},
+  "wake": {"scene_pattern":"WAKE <logical_id>","fps":24,"crt_off":[1,13],"crt_boot":[16,52],"runtime_glb_pattern":"res://assets/art/enemies/normal_enemy_3d/interferer/components/enm_<logical_id>_wake.glb","sha256":{"interferer_a":"d48aa9f05afbd2c1f2b10b8dbb6479faca871501056a863e6d511b4234eb831f","interferer_b":"dcc3f23d695e48956ad63a521e480d1b1e5e80f87a96fcd5b075cf01e126c37c","interferer_c":"689eac1db28e8bba9a001b821ec995a4bfb27c6ef0f98fea39e005634b4dcf3b"},"combat_clips_imported":["crt_idle","crt_move","crt_attack"],"crt_attack_source":"cast_geometry_only","death_clip_imported":false},
+  "runtime_screen": "res://assets/shaders/crt_enemy_screen.gdshader",
+  "runtime_death": {"presentation":"in_place_screen_stack_collapse","duration_sec":0.95,"source_clip":null},
   "derived_from":{"asset_id":"CHR-NPC-CHANNEL-MANAGER","version":"v002","source_crt_ids":[5,2,6,1,10,9],"reused":["rigid housing assemblies and controls","curved screen geometry","status LEDs","CRT signal node graph"],"excluded":["fixed base","anchoring feeds","NPC animation and logic"]},
   "root": "ROOT_干扰者_原地",
   "origin": "centred at floor datum",
@@ -24,5 +37,6 @@
     "crt_interferer_b.png": "db6f92e921b43f0d759bc68d831f31ba60e40c19c01d83cf76806bd10788e390",
     "crt_interferer_c.png": "d853a2c033d59a074a163798eee80ed2d8aca5adfa43ea99d2676b315183ddb5"
   },
-  "runtime":{"godot_prefab":null,"godot_imported":false,"in_spawn_pool":false,"gameplay_skill_implemented":false}
+  "runtime":{"godot_prefab":null,"godot_imported":false,"wake_integrated":true,"in_spawn_pool":false,"gameplay_skill_implemented":true,"receiver_vfx_implemented":true,"proximity_electric_ring_implemented":true,"implementation_scope":"Enemy3D + MonsterInjector + Dungeon3D; wake clips imported separately; combat clips and formal skill VFX not imported; no formal prefab or spawn-pool registration"},
+  "ledger_registration":{"domain":"enemies","status":"registered","sheet":"资产主表","rows":{"ENM-INTERFERER-A":68,"ENM-INTERFERER-B":69,"ENM-INTERFERER-C":70},"ledger_revision":"v0.1.65","design_revision":"r2"}
 }

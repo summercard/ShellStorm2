@@ -12,9 +12,8 @@ signal game_save_reset_resolved(result: Dictionary)
 const ReturnAction = preload("res://src/ui/unstuck/ReturnToBaseAction.gd")
 const TRAINING_RANGE_SCENE_PATH := "res://scenes/TrainingRange3D.tscn"
 
-const TEST_EXPEDITION_ID := "99"
 const EXPEDITION_LOADING_SCENE := "res://scenes/ExpeditionLoadingScreen.tscn"
-const EXPEDITION_99_LABEL := "远征99（测试）"
+const EXPEDITION_TEST_LABELS := {"99": "远征99（测试）", "expedition_00": "远征00（测试）"}
 
 const AA_MODES := ["off", "fxaa", "msaa_2x", "msaa_4x", "msaa_8x", "taa"]
 const AA_LABELS := ["关闭", "FXAA（快速）", "MSAA 2×", "MSAA 4×", "MSAA 8×", "TAA（高档推荐）"]
@@ -76,7 +75,9 @@ var _toggle_nodes: Dictionary = {}
 var _syncing_controls := false
 var _reset_in_progress := false
 var _return_to_base_request_in_progress := false
-var _expedition_99_departing := false
+var expedition_00_button: Button
+var _expedition_test_buttons: Dictionary[String, Button] = {}
+var _expedition_test_departing := false
 var _main_entry_request_id := -1
 ## 是否以「主页设置」上下文复用本覆盖层（主代理临时 reparent 到主页 CanvasLayer）。
 var _entry_settings_context := false
@@ -98,7 +99,7 @@ func _ready() -> void:
 	return_to_base_button.pressed.connect(_request_return_to_base, CONNECT_DEFERRED)
 	scene_testing_button.pressed.connect(_show_scene_testing_page)
 	training_range_button.pressed.connect(_request_training_range, CONNECT_DEFERRED)
-	expedition_99_button.pressed.connect(_request_expedition_99, CONNECT_DEFERRED)
+	_setup_expedition_test_buttons()
 	scene_testing_back_button.pressed.connect(_show_main_page)
 	reset_game_save_button.pressed.connect(_request_game_save_reset)
 	reset_game_save_dialog.confirmed.connect(_confirm_game_save_reset)
@@ -108,7 +109,7 @@ func _ready() -> void:
 	_setup_graphics_controls()
 	_setup_input_controls()
 	_apply_prism_pause_style()
-	_refresh_expedition_99_action()
+	_refresh_expedition_test_actions()
 	_main_page_title_default_text = main_page_title.text
 	_resume_button_default_text = resume_button.text
 
@@ -191,7 +192,7 @@ func _apply_entry_settings_overrides() -> void:
 	training_range_button.visible = false
 	training_range_hint.visible = false
 	scene_testing_hint.visible = false
-	_set_expedition_99_visible(false)
+	_refresh_expedition_test_actions()
 	reset_game_save_button.visible = false
 	reset_game_save_hint.visible = false
 	main_page_title.text = "设置"
@@ -416,7 +417,8 @@ func _style_prism_scene_testing_page() -> void:
 	var rule_node := scene_testing_page.get_node_or_null("Rule") as HSeparator
 	if rule_node != null:
 		rule_node.add_theme_stylebox_override("separator", _make_prism_separator_style(0.28))
-	var scene_testing_rows: Array = [training_range_button, expedition_99_button]
+	var scene_testing_rows: Array = [training_range_button]
+	scene_testing_rows.append_array(_expedition_test_buttons.values())
 	for button in scene_testing_rows:
 		if button == null:
 			continue
@@ -716,7 +718,7 @@ func _show_main_page() -> void:
 	UIFX.switch_page_fade(main_page)
 	_refresh_return_to_base_action()
 	_refresh_training_range_action()
-	_refresh_expedition_99_action()
+	_refresh_expedition_test_actions()
 	if center.visible:
 		graphics_button.grab_focus()
 		_stagger_main_page_rows()
@@ -730,7 +732,7 @@ func _show_scene_testing_page() -> void:
 	scene_testing_page.visible = true
 	UIFX.switch_page_fade(scene_testing_page)
 	_refresh_training_range_action()
-	_refresh_expedition_99_action()
+	_refresh_expedition_test_actions()
 	training_range_button.grab_focus()
 
 
@@ -1070,7 +1072,19 @@ func _request_training_range() -> void:
 		training_range_hint.modulate = Color(1.0, 0.40, 0.30)
 
 
-func _expedition_99_host() -> Node:
+func _setup_expedition_test_buttons() -> void:
+	expedition_00_button = Button.new()
+	expedition_00_button.name = "Expedition00Button"
+	expedition_00_button.hide()
+	scene_testing_page.add_child(expedition_00_button)
+	scene_testing_page.move_child(expedition_00_button, expedition_99_button.get_index() + 1)
+	_expedition_test_buttons = {"99": expedition_99_button, "expedition_00": expedition_00_button}
+	for level_id in _expedition_test_buttons:
+		var button := _expedition_test_buttons[level_id]
+		button.pressed.connect(_request_expedition_test.bind(level_id), CONNECT_DEFERRED)
+
+
+func _expedition_test_host() -> Node:
 	if not OS.has_feature("editor") or _entry_settings_context:
 		return null
 	var host := _get_game_root()
@@ -1079,22 +1093,22 @@ func _expedition_99_host() -> Node:
 	return host if bool(host.call("can_launch_expedition_test_from_pause")) else null
 
 
-func _set_expedition_99_visible(available: bool) -> void:
-	expedition_99_button.visible = available
-	var rule := expedition_99_button.get_meta("prism_row_rule", null) as Control
-	if is_instance_valid(rule):
-		rule.visible = available
+func _refresh_expedition_test_actions() -> void:
+	var available := _expedition_test_host() != null
+	for level_id in _expedition_test_buttons:
+		var button := _expedition_test_buttons[level_id]
+		button.visible = available
+		button.disabled = _expedition_test_departing
+		button.text = EXPEDITION_TEST_LABELS[level_id]
+		var rule := button.get_meta("prism_row_rule", null) as Control
+		if is_instance_valid(rule):
+			rule.visible = available
 
 
-func _refresh_expedition_99_action() -> void:
-	_set_expedition_99_visible(_expedition_99_host() != null)
-	expedition_99_button.disabled = _expedition_99_departing
-	expedition_99_button.text = EXPEDITION_99_LABEL
-
-
-func _request_expedition_99() -> void:
-	var host := _expedition_99_host()
-	if host == null or not is_pause_open() or not main_page.visible or _expedition_99_departing:
+func _request_expedition_test(level_id: String) -> void:
+	var button := _expedition_test_buttons.get(level_id) as Button
+	var host := _expedition_test_host()
+	if host == null or button == null or not button.is_visible_in_tree() or not is_pause_open() or _expedition_test_departing:
 		return
 	if (
 		not Global.is_only_pause_reason("manual") or NarrativeDirector.is_playing()
@@ -1103,25 +1117,26 @@ func _request_expedition_99() -> void:
 		or not GameEntryFlow.peek_pending_entry().is_empty()
 		or not GameDesignConfig.pending_expedition_level_id.is_empty()
 	):
-		_expedition_99_error("当前有演出或场景切换，不能出发。")
+		_expedition_test_error(level_id, "当前有演出或场景切换，不能出发。")
 		return
-	var target := GameDesignConfig.expedition_level_scene(TEST_EXPEDITION_ID)
+	var entry := GameDesignConfig.expedition_level(level_id)
+	var target := str(entry.get("scene_3d", ""))
 	if (
-		target.is_empty() or not BaseManager.is_expedition_level_unlocked(TEST_EXPEDITION_ID)
+		target.is_empty() or not BaseManager.is_expedition_level_unlocked(level_id)
 		or not ResourceLoader.exists(target, "PackedScene")
 		or not ResourceLoader.exists(EXPEDITION_LOADING_SCENE, "PackedScene")
 	):
-		_expedition_99_error("远征99无法加载。")
+		_expedition_test_error(level_id, "关卡无法加载。")
 		return
-	_expedition_99_departing = true
-	expedition_99_button.disabled = true
+	_expedition_test_departing = true
+	_refresh_expedition_test_actions()
 	var ticket := ExpeditionDepartureService.prepare(host, ExpeditionEntryContext.BASE)
 	if not bool(ticket.get("success", false)):
-		_expedition_99_error(str(ticket.get("message", "出发失败。")))
+		_expedition_test_error(level_id, str(ticket.get("message", "出发失败。")))
 		return
-	if not GameDesignConfig.select_expedition_level(TEST_EXPEDITION_ID):
+	if not GameDesignConfig.select_expedition_level(level_id):
 		var restored := ExpeditionDepartureService.rollback(ticket)
-		_expedition_99_error("远征99未登记。" if restored else "出发失败，原行动存档未能恢复。")
+		_expedition_test_error(level_id, "关卡未登记。" if restored else "出发失败，原行动存档未能恢复。")
 		return
 	var request_id := GameEntryFlow.request_gameplay_entry(GameEntryFlow.REASON_MISSION_OPERATIONS_TELEPORT)
 	set_paused(false)
@@ -1130,14 +1145,16 @@ func _request_expedition_99() -> void:
 	GameEntryFlow.cancel_request(request_id)
 	var restored := ExpeditionDepartureService.rollback(ticket)
 	set_paused(true)
-	_expedition_99_error("读取界面加载失败，请重试。" if restored else "读取失败，原行动存档未能恢复。")
+	_show_scene_testing_page()
+	_expedition_test_error(level_id, "读取界面加载失败，请重试。" if restored else "读取失败，原行动存档未能恢复。")
 
 
-func _expedition_99_error(message: String) -> void:
-	_expedition_99_departing = false
-	expedition_99_button.disabled = false
-	expedition_99_button.text = EXPEDITION_99_LABEL + " · " + message
-	expedition_99_button.grab_focus()
+func _expedition_test_error(level_id: String, message: String) -> void:
+	_expedition_test_departing = false
+	_refresh_expedition_test_actions()
+	var button := _expedition_test_buttons[level_id]
+	button.text = EXPEDITION_TEST_LABELS[level_id] + " · " + message
+	button.grab_focus()
 
 
 func _restore_high_defaults() -> void:

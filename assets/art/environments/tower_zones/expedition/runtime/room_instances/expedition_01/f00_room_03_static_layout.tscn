@@ -20,7 +20,7 @@
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/ceiling_deck_5m/ceiling_deck_5m_root_top3d.tscn" id="18_orr6q"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/corner_guard/corner_guard_root_top3d.tscn" id="24_oxt5l"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/floor_service/floor_service_root_top3d.tscn" id="25_qwgjm"]
-[ext_resource type="PackedScene" path="res://assets/art/props/dungeon_3d/prp_wasteland_light_root_top3d.tscn" id="27_kjigu"]
+[ext_resource type="PackedScene" uid="uid://l8uuoqhv7onl" path="res://assets/art/props/dungeon_3d/prp_wasteland_light_root_top3d.tscn" id="27_kjigu"]
 [ext_resource type="PackedScene" path="res://assets/art/props/dungeon_3d/prp_room_light_switch_root_top3d.tscn" id="29_p5bs5"]
 [ext_resource type="PackedScene" uid="uid://240efj44ame1" path="res://assets/art/environments/tower_zones/expedition/runtime/common_components/secret_door/secret_door_root_top3d.tscn" id="31_35a3r"]
 
@@ -729,3 +729,27 @@ metadata/secret_pair_id = 0
 metadata/secret_role = "entry"
 metadata/secret_door_position_source = "authored"
 metadata/secret_door_position_kept_manual = true
+
+[node name="东南暖色轮廓灯3" type="OmniLight3D" parent="." unique_id=441921805]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.243158, 5.6821632, -1.7974253)
+light_color = Color(0.73266476, 0.0024106046, 3.85046e-07, 1)
+light_energy = 0.209
+shadow_enabled = true
+omni_range = 7.491
+omni_attenuation = -2.612
+
+[node name="东南暖色轮廓灯2" type="OmniLight3D" parent="." unique_id=434301189]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.539708, 3.6736789, 7.910228)
+light_color = Color(0.41113928, 0.49185723, 0.6006392, 1)
+light_energy = 0.209
+shadow_enabled = true
+omni_range = 5.612
+omni_attenuation = -2.473
+
+[node name="东南暖色轮廓灯" type="OmniLight3D" parent="." unique_id=453760027]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.105673, 5.949127, -2.0163016)
+light_color = Color(0.84050864, 0.22804025, 0.25952944, 1)
+light_energy = 0.209
+shadow_enabled = true
+omni_range = 7.491
+omni_attenuation = -2.612

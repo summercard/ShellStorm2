@@ -2,9 +2,9 @@ extends Node
 ## 开场页舞台灯专项。
 ##
 ## 这条验收钉的是几件容易悄悄退化的事：
-##   1. 光柱/光斑不能退化成真实 Light3D —— 一旦混进去就会真的照亮基地，
-##      而画面上"看起来差不多"，肉眼查不出来。
-##   2. 光斑半径必须等于光柱底半径 —— 改一边忘另一边会露出错位的亮圈。
+##   1. 主页默认不创建角色聚光、面光或舞台组。显式开启时，光柱和光斑走网格，
+##      仅 StageKeyLight 照亮地面。
+##   2. 光柱底半径不得超过光斑半径。
 ##   3. 进游戏（start_game / skip_to_gameplay / 节点异常卸载）后默认必须释放干净，
 ##      否则它会跟着玩家进基地，成为一盏永远打在天花板上的灯。
 ##   4. 关掉之后必须能再开回来：这是「随时开」的契约，不能是一次性的。
@@ -17,6 +17,7 @@ const STAGE_NODE_NAME := "MainEntryStageLight"
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var failures: Array[String] = []
+	await _verify_default_lighting_off(failures)
 	await _verify_stage_light(failures)
 	await _verify_entry_vignette(failures)
 	await _verify_dismiss_animation(failures)
@@ -25,7 +26,7 @@ func _ready() -> void:
 	await _verify_toggle_after_game_started(failures)
 	await _verify_get_active_entry(failures)
 	if failures.is_empty():
-		print("MAIN_ENTRY_STAGE_LIGHT_OK: geometry-only beam+pool+keylight, animated collapse on entry, re-openable anytime")
+		print("MAIN_ENTRY_STAGE_LIGHT_OK: default off, opt-in stage and cleanup, manual reopening")
 		get_tree().quit(0)
 		return
 	for failure in failures:
@@ -33,8 +34,25 @@ func _ready() -> void:
 	get_tree().quit(1)
 
 
-func _verify_stage_light(failures: Array[String]) -> void:
+func _verify_default_lighting_off(failures: Array[String]) -> void:
 	var ctx := await _present_entry(failures)
+	if ctx.is_empty():
+		return
+	var entry: MainEntryScreen3D = ctx["entry"]
+	var player: Player3D = ctx["player"]
+	_expect(entry.screen.visible, "默认关灯不应隐藏主页", failures)
+	for light_name in ["MainEntryCharacterSpotlight", "MainEntryCharacterFaceFill", STAGE_NODE_NAME]:
+		_expect(find_child(light_name, true, false) == null, "主页默认创建了灯光节点 %s" % light_name, failures)
+	_expect(not entry.is_stage_light_enabled(), "主页舞台灯默认应为关闭", failures)
+	entry.start_game()
+	await get_tree().create_timer(MainEntryScreen3D.TRANSITION_DURATION_S + 0.1).timeout
+	_expect(not entry.is_camera_override_active(), "默认关灯时未完成开始游戏交接", failures)
+	_expect(not _tree_has_stage_light(), "默认关灯时开始游戏仍创建了舞台灯", failures)
+	_teardown(entry, player)
+
+
+func _verify_stage_light(failures: Array[String]) -> void:
+	var ctx := await _present_entry(failures, true)
 	if ctx.is_empty():
 		return
 	var entry: MainEntryScreen3D = ctx["entry"]
@@ -265,7 +283,7 @@ func _verify_entry_vignette(failures: Array[String]) -> void:
 
 
 func _verify_stage_removed_on_start(failures: Array[String]) -> void:
-	var ctx := await _present_entry(failures)
+	var ctx := await _present_entry(failures, true)
 	if ctx.is_empty():
 		return
 	var entry: MainEntryScreen3D = ctx["entry"]
@@ -285,7 +303,7 @@ func _verify_stage_removed_on_start(failures: Array[String]) -> void:
 ## 收灯动画存在性：这是主人明确要求的「很快但必须有」。
 ## 光靠「最终消失了」无法区分「有动画」和「直接硬删」，所以必须抓过程中间态。
 func _verify_dismiss_animation(failures: Array[String]) -> void:
-	var ctx := await _present_entry(failures)
+	var ctx := await _present_entry(failures, true)
 	if ctx.is_empty():
 		return
 	var entry: MainEntryScreen3D = ctx["entry"]
@@ -356,7 +374,7 @@ func _find_stage_light() -> Node3D:
 
 
 func _verify_stage_removed_on_skip(failures: Array[String]) -> void:
-	var ctx := await _present_entry(failures)
+	var ctx := await _present_entry(failures, true)
 	if ctx.is_empty():
 		return
 	var entry: MainEntryScreen3D = ctx["entry"]
@@ -373,7 +391,7 @@ func _verify_stage_removed_on_skip(failures: Array[String]) -> void:
 	_teardown(entry, player)
 
 
-func _present_entry(failures: Array[String]) -> Dictionary:
+func _present_entry(failures: Array[String], enable_intro_lighting := false) -> Dictionary:
 	var player := PLAYER_SCENE.instantiate() as Player3D
 	add_child(player)
 	# 这里没有地板，Player3D 会在 _physics_process 里一直自由下落。
@@ -383,6 +401,8 @@ func _present_entry(failures: Array[String]) -> Dictionary:
 	await get_tree().process_frame
 	var entry := ENTRY_SCENE.instantiate() as MainEntryScreen3D
 	entry.auto_present_when_player_found = false
+	if enable_intro_lighting:
+		entry.intro_lighting_enabled = true
 	add_child(entry)
 	await get_tree().process_frame
 	if not entry.present(player):

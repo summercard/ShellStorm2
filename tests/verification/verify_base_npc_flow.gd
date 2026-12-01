@@ -4,7 +4,7 @@ extends Node
 ## 覆盖范围（每条失败单独报错，不合并）：
 ##   A01–A05 真实 99F 基地接入与内容目录；A06–A14b 模型/全绿/面饰/落地/体型同口径/头顶分层/无自发光；
 ##   A15–A18 巡逻与朝向；A19 净空；A20–A25b 交互半径/提示/白点退役/搭话定住与转向/对话推进收起/恢复巡逻；
-##   A26 塔楼只读投影。
+##   A26 塔楼只读投影；A27–A30 99F 三条路线净空、切换、停留动作、闲语和演出抢占。
 ##
 ## ⚠️ 场景口径：**必须加载 `TowerDescent3D.tscn`**，不是 `BaseWorld3D.tscn`。
 ##   前者是正式 99F 基地（`facility` 房间），后者是旧的"基地与荒野"兼容场景
@@ -528,7 +528,95 @@ func _run(failures: Array[String]) -> void:
 			if not projected.has(key):
 				failures.append("A26 NPC snapshot is missing key 『%s』" % key)
 
+	_verify_ambient(tower, npc, failures)
 	_finish_now(tower, failures)
+
+
+func _verify_ambient(tower: TowerDescent3D, npc: NpcCharacter3D, failures: Array[String]) -> void:
+	var routes: Array[Dictionary] = npc.get("_ambient_routes")
+	if routes.size() != 3:
+		failures.append("A27 expected three official routes, got %d" % routes.size())
+		return
+	var space := npc.get_world_3d().direct_space_state
+	var clearance := CapsuleShape3D.new()
+	clearance.radius = 0.43
+	clearance.height = 1.25
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = clearance
+	query.collision_mask = 1
+	query.exclude = [tower.player.get_rid()]
+	var hub: Vector3 = routes[0]["points"][0]
+	for route in routes:
+		var points: Array = route["points"]
+		for index in points.size():
+			var start: Vector3 = points[index]
+			var end: Vector3 = points[(index + 1) % points.size()]
+			var count := ceili(start.distance_to(end) / 0.20)
+			for step in range(count + 1):
+				var p := start.lerp(end, float(step) / count)
+				var floor_ray := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.25, p - Vector3.UP * 0.25, 1, query.exclude)
+				var floor_hit := space.intersect_ray(floor_ray)
+				query.transform = Transform3D(Basis.IDENTITY, p + Vector3.UP * 0.68)
+				var hits := space.intersect_shape(query, 1)
+				if floor_hit.is_empty() or absf(floor_hit.position.y - p.y) > 0.08 or not hits.is_empty():
+					failures.append("A27 missing floor or blocked route %s at %s (%s)" % [route["id"], p, hits])
+					break
+	var rng: RandomNumberGenerator = npc.get("_ambient_rng")
+	rng.seed = 990099
+	var seen := {}
+	var previous := str(npc.get_snapshot()["ambient_route_id"])
+	var switch_count := 0
+	var head := npc.get_node("VisualRoot/BunnyRig/HeadJoint") as Node3D
+	var hand := npc.get_node("VisualRoot/BunnyRig/HandRoot/HandJointR") as Node3D
+	var rest_hand: Vector3 = npc.get("_base_hand_r")
+	for _step in 2500:
+		npc._process(0.05)
+		var snap := npc.get_snapshot()
+		var current := str(snap["ambient_route_id"])
+		if current != previous:
+			if npc.global_position.distance_to(hub) > NpcCharacter3D.ARRIVE_EPSILON + 0.01:
+				failures.append("A28 route changed away from its common hub")
+			previous = current
+			switch_count += 1
+		var behavior := str(snap["ambient_behavior"])
+		if bool(snap["moving"]) or behavior.is_empty():
+			continue
+		if (behavior == "listen" and head.rotation.z > 0.10) \
+			or (behavior == "inspect" and head.rotation.x < -0.14) \
+			or (behavior == "stretch" and hand.position.y > rest_hand.y + 0.08):
+			seen[behavior] = true
+	if switch_count < 5 or seen.size() != 3:
+		failures.append("A28 expected all three stationary gestures and at least five switches: %s / %d" % [seen, switch_count])
+	# 在腰以上超过一层的玩家不触发。按相同主停点，分别检查合法旁听和剧情抢占。
+	for _step in 400:
+		if not str(npc.get_snapshot()["ambient_behavior"]).is_empty() and float(npc.get("_dwell_left")) > 1.0:
+			break
+		npc._process(0.05)
+	var behavior := str(npc.get_snapshot()["ambient_behavior"])
+	var listener := tower.player
+	var nearby := npc.global_position + Vector3(3.0, 0.0, 0.0)
+	listener.global_position = nearby + Vector3.UP * 4.0
+	npc.set("_ambient_cooldown", 0.0)
+	npc._process(0.05)
+	if not str(npc.get_snapshot()["ambient_bark"]).is_empty():
+		failures.append("A29 ambient line crossed floors")
+	listener.global_position = nearby
+	npc._process(0.05)
+	var line := str(npc.get_snapshot()["ambient_bark"])
+	var bark := npc.get_scripted_dialogue_carrier()
+	if not NpcCatalog.get_ambient_lines(NPC_ID, behavior).has(line) or bark.is_indicator_active() or DialogueUI.is_active() or npc.get_current_line() != "":
+		failures.append("A29 ambient text must come from the behavior pool, only in the overhead bubble: %s / %s" % [behavior, line])
+	var cooldown := float(npc.get("_ambient_cooldown"))
+	if cooldown < 22.0 or cooldown > 38.0:
+		failures.append("A29 ambient cooldown is outside the promised interval")
+	npc.begin_scripted_appearance(npc.global_position, nearby)
+	if bark.is_speaking() or not str(npc.get_snapshot()["ambient_bark"]).is_empty():
+		failures.append("A30 scripted takeover did not immediately cancel the ambient line")
+	npc.set("_ambient_cooldown", 0.0)
+	npc._process(0.05)
+	if bark.is_speaking() or not str(npc.get_snapshot()["ambient_behavior"]).is_empty():
+		failures.append("A30 ambient behavior ran during scripted takeover")
+	npc.end_scripted_appearance()
 
 
 func _is_under_face_mask(node: Node) -> bool:

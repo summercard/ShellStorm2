@@ -148,6 +148,9 @@ const PLAIN_DOOR_AUTO_CLOSE_WAIT_S := 2.4
 
 var _failures: Array[String] = []
 var _checks := 0
+var _walk_camera_samples := 0
+var _walk_camera_crossings: Array[String] = []
+const OFFICE_ROUTE_PATH := "Blocks/Stairs/OfficeNorthPassage"
 
 ## 「98F 之下还有没有层」—— 由运行时 `_floor_room_ids` 实测得出，不读常量：
 ## TowerDescent3D.DEEPEST_PLANNED_FLOOR 被砍到 98 时，97F 不再进 `_floor_room_ids`。
@@ -172,6 +175,29 @@ func _ready() -> void:
 	var committed := tower.generate_through_floor_for_test(FLOOR_NUMBER)
 	await _settle()
 	_check(committed, "generate_through_floor_for_test(%d) 返回 false" % FLOOR_NUMBER)
+
+	if "--f97-cable-route-only" in OS.get_cmdline_user_args():
+		await _check_f97_cable_route(tower)
+		_finish("")
+		return
+	if "--stair-camera-pose-only" in OS.get_cmdline_user_args():
+		await _check_stair_final_poses(tower)
+		_finish("")
+		return
+	if "--stair-followup-only" in OS.get_cmdline_user_args():
+		await _check_stair_followup(tower)
+		var cloud_capture_dir := OS.get_environment("SS2_OFFICE_CLOUD_CAPTURE_DIR")
+		if not cloud_capture_dir.is_empty():
+			await _capture_office_cloud_keepout(tower, cloud_capture_dir)
+		_finish("")
+		return
+	if "--office-passage-only" in OS.get_cmdline_user_args():
+		await _check_north_passage(tower)
+		var capture_dir := OS.get_environment("SS2_OFFICE_ENCLOSURE_CAPTURE_DIR")
+		if not capture_dir.is_empty():
+			await _capture_office_stair_enclosure(tower, capture_dir)
+		_finish("")
+		return
 
 	# 探针前置哨兵：拿不到塔楼内部字典说明环境变了，后面的断言全无意义。
 	var snapshots := tower.get("_floor_plan_snapshots") as Dictionary
@@ -201,6 +227,7 @@ func _ready() -> void:
 	_check_lane_conservation(rooms)
 	_check_floor_tile_collision(rooms)
 	_check_stage_holes(tower)
+	_check_north_passage(tower)
 	_check_descent_side(tower)
 	await _check_peaceful_zone(rooms, snapshots, tower)
 	await _check_plain_doors(tower)
@@ -625,6 +652,775 @@ func _check_stage_holes(tower: Node) -> void:
 	)
 
 
+func _check_north_passage(tower: Node) -> void:
+	print("\n---- H′. 98F办公室北侧走廊连续通行 ----")
+	var stages := tower.get("_floor_stages") as Dictionary
+	var stage := stages.get(FLOOR_INDEX) as Node3D
+	if not _check(stage != null, "98F 无 floor stage，无法验收北侧走廊"):
+		return
+	var passage := tower.get_node_or_null(OFFICE_ROUTE_PATH) as OfficeNorthRoute3D
+	if not _check(passage != null and passage.is_visible_in_tree(), "98F 缺 OfficeNorthPassage 正式场景"):
+		return
+	var layout := tower.call("_office_north_passage_layout", FLOOR_INDEX) as Dictionary
+	if not _check(not layout.is_empty(), "98F 北侧走廊布局为空"):
+		return
+	var east := layout.get("east", Vector2.INF) as Vector2
+	var passage_end := layout.get("passage_end", Vector2.INF) as Vector2
+	_check(
+		is_finite(east.x) and is_finite(passage_end.x),
+		"98F 北侧走廊端点不是有限坐标"
+	)
+	var space: PhysicsDirectSpaceState3D = tower.get_world_3d().direct_space_state
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.35
+	capsule.height = 1.8
+	var blocked: Array[String] = []
+	var sample_count := 0
+	var x := east.x
+	# 先验收办公室裂口到走廊西端，再继续验收到楼梯上平台中心，避免只测到“看得见走廊”而漏掉楼梯口端墙。
+	while x >= passage_end.x - 12.0:
+		var query := PhysicsShapeQueryParameters3D.new()
+		query.shape = capsule
+		query.transform = Transform3D(
+			Basis.IDENTITY,
+			Vector3(x, stage.global_position.y + 1.0, east.y)
+		)
+		query.collision_mask = 1
+		query.collide_with_bodies = true
+		query.collide_with_areas = false
+		for hit in space.intersect_shape(query, 32):
+			var collider := hit.get("collider") as Node
+			if collider == null:
+				continue
+			blocked.append("x=%.2f:%s@%s" % [x, str(collider.name), str((collider as Node3D).global_position if collider is Node3D else Vector3.INF)])
+		sample_count += 1
+		x -= 0.5
+	# 再从办公室内部沿北向穿过裂口取样；只测走廊中线会漏掉裂口本身。
+	var z := east.y + 3.5
+	while z >= east.y - 0.5:
+		var query := PhysicsShapeQueryParameters3D.new()
+		query.shape = capsule
+		query.transform = Transform3D(
+			Basis.IDENTITY,
+			Vector3(east.x, stage.global_position.y + 1.0, z)
+		)
+		query.collision_mask = 1
+		query.collide_with_bodies = true
+		query.collide_with_areas = false
+		for hit in space.intersect_shape(query, 32):
+			var collider := hit.get("collider") as Node
+			if collider == null:
+				continue
+			blocked.append("z=%.2f:%s@%s" % [z, str(collider.name), str((collider as Node3D).global_position if collider is Node3D else Vector3.INF)])
+		sample_count += 1
+		z -= 0.25
+	_check(sample_count >= 70, "北侧走廊/裂口通行采样点不足（%d）" % sample_count)
+	_check(blocked.is_empty(), "北侧走廊到楼梯上口被玩家胶囊挡住：%s" % str(blocked.slice(0, 12)))
+	print("   通行采样=%d，阻挡数=%d（胶囊 r=0.35m，含裂口与楼梯上口）" % [sample_count, blocked.size()])
+
+	var floor_y := stage.global_position.y
+	var seam_missing: Array[Vector2] = []
+	for ix in range(-6, 7):
+		for iz in range(-5, 6):
+			var sample := Vector2(passage_end.x + ix * 0.2, passage_end.y + iz * 0.5)
+			var from := Vector3(sample.x, floor_y + 0.12, sample.y)
+			var hit := _office_passage_ray(space, from, from - Vector3.UP * 0.30, 1)
+			if hit == null:
+				seam_missing.append(sample)
+	_check(seam_missing.is_empty(), "截图所示井口接缝缺承重（143点）：%s" % str(seam_missing.slice(0, 12)))
+
+	var east_wall_samples := 0
+	for offset in [-2.5, -1.25, 0.0, 1.25, 2.5]:
+		var from := Vector3(east.x, floor_y + 1.09, east.y + float(offset))
+		var hit := _office_passage_ray(space, from, from + Vector3.RIGHT * 3.0, 1)
+		if hit != null and hit.name == "OfficeNorthEastCapBody":
+			east_wall_samples += 1
+	_check(east_wall_samples == 5, "东端实体封墙命中 %d/5" % east_wall_samples)
+	_check(passage.has_node("OfficeNorthEastCap"), "东端封墙没有正式可见墙件")
+
+	var camera_mask := TowerDescent3D.OFFICE_SOUTH_WALL_CAMERA_LAYER
+	var player := tower.get("player") as Player3D
+	_check(player != null and (player.collision_mask & camera_mask) == 0,
+		"南墙相机盒不能进入正式角色的碰撞掩码")
+	var entry_from := Vector3(east.x, floor_y + 1.09, east.y)
+	var entry_camera := _office_passage_ray(space, entry_from, entry_from + Vector3.BACK * 3.5, camera_mask)
+	_check(entry_camera != null and entry_camera.name == "OfficeNorthBreachSouthCameraWall"
+		and bool(entry_camera.get_meta("camera_lower_wall", false)), "朝南的相机射线未命中裂口南墙代理")
+
+	var well := layout["well"] as Rect2
+	for height in [floor_y + 1.09, floor_y - 4.91]:
+		var south_from := Vector3(well.get_center().x, float(height), well.end.y - 1.0)
+		var south_camera := _office_passage_ray(space, south_from, south_from + Vector3.BACK * 2.0, camera_mask)
+		_check(south_camera != null and south_camera.name == "OfficeNorthStairSouthCameraWall"
+			and bool(south_camera.get_meta("camera_lower_wall", false)), "楼梯间南墙相机射线未命中：y=%.2f" % float(height))
+	var south_outside := Vector3(well.get_center().x, floor_y + 1.09, well.end.y + 0.6)
+	var south_wall := _office_passage_ray(space, south_outside, south_outside + Vector3.FORWARD * 1.4, 1)
+	_check(south_wall != null and str(south_wall.name).begins_with("OfficeNorthWellSouth_"), "楼梯井南缘缺少实体围护")
+
+	var stair_anchor := layout.get("stair_origin", passage_end) as Vector2
+	var lower_from := Vector3(stair_anchor.x - 0.60, floor_y - TowerGeometry3D.FLOOR_HEIGHT_M + 1.09, stair_anchor.y)
+	var lower_cap := _office_passage_ray(space, lower_from, lower_from + Vector3.RIGHT * 1.4, 1)
+	_check(lower_cap == passage.get_door(OfficeNorthRoute3D.LANDING_DOOR) and lower_cap != null,
+		"楼梯下平台原封墙改为交通门，关闭态必须实体阻挡")
+	for wall_z in [east.y + 4.0, well.get_center().y, well.end.y - 1.0]:
+		var from := Vector3(stair_anchor.x + 0.6, floor_y + 1.09, float(wall_z))
+		var rim := _office_passage_ray(space, from, from + Vector3.LEFT * 1.4, 1)
+		_check(rim != null and str(rim.name).begins_with("OfficeNorthWellEast_"),
+			"井口东侧可误入：z=%.2f" % float(wall_z))
+
+	_check_office_stair_enclosure(passage, space, well, layout["passage"] as Rect2, floor_y)
+	# 实走放在专项入口，不干扰主装配回归对首次进房的断言。
+	if "--office-passage-only" in OS.get_cmdline_user_args() and OS.get_environment("SS2_OFFICE_ENCLOSURE_CAPTURE_DIR").is_empty():
+		await _walk_office_north_passage(tower, east, stair_anchor, floor_y)
+
+
+func _check_office_stair_enclosure(
+	passage: Node3D, space: PhysicsDirectSpaceState3D, well: Rect2, run: Rect2, floor_y: float
+) -> void:
+	var roof_misses: Array[Vector3] = []
+	for component in [["OfficeNorthStairRoof", well], ["OfficeNorthPassageRoof", run]]:
+		var roof_name := str(component[0])
+		var rect := component[1] as Rect2
+		var mesh := passage.get_node_or_null(NodePath(roof_name)) as MeshInstance3D
+		_check(mesh != null and mesh.is_visible_in_tree()
+			and mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			and (mesh.layers & GameDesignConfig.SHADOW_MASK_WORLD_ONLY) != 0,
+			"%s 必须投影且不遮住俯视镜头" % roof_name)
+		for ix in range(5):
+			for iz in range(5):
+				var point := rect.position + rect.size * Vector2(ix / 4.0, iz / 4.0)
+				# 从顶盖上方向下测，避免边缘点的墙碰撞先于顶盖被命中。
+				var from := Vector3(point.x, floor_y + 11.98, point.y)
+				var accepted: Array[String] = ["OfficeNorthStairRoofBody", "OfficeNorthPassageRoofBody"]
+				if not _office_enclosure_hits(space, from, from + Vector3.DOWN * 0.22, accepted):
+					roof_misses.append(from)
+	_check(roof_misses.is_empty(), "封顶高度带有漏口：%s" % str(roof_misses.slice(0, 12)))
+
+	var lower_y := floor_y - TowerGeometry3D.FLOOR_HEIGHT_M + TowerGeometry3D.STAIR_LOWER_LANDING_RAISE_M
+	var floor_misses: Array[Vector2] = []
+	var inside := well.grow(-0.04)
+	for ix in range(16):
+		for iz in range(31):
+			var point := inside.position + inside.size * Vector2(ix / 15.0, iz / 30.0)
+			var from := Vector3(point.x, lower_y + 0.04, point.y)
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from - Vector3.UP * 0.12, 1))
+			var contact := hit.get("position", Vector3.INF) as Vector3
+			if absf(contact.y - lower_y) > 0.015:
+				floor_misses.append(point)
+	_check(floor_misses.is_empty(), "井底可视地板下缺承重：%s" % str(floor_misses.slice(0, 12)))
+
+	var wall_misses: Array[Vector3] = []
+	for height in [lower_y + 0.05, lower_y + 1.09, floor_y - 0.31]:
+		for i in range(60):
+			var z := well.position.y + (i + 0.5) * well.size.y / 60.0
+			for direction in [Vector3.LEFT, Vector3.RIGHT]:
+				var x := well.position.x if direction == Vector3.LEFT else well.end.x
+				var edge := Vector3(x, height, z)
+				var wall_names: Array[String] = ["EnclosureWall", "LandingDoorWall", "Door_East", "OfficeNorthWellEast_", "OfficeNorthWellWestSeamBody"]
+				if not _office_enclosure_hits(space, edge - direction * 0.50, edge + direction * 0.42, wall_names):
+					wall_misses.append(edge)
+		for i in range(30):
+			var x := well.position.x + (i + 0.5) * well.size.x / 30.0
+			for direction in [Vector3.FORWARD, Vector3.BACK]:
+				var z := well.position.y if direction == Vector3.FORWARD else well.end.y
+				var edge := Vector3(x, height, z)
+				var hit := _office_passage_ray(space, edge - direction * 0.72, edge + direction * 0.42, 1)
+				if hit == null or not ("EnclosureWall" in str(hit.name) or "OfficeNorthWellSouth_" in str(hit.name)):
+					wall_misses.append(edge)
+	_check(wall_misses.is_empty(), "井底围墙脚/顶或拼缝不连续：%s" % str(wall_misses.slice(0, 12)))
+	print("   OFFICE_ENCLOSURE roof=%d/50 floor=%d/496 walls=%d/540" % [
+		50 - roof_misses.size(), 496 - floor_misses.size(), 540 - wall_misses.size()])
+
+
+# The cap overlaps the wall top. Reject unrelated coincident colliders rather than
+# mistaking the first one returned by the physics server for a missing cap.
+func _office_enclosure_hits(
+	space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, names: Array[String]
+) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(from, to, 1)
+	query.hit_from_inside = true
+	var excluded: Array[RID] = []
+	for i in range(8):
+		query.exclude = excluded
+		var hit := space.intersect_ray(query)
+		if hit.is_empty():
+			return false
+		var body := hit.get("collider") as Node
+		if body != null:
+			for prefix in names:
+				if str(body.name).begins_with(prefix):
+					return true
+		excluded.append(hit["rid"] as RID)
+	return false
+
+
+func _office_passage_ray(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, mask: int) -> Node:
+	return space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, mask)).get("collider") as Node
+
+
+func _check_stair_followup(tower: TowerDescent3D) -> void:
+	var rooms := tower.get("_room_by_id") as Dictionary
+	var lobby := rooms.get("floor_01_entry") as DungeonRoom3D
+	if _check(lobby != null, "第四房门厅未装配"):
+		lobby.ensure_detail_built()
+		var snapshot := lobby.get_room_snapshot()
+		_check(bool(snapshot["detail_built"]) and not bool(snapshot["fixed_lobby_clutter_enabled"]), "第四房详情已装配，固定五件关停")
+		_check(int(snapshot["breakable_clutter_count"]) == 0 and lobby.get_clutter_warmup_paths().is_empty(), "第四房无易碎实例及预热引用")
+		_check(lobby.has_node("AuthoredFacilities/constructivist_mural_014"), "第四房原有陈设保留")
+		var reference := DungeonRoom3D.new()
+		reference.configure({"room_type": "STAIR_LOBBY"})
+		_check(reference.get_clutter_warmup_paths().size() == 5, "未声明关闭的安全房仍保留五件")
+		reference.free()
+
+	var stage := (tower.get("_floor_stages") as Dictionary).get(FLOOR_INDEX) as Node3D
+	var passage := tower.get_node_or_null(OFFICE_ROUTE_PATH) as Node3D
+	var clouds := tower.get_node_or_null("OutdoorClouds") as VfxCloudSea3D
+	if _check(passage != null and clouds != null, "未装配楼梯支路或室外云海"):
+		var regions := clouds.get_fallback_bounds()
+		var layout := tower.call("_office_north_passage_layout", FLOOR_INDEX) as Dictionary
+		var well := layout["well"] as Rect2
+		var run := layout["passage"] as Rect2
+		var protected := 0
+		for footprint in [well, run]:
+			var corner := footprint.position as Vector2
+			var bounds := AABB(Vector3(corner.x, stage.global_position.y - (12.0 if footprint == well else 0.30), corner.y),
+				Vector3(footprint.size.x, 23.58 if footprint == well else 11.88, footprint.size.y))
+			if regions.any(func(box: AABB) -> bool: return box.size.y < 30.0 and box.encloses(bounds)):
+				protected += 1
+		_check(protected == 2, "云海局部避让必须覆盖整个井体及走廊")
+		var volumes := clouds.get_cloud_volumes()
+		var uploads := 0
+		for volume in volumes:
+			var material := (volume["node"] as MeshInstance3D).material_override as ShaderMaterial
+			var packed := material.get_shader_parameter("fallback_regions") as PackedVector4Array
+			if int(material.get_shader_parameter("fallback_count")) == regions.size() and packed.size() >= 4 \
+				and Vector3(packed[0].x, packed[0].y, packed[0].z).is_equal_approx(regions[0].position) \
+				and Vector3(packed[3].x, packed[3].y, packed[3].z).is_equal_approx(regions[1].end):
+				uploads += 1
+		_check(uploads == volumes.size() and uploads > 0, "云海与飘云材质均收到两段局部避让")
+		_check(int(clouds.get_presentation_snapshot()["sea_count"]) == 1, "室外云海仍开启")
+		_check_stair_camera_surfaces(tower, passage)
+
+	var stair_b := tower.get_node_or_null("Blocks/Stairs/Stair_B") as Node3D
+	if _check(stair_b != null, "99F↔98F正式楼梯缺失"):
+		var rooms_base := rooms.get("facility") as DungeonRoom3D
+		if not _check(rooms_base != null, "99F基地缺失"):
+			return
+		tower.player.global_position = rooms_base.global_position + Vector3.UP * 0.05
+		tower.force_enter_room_for_test("facility")
+		# 上端授权路线、下端提交到达，是两个不同的门状态。
+		tower.force_open_edge_for_test("facility", "floor_01_entry")
+		_check(tower.activate_arrival_between_for_test("facility", "floor_01_entry"), "99F→98F正常到达门可开启")
+		await _settle()
+		_check(stair_b.is_visible_in_tree(), "Stair_B 未随正式交通边激活")
+		_check_stair_camera_surfaces(tower, stair_b)
+
+
+func _check_stair_final_poses(tower: TowerDescent3D) -> void:
+	var player := tower.player
+	var rooms := tower.get("_room_by_id") as Dictionary
+	var facility := rooms["facility"] as DungeonRoom3D
+	player.global_position = facility.global_position + Vector3.UP * 0.05
+	tower.force_enter_room_for_test("facility")
+	tower.force_open_edge_for_test("facility", "floor_01_entry")
+	await _settle()
+	var layer := TowerDescent3D.STAIR_UNDERSIDE_CAMERA_LAYER
+	var space := tower.get_world_3d().direct_space_state
+	for root_path in ["Blocks/Stairs/Stair_B", OFFICE_ROUTE_PATH]:
+		var connector := tower.get_node_or_null(root_path) as Node3D
+		if not _check(connector != null and connector.is_visible_in_tree(), "最终机位：连接器未激活 " + root_path):
+			continue
+		for piece in ["UpperFlightCameraSlab", "LowerFlightCameraSlab", "UpperLandingCameraSlab"]:
+			var slab := connector.get_node(piece) as StaticBody3D
+			var shape := slab.get_child(0) as CollisionShape3D
+			var box := shape.shape as BoxShape3D
+			for z_fraction: float in [-0.36, 0.0, 0.36]:
+				var target := shape.to_global(Vector3(0.0, 0.0, box.size.z * z_fraction))
+				# 旧探针在板边外，真正机位在叠加鼠标和调试位移后进入板的投影。
+				var side := shape.global_basis.x * (box.size.x * 0.5 + 0.50)
+				player.global_position = target + side - Vector3.UP * 3.0
+				player.rotation = Vector3.ZERO
+				player.camera_feedback.look_offset = -side.normalized() * 0.35 + Vector3.UP * 0.3
+				player.set("_debug_camera_pan_offset", -side + side.normalized() * 0.35)
+				tower.set("_camera_trailing_current_m", 0.0)
+				tower.set("_camera_lift_current_m", 0.0)
+				tower.set("_camera_stair_slab_drop_current_m", 0.0)
+				tower.call("_update_camera_stair_slab_drop", 1.0 / 60.0, true)
+				tower.call("_apply_indoor_camera_pose")
+				var camera := player.camera.global_position
+				var local := shape.to_local(camera)
+				_check(local.y <= -box.size.y * 0.5 - 0.36 or absf(local.x) > box.size.x * 0.5 + 0.40,
+					"%s %s 板边叠加偏移后仍穿板：%s" % [connector.name, piece, local])
+			if piece == "UpperLandingCameraSlab":
+				continue
+			# 同一条梯板上实际走行的一侧：镜头向上坡偏移也不能当成头顶楼板。
+			player.reset_debug_camera_adjustments()
+			for i in range(1, 10):
+				var local := Vector3(0.0, box.size.y * 0.5 + 0.025, (i / 10.0 - 0.5) * box.size.z)
+				player.global_position = shape.to_global(local)
+				player.camera_feedback.look_offset = shape.global_basis.z.slide(Vector3.UP).normalized() * 1.35
+				tower.set("_camera_trailing_current_m", 0.0)
+				tower.set("_camera_stair_slab_drop_current_m", 0.0)
+				tower.call("_update_camera_stair_slab_drop", 1.0 / 60.0, true)
+				tower.call("_apply_indoor_camera_pose")
+				var path_hit := _office_passage_ray(space, player.global_position + Vector3.UP * 0.75, player.camera.global_position, layer)
+				_check(path_hit != slab and player.camera.global_position.y > player.global_position.y + 1.0,
+					"%s %s 踩同跑第 %d 点时被自己脚下的板误拦" % [connector.name, piece, i])
+	player.reset_debug_camera_adjustments()
+	player.camera_feedback.look_offset = Vector3.ZERO
+
+
+func _check_stair_camera_surfaces(tower: TowerDescent3D, connector: Node3D) -> void:
+	var layer := TowerDescent3D.STAIR_UNDERSIDE_CAMERA_LAYER
+	var player := tower.player
+	var space := tower.get_world_3d().direct_space_state
+	var previous := player.global_position
+	var prior_trailing: float = tower.get("_camera_trailing_current_m")
+	tower.set("_camera_trailing_current_m", 0.0)
+	var found := {"upper": 0, "lower": 0, "landing": 0, "approach": 0}
+	var floor_modules := 0
+	for tile in connector.get_children():
+		if str(tile.name) == "OfficeNorthEntryFloor" or (str(tile.name).begins_with("StairApproachFloor_") and not tile is StaticBody3D):
+			floor_modules += 1
+	for node in connector.get_children():
+		var slab := node as StaticBody3D
+		if slab == null or slab.collision_layer != layer:
+			continue
+		var role := str(slab.get_meta("camera_stair_slab_role", ""))
+		_check(found.has(role) and (slab.collision_layer & player.collision_mask) == 0,
+			"%s %s 不进入玩家碰撞层" % [connector.name, slab.name])
+		if not found.has(role):
+			continue
+		found[role] += 1
+		var shape := slab.get_child(0) as CollisionShape3D
+		var box := shape.shape as BoxShape3D
+		for z in [-0.45, 0.0, 0.45]:
+			var middle := shape.to_global(Vector3(0.0, 0.0, float(z) * box.size.z))
+			_check(_office_passage_ray(space, middle - Vector3.UP, middle + Vector3.UP, layer) == slab,
+				"%s %s 底面射线漏接" % [connector.name, slab.name])
+		# 真正调用玩家镜头的净空查询；代理不是只挂了标签。
+		var target := slab.global_position
+		player.global_position = target - Vector3.UP * 3.0 - player.camera_feedback.look_offset.slide(Vector3.UP)
+		var limit := float(tower.call("_find_stair_slab_camera_clearance_height", 10.0))
+		_check(limit >= 1.25 and limit < 3.0, "%s %s 未压低正式相机：%.3f" % [connector.name, slab.name, limit])
+		# 上方反向对照取盒体自己的顶面。不能复用带鼠标偏移的下方 X/Z，
+		# 否则在斜坡上会把上一站的鼠标位置当成玩家脚底高度。
+		player.global_position = shape.to_global(Vector3(0.0, box.size.y * 0.5 + 0.02, 0.0))
+		_check(bool(tower.call("_is_player_on_or_above_camera_stair_slab", slab)),
+			"%s %s 站在顶面应跳过" % [connector.name, slab.name])
+	var upper := connector.get_node_or_null("UpperFlightCameraSlab") as Node3D
+	var lower := connector.get_node_or_null("LowerFlightCameraSlab") as Node3D
+	if upper != null and lower != null:
+		var gap := (upper.global_position + lower.global_position) * 0.5
+		_check(_office_passage_ray(space, gap - Vector3.UP * 3.0, gap + Vector3.UP * 4.0, layer) == null,
+			"%s 中间空槽不能误挡镜头" % connector.name)
+	_check(found["upper"] == 1 and found["lower"] == 1 and found["landing"] == 2
+		and found["approach"] == floor_modules and floor_modules > 0,
+		"%s 两跑、平台或走廊基线漏件：%s / %d" % [connector.name, found, floor_modules])
+	print("STAIR_CAMERA_SURFACES %s %s" % [connector.name, found])
+	player.global_position = previous
+	tower.set("_camera_trailing_current_m", prior_trailing)
+
+
+func _capture_office_cloud_keepout(tower: TowerDescent3D, capture_dir: String) -> void:
+	if not _check(DisplayServer.get_name() != "headless" and DirAccess.dir_exists_absolute(capture_dir), "云海对照需要真实渲染窗口和已有目录"):
+		return
+	var clouds := tower.get_node("OutdoorClouds") as VfxCloudSea3D
+	var stage := (tower.get("_floor_stages") as Dictionary)[FLOOR_INDEX] as Node3D
+	var layout := tower.call("_office_north_passage_layout", FLOOR_INDEX) as Dictionary
+	var stair := layout["stair_origin"] as Vector2
+	var focus := Vector3(stair.x - 7.5, stage.global_position.y, stair.y + 0.6)
+	var camera := Camera3D.new()
+	add_child(camera)
+	camera.global_position = focus + Vector3(0.0, 9.0, 1.3)
+	camera.look_at(focus)
+	camera.make_current()
+	for value in tower.find_children("*", "CanvasLayer", true, false):
+		(value as CanvasLayer).hide()
+	get_tree().paused = true
+	var passage := tower.get_node(OFFICE_ROUTE_PATH)
+	var pieces: Array[AABB] = passage.get_meta("outdoor_cloud_keepouts")
+	var empty: Array[AABB] = []
+	var viewport := get_viewport()
+	RenderingServer.viewport_set_update_mode(viewport.get_viewport_rid(), RenderingServer.VIEWPORT_UPDATE_ALWAYS)
+	var captures: Array[Image] = []
+	for state in ["on", "off", "clouds_hidden"]:
+		clouds.register_runtime_keepouts("office_north", pieces if state == "on" else empty)
+		clouds.visible = state != "clouds_hidden"
+		await get_tree().process_frame
+		for frame in range(3):
+			RenderingServer.force_draw(false)
+		var image := viewport.get_texture().get_image()
+		if not _check(image != null and not image.is_empty(), "云海对照未读到渲染图"):
+			break
+		captures.append(image)
+		_check(image.save_png(capture_dir.path_join("stair_cloud_%s.png" % state)) == OK, "云海对照截图写出失败：" + state)
+	clouds.register_runtime_keepouts("office_north", pieces)
+	clouds.show()
+	get_tree().paused = false
+	if captures.size() == 3:
+		var with_mask := _cloud_capture_difference(captures[0], captures[2])
+		var without_mask := _cloud_capture_difference(captures[1], captures[2])
+		print("OFFICE_CLOUD_RENDER mean_diff_on=%.6f mean_diff_off=%.6f" % [with_mask, without_mask])
+		_check(without_mask > 0.005 and with_mask < without_mask * 0.5, "局部避让未明显降低室内云海影响")
+
+
+func _cloud_capture_difference(a: Image, b: Image) -> float:
+	var center := a.get_size() / 2
+	var total := 0.0
+	for dy in range(-60, 61, 4):
+		for dx in range(-60, 61, 4):
+			var x := center.x + dx
+			var y := center.y + dy
+			var from := a.get_pixel(x, y)
+			var to := b.get_pixel(x, y)
+			total += (absf(from.r - to.r) + absf(from.g - to.g) + absf(from.b - to.b)) / 3.0
+	return total / 961.0
+
+
+func _capture_office_stair_enclosure(tower: TowerDescent3D, capture_dir: String) -> void:
+	if not _check(DisplayServer.get_name() != "headless" and DirAccess.dir_exists_absolute(capture_dir), "围护画面复核需要真实渲染窗口与现有输出目录"):
+		return
+	var stages := tower.get("_floor_stages") as Dictionary
+	var stage := stages.get(FLOOR_INDEX) as Node3D
+	var layout := tower.call("_office_north_passage_layout", FLOOR_INDEX) as Dictionary
+	if not _check(stage != null and not layout.is_empty(), "画面复核缺少 98F 布局"):
+		return
+	var roof := tower.get_node_or_null(OFFICE_ROUTE_PATH + "/OfficeNorthStairRoof") as MeshInstance3D
+	var sun := tower.get_node_or_null("DirectionalLight3D") as DirectionalLight3D
+	if not _check(roof != null and sun != null, "画面复核缺少顶盖或太阳"):
+		return
+	var stair := layout["stair_origin"] as Vector2
+	var focus := Vector3(stair.x - 7.5, stage.global_position.y, stair.y + 0.6)
+	var camera := Camera3D.new()
+	add_child(camera)
+	camera.global_position = focus + Vector3(0.0, 9.0, 1.3)
+	camera.look_at(focus)
+	camera.make_current()
+	for value in tower.find_children("*", "CanvasLayer", true, false):
+		(value as CanvasLayer).hide()
+	# Freeze the clock and hold one downward sun direction for an A/B render. Only
+	# the roof mesh changes between the two images; the gameplay collider stays in place.
+	get_tree().paused = true
+	sun.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	sun.light_energy = 1.8
+	sun.shadow_enabled = true
+	var luma: Array[float] = []
+	var viewport := get_viewport()
+	RenderingServer.viewport_set_update_mode(viewport.get_viewport_rid(), RenderingServer.VIEWPORT_UPDATE_ALWAYS)
+	for state in [false, true]:
+		roof.visible = state
+		await get_tree().process_frame
+		RenderingServer.force_draw(false)
+		RenderingServer.force_draw(false)
+		var image := viewport.get_texture().get_image()
+		if not _check(image != null and not image.is_empty(), "未读到真实渲染图像"):
+			break
+		var filename := "stair_roof_on.png" if state else "stair_roof_off.png"
+		_check(image.save_png(capture_dir.path_join(filename)) == OK, "无法写出 %s" % filename)
+		var p := image.get_size() / 2
+		var total := 0.0
+		for dy in range(-24, 25, 4):
+			for dx in range(-24, 25, 4):
+				total += image.get_pixel(p.x + dx, p.y + dy).get_luminance()
+		luma.append(total / 169.0)
+	roof.show()
+	get_tree().paused = false
+	if luma.size() == 2:
+		print("OFFICE_STAIR_RENDER luma_roof_off=%.4f luma_roof_on=%.4f" % luma)
+		_check(luma[0] - luma[1] > 0.015, "开启顶盖后，上平台未在同机位太阳下变暗")
+
+
+func _check_f97_cable_route(tower: TowerDescent3D) -> void:
+	var route := tower.get_node_or_null(OFFICE_ROUTE_PATH) as OfficeNorthRoute3D
+	if not _check(route != null and route.is_visible_in_tree() and route.scene_file_path.ends_with(".tscn"),
+		"98–97F必须使用可编辑的正式PackedScene"):
+		return
+	var floor97 := route.get_node("Floor97") as Node3D
+	var corridor := floor97.get_node("Footprints/Corridor") as Node3D
+	_check(corridor.get_meta("size_xz_m") == Vector2(6, 40), "北向主廊必须为6×40m")
+	_check(is_equal_approx(floor97.global_position.y, -35.9), "97F接驳与左转段必须和楼梯井底同高")
+	var doors := route.get_route_doors()
+	_check(doors.size() == 4, "应恰有入口、左右两个侧门和端门")
+	_check(_has_local_f97_status_lenses(floor97, doors), "97F墙件和门扇必须只在本实例遮掉黄色灯片")
+	for side in ["West", "East"]:
+		var office := floor97.get_node("Office" + side) as Node3D
+		var footprint := floor97.get_node("Footprints/Office" + side) as Node3D
+		_check(office.get_meta("template_id") == "safe_15x15" and footprint.get_meta("size_xz_m") == Vector2(15, 15),
+			"两侧均为15×15安全房模板单室 " + side)
+		_check(floor97.get_node("Dressing/" + side + "OfficeCables").get_child_count() >= 8, "办公室需有足量电缆 " + side)
+	var clouds := tower.get_node("OutdoorClouds") as VfxCloudSea3D
+	var exclusions := clouds.get_fallback_bounds()
+	var space := tower.get_world_3d().direct_space_state
+	var checked_points := 0
+	for p in floor97.get_node("Footprints").get_children():
+		var marker := p as Node3D
+		var size := marker.get_meta("size_xz_m") as Vector2
+		var sample_counts := Vector2i(ceili(size.x), ceili(size.y))
+		var missing := 0
+		for i in range(sample_counts.x):
+			for j in range(sample_counts.y):
+				var local := Vector3((float(i + 0.5) / sample_counts.x - 0.5) * size.x,
+					0.0, (float(j + 0.5) / sample_counts.y - 0.5) * size.y)
+				var point := marker.to_global(local)
+				var hit := _office_passage_ray(space, point + Vector3.UP * 0.07, point - Vector3.UP * 0.23, 1)
+				if hit == null or not floor97.is_ancestor_of(hit):
+					missing += 1
+				checked_points += 1
+		_check(missing == 0, "%s承重缺口=%d" % [marker.name, missing])
+		var below := marker.global_position - Vector3.UP * 0.6
+		var slab := _office_passage_ray(space, below, below + Vector3.UP, TowerDescent3D.STAIR_UNDERSIDE_CAMERA_LAYER)
+		_check(slab != null and (tower.player.collision_mask & (slab as StaticBody3D).collision_layer) == 0,
+			"%s必须有独立镜头楼板" % marker.name)
+		_check(exclusions.any(func(box: AABB) -> bool:
+			return box.has_point(marker.global_position + Vector3.UP * 2.0)), "%s云雾避让实际上传" % marker.name)
+	var red := floor97.get_node("DoorSockets/Terminus/TerminusRed") as OmniLight3D
+	var terminus := route.get_door(OfficeNorthRoute3D.TERMINUS_DOOR)
+	_check(terminus != null and not terminus.openable and not terminus.is_open, "北端门有实体但未开放" )
+	if terminus != null:
+		var local_lamp := terminus.to_local(red.global_position)
+		var ref_lamp := red.get_meta("reference_door_local_offset") as Vector3
+		_check(local_lamp.distance_to(ref_lamp) < 0.001 and red.light_color.r > 0.95 and red.light_color.g < 0.20,
+			"端门灯应复制基地门相对位置并转红")
+		_check(local_lamp.z < -1.0 and local_lamp.y > 2.0, "红灯必须落在端门走廊侧")
+	var curve_count := 0
+	var clamps := 0
+	var total := 0.0
+	var first_stations := {}
+	var truncated := 0
+	var density: Array[int] = [0, 0, 0, 0]
+	for node in floor97.find_children("*", "Path3D", true, false):
+		var path := node as Path3D
+		if path.curve == null or path.curve.point_count < 2 or not path.has_node("CablePresentation/JacketAndTracer"):
+			truncated += 1
+			continue
+		if not is_equal_approx(float(path.get("diameter_m")), 0.30):
+			truncated += 1
+		curve_count += 1
+		total += path.curve.get_baked_length()
+		if str(path.name).begins_with("Trunk_"):
+			var start_z := floor97.to_local(path.to_global(path.curve.get_point_position(0))).z
+			var d := -3.0 - start_z
+			if d < 5.0:
+				truncated += 1
+			for band in range(density.size()):
+				if d < 10.0 * (band + 1):
+					density[band] += 1
+		var stations: Array[float] = []
+		for piece in path.get_node("CablePresentation").get_children():
+			if piece.has_meta("station_m"):
+				stations.append(float(piece.get_meta("station_m")))
+		stations.sort()
+		if stations.is_empty():
+			truncated += 1
+		else:
+			first_stations[snappedf(stations[0], 0.05)] = true
+		for i in range(1, stations.size()):
+			if not is_equal_approx(stations[i] - stations[i - 1], 5.0):
+				truncated += 1
+		clamps += stations.size()
+	_check(curve_count >= 30 and clamps >= 80 and truncated == 0 and first_stations.size() >= 4,
+		"曲线、0.30m截面和错位5m卡扣未全部验收: %d/%d (%d)" % [curve_count, clamps, truncated])
+	_check(density[0] < density[1] and density[1] < density[2] and density[2] < density[3],
+		"走廊主缆未随纵深增加: %s" % str(density))
+	_check(floor97.get_node("Dressing/Sparks").get_child_count() == 6, "局部电弧挂点缺失")
+	print("F97_SURFACES samples=%d cables=%d clamps=%d length_m=%.1f density=%s" % [checked_points, curve_count, clamps, total, str(density)])
+	var capture_dir := OS.get_environment("SS2_F97_CAPTURE_DIR")
+	if not capture_dir.is_empty():
+		await _capture_f97_route(tower, floor97, capture_dir)
+		return
+	var layout := tower.call("_office_north_passage_layout", FLOOR_INDEX) as Dictionary
+	await _walk_office_north_passage(tower, layout["east"], layout["stair_origin"], route.global_position.y)
+
+
+func _has_local_f97_status_lenses(floor97: Node3D, doors: Array[RoomDoor3D]) -> bool:
+	var lens := floor97.get("status_lens_material") as ShaderMaterial
+	if lens == null or lens.shader == null or doors.size() != 4:
+		return false
+	var corridor := floor97.get_node("Corridor/Structure")
+	for part in corridor.get_children():
+		if String(part.get_meta("asset_id", "")).begins_with("ENV-TOWER-WALL-"):
+			if not _has_f97_lens_override(part, lens):
+				return false
+	if not _has_f97_lens_override(corridor.get_node("TerminusWall"), lens):
+		return false
+	for door in doors:
+		var visual := door.get_node_or_null("DoorPanel/ImportedDoorVisual")
+		if visual == null or not _has_f97_lens_override(visual, lens):
+			return false
+	return true
+
+
+func _has_f97_lens_override(root: Node, lens: ShaderMaterial) -> bool:
+	var matched := false
+	for node in root.find_children("*", "MeshInstance3D", true, false):
+		var visual := node as MeshInstance3D
+		if visual.mesh == null:
+			continue
+		for surface in visual.mesh.get_surface_count():
+			var source := visual.mesh.surface_get_material(surface) as BaseMaterial3D
+			var active := visual.get_active_material(surface)
+			if source != null and source.resource_name == &"04_柔和自发光_UI灯光":
+				if not source.emission_enabled or active != lens:
+					return false
+				matched = true
+			elif active == lens:
+				return false
+	return matched
+
+
+func _capture_f97_route(tower: TowerDescent3D, floor97: Node3D, output: String) -> void:
+	if not _check(DisplayServer.get_name() != "headless" and DirAccess.dir_exists_absolute(output), "实渲地址无效"):
+		return
+	var camera := Camera3D.new()
+	camera.far = 145.0
+	add_child(camera)
+	camera.make_current()
+	for value in tower.find_children("*", "CanvasLayer", true, false):
+		(value as CanvasLayer).hide()
+	var viewport := get_viewport()
+	RenderingServer.viewport_set_update_mode(viewport.get_viewport_rid(), RenderingServer.VIEWPORT_UPDATE_ALWAYS)
+	for shot in [
+		["f97_corridor.png", Vector3(5.4, 7.5, -17.8), Vector3(6.2, 1.65, -31.5)],
+		["f97_terminus.png", Vector3(5.25, 6.35, -34.70), Vector3(6.0, 1.75, -42.5)],
+		["f97_west_office.png", Vector3(-1.3, 8.1, -11.0), Vector3(-6.8, 1.3, -17.8)],
+		["f97_east_office.png", Vector3(15.1, 8.2, -25.1), Vector3(18.8, 1.35, -32.5)],
+	]:
+		var point := floor97.to_global(shot[2] as Vector3)
+		tower.player.global_position = Vector3(point.x, floor97.global_position.y + 0.06, point.z + 1.1)
+		tower.player.velocity = Vector3.ZERO
+		camera.global_position = floor97.to_global(shot[1] as Vector3)
+		camera.look_at(point)
+		camera.fov = 65.0
+		for i in range(7):
+			await get_tree().process_frame
+		for i in range(3):
+			RenderingServer.force_draw(false)
+		var image := viewport.get_texture().get_image()
+		if _check(image != null and not image.is_empty(), "未取得97F实渲帧"):
+			_check(image.save_png(output.path_join(str(shot[0]))) == OK, "无法写出97F实渲帧")
+
+
+func _walk_f97_cable_annex(tower: TowerDescent3D, route: OfficeNorthRoute3D) -> bool:
+	var floor97 := route.get_node("Floor97") as Node3D
+	var player := tower.player
+	for step in [
+		[Vector3(-0.9, 0, 0.5), &"landing"], [Vector3(2.5, 0, 0), &""],
+		[Vector3(6, 0, -2.0), &""], [Vector3(5.25, 0, -15.5), &"west_office"],
+		[Vector3(-4.2, 0, -15.5), &""], [Vector3(0.9, 0, -15.5), &"west_office"],
+		[Vector3(6, 0, -15.5), &""], [Vector3(6.75, 0, -30.5), &"east_office"],
+		[Vector3(15.5, 0, -30.5), &""], [Vector3(11.1, 0, -30.5), &"east_office"],
+		[Vector3(6, 0, -30.5), &""], [Vector3(6, 0, -40.4), &"terminus"],
+		[Vector3(6, 0, -2.0), &""], [Vector3(2.45, 0, 0), &"landing"],
+		[Vector3(-3.5, 0, 0.5), &""],
+	]:
+		# Split long runs so an ordinary walking speed can finish each sampling leg.
+		var target := floor97.to_global(step[0] as Vector3)
+		while player.global_position.distance_to(target) > 9.0:
+			var substep := player.global_position.move_toward(target, 8.0)
+			substep.y = target.y
+			if not await _walk_office_passage_to(player, substep):
+				return false
+		if not await _walk_office_passage_to(player, target):
+			return false
+		var key := step[1] as StringName
+		if key.is_empty():
+			continue
+		await get_tree().process_frame
+		var door := route.get_door(key)
+		var candidate := tower.get_interaction_candidate(player)
+		if not _check(candidate.get("door") == door and candidate.get("mode") == "office_97_transit",
+			"正式交互候选未命中97F门：%s → %s" % [key, candidate.get("mode")]):
+			return false
+		if not _check(tower.perform_interaction(player, candidate), "97F门未处理E交互 %s" % key):
+			return false
+		await get_tree().create_timer(0.82).timeout
+		if not _check(door.is_open == (key != OfficeNorthRoute3D.TERMINUS_DOOR), "97F门权限或门扇动画错误 %s" % key):
+			return false
+		if key == OfficeNorthRoute3D.TERMINUS_DOOR:
+			_check(not (tower.get("_generated_floor_indices") as Array).has(3), "支路不得提交97F连续爬塔FloorBundle")
+			_check(int(tower.call("_physical_floor_index")) == 3, "端门前确实在97层")
+			_check(int(tower.call("_runtime_current_floor_index")) == 2 and tower.call("_runtime_current_room_id_for_save") == "floor_01_entry",
+				"97F支路必须使用98F入口安全房续档，不注入新存档字段")
+	print("F97_TRAFFIC_WALK_OK: E开入口和两侧办公室，端门拒绝，原路返回")
+	return true
+
+
+func _walk_office_north_passage(tower: Node, east: Vector2, stair: Vector2, floor_y: float) -> void:
+	var player := tower.get("player") as Player3D
+	if not _check(player != null, "缺正式角色，不能实走支路"):
+		return
+	var inside := Vector3(east.x, floor_y, east.y + 3.7)
+	tower.call("force_enter_room_for_test", NEW_GAME_OPENING_ROOM_ID)
+	player.global_position = inside + Vector3.UP * 0.05
+	player.velocity = Vector3.ZERO
+	await _settle()
+	var geom := TowerGeometry3D
+	var upper_x := stair.x - geom.STAIR_UPPER_LANE_OFFSET_M
+	var lower_x := stair.x - geom.STAIR_LOWER_LANE_OFFSET_M
+	var turn_z := stair.y + geom.STAIR_TURN_CENTER_M
+	var drop := geom.FLOOR_HEIGHT_M
+	var waypoints: Array[Vector3] = [
+		Vector3(east.x, floor_y, east.y),
+		Vector3(stair.x + 0.7, floor_y, east.y),
+		Vector3(stair.x - 0.7, floor_y, east.y),
+		Vector3(upper_x, floor_y, stair.y + 0.5),
+		Vector3(upper_x, floor_y - drop * 0.5, turn_z),
+		Vector3(lower_x, floor_y - drop * 0.5, turn_z),
+		Vector3(lower_x, floor_y - drop, stair.y + 0.5),
+	]
+	for i in range(waypoints.size()):
+		if not await _walk_office_passage_to(player, waypoints[i]):
+			return
+		if i == 0:
+			# 用正式后墙查询验收：玩家刚穿过裂口、面向北，镜头应读到身后的南墙。
+			player.rotation.y = 0.0
+			var distance := float(tower.call("_find_lower_camera_wall_distance"))
+			_check(distance >= 2.5 and distance <= 3.5,
+				"正式相机未读到入口南墙：距离=%.2fm" % distance)
+	if "--f97-cable-route-only" in OS.get_cmdline_user_args():
+		if not await _walk_f97_cable_annex(tower as TowerDescent3D, tower.get_node(OFFICE_ROUTE_PATH) as OfficeNorthRoute3D):
+			return
+	for i in range(waypoints.size() - 2, -1, -1):
+		if not await _walk_office_passage_to(player, waypoints[i]):
+			return
+	if await _walk_office_passage_to(player, inside):
+		print("   OFFICE_NORTH_PASSAGE_WALK_OK：正式玩家穿裂口、过接缝、走完双跑并原路返回")
+		print("STAIR_CAMERA_WALK samples=%d crossings=%d" % [_walk_camera_samples, _walk_camera_crossings.size()])
+		_check(_walk_camera_samples > 100 and _walk_camera_crossings.is_empty(),
+			"实走时相机穿过梯板：%s" % str(_walk_camera_crossings.slice(0, 8)))
+
+
+func _walk_office_passage_to(player: Player3D, target: Vector3) -> bool:
+	var start := player.global_position
+	var path := (target - start).slide(Vector3.UP)
+	for frame in range(540):
+		var delta := (target - player.global_position).slide(Vector3.UP)
+		if delta.length() < 0.15:
+			player.set_test_move_direction(Vector3.ZERO)
+			return _check(absf(target.y - player.global_position.y) <= 0.35,
+				"路线高度异常：目标=%s 实际=%s" % [target, player.global_position])
+		player.set_test_move_direction(delta.normalized())
+		await get_tree().physics_frame
+		var camera := player.camera.get_camera_transform().origin
+		var focus := player.global_position + Vector3.UP * 0.75
+		var crossing := _office_passage_ray(player.get_world_3d().direct_space_state,
+			focus, camera, TowerDescent3D.STAIR_UNDERSIDE_CAMERA_LAYER)
+		_walk_camera_samples += 1
+		if crossing != null:
+			_walk_camera_crossings.append("%s: %s → %s" % [crossing.name, focus, camera])
+		var progress := clampf((player.global_position - start).dot(path) / maxf(path.length_squared(), 0.001), 0.0, 1.0)
+		var expected_min_y := lerpf(start.y, target.y, progress) - 1.5
+		if player.global_position.y < expected_min_y:
+			break
+	player.set_test_move_direction(Vector3.ZERO)
+	var collider := ""
+	if player.get_slide_collision_count() > 0:
+		var body := player.get_slide_collision(0).get_collider() as Node
+		collider = str(body.get_path()) if body != null else ""
+	return _check(false, "正式玩家走不到 %s，停在 %s，碰撞=%s" % [target, player.global_position, collider])
+
+
 func _check_descent_side(tower: Node) -> void:
 	print("\n---- I. 下行走办公室西墙 ----")
 	var declared := tower.get("_declared_edges") as Array
@@ -810,6 +1606,16 @@ func _check_peaceful_zone(rooms: Dictionary, snapshots: Dictionary, tower: Node)
 			if prop_value.is_in_group("searchable_prop_3d"):
 				searchable_count += 1
 		_check(searchable_count == 0, "和平区房间 %s 搜索设施=%d 期望 0" % [room_id, searchable_count])
+		if room_id == "floor_01_entry":
+			var clutter_snapshot := room.get_room_snapshot()
+			_check(
+				not bool(clutter_snapshot.get("fixed_lobby_clutter_enabled", true)),
+				"98层第四房固定五件可破坏物件开关仍为 true"
+			)
+			_check(
+				int(clutter_snapshot.get("breakable_clutter_count", -1)) == 0,
+				"98层第四房仍有可破坏物件：%s" % str(clutter_snapshot.get("breakable_clutter_count", -1))
+			)
 		var room_key_count := 0
 		for key_value in get_tree().get_nodes_in_group("room_key_pickup_3d"):
 			if room.is_ancestor_of(key_value) and not key_value.is_queued_for_deletion():

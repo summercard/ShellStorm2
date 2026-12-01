@@ -653,6 +653,10 @@ var procedural_furniture_enabled := true
 ## 本房**初始灯就亮**（不经玩家按开关、不播启动序列）。给「开局第一间房」用 ——
 ## 玩家一睁眼不该是黑的。默认 false = 老行为（只有 STAIR_LOBBY / BOSS 默认亮）。
 var authored_room_light_on := false
+var room_ceiling_light_only := false
+var require_entry_reachable_spawn := false
+var _spawn_entry_local := Vector3.INF
+var _spawn_entry_port: Dictionary = {}
 ## 本房**是否持有可交互的墙面灯开关**。false = 常亮房：既有静态开关会被摘掉、
 ## 运行时也不再自建，灯组一律点亮（玩家没有关灯入口）。
 ##
@@ -780,6 +784,8 @@ func configure(config: Dictionary) -> void:
 		config.get("procedural_furniture_enabled", procedural_furniture_enabled)
 	)
 	authored_room_light_on = bool(config.get("authored_room_light_on", authored_room_light_on))
+	room_ceiling_light_only = bool(config.get("room_ceiling_light_only", false))
+	require_entry_reachable_spawn = bool(config.get("require_entry_reachable_spawn", false))
 	static_layout_scene_path = str(config.get("static_layout_scene_path", static_layout_scene_path))
 	template_id = str(config.get("template_id", template_id))
 	procedural_shell = bool(config.get("procedural_shell", procedural_shell))
@@ -921,7 +927,7 @@ func is_room_light_on() -> bool:
 	return false
 
 
-## 不重包/移动作者灯。调用者拥有实例，房间负责开关、流送和怪物光源登记。
+## 不重包/移动作者灯。单顶灯模式仅登记怪物感知光源，作者灯自身保有光照状态。
 func register_supplemental_room_light(light: Light3D) -> void:
 	if light == null or light is DirectionalLight3D or not is_ancestor_of(light):
 		return
@@ -942,6 +948,8 @@ func _unregister_supplemental_room_light(light: Light3D) -> void:
 
 
 func _sync_supplemental_room_lights() -> void:
+	if room_ceiling_light_only:
+		return
 	var enabled := is_room_light_on() or not authored_room_light_switch
 	var active := _stream_state in [STREAM_SHELL_READY, STREAM_ACTIVE]
 	for value in _supplemental_room_lights:
@@ -1229,11 +1237,68 @@ func ensure_shell_built() -> void:
 		return
 	_shell_built = true
 	_build_shell()
+	if room_ceiling_light_only:
+		var art := _authored_static_layout_root()
+		if art != null:
+			var ceiling_light := _authored_main_ceiling_light(art)
+			if ceiling_light != null:
+				ceiling_light.set_light_enabled(_single_ceiling_light_starts_on())
+			# Keep native scene lights visible to enemy perception, but never bind them to the switch.
+			for node in art.find_children("*", "Light3D", true, false):
+				var lamp := node as Light3D
+				var parent := lamp.get_parent()
+				while parent != null and parent != art and not parent is WastelandLight3D:
+					parent = parent.get_parent()
+				if parent == art:
+					register_supplemental_room_light(lamp)
 	_build_trigger()
 	# FACILITY（99F基地）的中央顶灯与墙面开关是壳体级常驻节点：
 	# 随壳体一次性建好，不走 RuntimeDetail 的进出重建「出现流程」。
 	_ensure_facility_permanent_lighting()
 	_keep_structural_physics_active(self)
+
+
+## Optional continuous upper wall. The existing shell still owns doors and windows.
+func _build_opt_in_upper_perimeter() -> void:
+	var host := get_parent()
+	while host != null and not host.has_meta("room_upper_wall_top_m"):
+		host = host.get_parent()
+	if host == null:
+		return
+	var bottom := float(host.get_meta("room_upper_wall_bottom_m", 0.0))
+	var top := float(host.get_meta("room_upper_wall_top_m"))
+	var dim := get_dimensions()
+	const HALF_THICKNESS := 0.15
+	if bottom <= 0.0 or top <= bottom or minf(dim.x, dim.y) <= 2.0 * HALF_THICKNESS:
+		return
+	# Each room owns only its inner half. Coplanar shared rooms cannot double the wall
+	# or fight over its visible room-facing surface. North/south own the corners.
+	var wall_root := Node3D.new()
+	wall_root.name = "UpperRoomPerimeter"
+	add_child(wall_root)
+	var material := _material(Color(0.235, 0.167, 0.115), 0.0, 0.78)
+	var center := (bottom + top) * 0.5
+	var height := top - bottom
+	for side in ["north", "south", "west", "east"]:
+		var along_x: bool = side == "north" or side == "south"
+		var sign_in_world := -1.0 if side == "north" or side == "west" else 1.0
+		var size := Vector3(dim.x, height, HALF_THICKNESS) if along_x else Vector3(HALF_THICKNESS, height, dim.y - 2.0 * HALF_THICKNESS)
+		var edge := (dim.y if along_x else dim.x) * 0.5 - HALF_THICKNESS * 0.5
+		var wall := StaticBody3D.new()
+		wall.name = str(side).capitalize()
+		wall.position = Vector3(0.0, center, sign_in_world * edge) if along_x else Vector3(sign_in_world * edge, center, 0.0)
+		wall.collision_layer = 1
+		wall.collision_mask = 0
+		wall.set_meta("room_upper_perimeter_wall", true)
+		wall_root.add_child(wall)
+		_add_collision_shape(wall, Vector3.ZERO, size)
+		var mesh := BoxMesh.new()
+		mesh.size = size
+		var visual := MeshInstance3D.new()
+		visual.name = "UpperWallVisual"
+		visual.mesh = mesh
+		visual.material_override = material
+		wall.add_child(visual)
 
 
 func set_stream_state(state: int) -> void:
@@ -1382,6 +1447,7 @@ func _unload_runtime_detail() -> void:
 	if room_type != "FACILITY":
 		_central_light = null
 		_light_switch = null
+		_light_switches.clear()
 		_room_lights.clear()
 
 
@@ -1497,20 +1563,44 @@ func _adopt_authored_room_devices() -> bool:
 	var static_root := _authored_static_layout_root()
 	if static_root == null:
 		return false
-	var lights := _collect_wasteland_lights(static_root)
+	var lights: Array[WastelandLight3D] = []
+	if room_ceiling_light_only:
+		var main := _authored_main_ceiling_light(static_root)
+		if main != null:
+			lights.append(main)
+	else:
+		lights = _collect_wasteland_lights(static_root)
+	if room_ceiling_light_only or not lights.is_empty():
+		var switches := _collect_room_light_switches(static_root)
+		_light_switch = switches[0] if not switches.is_empty() else null
+		if room_ceiling_light_only:
+			_light_switches = switches
 	if lights.is_empty():
 		return false
-	_room_lights.clear()
-	for light in lights:
-		_room_lights.append(light)
-	# 第一盏即中央顶灯：与 `_create_room_light()` 的 `_central_light` 同口径
-	# （大竞技场的四区灯同样取第一盏，用来做阴影计数与快照）。
+	_room_lights.assign(lights)
+	# Legacy groups use their first fixture for shadows and snapshots.
 	_central_light = lights[0]
-	var switches := _collect_room_light_switches(static_root)
-	_light_switch = switches[0] if not switches.is_empty() else null
 	set_meta("authored_room_devices", true)
 	set_meta("authored_room_light_count", lights.size())
 	return true
+
+
+# Only the actual room layout's direct fixture is the channel target.
+# A shared-layout wrapper names its source room explicitly; never search inside fixtures.
+func _authored_main_ceiling_light(static_root: Node) -> WastelandLight3D:
+	var direct := static_root.get_node_or_null("RoomCeilingLight") as WastelandLight3D
+	if direct != null or not static_root.has_meta("shared_layout_source"):
+		return direct
+	var source_room_id := str(static_root.get_meta("authored_layout_room_id", ""))
+	if not source_room_id.is_empty():
+		for child in static_root.get_children():
+			if str(child.get_meta("room_id", "")) == source_room_id:
+				return child.get_node_or_null("RoomCeilingLight") as WastelandLight3D
+	return null
+
+
+func _single_ceiling_light_starts_on() -> bool:
+	return room_type in ["SAFE_ROOM", "STAIR_LOBBY", "START"]
 
 
 ## 房间绑定的美术局部包络应随正式布局一起做运行时旋转与偏移。
@@ -1726,13 +1816,18 @@ func _facility_lights_currently_on() -> bool:
 	return true
 
 
-## 本房全部墙面开关。FACILITY 返回成对常驻开关；其他房型沿用单开关。
+## 本房全部墙面开关。FACILITY 和单顶灯模式可有多个并联开关；其他房型沿用单开关。
 func _all_room_light_switches() -> Array[RoomLightSwitch3D]:
 	var result: Array[RoomLightSwitch3D] = []
 	if room_type == "FACILITY":
 		_prune_facility_switches()
 		for light_switch in _light_switches:
 			result.append(light_switch)
+		return result
+	if room_ceiling_light_only and not _light_switches.is_empty():
+		for light_switch in _light_switches:
+			if is_instance_valid(light_switch):
+				result.append(light_switch)
 		return result
 	if _light_switch != null and is_instance_valid(_light_switch):
 		result.append(_light_switch)
@@ -4322,11 +4417,8 @@ func _build_authored_layout_shell(dimensions: Vector2) -> void:
 				):
 					unresolved.append(str(instance.get("name", "")))
 					continue
-				# 两块旧北墙继续拥有边界碰撞，仅替换其视觉为独立破墙组件。
-				if authored_layout_asset_id == "ENV-BATTLE-BLOCK00-ART-LAYOUT-3D" and str(instance.get("name", "")) in ["WALL_north_yp10_m32.5", "WALL_north_yp10_m27.5"]:
-					for piece in art_root.get_children():
-						if piece is Node3D and (piece as Node3D).position.distance_to(local_position) < 0.1:
-							_hide_replaced_block00_wall_visuals(piece)
+				# 墙体视觉替换与永久破口在 `_spawn_authored_layout_wall()` 内紧跟
+				# 实例挂载处理，避免通过名字回查节点时被运行时重命名/包装节点漏掉。
 				# 沿墙偏移：南北向墙取局部 x、东西向墙取局部 z —— 与
 				# _authored_wall_door_side() 读 tower_wall_door_offset_<side> 的坐标系一致。
 				var wall_along := local_position.z
@@ -4743,6 +4835,11 @@ func _spawn_authored_layout_wall(
 	module.set_meta("shadow_policy", "cast_and_receive")
 	# 墙皮也可声明为 solid_wall，不能仅在 room_type_component 分支裁门洞。
 	_apply_authored_room_type_wall_door_collision(module, get_dimensions() * 0.5, module.transform)
+	if bool(instance.get("wall_visual_replaced", false)):
+		_hide_replaced_block00_wall_visuals(module)
+		var aperture := instance.get("permanent_breach", Vector2.ZERO) as Vector2
+		if aperture.x > 0.0 and aperture.y > 0.0:
+			_split_authored_wall_at_aperture(module, aperture)
 	art_root.add_child(module)
 	if uses_door and world_direction in ["north", "south"]:
 		# 南北向门洞开门后不能留实体碰撞：与安全房 v007 同契约，补 camera-only 代理。
@@ -6065,6 +6162,28 @@ func _build_wall(
 		_set_camera_lower_wall_on_static_bodies(lintel, true)
 
 
+func _split_authored_wall_at_aperture(wall: Node3D, aperture: Vector2) -> void:
+	var body := wall.get_node_or_null("WallStandardCollision") as StaticBody3D
+	if body == null:
+		push_error("Authored breach requires the standard wall collision: %s" % wall.name)
+		return
+	var original := body.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if original == null or not (original.shape is BoxShape3D):
+		push_error("Authored breach requires a box collision: %s" % wall.name)
+		return
+	var size := (original.shape as BoxShape3D).size
+	if aperture.x >= size.x or aperture.y >= size.y:
+		push_error("Authored breach exceeds wall bounds: %s" % wall.name)
+		return
+	var center := original.position
+	body.remove_child(original)
+	original.queue_free()
+	var jamb_width := (size.x - aperture.x) * 0.5
+	for sign_x in [-1.0, 1.0]:
+		_add_collision_shape(body, center + Vector3(sign_x * (aperture.x + jamb_width) * 0.5, 0.0, 0.0), Vector3(jamb_width, size.y, size.z))
+	_add_collision_shape(body, center + Vector3.UP * aperture.y * 0.5, Vector3(aperture.x, size.y - aperture.y, size.z))
+
+
 func _hide_replaced_block00_wall_visuals(node: Node) -> void:
 	if node is GeometryInstance3D:
 		(node as GeometryInstance3D).visible = false
@@ -6331,7 +6450,7 @@ func _build_content() -> void:
 	elif authored_devices:
 		# 中央顶灯（含大竞技场的四区灯）已是静态布局节点：只登记，不重建。
 		pass
-	elif room_type == "BOSS" and minf(dimensions.x, dimensions.y) >= 64.0:
+	elif not room_ceiling_light_only and room_type == "BOSS" and minf(dimensions.x, dimensions.y) >= 64.0:
 		# 90m终局竞技场不能依赖一盏超大范围点光源：四区灯具让中心与
 		# 四周都保持可读，同时仍由同一个墙边开关统一控制。
 		for light_index in range(4):
@@ -6386,8 +6505,8 @@ func _build_content() -> void:
 			light.set_light_enabled(true)
 	elif size_class != "rooftop":
 		# 房间声明的「初始灯亮」优先（开局第一间房），其次才是按房型的默认。
-		var starts_on := authored_room_light_on or room_type in ["STAIR_LOBBY", "BOSS"]
-		if not authored_room_light_switch:
+		var starts_on := _single_ceiling_light_starts_on() if room_ceiling_light_only else (authored_room_light_on or room_type in ["STAIR_LOBBY", "BOSS"])
+		if not authored_room_light_switch and not room_ceiling_light_only:
 			# 常亮房（静态布局声明 `metadata/authored_room_light_switch = false`）：
 			# 既要**拆掉**已认领的静态开关（不拆就是「开关还在、只是不让点」），
 			# 也不走下面的自建分支；灯组一律点亮，灯型/数值一概不动。
@@ -6403,7 +6522,14 @@ func _build_content() -> void:
 				_light_switch.name = "RoomLightSwitch3D"
 				_place_light_switch(_light_switch, dimensions)
 				_add_runtime_detail_child(_light_switch)
-			_light_switch.configure_group(_room_lights, starts_on)
+			if room_ceiling_light_only:
+				var switches := _all_room_light_switches()
+				for i in switches.size():
+					switches[i].configure(_central_light, starts_on)
+					for j in range(i + 1, switches.size()):
+						switches[i].link_switch(switches[j])
+			else:
+				_light_switch.configure_group(_room_lights, starts_on)
 			_bind_light_switch_signal()
 	# 安全房原先还有程序画的地面标线 `_build_stair_lobby_markings()`：
 	# 正中一条 StairLobbyRouteGuide（13.00×0.035×1.20m）+ 两侧门内各一条
@@ -6504,9 +6630,7 @@ func _build_content() -> void:
 
 ## 按 `chest_placements` 把宝箱建出来。空数组 ⇒ 什么也不做（绝大多数房）。
 ##
-## 位置来自数据（生成器已按房间尺寸算好 `offset`），本函数只负责：
-## 贴地、按 `rotation_deg` 转向、接 `open_requested` 信号上行。
-## **不做避让计算** —— 生成期知道房型与门位，运行时只知道尺寸，两边都算一遍必然打架。
+## 作者锚点优先；家具和实际承重面装配后校验，非法才改用附近空地。
 func _build_treasure_chests() -> void:
 	var placements := chest_placements.duplicate(true)
 	# Workshop markers use the same chest owner, signals and persistence as
@@ -6523,16 +6647,20 @@ func _build_treasure_chests() -> void:
 			var offset := to_local((marker as Marker3D).global_position)
 			entry["offset"] = [offset.x, offset.z]
 			placements.append(entry)
+	if placements.is_empty():
+		return
+	_prepare_safe_spawn_selection()
 	for index in range(placements.size()):
 		var entry := placements[index] as Dictionary
 		if entry.is_empty():
 			continue
 		if find_chest_by_id(str(entry.get("id", ""))) != null:
 			continue
-		_instantiate_chest_node(
-			entry, _chest_offset_of(entry), float(entry.get("rotation_deg", 0.0)),
-			"TreasureChest_%02d" % index
-		)
+		var preferred := _chest_offset_of(entry)
+		var rotation_deg := float(entry.get("rotation_deg", 0.0))
+		var offset := _choose_chest_offset(entry, preferred, rotation_deg, false, true)
+		if offset.is_finite():
+			_instantiate_chest_node(entry, offset, rotation_deg, "TreasureChest_%02d" % index)
 	# 出现特效**不在这里播**：房间 detail 会在加载页与邻房预热时被提前建好
 	# （`Dungeon3D._prebuild_entry_room_details()`），那时玩家还在读条，
 	# 播了等于白播、而且旗标一置就再也不会补。改由 `play_chest_appear_effects()`
@@ -6573,6 +6701,8 @@ func _instantiate_chest_node(
 	chest.configure(entry)
 	chest.name = node_name
 	chest.position = Vector3(offset.x, floor_y, offset.y)
+	# 房间标高是名义面；已有实体地砖可能再高数厘米。只吸附到这个楼面的静态承重面。
+	chest.position.y = to_local(chest_ground_point(to_global(chest.position))).y
 	chest.rotation.y = deg_to_rad(rotation_deg)
 	# 先建视觉再连信号：`_ready()` 里 `_build_visual()` 会建提示牌，
 	# 而 `open_requested` 一接上就可能被玩家按下 —— 半成品箱子不该进交互池。
@@ -6584,12 +6714,95 @@ func _instantiate_chest_node(
 	return chest
 
 
+## 只能对齐指标高附近的真实地板；跳过玩家、敌人和已存在的箱体。
+func chest_ground_point(point: Vector3, excluded: Array[RID] = []) -> Vector3:
+	var space := get_world_3d().direct_space_state
+	if space == null:
+		return point
+	var ignored := excluded.duplicate()
+	for _attempt in 8:
+		var query := PhysicsRayQueryParameters3D.create(point + Vector3.UP * 0.30, point + Vector3.DOWN * 0.30, 1, ignored)
+		var hit := space.intersect_ray(query)
+		if hit.is_empty():
+			break
+		var body := hit.get("collider") as StaticBody3D
+		if body != null and not body.get_parent() is TreasureChest3D and (hit.normal as Vector3).y >= 0.72:
+			var ground: Vector3 = hit.position
+			if absf(ground.y - point.y) <= 0.16:
+				return ground + Vector3.UP * 0.006
+			break
+		ignored.append(hit.rid)
+	return point
+
+
 ## 从摆位条目里取房间局部偏移。缺省 (0,0) = 房心。
 func _chest_offset_of(entry: Dictionary) -> Vector2:
 	var offset_value: Variant = entry.get("offset", [0.0, 0.0])
 	if offset_value is Array and (offset_value as Array).size() >= 2:
 		return Vector2(float((offset_value as Array)[0]), float((offset_value as Array)[1]))
 	return Vector2.ZERO
+
+
+## 地面与家具共用房间已有的落点几何；箱子只替换净空尺寸和评分。
+func _choose_chest_offset(config: Dictionary, preferred: Vector2, rotation_deg: float, keep_player_distance: bool, geometry_prepared := false) -> Vector2:
+	if not geometry_prepared:
+		_prepare_safe_spawn_selection()
+	var size := TreasureChest3D.body_dimensions(str(config.get("chest_tier", "normal")))
+	var rotation := absf(cos(deg_to_rad(rotation_deg)))
+	var sine := absf(sin(deg_to_rad(rotation_deg)))
+	var radius := maxf(size.x * rotation + size.z * sine, size.x * sine + size.z * rotation) * 0.5 + 0.10
+	var floor_y := float(get_meta("walk_surface_y_m", 0.0))
+	var candidates: Array[Vector3] = [Vector3(preferred.x, floor_y, preferred.y)]
+	# 房心被占时，先测试附近规则点，再查房间的全域可行候选。
+	for step in range(1, 5):
+		for i in 8:
+			var angle := TAU * float(i) / 8.0
+			candidates.append(Vector3(preferred.x + cos(angle) * step * 0.75, floor_y, preferred.y + sin(angle) * step * 0.75))
+	for point in _spawn_candidates:
+		candidates.append(Vector3(point.x, floor_y, point.z))
+	var players: Array[Node] = []
+	if keep_player_distance:
+		players = get_tree().get_nodes_in_group("player_3d")
+	var chests := get_treasure_chests()
+	var best := Vector2.INF
+	var best_distance := INF
+	for point in candidates:
+		var offset := Vector2(point.x, point.z)
+		var distance := offset.distance_squared_to(preferred)
+		if distance >= best_distance or not _spawn_floor_contains(point, radius):
+			continue
+		var footprint := Rect2(offset - Vector2.ONE * radius, Vector2.ONE * radius * 2.0)
+		var blocked := false
+		for bounds in _spawn_blockers:
+			if bounds.end.y <= point.y + SPAWN_GROUND_TOP_MAX_M or bounds.position.y >= point.y + size.y:
+				continue
+			var obstacle := Rect2(Vector2(bounds.position.x, bounds.position.z), Vector2(bounds.size.x, bounds.size.z))
+			if footprint.intersects(obstacle, true):
+				blocked = true
+				break
+		if blocked:
+			continue
+		for chest in chests:
+			if not is_instance_valid(chest._solid_body):
+				continue
+			var local := to_local(chest.global_position)
+			var existing := TreasureChest3D.body_dimensions(chest.chest_tier)
+			var clearance := radius + Vector2(existing.x, existing.z).length() * 0.5
+			if offset.distance_to(Vector2(local.x, local.z)) < clearance:
+				blocked = true
+				break
+		for actor in players:
+			if actor is Player3D and actor.current_hp > 0:
+				var local := to_local(actor.global_position)
+				if absf(local.y - floor_y) < 2.0 and offset.distance_to(Vector2(local.x, local.z)) < 2.2:
+					blocked = true
+					break
+		if not blocked:
+			best_distance = distance
+			best = offset
+			if is_zero_approx(distance):
+				break
+	return best
 
 
 ## 运行期掉落一只宝箱（清房 / 首领阵亡）。
@@ -6610,6 +6823,9 @@ func spawn_runtime_chest(
 	var existing := find_chest_by_id(chest_id)
 	if existing != null:
 		return existing
+	offset = _choose_chest_offset(config, offset, rotation_deg, true)
+	if not offset.is_finite():
+		return null
 	var chest := _instantiate_chest_node(
 		config, offset, rotation_deg, "TreasureChest_%s" % chest_id
 	)
@@ -6857,8 +7073,10 @@ func _refresh_furnishing_navigation() -> void:
 	_furnishing_navigation_refresh_queued = false
 	if not is_inside_tree() or not _detail_built or not _furnishing_navigation_dirty:
 		return
+	var collect_started_usec := Time.get_ticks_usec()
 	_collect_spawn_blockers()
 	var build_started_usec := Time.get_ticks_usec()
+	set_meta("furnishing_navigation_collect_ms", (build_started_usec - collect_started_usec) / 1000.0)
 	var dimensions := get_dimensions()
 	var same_inputs := dimensions == _navigation_dimensions and _navigation_blockers == _spawn_blockers and _navigation_ports == connection_ports
 	if not same_inputs:
@@ -7835,6 +8053,30 @@ func _spawn_clearance() -> float:
 ## 代价与边界：这是**几何可达性**，不是导航网格。它只回答「玩家胶囊从门能不能走到」，
 ## 不回答「走过去好不好走」。家具的 AABB 是绕 Y 旋转后的保守盒 ⇒ 斜摆家具的阻挡会
 ## 略微偏大，宁可少刷一只，也不刷在打不到的地方。
+## Track the actual arrival, not the union of both sides of sealed furniture.
+func set_spawn_entry(world_position: Vector3, previous_room_id := "") -> void:
+	if not require_entry_reachable_spawn:
+		return
+	_spawn_entry_local = to_local(world_position)
+	_spawn_entry_port = get_connection_port_towards(previous_room_id)
+	_spawn_reach_evaluated = false
+	_spawn_reach_probe_frame = -1
+
+
+func has_spawn_entry() -> bool:
+	return _spawn_entry_local.is_finite()
+
+
+func entry_reachable_spawn_candidates() -> Array[Vector3]:
+	var points: Array[Vector3] = []
+	if not require_entry_reachable_spawn or not _spawn_reach_active:
+		return points
+	for local in _spawn_candidates:
+		if _spawn_reach_contains(local) and _spawn_obstacle_free(local):
+			points.append(to_global(local))
+	return points
+
+
 # 返回本次调用是否已经采集碰撞，不代表可达性闸门已开启。
 func _ensure_spawn_reach() -> bool:
 	if _spawn_reach_evaluated:
@@ -7856,7 +8098,8 @@ func _ensure_spawn_reach() -> bool:
 	_spawn_reach_cells.clear()
 	_collect_spawn_blockers()
 	# 一件障碍都没有（程序化空房 / 塔楼标准间）⇒ 不存在「围出来的空腔」，算也是全通。
-	if _spawn_blockers.is_empty():
+	var strict := require_entry_reachable_spawn and _spawn_entry_local.is_finite()
+	if _spawn_blockers.is_empty() and not strict:
 		return true
 	var dimensions := get_dimensions()
 	var columns := int(floor(dimensions.x / SPAWN_REACH_GRID_M))
@@ -7868,13 +8111,21 @@ func _ensure_spawn_reach() -> bool:
 	var stride := rows + 2
 	var walkable := PackedByteArray()
 	walkable.resize((columns + 2) * stride)
+	var walkable_count := 0
 	for ix in columns:
 		for iz in rows:
+			if strict:
+				var center := (Vector2(ix, iz) + Vector2(0.5, 0.5)) * SPAWN_REACH_GRID_M - dimensions * 0.5
+				var radius := SPAWN_REACH_PLAYER_RADIUS_M
+				if not _tile_footprint_covered(Rect2(center - Vector2.ONE * radius, Vector2.ONE * radius * 2.0)):
+					continue
 			walkable[(ix + 1) * stride + iz + 1] = 1
-	var walkable_count := columns * rows
+			walkable_count += 1
 	for value in _spawn_blockers:
 		var bounds := value as AABB
 		if bounds.position.y >= SPAWN_REACH_PLAYER_HEIGHT_M:
+			continue
+		if strict and not Rect2(-dimensions * 0.5, dimensions).intersects(Rect2(Vector2(bounds.position.x, bounds.position.z), Vector2(bounds.size.x, bounds.size.z)).grow(SPAWN_REACH_PLAYER_RADIUS_M), true):
 			continue
 		var ix0 := clampi(int(floor((bounds.position.x - SPAWN_REACH_PLAYER_RADIUS_M + dimensions.x * 0.5) / SPAWN_REACH_GRID_M)), 0, columns - 1)
 		var ix1 := clampi(int(floor((bounds.end.x + SPAWN_REACH_PLAYER_RADIUS_M + dimensions.x * 0.5) / SPAWN_REACH_GRID_M)), 0, columns - 1)
@@ -7886,10 +8137,28 @@ func _ensure_spawn_reach() -> bool:
 				walkable_count -= walkable[index]
 				walkable[index] = 0
 	if walkable_count == 0:
+		_spawn_reach_active = strict
+		_spawn_reach_evaluated = strict
 		return true
 	# ② 种子：每个连接门内侧 2 m。门洞格本身常被门扇占着，向内缩。
 	var queue := PackedInt32Array()
-	for value in connection_ports:
+	if strict:
+		var entry_key := _spawn_reach_key(_spawn_entry_local)
+		var found := _spawn_reach_nearest_packed(walkable, entry_key, 0, columns, rows)
+		if found < 0 and not _spawn_entry_port.is_empty():
+			# A doorway sample can be inside the border/proxy cell. Search only along
+			# this entrance's inward lane, not another door or the largest island.
+			var mouth := _placement_vec2(_spawn_entry_port.get("position_m", []))
+			var inward := -_placement_vec2(_spawn_entry_port.get("outward", [])).normalized()
+			if Vector2(_spawn_entry_local.x, _spawn_entry_local.z).distance_to(mouth) <= 2.0:
+				for step in range(1, 7):
+					var probe := mouth + inward * (float(step) * SPAWN_REACH_GRID_M)
+					found = _spawn_reach_nearest_packed(walkable, _spawn_reach_key(Vector3(probe.x, 0.0, probe.y)), 0, columns, rows)
+					if found >= 0:
+						break
+		if found >= 0:
+			queue.append(found)
+	for value in ([] if strict else connection_ports):
 		var port := value as Dictionary
 		var raw := port.get("position_m", []) as Array
 		if raw.size() < 2:
@@ -7906,12 +8175,12 @@ func _ensure_spawn_reach() -> bool:
 	var reached := _spawn_reach_flood_packed(walkable, queue, stride)
 	# ③ 没有任何门能给出种子（深井 Boss 房、撤离房）⇒ 取最大连通分量。
 	#    玩家能进这间房，就一定站在最大那块空地上。
-	if reached.is_empty():
+	if reached.is_empty() and not strict:
 		reached = _spawn_reach_largest_component_packed(walkable, columns, rows)
-	if reached.is_empty():
+	if reached.is_empty() and not strict:
 		return true
 	var coverage := float(reached.size()) / float(walkable_count)
-	if coverage < SPAWN_REACH_MIN_COVERAGE:
+	if not strict and coverage < SPAWN_REACH_MIN_COVERAGE:
 		# 判负也要落锁：否则每次刷怪都会重算一遍，白烧一次洪泛。
 		_spawn_reach_evaluated = true
 		push_warning(
@@ -8165,12 +8434,13 @@ func _collect_spawn_blockers() -> void:
 					continue
 			var faces: PackedVector3Array = _spawn_concave_local_data(collision.shape).faces
 			for index in range(0, faces.size(), 3):
-				var triangle := PackedVector3Array([relative * faces[index], relative * faces[index + 1], relative * faces[index + 2]])
-				var normal := (triangle[1] - triangle[0]).cross(triangle[2] - triangle[0]).normalized()
-				if room_surface and normal.y >= cos(deg_to_rad(44.0)):
-					_spawn_support_triangles.append(triangle)
+				var a := relative * faces[index]
+				var b := relative * faces[index + 1]
+				var c := relative * faces[index + 2]
+				if room_surface and (b - a).cross(c - a).normalized().y >= cos(deg_to_rad(44.0)):
+					_spawn_support_triangles.append(PackedVector3Array([a, b, c]))
 					continue
-				var triangle_bounds := AABB(triangle[0], Vector3.ZERO).expand(triangle[1]).expand(triangle[2])
+				var triangle_bounds := AABB(a, Vector3.ZERO).expand(b).expand(c)
 				# 保留真正竖面/顶盖；每面独立包围，不把平台到高台的空隙填实。
 				var footprint := Rect2(Vector2(triangle_bounds.position.x, triangle_bounds.position.z),
 					Vector2(triangle_bounds.size.x, triangle_bounds.size.z))
@@ -8184,6 +8454,18 @@ func _collect_spawn_blockers() -> void:
 		if bounds.end.y <= SPAWN_GROUND_TOP_MAX_M or not room_bounds.intersects(Rect2(Vector2(bounds.position.x, bounds.position.z), Vector2(bounds.size.x, bounds.size.z))):
 			continue
 		_spawn_blockers.append(bounds)
+	if require_entry_reachable_spawn:
+		var art := _authored_static_layout_root()
+		if art != null:
+			# The authored furniture envelope remains a no-spawn zone even if an editor instance disables its proxy.
+			for node in art.find_children("*", "Node3D", true, false):
+				if str(node.get_meta("collision_policy", "")) != "safe_box_proxy" or str(node.get_meta("origin_contract", "")) != "bottom_center":
+					continue
+				var size: Vector3 = node.get_meta("bounds_size_m", Vector3.ZERO)
+				if size.y <= SPAWN_GROUND_TOP_MAX_M:
+					continue
+				var local := AABB(Vector3(-size.x * 0.5, 0.0, -size.z * 0.5), size)
+				_spawn_blockers.append((world_to_room * (node as Node3D).global_transform) * local)
 
 
 func _spawn_concave_local_bounds(shape: Shape3D) -> AABB:

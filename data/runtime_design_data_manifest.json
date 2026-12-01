@@ -84,12 +84,12 @@
     {
       "source": "art_source/design/whitebox/tower_zones/expedition_00/v001/data/floors/floor_00.json",
       "runtime": "data/level_plans/expedition_00/floors/floor_00.json",
-      "sha256": "99100754b4ae5bae6a0566d68d3859bebe06952eaffb0515af679f80b7aa17b2"
+      "sha256": "c8e8381d84c63a00eba232df2fa04e11767016f677f17ace758db6dda5be87b2"
     },
     {
       "source": "art_source/design/whitebox/tower_zones/expedition_00/v001/data/level_plan.json",
       "runtime": "data/level_plans/expedition_00/level_plan.json",
-      "sha256": "f6428ffea64b75abf57c3a16b2673c9cda1f2014a205c7e3cb10d24f6d401c18"
+      "sha256": "aec3e37331a34768407f8432c2be6f01ceeb8d0cabe04abbcc5eb405b2971d9f"
     },
     {
       "source": "art_source/design/whitebox/tower_zones/expedition_00/v001/data/room_templates/boss_50x40.json",

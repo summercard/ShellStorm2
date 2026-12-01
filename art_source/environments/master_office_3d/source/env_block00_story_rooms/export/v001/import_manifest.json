@@ -3095,8 +3095,8 @@
     {
       "room_id": "master_office",
       "scene_path": "assets/art/environments/master_office_3d/runtime/room_instances/master_office/master_office_facilities.tscn",
-      "instances": 246,
-      "scene_sha256": "ab721c5718362bcbef153b6f4ff0ee0255e2a8d18371db6bb4486230d5cd94d1"
+      "instances": 213,
+      "scene_sha256": "8f905cd554dd393f816d4df69fa1231474e825b4152d869597b33abc916632ac"
     },
     {
       "room_id": "meeting_room",

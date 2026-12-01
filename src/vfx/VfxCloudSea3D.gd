@@ -23,6 +23,7 @@ var _mask_valid := true
 var _quality_profile := "high"
 var _keepout_regions: Array[String] = []
 var _geometry_regions: Dictionary = {}
+var _runtime_keepouts: Dictionary = {}
 var _fallback_bounds: Array[AABB] = []
 var _procedural_city_bounds: Array[AABB] = []
 var _procedural_city_texture: ImageTexture
@@ -268,6 +269,10 @@ func _validate_volumes() -> void:
 	_mask_valid = true
 	_fallback_bounds.clear()
 	var changed_regions: Dictionary = {}
+	for pieces: Array in _runtime_keepouts.values():
+		for bounds: AABB in pieces:
+			if _fallback_bounds.size() < 16:
+				_fallback_bounds.append(bounds)
 	# Changed buildings receive a conservative analytic exclusion, keeping the rest visible.
 	for index in range(_keepouts.size()):
 		var keepout := _keepouts[index]
@@ -371,6 +376,20 @@ static func _transformed_box(box: AABB, placement: Transform3D) -> AABB:
 	for index in range(8):
 		result = result.expand(placement * box.get_endpoint(index))
 	return result
+
+
+## A runtime structure can be built before or after the tower configures the cloud sea.
+## Distinct pieces stay separate in the analytic shader to avoid clearing outdoor corners.
+func register_runtime_keepouts(region: String, pieces: Array[AABB]) -> void:
+	var expanded: Array[AABB] = []
+	for bounds in pieces:
+		if bounds.has_volume():
+			expanded.append(bounds.grow(BUILDING_CLEARANCE_M))
+	if _runtime_keepouts.get(region, []) == expanded:
+		return
+	_runtime_keepouts[region] = expanded
+	_validate_volumes()
+	_sync_materials()
 
 
 func get_cloud_volumes() -> Array[Dictionary]:

@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://assets/art/environments/open_world/runtime/cross_tower_route/env_cross_tower_route_root_top3d.tscn" id="6_cross_tower"]
 [ext_resource type="PackedScene" path="res://assets/art/vfx/environment_3d/cloud_sea/vfx_env_cloud_sea_root_top3d.tscn" id="7_clouds"]
 [ext_resource type="Resource" path="res://data/color_grading/base_99f.tres" id="8_color"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_descent_3d/runtime/f97_cable_route/env_tower_f98_f97_office_stair_route_root_top3d.tscn" id="9_office_route"]
 
 [sub_resource type="Environment" id="Environment_editor_runtime_match"]
 background_mode = 1
@@ -30,6 +31,7 @@ expedition_run_id = ""
 expedition_plan_id = ""
 expedition_non_boss_combat_enabled = true
 room_view_curtain_enabled = false
+indoor_camera_base_pullback_m = -1.0
 room_view_curtain_wall_thickness_m = 0.28
 room_view_curtain_door_top_m = 0.0
 room_view_curtain_bounds = Dictionary[String, AABB]({})
@@ -146,7 +148,7 @@ omni_attenuation = -3.584
 
 [node name="二楼电脑" type="OmniLight3D" parent="Blocks/Base/Art/基地美术灯光_可编辑" parent_id_path=PackedInt32Array(355486011, 290828852) index="1" unique_id=1471304485]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.363696, 8.94033, -12.034208)
-light_color = Color(0.6186359, 0.47650367, 0.9991403, 1)
+light_color = Color(0.528769, 0.25718707, 0.99998707, 1)
 light_energy = 0.32
 shadow_enabled = true
 omni_range = 4.204
@@ -179,7 +181,23 @@ light_energy = 10.891
 omni_range = 5.791
 omni_attenuation = 0.416
 
-[node name="东南暖色轮廓灯" parent="Blocks/Base/Art/基地美术灯光_可编辑" parent_id_path=PackedInt32Array(355486011, 290828852) index="5" unique_id=1735115432]
+[node name="东南暖色轮廓灯3" type="OmniLight3D" parent="Blocks/Base/Art/基地美术灯光_可编辑" parent_id_path=PackedInt32Array(355486011, 290828852) index="5" unique_id=935114464]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.0565815, 12.674667, -9.063087)
+light_color = Color(0.44259906, 0.41803822, 0.36352947, 1)
+light_energy = 0.32
+shadow_enabled = true
+omni_range = 9.999
+omni_attenuation = -0.945
+
+[node name="东南暖色轮廓灯2" type="OmniLight3D" parent="Blocks/Base/Art/基地美术灯光_可编辑" parent_id_path=PackedInt32Array(355486011, 290828852) index="6" unique_id=1250248453]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8089886, 6.8, 5.0213623)
+light_color = Color(0.3439535, 0.3241855, 0.27806625, 1)
+light_energy = 0.236
+shadow_enabled = true
+omni_range = 14.982
+omni_attenuation = -0.251
+
+[node name="东南暖色轮廓灯" parent="Blocks/Base/Art/基地美术灯光_可编辑" parent_id_path=PackedInt32Array(355486011, 290828852) index="7" unique_id=1735115432]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0525694, 3.4, -2.0115967)
 visible = true
 light_color = Color(0.37235525, 0.61943036, 0.7898392, 1)
@@ -201,14 +219,18 @@ metadata/production_stage = "whitebox"
 [node name="Stairs" type="Node3D" parent="Blocks" index="3" unique_id=64635438]
 metadata/block_id = "stairs"
 metadata/display_name = "楼梯区"
-metadata/floor_range = "100F-99F;99F-98F"
-metadata/asset_ids = Array[String](["ENV-TOWER-STAIRWELL-ROOFTOP-12M", "ENV-TOWER-STAIRWELL-GENERIC-12M"])
+metadata/floor_range = "100F-99F;99F-98F;98F-97F"
+metadata/asset_ids = Array[String](["ENV-TOWER-STAIRWELL-ROOFTOP-12M", "ENV-TOWER-STAIRWELL-GENERIC-12M", "ENV-TOWER-F98-F97-OFFICE-STAIR-ROUTE"])
 metadata/runtime_owner = "TowerDescent3D"
 metadata/source_blends = Array[String](["assets/art/environments/tower_descent_3d/source/stairs_12m/env_tower_stairs_12m_source_v001.blend"])
 metadata/production_stage = "formal_blender_source"
+
+[node name="OfficeNorthPassage" parent="Blocks/Stairs" instance=ExtResource("9_office_route")]
+position = Vector3(-52.5, -24, -8.5)
 
 [node name="OutdoorClouds" parent="." index="10" unique_id=375840312 instance=ExtResource("7_clouds")]
 main_towers_only = true
 metadata/clearance_scope = "Tower1/Tower2/Tower3 only; peripheral chunks, SKYLINE08, bridge and legacy city excluded"
 
 [editable path="Blocks/Base/Art"]
+[editable path="Blocks/Stairs/OfficeNorthPassage"]

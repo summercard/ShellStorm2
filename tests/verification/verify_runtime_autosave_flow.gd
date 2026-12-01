@@ -85,10 +85,19 @@ func _ready() -> void:
 	manager.force_save_failure_for_test = true
 	provider.snapshot_serial = 7
 	manager.queue_room_transition_checkpoint()
+	# The first failed write has an even newer snapshot coalesced behind it.
+	# The retry must preserve serial 8 instead of replaying stale serial 7.
+	provider.snapshot_serial = 8
+	manager.queue_room_transition_checkpoint()
 	manager._finish_room_writes(true)
 	restored.load_base()
-	if int(restored.get_active_run_checkpoint().get("snapshot_serial", 0)) != 6 or not manager._runtime_checkpoint_dirty:
-		failures.append("后台写失败未保留上一代磁盘文件及重试状态")
+	var pending_after_failure := manager._pending_room_payload.get("active_run_snapshot", {}) as Dictionary
+	if (
+		int(restored.get_active_run_checkpoint().get("snapshot_serial", 0)) != 6
+		or int(pending_after_failure.get("snapshot_serial", 0)) != 8
+		or not manager._runtime_checkpoint_dirty
+	):
+		failures.append("后台写失败覆盖或丢失了更新中的最新检查点")
 	manager.force_save_failure_for_test = false
 	if not manager.flush_runtime_checkpoint("retry_after_io_failure"):
 		failures.append("注入写失败后的强制检查点重试失败")
@@ -101,7 +110,53 @@ func _ready() -> void:
 		failures.append("保险格完整快照不能恢复")
 
 	manager.unregister_runtime_checkpoint_provider(provider, false)
+	# A clock tick must work in the base with no room provider. Freeze the value at
+	# submission even when the live profile changes again before the writer joins.
+	manager.data.world_time_elapsed_game_seconds = 1234.0
+	manager.queue_world_time_save()
+	manager.data.world_time_elapsed_game_seconds = 2345.0
+	manager._finish_room_writes(true)
+	restored.load_base()
+	if restored.data.world_time_elapsed_game_seconds != 1234.0 or restored.data.last_save_reason != "world_time_interval":
+		failures.append("时钟异步提交没有冻结提交时的档案")
+
+	manager.register_runtime_checkpoint_provider(provider)
+	var preceding_revision: int = manager.data.save_revision
+	manager.queue_world_time_save()
+	provider.snapshot_serial = 8
+	manager.queue_room_transition_checkpoint()
+	manager.data.world_time_elapsed_game_seconds = 3456.0
+	manager.queue_world_time_save()
+	manager._finish_room_writes(true)
+	restored.load_base()
+	if restored.data.save_revision != preceding_revision + 2 or restored.data.last_save_reason != "active_run_checkpoint:room_transition" or restored.data.world_time_elapsed_game_seconds != 3456.0 or restored.get_active_run_checkpoint().snapshot_serial != 8:
+		failures.append("时钟/房间交错提交丢失房态、时间或合并顺序")
+
+	restored.data.total_kills += 9
+	if not restored.save_base("external_writer"):
+		failures.append("并发测试未建立较新的磁盘版本")
+	manager.queue_world_time_save()
+	manager.queue_world_time_save()
+	if manager._finish_room_writes(true) or manager.data.total_kills != restored.data.total_kills or manager.data.save_revision != restored.data.save_revision:
+		failures.append("旧时钟写者没有丢弃排队副本并恢复磁盘版本")
+	manager.unregister_runtime_checkpoint_provider(provider, false)
+	manager.force_save_failure_for_test = true
+	manager.queue_world_time_save()
+	manager._finish_room_writes(true)
+	restored.load_base()
+	if restored.data.last_save_reason != "external_writer":
+		failures.append("时钟写失败覆盖了磁盘")
+	manager.force_save_failure_for_test = false
+	await get_tree().create_timer(0.30).timeout
+	var retry_deadline := Time.get_ticks_msec() + 2000
+	while (not manager._pending_room_payload.is_empty() or manager._room_writer != null) and Time.get_ticks_msec() < retry_deadline:
+		await get_tree().process_frame
+	restored.load_base()
+	if restored.data.last_save_reason != "world_time_interval":
+		failures.append("异步周期写失败后没有在下一次重试窗口自动提交")
 	manager.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
 	provider.queue_free()
 	restored.free()
 	_cleanup()

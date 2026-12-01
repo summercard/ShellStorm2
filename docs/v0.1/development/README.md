@@ -1,3 +1,9 @@
+- 2026-12-01 · PERFORMANCE-RUNTIME / SAVE-PROFILE · [周期存档与远征帧耗独立复验](2026-12-01_stutter_optimization_acceptance.md)。原专项通过，两个写者交错时可回退已提交进度。
+
+- 2026-12-01 · PERFORMANCE-RUNTIME / SAVE-PROFILE · [游戏卡顿优化报告](2026-12-01_stutter_optimization_report.md)。周期存档移出游戏帧、失败重试与 stale 收口已实施并通过专项；三关 Forward+ 基线仍待执行。
+
+- 2026-11-30 · PERFORMANCE-RUNTIME / SAVE-PROFILE · [游戏卡顿诊断与同屏战斗扩容方案](2026-11-30_stutter_diagnosis_and_capacity_plan.md)。
+
 - 2026-11-30 · PLAYER-LIGHT · [远征手电默认开启与九分钟续航](2026-11-30_expedition_flashlight.md)。远征通用开灯，基础档每格 180 秒，保留旧档电量。
 
 - 2026-11-30 · WORLD-PLAN / SAVE-RUN · [远征00/01固定1号房进出口](2026-11-30_expedition_fixed_opening.md)。新局 A 进 B 出，已开行动按原图续局。

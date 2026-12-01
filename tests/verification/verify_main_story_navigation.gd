@@ -32,7 +32,7 @@ func _verify_config_and_navigation() -> void:
 	_expect(ids == ["expedition_01", "expedition_03", "expedition_02", "expedition_04", "expedition_00", "99"], "配置导航排位错误")
 	var menu := MENU_SCRIPT.new() as RogueMapSelectMenu
 	menu._refresh_level_ids()
-	_expect(menu.LEVEL_IDS == ["expedition_01", "expedition_03", "expedition_02", "expedition_04", "expedition_00"], "导航包含99或五个入口顺序错误")
+	_expect(menu.LEVEL_IDS == ["expedition_01", "expedition_03", "expedition_02", "expedition_04"], "情报室只应列出原四个正式入口，不含00/99")
 	_expect(GameDesignConfig.expedition_level("99").get("nav_visibility", "") == "hidden", "99未标记hidden")
 	_expect(GameDesignConfig.expedition_level("expedition_01").get("nav_visibility", "") == "always", "01可见性错误")
 	_expect(GameDesignConfig.expedition_level("expedition_03").get("run_id", "") == "expedition_03", "公馆run_id被修改")

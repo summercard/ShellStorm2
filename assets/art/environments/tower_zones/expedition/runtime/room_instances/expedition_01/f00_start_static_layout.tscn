@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://df8gbh67j2hy8"]
 
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/common_components/wall_standard_5m/wall_standard_5m_root_top3d.tscn" id="1_2waf1"]
+[ext_resource type="PackedScene" uid="uid://dhwpsufxln0le" path="res://assets/art/environments/tower_zones/expedition/components/common_components/ceiling_deck_5m/ceiling_deck_5m_visual_top3d.glb" id="01_roof_visual"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/common_components/wall_door_5m/wall_door_5m_root_top3d.tscn" id="2_3jakm"]
 [ext_resource type="PackedScene" path="res://assets/art/props/dungeon_3d/prp_corner_l_5m.tscn" id="3_hkbvk"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/common_components/floor_tile_flush/floor_tile_flush_c01_root_top3d.tscn" id="4_yowur"]
@@ -20,8 +21,6 @@
 [ext_resource type="PackedScene" path="res://assets/art/props/dungeon_3d/prp_tower_door_leaf_5m.tscn" id="21_k60l7"]
 [ext_resource type="Script" uid="uid://dmwls48f10kdl" path="res://src/world3d/WastelandLight3D.gd" id="900_authored_light"]
 [ext_resource type="Script" uid="uid://dgieqgeh1moll" path="res://src/world3d/RoomLightSwitch3D.gd" id="901_authored_switch"]
-
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/common_components/ceiling_deck_5m/ceiling_deck_5m_visual_top3d.glb" id="01_roof_visual"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_room_roof_1"]
 size = Vector3(15, 0.26, 15)
@@ -252,19 +251,28 @@ metadata/editor_preview_only = true
 metadata/runtime_hidden = true
 metadata/door_direction = "south"
 
-[node name="RoomRoof" type="Node3D" parent="."]
-position = Vector3(0, 11.9, 0)
+[node name="RoomRoof" type="Node3D" parent="." unique_id=729933189]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.9, 0)
 metadata/room_ceiling_bottom_m = 11.9
 
-[node name="RoofSection1" type="StaticBody3D" parent="RoomRoof"]
-position = Vector3(0, 0, 0)
-collision_layer = 1
+[node name="RoofSection1" type="StaticBody3D" parent="RoomRoof" unique_id=2123856650]
 collision_mask = 0
 metadata/top_cover_occluder = true
 
-[node name="Deck" parent="RoomRoof/RoofSection1" instance=ExtResource("01_roof_visual")]
-scale = Vector3(3, 1, 3)
+[node name="Deck" parent="RoomRoof/RoofSection1" unique_id=669485167 instance=ExtResource("01_roof_visual")]
+transform = Transform3D(3, 0, 0, 0, 1, 0, 0, 0, 3, 0, 0, 0)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomRoof/RoofSection1"]
-position = Vector3(0, 0.13, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomRoof/RoofSection1" unique_id=1936356070]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
 shape = SubResource("BoxShape3D_room_roof_1")
+
+[node name="中央冷色主灯" type="OmniLight3D" parent="." unique_id=811216260]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.773198, 2.1901307, -0.008395841)
+light_color = Color(0.71727926, 0.4402505, 0.09558355, 1)
+light_energy = 5.137
+light_indirect_energy = 4.89
+light_volumetric_fog_energy = 9.629
+light_size = 0.084
+shadow_enabled = true
+omni_range = 12.728
+omni_attenuation = 1.944

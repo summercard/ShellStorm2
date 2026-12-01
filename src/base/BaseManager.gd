@@ -34,6 +34,8 @@ var _verified_file_digest := ""
 var _verified_file_revision := -1
 var _pending_room_payload: Dictionary = {}
 var _pending_write_reason := ""
+var _pending_write_retry_due_msec := -1
+const PROFILE_WRITE_RETRY_DELAY_MSEC := 250
 
 func _ready() -> void:
 	set_process(false)
@@ -51,8 +53,13 @@ func _notification(what: int) -> void:
 
 func load_base() -> void:
 	_finish_room_writes(true)
+	_apply_loaded_profile(_read_validated_profile())
+
+
+func _apply_loaded_profile(unpacked: Dictionary) -> void:
 	call_deferred("_publish_loaded_base_power")
-	var unpacked := _read_validated_profile()
+	_verified_file_revision = int(unpacked.get("revision", -1)) if not unpacked.is_empty() else -1
+	_verified_file_digest = FileAccess.get_sha256(save_path) if not unpacked.is_empty() and FileAccess.file_exists(save_path) else ""
 	if not unpacked.is_empty():
 		var payload := unpacked.get("payload", {}) as Dictionary
 		var save_version := str(payload.get("save_version", "legacy"))
@@ -121,17 +128,36 @@ func _queue_snapshot_write(reason: String) -> void:
 	_runtime_checkpoint_dirty = false
 	_pending_runtime_reason = ""
 	data.active_run_snapshot = snapshot
+	_queue_profile_write("active_run_checkpoint:%s" % reason)
+
+
+func queue_world_time_save() -> void:
+	_ensure_data()
+	# The latest full profile also contains any pending room checkpoint.
+	var reason := _pending_write_reason if not _pending_room_payload.is_empty() else "world_time_interval"
+	_queue_profile_write(reason)
+
+
+func _queue_profile_write(reason: String) -> void:
+	# The pending slot is the newest immutable profile snapshot. If a writer is
+	# already in flight, replacing this slot coalesces updates without touching
+	# the payload owned by the worker thread.
 	_pending_room_payload = data._to_dict().duplicate(true)
 	_pending_write_reason = reason
+	_pending_write_retry_due_msec = -1
 	if _room_writer == null:
 		_start_room_write()
 
 
 func _start_room_write() -> void:
+	if _pending_room_payload.is_empty() or _room_writer != null:
+		return
 	var payload := _pending_room_payload
 	_pending_room_payload = {}
-	var operation := SaveService.write_profile.bind(save_path, payload, data.save_revision,
-		"active_run_checkpoint:%s" % _pending_write_reason, force_save_failure_for_test, _verified_file_digest, _verified_file_revision)
+	var reason := _pending_write_reason
+	var operation := SaveService.write_queued_profile.bind(save_path, payload, data.save_revision,
+		reason, force_save_failure_for_test, _verified_file_digest, _verified_file_revision)
+	_pending_write_retry_due_msec = -1
 	_room_writer = Thread.new()
 	if _room_writer.start(operation) == OK:
 		set_process(true)
@@ -140,32 +166,63 @@ func _start_room_write() -> void:
 		_complete_room_write(operation.call())
 
 
+func _schedule_profile_write_retry(payload: Dictionary, reason: String) -> void:
+	# A newer queued snapshot always wins. Never replay an older failed payload
+	# over it; the next completion will start the newer slot first.
+	if _pending_room_payload.is_empty():
+		_pending_room_payload = payload.duplicate(true)
+		_pending_write_reason = reason
+	_pending_write_retry_due_msec = Time.get_ticks_msec() + PROFILE_WRITE_RETRY_DELAY_MSEC
+	set_process(true)
+
+
 func _complete_room_write(result: Dictionary) -> void:
 	if bool(result.get("stale", false)):
+		# The disk profile is authoritative. Drop both the failed payload and any
+		# coalesced snapshot created from the old revision; retrying either would
+		# overwrite an external writer. The clock/provider will publish a fresh
+		# snapshot on its next explicit boundary.
 		_pending_room_payload = {}
+		_pending_write_retry_due_msec = -1
 		_runtime_checkpoint_timer.stop()
 		_runtime_checkpoint_dirty = false
 		_pending_runtime_reason = ""
-		load_base()
-	elif not _accept_write(result):
-		queue_runtime_checkpoint("room_write_retry")
+		_apply_loaded_profile(result.get("disk_profile", {}))
+		return
+	if bool(result.get("success", false)):
+		_accept_write(result)
+		return
+	var retry_reason := str(result.get("reason", _pending_write_reason))
+	if retry_reason.begins_with("active_run_checkpoint:"):
+		_runtime_checkpoint_dirty = true
+		_pending_runtime_reason = retry_reason.trim_prefix("active_run_checkpoint:")
+	var retry_payload := result.get("retry_payload", {}) as Dictionary
+	if not retry_payload.is_empty():
+		_schedule_profile_write_retry(retry_payload, retry_reason)
 
 
 func _finish_room_writes(block: bool) -> bool:
 	var current := true
+	# An explicit save/exit is a barrier: do not leave a previously failed
+	# asynchronous payload waiting for the debounce retry window.
+	if block and _room_writer == null and not _pending_room_payload.is_empty():
+		_pending_write_retry_due_msec = -1
+		_start_room_write()
 	while _room_writer != null and (block or not _room_writer.is_alive()):
 		var result: Dictionary = _room_writer.wait_to_finish()
 		_room_writer = null
-		current = current and not bool(result.get("stale", false))
+		current = current and bool(result.get("success", false)) and not bool(result.get("stale", false))
 		_complete_room_write(result)
-		if not _pending_room_payload.is_empty():
+		if not _pending_room_payload.is_empty() and _pending_write_retry_due_msec < 0:
 			_start_room_write()
-	set_process(_room_writer != null)
+	set_process(_room_writer != null or _pending_write_retry_due_msec >= 0)
 	return current
 
 
 func _process(_delta: float) -> void:
 	_finish_room_writes(false)
+	if _room_writer == null and not _pending_room_payload.is_empty() and _pending_write_retry_due_msec >= 0 and Time.get_ticks_msec() >= _pending_write_retry_due_msec:
+		_start_room_write()
 
 
 func _exit_tree() -> void:

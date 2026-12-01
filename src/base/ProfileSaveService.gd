@@ -23,6 +23,21 @@ static func read_profile(path: String) -> Dictionary:
 	return accepted
 
 
+## The queue owns this frozen copy. Release it on the writer before the main thread joins.
+static func write_queued_profile(path: String, payload: Dictionary, baseline: int, reason: String,
+		fail_write: bool, previous_digest: String, previous_revision: int) -> Dictionary:
+	# Keep one retry copy only for a failed non-stale write. A stale payload must never
+	# be replayed over a newer external profile; the caller reloads the authoritative disk
+	# profile and discards the old snapshot instead. The copy is made only on failure so
+	# normal periodic writes do not pay for a second deep snapshot.
+	var result := write_profile(path, payload, baseline, reason, fail_write, previous_digest, previous_revision)
+	if not bool(result.get("success", false)) and not bool(result.get("stale", false)):
+		result["retry_payload"] = payload.duplicate(true)
+	payload.clear()
+	result["reason"] = reason
+	return result
+
+
 ## Takes ownership of payload. No Node, mutable BaseData or scene-tree access.
 static func write_profile(path: String, payload: Dictionary, baseline: int, reason: String, fail_write: bool, previous_digest := "", previous_revision := -1, strict_expected_digest: Variant = null) -> Dictionary:
 	# 专用调用先比较实际字节；同 revision 或更高 baseline 都不能绕过。
@@ -32,12 +47,16 @@ static func write_profile(path: String, payload: Dictionary, baseline: int, reas
 		if current_digest != str(strict_expected_digest):
 			return {"success": false, "stale": true}
 	var disk_revision := previous_revision
+	var disk_profile := {}
 	# Only identical bytes can reuse the revision confirmed by our last successful read-back.
 	if previous_digest.is_empty() or not FileAccess.file_exists(path) or FileAccess.get_sha256(path) != previous_digest:
-		disk_revision = int(read_profile(path).get("revision", -1))
+		disk_profile = read_profile(path)
+		disk_revision = int(disk_profile.get("revision", -1))
 	if disk_revision > baseline:
 		push_error("[BaseManager] Refusing stale save: memory revision %d < disk revision %d (%s)" % [baseline, disk_revision, reason])
-		return {"success":false, "stale":true}
+		if disk_profile.is_empty():
+			disk_profile = read_profile(path)
+		return {"success":false, "stale":true, "disk_profile":disk_profile}
 	var revision := baseline + 1
 	var timestamp := int(Time.get_unix_time_from_system())
 	payload["save_revision"] = revision

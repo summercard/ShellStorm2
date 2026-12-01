@@ -26,17 +26,25 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	var doorway_only := "--doorway-camera-only" in args
 	var scene := EXPEDITION
-	if doorway_only and "--expedition-03" in args:
-		scene = load("res://scenes/ExpeditionLevel03_3D.tscn") as PackedScene
+	var parity := "--room-view-parity" in args
+	for level in ["00", "03", "99"]:
+		if "--expedition-" + level in args:
+			scene = load("res://scenes/ExpeditionLevel%s_3D.tscn" % level) as PackedScene
+			break
 	var world := scene.instantiate() as TowerDescent3D
 	world.test_mode = true
-	if doorway_only:
+	if doorway_only or parity:
 		world.run_seed_override = 2889696114
 	add_child(world)
 	await get_tree().process_frame
 	world.set_physics_process(false)
 	world.set_process(false)
 	world.player.set_physics_process(false)
+	if parity:
+		world.player.camera_feedback.set_physics_process(false)
+		await _check_room_view_parity(world)
+		_finish()
+		return
 	if doorway_only:
 		world.player.camera_feedback.set_physics_process(false)
 		await _check_south_doorway_cameras(world)
@@ -84,6 +92,114 @@ func _ready() -> void:
 		await _check_rendered_curtain(world, entry)
 		await _capture_roof_views(world, entry)
 	_finish()
+
+
+func _check_room_view_parity(world: TowerDescent3D) -> void:
+	var level := world.get_expedition_level_id()
+	_expect(world._rooms.size() > 0 and world.room_view_curtain_enabled, level + ": has authored curtain opt-in")
+	_expect(is_equal_approx(world._camera_default_distance_offset_m(), 2.6), level + ": reference camera pullback")
+	_expect(not world.is_south_wall_camera_enabled(), level + ": automatic south wall lift off by default")
+	for room: DungeonRoom3D in world._rooms:
+		room.ensure_shell_built()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var output := OS.get_environment("SHELLSTORM_CURTAIN_QA_DIR")
+	var photographed := false
+	var tested_doors := 0
+	for room: DungeonRoom3D in world._rooms:
+		var id := room.room_id
+		world._current_room_id = id
+		world._refresh_flow_view_mask()
+		var curtain := world._flow_view_wall_root
+		_expect(is_instance_valid(curtain) and curtain.get_meta("view_wall_room_id", "") == id, id + ": curtain switches with room")
+		if not is_instance_valid(curtain):
+			continue
+		_expect(curtain.get_child_count() == 4 and curtain.find_children("*", "CollisionObject3D", true, false).is_empty(), id + ": four non-physical curtain faces")
+		for panel: MeshInstance3D in curtain.get_children():
+			var side := str(panel.get_meta("view_wall_side"))
+			var material := panel.mesh.surface_get_material(0) as StandardMaterial3D
+			_expect(material != null and material.albedo_color == Color.BLACK and material.disable_fog and panel.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, id + ": pure black curtain")
+			for hole: Rect2 in panel.get_meta("view_wall_openings"):
+				_expect(not _panel_covers(panel, side, hole.get_center()), id + ": real opening stays visible")
+				_expect(_panel_covers(panel, side, Vector2(hole.get_center().x, hole.end.y + 0.05)), id + ": closed above lintel")
+		if level == "expedition_03":
+			_check_manor_upper_perimeter(room)
+		var footprint := world._room_view_curtain_footprint(room, room.get_dimensions())
+		if id != "boss":
+			var marker := Vector3(footprint.get_center().x, room.global_position.y + 0.05, footprint.end.y - 0.8)
+			_check_south_camera_sample(world, room, marker)
+		if not photographed and id == "room_01" and DisplayServer.get_name() != "headless" and not output.is_empty():
+			await RenderingServer.frame_post_draw
+			_expect(get_viewport().get_texture().get_image().save_png(output.path_join("south_wall_" + level + ".png")) == OK, id + ": saves Forward+ frame")
+			photographed = true
+		for port: Dictionary in room.connection_ports:
+			var side := str(port.get("side", ""))
+			var target := str(port.get("target_room_id", ""))
+			if target.is_empty() or not world._room_by_id.has(target):
+				continue
+			var raw := port.get("position_m", []) as Array
+			if raw.size() < 2:
+				continue
+			var door := room.get_door_node_by_port(str(port.get("port_id", "")))
+			if door == null:
+				door = room.get_door_node_towards(target)
+			if door == null:
+				var peer := world._room_by_id[target] as DungeonRoom3D
+				door = peer.get_door_node_towards(id)
+			var position := room.to_global(Vector3(float(raw[0]), float(port.get("height_m", 0.0)), float(raw[1])))
+			if is_instance_valid(door):
+				position = door.global_position
+			var panel := curtain.get_node_or_null("FlowViewWalls" + side.capitalize()) as MeshInstance3D
+			var axis := position.x if side in ["north", "south"] else position.z
+			_expect(panel != null and not _panel_covers(panel, side, Vector2(axis, position.y + 1.25)), id + " → " + target + ": connected passage is within the curtain opening")
+			if side != "south" or not is_instance_valid(door):
+				continue
+			var original := door.is_open
+			for opened in [false, true]:
+				door.set_open(opened, true)
+				_check_south_camera_sample(world, room, position + Vector3(0.0, 0.05, -0.5))
+				tested_doors += 1
+			door.set_open(original, true)
+	_expect(tested_doors > 0, level + ": tested south-facing doors open and closed")
+	print("ROOM_VIEW_PARITY level=%s rooms=%d south_door_samples=%d" % [level, world._rooms.size(), tested_doors])
+
+
+func _check_south_camera_sample(world: TowerDescent3D, room: DungeonRoom3D, position: Vector3) -> void:
+	var camera := world.player.camera
+	world.player.global_position = position
+	world._current_room_id = ""
+	world._apply_indoor_camera_pose()
+	var before := camera.global_transform
+	world._current_room_id = room.room_id
+	world._apply_indoor_camera_pose()
+	var after := camera.global_transform
+	var footprint := world._room_view_curtain_footprint(room, room.get_dimensions()).grow(-0.55)
+	_expect(footprint.grow(0.001).has_point(Vector2(after.origin.x, after.origin.z)), room.room_id + ": camera inside inset footprint")
+	_expect(before.basis.is_equal_approx(after.basis), room.room_id + ": keeps camera angle")
+	var expected_y := before.origin.y
+	if room.has_meta("room_ceiling_bottom_m"):
+		var bottom := float(room.get_meta("room_ceiling_bottom_m"))
+		expected_y = minf(expected_y, (room.get_authored_layout_world_transform() * (Vector3.UP * bottom)).y - 0.28)
+	_expect(is_equal_approx(after.origin.y, expected_y), room.room_id + ": no height jump except existing ceiling clearance")
+	var projected := camera.unproject_position(position + Vector3.UP * 0.6)
+	_expect(get_viewport().get_visible_rect().has_point(projected), room.room_id + ": player stays in frame")
+
+
+func _check_manor_upper_perimeter(room: DungeonRoom3D) -> void:
+	var root := room.get_node_or_null("UpperRoomPerimeter") as Node3D
+	_expect(root != null and root.get_child_count() == 4, room.room_id + ": four perimeter-only upper sections")
+	if root == null:
+		return
+	for wall: StaticBody3D in root.get_children():
+		var shape := wall.get_child(0) as CollisionShape3D
+		var box := shape.shape as BoxShape3D
+		var visual := wall.get_node("UpperWallVisual") as MeshInstance3D
+		var bounds := visual.get_aabb()
+		_expect(wall.collision_layer == 1 and box.size.is_equal_approx(bounds.size) and is_equal_approx(wall.position.y - box.size.y * 0.5, 2.8) and is_equal_approx(wall.position.y + box.size.y * 0.5, 11.9), room.room_id + ": matched visual/collision from 2.8 to 11.9")
+		var dim := room.get_dimensions()
+		var along_x := wall.name in [&"North", &"South"]
+		var edge := absf(wall.position.z) + box.size.z * 0.5 if along_x else absf(wall.position.x) + box.size.x * 0.5
+		_expect(is_equal_approx(edge, (dim.y if along_x else dim.x) * 0.5) and is_equal_approx(box.size.z if along_x else box.size.x, 0.15), room.room_id + ": upper wall hugs the perimeter without intruding")
 
 
 func _check_closed_roofs(world: TowerDescent3D, boss: DungeonRoom3D) -> void:

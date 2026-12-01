@@ -1,8 +1,12 @@
 extends Node
 ## 到达门真实生成验收：禁止force_open_edge，直接检查节点数量、Boss隔离与卸载契约。
+## --f98-stair-reopen-only：正式98F首门专项。启动前隔离用户目录，并把父根传入 SS2_F98_QA_USER_ROOT。
 
 
 func _ready() -> void:
+	if "--f98-stair-reopen-only" in OS.get_cmdline_user_args():
+		await _verify_f98_stair_reopen()
+		return
 	var failures: Array[String] = []
 	var scene := load("res://scenes/TowerDescent3D.tscn") as PackedScene
 	var tower := scene.instantiate() as TowerDescent3D
@@ -408,6 +412,173 @@ func _ready() -> void:
 		for failure in failures:
 			push_error(failure)
 		get_tree().quit(1)
+
+
+## 走真实 E 输入与自动关门；不伪造到达标记、不强开路线。
+func _verify_f98_stair_reopen() -> void:
+	var failures: Array[String] = []
+	var isolated := OS.get_environment("SS2_F98_QA_USER_ROOT").replace("\\", "/").simplify_path().trim_suffix("/").to_lower()
+	var user_dir := OS.get_user_data_dir().replace("\\", "/").simplify_path().to_lower()
+	if not isolated.is_absolute_path() or not user_dir.begins_with(isolated + "/") or not BaseManager.get_active_run_checkpoint().is_empty():
+		print("F98_STAIR_REOPEN_FAIL: 需要启动前隔离的全新测试档，user_dir=", user_dir)
+		get_tree().quit(1)
+		return
+	GameTimeManager.set_clock_running(false) # 档案 revision/digest 不受定时保存干扰。
+	NarrativeDirector.disarm("nar_tower_opening_02_1_find_owner")
+	NarrativeDirector.disarm("nar_tower_opening_02_lobby")
+	GameEntryFlow.request_gameplay_entry("f98_stair_reopen_qa", GameEntryFlow.SPAWN_BASE_99F)
+	var scene := load("res://scenes/TowerDescent3D.tscn") as PackedScene
+	var tower := scene.instantiate() as TowerDescent3D
+	tower.test_mode = true
+	tower.run_seed_override = 962824009
+	add_child(tower)
+	await _settle_f98_stair()
+	print("F98_STAIR_REOPEN_START seed=", tower.run_seed, " user_dir=", OS.get_user_data_dir())
+	await _exercise_f98_stair_reopen(tower, failures)
+	for failure in failures:
+		print("F98_STAIR_REOPEN_FAIL: ", failure)
+	if failures.is_empty():
+		print("F98_STAIR_REOPEN_OK: 首次写盘失败不放行、重试落盘、楼梯侧重开不写盘、房内侧仍可重开")
+	get_tree().quit(0 if failures.is_empty() else 1)
+
+
+func _exercise_f98_stair_reopen(tower: TowerDescent3D, failures: Array[String]) -> void:
+	const upper_id := "facility"
+	const lower_id := "floor_01_entry"
+	const floor_index := 2
+	var rooms := tower.get("_room_by_id") as Dictionary
+	var upper := rooms.get(upper_id) as DungeonRoom3D
+	var lower := rooms.get(lower_id) as DungeonRoom3D
+	var edge := str(tower.call("_edge_key", upper_id, lower_id))
+	var corridors := tower.get("_corridor_by_edge") as Dictionary
+	var connector := corridors.get(edge) as Node3D
+	if upper == null or lower == null or connector == null or connector.name != "Stair_B":
+		failures.append("未找到正式的 99→98F 楼梯或两端房间")
+		return
+	var upper_door := upper.get_door_node("east")
+	var door := lower.get_door_node("east")
+	var points := connector.get_meta("path_points", []) as Array
+	if upper_door == null or door == null or door == upper_door or door.target_room_id != upper_id or points.size() != 11:
+		failures.append("未找到两扇独立的东门或 Stair_B 的下端平台")
+		return
+	var outward := connector.get_meta("outward", Vector3.RIGHT) as Vector3
+	var open_edges := tower.get("_open_edges") as Dictionary
+	var arrivals := tower.get("_vertical_arrival_open") as Dictionary
+	var floors := tower.get("_generated_floor_indices") as Array
+	var save_path: String = BaseManager.save_path
+	await _stand_f98_stair(tower, upper_door.global_position - outward * 0.9 + Vector3.UP * 0.05)
+	_expect(tower.get_current_room_id() == upper_id and not bool(open_edges.get(edge, false)) and floor_index not in floors, "初始应在 99F，路线未授权且 98F 未提交", failures)
+	await _press_key(KEY_E)
+	await _settle_f98_stair(0.90)
+	_expect(upper_door.is_open and not door.is_open and bool(open_edges.get(edge, false)) and not bool(arrivals.get(edge, false)) and floor_index not in floors, "99F 端按 E 只授权楼梯并开本端，不得远程开门或提交 98F", failures)
+	var near := door.global_position + outward * 0.9 + Vector3.UP * 0.05
+	await _stand_f98_stair(tower, near)
+	var stood := tower.player.global_position
+	_expect(
+		tower.get_current_room_id() == upper_id and int(tower.get_physical_location_snapshot().get("floor_number", 0)) == 98
+		and not lower.contains_world_position(stood) and not tower.player.input_locked
+		and tower.get_interaction_candidate(tower.player).get("door") == door and _f98_doorway_hit(tower, door, outward) == door,
+		"首次到达前，98F 楼梯侧应有正确的门候选，关闭的实体门应阻挡", failures
+	)
+	var first_revision: int = BaseManager.data.save_revision
+	var first_digest := _f98_save_digest(save_path)
+	BaseManager.force_save_failure_for_test = true
+	await _press_key(KEY_E)
+	BaseManager.force_save_failure_for_test = false
+	await _settle_f98_stair()
+	_expect(
+		floor_index in floors and not bool(arrivals.get(edge, false)) and not door.is_open
+		and _f98_doorway_hit(tower, door, outward) == door
+		and BaseManager.data.save_revision == first_revision and _f98_save_digest(save_path) == first_digest,
+		"首开保存失败必须仍挡路、保留可重试的楼层缓存，不得登记到达或写档", failures
+	)
+	await _press_key(KEY_E)
+	await _settle_f98_stair(0.90)
+	var profile := ProfileSaveService.read_profile(save_path)
+	var checkpoint := (profile.get("payload", {}) as Dictionary).get("active_run_snapshot", {}) as Dictionary
+	var saved_world := checkpoint.get("world_state", {}) as Dictionary
+	var layout_id := str((saved_world.get("floor_layout_ids", {}) as Dictionary).get(str(floor_index), ""))
+	# JSON 回读的楼层索引为浮点；按数值比较，不用 Array.has 的 Variant 类型匹配。
+	var saved_floor_indices := saved_world.get("committed_floor_indices", []) as Array
+	var floor_on_disk := saved_floor_indices.any(func(value: Variant) -> bool:
+		return (value is float or value is int) and float(value) == float(floor_index)
+	)
+	var opened := floor_index in floors and bool(arrivals.get(edge, false)) and door.is_open and _f98_doorway_hit(tower, door, outward) == null
+	_expect(
+		not layout_id.is_empty() and floor_on_disk and int(profile.get("revision", -1)) == first_revision + 1
+		and BaseManager.data.save_revision == first_revision + 1
+		and str(profile.get("reason", "")) == "active_run_checkpoint:arrival_gate:2",
+		"首开重试应保存真实楼层与布局并只提交一版档案：floors=%s revision=%s reason=%s"
+		% [str(saved_floor_indices), str(profile.get("revision", -1)), str(profile.get("reason", ""))], failures
+	)
+	_expect(opened and tower.get_current_room_id() == upper_id and not upper_door.is_open,
+		"首次放行只开下端门且不提前切换房间：opened=%s room=%s upper_open=%s"
+		% [str(opened), tower.get_current_room_id(), str(upper_door.is_open)], failures)
+	if not opened:
+		return
+	var committed_revision: int = BaseManager.data.save_revision
+	var committed_digest := _f98_save_digest(save_path)
+	var room_count := rooms.size()
+	var corridor_count := corridors.size()
+	await _stand_f98_stair(tower, (points[8] as Vector3) + Vector3.UP * 0.05)
+	await _settle_f98_stair(1.45) # 0.40秒离门计时 + 0.72秒关门动画 + 余量。
+	_expect(
+		tower.player.global_position.distance_to(door.global_position) > 3.4 and not door.is_open and not door.is_in_motion()
+		and _f98_doorway_hit(tower, door, outward) == door and bool(arrivals.get(edge, false))
+		and tower.get_interaction_candidate(tower.player).get("door") != door,
+		"走远应自动关门且仍保留已到达；超过3.4米不能远程操作", failures
+	)
+	await _stand_f98_stair(tower, near)
+	_expect(tower.get_current_room_id() == upper_id and stood.distance_to(tower.player.global_position) <= 0.05 and door.openable and bool(open_edges.get(edge, false)), "重开前应仍在原站位、原房间，且路线和门权限不变", failures)
+	door.set_openable(false, true)
+	await _press_key(KEY_E)
+	_expect(not door.is_open and bool(arrivals.get(edge, false)), "已到达也不能强开权限关闭的门", failures)
+	door.set_openable(true)
+	await _settle_f98_stair()
+	_expect(tower.get_interaction_candidate(tower.player).get("door") == door, "已到达的普通交通门自动关后，从原站位应仍有 E 候选", failures)
+	await _press_key(KEY_E)
+	await _settle_f98_stair(0.90)
+	_expect(door.is_open and _f98_doorway_hit(tower, door, outward) == null, "楼梯侧第二次 E 应重开门板并解除碰撞", failures)
+	_expect(
+		bool(arrivals.get(edge, false)) and bool(open_edges.get(edge, false)) and not upper_door.is_open
+		and rooms.size() == room_count and corridors.size() == corridor_count and rooms.get(lower_id) == lower
+		and BaseManager.data.save_revision == committed_revision and _f98_save_digest(save_path) == committed_digest,
+		"重开只操作当前门板，不得改路线记账、联动 99F 端门、重建或再落盘", failures
+	)
+	print("F98_STAIR_REOPEN_SAMPLE outside_m=", stood.distance_to(door.global_position), " revision=", first_revision, "→", committed_revision, "→", BaseManager.data.save_revision, " layout_id=", layout_id)
+	if not door.is_open:
+		return
+	await _stand_f98_stair(tower, door.global_position - outward * 4.2 + Vector3.UP * 0.05)
+	await _settle_f98_stair(1.45)
+	await _stand_f98_stair(tower, door.global_position - outward * 0.9 + Vector3.UP * 0.05)
+	_expect(tower.get_current_room_id() == lower_id and not door.is_open and tower.get_interaction_candidate(tower.player).get("door") == door, "进入门厅后从房内侧仍应找到自动关上的东门", failures)
+	await _press_key(KEY_E)
+	await _settle_f98_stair(0.90)
+	_expect(door.is_open and _f98_doorway_hit(tower, door, outward) == null, "房内侧仍应正常开门并解除碰撞", failures)
+
+
+func _stand_f98_stair(tower: TowerDescent3D, position: Vector3) -> void:
+	tower.player.global_position = position
+	tower.player.velocity = Vector3.ZERO
+	await _settle_f98_stair()
+
+
+func _settle_f98_stair(wait_seconds := 0.0) -> void:
+	if wait_seconds > 0.0:
+		await get_tree().create_timer(wait_seconds).timeout
+	for _frame in range(4):
+		await get_tree().physics_frame
+		await get_tree().process_frame
+
+
+func _f98_doorway_hit(tower: TowerDescent3D, door: RoomDoor3D, outward: Vector3) -> Node:
+	var center := door.global_position + Vector3.UP * 0.95
+	var query := PhysicsRayQueryParameters3D.create(center + outward * 1.2, center - outward * 1.2, 1, [tower.player.get_rid()])
+	return tower.get_world_3d().direct_space_state.intersect_ray(query).get("collider") as Node
+
+
+func _f98_save_digest(path: String) -> String:
+	return FileAccess.get_sha256(path) if FileAccess.file_exists(path) else ""
 
 
 func _expect(condition: bool, message: String, failures: Array[String]) -> void:

@@ -163,6 +163,8 @@ void fragment() {
 """
 
 @export var auto_present_when_player_found := true
+## 主页展示灯默认关闭；只控制自动布光，不影响手动舞台灯接口。
+@export var intro_lighting_enabled := false
 
 @onready var screen: Control = $Screen
 @onready var title: Label = $Screen/MenuPanel/Margin/Content/Title
@@ -319,7 +321,8 @@ func present(player: Player3D, gameplay_transform: Transform3D = Transform3D.IDE
 	screen.visible = true
 	screen.modulate = Color.WHITE
 	transition_hint.visible = false
-	_install_intro_spotlight()
+	if intro_lighting_enabled:
+		_install_intro_spotlight()
 	_refresh_player_status()
 	start_button.disabled = false
 	start_button.grab_focus()
@@ -480,7 +483,7 @@ func get_entry_snapshot() -> Dictionary:
 		"intro_stage_pool_radius_m": STAGE_POOL_RADIUS_M,
 		# 光柱/光斑都是可见几何，容器里不允许出现 Light3D —— 否则会真的照亮基地。
 		"intro_stage_light_count": _count_stage_lights(),
-		# 开关状态：登录页展示期为 true；进游戏默认 false，之后可随时再开。
+		# 当前舞台组状态；主页默认关闭，仍可按需开启。
 		"stage_light_enabled": is_stage_light_enabled(),
 		"stage_light_toggleable": true,
 		"camera_on_avatar_front": _is_camera_on_avatar_front(),
@@ -659,7 +662,7 @@ func _install_intro_spotlight() -> void:
 ## 直接挂在角色节点下：落地校正、站上台面都由父子关系自动跟随，不需要每帧同步。
 ##
 ## 返回是否建成。可反复调用（内部先清旧的），因此它同时是「开关」的开的那一半：
-## 登录页展示期自动开一次，进游戏时关闭销毁，之后任何时候都能再调它开回来。
+## 只有启用主页自动布光才会在展示时创建；也能通过舞台灯接口显式开启。
 func _build_intro_stage() -> bool:
 	var owner_player := _resolve_stage_light_owner()
 	if owner_player == null:

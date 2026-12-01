@@ -100,7 +100,7 @@
   "monster_rules": {
     "schema": "shellstorm2.battle.monster_rules",
     "schema_version": 1,
-    "note": "远征01 专属怪物规则。本段**不进 layout_id**（改它不会让既有存档失配），别的关卡不写本段即逐字走原常量。stats.per_kind 是**绝对最终值**：hp=最终 max_hp、damage=最终接触伤害、speed=最终米/秒，直接赋值、不再参与楼层缩放与主题倍率（写 350 就是 350）。本关小僵尸移动速度冻结为 `3.5 × 0.70 = 2.45 m/s`；`melee_chaser_strong` 继承该基础移动速度。ai 是 AI 手感参数，**缺键即回退全局常量**；房间级可用 encounter.monster_ai 覆盖同名键（与关卡级合并，房间级优先）。death_explosion 是**被打死时**的自爆：damage 为固定值（不走 contact_damage，故不受楼层/主题缩放影响）、**敌我通吃**（半径内所有单位，含相邻敌对怪与玩家，故自爆可连锁引爆其它胖子僵尸）；radius_m 是伤害半径，sfx_radius_m 是爆炸声响传播半径（只影响 AI 听觉、不造成伤害）；enabled=false 或 damage<=0 即视为不自爆。zone 是自爆后**留在地面的持续伤害场**（业主 2026-10-14「在地上留一个持续伤害的范围效果，持续3秒」）：duration_sec 持续秒数、damage_per_tick 每跳伤害、tick_interval_sec 结算间隔（首跳排在 tick_interval，死亡当帧已结算过一次爆炸伤害，故不重复命中）、radius_m 缺省沿用爆炸半径（同一片杀伤范围，不另立第二份口径）；选区口径与爆炸完全一致 —— 敌对怪走空间注册表含同房过滤、玩家走 player_3d 组，**敌我通吃**。不写 zone 段或 enabled=false 即不生成场地。currency 是**独立于物品掉落**的货币通道（100% 必掉，不受 empty_chance 影响）。",
+    "note": "远征00 CRT 升级敌群：01/02 保留远征01预置组态并将小僵尸/警察僵尸替换为甩线怪/黄眼射手；03起取消倒计时，改为直接预置组；04起每组额外从干扰者 A/B/C 中稳定随机一只；炸弹果保留原搭配角色并按升级体系调整数值。CRT状态由显式crt_start_powered=true进入active，Enemy3D先进入idle，再按通用AI转patrol。数值公式：甩线怪=(99,18)×1.30=(129,23)；黄眼射手=(150,30)×1.30=(195,39)；滚屏球怪=(198,35)×1.30=(257,46)；干扰者=(64,8)×1.30=(83,10)；炸弹果=(126,30)×1.30=(164,39)。",
     "stats": {
       "per_kind": {
         "melee_chaser": {
@@ -119,6 +119,41 @@
         },
         "boss": {
           "hp": 8000
+        },
+        "crt_lasher": {
+          "hp": 129,
+          "damage": 23,
+          "speed": 3.2
+        },
+        "crt_shooter": {
+          "hp": 195,
+          "damage": 39,
+          "speed": 2.25
+        },
+        "crt_orb": {
+          "hp": 257,
+          "damage": 46,
+          "speed": 1.75
+        },
+        "interferer_a": {
+          "hp": 83,
+          "damage": 10,
+          "speed": 1.65
+        },
+        "interferer_b": {
+          "hp": 83,
+          "damage": 10,
+          "speed": 1.65
+        },
+        "interferer_c": {
+          "hp": 83,
+          "damage": 10,
+          "speed": 1.65
+        },
+        "exploder": {
+          "hp": 164,
+          "damage": 39,
+          "speed": 8.06
         }
       }
     },
@@ -133,16 +168,10 @@
       "alert_share_radius_m": 10.0
     },
     "strong_variant": {
-      "enabled": true,
-      "chance": 0.03,
-      "suppressed_rooms": [
-        "room_03",
-        "room_04",
-        "room_06",
-        "room_09",
-        "room_10"
-      ],
-      "note": "2026-11-16：适用普通怪独立3%概率强化；仅五个倒计时房抑制随机升级，显式编成仍生效。普通房取消显式强化，Boss及秘密子图原编成保持。 2026-11-20：炸弹果加入同一升级池，room_08 为实际入口；强化HP统一×4，刷怪概率及房间门禁不变。"
+      "enabled": false,
+      "chance": 0.0,
+      "suppressed_rooms": [],
+      "note": "CRT升级体系由房间编成显式控制；不对甩线怪、黄眼射手、滚屏球怪、干扰者或保留炸弹果再掷强化变种。"
     },
     "death_explosion": {
       "fat_zombie03": {

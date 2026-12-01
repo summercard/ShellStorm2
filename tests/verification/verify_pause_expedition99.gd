@@ -1,22 +1,24 @@
 extends Node
 
 const MAIN := preload("res://scenes/TowerDescent3D.tscn")
-const TARGET := "res://scenes/ExpeditionLevel99_3D.tscn"
+const TARGET_99 := "res://scenes/ExpeditionLevel99_3D.tscn"
+const TARGET_00 := "res://scenes/ExpeditionLevel00_3D.tscn"
 var failures := 0
 var pad := "--pad" in OS.get_cmdline_user_args()
+var test_00 := "--expedition-00" in OS.get_cmdline_user_args()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_run.call_deferred()
 
 func check(ok: bool, label: String) -> void:
-	print("ESC99 ", "PASS " if ok else "FAIL ", label)
+	print("ESC_TEST ", "PASS " if ok else "FAIL ", label)
 	if not ok:
 		failures += 1
 
 func _run() -> void:
-	if DisplayServer.get_name() == "headless" or not OS.has_feature("editor"):
-		check(false, "requires windowed editor engine")
+	if not OS.has_feature("editor") or (DisplayServer.get_name() == "headless" and "--allow-headless" not in OS.get_cmdline_user_args()):
+		check(false, "requires editor engine; use a real window for visual checks")
 		get_tree().quit(1)
 		return
 	var tree := get_tree()
@@ -37,33 +39,43 @@ func _run() -> void:
 	await _tap(KEY_ESCAPE, JOY_BUTTON_START, true)
 	check(menu.is_pause_open() and tree.paused, "Esc/Start opens real pause")
 	check(menu.scene_testing_button.is_visible_in_tree(), "scene testing entry is visible on pause main page")
+	check(not menu.expedition_00_button.is_visible_in_tree() and not menu.expedition_99_button.is_visible_in_tree(), "expedition tests are not exposed on the main pause page")
 	check(menu.resume_button.has_focus(), "resume owns default focus")
 	check(menu.graphics_button.is_visible_in_tree() and menu.controls_button.is_visible_in_tree() and menu.reset_game_save_button.is_visible_in_tree(), "other pause actions remain")
-	await _tap(KEY_DOWN, JOY_BUTTON_DPAD_DOWN, false)
-	await _tap(KEY_DOWN, JOY_BUTTON_DPAD_DOWN, false)
+	# Continue is the bottom action, so navigate up through the visible rows.
+	for i in range(6):
+		if menu.scene_testing_button.has_focus():
+			break
+		await _tap(KEY_UP, JOY_BUTTON_DPAD_UP, false)
 	check(menu.scene_testing_button.has_focus(), "directional input reaches scene testing button")
 	if not menu.scene_testing_button.has_focus():
 		get_tree().quit(1)
 		return
 	await _tap(KEY_ENTER, JOY_BUTTON_A, true)
 	check(menu.scene_testing_page.visible and not menu.main_page.visible, "scene testing opens a child page")
-	check(menu.training_range_button.is_visible_in_tree() and menu.expedition_99_button.is_visible_in_tree() and menu.expedition_99_button.get_global_rect().end.y <= get_viewport().get_visible_rect().end.y, "scene test entries fit inside viewport")
+	var viewport_rect := get_viewport().get_visible_rect()
+	for row: Button in [menu.training_range_button, menu.expedition_99_button, menu.expedition_00_button, menu.scene_testing_back_button]:
+		check(row.is_visible_in_tree() and viewport_rect.encloses(row.get_global_rect()), "scene test row is visible and fits viewport: %s" % row.name)
 	check(menu.training_range_button.has_focus(), "scene testing defaults to training range")
+	var target_button := menu.expedition_00_button if test_00 else menu.expedition_99_button
+	var target_scene := TARGET_00 if test_00 else TARGET_99
+	var target_id := "expedition_00" if test_00 else "99"
 	for i in range(6):
-		if menu.expedition_99_button.has_focus():
+		if target_button.has_focus():
 			break
 		await _tap(KEY_DOWN, JOY_BUTTON_DPAD_DOWN, false)
-	check(menu.expedition_99_button.has_focus(), "directional input reaches expedition 99 test button")
-	if not menu.expedition_99_button.has_focus():
+	check(target_button.has_focus(), "directional input reaches expedition %s test button" % target_id)
+	if not target_button.has_focus():
 		get_tree().quit(1)
 		return
 	var screenshot := OS.get_environment("SS_ESC99_SCREENSHOT")
-	if not screenshot.is_empty():
+	if not screenshot.is_empty() and DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(screenshot)
 	Global.acquire_pause("verify_other_owner")
 	await _tap(KEY_ENTER, JOY_BUTTON_A, true)
 	check(tree.current_scene == tower and Global.has_pause_reason("manual") and Global.has_pause_reason("verify_other_owner") and GameDesignConfig.pending_expedition_level_id.is_empty(), "other pause owner blocks departure without clearing locks")
+	check(target_button.has_focus() and "不能出发" in target_button.text, "blocked departure leaves feedback on the selected row")
 	Global.release_pause("verify_other_owner")
 	await _tap(KEY_ENTER, JOY_BUTTON_A, true)
 	var saw_loading := false
@@ -71,20 +83,24 @@ func _run() -> void:
 	var arrived := false
 	while Time.get_ticks_msec() < deadline:
 		var scene := tree.current_scene
-		if scene != null and scene.scene_file_path == TARGET and not IrisTransition.is_loading_active() and not IrisTransition.is_covered():
+		if scene != null and scene.scene_file_path == target_scene and not IrisTransition.is_loading_active() and not IrisTransition.is_covered():
 			arrived = true
 			break
 		saw_loading = saw_loading or IrisTransition.is_loading_active()
 		await tree.process_frame
-	check(saw_loading and arrived, "input traverses production loader and arrives in 99")
-	check(arrived and not tree.paused and not Global.has_pause_reason("manual") and GameDesignConfig.pending_expedition_level_id.is_empty(), "no pause or pending selection leaks to 99")
+	check(saw_loading and arrived, "input traverses production loader and arrives in %s" % target_id)
+	check(arrived and not tree.paused and not Global.has_pause_reason("manual") and GameDesignConfig.pending_expedition_level_id.is_empty(), "no pause or pending selection leaks into the expedition")
 	if arrived:
+		var arrival_shot := OS.get_environment("SS_EXPEDITION_ARRIVAL_SCREENSHOT")
+		if not arrival_shot.is_empty() and DisplayServer.get_name() != "headless":
+			await RenderingServer.frame_post_draw
+			check(get_viewport().get_texture().get_image().save_png(arrival_shot) == OK, "save actual expedition arrival frame")
 		var arrived_menu := tree.current_scene.get_node("HUD/PauseOverlay") as PauseMenu3D
 		await _tap(KEY_ESCAPE, JOY_BUTTON_START, true)
-		check(not arrived_menu.expedition_99_button.visible, "expedition never exposes the test shortcut")
+		check(not arrived_menu.expedition_99_button.visible and not arrived_menu.expedition_00_button.visible, "expedition never exposes either test shortcut")
 		if arrived_menu.is_pause_open():
 			await _tap(KEY_ESCAPE, JOY_BUTTON_START, true)
-	print("ESC99_RESULT ", "pad" if pad else "keyboard", " failures=", failures)
+	print("ESC_TEST_RESULT ", target_id, " ", "pad" if pad else "keyboard", " failures=", failures)
 	tree.quit(0 if failures == 0 else 1)
 
 func _tap(key: Key, button: JoyButton, physical: bool) -> void:

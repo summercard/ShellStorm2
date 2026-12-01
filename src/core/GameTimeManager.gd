@@ -37,7 +37,10 @@ func _process(delta: float) -> void:
 	advance_game_seconds(Domain.elapsed_from_real_seconds(delta), false)
 	_profile_flush_elapsed += delta
 	if _profile_flush_elapsed >= PROFILE_FLUSH_INTERVAL_REAL_SECONDS:
-		flush_to_profile("world_time_interval")
+		_profile_flush_elapsed = 0.0
+		if BaseManager != null:
+			BaseManager.sync_base_energy_to_game_time(_elapsed_game_seconds, false)
+			BaseManager.queue_world_time_save()
 
 
 func _notification(what: int) -> void:

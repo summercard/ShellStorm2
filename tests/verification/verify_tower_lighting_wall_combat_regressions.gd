@@ -482,13 +482,15 @@ func _validate_stair_camera_walls(tower: TowerDescent3D, failures: Array[String]
 			failures.append("Stairwell does not have one optimized enclosure collider: %s" % connector.name)
 		if marked_camera_wall_count != 1:
 			failures.append("Stairwell south camera-only proxy is not unique: %s" % connector.name)
-		if (
-			camera_stair_slab_count != 1
-			or not camera_stair_slab_roles.has("lower")
-			or camera_stair_slab_roles.has("upper")
-		):
+		var expected_roles := ["lower"]
+		var expected_slabs := 1
+		if connector.name == "Stair_B":
+			expected_roles = ["lower", "upper", "landing", "approach"]
+			expected_slabs = 4 + int(connector.get_meta("stair_approach_upper_module_count", 0)) + int(connector.get_meta("stair_approach_lower_module_count", 0))
+		if camera_stair_slab_count != expected_slabs or camera_stair_slab_roles.size() != expected_roles.size() \
+			or not expected_roles.all(func(role: String) -> bool: return camera_stair_slab_roles.has(role)):
 			failures.append(
-				"Stairwell must retain only the lower-flight camera slab: %s count=%d roles=%s"
+				"Stair camera slab coverage mismatch: %s count=%d roles=%s"
 				% [connector.name, camera_stair_slab_count, camera_stair_slab_roles.keys()]
 			)
 

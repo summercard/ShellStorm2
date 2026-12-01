@@ -167,6 +167,15 @@ var dash_cooldown_timer := 0.0
 var is_dashing := false
 var is_invincible := false
 var input_locked := false
+var _scripted_input_locked := false
+var _scripted_aim_locked := false
+var _mimic_capture_owner: WeakRef
+var _mimic_capture_phase := ""
+var _mimic_capture_elapsed := 0.0
+var _mimic_capture_origin := Vector3.ZERO
+var _mimic_spit_velocity := Vector3.ZERO
+var _mimic_avatar_rotation := Vector3.ZERO
+var _mimic_avatar_scale := Vector3.ONE
 ## 演出期间禁止**鼠标改写朝向**。与 `input_locked` 分开的两个开关，理由见
 ## `_narrative_holds_aim()` 上方那段注释：`input_locked` 刻意不拦瞄准，
 ## 否则剧本的 `actor.face` 会与鼠标打架；但"整段剧情不许玩家操作"这种演出
@@ -735,6 +744,8 @@ func is_melee_hit_stopped() -> bool:
 func _physics_process(delta: float) -> void:
 	_seat_exit_push_suppression = maxf(0.0, _seat_exit_push_suppression - delta)
 	_update_invincibility(delta)
+	if _tick_mimic_capture(delta):
+		return
 	_tick_action_overlays(delta)
 	_tick_weapon_transition(delta)
 	_silence_remaining = maxf(0.0, _silence_remaining - delta)
@@ -1107,6 +1118,12 @@ func tick_narrative_walk(delta: float) -> bool:
 
 
 func set_input_locked(locked: bool) -> void:
+	_scripted_input_locked = locked
+	_sync_input_lock()
+
+
+func _sync_input_lock() -> void:
+	var locked := _scripted_input_locked or _mimic_capture_owner != null
 	if locked:
 		if is_instance_valid(_special_items):
 			_special_items.stop_pouring()
@@ -1126,6 +1143,120 @@ func set_input_locked(locked: bool) -> void:
 		_state_machine.transition_to("locked")
 	elif _state_machine.current_state_name == "locked":
 		_transition_to_locomotion()
+
+
+const MIMIC_CAPTURE_TIMEOUT_S := 3.3
+const MIMIC_SPIT_DOWN_S := 0.42
+const MIMIC_SPIT_STAND_S := 0.34
+
+
+func can_be_caught_by_mimic() -> bool:
+	return is_inside_tree() and not is_queued_for_deletion() and current_hp > 0 and combat_enabled \
+		and not input_locked and not aim_locked and not is_invincible and not is_dashing \
+		and get_state_machine_state() in ["idle", "moving", "hurt"]
+
+
+func begin_mimic_capture(source: Node3D, damage: int, direction: Vector3) -> bool:
+	if not can_be_caught_by_mimic() or damage <= 0:
+		return false
+	take_projectile_damage(damage, false, direction, [], {}, source)
+	# 反伤、死亡或伤害回调切场时不再接管玩家。
+	if current_hp <= 0 or not is_inside_tree() or is_queued_for_deletion() \
+		or not is_instance_valid(source) or source.is_queued_for_deletion() \
+		or int(source.get("current_hp")) <= 0 or input_locked or aim_locked:
+		return false
+	_mimic_capture_origin = avatar.position
+	_mimic_avatar_rotation = avatar.rotation
+	_mimic_avatar_scale = avatar.scale
+	_mimic_capture_owner = weakref(source)
+	_mimic_capture_phase = "held"
+	_mimic_capture_elapsed = 0.0
+	_mimic_spit_velocity = Vector3.ZERO
+	_knockback_remaining = 0.0
+	_sync_input_lock()
+	_sync_aim_lock()
+	return true
+
+
+func get_mimic_capture_phase() -> String:
+	return _mimic_capture_phase
+
+
+func is_captured_by_mimic(source: Node3D) -> bool:
+	return _mimic_capture_owner != null and _mimic_capture_owner.get_ref() == source
+
+
+func pose_mimic_capture(source: Node3D, mouth: Vector3, swallowed: float) -> void:
+	if not is_captured_by_mimic(source) or _mimic_capture_phase != "held":
+		return
+	var pull := clampf(swallowed, 0.0, 1.0)
+	# 身体与相机仍留在接触处，只有可见角色被吸入口中；不改碰撞层、不隐藏玩家。
+	avatar.position = _mimic_capture_origin.lerp(to_local(mouth), pull)
+	avatar.scale = _mimic_avatar_scale * lerpf(1.0, 0.20, pull)
+	avatar.rotation.x = _mimic_avatar_rotation.x - deg_to_rad(36.0) * pull
+
+
+func begin_mimic_spit(source: Node3D, direction: Vector3) -> void:
+	if not is_captured_by_mimic(source) or _mimic_capture_phase != "held":
+		return
+	_mimic_capture_phase = "knockdown"
+	_mimic_capture_elapsed = 0.0
+	_mimic_spit_velocity = direction * 6.8
+	_restore_mimic_avatar()
+
+
+func release_mimic_capture(source: Node3D) -> void:
+	if is_captured_by_mimic(source):
+		_clear_mimic_capture()
+
+
+func _restore_mimic_avatar() -> void:
+	if is_instance_valid(avatar):
+		avatar.position = _mimic_capture_origin
+		avatar.rotation = _mimic_avatar_rotation
+		avatar.scale = _mimic_avatar_scale
+
+
+func _clear_mimic_capture() -> void:
+	if _mimic_capture_owner == null:
+		return
+	_restore_mimic_avatar()
+	_mimic_capture_owner = null
+	_mimic_capture_phase = ""
+	_mimic_spit_velocity = Vector3.ZERO
+	_sync_input_lock()
+	_sync_aim_lock()
+
+
+func _tick_mimic_capture(delta: float) -> bool:
+	if _mimic_capture_owner == null:
+		return false
+	var source := _mimic_capture_owner.get_ref() as Node3D
+	if not is_instance_valid(source) or not source.is_inside_tree() or source.is_queued_for_deletion() \
+		or current_hp <= 0 or not combat_enabled or _scripted_input_locked or _scripted_aim_locked:
+		_clear_mimic_capture()
+		return false
+	_mimic_capture_elapsed += delta
+	_tick_dash_cooldown(delta)
+	if _mimic_capture_phase == "held":
+		if _mimic_capture_elapsed >= MIMIC_CAPTURE_TIMEOUT_S:
+			_clear_mimic_capture()
+			return false
+		move_grounded(Vector3.ZERO, delta, false)
+		return true
+	var elapsed := _mimic_capture_elapsed
+	if elapsed >= MIMIC_SPIT_DOWN_S + MIMIC_SPIT_STAND_S:
+		_clear_mimic_capture()
+		return false
+	_mimic_capture_phase = "knockdown" if elapsed < MIMIC_SPIT_DOWN_S else "stand"
+	var tip := smoothstep(0.0, 0.17, elapsed) * (1.0 - smoothstep(MIMIC_SPIT_DOWN_S, MIMIC_SPIT_DOWN_S + MIMIC_SPIT_STAND_S, elapsed))
+	# 沿吐出的方向倒下，而不是沿鼠标上一帧的朝向倒下。
+	var tumble_axis := Vector3.UP.cross(_mimic_spit_velocity.normalized())
+	if tumble_axis.length_squared() > 0.001:
+		avatar.rotation = (Basis(tumble_axis, -deg_to_rad(82.0) * tip) * Basis.from_euler(_mimic_avatar_rotation)).get_euler()
+	avatar.position.y = _mimic_capture_origin.y + sin(clampf(elapsed / 0.26, 0.0, 1.0) * PI) * 0.27
+	move_grounded(_mimic_spit_velocity * (1.0 - smoothstep(0.0, 0.34, elapsed)), delta, false)
+	return true
 
 
 func set_combat_enabled(enabled: bool) -> void:
@@ -3597,7 +3728,12 @@ func _narrative_holds_aim() -> bool:
 ## 锁 / 解锁鼠标瞄准。锁住期间 `_update_aim_from_mouse()` 直接返回，
 ## `aim_yaw` 保持锁住那一刻的值 —— 角色不会随鼠标转身，准星也不动。
 func set_aim_locked(locked: bool) -> void:
-	aim_locked = locked
+	_scripted_aim_locked = locked
+	_sync_aim_lock()
+
+
+func _sync_aim_lock() -> void:
+	aim_locked = _scripted_aim_locked or _mimic_capture_owner != null
 
 
 ## 是否处于"整段演出、玩家完全不能操作"的状态（移动 + 鼠标 + 玩法按键全停）。

@@ -265,8 +265,8 @@ func _verify_catalog_and_menu(failures: Array[String]) -> void:
 		failures.append("默认目标不是远征01")
 	if not menu.find_children("*", "Control", true, false).is_empty():
 		failures.append("全息城市残留平面UI")
-	if menu._city == null or menu._city.markers.size() != 5 or not menu.LEVEL_IDS.has("expedition_00") or menu.LEVEL_IDS.has("99"):
-		failures.append("情报室应有原四入口与远征00，并隐藏99")
+	if menu._city == null or menu._city.markers.size() != 4 or menu.LEVEL_IDS.has("expedition_00") or menu.LEVEL_IDS.has("99"):
+		failures.append("情报室应保留原四个正式入口，并隐藏00/99")
 	elif menu._city.labels[0].text != GameDesignConfig.expedition_level_display_name("expedition_01"):
 		failures.append("默认入口未从关卡目录读取名称")
 	menu.request_close()

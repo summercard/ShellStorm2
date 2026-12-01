@@ -400,9 +400,12 @@ func _ready() -> void:
 			"%s 没有为合并后的Blender Walkable结构生成碰撞" % connector.name,
 			failures
 		)
+		var expected_slabs := 1
+		if connector.name == "Stair_B":
+			expected_slabs = 4 + int(connector.get_meta("stair_approach_upper_module_count", 0)) + int(connector.get_meta("stair_approach_lower_module_count", 0))
 		_expect(
-			_count_meta_nodes(connector, "camera_stair_slab") == 1,
-			"%s 合并后的楼板/楼梯没有恢复镜头净空碰撞" % connector.name,
+			_count_meta_nodes(connector, "camera_stair_slab") == expected_slabs,
+			"%s 合并后的楼板/楼梯镜头净空碰撞数量错误" % connector.name,
 			failures
 		)
 		_expect(

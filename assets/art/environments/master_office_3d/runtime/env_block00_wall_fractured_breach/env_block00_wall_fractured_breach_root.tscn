@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/art/environments/master_office_3d/components/env_block00_wall_fractured_breach/env_block00_wall_fractured_breach_visual.glb" id="1"]
+
+[node name="wall_fractured" type="Node3D"]
+metadata/asset_id = "ENV-BLOCK00-WALL-FRACTURED-BREACH"
+metadata/asset_version = "v001"
+metadata/collision_policy = "external_room_boundary"
+metadata/source_blend = "res://art_source/environments/master_office_3d/source/env_block00_wall_fractured_breach/env_block00_wall_fractured_breach_source_v001.blend"
+metadata/semantic_type = "wall_component"
+metadata/clear_opening_min_rect = Rect2(1.4, 0, 2.2, 2.55)
+
+[node name="Visual" parent="." instance=ExtResource("1")]

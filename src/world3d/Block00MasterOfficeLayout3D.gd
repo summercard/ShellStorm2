@@ -44,6 +44,7 @@ const LAYOUT_SCHEMA := "shellstorm2.battle.room_instance_layout"
 const LAYOUT_ASSET_ID := "ENV-BATTLE-BLOCK00-ART-LAYOUT-3D"
 const LAYOUT_VERSION := "v002"
 const BLOCK_ID := "master_office"
+const TOWER_GEOMETRY := preload("res://src/world3d/TowerGeometry3D.gd")
 ## 摆位源的 `floor_anchor` = 98F（floor_index 2，世界 Y = −12×2 = −24）。
 const FLOOR_INDEX := 2
 const FLOOR_NUMBER := 98
@@ -51,6 +52,34 @@ const GRID_UNIT_M := 5.0
 ## entry 指向的是「99→98 楼梯间末端门位」，运行时楼梯下端就落在入口房东墙上。
 ## 这里只声明「入口房的哪一面墙是楼梯落点」，具体坐标由 base_plan 的入口房推出。
 const ENTRY_STAIR_SIDE := "east"
+
+const NORTH_PASSAGE_NODE := "OfficeNorthPassage"
+const NORTH_PASSAGE_WALL_LANES := ["WALL_north_yp10_m32.5", "WALL_north_yp10_m27.5"]
+const NORTH_BREACH_WALL_LANE := "WALL_north_yp10_m32.5"
+const NORTH_PASSAGE_WIDTH_M := TowerGeometry3D.PASSAGE_WIDTH_M
+const NORTH_PASSAGE_LENGTH_M := 4.0 * GRID_UNIT_M
+const OFFICE_NORTH_WALL_Z_M := -10.0
+const NORTH_BREACH_WIDTH_M := TowerGeometry3D.DOOR_CLEAR_WIDTH_M
+const NORTH_BREACH_HEIGHT_M := TowerGeometry3D.DOOR_CLEAR_HEIGHT_M
+
+
+## Scene-specific layout only. No room/edge is added to the FloorPlan or save schema.
+static func north_passage_layout(office_position: Vector3) -> Dictionary:
+	# 西向 20m 从破口轴起算；东边再留半格，封墙不能压在破口轴上。
+	var east := Vector2(office_position.x, office_position.z + OFFICE_NORTH_WALL_Z_M - NORTH_PASSAGE_WIDTH_M * 0.5)
+	var passage_end := east - Vector2(NORTH_PASSAGE_LENGTH_M, 0.0)
+	var east_cap := east + Vector2(GRID_UNIT_M * 0.5, 0.0)
+	var footprint_min := TowerGeometry3D.STAIR_FOOTPRINT_MIN_LOCAL_XZ_M
+	var footprint_max := TowerGeometry3D.STAIR_FOOTPRINT_MAX_LOCAL_XZ_M
+	var passage := Rect2(
+		Vector2(passage_end.x, east.y - NORTH_PASSAGE_WIDTH_M * 0.5),
+		Vector2(east_cap.x - passage_end.x, NORTH_PASSAGE_WIDTH_M)
+	)
+	# 楼梯跑道朝南。上平台北边比走廊半宽少 0.5m，故以北墙对齐，不能只对齐中线。
+	var stair_origin := Vector2(passage_end.x, passage.position.y - footprint_min.y)
+	var well := Rect2(stair_origin + Vector2(-footprint_max.x, footprint_min.y), footprint_max - footprint_min)
+	return {"east": east, "east_cap": east_cap, "passage_end": passage_end,
+		"stair_origin": stair_origin, "well": well, "passage": passage}
 
 ## 摆位源房间 → 塔楼盘面的绑定。
 ## key / id 沿用原 98F 规划里的同名键：存档 room_progress、到达门事务、门槽算法
@@ -61,6 +90,7 @@ const ROOM_BINDINGS: Array = [
 	{
 		"key": "entry", "id": "floor_01_entry", "type": "STAIR_LOBBY",
 		"role": "stair_entry", "parent_key": "", "authored_room_id": "lobby",
+		"fixed_lobby_clutter_enabled": false,
 	},
 	{
 		"key": "hub", "id": "floor_01_hub", "type": "COMBAT",
@@ -248,7 +278,7 @@ static func build_plan_override(base_plan: Dictionary) -> Dictionary:
 			planar_position = (planar_corners[0] + planar_corners[1]) * 0.5
 			dimensions = (planar_corners[1] - planar_corners[0]).abs()
 		shifts.append(shift)
-		rooms.append({
+		var spec := {
 			"key": str(binding["key"]),
 			"id": str(binding["id"]),
 			"type": str(binding["type"]),
@@ -266,7 +296,10 @@ static func build_plan_override(base_plan: Dictionary) -> Dictionary:
 			# 玩家在开场演出里一睁眼就不是黑的。其余三间仍要手动按开关。
 			"authored_room_light_on": str(binding["key"]) == "exit",
 			"authored_layout_instances": room_shell_instances(manifest, room_id, planar_position),
-		})
+		}
+		if binding.has("fixed_lobby_clutter_enabled"):
+			spec["fixed_lobby_clutter_enabled"] = binding["fixed_lobby_clutter_enabled"]
+		rooms.append(spec)
 	# 入口房锚点必须逐值命中 base_plan 的入口房：位置与尺寸都不能动，
 	# 否则 99→98 竖梯的下端门位、seed gate 与到达门事务会一起错位。
 	var first := rooms[0] as Dictionary
@@ -344,8 +377,11 @@ static func room_shell_instances(
 		# Blender(bx, by) → 房间局部 Godot(x = bx−cbx, 0, z = −(by−cby))。
 		# 平面 z 平移量与房间中心的平移量相同，作差时自动抵消，故这里无需再带 shift，
 		# 也就不用把 planar_center.y 掺进来（它含 shift，掺进来会整体偏 5m）。
+		var instance_name := str(instance.get("instance_id", ""))
 		result.append({
-			"name": str(instance.get("instance_id", "")),
+			"name": instance_name,
+			"wall_visual_replaced": instance_name in NORTH_PASSAGE_WALL_LANES,
+			"permanent_breach": Vector2(NORTH_BREACH_WIDTH_M, NORTH_BREACH_HEIGHT_M) if instance_name == NORTH_BREACH_WALL_LANE else Vector2.ZERO,
 			"component_id": str(instance.get("component_id", "")),
 			"slot_role": role,
 			"corner_id": str(instance.get("corner_id", "")),
