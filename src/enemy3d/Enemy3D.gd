@@ -797,6 +797,7 @@ var _crt_revive_pending := false
 var _crt_revived := false
 var _crt_revive_clock_active := false
 var _crt_markers: Dictionary = {}
+var _crt_roll_contacts: Dictionary[int, WeakRef] = {}
 var contact_damage := 12
 var attack_range := 1.35
 var attack_cooldown := 1.05
@@ -1312,6 +1313,7 @@ func apply_profile(kind: String, build_visual := true) -> void:
 		if is_instance_valid(visual):
 			visual.queue_free()
 	_crt_markers.clear()
+	_crt_roll_contacts.clear()
 	if is_instance_valid(avatar):
 		avatar.scale = Vector3.ONE
 	enemy_kind = kind if known else "melee_chaser"
@@ -4925,7 +4927,7 @@ func _spawn_ground_blast_zone(radius: float) -> void:
 	})
 
 
-func take_damage(amount: int, critical := false, hit_direction := Vector3.ZERO, hit_knockback := 0.0, interrupt_movement := true) -> void:
+func take_damage(amount: int, critical := false, hit_direction := Vector3.ZERO, hit_knockback := 0.0, interrupt_movement := true, wall_crushed := false) -> void:
 	if ai_state in ["dead", "death_warning"] or _elite_defeat_active or (arms_taker_combat != null and arms_taker_combat.phase_intangible):
 		return
 	if monitor_combat != null and monitor_combat.is_story_damage_protected():
@@ -4942,12 +4944,12 @@ func take_damage(amount: int, critical := false, hit_direction := Vector3.ZERO, 
 	# 放在无敌判定**之后** —— 打不动它的时候不该算"被打断"。
 	if _active_profile.has("interrupt"):
 		_egt_hurt_window = float(_interrupt_spec().get("hurt_window_sec", 2.5))
-	var applied := maxi(1, amount)
-	if elite_modifier_id == "Elite.Ricochet" and randf() < 0.30:
+	var applied := current_hp if wall_crushed else maxi(1, amount)
+	if not wall_crushed and elite_modifier_id == "Elite.Ricochet" and randf() < 0.30:
 		applied = maxi(1, int(applied * 0.5))
 		if _target != null and _target.has_method("take_damage"):
 			_target.call("take_damage", maxi(1, int(amount * 0.35)), false, -hit_direction)
-	if enemy_kind == "shielded" and not _bypass_shield_once and hit_direction.dot(-global_basis.z) < -0.15:
+	if not wall_crushed and enemy_kind == "shielded" and not _bypass_shield_once and hit_direction.dot(-global_basis.z) < -0.15:
 		if randf() < 0.15:
 			avatar.flash_hit()
 			_spawn_effect("VFX-IMPACT-3D", 0.82)
@@ -4972,7 +4974,7 @@ func take_damage(amount: int, critical := false, hit_direction := Vector3.ZERO, 
 		current_hp = maxi(1, current_hp)
 		_begin_elite_defeat()
 	elif current_hp <= 0:
-		_die(DeathCause.LETHAL_DAMAGE)
+		_die(DeathCause.LETHAL_DAMAGE, wall_crushed)
 	else:
 		_start_crt_boot()
 		if AudioManager != null:
@@ -5827,7 +5829,8 @@ func _commit_motion(delta: float) -> void:
 		_last_move_speed = 0.0
 		_last_move_age = 0.0
 		return
-	var planar := _apply_separation(Vector3(velocity.x, 0.0, velocity.z))
+	var intent := Vector3(velocity.x, 0.0, velocity.z)
+	var planar := _apply_separation(intent)
 	velocity.x = planar.x
 	velocity.z = planar.z
 	_apply_gravity(delta)
@@ -5839,7 +5842,137 @@ func _commit_motion(delta: float) -> void:
 		_last_move_speed = moved.length() / maxf(delta, 0.0001)
 	else:
 		_last_move_speed = 0.0
-	_last_move_age = 0.0
+		_last_move_age = 0.0
+	if enemy_kind == "crt_orb":
+		_tick_crt_roll_contact(before, moved, intent, delta)
+
+
+func _crt_roll_collider(body: CharacterBody3D) -> CollisionShape3D:
+	if body is Enemy3D:
+		return body.collision_shape
+	if body is Player3D:
+		return body.virtual_collision_capsule
+	return null
+
+
+func _tick_crt_roll_contact(before: Vector3, moved: Vector3, intent: Vector3, delta: float) -> void:
+	if not _runtime_ai_active or _crt_power_phase != "active" or current_hp <= 0 or not is_on_floor():
+		return
+	var bounds := CRT.roll_bounds(collision_shape)
+	if bounds.x <= 0.0:
+		return
+	# Release only on separation, not when braking or changing AI state.
+	for id in _crt_roll_contacts.keys():
+		var body := _crt_roll_contacts[id].get_ref() as CharacterBody3D
+		if not is_instance_valid(body) or body.collision_layer == 0:
+			_crt_roll_contacts.erase(id)
+			continue
+		var shape := _crt_roll_collider(body)
+		var other := CRT.roll_bounds(shape)
+		if other.x <= 0.0 or minf(bounds.z, other.z) - maxf(bounds.y, other.y) <= CRT.ORB_ROLL_MIN_VERTICAL_OVERLAP or Vector2(collision_shape.global_position.x - shape.global_position.x, collision_shape.global_position.z - shape.global_position.z).length() > bounds.x + other.x + CRT.ORB_ROLL_RELEASE_GAP:
+			_crt_roll_contacts.erase(id)
+	if ai_state not in CRT.ORB_ROLL_STATES or _external_timer > 0.0 or _melee_stagger_remaining > 0.0 or intent.length() < CRT.ORB_ROLL_MIN_SPEED:
+		return
+	var intended_direction := intent.normalized()
+	# Physics overlap recovery can push the ball backwards when its nose is pinned.
+	# That displacement is not a backwards roll; use the actual blocking contact instead.
+	var advancing := moved.dot(intended_direction) >= CRT.ORB_ROLL_MIN_SPEED * delta
+	var direction := moved.normalized() if advancing else intended_direction
+	var stopped_by: Dictionary[int, bool] = {}
+	if not advancing:
+		for index in get_slide_collision_count():
+			var collision := get_slide_collision(index)
+			var hit_body := collision.get_collider() as CharacterBody3D
+			if is_instance_valid(hit_body) and collision.get_normal().dot(direction) < -0.45:
+				stopped_by[hit_body.get_instance_id()] = true
+		if stopped_by.is_empty():
+			return
+	var candidates: Array[Node3D] = []
+	if GameplaySpatialRegistry3D != null:
+		# Smaller targets cannot exceed this combined horizontal radius. Vertical and room checks below are exact.
+		var rooms: Array[String] = []
+		if not room_id.is_empty():
+			rooms.append(room_id)
+		var horizontal := bounds.x * 2.0 + moved.length() + CRT.ORB_ROLL_CONTACT_SLOP
+		candidates = GameplaySpatialRegistry3D.query_radius((before + global_position) * 0.5, Vector2(horizontal, 4.0).length(), [GameplaySpatialRegistry3D.KIND_ENEMY], rooms)
+	for node in get_tree().get_nodes_in_group("player_3d"):
+		if node is Player3D:
+			candidates.append(node)
+	var end := collision_shape.global_position
+	var start := end - moved
+	for node in candidates:
+		if current_hp <= 0 or ai_state not in CRT.ORB_ROLL_STATES:
+			break
+		var target := node as CharacterBody3D
+		if not is_instance_valid(target) or target == self or target.is_queued_for_deletion() or target.collision_layer == 0:
+			continue
+		var id := target.get_instance_id()
+		if _crt_roll_contacts.has(id) or (not advancing and not stopped_by.has(id)):
+			continue
+		if target is Enemy3D:
+			if target.current_hp <= 0 or not target.is_in_group("damageable_3d") or target.room_id != room_id or target.enemy_data.get("narrative_stationary", false):
+				continue
+		elif target is Player3D:
+			if target.current_hp <= 0 or target.is_dashing:
+				continue
+		else:
+			continue
+		var shape := _crt_roll_collider(target)
+		var other := CRT.roll_bounds(shape)
+		if other.x <= 0.0 or other.x + CRT.ORB_ROLL_SIZE_GAP >= bounds.x:
+			continue
+		var lower := maxf(bounds.y, other.y)
+		var upper := minf(bounds.z, other.z)
+		if upper - lower <= CRT.ORB_ROLL_MIN_VERTICAL_OVERLAP:
+			continue
+		var offset := shape.global_position - start
+		offset.y = 0.0
+		var forward := offset.dot(direction)
+		if forward < 0.0:
+			continue
+		var along := clampf(forward, 0.0, moved.length() if advancing else 0.0)
+		# A reported forward body collision is stronger evidence than reconstructed radii:
+		# overlap recovery and safe_margin can leave the two shapes slightly separated.
+		if advancing and (offset - direction * along).length() > bounds.x + other.x + CRT.ORB_ROLL_CONTACT_SLOP:
+			continue
+		var sample := start + direction * along
+		sample.y = (lower + upper) * 0.5
+		var goal := shape.global_position
+		goal.y = sample.y
+		var ray := PhysicsRayQueryParameters3D.create(sample, goal, 1, [get_rid(), target.get_rid()])
+		if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+			continue
+		_resolve_crt_roll_hit(target, direction)
+
+
+func _resolve_crt_roll_hit(target: CharacterBody3D, direction: Vector3) -> void:
+	var push := direction * CRT.ORB_ROLL_PUSH
+	var obstruction := target.move_and_collide(push, true, 0.002)
+	var wall_crushed := false
+	if obstruction != null:
+		var obstacle := obstruction.get_collider()
+		var travel := obstruction.get_travel().dot(direction)
+		wall_crushed = obstacle is StaticBody3D and not obstacle.has_method("take_damage") and travel < CRT.ORB_ROLL_MIN_ESCAPE and obstruction.get_normal().dot(direction) < -0.45
+	var damage := maxi(1, roundi(float(effective_contact_damage()) * CRT.ORB_ROLL_DAMAGE_FACTOR))
+	var hp_before: int
+	if target is Enemy3D:
+		hp_before = target.current_hp
+		# Attribute the kill without assigning the rolling ball as a chase target.
+		target._last_damage_source = self
+		target.take_damage(damage, false, direction, 0.0, true, wall_crushed)
+	elif target is Player3D:
+		hp_before = target.current_hp
+		target.notify_attacked_by(self)
+		target.take_damage(damage, false, direction, false, 0.0, false, wall_crushed)
+	else:
+		return
+	if is_instance_valid(target):
+		# A rejected hit (phase invulnerability, for example) does not consume contact.
+		var hp_after := int(target.get("current_hp"))
+		if hp_after != hp_before:
+			_crt_roll_contacts[target.get_instance_id()] = weakref(target)
+			if hp_after > 0 and not wall_crushed and not target.is_queued_for_deletion():
+				target.move_and_collide(push, false, 0.002)
 
 
 func _apply_local_avoidance(desired_velocity: Vector3, target_offset: Vector3) -> Vector3:
@@ -6197,16 +6330,16 @@ func _finish_crt_revive() -> void:
 	_spawn_effect("VFX-IMPACT-3D", 0.9)
 
 
-func _die(cause := DeathCause.OTHER) -> void:
+func _die(cause := DeathCause.OTHER, immediate := false) -> void:
 	if ai_state in ["dead", "defeated", "death_warning"] or _elite_defeat_active:
 		return
 	_death_cause = cause
 	var host := get_tree().current_scene
-	if cause == DeathCause.LETHAL_DAMAGE and not _crt_revived and not _vanish_requested and get_tree().get_node_count_in_group("crt_support_source") > 0 and host != null and host.has_method("can_crt_reserve_revive") and bool(host.call("can_crt_reserve_revive", self)) and _crt_covered_by("extend_time"):
+	if not immediate and cause == DeathCause.LETHAL_DAMAGE and not _crt_revived and not _vanish_requested and get_tree().get_node_count_in_group("crt_support_source") > 0 and host != null and host.has_method("can_crt_reserve_revive") and bool(host.call("can_crt_reserve_revive", self)) and _crt_covered_by("extend_time"):
 		_begin_crt_revive(CRT.REVIVE_TIME)
 		return
 	var warning := _death_warning_seconds()
-	if warning > 0.0 and not _vanish_requested:
+	if not immediate and warning > 0.0 and not _vanish_requested:
 		_begin_death_warning(warning, warning)
 		return
 	_commit_death()

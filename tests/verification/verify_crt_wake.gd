@@ -172,6 +172,113 @@ func _verify_death(pool: VfxPool3D) -> void:
 	check(zombie_bucket.size() == 1, "ordinary zombie spawns its goo effect (count=%d)" % zombie_bucket.size())
 
 
+func _roll_static(at: Vector3, size: Vector3) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.position = at
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	body.add_child(shape)
+	add_child(body)
+	return body
+
+
+func _roll_step(orb: Enemy3D, speed := 1.75) -> void:
+	orb.velocity = Vector3(speed, -0.8, 0.0)
+	orb._commit_motion(1.0 / 60.0)
+
+
+func _verify_roll() -> void:
+	var floor_body := _roll_static(Vector3(0, -0.25, 0), Vector3(22, 0.5, 16))
+	var orb := spawn("crt_orb", "roll_source")
+	orb.set_runtime_active(true)
+	orb.set_physics_process(false)
+	orb.set("_crt_power_phase", "active")
+	orb.transition_to("chase")
+	orb.contact_damage = 46
+	orb.position = Vector3.ZERO
+	var small := spawn("crt_lasher", "roll_small")
+	var equal := spawn("crt_orb", "roll_equal")
+	var large := spawn("summoner", "roll_large")
+	var above := spawn("crt_lasher", "roll_upper_floor")
+	var behind := spawn("crt_lasher", "roll_behind")
+	var other_room := spawn("crt_lasher", "roll_other_room")
+	var actors: Array[Enemy3D] = [small, equal, large, above, behind, other_room]
+	for actor in actors:
+		actor.current_hp = 1000
+		actor.max_hp = 1000
+	other_room.room_id = "roll_other_room"
+	small.position = Vector3(1.43, 0, 0)
+	equal.position = Vector3(0.85, 0, 0.85)
+	large.position = Vector3(0.85, 0, -0.85)
+	above.position = Vector3(1.0, 1.9, 0)
+	behind.position = Vector3(-0.85, 0, 0)
+	other_room.position = Vector3(1.1, 0, 0)
+	await get_tree().physics_frame
+	_roll_step(orb)
+	check(orb.is_on_floor() and small.current_hp == 977, "real floor roll inflicts half contact damage on allied monster")
+	check(small.position.x > 1.93, "open-floor impacts push forward with collision-safe motion")
+	check(equal.current_hp == 1000 and large.current_hp == 1000, "equal-size orb and larger enemy are immune")
+	check(above.current_hp == 1000 and behind.current_hp == 1000 and other_room.current_hp == 1000, "roll ignores higher floor, trailing and adjacent-room enemies")
+	# Keep the target in contact to prove this is a latch, not a per-frame hit.
+	small.position = Vector3(1.43, 0, 0)
+	_roll_step(orb)
+	check(small.current_hp == 977, "continuous contact is debounced")
+	small.position = Vector3(4, 0, 0)
+	_roll_step(orb)
+	small.position = orb.position + Vector3(1.43, 0, 0)
+	_roll_step(orb)
+	check(small.current_hp == 954, "separation rearms the target")
+	for actor in actors:
+		actor.free()
+	orb.position = Vector3(0, 0, 4)
+	var wall := _roll_static(Vector3(2.06, 1, 4), Vector3(0.10, 2, 2))
+	var crushed := spawn("crt_lasher", "roll_crushed")
+	crushed.position = Vector3(1.43, 0, 4)
+	crushed.current_hp = 1000
+	crushed.max_hp = 1000
+	var kills: Array[int] = []
+	crushed.killed.connect(func(_enemy: Enemy3D, _data: Dictionary) -> void: kills.append(1))
+	await get_tree().physics_frame
+	_roll_step(orb)
+	check(crushed.ai_state == "dead" and kills.size() == 1, "real wall pinch immediately settles a high-HP monster once")
+	crushed.free()
+	wall.free()
+	orb.position = Vector3(0, 0, -4)
+	var screened := spawn("crt_lasher", "roll_behind_wall")
+	screened.position = Vector3(1.54, 0, -4)
+	var partition := _roll_static(Vector3(0.97, 1, -4), Vector3(0.08, 2, 2))
+	var screened_hp := screened.current_hp
+	await get_tree().physics_frame
+	_roll_step(orb)
+	check(screened.current_hp == screened_hp, "an intervening solid partition blocks roll damage")
+	screened.free()
+	partition.free()
+	orb.position = Vector3.ZERO
+	var hero := (load("res://scenes/Player3D.tscn") as PackedScene).instantiate() as Player3D
+	hero.position = Vector3(1.23, 0, 0)
+	add_child(hero)
+	hero.set_physics_process(false)
+	hero.current_hp = 1000
+	hero.max_hp = 1000
+	var hero_radius := (hero.virtual_collision_capsule.shape as CapsuleShape3D).radius
+	hero.position.x = orb.get_world_body_radius() + hero_radius - 0.005
+	var player_wall := _roll_static(Vector3(hero.position.x + hero_radius + 0.12, 1, 0), Vector3(0.10, 2, 2))
+	await get_tree().physics_frame
+	hero.is_dashing = true
+	_roll_step(orb)
+	check(hero.current_hp == 1000, "player dash still escapes a wall pinch")
+	hero.is_dashing = false
+	hero.is_invincible = true
+	_roll_step(orb)
+	check(hero.current_hp == 0 and hero.get_state_machine_state() == "dead", "pinched player uses normal death flow: hp=%d state=%s orb=%s player=%s floor=%s collisions=%d" % [hero.current_hp, hero.get_state_machine_state(), orb.position, hero.position, orb.is_on_floor(), orb.get_slide_collision_count()])
+	hero.free()
+	player_wall.free()
+	orb.free()
+	floor_body.free()
+
+
 func _verify() -> void:
 	var pool := get_tree().get_first_node_in_group("vfx_pool_3d") as VfxPool3D
 	player = WakeTarget.new()
@@ -221,6 +328,7 @@ func _verify() -> void:
 	check(phase(shot) == "boot" and shot.current_hp == hp - 1, "surviving direct hit starts boot without cancelling damage")
 	shot.take_damage(100000)
 	check(shot.ai_state == "dead", "lethal damage kills during boot")
+	await _verify_roll()
 	if failures.is_empty():
 		print("CRT_WAKE_OK kinds=6 checks=%d" % checks)
 	else:

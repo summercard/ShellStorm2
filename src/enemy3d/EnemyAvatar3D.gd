@@ -191,6 +191,7 @@ const FOOTPRINT_PROFILES := {
 	"exploder": {"radius": 0.88, "height": 1.28},
 	"ambusher": {"radius": 1.22, "height": 0.86},
 	"boss": {"radius": 1.92, "height": 2.30},
+	"crt_orb": {"radius": 1.20, "height": 1.85},
 }
 
 # 正式普通怪表现按逻辑 ID 路由；这里只替换视觉，不改变 Enemy3D 的 AI、碰撞、伤害与掉落。

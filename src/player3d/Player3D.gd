@@ -1546,12 +1546,14 @@ func is_low_health() -> bool:
 	return current_hp > 0 and float(current_hp) / float(maxi(1, max_hp)) <= 0.30
 
 
-func take_damage(amount: int, _critical := false, hit_direction := Vector3.ZERO, knockback_override := false, knockback_strength := 0.0, fate_health_loss := false) -> void:
+func take_damage(amount: int, _critical := false, hit_direction := Vector3.ZERO, knockback_override := false, knockback_strength := 0.0, fate_health_loss := false, wall_crushed := false) -> void:
 	var damage_source: Node3D = null
 	if _fate_damage_source != null and _fate_damage_source_frame == Engine.get_process_frames():
 		damage_source = _fate_damage_source.get_ref() as Node3D
 	_fate_damage_source = null
-	if current_hp <= 0 or (is_invincible and not fate_health_loss) or amount <= 0:
+	if current_hp <= 0 or amount <= 0 or (is_invincible and not fate_health_loss and not wall_crushed):
+		return
+	if wall_crushed and (is_dashing or (NarrativeDirector != null and NarrativeDirector.holds_enemy_combat())):
 		return
 	var overheat_multiplier := weapon_tree.get_overheat_penalty() if weapon_tree != null else 1.0
 	var fate_multiplier := float(_character_fate.get("damage_taken_multiplier", 1.0))
@@ -1564,15 +1566,15 @@ func take_damage(amount: int, _critical := false, hit_direction := Vector3.ZERO,
 			fate_multiplier *= float(guard["multiplier"])
 	if not fate_health_loss:
 		_character_fate["room_hit_count"] = hit_index + 1
-	_last_damage_amount = amount if fate_health_loss else maxi(1, int(round(float(amount) * overheat_multiplier * fate_multiplier)))
-	var absorbed := 0 if fate_health_loss else mini(_last_damage_amount, int(_character_fate["shield"]))
+	_last_damage_amount = current_hp if wall_crushed else amount if fate_health_loss else maxi(1, int(round(float(amount) * overheat_multiplier * fate_multiplier)))
+	var absorbed := 0 if fate_health_loss or wall_crushed else mini(_last_damage_amount, int(_character_fate["shield"]))
 	_character_fate["shield"] = int(_character_fate["shield"]) - absorbed
 	_last_damage_amount -= absorbed
 	var actual_damage := mini(current_hp, _last_damage_amount)
 	if hit_direction.length_squared() > 0.001:
 		_last_hit_direction = Vector3(hit_direction.x, 0.0, hit_direction.z).normalized()
 	var next_hp := current_hp - _last_damage_amount
-	if next_hp <= 0:
+	if next_hp <= 0 and not wall_crushed:
 		var rescues: Array = _character_fate["last_stands"]
 		for index in range(rescues.size()):
 			var rescue: Dictionary = rescues[index]
