@@ -8,6 +8,7 @@ const BASE := "expedition_01"
 const SEED := 77001199
 const FIXED_LAYOUT_SEED := 77032875
 const FIXED_LAYOUT_ID := "f00_11b43cd596040012"
+const CRT_BONE_COUNTS := {"crt_lasher": 32, "crt_shooter": 32, "crt_orb": 59, "interferer_a": 73, "interferer_b": 73, "interferer_c": 73}
 const STATS := {
 	"crt_lasher": Vector2i(129, 23), "crt_shooter": Vector2i(195, 39), "crt_orb": Vector2i(257, 46),
 	"interferer_a": Vector2i(83, 10), "interferer_b": Vector2i(83, 10), "interferer_c": Vector2i(83, 10),
@@ -35,6 +36,15 @@ func _run() -> void:
 			get_tree().quit(1)
 			return
 		print("EXPEDITION00_ISOLATION ", actual_user_dir, " / ", actual_save)
+	if "--crt-resource-preload-only" in OS.get_cmdline_user_args():
+		if expected_user_dir.is_empty():
+			printerr("EXPEDITION00_FAIL resource probe requires isolated user data")
+			get_tree().quit(2)
+			return
+		await _verify_crt_resource_preload()
+		print("EXPEDITION00_CRT_PRELOAD checks=", checks, " failed=", failures)
+		get_tree().quit(0 if failures == 0 else 1)
+		return
 	check(GameDesignConfig.default_expedition_level_id() == BASE, "01 remains default")
 	check(BaseManager.is_expedition_level_unlocked(LEVEL), "00 is independently unlocked")
 	check(GameDesignConfig.select_expedition_level(LEVEL) and GameDesignConfig.consume_pending_expedition_level_id() == LEVEL, "00 routes from the expedition catalog")
@@ -83,6 +93,98 @@ func _run() -> void:
 		await _verify_finale(tower)
 	print("EXPEDITION00_FLOW_", "OK" if failures == 0 else "FAILED", " checks=", checks, " failed=", failures)
 	get_tree().quit(0 if failures == 0 else 1)
+
+## Only the real resource planner and thread loader run; no game world is built.
+class ResourceWarmHost extends Dungeon3D:
+	func _ready() -> void:
+		pass
+
+	func _exit_tree() -> void:
+		pass
+
+
+func _verify_crt_resource_preload() -> void:
+	# Preserve the base scene's @onready paths without running the room assembler.
+	var scene := MAP.instantiate()
+	scene.set_script(ResourceWarmHost)
+	var host := scene as ResourceWarmHost
+	host.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child(host)
+	var plan := GENERATOR.generate_from_level_plan(LEVEL, 0, FIXED_LAYOUT_SEED, 180)
+	check(bool(plan.get("valid", false)), "resource probe starts from the actual level plan")
+	var rooms: Array[DungeonRoom3D] = []
+	for row: Dictionary in plan.get("rooms", []):
+		var room := DungeonRoom3D.new()
+		room.room_type = str(row.get("type", ""))
+		room.spawn_placements = row.get("spawn_placements", [])
+		room.encounter = row.get("encounter", {})
+		rooms.append(room)
+	# Independent expected paths: six bodies and exactly two dedicated, deduplicated break Prefabs.
+	const EXPECTED := {
+		"enemies/normal_enemy_3d/crt_lasher/components/enm_crt_lasher_wake.glb": ["crt_lasher"],
+		"enemies/normal_enemy_3d/crt_shooter/components/enm_crt_shooter_wake.glb": ["crt_shooter"],
+		"vfx/combat_3d/vfx_crt_lasher_break_root_top3d.tscn": ["crt_lasher", "crt_shooter"],
+		"enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_wake.glb": ["crt_orb"],
+		"vfx/combat_3d/vfx_crt_orb_break_root_top3d.tscn": ["crt_orb"],
+		"enemies/normal_enemy_3d/interferer/components/enm_interferer_a_wake.glb": ["interferer_a"],
+		"enemies/normal_enemy_3d/interferer/components/enm_interferer_b_wake.glb": ["interferer_b"],
+		"enemies/normal_enemy_3d/interferer/components/enm_interferer_c_wake.glb": ["interferer_c"],
+	}
+	var recruit_room := DungeonRoom3D.new()
+	recruit_room.room_type = "COMBAT"
+	for room in rooms:
+		if not room.spawn_placements.is_empty():
+			var source: Dictionary = room.spawn_placements[0]
+			var only_recruiter := source.duplicate(true)
+			only_recruiter["spawn_overrides"] = [{"type": "interferer_b", "count": 1}]
+			recruit_room.spawn_placements = [only_recruiter]
+			break
+	var recruit_paths := host._box_enemy_resource_plan([recruit_room])
+	var common_break := "res://assets/art/vfx/combat_3d/vfx_crt_lasher_break_root_top3d.tscn"
+	check(recruit_paths.size() == 4 and recruit_paths.get(common_break, []) == ["crt_lasher", "crt_shooter"],
+		"a recruiter-only box also warms both possible recruits and their shared break")
+	recruit_room.authored_layout_peaceful = true
+	check(host._box_enemy_resource_plan([recruit_room]).is_empty(), "a peaceful room does not warm unused CRT actors")
+	recruit_room.free()
+	var before_enemies := get_tree().get_node_count_in_group("enemy_3d")
+	var report := await host._warm_box_enemy_resources(rooms)
+	var by_path := {}
+	var entries: Array = report.get("entries", [])
+	for entry: Dictionary in entries:
+		by_path[entry["path"]] = entry
+	check(bool(report.get("completed", false)) and entries.size() == by_path.size(), "resource report completed without duplicate paths")
+	check(by_path.size() == EXPECTED.size(), "eight CRT paths: six bodies, one shared break Prefab, one Orb break Prefab")
+	for suffix: String in EXPECTED:
+		var path := "res://assets/art/" + suffix
+		var item: Dictionary = by_path.get(path, {})
+		var kinds: Array = item.get("kinds", []).duplicate()
+		kinds.sort()
+		check(kinds == EXPECTED[suffix] and item.get("state", "") in ["loaded", "reused"], "exact route and kinds loaded: " + path)
+		var held := ResourceLoader.get_cached_ref(path) as PackedScene
+		check(held != null and host._loading_scene_resources.has(held), "level holds the same cached PackedScene: " + path)
+	var first_draw: Dictionary = await EnemyWarmup.warm_crt_first_draw(self, Vector2i(480, 270), report, host._loading_scene_resources)
+	check(bool(first_draw.get("applicable", false)), "the actual room plan has CRT visuals to pre-draw")
+	if DisplayServer.get_name() == "headless":
+		check(not first_draw["completed"] and first_draw["reason"] == "headless_no_render" and first_draw["rendered_frames"] == 0,
+			"headless preload never claims a successful draw")
+	else:
+		check(first_draw["completed"] and first_draw["bodies"] == 6 and first_draw["break_variants"] == 3
+			and first_draw["round_icon"] and first_draw["support_markers"] and first_draw["rendered_frames"] == 17,
+			"actual renderer draws all six bodies and three break looks plus the round and support markers")
+		check(first_draw["retained_materials"] > 0, "the loader keeps the warmed materials alive after freeing the viewport")
+		var bad_entries: Array[Dictionary] = [{"path": "res://assets/art/" + EXPECTED.keys()[0], "kinds": ["crt_lasher"], "state": "failed"}]
+		var size_before := host._loading_scene_resources.size()
+		var failed := await EnemyWarmup.warm_crt_first_draw(self, Vector2i(480, 270), {"entries": bad_entries}, host._loading_scene_resources)
+		check(not failed["completed"] and failed["bodies"] == 0 and failed["rendered_frames"] == 0
+			and host._loading_scene_resources.size() == size_before, "a failed preload is not replaced by an unreported first draw")
+	check(not has_node("CrtFirstDrawViewport"), "the private sample viewport is freed before player handoff")
+	check(get_tree().get_node_count_in_group("enemy_3d") == before_enemies and host._spawned_rooms.is_empty(), "preload did not spawn any actor or update the spawn ledger")
+	print("EXPEDITION00_CRT_RESOURCE_REPORT ", report)
+	print("EXPEDITION00_CRT_FIRST_DRAW ", first_draw)
+	for room in rooms:
+		room.free()
+	host.free()
+
 
 func _verify_plan(seed_value: int) -> void:
 	var original := GENERATOR.generate_from_level_plan(BASE, 0, seed_value, 180)
@@ -145,7 +247,26 @@ func _port_world(room: DungeonRoom3D, port: Dictionary) -> Vector3:
 	return room.to_global(Vector3(float(point[0]), float(port.get("height_m", 0.0)), float(point[1])))
 
 
+func _uses_formal_crt_body(enemy: Enemy3D) -> bool:
+	var kind := enemy.enemy_kind
+	var avatar := enemy.avatar
+	var body := avatar.get("_crt_visual") as Node3D if is_instance_valid(avatar) else null
+	var folder := "interferer" if kind.begins_with("interferer_") else kind
+	var expected_scene := "res://assets/art/enemies/normal_enemy_3d/%s/components/enm_%s_wake.glb" % [folder, kind]
+	if body == null or body.scene_file_path != expected_scene or not body.is_visible_in_tree() or avatar.get_crt_clip() != &"crt_idle":
+		return false
+	var rigs := body.find_children("*", "Skeleton3D", true, false)
+	if rigs.size() != 1 or (rigs[0] as Skeleton3D).get_bone_count() != CRT_BONE_COUNTS[kind]:
+		return false
+	var meshes := body.find_children("*", "MeshInstance3D", true, false)
+	for mesh: MeshInstance3D in meshes:
+		if mesh.skin == null or mesh.skin.get_bind_count() == 0 or mesh.get_node_or_null(mesh.skeleton) != rigs[0]:
+			return false
+	return not meshes.is_empty()
+
+
 func _verify_rooms(tower: TowerDescent3D) -> void:
+	var crt_seen := {}
 	for i in range(1, 11):
 		var id := "room_%02d" % i
 		var room := tower._room_by_id.get(id) as DungeonRoom3D
@@ -198,6 +319,9 @@ func _verify_rooms(tower: TowerDescent3D) -> void:
 			else:
 				var state := str(enemy.get_state_snapshot().get("crt_power_phase", ""))
 				check(state == "active" and enemy.ai_state in ["idle", "patrol"], "%s initial %s: %s/%s" % [id, kind, state, enemy.ai_state])
+			if CRT_BONE_COUNTS.has(kind):
+				crt_seen[kind] = true
+				check(_uses_formal_crt_body(enemy), "%s actual room spawn of %s uses its stable skinned body" % [id, kind])
 			if kind.begins_with("interferer_"):
 				var group := enemy.get_persistent_id().get_slice(":", 1)
 				interferers_by_group[group] = int(interferers_by_group.get(group, 0)) + 1
@@ -223,6 +347,8 @@ func _verify_rooms(tower: TowerDescent3D) -> void:
 		check(tower.try_open_room_door(next_id), "clear unlocks next door: %s" % id)
 		print("EXPEDITION00_ROOM ", id, " spawned=", spawned.size(), " cleared=", room.cleared, " bombs=", bomb_count)
 		await get_tree().process_frame
+	check(crt_seen.size() == CRT_BONE_COUNTS.size(), "actual Expedition 00 rooms exercise all six formal CRT content IDs: %s" % str(crt_seen.keys()))
+	await get_tree().process_frame
 	check(is_instance_valid(tower._secret_branch), "secret branch remains in the scene")
 	if is_instance_valid(tower._secret_branch):
 		var branch_rooms: Dictionary = tower._secret_branch._branch_rooms
@@ -335,8 +461,19 @@ func _verify_finale(tower: TowerDescent3D) -> void:
 	await get_tree().process_frame
 	check(room.cleared and tower.is_room_boss_defeated("boss"), "final phase commits room victory")
 	check(tower.try_open_room_door("extraction"), "Boss victory unlocks the real extraction door")
+	var recorded := room.get_persistent_detail_state("treasure_chests").get("drop_boss", {}) as Dictionary
+	var recorded_config := recorded.get("config", {}) as Dictionary
+	var reward_delivered: bool = bool(recorded.get("spawned", false)) and str(recorded_config.get("chest_tier", "")) == "advanced"
+	check(reward_delivered, "original advanced Boss reward is recorded at victory")
 	var chest := room.find_chest_by_id("drop_boss")
-	check(chest != null and chest.chest_tier == "advanced", "original advanced Boss reward remains")
+	# The real door request and room streaming can replace the physical node while
+	# the reward remains delivered. Wait only for a recorded reward's instance.
+	for _frame in range(30):
+		if not reward_delivered or chest != null:
+			break
+		await get_tree().physics_frame
+		chest = room.find_chest_by_id("drop_boss")
+	check(chest != null and chest.chest_tier == "advanced", "original advanced Boss reward remains a live chest")
 	var beacon := tower._extraction as ExtractionBeacon3D
 	check(beacon != null and not beacon.defense_encounter_enabled, "standard extraction is present without an ambush")
 	if beacon != null:

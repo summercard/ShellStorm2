@@ -36,6 +36,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await _verify_content_ids()
 	await _verify_disrupt()
+	await _verify_combined_buff_marker()
 	await _verify_recruit()
 	await _verify_ring()
 	await _verify_support_approach()
@@ -122,6 +123,43 @@ func _verify_disrupt() -> void:
 	await get_tree().process_frame
 
 
+func _verify_combined_buff_marker() -> void:
+	var source_a := await _enemy("interferer_a", "buff_visual_room", Vector3.ZERO)
+	var source_c := await _enemy("interferer_c", "buff_visual_room", Vector3(1.0, 0.0, 0.0))
+	var receiver := await _enemy("crt_lasher", "buff_visual_room", Vector3(3.0, 0.0, 0.0))
+	receiver.enemy_data["crt_recruit_owner"] = "fixture"
+	receiver.call("_tick_crt_receiver", 0.15)
+	var markers := receiver.get("_crt_markers") as Dictionary
+	var marker := markers.get("buff") as MeshInstance3D
+	_check(markers.size() == 1 and marker != null and marker.visible, "A/B/C share one visible buff mesh per receiver")
+	if marker != null:
+		var style := CRT.MARK_DISRUPT | CRT.MARK_RECRUIT | CRT.MARK_REWIND
+		_check(marker.mesh == CRT.marker_mesh(style), "combined marker uses the shared three-color atlas tile")
+		_check(marker.mesh is PlaneMesh and marker.mesh.get_faces().size() == 6, "buff marker is one textured quad with two triangles")
+		var material := marker.mesh.surface_get_material(0) as StandardMaterial3D
+		var atlas := CRT.marker_atlas()
+		_check(atlas != null and material != null and material.albedo_texture == atlas and material.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR and marker.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "buff marker samples the atlas without alpha blending or shadows")
+		var original_mesh := marker.mesh
+		receiver.call("_tick_crt_receiver", 0.15)
+		_check(markers.get("buff") == marker and marker.mesh == original_mesh, "unchanged buff state reuses both instance and mesh")
+		source_c.set_runtime_active(false)
+		receiver.call("_tick_crt_receiver", 0.15)
+		_check(marker.visible and marker.mesh == CRT.marker_mesh(CRT.MARK_DISRUPT | CRT.MARK_RECRUIT), "leaving C coverage changes color without replacing the node")
+		source_a.set_runtime_active(false)
+		receiver.enemy_data.erase("crt_recruit_owner")
+		receiver.call("_tick_crt_receiver", 0.15)
+		_check(not marker.visible, "losing the last buff hides the marker")
+		receiver.enemy_data["crt_recruit_owner"] = "fixture"
+		receiver.call("_tick_crt_receiver", 0.15)
+		_check(marker.visible and marker.mesh == CRT.marker_mesh(CRT.MARK_RECRUIT), "re-entering buff state reuses the same node")
+		receiver.set_runtime_active(false, true)
+		_check(not marker.visible, "an inactive neighbor cannot show stale buffs")
+	source_a.queue_free()
+	source_c.queue_free()
+	receiver.queue_free()
+	await get_tree().process_frame
+
+
 func _verify_recruit() -> void:
 	var source := await _enemy("interferer_b", "recruit_room", Vector3.ZERO)
 	player.position = Vector3(5.0, 0.05, 0.0)
@@ -149,6 +187,11 @@ func _verify_ring() -> void:
 		source.set("_crt_cast", "ring")
 		source.call("_crt_release_cast")
 		_check(player.damage_events == 1, "%s ring hits immediately" % kind)
+		var marker := (source.get("_crt_markers") as Dictionary).get("ring") as MeshInstance3D
+		_check(marker != null and marker.visible and marker.mesh == CRT.marker_mesh(CRT.MARK_HAZARD), "%s uses the independent hazard ring" % kind)
+		if marker != null:
+			var visible_diameter := marker.mesh.get_aabb().size.x * marker.global_basis.x.length() * CRT.MARKER_EDGE_RATIO
+			_check(is_equal_approx(visible_diameter, CRT.RING_RADIUS * 2.0), "%s hazard texture shows the real hit diameter" % kind)
 		_check(float(source.get("_crt_ring_cd")) > 0.0, "%s ring starts 10s cooldown" % kind)
 		source.call("_tick_crt_ring", 1.0)
 		source.call("_tick_crt_ring", 1.0)
@@ -226,6 +269,8 @@ func _verify_extend_time() -> void:
 	victim.take_damage(victim.max_hp + 1)
 	_check(bool(victim.get("_crt_revive_pending")), "C reserves a lethal victim for revival")
 	_check(victim.ai_state == "death_warning", "C uses death_warning as the 5s revive state")
+	var marker := (victim.get("_crt_markers") as Dictionary).get("pending_revive") as MeshInstance3D
+	_check(marker != null and marker.visible and marker.mesh == CRT.marker_mesh(CRT.MARK_PENDING_REVIVE), "C leaves an independent revive anchor")
 	_check(victim.current_hp == 0, "C victim is not alive during the revive delay")
 	_check(killed_events == death_count_before, "C does not emit final killed before revive resolves")
 	victim.call("_process", CRT.REVIVE_TIME - 0.01)

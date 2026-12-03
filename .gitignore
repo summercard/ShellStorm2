@@ -6,6 +6,13 @@
 !assets/art/enemies/normal_enemy_3d/exploder/components/*.jpg.import
 !assets/art/shared/textures/enemies/tex_color_85eaa809e59fa600fe6c.png.import
 !assets/art/enemies/normal_enemy_3d/ranged_caster/components/*.glb.import
+!assets/art/enemies/normal_enemy_3d/crt_lasher/components/enm_crt_lasher_wake.glb.import
+!assets/art/enemies/normal_enemy_3d/crt_lasher/components/enm_crt_lasher_death.glb.import
+!assets/art/enemies/normal_enemy_3d/crt_shooter/components/enm_crt_shooter_wake.glb.import
+!assets/art/enemies/normal_enemy_3d/interferer/components/enm_interferer_[abc]_wake.glb.import
+!assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_wake.glb.import
+!assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_death.glb.import
+!assets/art/vfx/textures/vfx_crt_support_markers.svg.import
 !assets/art/shared/textures/enemies/tex_color_ec827f2a2c65836f15cc.png.import
 !assets/art/enemies/elite_3d/enm_elite_arms_taker/components/enm_elite_arms_taker/enm_elite_arms_taker_visual_top3d.glb.import
 # Scene/facility GLB import contracts carry the shared-palette post-import hook.

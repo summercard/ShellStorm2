@@ -157,6 +157,17 @@ static func formal_normal_scene_path_for(kind: String) -> String:
 	return _formal_normal_path(kind, _base_kind_for_asset(resolve_asset_kind(kind)))
 
 
+## All scene resources used by a boxed enemy's formal presentation. The CRT
+## shell is separate from its fallback avatar; only some kinds have debris.
+static func box_presentation_scene_paths_for(kind: String) -> Array[String]:
+	var paths: Array[String] = []
+	for path: String in [formal_normal_scene_path_for(kind),
+		str(CrtRules.WAKE_VISUALS.get(kind, "")), str(CrtRules.DEATH_DEBRIS.get(kind, ""))]:
+		if not path.is_empty() and not paths.has(path):
+			paths.append(path)
+	return paths
+
+
 static func _formal_normal_path(kind: String, base_kind: String) -> String:
 	# 复刻爆炸/冲撞怪仍走原有程序壳。三种借旧胖子的怪也保留原资产。
 	if base_kind == "exploder" and kind not in ["exploder", MonsterVariants.EXPLODER_STRONG]:
@@ -294,24 +305,14 @@ var _base_kind := "melee_chaser"
 var ai_state := "idle"
 var _elapsed := 0.0
 const CrtRules := preload("res://src/enemy3d/CrtEnemyRules.gd")
+const CrtSkeletal := preload("res://src/enemy3d/CrtSkeletalPresentation.gd")
+var _crt_skeletal: CrtSkeletal
 var _crt_visual: Node3D
 var _crt_animation: AnimationPlayer
 var _crt_clip: StringName = &""
 var _crt_sample_sec := -1.0
 var _crt_power_visual_phase := "off"
 var _crt_walk_time := 0.0
-const CRT_SCREEN_SHADER := preload("res://assets/shaders/crt_enemy_screen.gdshader")
-const CRT_SCREEN_BACKGROUNDS := {
-	"interferer_a": Color(0.71, 0.075, 0.13),
-	"interferer_b": Color(0.055, 0.50, 0.16),
-	"interferer_c": Color(0.075, 0.34, 0.77),
-	"crt_shooter": Color(0.60, 0.43, 0.028),
-}
-const CRT_SHOOTER_AERIAL_RADIUS := 0.080
-const CRT_COLLAPSE_SECONDS := 0.95
-var _crt_aerial_lamps: Array[MeshInstance3D] = []
-var _crt_death_animation: AnimationPlayer
-var _crt_death_collapse: Dictionary[Node3D, Transform3D] = {}
 var _root: Node3D
 var _core: MeshInstance3D
 var _shell: MeshInstance3D
@@ -409,6 +410,10 @@ func set_ai_state(state_id: String) -> void:
 	ai_state = state_id
 	if state_id == "dormant":
 		_damage_flash.clear()
+	if state_id == "attack" and enemy_kind == "crt_shooter" and _crt_skeletal != null \
+			and _crt_power_visual_phase == "active" and _crt_skeletal.death_clip == &"":
+		# 出手可发生在渲染同步之前；先定位这一帧的眼位，不派发任何玩法事件。
+		_sync_crt_active(state_id, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
 	if _base_kind == "exploder" and has_formal_normal() and state_id == "dead":
 		# 只读玩法已提交标志；通知发生在死亡当帧，不等下一次 _process。
 		var enemy := get_parent()
@@ -463,7 +468,7 @@ func _damage_flash_meshes() -> Array[Node]:
 		return meshes
 	for mesh: MeshInstance3D in visual.find_children("*", "MeshInstance3D", true, false):
 		# Treat the signal as a display, not a paint surface. Keep it readable during hit flash.
-		if visual == _crt_visual and (mesh.name.contains("_Eye") or mesh in _crt_aerial_lamps):
+		if visual == _crt_visual and mesh.name.contains("_Eye"):
 			continue
 		if mesh.mesh != null and mesh != _tell_ring and (
 			not is_instance_valid(_eye_socket) or not _eye_socket.is_ancestor_of(mesh)
@@ -570,13 +575,11 @@ func _rebuild() -> void:
 	_damage_flash.clear()
 	_crt_visual = null
 	_crt_animation = null
+	_crt_skeletal = null
 	_crt_clip = &""
 	_crt_sample_sec = -1.0
 	_crt_power_visual_phase = "off"
 	_crt_walk_time = 0.0
-	_crt_aerial_lamps.clear()
-	_crt_death_animation = null
-	_crt_death_collapse.clear()
 	for child in get_children():
 		child.queue_free()
 	_root = Node3D.new()
@@ -972,12 +975,14 @@ func sync_boss_presentation(context: Dictionary) -> void:
 ## 但新精英带了 41 骨 + 18 剪辑，不驱动就会僵在 bind pose。
 ## 判据是"表现根有没有 `sync_state`"，而不是按 `elite_id` 写死分支。
 ## The boot model is also the post-boot shell. Never swap to an unrelated proxy on the last frame.
-func prepare_crt_visual() -> bool:
+func prepare_crt_visual(prepared_scene: PackedScene = null) -> bool:
 	var path := str(CrtRules.WAKE_VISUALS.get(enemy_kind, ""))
-	if path.is_empty() or not ResourceLoader.exists(path):
+	if path.is_empty():
 		return false
-	var scene := _cached_scene(path)
+	var scene := prepared_scene
 	if scene == null:
+		scene = _cached_scene(path) if ResourceLoader.exists(path) else null
+	if scene == null or scene.resource_path != path:
 		return false
 	var visual := scene.instantiate() as Node3D
 	if visual == null:
@@ -987,71 +992,66 @@ func prepare_crt_visual() -> bool:
 		visual.free()
 		push_warning("Invalid CRT wake clips: %s" % path)
 		return false
+	var skeletal := CrtSkeletal.new()
+	if not skeletal.setup(visual, player, enemy_kind):
+		visual.free()
+		push_warning("CRT 骨骼、蒙皮或屏幕契约不满足，不挂载该表现：%s" % path)
+		return false
+	_crt_skeletal = skeletal
 	_crt_visual = visual
 	_crt_animation = player
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_root.add_child(visual)
-	_setup_crt_screen_materials(visual)
-	if enemy_kind == "crt_shooter":
-		_setup_crt_aerial_lamps(visual)
 	for proxy in [_shell, _core, _appendages, _formal_normal_root]:
 		if is_instance_valid(proxy):
 			proxy.hide()
 	return true
 
 
-func _setup_crt_screen_materials(model: Node3D) -> void:
-	var background: Color = CRT_SCREEN_BACKGROUNDS.get(enemy_kind, Color.TRANSPARENT)
-	var index := 0
-	for screen: MeshInstance3D in model.find_children("*_Eye*", "MeshInstance3D", true, false):
-		var source := screen.get_active_material(0) as BaseMaterial3D
-		if source == null:
-			continue
-		var atlas := source.emission_texture if source.emission_texture != null else source.albedo_texture
-		if atlas == null:
-			continue
-		var screen_material := ShaderMaterial.new()
-		screen_material.shader = CRT_SCREEN_SHADER
-		screen_material.set_shader_parameter(&"screen_atlas", atlas)
-		screen_material.set_shader_parameter(&"screen_background", background)
-		screen_material.set_shader_parameter(&"signal_phase", float(index) * 0.37 + float(get_instance_id() % 19) * 0.11)
-		screen.set_surface_override_material(0, screen_material)
-		index += 1
+## Only used on a disposable presentation node in the loader's private viewport.
+func sample_crt_first_draw(state: String, prepared_break: PackedScene = null) -> bool:
+	if _crt_skeletal == null:
+		return false
+	_tell_ring.hide() # Do not count the player's state indicator as a successful model draw.
+	match state:
+		"off":
+			sample_crt_visual("off", 0.0)
+			return true
+		"lit_hit":
+			sample_crt_visual("active", 0.0)
+			# Draw the production lit mesh/signal and first-hit overlay together.
+			sync_presentation("attack", 0.0, 0.0, 0.0, 0.0)
+			flash_hit(false, true)
+			return true
+		"break":
+			if prepared_break == null or prepared_break.resource_path != CrtRules.DEATH_DEBRIS.get(enemy_kind, ""):
+				return false
+			begin_crt_death(true)
+			var cue := _crt_skeletal.break_cue()
+			if cue < 0.0:
+				return false
+			sample_crt_death(cue + 0.08, prepared_break)
+			return is_instance_valid(_crt_skeletal.break_player)
+	return false
 
 
-func _setup_crt_aerial_lamps(model: Node3D) -> void:
-	var monitor := model.find_child("Monitor_01", true, false) as Node3D
-	if monitor == null:
-		return
-	var bulb := SphereMesh.new()
-	bulb.radius = CRT_SHOOTER_AERIAL_RADIUS
-	bulb.height = CRT_SHOOTER_AERIAL_RADIUS * 2.0
-	bulb.radial_segments = 12
-	bulb.rings = 6
-	var emitter := StandardMaterial3D.new()
-	emitter.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	emitter.albedo_color = Color(0.98, 0.69, 0.11)
-	emitter.emission_enabled = true
-	emitter.emission = Color(1.0, 0.54, 0.065)
-	emitter.emission_energy_multiplier = 2.0
-	bulb.material = emitter
-	# Centers measured on the two existing tips in Monitor_01 space (glTF Y-up).
-	for tip: Vector3 in [Vector3(-0.596, 0.976, -0.099), Vector3(0.596, 0.907, -0.099)]:
-		var lamp := MeshInstance3D.new()
-		lamp.name = "CRTAerialLampL" if tip.x < 0.0 else "CRTAerialLampR"
-		lamp.mesh = bulb
-		lamp.position = tip
-		lamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		lamp.hide()
-		monitor.add_child(lamp)
-		_crt_aerial_lamps.append(lamp)
+## Keep material RIDs from the private draw alive with the other loading resources.
+func retain_crt_first_draw_materials(keep_alive: Array[Resource]) -> void:
+	for mesh: MeshInstance3D in _root.find_children("*", "MeshInstance3D", true, false):
+		if mesh.mesh == null or not mesh.is_visible_in_tree():
+			continue
+		for surface in mesh.mesh.get_surface_count():
+			var material := mesh.get_active_material(surface)
+			if material != null and not keep_alive.has(material):
+				keep_alive.append(material)
+		if mesh.material_overlay != null and not keep_alive.has(mesh.material_overlay):
+			keep_alive.append(mesh.material_overlay)
 
 
 func sample_crt_visual(phase: String, seconds: float) -> void:
-	if not is_instance_valid(_crt_animation) or ai_state == "dead":
+	if not is_instance_valid(_crt_animation) or ai_state == "dead" \
+			or (_crt_skeletal != null and _crt_skeletal.death_clip != &""):
 		return
-	for lamp in _crt_aerial_lamps:
-		lamp.visible = phase == "active"
 	if phase != _crt_power_visual_phase:
 		_crt_walk_time = 0.0
 	_crt_power_visual_phase = phase
@@ -1064,8 +1064,8 @@ func sample_crt_visual(phase: String, seconds: float) -> void:
 	_sample_crt_clip(clip, sample)
 
 
-func _sample_crt_clip(clip: StringName, sample: float) -> void:
-	if _crt_clip == clip and is_equal_approx(sample, _crt_sample_sec):
+func _sample_crt_clip(clip: StringName, sample: float, force := false) -> void:
+	if not force and _crt_clip == clip and is_equal_approx(sample, _crt_sample_sec):
 		return
 	if _crt_clip != clip:
 		_crt_animation.play(clip)
@@ -1073,14 +1073,17 @@ func _sample_crt_clip(clip: StringName, sample: float) -> void:
 	_crt_animation.seek(sample, true, true)
 	_crt_clip = clip
 	_crt_sample_sec = sample
+	if _crt_skeletal != null:
+		_crt_skeletal.sample_screen(clip, sample)
 
 
 func _sync_crt_active(state: String, time: float, speed: float, windup: float, recovery: float, base_speed: float, delta: float) -> void:
-	if state in ["dead", "death_warning", "defeated"]:
+	if state in ["dead", "death_warning", "defeated"] \
+			or _crt_skeletal.death_clip != &"":
 		return
 	if state in ["telegraph", "attack", "recovery"] and _crt_animation.has_animation(&"crt_attack"):
 		var duration := _crt_animation.get_animation(&"crt_attack").length
-		var release := 12.0 / 20.0
+		var release := CrtSkeletal.ATTACK_RELEASE
 		if enemy_kind == "crt_orb":
 			release = 14.0 / 25.0
 		elif CrtRules.PROFILES.get(enemy_kind, {}).has("crt_support"):
@@ -1112,68 +1115,53 @@ func _sync_crt_active(state: String, time: float, speed: float, windup: float, r
 
 
 func begin_crt_death(was_powered: bool) -> void:
-	if not is_instance_valid(_crt_visual):
+	if not is_instance_valid(_crt_visual) or _crt_skeletal == null or _crt_skeletal.death_clip != &"":
 		return
 	_damage_flash.clear()
 	_tell_ring.hide()
 	visible = true # Also covers a failed C revive reservation.
-	for lamp in _crt_aerial_lamps:
-		lamp.hide()
-	for pattern in ["*_Eye*", "*_Snow*", "*_LED_On*"]:
-		for screen: MeshInstance3D in _crt_visual.find_children(pattern, "MeshInstance3D", true, false):
-			screen.hide()
-	_crt_clip = &"crt_death"
-	var debris_path := str(CrtRules.DEATH_DEBRIS.get(enemy_kind, ""))
-	if was_powered and not debris_path.is_empty():
-		var scene := _cached_scene(debris_path)
-		if scene != null:
-			var model := scene.instantiate() as Node3D
-			if model != null:
-				var animation := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
-				if animation != null and animation.has_animation(&"crt_death"):
-					animation.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-					_root.add_child(model)
-					_crt_death_animation = animation
-					animation.play(&"crt_death")
-					animation.advance(0.0)
-					_crt_visual.hide()
-					return
-				model.free()
-	# Support variants have no authored death track. Keep their six-screen stack and
-	# collapse from the current pose; a powered-off/booting CRT must not stand up to die.
-	for pattern in ["Monitor_*", "Cable_*"]:
-		for part: Node3D in _crt_visual.find_children(pattern, "Node3D", true, false):
-			_crt_death_collapse[part] = part.transform
+	_crt_skeletal.begin_death(was_powered)
+	sample_crt_death(0.0)
 
 
 ## True once the visual has finished; only Enemy3D owns retirement and kill settlement.
-func sample_crt_death(seconds: float) -> bool:
-	if is_instance_valid(_crt_death_animation):
-		var duration := _crt_death_animation.get_animation(&"crt_death").length
-		_crt_death_animation.seek(minf(seconds, duration), true, true)
-		return seconds >= duration
-	if _crt_death_collapse.is_empty():
+func sample_crt_death(seconds: float, prepared_break: PackedScene = null) -> bool:
+	if _crt_skeletal == null or _crt_skeletal.death_clip == &"":
 		return true
-	var progress := clampf(seconds / CRT_COLLAPSE_SECONDS, 0.0, 1.0)
-	var eased := smoothstep(0.0, 0.82, progress)
-	var index := 0
-	for part: Node3D in _crt_death_collapse:
-		var source := _crt_death_collapse[part]
-		var pose := source
-		if part.name.begins_with("Monitor_"):
-			var direction := -1.0 if index % 2 == 0 else 1.0
-			pose.basis = source.basis.rotated(Vector3.FORWARD, eased * direction * 0.24)
-			pose.origin.y = lerpf(source.origin.y, maxf(source.origin.y * 0.57, 0.12), eased)
-		else:
-			pose.basis = source.basis.scaled(Vector3(1.0, lerpf(1.0, 0.23, eased), 1.0))
-			pose.origin.y *= lerpf(1.0, 0.23, eased)
-		part.transform = pose
-		index += 1
-	return progress >= 1.0
+	var time := maxf(0.0, seconds)
+	var duration := _crt_skeletal.death_duration()
+	var cue := _crt_skeletal.break_cue()
+	var clip := _crt_skeletal.death_clip
+	if cue < 0.0:
+		var clip_length := _crt_animation.get_animation(clip).length
+		_sample_crt_clip(clip, clampf(time / duration, 0.0, 1.0) * clip_length,
+			_crt_skeletal.needs_death_blend(time))
+		_crt_skeletal.blend_death_pose(time)
+	else:
+		if not _crt_skeletal.break_attempted:
+			# Even on a frame skip, sample the intact handoff pose first. A broken or
+			# absent VFX leaves that pose visible until the original retirement time.
+			_sample_crt_clip(clip, minf(time, cue), _crt_skeletal.needs_death_blend(time))
+			_crt_skeletal.blend_death_pose(time)
+			if time >= cue:
+				var path := str(CrtRules.DEATH_DEBRIS.get(enemy_kind, ""))
+				var debris := prepared_break
+				if debris == null and not path.is_empty() and ResourceLoader.exists(path):
+					debris = _cached_scene(path)
+				_crt_skeletal.start_break(debris, _crt_visual)
+		_crt_skeletal.sample_break(time - cue)
+	return time >= duration
 
 
 func get_crt_clip() -> StringName:
 	return _crt_clip
+
+
+## 找不到有效的眼位模型时返回 null，由调用方保留旧出生点。
+func get_crt_shooter_muzzle_world() -> Variant:
+	if enemy_kind != "crt_shooter" or _crt_skeletal == null or _crt_power_visual_phase != "active":
+		return null
+	return _crt_skeletal.muzzle_world()
 
 
 func sync_presentation(

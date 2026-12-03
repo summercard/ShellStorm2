@@ -58,6 +58,189 @@ const WARM_OFFSET := Vector3(0.0, -1200.0, 0.0)
 const BASE_KINDS: Array[String] = ["melee_chaser", "ranged_caster", "fat_zombie03", "exploder"]
 
 const AVATAR_SCRIPT := preload("res://src/enemy3d/EnemyAvatar3D.gd")
+const CRT := preload("res://src/enemy3d/CrtEnemyRules.gd")
+const CRT_DRAW_BUDGET_MS := 8000
+
+
+## Consume the already loaded, deduplicated room plan; never fall back to a cold
+## load on a missing route here. One shared break scene can have two material looks.
+static func crt_first_draw_plan(resources: Dictionary) -> Dictionary:
+	var states := {}
+	var kinds := {}
+	for entry: Dictionary in resources.get("entries", []):
+		var path := str(entry.get("path", ""))
+		states[path] = entry.get("state", "failed") in ["loaded", "reused"]
+		for kind: String in entry.get("kinds", []):
+			if CRT.WAKE_VISUALS.get(kind, "") == path:
+				kinds[kind] = {"body": path, "break": str(CRT.DEATH_DEBRIS.get(kind, ""))}
+	return {"kinds": kinds, "loaded": states}
+
+
+## Isolated World3D, no Enemy3D, collisions, VFX pool checkout or gameplay state.
+## Draw the production mesh/material combinations, then free all test nodes.
+## Only the already held resources and renderer caches survive the loading page.
+static func warm_crt_first_draw(parent: Node, view_size: Vector2i, resources: Dictionary, keep_alive: Array[Resource], budget_ms := CRT_DRAW_BUDGET_MS) -> Dictionary:
+	var plan := crt_first_draw_plan(resources)
+	var kinds: Dictionary = plan["kinds"]
+	var loaded: Dictionary = plan["loaded"]
+	var report := {"applicable": not kinds.is_empty(), "completed": false, "reason": "not_applicable",
+		"bodies": 0, "break_variants": 0, "round_icon": false, "support_markers": false,
+		"rendered_frames": 0, "retained_materials": 0, "elapsed_ms": 0, "entries": [], "failures": []}
+	if kinds.is_empty():
+		return report
+	if "--no-crt-first-draw" in OS.get_cmdline_user_args():
+		report["reason"] = "disabled"
+		return report
+	if DisplayServer.get_name() == "headless" or not is_instance_valid(parent) or not parent.is_inside_tree():
+		report["reason"] = "headless_no_render" if DisplayServer.get_name() == "headless" else "no_parent"
+		return report
+	var started := Time.get_ticks_msec()
+	var retained_before := keep_alive.size()
+	var tree := parent.get_tree()
+	var viewport := SubViewport.new()
+	viewport.name = "CrtFirstDrawViewport"
+	viewport.own_world_3d = true
+	viewport.size = view_size
+	viewport.msaa_3d = tree.root.msaa_3d
+	viewport.use_taa = tree.root.use_taa
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	parent.add_child(viewport)
+	var stage := Node3D.new()
+	stage.process_mode = Node.PROCESS_MODE_DISABLED
+	viewport.add_child(stage)
+	var camera := Camera3D.new()
+	camera.position = Vector3(0, 2.9, -7.0)
+	stage.add_child(camera)
+	camera.look_at(Vector3(0, 0.9, 0))
+	camera.make_current()
+	var key := DirectionalLight3D.new()
+	key.rotation_degrees = Vector3(-50, 20, 0)
+	key.shadow_enabled = true
+	stage.add_child(key)
+	var needs_support := false
+	var entries: Array = report["entries"]
+	var failures: Array = report["failures"]
+	for kind: String in kinds:
+		if not is_instance_valid(viewport):
+			report["reason"] = "interrupted"
+			return report
+		if _crt_draw_budget_expired(started, budget_ms):
+			failures.append("budget")
+			break
+		needs_support = needs_support or CRT.PROFILES[kind].has("crt_support")
+		var body_path: String = kinds[kind]["body"]
+		var break_path: String = kinds[kind]["break"]
+		var body := ResourceLoader.get_cached_ref(body_path) as PackedScene if loaded.get(body_path, false) else null
+		if body == null:
+			failures.append(kind + ":body_not_loaded")
+			continue
+		var debris := ResourceLoader.get_cached_ref(break_path) as PackedScene if loaded.get(break_path, false) else null
+		var avatar := spawn_probe(stage, kind) as EnemyAvatar3D
+		if avatar == null or not avatar.prepare_crt_visual(body):
+			if is_instance_valid(avatar):
+				avatar.free()
+			failures.append(kind + ":invalid_body")
+			continue
+		avatar.position = Vector3.ZERO
+		var body_ok := true
+		var states: Array[String] = ["off", "lit_hit"]
+		if not break_path.is_empty():
+			states.append("break")
+		for state in states:
+			if _crt_draw_budget_expired(started, budget_ms):
+				body_ok = false
+				break
+			var path := break_path if state == "break" else body_path
+			if not avatar.sample_crt_first_draw(state, debris):
+				failures.append(kind + ":" + state)
+				if state != "break":
+					body_ok = false
+				continue
+			var draws := await _draw_crt_probe(tree, viewport)
+			if not is_instance_valid(viewport):
+				report["reason"] = "interrupted"
+				return report
+			entries.append({"kind": kind, "state": state, "path": path, "draw_calls": draws})
+			if draws <= 0:
+				failures.append(kind + ":" + state + "_not_drawn")
+				if state != "break":
+					body_ok = false
+				continue
+			report["rendered_frames"] += 1
+			avatar.retain_crt_first_draw_materials(keep_alive)
+			if state == "break":
+				report["break_variants"] += 1
+		if body_ok:
+			report["bodies"] += 1
+		avatar.free()
+	# Same native billboard shader and geometry, with no live projectile or pool side effect.
+	if is_instance_valid(viewport) and not _crt_draw_budget_expired(started, budget_ms):
+		if kinds.has("crt_shooter") and bool(loaded.get(CRT.WAKE_VISUALS["crt_shooter"], false)):
+			var icon := BulletBillboardIcon3D.new()
+			stage.add_child(icon)
+			icon.ensure_built()
+			icon.set_tint(CRT.SHOOTER_ROUND_COLOR)
+			icon.configure_round(BulletBillboardIcon3D.HIT_RADIUS_M * 2.0, CRT.SHOOTER_ROUND_ICON_SCALE)
+			icon.position = Vector3.UP
+			icon.show()
+			icon.pose()
+			var draws := await _draw_crt_probe(tree, viewport)
+			if not is_instance_valid(viewport):
+				report["reason"] = "interrupted"
+				return report
+			entries.append({"kind": "crt_shooter", "state": "round_icon", "draw_calls": draws})
+			report["round_icon"] = draws > 0
+			if draws > 0:
+				var mesh := icon.get_node("Icon") as MeshInstance3D
+				keep_alive.append(mesh.material_override)
+				report["rendered_frames"] += 1
+			icon.free()
+		if needs_support and not _crt_draw_budget_expired(started, budget_ms):
+			var hazard_mesh := CRT.marker_mesh(CRT.MARK_HAZARD)
+			if hazard_mesh != null:
+				var marker := MeshInstance3D.new()
+				marker.mesh = hazard_mesh
+				marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				stage.add_child(marker)
+				# All nine styles share this alpha-scissor pipeline; build their real
+				# meshes during loading while the viewport is separate from gameplay.
+				for style in range(1, 8):
+					CRT.marker_mesh(style)
+				CRT.marker_mesh(CRT.MARK_PENDING_REVIVE)
+				var draws := await _draw_crt_probe(tree, viewport)
+				if not is_instance_valid(viewport):
+					report["reason"] = "interrupted"
+					return report
+				entries.append({"state": "support_marker", "draw_calls": draws})
+				report["support_markers"] = draws > 0
+				if draws > 0:
+					report["rendered_frames"] += 1
+			else:
+				failures.append("support_atlas_not_loaded")
+	if _crt_draw_budget_expired(started, budget_ms) and not failures.has("budget"):
+		failures.append("budget")
+	if kinds.has("crt_shooter") and not report["round_icon"]:
+		failures.append("round_icon")
+	if needs_support and not report["support_markers"]:
+		failures.append("support_markers")
+	report["completed"] = failures.is_empty() and report["bodies"] == kinds.size()
+	report["reason"] = "" if report["completed"] else "budget" if failures.has("budget") else "incomplete"
+	report["elapsed_ms"] = Time.get_ticks_msec() - started
+	report["retained_materials"] = keep_alive.size() - retained_before
+	viewport.free()
+	return report
+
+
+static func _crt_draw_budget_expired(started: int, budget_ms: int) -> bool:
+	return budget_ms > 0 and Time.get_ticks_msec() - started >= budget_ms
+
+
+static func _draw_crt_probe(tree: SceneTree, viewport: SubViewport) -> int:
+	await tree.process_frame
+	await RenderingServer.frame_post_draw
+	if not is_instance_valid(viewport):
+		return 0
+	return viewport.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
 
 
 ## 建一个影子 Avatar 并塞进渲染场景。**调用方负责在下一帧 `free()` 它**。

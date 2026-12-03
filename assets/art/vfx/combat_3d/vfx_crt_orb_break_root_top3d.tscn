@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_death.glb" id="1_break"]
+[ext_resource type="Script" path="res://src/vfx/VfxEffectBase3D.gd" id="2_base"]
+
+[node name="CrtOrbBreak" type="Node3D"]
+visible = false
+script = ExtResource("2_base")
+lifetime = 0.0
+metadata/asset_id = "VFX-CRT-ORB-BREAK-3D"
+metadata/asset_version = "v001"
+metadata/lifecycle_owner = "EnemyAvatar3D"
+
+[node name="BreakGeometry" parent="." instance=ExtResource("1_break")]

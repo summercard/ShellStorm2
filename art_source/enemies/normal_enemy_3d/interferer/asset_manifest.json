@@ -3,8 +3,8 @@
   "slug": "interferer",
   "display_name": "干扰者",
   "category": "敌人",
-  "version": "v002",
-  "production_status": "原型已接入",
+  "version": "v003",
+  "production_status": "已优化并正式接入",
   "design_doc": "docs/v0.1/design/干扰者设计.md",
   "gameplay_design": {
     "revision": "r2",
@@ -16,17 +16,50 @@
     "extend_time": {"revive_delay_sec": 5, "max_revives_per_unit": 1, "revive_hp_ratio": null, "receiver_vfx": "blue_rewind_ring"},
     "proximity_electric_ring": {"variants": ["interferer_a", "interferer_b", "interferer_c"], "duration_sec": 3, "cooldown_sec": 10, "cooldown_starts_on": "release", "trigger_radius_m": null, "effect_radius_m": null, "damage": null, "hit_interval_sec": null}
   },
-  "source":{"path":"enm_interferer_model_actions_v002.blend","sha256":"7a75e9445f06fe73f2967574535808b7ad227bae96aeb1391a7299d8b29057d5"},
-  "wake": {"scene_pattern":"WAKE <logical_id>","fps":24,"crt_off":[1,13],"crt_boot":[16,52],"runtime_glb_pattern":"res://assets/art/enemies/normal_enemy_3d/interferer/components/enm_<logical_id>_wake.glb","sha256":{"interferer_a":"d48aa9f05afbd2c1f2b10b8dbb6479faca871501056a863e6d511b4234eb831f","interferer_b":"dcc3f23d695e48956ad63a521e480d1b1e5e80f87a96fcd5b075cf01e126c37c","interferer_c":"689eac1db28e8bba9a001b821ec995a4bfb27c6ef0f98fea39e005634b4dcf3b"},"combat_clips_imported":["crt_idle","crt_move","crt_attack"],"crt_attack_source":"cast_geometry_only","death_clip_imported":false},
-  "runtime_screen": "res://assets/shaders/crt_enemy_screen.gdshader",
-  "runtime_death": {"presentation":"in_place_screen_stack_collapse","duration_sec":0.95,"source_clip":null},
+  "source": {"path": "source/animation/enm_interferer_animation_v003.blend", "sha256": "61f9cff954638c5b879d61086f40e779c7528040b1e0f2e33785085c26b1e864"},
+  "legacy_source": {"path": "enm_interferer_model_actions_v002.blend", "sha256": "7a75e9445f06fe73f2967574535808b7ad227bae96aeb1391a7299d8b29057d5", "role": "previous visual reference; not the current runtime source"},
+  "optimized": {"role": "optimized", "version": "v003", "path": "export/v003/enm_interferer_optimized_v003.blend", "sha256": "ee0068f3cfb1c9e491c7eb2ff2e656b7565b1af1755bbdf8c49d440ca916aaa0", "prepare_report": "export/v003/interferer_prepare.json", "export_report": "export/v003/interferer_export.json"},
+  "skeletal_source": {
+    "version": "v003",
+    "status": "validated_and_integrated_in_formal_runtime",
+    "runtime_integrated": true,
+    "model": {"path": "source/model/enm_interferer_model_v003.blend", "bytes": 3836225, "sha256": "9b9022fedbb5932fbe98b62282751920dcb683d824da7a42f4aafacb9b4f50ee"},
+    "animation": {"path": "source/animation/enm_interferer_animation_v003.blend", "bytes": 5794243, "sha256": "61f9cff954638c5b879d61086f40e779c7528040b1e0f2e33785085c26b1e864"},
+    "skeleton_id": "SKEL-INTERFERER-001",
+    "skeleton_sha256": "82b6999095313e1d58da6d741ae856cbba9e82322e79133ecdedff29fd3777a4",
+    "skin": {"bones": 73, "deform_bones": 69, "meshes_per_variant": 26, "authoring_triangles_per_variant": 38684, "cable_chains": 12, "bones_per_chain": 5, "loom_bones": 3, "max_influences": 2, "root_motion": false, "shape_keys": false, "mesh_animation_tracks": false},
+    "variants": {"shared": ["armature data", "rest geometry", "weights", "pose actions"], "varies": ["object material overrides", "original screen atlas"]},
+    "screen": {"grid": [4, 3], "atlas_size_px": [1920, 1080], "slot_off": -1, "slot_snow": -2, "intact_glass_in_all_states": true, "shader_controls_only": true},
+    "fps": 24,
+    "clips": {"crt_off": [193, 205], "crt_boot": [209, 245], "crt_idle": [1, 73], "crt_move": [75, 104], "crt_attack": [105, 141], "crt_hurt": [145, 157], "crt_death": [161, 184], "crt_death_unpowered": [249, 272]},
+    "loops": ["crt_off", "crt_idle", "crt_move"],
+    "cast_reference": {"frame": 115, "normalized": 0.2777777777777778, "gameplay_event": false},
+    "death": {"both_states_use_bones": true, "spawn_debris": false, "intended_runtime_window_sec": 0.95},
+    "record": "docs/v0.1/development/CHANGELOG.md#2026-12-03--干扰者与滚屏球骨骼蒙皮重制"
+  },
+  "wake": {
+    "fps": 24, "runtime_sampling_fps": 96, "crt_off": [193, 205], "crt_boot": [209, 245],
+    "runtime_glb_pattern": "res://assets/art/enemies/normal_enemy_3d/interferer/components/enm_<logical_id>_wake.glb",
+    "sha256": {
+      "interferer_a": "22fdfc4273cceb0cba5ff9ddadda83f499e3adb6503a2251db3271fddad52d57",
+      "interferer_b": "3701f32ec990ccdcbbed2a505623fe208cf582864bf612096c7f94550e194515",
+      "interferer_c": "048374f8a0e5791c861f6a638e97f190dbc7ef2600fe067f41aab025b9acefa6"
+    },
+    "triangles_before_per_variant": 38684, "triangles_after_per_variant": 8713, "previous_runtime_triangles_per_variant": 9632,
+    "geometry_revision": "skeletal_v003", "bones": 73, "skinned_meshes_per_variant": 3, "surfaces_per_variant": 6, "forward_godot": "-Z",
+    "combat_clips_imported": ["crt_idle", "crt_move", "crt_attack", "crt_hurt", "crt_death", "crt_death_unpowered"], "death_clip_imported": true
+  },
+  "runtime_screen": "res://assets/shaders/crt_multiscreen_signal.gdshader",
+  "runtime_indicator": "res://assets/shaders/crt_multiscreen_indicator.gdshader",
+  "runtime_screen_encoding": {"panel_uv": "UV.x=(panel_index+0.5)/8", "atlas_local_uv": "UV2", "atlas_size_px": [960, 540], "separate_panel_slots": true, "cast_cards": [5, 2, 3, 4, 6, 7]},
+  "runtime_death": {"presentation": "in_place_skeletal_collapse", "duration_sec": 0.95, "body_clips": ["crt_death", "crt_death_unpowered"], "blend_from_current_pose": true, "spawn_debris": false},
   "derived_from":{"asset_id":"CHR-NPC-CHANNEL-MANAGER","version":"v002","source_crt_ids":[5,2,6,1,10,9],"reused":["rigid housing assemblies and controls","curved screen geometry","status LEDs","CRT signal node graph"],"excluded":["fixed base","anchoring feeds","NPC animation and logic"]},
   "root": "ROOT_干扰者_原地",
   "origin": "centred at floor datum",
   "blender_forward": "-Y",
   "output": {"shared_collection":"01_共用控制_线足_灯组", "preview_collection":"90_展示与验收_不导出", "tiers": 2,"crt_per_tier": 3,"cable_feet": 12,"size_m_at_frame_1":[2.85019,3.12348,2.90527]},
   "material": {"palette":"assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png","palette_uv":"PaletteUV","variant_palette_uvs":["PaletteUV_B","PaletteUV_C"],"screen_uv":"ScreenUV","screen_atlas_grid":[4,3],"screen_atlas_cell_px":[480,360],"open_eye_slot":0,"blink_slot":1,"skill_slots":[2,3,4,5,6,7],"primary_skill_slot":5,"screen_art_provenance":"生成眼睛与信号底图；本地合成准确字卡。上游未返回模型版本，不能核实是否为 image-2／2.5／2.6。"},
-  "animation": {"fps":24,"root_motion":false,"tracks":"shared rigid-object animation and cable shape-key deformation; per-variant screen channels","clips":{"idle":{"frames":[1,73],"loop":true},"move":{"frames":[75,104],"loop":true},"cast":{"frames":[105,141],"loop":false}},"skill_preview_frame":125},
+  "animation": {"fps": 24, "root_motion": false, "tracks": "shared skeletal pose actions; per-variant screen materials", "clips_ref": "skeletal_source.clips", "skill_preview_frame": 125},
   "variants": [
     {"asset_id":"ENM-INTERFERER-A","logical_id":"interferer_a","collection":"02_游戏输出_A_干扰者","skill_key":"disrupt","skill_name":"破坏","atlas":"crt_interferer_a.png"},
     {"asset_id":"ENM-INTERFERER-B","logical_id":"interferer_b","collection":"02_游戏输出_B_干扰者","skill_key":"recruit","skill_name":"招募","atlas":"crt_interferer_b.png"},
@@ -37,6 +70,6 @@
     "crt_interferer_b.png": "db6f92e921b43f0d759bc68d831f31ba60e40c19c01d83cf76806bd10788e390",
     "crt_interferer_c.png": "d853a2c033d59a074a163798eee80ed2d8aca5adfa43ea99d2676b315183ddb5"
   },
-  "runtime":{"godot_prefab":null,"godot_imported":false,"wake_integrated":true,"in_spawn_pool":false,"gameplay_skill_implemented":true,"receiver_vfx_implemented":true,"proximity_electric_ring_implemented":true,"implementation_scope":"Enemy3D + MonsterInjector + Dungeon3D; wake clips imported separately; combat clips and formal skill VFX not imported; no formal prefab or spawn-pool registration"},
-  "ledger_registration":{"domain":"enemies","status":"registered","sheet":"资产主表","rows":{"ENM-INTERFERER-A":68,"ENM-INTERFERER-B":69,"ENM-INTERFERER-C":70},"ledger_revision":"v0.1.65","design_revision":"r2"}
+  "runtime": {"godot_prefab": null, "godot_imported": true, "presentation_owner": "src/enemy3d/EnemyAvatar3D.gd", "wake_integrated": true, "spawn_routes": ["expedition_00"], "in_spawn_pool": false, "gameplay_skill_implemented": true, "receiver_vfx_implemented": true, "proximity_electric_ring_implemented": true, "verification": ["verify_crt_wake", "verify_expedition_level00_flow", "verify_interferer_support_flow"]},
+  "ledger_registration": {"domain": "enemies", "status": "runtime_version_update_pending", "sheet": "资产主表", "rows": {"ENM-INTERFERER-A": 68, "ENM-INTERFERER-B": 69, "ENM-INTERFERER-C": 70}, "ledger_revision": "v0.1.65", "workbook_asset_version": "v002", "design_revision": "r2"}
 }

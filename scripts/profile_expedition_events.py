@@ -14,6 +14,8 @@ from workspace_paths import PROJECT_ROOT, work_path
 
 BASELINE_ENVIRONMENT = {"renderer": "forward_plus", "quality": "high", "viewport": "(1280.0, 720.0)"}
 BASELINE_GODOT = "4.7.2"
+CRT_KINDS = {"crt_lasher", "crt_shooter", "crt_orb", "interferer_a", "interferer_b", "interferer_c"}
+CRT_BREAK_KINDS = {"crt_lasher", "crt_shooter", "crt_orb"}
 ENGINE_ERROR = re.compile(r"^\s*(?:SCRIPT )?ERROR:")
 EXIT_LEAK = re.compile(r"ObjectDB instances?(?: (?:was|were))? leaked at exit|resources? still in use at exit", re.I)
 
@@ -27,6 +29,33 @@ def classify_console(lines):
         elif ENGINE_ERROR.match(line):
             errors += 1
     return errors, exit_warnings
+
+
+def crt_first_draw_complete(box_entries, draw):
+    kinds = {kind for entry in box_entries or [] if isinstance(entry, dict)
+             for kind in entry.get("kinds", []) if kind in CRT_KINDS}
+    if not kinds:
+        return not draw or (isinstance(draw, dict) and draw.get("applicable") is False)
+    if not isinstance(draw, dict) or draw.get("applicable") is not True or draw.get("completed") is not True:
+        return False
+    breaks = kinds & CRT_BREAK_KINDS
+    support = any(kind.startswith("interferer_") for kind in kinds)
+    shooter = "crt_shooter" in kinds
+    expected = {(kind, state) for kind in kinds for state in ("off", "lit_hit")}
+    expected.update((kind, "break") for kind in breaks)
+    if shooter:
+        expected.add(("crt_shooter", "round_icon"))
+    if support:
+        expected.add(("", "support_marker"))
+    entries = draw.get("entries", [])
+    if not isinstance(entries, list) or len(entries) != len(expected):
+        return False
+    actual = {(row.get("kind", ""), row.get("state")) for row in entries
+              if isinstance(row, dict) and row.get("draw_calls", 0) > 0}
+    return (actual == expected and draw.get("rendered_frames") == len(expected)
+            and draw.get("bodies") == len(kinds) and draw.get("break_variants") == len(breaks)
+            and draw.get("round_icon") is shooter and draw.get("support_markers") is support
+            and draw.get("retained_materials", 0) > 0 and draw.get("failures") == [])
 
 
 def summarize_run(data, requested_rooms):
@@ -64,9 +93,10 @@ def summarize_run(data, requested_rooms):
     box_complete = (isinstance(box_entries, list) and box_resources.get("completed") is True
                     and all(isinstance(entry, dict) and entry.get("path") and entry.get("kinds")
                             and entry.get("state") in ("loaded", "reused") for entry in box_entries))
+    crt_draw_complete = box_complete and crt_first_draw_complete(box_entries, warm_b.get("crt_first_draw"))
     roar_warm = warm_b.get("roar_icon", {})
     overlay_warm = warm_b.get("occlusion_overlay", {})
-    complete_b = (warm_b.get("skipped") is False and warm_b.get("truncated") == "" and box_complete
+    complete_b = (warm_b.get("skipped") is False and warm_b.get("truncated") == "" and crt_draw_complete
                   and warm_b.get("rooms", 0) > 0 and warm_b["rooms"] == warm_b.get("total")
                   and roar_warm.get("completed", False) and roar_warm.get("retained", False)
                   and bool(overlay_warm)
@@ -90,7 +120,9 @@ def summarize_run(data, requested_rooms):
     complete = complete_a and complete_b
     return {"phases": summary, "environment_mismatches": environment_mismatches,
             "warm_complete": complete, "warm_a_complete": complete_a, "warm_b_complete": complete_b,
-            "box_enemy_resources_complete": box_complete, "confirmed_pooled_hit": confirmed,
+            "box_enemy_resources_complete": box_complete, "crt_first_draw_complete": crt_draw_complete,
+            "loading_ms": data.get("loading_ms"), "input_wait_ms": data.get("input_wait_ms"),
+            "confirmed_pooled_hit": confirmed,
             "chest_created": chest, "route_complete": route_complete,
             "violations": violations, "passed": bool(summary and not environment_mismatches and complete
                                                    and confirmed and chest and route_complete and not violations)}

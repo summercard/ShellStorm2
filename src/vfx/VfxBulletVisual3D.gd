@@ -82,6 +82,7 @@ var _pulse_phase := 0.0
 ##
 ## 所以「敌方子弹改成公告板」的主战场在这里 —— 只改 `VfxBulletBody3D` 是改错了地方。
 var _billboard := false
+var _billboard_icon_scale := GameDesignConfig.ENEMY_BULLET_ICON_SCALE
 var _suppress_body_light := false
 var _has_configuration := false
 var _icon: BulletBillboardIcon3D
@@ -90,7 +91,11 @@ var _icon: BulletBillboardIcon3D
 func _ready() -> void:
 	_build_visual()
 	if _has_configuration:
-		configure(effect_color, effect_size, {"billboard": _billboard, "suppress_body_light": _suppress_body_light})
+		configure(effect_color, effect_size, {
+			"billboard": _billboard,
+			"suppress_body_light": _suppress_body_light,
+			"billboard_icon_scale": _billboard_icon_scale,
+		})
 
 
 func _apply_light_state() -> void:
@@ -206,13 +211,14 @@ func _apply_billboard_mode() -> void:
 func _apply_icon_scale() -> void:
 	if _icon == null:
 		return
-	_icon.set_hit_diameter(BulletBillboardIcon3D.HIT_RADIUS_M * 2.0 * _base_scale)
+	_icon.set_hit_diameter(BulletBillboardIcon3D.HIT_RADIUS_M * 2.0 * _base_scale, _billboard_icon_scale)
 
 
 func configure(color: Color, size: float = 1.0, context: Dictionary = {}) -> void:
 	super.configure(color, size, context)
 	_base_scale = size
 	_billboard = bool(context.get("billboard", false))
+	_billboard_icon_scale = float(context.get("billboard_icon_scale", GameDesignConfig.ENEMY_BULLET_ICON_SCALE))
 	_suppress_body_light = bool(context.get("suppress_body_light", false))
 	_has_configuration = true
 	_apply_light_state()

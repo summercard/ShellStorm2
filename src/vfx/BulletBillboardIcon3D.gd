@@ -33,6 +33,7 @@ const HIT_RADIUS_M := 0.12
 var _icon: MeshInstance3D
 var _material: ShaderMaterial
 var _hit_diameter := HIT_RADIUS_M * 2.0
+var _icon_size_scale := GameDesignConfig.ENEMY_BULLET_ICON_SCALE
 
 
 ## 惰性建节点：父类可能在自己的 `_ready` 里 add_child，此时本节点尚未入树，
@@ -61,12 +62,17 @@ func set_tint(color: Color) -> void:
 
 ## 设定判定球直径（米）。图标按 `ENEMY_BULLET_ICON_SCALE` 收缩后铺开 ——
 ## 1.0 时核心正好等于判定球直径，< 1.0 时核心小于判定球（判定不变）。
-func set_hit_diameter(meters: float) -> void:
+func set_hit_diameter(meters: float, size_scale: float = GameDesignConfig.ENEMY_BULLET_ICON_SCALE) -> void:
 	ensure_built()
 	_hit_diameter = maxf(0.01, meters)
+	_icon_size_scale = maxf(0.05, size_scale)
 	# 面片边长 = 图标核心直径 / 核心占 UV 的直径比例（2 × 0.30 = 0.6）。
-	var icon_core := _hit_diameter * maxf(0.05, GameDesignConfig.ENEMY_BULLET_ICON_SCALE)
+	var icon_core := _hit_diameter * _icon_size_scale
 	_icon.scale = Vector3.ONE * (icon_core / (CORE_UV_RADIUS * 2.0))
+
+
+func configure_round(meters: float, size_scale: float) -> void:
+	set_hit_diameter(meters, size_scale)
 
 
 ## 每帧校朝向。折**父节点**基写局部基：宿主 `Projectile3D` 每帧 `look_at()` 飞行方向，
@@ -124,6 +130,6 @@ func get_snapshot() -> Dictionary:
 		),
 		"icon_hit_diameter": _hit_diameter,
 		# 图标核心相对判定球直径的倍率（1.0 = 所见即所中）。
-		"icon_size_scale": GameDesignConfig.ENEMY_BULLET_ICON_SCALE,
+		"icon_size_scale": _icon_size_scale,
 		"icon_camera_alignment": camera_alignment(),
 	}

@@ -1111,6 +1111,7 @@ func _bullet_visual_context() -> Dictionary:
 		"enchantment_body_enabled": _uses_enchantment_body_visual(),
 		"base_body_color": bullet_color,
 		"billboard": _is_round_bullet(),
+		"billboard_icon_scale": float(_gun_bullet_geometry.get("billboard_icon_scale", GameDesignConfig.ENEMY_BULLET_ICON_SCALE)),
 	}
 
 

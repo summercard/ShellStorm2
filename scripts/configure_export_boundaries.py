@@ -7,7 +7,14 @@ import re
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
-EXCLUDES='addons/shellstorm_scene_builder/*,art_source/*,tests/*,tools/*,scripts/*,docs/*,skills_drafts/*,assets/registry/*,assets/*/qa/*,assets/*/reference/*,assets/*/references/*'
+EXCLUDES = ','.join((
+    'addons/shellstorm_scene_builder/*', 'art_source/*', 'tests/*', 'tools/*',
+    'scripts/*', 'docs/*', 'skills_drafts/*', 'assets/registry/*',
+    'assets/*/qa/*', 'assets/*/reference/*', 'assets/*/references/*',
+    # Retain the superseded shooter break GLB and its extracted textures for rollback,
+    # but do not ship them: both variants use the Lasher break PackedScene.
+    'assets/art/enemies/normal_enemy_3d/crt_shooter/components/enm_crt_shooter_death*',
+))
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)

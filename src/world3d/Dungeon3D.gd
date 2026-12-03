@@ -3713,18 +3713,29 @@ func _box_enemy_resource_plan(rooms: Array[DungeonRoom3D]) -> Dictionary:
 				seen[index] = true
 				var box := SpawnBoxCatalog.resolve_placement_box(placements[index])
 				for spawn: Dictionary in box.get("spawns", []):
-					var kind := str(spawn.get("type", ""))
-					if not MonsterInjector.is_authorable_enemy_type(kind):
-						continue
-					var path := EnemyAvatar3D.formal_normal_scene_path_for(kind)
-					if path.is_empty() or common.has(path):
-						continue
-					if not paths.has(path):
-						paths[path] = []
-					var kinds: Array = paths[path]
-					if not kinds.has(kind):
-						kinds.append(kind)
+					var pool: Array = spawn.get("type_pool", [])
+					var candidates: Array = pool if not pool.is_empty() else [spawn.get("type", "")]
+					for kind: String in candidates:
+						if not MonsterInjector.is_authorable_enemy_type(kind):
+							continue
+						_add_box_enemy_resource_routes(paths, common, kind)
+						# A recruiter can use either body even if the room table doesn't
+						# list that recruit directly. Preview both, never pick a recruit here.
+						if CRT_RULES.PROFILES.get(kind, {}).get("crt_support", "") == "recruit":
+							for recruit: String in CRT_RULES.RECRUITS:
+								_add_box_enemy_resource_routes(paths, common, recruit)
 	return paths
+
+
+static func _add_box_enemy_resource_routes(paths: Dictionary, common: Dictionary, kind: String) -> void:
+	for path: String in EnemyAvatar3D.box_presentation_scene_paths_for(kind):
+		if common.has(path):
+			continue
+		if not paths.has(path):
+			paths[path] = []
+		var kinds: Array = paths[path]
+		if not kinds.has(kind):
+			kinds.append(kind)
 
 
 ## 只持有 PackedScene 和依赖，不实例化。失败留给正式首用的现有装配路径处理。
@@ -3798,7 +3809,15 @@ func warm_room_materials(parent: Node, view_size: Vector2i, frames_per_room: int
 		if await _load_bootstrap_resource(path, "PackedScene") != null:
 			clutter_scenes += 1
 	report["clutter_scenes"] = clutter_scenes
-	report["box_enemy_resources"] = await _warm_box_enemy_resources(targets)
+	var box_resources := await _warm_box_enemy_resources(targets)
+	report["box_enemy_resources"] = box_resources
+	if not is_instance_valid(parent) or not parent.is_inside_tree():
+		report["truncated"] = "interrupted"
+		return report
+	report["crt_first_draw"] = await EnemyWarmup.warm_crt_first_draw(parent, view_size, box_resources, _loading_scene_resources)
+	if not is_instance_valid(parent) or not parent.is_inside_tree():
+		report["truncated"] = "interrupted"
+		return report
 	var viewport := SubViewport.new()
 	viewport.name = "RoomWarmViewport"
 	viewport.size = view_size
@@ -7387,6 +7406,11 @@ func _repair_hostile_room_progress(room: DungeonRoom3D, allow_event_combat := fa
 			continue
 		var enemy := value as Enemy3D
 		if enemy == null or enemy.is_queued_for_deletion():
+			continue
+		# 已经躺下的尸体不再算「残余敌对信号」。CRT 怪死后节点会留着播碎屏演出
+		# （`_commit_death()` 的 crt 分支不 queue_free），那时 `killed` 早已发出、
+		# 存活账也已减过；这里再按节点计一次，会让房间永远差一只、永远不清房。
+		if enemy.ai_state == "dead":
 			continue
 		live_references.append(enemy)
 		if _counts_for_room_clear(enemy.enemy_data):

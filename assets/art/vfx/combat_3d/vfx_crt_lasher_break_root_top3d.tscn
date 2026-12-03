@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/art/enemies/normal_enemy_3d/crt_lasher/components/enm_crt_lasher_death.glb" id="1_break"]
+
+[node name="CrtLasherBreak" type="Node3D"]
+visible = false
+metadata/asset_id = "VFX-CRT-LASHER-BREAK-3D"
+metadata/asset_version = "v001"
+
+[node name="BreakGeometry" parent="." instance=ExtResource("1_break")]

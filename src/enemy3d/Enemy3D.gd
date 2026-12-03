@@ -787,6 +787,7 @@ var _crt_ring_elapsed := -1.0
 var _crt_ring_pulses := 0
 var _crt_recruit_cd := 0.0
 var _crt_serial := 0
+var _crt_shot_round := 0
 var _crt_aura_timer := 0.0
 var _crt_boost := false
 var _crt_base_hp := 0
@@ -1301,6 +1302,7 @@ func apply_profile(kind: String, build_visual := true) -> void:
 	_crt_ring_pulses = 0
 	_crt_recruit_cd = 0.0
 	_crt_serial = 0
+	_crt_shot_round = 0
 	_crt_aura_timer = 0.0
 	_crt_revive_pending = false
 	_crt_revived = false
@@ -1309,6 +1311,7 @@ func apply_profile(kind: String, build_visual := true) -> void:
 	_crt_base_damage = 0
 	if is_in_group("crt_support_source"):
 		remove_from_group("crt_support_source")
+	_crt_hide_markers()
 	for visual in _crt_markers.values():
 		if is_instance_valid(visual):
 			visual.queue_free()
@@ -1600,6 +1603,10 @@ func _apply_presentation_scale() -> void:
 		* _kind_scale_multiplier
 		* _variant_scale_multiplier
 	)
+	for key in _crt_markers:
+		var marker := _crt_markers[key] as MeshInstance3D
+		if is_instance_valid(marker):
+			_crt_place_marker(key, marker)
 	if arms_taker_combat != null and collision_shape != null:
 		var cylinder := collision_shape.shape as CylinderShape3D
 		# 收租人的移动圆柱必须先压回门洞可通上限（业主 2026-11-09 把 12 级体型拉到 3 倍后
@@ -1977,7 +1984,7 @@ func import_runtime_state(state: Dictionary) -> bool:
 	if saved_ring_remaining > 0.0 and _crt_ring_cd > 0.0:
 		_crt_ring_elapsed = CRT.RING_DURATION - saved_ring_remaining
 		_crt_ring_pulses = clampi(ceili(_crt_ring_elapsed / CRT.RING_PERIOD), 0, 3)
-		_crt_mark("ring", true, CRT.RING_RADIUS, Color(0.66, 0.89, 1.0), 0.09)
+		_crt_mark("ring", CRT.MARK_HAZARD)
 	if bool(crt_state.get("boosted", false)):
 		_crt_base_hp = maxi(1, int(crt_state.get("base_hp", max_hp)))
 		_crt_base_damage = maxi(0, int(crt_state.get("base_damage", contact_damage)))
@@ -2017,6 +2024,7 @@ func set_runtime_active(active: bool, presentation_ready_when_inactive := false)
 		_crt_end_ring()
 		if _crt_boost:
 			_crt_set_boost(false)
+		_crt_hide_markers()
 	if ai_state in ["dead", "death_warning"]:
 		# 房间AI休眠不得暂停倒地或回收；尸体显隐仍由PlayerVision3D管理。
 		_runtime_ai_active = false
@@ -2343,9 +2351,7 @@ func _physics_process(delta: float) -> void:
 		_crt_cancel_cast()
 		if _crt_boost:
 			_crt_set_boost(false)
-		for marker in _crt_markers.values():
-			if is_instance_valid(marker):
-				marker.hide()
+		_crt_hide_markers()
 		if monitor_combat != null and monitor_combat.story_activation_requested and not monitor_combat.activation_completed:
 			monitor_combat.tick_activation(delta)
 			if monitor_combat.activation_completed:
@@ -2772,17 +2778,42 @@ func _crt_covered_by(role: String) -> bool:
 	return false
 
 
-func _crt_mark(key: String, active: bool, radius: float, tint: Color, height: float) -> void:
-	if not active and not _crt_markers.has(key):
-		return
+func _crt_mark(key: String, style: int) -> void:
 	var visual := _crt_markers.get(key) as MeshInstance3D
+	if style == 0:
+		if is_instance_valid(visual) and visual.visible:
+			visual.hide()
+		return
 	if not is_instance_valid(visual):
-		visual = CRT.marker(key, radius, tint)
+		visual = MeshInstance3D.new()
+		visual.name = "Crt_%s" % key
+		visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		visual.hide()
 		add_child(visual)
 		_crt_markers[key] = visual
+		_crt_place_marker(key, visual)
+	if int(visual.get_meta("crt_style", 0)) != style:
+		var mesh := CRT.marker_mesh(style)
+		if mesh == null:
+			visual.hide()
+			return
+		visual.mesh = mesh
+		visual.set_meta("crt_style", style)
+	if not visual.visible:
+		visual.show()
+
+
+func _crt_place_marker(key: String, visual: MeshInstance3D) -> void:
+	# Ground decals keep their size in world meters even if the enemy changes size.
+	var height := 0.05 if key == "buff" else 0.09 if key == "ring" else 0.07
 	visual.scale = Vector3.ONE / maxf(scale.x, 0.01)
 	visual.position.y = height / maxf(scale.y, 0.01)
-	visual.visible = active
+
+
+func _crt_hide_markers() -> void:
+	for visual in _crt_markers.values():
+		if is_instance_valid(visual) and visual.visible:
+			visual.hide()
 
 
 func _crt_set_boost(enabled: bool) -> void:
@@ -2822,9 +2853,12 @@ func _tick_crt_receiver(delta: float) -> void:
 		return
 	var live := current_hp > 0 and is_runtime_ai_active() and ai_state != "dormant"
 	_crt_set_boost(live and _crt_covered_by("disrupt"))
-	_crt_mark("disrupt", _crt_boost, 0.85, Color(1.0, 0.22, 0.16), 0.62)
-	_crt_mark("recruit", live and enemy_data.has("crt_recruit_owner"), 0.72, Color(0.19, 1.0, 0.44), 0.40)
-	_crt_mark("rewind", live and not _crt_revived and _crt_covered_by("extend_time"), 0.78, Color(0.35, 0.74, 1.0), 0.28)
+	var style := CRT.MARK_DISRUPT if _crt_boost else 0
+	if live and enemy_data.has("crt_recruit_owner"):
+		style |= CRT.MARK_RECRUIT
+	if live and not _crt_revived and _crt_covered_by("extend_time"):
+		style |= CRT.MARK_REWIND
+	_crt_mark("buff", style)
 
 
 func _crt_player_eligible(target: Node3D, radius: float) -> bool:
@@ -2851,7 +2885,7 @@ func _crt_can_continue_cast() -> bool:
 func _crt_end_ring() -> void:
 	if _crt_ring_elapsed >= 0.0:
 		_crt_ring_elapsed = -1.0
-		_crt_mark("ring", false, CRT.RING_RADIUS, Color.WHITE, 0.09)
+		_crt_mark("ring", 0)
 
 
 func _tick_crt_ring(delta: float) -> void:
@@ -2871,7 +2905,7 @@ func _tick_crt_ring(delta: float) -> void:
 				target.call("take_damage", effective_contact_damage(), false, (target.global_position - global_position).normalized())
 	if _crt_ring_elapsed + 0.00001 >= CRT.RING_DURATION:
 		_crt_ring_elapsed = -1.0
-		_crt_mark("ring", false, CRT.RING_RADIUS, Color.WHITE, 0.09)
+		_crt_mark("ring", 0)
 
 
 func _crt_release_cast() -> void:
@@ -2885,7 +2919,7 @@ func _crt_release_cast() -> void:
 		_crt_ring_cd = CRT.RING_COOLDOWN
 		_crt_ring_elapsed = 0.0
 		_crt_ring_pulses = 0
-		_crt_mark("ring", true, CRT.RING_RADIUS, Color(0.66, 0.89, 1.0), 0.09)
+		_crt_mark("ring", CRT.MARK_HAZARD)
 		_last_attack_result = "crt_ring_released"
 		_tick_crt_ring(0.0)
 	elif cast == "recruit":
@@ -3261,8 +3295,8 @@ func _perform_attack(to_target: Vector3, distance: float) -> void:
 		if not is_instance_valid(_target) or distance > attack_range or not _has_line_of_sight(_target):
 			return
 		if _active_profile["crt_attack"] == "shot":
-			_fire_projectile(to_target, effective_contact_damage(), Color(1.0, 0.87, 0.18))
-			_last_attack_result = "committed"
+			if _fire_crt_shooter_round(to_target):
+				_last_attack_result = "committed"
 		else:
 			# The root basis also carries the presentation scale. The cone uses unit
 			# vectors on the ground plane so changing body size cannot change its angle.
@@ -3408,6 +3442,9 @@ func _fire_projectile(
 	if not behavior.is_empty():
 		config["behavior"] = behavior
 		config["visual_id"] = behavior.get("visual_id", "")
+	if bool(_active_profile.get("projectile_round_icon", false)):
+		config["billboard"] = true
+		config["gun_bullet_geometry"] = {"billboard_icon_scale": CRT.SHOOTER_ROUND_ICON_SCALE}
 	var world_position := (
 		global_position + Vector3(0, 0.92, 0) + to_target.normalized() * 0.72
 	)
@@ -3420,6 +3457,29 @@ func _fire_projectile(
 		var projectile := PROJECTILE_SCRIPT.new() as Projectile3D
 		get_tree().current_scene.add_child(projectile)
 		projectile.activate(config, world_position)
+
+
+func _fire_crt_shooter_round(to_target: Vector3) -> bool:
+	if get_tree().current_scene == null or to_target.is_zero_approx():
+		return false
+	var direction := to_target.normalized()
+	var origin := global_position + Vector3(0.0, 0.92, 0.0) + direction * 0.72
+	# The release pose is sampled on entry to attack. Use its eye socket without
+	# changing aim, spread, range, or the fallback on a missing visual.
+	if is_instance_valid(avatar):
+		var muzzle: Variant = avatar.get_crt_shooter_muzzle_world()
+		if muzzle is Vector3 and (muzzle as Vector3).is_finite():
+			origin = muzzle as Vector3
+	var amount := effective_contact_damage()
+	var color := CRT.SHOOTER_ROUND_COLOR
+	if _crt_shot_round == CRT.SHOOTER_SINGLE_ROUNDS:
+		for lane in range(-1, 2):
+			var shot_direction := direction.rotated(Vector3.UP, lane * CRT.SHOOTER_SPREAD_RAD)
+			_fire_projectile(shot_direction, amount, color, false, {}, 0.0, origin)
+	else:
+		_fire_projectile(direction, amount, color, false, {}, 0.0, origin)
+	_crt_shot_round = (_crt_shot_round + 1) % (CRT.SHOOTER_SINGLE_ROUNDS + 1)
+	return true
 
 
 func _fire_projectile_volley(
@@ -6256,6 +6316,7 @@ func _begin_death_warning(remaining: float, duration: float) -> void:
 	current_hp = 0
 	_clear_fate_visuals()
 	transition_to("death_warning", "lethal_death_explosion_warning")
+	_crt_hide_markers()
 	velocity = Vector3.ZERO
 	_external_velocity = Vector3.ZERO
 	_external_timer = 0.0
@@ -6295,10 +6356,8 @@ func _begin_crt_revive(remaining: float) -> void:
 		avatar.visible = false
 	if is_instance_valid(_overhead_health_root):
 		_overhead_health_root.visible = false
-	for marker in _crt_markers.values():
-		if is_instance_valid(marker):
-			marker.hide()
-	_crt_mark("pending_revive", true, 0.9, Color(0.21, 0.64, 1.0), 0.07)
+	_crt_hide_markers()
+	_crt_mark("pending_revive", CRT.MARK_PENDING_REVIVE)
 
 
 func _finish_crt_revive() -> void:
@@ -6307,7 +6366,7 @@ func _finish_crt_revive() -> void:
 	if host != null and host.has_method("find_crt_revive_position"):
 		landing = host.call("find_crt_revive_position", self) as Vector3
 	_crt_revive_pending = false
-	_crt_mark("pending_revive", false, 0.9, Color.WHITE, 0.07)
+	_crt_mark("pending_revive", 0)
 	if not landing.is_finite():
 		_commit_death()
 		return
@@ -6413,13 +6472,11 @@ func _commit_death() -> void:
 	set_process(true)
 	if _overhead_health_root != null:
 		_overhead_health_root.visible = false
+	_crt_hide_markers()
 	if crt_death:
 		velocity = Vector3.ZERO
 		_external_velocity = Vector3.ZERO
 		_external_timer = 0.0
-		for marker in _crt_markers.values():
-			if is_instance_valid(marker):
-				marker.hide()
 		if is_instance_valid(avatar):
 			avatar.begin_crt_death(_crt_power_phase == "active")
 	elif uses_goo_death_burst():

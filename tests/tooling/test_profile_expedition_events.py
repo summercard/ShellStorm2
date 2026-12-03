@@ -106,6 +106,32 @@ class ExpeditionBudgetTests(unittest.TestCase):
             ]}
             self.assertTrue(self.summary()["passed"])
 
+    def test_crt_resources_are_not_a_substitute_for_first_draw(self):
+        warm = self.run_data["warm_b"]
+        warm["box_enemy_resources"]["entries"] = [
+            {"path": "res://lasher.glb", "kinds": ["crt_lasher"], "state": "loaded"},
+            {"path": "res://break.tscn", "kinds": ["crt_lasher"], "state": "reused"},
+        ]
+        self.assertTrue(self.summary()["box_enemy_resources_complete"])
+        self.assertFalse(self.summary()["passed"])
+        draw = {"applicable": True, "completed": True, "bodies": 1, "break_variants": 1,
+                "round_icon": False, "support_markers": False, "rendered_frames": 3,
+                "retained_materials": 4, "failures": [], "entries": [
+                    {"kind": "crt_lasher", "state": state, "path": path, "draw_calls": 1}
+                    for state, path in (("off", "res://lasher.glb"), ("lit_hit", "res://lasher.glb"),
+                                        ("break", "res://break.tscn"))]}
+        warm["crt_first_draw"] = draw
+        self.assertTrue(self.summary()["passed"])
+        for key, invalid in (("applicable", False), ("completed", False), ("rendered_frames", 2),
+                             ("retained_materials", 0), ("break_variants", 0)):
+            with self.subTest(key=key):
+                original = draw[key]
+                draw[key] = invalid
+                self.assertFalse(self.summary()["crt_first_draw_complete"])
+                draw[key] = original
+        draw["entries"][0]["draw_calls"] = 0
+        self.assertFalse(self.summary()["passed"])
+
     def test_route_damage_and_chest_remain_required(self):
         for index, field, value in ((0, "current_room", "start"), (1, "hp_after", 2), (2, "created", False)):
             with self.subTest(event=index):

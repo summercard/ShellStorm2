@@ -663,7 +663,17 @@ func _finish_loaded_scene(target: Node) -> void:
 	# 逐房渲染预热必须排在 VFX/怪物之后：它只负责编译「这一间房自己的」材质管线，
 	# 而 VFX/怪物的材质是另一套，两者互不替代。
 	var room_report: Dictionary = await _warm_room_materials(target)
+	if tree.current_scene != target or not _target_is_ready(target):
+		_finalizing = false
+		return
 	target.set_meta("loading_room_warm_report", room_report)
+	var crt: Dictionary = room_report.get("crt_first_draw", {})
+	if crt.get("applicable", false):
+		if crt.get("completed", false):
+			print("[ExpeditionLoadingScreen] CRT 首绘：%d 个本体、%d 种碎裂外观、%d 帧，%dms" % [
+				crt["bodies"], crt["break_variants"], crt["rendered_frames"], crt["elapsed_ms"]])
+		elif crt.get("reason", "") != "disabled":
+			push_warning("[ExpeditionLoadingScreen] CRT 首绘未全部完成，保留正常首用路径：%s" % str(crt))
 	if not bool(room_report.get("skipped", false)):
 		print("[ExpeditionLoadingScreen] 逐房渲染预热 rooms=%d/%d %dms%s" % [
 			int(room_report.get("rooms", 0)), int(room_report.get("total", 0)),

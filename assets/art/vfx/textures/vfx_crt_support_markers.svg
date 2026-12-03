@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 384 384">
+  <!-- 3 × 3 grid, row-major: A, B, AB, C, AC, BC, ABC, hazard, pending revive. -->
+  <g fill="none" stroke-width="8">
+    <circle cx="64" cy="64" r="59" stroke="#ff3829" stroke-dasharray="46 15.785"/>
+    <circle cx="192" cy="64" r="59" stroke="#30ff70" stroke-dasharray="46 15.785"/>
+    <circle cx="320" cy="64" r="59" stroke="#ff3829" stroke-dasharray="46 77.57"/>
+    <circle cx="320" cy="64" r="59" stroke="#30ff70" stroke-dasharray="46 77.57" stroke-dashoffset="-61.785"/>
+    <circle cx="64" cy="192" r="59" stroke="#59bdff" stroke-dasharray="46 15.785"/>
+    <circle cx="192" cy="192" r="59" stroke="#ff3829" stroke-dasharray="46 77.57"/>
+    <circle cx="192" cy="192" r="59" stroke="#59bdff" stroke-dasharray="46 77.57" stroke-dashoffset="-61.785"/>
+    <circle cx="320" cy="192" r="59" stroke="#30ff70" stroke-dasharray="46 77.57"/>
+    <circle cx="320" cy="192" r="59" stroke="#59bdff" stroke-dasharray="46 77.57" stroke-dashoffset="-61.785"/>
+    <circle cx="64" cy="320" r="59" stroke="#ff3829" stroke-dasharray="46 139.354"/>
+    <circle cx="64" cy="320" r="59" stroke="#30ff70" stroke-dasharray="46 139.354" stroke-dashoffset="-61.785"/>
+    <circle cx="64" cy="320" r="59" stroke="#59bdff" stroke-dasharray="46 139.354" stroke-dashoffset="-123.57"/>
+  </g>
+  <g transform="translate(128 256)" fill="none" stroke="#a8e3ff" stroke-width="2.5" stroke-linejoin="round">
+    <circle cx="64" cy="64" r="61.75"/>
+    <path d="M64 3v6l-3 4 7 0-4 6 M125 64h-6l-4-3v7l-6-4 M64 125v-6l3-4h-7l4-6 M3 64h6l4 3v-7l6 4"/>
+  </g>
+  <g transform="translate(256 256)" fill="none" stroke="#36a3ff" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="64" cy="64" r="59" stroke-width="8" stroke-dasharray="60 32.677" stroke-dashoffset="-16.338"/>
+    <path d="M64 33v31l22 13" stroke-width="7"/>
+    <path d="M64 17v7m47 40h-7m-40 47v-7m-47-40h7" stroke-width="4"/>
+  </g>
+</svg>

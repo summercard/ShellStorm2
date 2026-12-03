@@ -14,13 +14,13 @@
 
 - ENEMY-AI / PLAYER-STATE / ASSET-PIPELINE · [机械拟态 v004](design/怪物设计.md#t1210-机械拟态表现与剪辑契约)：常态露齿、真实位移驱动步态；7–10 m 定点扑击，冷却时改发 8／12 枚交替环弹。保留开箱直扑、捕获吐出及散架贴地。资产及拟态战斗专项通过，未提升整关验收状态。[开发记录](development/CHANGELOG.md#2026-12-01--机械拟态-v004露齿步态与远扑)
 
-- ENEMY-AI / ASSET-PIPELINE · [CRT 系列断电与唤醒](design/怪物设计.md#crt-系列断电与唤醒)：甩线怪、黄眼射手、滚屏球怪和干扰者 A／B／C 使用同模型的断电、启动、待机、移动和出手姿态。`Enemy3D` 结算战斗，`EnemyAvatar3D` 采样；两只近战按单位方向算扇面。专项入口 `verify_crt_wake` 与 `verify_interferer_support_flow`。[开发记录](development/CHANGELOG.md#2026-12-01--crt-系列断电与唤醒)
+- ENEMY-AI / ASSET-PIPELINE · [CRT 系列断电与唤醒](design/怪物设计.md#crt-系列断电与唤醒)：远征 00 四类、六 ID 已切换真实骨骼蒙皮；`Enemy3D` 结算战斗，`EnemyAvatar3D` 采样表现。正式读条按本局编成预读并首绘适用的本体、碎裂、圆弹与辅助地贴。专项 `verify_crt_wake` 与 `verify_interferer_support_flow`。[正式接入](development/CHANGELOG.md#2026-12-03--crt-四类怪完成正式骨骼替换)｜[读条提前加载](development/CHANGELOG.md#2026-12-04--远征-crt-提前加载与首绘)
 
-- ENEMY-AI / ASSET-PIPELINE · [滚屏球怪](design/滚屏球怪设计.md)：v003 的七屏断电、唤醒、待机、前翻、灰屏近拍和受击已运行；选屏、另两色弹道及 18 件预切碎块仍在制作源。
+- ENEMY-AI / ASSET-PIPELINE · [滚屏球怪](design/滚屏球怪设计.md)：正式 v004，保留七屏、前翻碾压和灰屏近拍，通电死亡接独立 18 件碎裂。朝向选屏与黄、橙屏技能仍未实装。
 
-- ENEMY-AI / ASSET-PIPELINE · [甩线怪](design/甩线怪设计.md)：v004 的单屏断电、唤醒、待机、移动、甩线和受击已运行；39 件预切碎块仍在制作源。
+- ENEMY-AI / ASSET-PIPELINE · [甩线怪](design/甩线怪设计.md)／[小黄](design/怪物设计.md#黄眼射手单屏远程变种)：甩线怪 v005 模型／v007 动作和小黄 v003 正式接入，两者共用四大两小碎裂；小黄复用七段动作，保留黄色圆弹，从瞳孔以三次单发、一次三发散射循环发射。暗态死亡不碎裂。
 
-- ENEMY-AI / ASSET-PIPELINE · [干扰者 A／B／C](design/干扰者设计.md)：r2 明确 10 米辅助（四项 ×1.20／召唤两种 CRT 小怪／死亡后 5 秒复活）及共用近身电流环（3 秒持续、10 秒冷却）。Blender 共用母版已验；Enemy3D／MonsterInjector／Dungeon3D 的 AI、状态机和玩法逻辑已接入，专项 55 项通过；正式 Godot Prefab、正式 VFX、刷怪池投放未完成。[运行接入记录](development/2026-11-30_interferer_runtime_support.md)
+- ENEMY-AI / ASSET-PIPELINE · [干扰者 A／B／C](design/干扰者设计.md)：正式 v003，r2 的 10 米辅助（四项 ×1.20／召唤两种 CRT 小怪／死亡后 5 秒复活）和近身电流环（3 秒持续、10 秒冷却）不变。辅助、电环与复活锚点共用地贴图集；亮暗均骨骼塌落、不碎裂，不开放旧随机池。
 
 - WORLD-PLAN / ASSET-PIPELINE · [远征03卧室地毯外圈深咖 v022](development/CHANGELOG.md#2026-11-30--远征03卧室地毯外圈深咖-v022)。共享组件原位重导，尺寸、材质角色、内部金纹和房间布局不变。
 

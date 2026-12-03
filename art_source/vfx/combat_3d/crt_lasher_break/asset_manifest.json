@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "asset_id": "VFX-CRT-LASHER-BREAK-3D",
+  "display_name": "甩线怪·六件熄屏碎裂",
+  "category": "特效",
+  "version": "v001",
+  "status": "integrated_and_validated_in_formal_runtime",
+  "source": {"path": "source/vfx_crt_lasher_break_v001.blend", "bytes": 369527, "sha256": "b507ca805062ca0db19b73ac580605cfb303ae15d7f1cb8fd14ce975edd6652e"},
+  "optimized": {"role": "optimized", "version": "v001", "path": "export/v001/vfx_crt_lasher_break_optimized_v001.blend", "sha256": "daed31bfd7ea6d4bbae860ee9df647f9c8860b5d39931329ca76389014d999c1", "export_report": "export/v001/vfx_crt_lasher_break_v001_export.json"},
+  "geometry_sources": [
+    {"path": "art_source/enemies/normal_enemy_3d/crt_lasher/enm_crt_lasher_model_actions_v004.blend", "legacy_precut_meshes": 39, "sha256": "ef01ac08c7ed25821db33a37d333cbf6d378fdc863755366d4bb7c48831f034a"},
+    {"path": "art_source/enemies/normal_enemy_3d/crt_lasher/source/animation/enm_crt_lasher_animation_v007.blend", "source_frame": 138, "reuse": "evaluated cable paths and their six original mount collars", "sha256": "9b94f142fd280f984efeee845dfb5c074ba75b1cee0fbf7b069f0602088d8790"}
+  ],
+  "collection": "02_破碎特效_四大两小",
+  "root": "VFX_CRT_Lasher_Break",
+  "frame_space": {"up_blender": "+Z", "ground_blender_z": 0.0, "front_blender": "-Y", "up_godot": "+Y", "front_godot": "-Z", "meters_per_unit": 1.0},
+  "playback": {"clip": "break", "fps": 24, "runtime_sampling_fps": 96, "local_frames": [1, 32], "duration_sec": 1.2916666666666667, "source_death_handoff_frame": 138, "after_death_sec": 0.20833333333333334, "settled_from_local_frame": 31, "loop": false, "only_when_powered": true},
+  "meshes": {"large": 4, "small": 2, "total": 6, "source_triangles": 8698, "runtime_triangles": 3101},
+  "pieces": [
+    {"object": "Shard_Big_01_Left_Bezel", "role": "左边框与线束", "first_impact_frame": 12.5},
+    {"object": "Shard_Big_02_Right_Base", "role": "右下壳与接线", "first_impact_frame": 14.5},
+    {"object": "Shard_Big_03_Top_Left", "role": "左上盖与天线", "first_impact_frame": 17.0},
+    {"object": "Shard_Big_04_Top_Right", "role": "右上盖、天线与后短线", "first_impact_frame": 18.5},
+    {"object": "Shard_Small_01_Glass", "role": "中央玻璃缺角", "first_impact_frame": 10.75},
+    {"object": "Shard_Small_02_Whip_End", "role": "右前断线头", "first_impact_frame": 9.25}
+  ],
+  "palette": {"path": "assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png", "uv": "PaletteUV", "packed_in_source": false},
+  "rigid_bodies": false,
+  "gameplay_collision": false,
+  "gameplay_damage": false,
+  "runtime_integrated": true,
+  "formal_prefab": "res://assets/art/vfx/combat_3d/vfx_crt_lasher_break_root_top3d.tscn",
+  "formal_prefab_sha256": "54c50a0445c88bb81b9e9a0dac44f2655d38f75bc40618d01d2297ae61b3a54e",
+  "ledger_registration": {"domain": "vfx", "status": "pending_workbook_registration"},
+  "runtime_glb": {"path": "res://assets/art/enemies/normal_enemy_3d/crt_lasher/components/enm_crt_lasher_death.glb", "sha256": "e99358a942e9333f5a8cb36f26144b0d2e6d46773532b98e890463c0309d9048", "independent_meshes": 6},
+  "consumers": ["crt_lasher", "crt_shooter"],
+  "shooter_palette_override": "res://assets/shaders/crt_pair_break_palette.gdshader",
+  "runtime_verification": ["verify_crt_wake", "verify_expedition_level00_flow --crt-resource-preload-only"],
+  "validation": "scripts/blender/verify_crt_lasher_state_debris.py",
+  "record": "docs/v0.1/development/CHANGELOG.md",
+  "record_section": "2026-12-03 · 甩线怪 v007 状态动作与六块碎裂"
+}
