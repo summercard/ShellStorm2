@@ -1,3 +1,5 @@
+- 2026-12-04 · BOSS-STAGES · [武装平台锁定两秒下砸与抬臂退警](CHANGELOG.md#2026-12-04--武装平台锁定两秒下砸与抬臂退警)。锁定地格即闪红，2 秒后下砸，抬臂收回后恢复；01 真渲染和 99 无头专项通过。
+- 2026-12-04 · BOSS-STAGES · [武装平台落掌地板警告](CHANGELOG.md#2026-12-04--武装平台落掌地板警告)（初版）。复用原红色屏幕图集，按锁定落点分格告警。
 - 2026-12-04 · LEVEL-PLAN / ENEMY-AI · [远征01 room_03/04/05 触发区与场景按批注调整](2026-12-04_exp01_room030405_trigger_and_void.md)。`encounter.trigger` 支持数组，双入口房各一处；room_03/04/06/09 改双区并各带入口，room_04 内墙压到 3 m 加零碰撞封盖；顺带修掉「触发区不跟房旋转」——room_03 转 180° 时尺寸不变、越界校验拦不住，触发区会静默落在相反半边。
 - 2026-12-04 · LEVEL-PLAN / ENEMY-AI · [踩点触发新增矩形盒 `shape:"box"`](2026-12-04_encounter_trigger_box_shape.md)。原三种形状凑不出「位置任意 × 不可绕过」：door_entries 被门绑死、circle 贴墙可绕、band 只能横贯整房。中心只认 `center_m`，`offset_m` 改判报错键；`opposite_entry` 放宽到 box 但强制写入口。
 - 2026-12-04 · WORLD-PLAN / ASSET-PIPELINE · [Boss 房02 后方六座凸出塔随墙北移 9.9 m](2026-12-04_boss_room02_matrix_towers.md)。第一轮漏掉同一面墙上的六座机柜塔（slug 是 compute_tower_*，不叫 matrix_*），它们从井底升到甲板上方 11 m，屏组后撤会穿进去 3.9 m；本轮随墙同位移北移，守卫扩为「后方墙组」。

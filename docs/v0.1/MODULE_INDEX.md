@@ -109,7 +109,7 @@
 
 - UI-HUD：[塔楼左侧引导卡撤除、只留基地金币并挪到电芯下方](development/2026-11-18_tower_guide_card_removal.md)（2026-11-18）。`TowerCurrentInfoHUD` 四行（楼层/目标/按键/金币）整块撤除，改挂 `TowerBaseCurrencyHUD` 到 `PlayerStatusBlock/PlayerStatColumn`（血条→电芯→金币）；`_journey_objective()` 保留为规则真源但不再渲染，`_expedition_objective()` 删除；楼层读数仍由右上 `_hud_floor_label` 承担。headless 结构探针通过；完整 `verify_reference_hud_fate_visual`（含真渲染）与手动目视未执行，`UI-HUD` partial 不提升。
 
-- BOSS-STAGES / ASSET-PIPELINE · [远征01武装平台首领](design/远征01武装平台首领设计.md)。首次由显示器接力，重刷直接启动并撤开两座侧桥。掌击与三种慢速弹幕轮替，四臂击破后甲板颤动爆裂并缩圈，停机后接回东桥并开放钥匙箱。专项入口 `verify_expedition01_platform_sentinel`，执行范围见[战斗修订记录](development/2026-11-19_platform_sentinel_combat_tuning.md)。
+- BOSS-STAGES / ASSET-PIPELINE · [远征01武装平台首领](design/远征01武装平台首领设计.md)。首次由显示器接力，重刷直接启动并撤开两座侧桥。掌击与三种慢速弹幕轮替，四臂击破后甲板颤动爆裂并缩圈，停机后接回东桥并开放钥匙箱。专项入口 `verify_expedition01_platform_sentinel`，执行范围见[战斗修订记录](development/2026-11-19_platform_sentinel_combat_tuning.md)。实战掌拍锁定即按落点闪红，2 秒后下砸，直到抬臂收回才退警。`--slam-warning` 专项已通过，完整战斗仍有基线未通过项。见[两秒前摇与抬臂退警](development/CHANGELOG.md#2026-12-04--武装平台锁定两秒下砸与抬臂退警)。
 
 - PLAYER-STATE / WORLD-PLAN：[仅远征01默认镜头逐步拉远（累计13次/2.60m）](development/2026-11-17_expedition01_camera_distance.md)（2026-11-17授权、11-18追加8次）。只对01增加固定视线距离2.60m，无遮挡局部约(0,12.514413,6.214302)；其它关与公共默认不变，F12保留本关新基准。场景账本H2及单一专表摘要同步；专项结果和旧门禁问题见记录，整关partial不提升。
 

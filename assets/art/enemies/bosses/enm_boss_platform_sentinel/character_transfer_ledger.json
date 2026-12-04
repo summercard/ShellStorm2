@@ -533,7 +533,7 @@
     },
     {
       "path": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/screen.gdshader",
-      "sha256": "0c12a779d1fa13a574426d14e3b98020f6d975e2675382e6ed5feb7453ec7cc6"
+      "sha256": "407dd81e0790ed1a1a59c853758cd3833f043eee7547932c7694337a90936008"
     },
     {
       "path": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/materials/clearcoat.tres",

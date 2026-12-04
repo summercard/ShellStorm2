@@ -40,6 +40,10 @@ func _run() -> void:
 		"loaded formal layout is the shared scene, not a local override")
 	check(fight.get_parent().find_children("PlatformSentinelEncounter", "", true, false).size() == 1,
 		"shared scene instantiates exactly one encounter")
+	if "--slam-warning" in OS.get_cmdline_user_args():
+		await _verify_slam_warning()
+		_finish()
+		return
 	check(room.boss_reinforcement_plan == TowerDescent3D.shared_database_boss_content()["boss_reinforcement_plan"],
 		"running encounter shares the 01 reinforcement source")
 	var deck := fight.deck
@@ -382,6 +386,137 @@ func _load_expedition() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 
+func _warning_sample(tile_id: StringName) -> Vector2:
+	var tile := fight.deck.get_node("PlatformSentinel/" + String(tile_id)) as Node3D
+	var face := tile.get_meta("screen") as MeshInstance3D
+	var value: Variant = face.get_instance_shader_parameter("palm_warning")
+	return value if value is Vector2 else Vector2.ZERO
+
+
+func _warning_tiles() -> Array[StringName]:
+	var lit: Array[StringName] = []
+	for tile in fight.deck.tiles:
+		if _warning_sample(tile.name).x > 0.0:
+			lit.append(tile.name)
+	lit.sort()
+	return lit
+
+
+func _verify_slam_warning() -> void:
+	var deck := fight.deck
+	var rider := tower.player
+	check(_warning_tiles().is_empty(), "floor has no palm warning before combat")
+	# Enter combat at the production handoff. The standard run covers the full story.
+	fight._deploy()
+	fight._arm_combat()
+	fight.set_physics_process(false)
+	rider.global_position = fight.to_global(Vector3(0.24, 0.08, 0.27))
+	rider.velocity = Vector3.ZERO
+	for frame in range(12):
+		await get_tree().physics_frame
+	await _capture("palm_00_normal")
+
+	# Center on a four-way seam: only the four adjacent tiles intersect the circle.
+	var seam := deck.to_global(Vector3(2.5, 0.0, 2.5))
+	deck.begin_slam_warning(seam, FIGHT.SLAM_RADIUS)
+	deck.sample_slam_warning(0.25, 0.5, true)
+	var reduced := _warning_sample(&"Tile_03_03")
+	deck.sample_slam_warning(0.5, 0.5, true)
+	var seam_tiles: Array[StringName] = [&"Tile_03_02", &"Tile_03_03", &"Tile_04_02", &"Tile_04_03"]
+	seam_tiles.sort()
+	check(_warning_tiles() == seam_tiles, "a four-way seam warns all intersected tiles and no others")
+	check(reduced.x > 0.0 and reduced.y == -1.0 and _warning_sample(&"Tile_03_03") == reduced,
+		"reduced motion retains red without the pulse or scan")
+	deck.clear_slam_warning()
+
+	var started := fight._start_slam()
+	check(started, "a real combat slam starts the warning")
+	if not started:
+		return
+	var lit := _warning_tiles()
+	var contact := fight._slam_point
+	var center := deck.to_local(contact)
+	var expected: Array[StringName] = []
+	for tile in deck.tiles:
+		var rest: Transform3D = tile.get_meta("rest")
+		var d := (rest.origin - center).abs()
+		if Vector2(maxf(0.0, d.x - 2.5), maxf(0.0, d.z - 2.5)).length() < FIGHT.SLAM_RADIUS:
+			expected.append(tile.name)
+	expected.sort()
+	check(not lit.is_empty() and lit == expected and lit.has(&"Tile_03_03"), "only tiles overlapping the actual locked contact radius turn red")
+	var start := _warning_sample(&"Tile_03_03")
+	var here := fight.to_local(rider.global_position)
+	fight._tick_slam(0.25, here)
+	var dim := _warning_sample(&"Tile_03_03")
+	await _capture("palm_01_dim_warning")
+	fight._tick_slam(0.25, here)
+	var bright := _warning_sample(&"Tile_03_03")
+	check(dim.x > 0.0 and dim.x < start.x and bright.x > start.x and dim.y != bright.y,
+		"the floor immediately warns, then pulses twice per second without losing red")
+	await _capture("palm_02_bright_warning")
+
+	rider.global_position = fight.to_global(Vector3(-8.0, 0.08, -8.0))
+	rider.velocity = Vector3.ZERO
+	here = fight.to_local(rider.global_position)
+	var hp := rider.current_hp
+	var impact_pool := get_tree().get_first_node_in_group("vfx_pool_3d") as VfxPool3D
+	var impact_fx := VfxPool3D.FX01_FLASH_EXPLOSION_YELLOW
+	var flashes := impact_pool.active_count(impact_fx) if impact_pool != null else -1
+	fight._tick_slam(1.49, here)
+	var raised := fight._palm_world(fight._active_arm)
+	check(is_equal_approx(FIGHT.SLAM_LOAD_END, 2.0) and fight._slam_point == contact and _warning_tiles() == lit,
+		"the entire two-second windup keeps the original warning tiles after a dodge")
+	fight._tick_slam(0.15, here)
+	var descending := fight._palm_world(fight._active_arm)
+	check(raised.y > descending.y + 0.1 and _warning_tiles() == lit and
+		impact_pool != null and impact_pool.active_count(impact_fx) == flashes,
+		"the arm descends only after windup and does not hit before contact")
+	fight._tick_slam(0.11, here)
+	check(_warning_tiles() == lit and rider.current_hp == hp and
+		impact_pool != null and impact_pool.active_count(impact_fx) == flashes + 1,
+		"contact fires once, the dodge avoids damage, and the same tiles stay red")
+	await _capture("palm_03_impact_warning_held")
+	fight._tick_slam(0.95, here)
+	var pressed := fight._palm_world(fight._active_arm)
+	check(_warning_tiles() == lit, "the whole low-palm counterattack window stays red")
+	fight._tick_slam(0.35, here)
+	var lifting := fight._palm_world(fight._active_arm)
+	check(lifting.y > pressed.y + 0.1 and _warning_tiles() == lit, "the warning remains red during the visible lift")
+	await _capture("palm_04_lifting_warning_held")
+	fight._tick_slam(0.30, here)
+	check(fight._active_arm < 0 and _warning_tiles().is_empty(), "red clears only once the arm returns to standby")
+	await _capture("palm_05_standby_restored")
+
+	# A dropping tile keeps its own yellow warning and is not selected by a later slam.
+	var outer_id: StringName = fight.grapples[0].mount_tile
+	var outer := deck.get_node("PlatformSentinel/" + String(outer_id)) as Node3D
+	deck.begin_slam_warning(outer.global_position, FIGHT.SLAM_RADIUS)
+	deck.sample_slam_warning(0.5, 0.5, false)
+	check(_warning_sample(outer_id).x > 0.0, "standing outer tiles can warn normally")
+	deck.begin_arm_tile_drop(outer_id)
+	deck.sample_slam_warning(0.6, 0.6, false)
+	var face := outer.get_meta("screen") as MeshInstance3D
+	check(is_zero_approx(_warning_sample(outer_id).x) and is_equal_approx(float(face.get_instance_shader_parameter("phase")), 1.0), "tile failure immediately overrides the palm warning")
+	deck.begin_slam_warning(outer.global_position, FIGHT.SLAM_RADIUS)
+	deck.sample_slam_warning(0.5, 0.5, false)
+	check(is_zero_approx(_warning_sample(outer_id).x), "tiles already dropping cannot be selected again")
+	deck.clear_slam_warning()
+	var saved := fight.export_state()
+	fight.restore_state(saved, false)
+	fight.set_physics_process(false)
+	rider.global_position = fight.to_global(Vector3(0.24, 0.08, 0.27))
+	rider.velocity = Vector3.ZERO
+	check(fight._start_slam() and not _warning_tiles().is_empty(), "a warning can start again after state restore")
+	if fight._active_arm >= 0:
+		fight.restore_state(saved, false)
+		fight.set_physics_process(false)
+		check(_warning_tiles().is_empty(), "loading during a windup does not restore a stale warning")
+		check(fight._start_slam(), "combat allows a fresh windup after load")
+		if fight._active_arm >= 0:
+			fight._arm_targets[fight._active_arm].take_damage(FIGHT.ARM_HP)
+			check(fight._active_arm < 0 and _warning_tiles().is_empty(), "destroying the attacking arm immediately clears the warning")
+
+
 func _verify_arm_feedback_only() -> void:
 	var deck := fight.deck
 	var rider := tower.player
@@ -503,12 +638,17 @@ func _verify_attack_rules() -> void:
 		var hp := rider.current_hp
 		check(selected == 0 and fight.grapples[selected].global_position.distance_to(contact) > 14.0, "center coverage uses a long real reach from the correct arm")
 		rider.global_position = fight.to_global(Vector3(-8.0, 0.08, -8.0))
-		fight._tick_slam(FIGHT.SLAM_LOAD_END * 0.5, fight.to_local(rider.global_position))
+		# At exactly 1 s both tremor waves cross zero. Sample inside the windup
+		# on either side of that idle-looking frame instead of testing their node.
+		var has_arm_warning := false
 		var arm_mesh := fight.grapples[selected]._meshes[0] as MeshInstance3D
-		var charge := float(arm_mesh.get_instance_shader_parameter("slam_charge"))
-		check(charge > 0.0 and charge <= 0.23 and not (arm_mesh.get_instance_shader_parameter("slam_visual_offset") as Vector3).is_zero_approx(),
-			"windup adds a restrained glow and render-only tremor to the attacking arm")
-		fight._tick_slam(FIGHT.SLAM_LOAD_END * 0.5, fight.to_local(rider.global_position))
+		for fraction in [0.42, 0.5, 0.58]:
+			fight._tick_slam(FIGHT.SLAM_LOAD_END * float(fraction) - fight._arm_clock, fight.to_local(rider.global_position))
+			var charge := float(arm_mesh.get_instance_shader_parameter("slam_charge"))
+			has_arm_warning = has_arm_warning or (charge > 0.0 and charge <= 0.23 and
+				not (arm_mesh.get_instance_shader_parameter("slam_visual_offset") as Vector3).is_zero_approx())
+		check(has_arm_warning, "windup adds a restrained glow and render-only tremor to the attacking arm")
+		fight._tick_slam(FIGHT.SLAM_LOAD_END - fight._arm_clock, fight.to_local(rider.global_position))
 		check(is_zero_approx(float(arm_mesh.get_instance_shader_parameter("slam_charge"))), "arm warning ends before the downstroke")
 		var raised := fight._palm_world(selected)
 		check(fight._active_arm == selected and fight._slam_point == contact, "crossing the quarter boundary does not retarget or cancel a committed windup")

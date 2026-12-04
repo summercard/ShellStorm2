@@ -6,6 +6,7 @@ const BRIDGE_LAMP := preload("res://assets/art/enemies/bosses/enm_boss_platform_
 const MATTE := preload("res://assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/materials/matte.tres")
 const CLEARCOAT := preload("res://assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/materials/clearcoat.tres")
 const DECK_CLIP := "res://assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/deck_clips.json"
+const TILE_HALF_WIDTH := 2.5
 const REMOVED := [
 	"deck_armor_5m", "deck_emblem_5m", "rim_girder_5m", "deck_barrier_5m", "corner_pylon", "underframe_beam_5m",
 ]
@@ -45,6 +46,7 @@ var _feed_faces: Array[MeshInstance3D] = []
 var _feed := Vector2.ZERO
 var _lift_fascias: Dictionary[int, Vector3] = {}
 var _gun_alert := 0.0
+var _slam_warning_faces: Array[MeshInstance3D] = []
 var _arm_tile_clocks: Dictionary[StringName, float] = {}
 const ARM_TILE_WARNING_SECONDS := 0.85
 const ARM_TILE_FALL_SECONDS := 0.92
@@ -129,7 +131,8 @@ func _ready() -> void:
 		tiles.append(tile)
 		_tile_mounts[tile.name] = tile
 		tile.set_meta("rest", tile.transform)
-		var floor := _ramp(tile.position.x - 2.5, tile.position.x + 2.5, tile.position.z - 2.5, tile.position.z + 2.5, 0.0, 0.0)
+		var floor := _ramp(tile.position.x - TILE_HALF_WIDTH, tile.position.x + TILE_HALF_WIDTH,
+			tile.position.z - TILE_HALF_WIDTH, tile.position.z + TILE_HALF_WIDTH, 0.0, 0.0)
 		tile.set_meta("floor", floor)
 		var sectors: Array[Node3D] = []
 		for i in range(4):
@@ -159,6 +162,10 @@ func _ready() -> void:
 						id = posmod(id + roundi(part.rotation.y / (PI * 0.5)), 4)
 						mesh.reparent(sectors[id])
 	sample_launch_lift(0.0)
+
+
+func _exit_tree() -> void:
+	clear_slam_warning()
 
 
 func set_rear_signal(picture: SignalPicture, burst := false) -> void:
@@ -221,6 +228,46 @@ func _set_combat_feed(value: Vector2) -> void:
 	_feed = value
 	for face in _feed_faces:
 		face.set_instance_shader_parameter("deck_feed", value)
+
+
+# Lock the set once using the same horizontal danger circle as the strike.
+func begin_slam_warning(world_contact: Vector3, radius: float) -> void:
+	clear_slam_warning()
+	var contact := to_local(world_contact)
+	var point := Vector2(contact.x, contact.z)
+	for tile in tiles:
+		if _arm_tile_clocks.has(tile.name) or not tile.visible:
+			continue
+		var floor := tile.get_meta("floor") as StaticBody3D
+		if floor.collision_layer == 0:
+			continue
+		var center := (tile.get_meta("rest") as Transform3D).origin
+		var offset := point - Vector2(center.x, center.z)
+		var closest := offset.clamp(Vector2.ONE * -TILE_HALF_WIDTH, Vector2.ONE * TILE_HALF_WIDTH)
+		if offset.distance_squared_to(closest) < radius * radius:
+			var screen := tile.get_meta("screen", null) as MeshInstance3D
+			if screen != null:
+				_slam_warning_faces.append(screen)
+
+
+func sample_slam_warning(elapsed: float, progress: float, reduce_motion: bool) -> void:
+	var p := clampf(progress, 0.0, 1.0)
+	var strength := lerpf(0.70, 1.35, smoothstep(0.0, 1.0, p))
+	var scan := -1.0
+	if not reduce_motion:
+		# A synchronized 2 Hz pulse stays red at its trough, even during recovery.
+		strength *= 0.72 + 0.28 * cos(TAU * 2.0 * elapsed)
+		var sweep := elapsed * 0.72 + 1.1 * p * p
+		scan = fposmod(sweep, 1.0) * 1.32 - 0.16
+	for screen in _slam_warning_faces:
+		screen.set_instance_shader_parameter("palm_warning", Vector2(strength, scan))
+
+
+func clear_slam_warning() -> void:
+	for screen in _slam_warning_faces:
+		if is_instance_valid(screen):
+			screen.set_instance_shader_parameter("palm_warning", Vector2.ZERO)
+	_slam_warning_faces.clear()
 
 
 func set_screens(phase: float, power := 1.0) -> void:
@@ -351,6 +398,11 @@ func restore_arm_tile_state(tile_name: StringName, elapsed: float) -> void:
 
 func _sample_arm_tile(tile_name: StringName, elapsed: float) -> Node3D:
 	var tile: Node3D = _tile_mounts[tile_name]
+	if not _arm_tile_clocks.has(tile_name):
+		var screen := tile.get_meta("screen", null) as MeshInstance3D
+		if screen != null and _slam_warning_faces.has(screen):
+			screen.set_instance_shader_parameter("palm_warning", Vector2.ZERO)
+			_slam_warning_faces.erase(screen)
 	var rest: Transform3D = tile.get_meta("rest")
 	var floor: StaticBody3D = tile.get_meta("floor")
 	var previous := get_arm_tile_drop_elapsed(tile_name)

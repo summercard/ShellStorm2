@@ -13,10 +13,11 @@ const SLAM_LOAD_POSE := 28.0 / 30.0
 const SLAM_CONTACT_POSE := 35.0 / 30.0
 const SLAM_CLIP_END := 80.0 / 30.0
 const SLAM_HOLD_POSE := 47.0 / 30.0
-const SLAM_LOAD_END := 0.64
-const IMPACT := 0.88
+const SLAM_LOAD_END := 2.0
+const IMPACT := SLAM_LOAD_END + 0.24
 const SLAM_RESPONSE := 1.0
-const SLAM_END := 2.42
+const SLAM_RELEASE := IMPACT + SLAM_RESPONSE
+const SLAM_END := SLAM_RELEASE + 0.54
 const ARM_COOLDOWN := 5.4
 const RACKS_PER_SIDE := 4
 const GUN_RANGE := 40.0
@@ -355,6 +356,8 @@ func _start_deploy_motion() -> void:
 
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(_player) or _player.current_hp <= 0:
+		if _active_arm >= 0:
+			deck.clear_slam_warning()
 		return
 	var here := to_local(_player.global_position)
 	if stage == Stage.DORMANT:
@@ -532,6 +535,8 @@ func _start_slam() -> bool:
 		_next_attack_at = _clock + _next_attack_gap()
 		_prefer_palm = false
 		_arm_clock = 0.0
+		deck.begin_slam_warning(_slam_point, SLAM_RADIUS)
+		_sample_slam_warning()
 		_play_slam_pose()
 		AudioManager.play_sfx("door_open", -11.0, 0.74)
 		return true
@@ -542,19 +547,18 @@ func _play_slam_pose() -> void:
 	var arm := grapples[_active_arm]
 	var rig := arm.rig
 	rig.clear_bones_global_pose_override()
-	var release := IMPACT + SLAM_RESPONSE
 	var time: float
 	if _arm_clock < SLAM_LOAD_END:
 		time = SLAM_LOAD_POSE * ease(_arm_clock / SLAM_LOAD_END, 0.68)
 	elif _arm_clock < IMPACT:
 		var descent := inverse_lerp(SLAM_LOAD_END, IMPACT, _arm_clock)
 		time = lerpf(SLAM_LOAD_POSE, SLAM_CONTACT_POSE, pow(descent, 1.4))
-	elif _arm_clock < release:
+	elif _arm_clock < SLAM_RELEASE:
 		time = lerpf(SLAM_CONTACT_POSE, SLAM_HOLD_POSE, smoothstep(IMPACT, IMPACT + 0.23, _arm_clock))
 	else:
-		time = lerpf(SLAM_HOLD_POSE, SLAM_CLIP_END, smoothstep(release, SLAM_END, _arm_clock))
+		time = lerpf(SLAM_HOLD_POSE, SLAM_CLIP_END, smoothstep(SLAM_RELEASE, SLAM_END, _arm_clock))
 	arm.play("attack_grapple_slam", 0.0, time)
-	var reach := smoothstep(0.47, IMPACT, _arm_clock) * (1.0 - smoothstep(release, SLAM_END, _arm_clock))
+	var reach := smoothstep(SLAM_LOAD_END - 0.17, IMPACT, _arm_clock) * (1.0 - smoothstep(SLAM_RELEASE, SLAM_END, _arm_clock))
 	arm.slew(float(_slam_plan.yaw) * smoothstep(0.0, 0.42, _arm_clock))
 	arm.apply_slam_reach(_slam_plan, reach)
 	arm.set_slam_warning(_arm_clock, SLAM_LOAD_END)
@@ -585,9 +589,17 @@ func _tick_slam(delta: float, here: Vector3) -> void:
 		return
 	if _arm_clock >= SLAM_END:
 		_finish_slam(true)
+	else:
+		_sample_slam_warning()
+
+
+func _sample_slam_warning() -> void:
+	deck.sample_slam_warning(_arm_clock, _arm_clock / SLAM_LOAD_END,
+		bool(ProjectSettings.get_setting("accessibility/reduce_motion", false)))
 
 
 func _finish_slam(standby: bool) -> void:
+	deck.clear_slam_warning()
 	if _active_arm < 0:
 		return
 	var arm := grapples[_active_arm]
