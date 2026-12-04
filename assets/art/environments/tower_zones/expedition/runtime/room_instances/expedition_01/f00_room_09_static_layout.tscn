@@ -694,12 +694,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07392943, 3.4097147, -0.232
 light_color = Color(0.17921922, 0.31672853, 1, 1)
 light_energy = 5.764
 
+[node name="ChestSpot_01" parent="." unique_id=100241976 instance=ExtResource("910_chest_spot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.2958555, 0, -14.649287)
+
+[node name="ChestSpot_02" parent="." unique_id=1860015183 instance=ExtResource("910_chest_spot")]
+transform = Transform3D(0.90646493, 0, 0.42228115, 0, 1, 0, -0.42228115, 0, 0.90646493, 0, 0, -5.510651)
+
+[node name="ChestSpot_03" parent="." unique_id=129966377 instance=ExtResource("910_chest_spot")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 0, 0, 16.333637)
+
 [editable path="ceiling_ring_beam"]
 [editable path="wall_top_service"]
-
-[node name="ChestSpot_01" parent="." instance=ExtResource("910_chest_spot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -11.2)
-[node name="ChestSpot_02" parent="." instance=ExtResource("910_chest_spot")]
-transform = Transform3D(-1, 0, -1.22465e-16, 0, 1, 0, 1.22465e-16, 0, -1, 0, 0, 0)
-[node name="ChestSpot_03" parent="." instance=ExtResource("910_chest_spot")]
-transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 0, 0, 11.2)

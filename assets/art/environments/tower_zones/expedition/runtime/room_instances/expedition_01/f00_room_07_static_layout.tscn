@@ -432,9 +432,11 @@ transform = Transform3D(5, 0, 0, 0, 1, 0, 0, 0, 5, 0, 0, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
 shape = SubResource("BoxShape3D_room_roof_1")
 
-[node name="ChestSpot_01" parent="." instance=ExtResource("910_chest_spot")]
-transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -7, 0, 0)
-[node name="ChestSpot_02" parent="." instance=ExtResource("910_chest_spot")]
-transform = Transform3D(-1, 0, -1.22465e-16, 0, 1, 0, 1.22465e-16, 0, -1, 0, 0, 0)
-[node name="ChestSpot_03" parent="." instance=ExtResource("910_chest_spot")]
-transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 7, 0, 0)
+[node name="ChestSpot_01" parent="." unique_id=1643609899 instance=ExtResource("910_chest_spot")]
+transform = Transform3D(0.7388919, 0, 0.67382395, 0, 1, 0, -0.67382395, 0, 0.7388919, -9.975371, 0, -9.390058)
+
+[node name="ChestSpot_02" parent="." unique_id=214356450 instance=ExtResource("910_chest_spot")]
+transform = Transform3D(-0.6203486, 0, 0.7843262, 0, 1, 0, -0.7843262, 0, -0.6203486, -9.574344, 0, 9.864758)
+
+[node name="ChestSpot_03" parent="." unique_id=1188996710 instance=ExtResource("910_chest_spot")]
+transform = Transform3D(0.6136683, 0, -0.7895639, 0, 1, 0, 0.7895639, 0, 0.6136683, 10.402723, 0, -9.865045)

@@ -1001,9 +1001,11 @@ shadow_enabled = true
 omni_range = 12.728
 omni_attenuation = 1.944
 
-[node name="ChestSpot_01" parent="." instance=ExtResource("910_chest_spot")]
-transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 0, 0, 12.6)
-[node name="ChestSpot_02" parent="." instance=ExtResource("910_chest_spot")]
-transform = Transform3D(-1, 0, -1.22465e-16, 0, 1, 0, 1.22465e-16, 0, -1, 0, 0, 0)
-[node name="ChestSpot_03" parent="." instance=ExtResource("910_chest_spot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12.6)
+[node name="ChestSpot_01" parent="." unique_id=1864589913 instance=ExtResource("910_chest_spot")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -14.146957, 0, 18.652948)
+
+[node name="ChestSpot_02" parent="." unique_id=899764739 instance=ExtResource("910_chest_spot")]
+transform = Transform3D(-0.99991167, 0, -0.013289236, 0, 1, 0, 0.013289236, 0, -0.99991167, -3.721509, 0, 20.578651)
+
+[node name="ChestSpot_03" parent="." unique_id=1872276810 instance=ExtResource("910_chest_spot")]
+transform = Transform3D(0.5685139, 0, 0.8226737, 0, 1, 0, -0.8226737, 0, 0.5685139, 3.854854, 0, -19.122288)

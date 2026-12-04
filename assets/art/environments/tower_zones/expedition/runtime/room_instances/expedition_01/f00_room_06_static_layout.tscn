@@ -660,9 +660,11 @@ metadata/secret_role = "exit"
 metadata/secret_door_position_source = "authored"
 metadata/secret_door_position_kept_manual = false
 
-[node name="ChestSpot_01" parent="." instance=ExtResource("910_chest_spot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -11.2)
-[node name="ChestSpot_02" parent="." instance=ExtResource("910_chest_spot")]
-transform = Transform3D(-1, 0, -1.22465e-16, 0, 1, 0, 1.22465e-16, 0, -1, 0, 0, 0)
-[node name="ChestSpot_03" parent="." instance=ExtResource("910_chest_spot")]
-transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 0, 0, 11.2)
+[node name="ChestSpot_01" parent="." unique_id=716331231 instance=ExtResource("910_chest_spot")]
+transform = Transform3D(0.6935762, 0, 0.7203832, 0, 1, 0, -0.7203832, 0, 0.6935762, -10.689208, -1.9073486e-06, -15.073001)
+
+[node name="ChestSpot_02" parent="." unique_id=126988604 instance=ExtResource("910_chest_spot")]
+transform = Transform3D(0.06414374, 0, -0.99794066, 0, 1, 0, 0.99794066, 0, 0.06414374, 6.0528717, 0, -4.264386)
+
+[node name="ChestSpot_03" parent="." unique_id=1123030976 instance=ExtResource("910_chest_spot")]
+transform = Transform3D(0.08090684, 0, 0.9967217, 0, 1, 0, -0.9967217, 0, 0.08090684, -11.911051, 0, 0.0598917)
