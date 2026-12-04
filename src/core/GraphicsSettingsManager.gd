@@ -17,8 +17,12 @@ const COLOR_GRADING_FIELDS := {
 
 const SAVE_PATH := "user://graphics_settings.cfg"
 const SECTION := "graphics"
+const AA_POLICY_REVISION := 1
+const AA_POLICY_REVISION_KEY := "aa_policy_revision"
 const DEFAULT_SETTINGS := {
-	"anti_aliasing": "taa",
+	# World-space transparent UI has no reliable motion vectors for TAA. The
+	# desktop preset uses spatial AA so moving text keeps its current-frame shape.
+	"anti_aliasing": "msaa_2x",
 	"bloom": true,
 	"ssao": true,
 	"ssil": true,
@@ -150,8 +154,13 @@ func set_value(key: String, value: Variant, save := true) -> bool:
 	return true
 
 
+func get_default_anti_aliasing() -> String:
+	# The mobile target does not use TAA. Do not introduce MSAA cost there by default.
+	return "off" if OS.has_feature("mobile") else str(DEFAULT_SETTINGS["anti_aliasing"])
+
+
 func apply_high_quality_defaults() -> void:
-	_settings = DEFAULT_SETTINGS.duplicate(true)
+	_reset_settings_to_defaults()
 	_apply_all()
 	_save_settings()
 	settings_changed.emit(get_settings_snapshot())
@@ -327,13 +336,31 @@ func apply_debug_postfx(values: Dictionary, apply_now := true) -> bool:
 	return any
 
 
+func _reset_settings_to_defaults() -> void:
+	_settings = DEFAULT_SETTINGS.duplicate(true)
+	_settings["anti_aliasing"] = get_default_anti_aliasing()
+
+
 func _load_settings() -> void:
 	var config := ConfigFile.new()
 	if config.load(SAVE_PATH) != OK:
+		_reset_settings_to_defaults()
 		return
+	_apply_loaded_settings(config)
+
+
+func _apply_loaded_settings(config: ConfigFile) -> void:
+	_reset_settings_to_defaults()
 	for key in DEFAULT_SETTINGS.keys():
 		if config.has_section_key(SECTION, key):
 			_settings[key] = _sanitize_value(key, config.get_value(SECTION, key))
+	# Older files stored the inherited TAA default and an explicit TAA choice
+	# identically. Only legacy TAA falls back; other settings are left as loaded.
+	var aa_policy_revision: Variant = config.get_value(SECTION, AA_POLICY_REVISION_KEY, 0)
+	if _settings["anti_aliasing"] == "taa" and (
+		not aa_policy_revision is int or int(aa_policy_revision) < AA_POLICY_REVISION
+	):
+		_settings["anti_aliasing"] = get_default_anti_aliasing()
 	# 旧版 shadows=false 不再迁移为关闭；玩法阴影统一进入当前高档基线。
 	if not config.has_section_key(SECTION, "shadow_quality"):
 		_settings["shadow_quality"] = "high"
@@ -345,16 +372,21 @@ func _load_settings() -> void:
 
 
 func _save_settings() -> void:
+	_build_settings_config().save(SAVE_PATH)
+
+
+func _build_settings_config() -> ConfigFile:
 	var config := ConfigFile.new()
 	for key in DEFAULT_SETTINGS.keys():
 		config.set_value(SECTION, key, _settings[key])
-	config.save(SAVE_PATH)
+	config.set_value(SECTION, AA_POLICY_REVISION_KEY, AA_POLICY_REVISION)
+	return config
 
 
 func _sanitize_value(key: String, value: Variant) -> Variant:
 	if key == "anti_aliasing":
 		var mode := str(value)
-		return mode if mode in AA_MODES else DEFAULT_SETTINGS[key]
+		return mode if mode in AA_MODES else get_default_anti_aliasing()
 	if key == "shadow_quality":
 		var mode := str(value)
 		return mode if mode in SHADOW_QUALITY_MODES else DEFAULT_SETTINGS[key]
@@ -380,20 +412,18 @@ func _apply_viewport_antialiasing() -> void:
 	var viewport := get_tree().root
 	if viewport == null:
 		return
-	viewport.msaa_3d = Viewport.MSAA_DISABLED
-	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
-	viewport.use_taa = false
-	match str(_settings.get("anti_aliasing", "taa")):
-		"fxaa":
-			viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+	var mode := str(_settings["anti_aliasing"])
+	var msaa := Viewport.MSAA_DISABLED
+	match mode:
 		"msaa_2x":
-			viewport.msaa_3d = Viewport.MSAA_2X
+			msaa = Viewport.MSAA_2X
 		"msaa_4x":
-			viewport.msaa_3d = Viewport.MSAA_4X
+			msaa = Viewport.MSAA_4X
 		"msaa_8x":
-			viewport.msaa_3d = Viewport.MSAA_8X
-		"taa":
-			viewport.use_taa = true
+			msaa = Viewport.MSAA_8X
+	viewport.msaa_3d = msaa
+	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if mode == "fxaa" else Viewport.SCREEN_SPACE_AA_DISABLED
+	viewport.use_taa = mode == "taa"
 	viewport.scaling_3d_scale = 1.0
 
 

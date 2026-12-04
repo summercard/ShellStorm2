@@ -15,8 +15,14 @@ const TRAINING_RANGE_SCENE_PATH := "res://scenes/TrainingRange3D.tscn"
 const EXPEDITION_LOADING_SCENE := "res://scenes/ExpeditionLoadingScreen.tscn"
 const EXPEDITION_TEST_LABELS := {"99": "远征99（测试）", "expedition_00": "远征00（测试）"}
 
-const AA_MODES := ["off", "fxaa", "msaa_2x", "msaa_4x", "msaa_8x", "taa"]
-const AA_LABELS := ["关闭", "FXAA（快速）", "MSAA 2×", "MSAA 4×", "MSAA 8×", "TAA（高档推荐）"]
+const AA_LABELS := {
+	"off": "关闭",
+	"fxaa": "FXAA（快速）",
+	"msaa_2x": "MSAA 2×",
+	"msaa_4x": "MSAA 4×",
+	"msaa_8x": "MSAA 8×",
+	"taa": "TAA（移动可能拖影）",
+}
 const SHADOW_MODES := ["low", "medium", "high"]
 const SHADOW_LABELS := ["低 · 1024", "中 · 2048", "高 · 4096（当前）"]
 const INDIRECT_DIFFUSE_MODES := ["low", "medium", "high"]
@@ -686,8 +692,10 @@ func _setup_graphics_controls() -> void:
 		"color_grading": $Center/Panel/Margin/GraphicsPage/Scroll/Grid/ColorGrading,
 		"scene_particles": $Center/Panel/Margin/GraphicsPage/Scroll/Grid/SceneParticles,
 	}
-	for index in AA_LABELS.size():
-		aa_option.add_item(AA_LABELS[index], index)
+	for mode in GraphicsSettingsManager.AA_MODES:
+		aa_option.add_item(AA_LABELS[mode])
+	var aa_hint := $Center/Panel/Margin/GraphicsPage/AASection/AAHint as Label
+	aa_hint.text = "默认：%s" % AA_LABELS[GraphicsSettingsManager.get_default_anti_aliasing()]
 	aa_option.item_selected.connect(_on_aa_selected)
 	for index in SHADOW_LABELS.size():
 		shadow_option.add_item(SHADOW_LABELS[index], index)
@@ -1159,14 +1167,16 @@ func _expedition_test_error(level_id: String, message: String) -> void:
 
 func _restore_high_defaults() -> void:
 	GraphicsSettingsManager.apply_high_quality_defaults()
-	status_label.text = "高档默认已恢复 · 设置已保存"
+	status_label.text = "已应用高档默认 · 抗锯齿：%s" % AA_LABELS[GraphicsSettingsManager.get_default_anti_aliasing()]
 
 
 func _on_aa_selected(index: int) -> void:
-	if _syncing_controls or index < 0 or index >= AA_MODES.size():
+	var modes := GraphicsSettingsManager.AA_MODES
+	if _syncing_controls or index < 0 or index >= modes.size():
 		return
-	GraphicsSettingsManager.set_value("anti_aliasing", AA_MODES[index])
-	status_label.text = "抗锯齿已切换为 %s · 设置已保存" % AA_LABELS[index]
+	var mode: String = modes[index]
+	GraphicsSettingsManager.set_value("anti_aliasing", mode)
+	status_label.text = "抗锯齿已切换为 %s" % AA_LABELS[mode]
 
 
 func _on_effect_toggled(enabled: bool, key: String) -> void:
@@ -1199,7 +1209,7 @@ func _on_graphics_settings_changed(_settings: Dictionary) -> void:
 func _sync_graphics_controls() -> void:
 	_syncing_controls = true
 	var settings := GraphicsSettingsManager.get_settings_snapshot()
-	var aa_index := AA_MODES.find(str(settings.get("anti_aliasing", "taa")))
+	var aa_index := GraphicsSettingsManager.AA_MODES.find(str(settings["anti_aliasing"]))
 	aa_option.select(maxi(0, aa_index))
 	var shadow_index := SHADOW_MODES.find(str(settings.get("shadow_quality", "high")))
 	shadow_option.select(maxi(0, shadow_index))

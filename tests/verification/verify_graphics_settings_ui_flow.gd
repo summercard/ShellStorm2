@@ -2,11 +2,13 @@ extends Node
 ## 高档画质、太阳间接漫反射、ESC画面设置、抗锯齿档位与0键性能面板验收。
 
 const PAUSE_SCENE: PackedScene = preload("res://assets/art/ui/pause_3d/ui_pause_overlay_screen.tscn")
+const SETTINGS_SCRIPT := preload("res://src/core/GraphicsSettingsManager.gd")
 
 
 func _ready() -> void:
 	var failures: Array[String] = []
 	var original := GraphicsSettingsManager.get_settings_snapshot()
+	_verify_antialiasing_config(failures)
 	_verify_environment_switches(failures)
 	_verify_indirect_diffuse_quality_modes(failures)
 	_verify_antialiasing_modes(failures)
@@ -15,6 +17,50 @@ func _ready() -> void:
 	for key in original.keys():
 		GraphicsSettingsManager.set_value(str(key), original[key], false)
 	_finish(failures)
+
+
+func _verify_antialiasing_config(failures: Array[String]) -> void:
+	# Exercise the real settings reader on a detached owner; no disk writes or
+	# mutations to the Autoload's registered environments.
+	var manager := SETTINGS_SCRIPT.new()
+	var config := ConfigFile.new()
+	var expected := "off" if OS.has_feature("mobile") else "msaa_2x"
+	manager._apply_loaded_settings(config)
+	if manager.get_value("anti_aliasing") != expected:
+		failures.append("缺少画质配置时没有使用本平台的非时域默认档")
+	config.set_value("graphics", "anti_aliasing", "taa")
+	config.set_value("graphics", "bloom", false)
+	config.set_value("graphics", "shadow_quality", "medium")
+	manager._apply_loaded_settings(config)
+	if manager.get_value("anti_aliasing") != expected:
+		failures.append("旧 TAA 配置没有回落到本平台的非时域默认档")
+	if manager.get_value("bloom") != false or manager.get_value("shadow_quality") != "medium":
+		failures.append("迁移旧 TAA 时改动了其他画质选择")
+	for mode in ["off", "fxaa", "msaa_2x", "msaa_4x", "msaa_8x"]:
+		config.set_value("graphics", "anti_aliasing", mode)
+		manager._apply_loaded_settings(config)
+		if manager.get_value("anti_aliasing") != mode:
+			failures.append("旧画质配置没有保留非 TAA 档位：%s" % mode)
+	config.set_value("graphics", "anti_aliasing", "taa")
+	config.set_value("graphics", "aa_policy_revision", 1)
+	manager._apply_loaded_settings(config)
+	if manager.get_value("anti_aliasing") != "taa":
+		failures.append("新版配置中主动选择的 TAA 没有保留")
+	var reloaded := SETTINGS_SCRIPT.new()
+	var saved_config := manager._build_settings_config()
+	reloaded._apply_loaded_settings(saved_config)
+	if saved_config.get_value("graphics", "aa_policy_revision", 0) != 1 or reloaded.get_value("anti_aliasing") != "taa":
+		failures.append("画质配置写入后无法区分玩家主动选择的 TAA 与旧默认值")
+	reloaded.free()
+	config.set_value("graphics", "aa_policy_revision", "invalid")
+	manager._apply_loaded_settings(config)
+	if manager.get_value("anti_aliasing") != expected:
+		failures.append("非法策略标记没有按旧配置处理")
+	config.set_value("graphics", "anti_aliasing", "invalid")
+	manager._apply_loaded_settings(config)
+	if manager.get_value("anti_aliasing") != expected:
+		failures.append("非法抗锯齿枚举没有回落到本平台默认档")
+	manager.free()
 
 
 func _verify_environment_switches(failures: Array[String]) -> void:
@@ -78,27 +124,20 @@ func _verify_indirect_diffuse_quality_modes(failures: Array[String]) -> void:
 
 func _verify_antialiasing_modes(failures: Array[String]) -> void:
 	var viewport := get_tree().root
-	for mode in GraphicsSettingsManager.AA_MODES:
+	var expected_msaa := {
+		"msaa_2x": Viewport.MSAA_2X,
+		"msaa_4x": Viewport.MSAA_4X,
+		"msaa_8x": Viewport.MSAA_8X,
+	}
+	# Start from TAA to catch a stale history flag left on when switching away.
+	for mode in ["taa", "msaa_2x", "msaa_4x", "msaa_8x", "fxaa", "off"]:
 		GraphicsSettingsManager.set_value("anti_aliasing", mode, false)
-		match mode:
-			"off":
-				if viewport.msaa_3d != Viewport.MSAA_DISABLED or viewport.use_taa:
-					failures.append("关闭抗锯齿后Viewport仍启用AA")
-			"fxaa":
-				if viewport.screen_space_aa != Viewport.SCREEN_SPACE_AA_FXAA:
-					failures.append("FXAA档没有写入Viewport")
-			"msaa_2x":
-				if viewport.msaa_3d != Viewport.MSAA_2X:
-					failures.append("MSAA 2x档没有写入Viewport")
-			"msaa_4x":
-				if viewport.msaa_3d != Viewport.MSAA_4X:
-					failures.append("MSAA 4x档没有写入Viewport")
-			"msaa_8x":
-				if viewport.msaa_3d != Viewport.MSAA_8X:
-					failures.append("MSAA 8x档没有写入Viewport")
-			"taa":
-				if not viewport.use_taa:
-					failures.append("TAA档没有写入Viewport")
+		if viewport.msaa_3d != expected_msaa.get(mode, Viewport.MSAA_DISABLED):
+			failures.append("%s 档的 MSAA 设置不正确" % mode)
+		if viewport.screen_space_aa != (Viewport.SCREEN_SPACE_AA_FXAA if mode == "fxaa" else Viewport.SCREEN_SPACE_AA_DISABLED):
+			failures.append("%s 档的屏幕空间 AA 设置不正确" % mode)
+		if viewport.use_taa != (mode == "taa"):
+			failures.append("%s 档的时域 AA 设置不正确" % mode)
 
 
 func _verify_shadow_quality_modes(failures: Array[String]) -> void:
@@ -127,6 +166,11 @@ func _verify_pause_and_performance_ui(failures: Array[String]) -> void:
 	var grid := pause.get_node("Center/Panel/Margin/GraphicsPage/Scroll/Grid") as GridContainer
 	if aa_option.item_count != 6:
 		failures.append("抗锯齿界面没有提供6档调节")
+	else:
+		var aa_hint := graphics_page.get_node("AASection/AAHint") as Label
+		var default_label := "关闭" if OS.has_feature("mobile") else "MSAA 2×"
+		if not aa_hint.text.contains(default_label) or not aa_option.get_item_text(5).contains("拖影"):
+			failures.append("设置页没有正确标注默认抗锯齿和 TAA 的移动拖影风险")
 	if grid.get_child_count() != 10:
 		failures.append("画面设置没有提供完整的10项效果控制")
 	for child in grid.get_children():
