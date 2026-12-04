@@ -389,6 +389,7 @@ core_scenes=(
   verify_base99_remaining_facilities_v021
   verify_3d_performance_budget
   verify_performance_runtime_complete
+  verify_world_presentation_queue
   verify_graphics_settings_ui_flow
   verify_gamepad_input_flow
   verify_pause_game_save_reset_flow

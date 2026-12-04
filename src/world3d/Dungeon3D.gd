@@ -386,6 +386,7 @@ const SceneColorGrading = preload("res://src/postfx/SceneColorGrading.gd")
 var run_seed := 1
 var _run_id := ""
 var _rng := RandomNumberGenerator.new()
+const PRESENTATION_QUEUE := preload("res://src/world3d/WorldPresentationQueue3D.gd")
 var _rooms: Array[DungeonRoom3D] = []
 var _room_by_id: Dictionary = {}
 var _records: Array[Dictionary] = []
@@ -860,6 +861,7 @@ func release_loading_scene() -> void:
 
 
 func _ready() -> void:
+	PRESENTATION_QUEUE.install(self, player)
 	_install_fate_tutorial()
 	_install_run_vending_tutorial()
 	_begin_expedition_loading_if_active()
@@ -3912,11 +3914,22 @@ func get_room_warmup_targets() -> Array[DungeonRoom3D]:
 ## 只读本局会经过盒编排的内容声明，不编排波次、不抽随机数、不预约身份。
 func _box_enemy_resource_plan(rooms: Array[DungeonRoom3D]) -> Dictionary:
 	var common := {}
-	for kind in EnemyWarmup.BASE_KINDS:
+	for kind in EnemyAvatar3D.common_warmup_kinds():
 		common[EnemyAvatar3D.formal_normal_scene_path_for(kind)] = true
 	var paths := {}
 	for room in rooms:
-		if room.authored_layout_peaceful or _room_has_encounter_trigger(room):
+		if room.authored_layout_peaceful:
+			continue
+		if _room_has_encounter_trigger(room):
+			for stage: Dictionary in room.encounter.get("stages", []):
+				for spec: Dictionary in stage.get("monsters", []):
+					var kind := str(spec.get("type", ""))
+					if kind == "strong_random":
+						var choices := MonsterVariants.all_variant_ids()
+						for candidate: String in (choices if not choices.is_empty() else STRONG_RANDOM_FALLBACK):
+							_add_enemy_and_recruits_resource_routes(paths, common, candidate)
+					elif MonsterInjector.is_authorable_enemy_type(kind):
+						_add_enemy_and_recruits_resource_routes(paths, common, kind)
 			continue
 		if room.room_type not in HOSTILE_ROOM_TYPES and room.room_type != "EVENT":
 			continue
@@ -3934,13 +3947,15 @@ func _box_enemy_resource_plan(rooms: Array[DungeonRoom3D]) -> Dictionary:
 					for kind: String in candidates:
 						if not MonsterInjector.is_authorable_enemy_type(kind):
 							continue
-						_add_box_enemy_resource_routes(paths, common, kind)
-						# A recruiter can use either body even if the room table doesn't
-						# list that recruit directly. Preview both, never pick a recruit here.
-						if CRT_RULES.PROFILES.get(kind, {}).get("crt_support", "") == "recruit":
-							for recruit: String in CRT_RULES.RECRUITS:
-								_add_box_enemy_resource_routes(paths, common, recruit)
+						_add_enemy_and_recruits_resource_routes(paths, common, kind)
 	return paths
+
+
+static func _add_enemy_and_recruits_resource_routes(paths: Dictionary, common: Dictionary, kind: String) -> void:
+	_add_box_enemy_resource_routes(paths, common, kind)
+	if CRT_RULES.PROFILES.get(kind, {}).get("crt_support", "") == "recruit":
+		for recruit: String in CRT_RULES.RECRUITS:
+			_add_box_enemy_resource_routes(paths, common, recruit)
 
 
 static func _add_box_enemy_resource_routes(paths: Dictionary, common: Dictionary, kind: String) -> void:

@@ -1094,6 +1094,9 @@ var _separation_push := Vector3.ZERO
 var _separation_phase := -1
 ## Host 承诺入树后在同一同步块完整 configure；只省掉首次默认 Avatar 的构建。
 var _configure_after_ready := false
+var _body_attachment_pending := false
+const BODY_PRESENTATION_SLOT := &"enemy_body"
+const BODY_PRESENTATION_QUEUE := preload("res://src/world3d/WorldPresentationQueue3D.gd")
 
 @onready var avatar: EnemyAvatar3D = $Avatar
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
@@ -1311,7 +1314,8 @@ static func profile_for(kind: String) -> Dictionary:
 	return out
 
 
-func apply_profile(kind: String, build_visual := true) -> void:
+func apply_profile(kind: String, build_visual := true, defer_body := false) -> void:
+	_body_attachment_pending = defer_body
 	if chest_mimic_combat != null:
 		chest_mimic_combat.cancel()
 		if is_instance_valid(chest_mimic_combat.visual):
@@ -1376,7 +1380,7 @@ func apply_profile(kind: String, build_visual := true) -> void:
 		collision_shape.shape = shape
 		collision_shape.position.y = shape.height * 0.5
 	if build_visual and avatar != null:
-		avatar.configure(enemy_kind)
+		avatar.configure(enemy_kind, not defer_body)
 		avatar.set_ambush_revealed(enemy_kind != "ambusher" or _ambush_triggered)
 	_apply_presentation_scale()
 	_ensure_overhead_health_bar()
@@ -1502,7 +1506,17 @@ func configure_from_enemy_data(data: Dictionary, prepared_elite_visual: Node3D =
 	_variant_scale_multiplier = 1.0
 	var kind := str(data.get("enemy_type", enemy_kind))
 	var chest_mimic := kind == "egt_mimic" and bool(data.get("chest_mimic", false))
-	apply_profile(kind, not chest_mimic)
+	var queue := BODY_PRESENTATION_QUEUE.find_for(self)
+	# Specialized bodies may drive hit volumes, origin sockets, power or authored timing.
+	var defer_body := queue != null and bool(queue.get("enabled")) and not chest_mimic \
+		and kind != "boss" and not CRT.PROFILES.has(kind) and not CRT.WAKE_VISUALS.has(kind) \
+		and not bool(data.get("is_elite", false)) and not bool(data.get("narrative_spawned", false)) \
+		and not bool(data.get("narrative_stationary", false)) and not bool(data.get("body_presentation_required", false)) \
+		and str(data.get("presentation_scene", "")).is_empty() \
+		and EnemyAvatar3D.can_attach_without_loading(kind)
+	if queue != null:
+		queue.cancel(self, BODY_PRESENTATION_SLOT)
+	apply_profile(kind, not chest_mimic, defer_body)
 	if chest_mimic:
 		chest_mimic_combat = (load(CHEST_MIMIC_COMBAT_PATH) as GDScript).new(self)
 		_disguised = false
@@ -1599,6 +1613,41 @@ func configure_from_enemy_data(data: Dictionary, prepared_elite_visual: Node3D =
 		_ensure_elite_hit_volumes()
 	_ensure_overhead_health_bar()
 	health_changed.emit(self, current_hp, max_hp)
+	if _body_attachment_pending:
+		var footprint := EnemyAvatar3D.get_footprint_profile(enemy_kind)
+		# Conservative visual bounds, not the narrower collision shape.
+		var radius := maxf(1.6, float(footprint.get("radius", 0.8)) * 2.0)
+		var height := maxf(3.0, float(footprint.get("height", 1.2)) * 2.0)
+		var bounds := AABB(Vector3(-radius, -0.5, -radius), Vector3(2.0 * radius, height + 0.5, 2.0 * radius))
+		queue.submit(self, BODY_PRESENTATION_SLOT, bounds, ensure_body_presentation, _body_can_be_seen)
+
+
+func _body_can_be_seen() -> bool:
+	return _body_attachment_pending and process_mode != Node.PROCESS_MODE_DISABLED \
+		and ai_state != "dead" and not _crt_revive_pending
+
+
+## A consumer that needs the actual model (hit feedback / terminal animation)
+## may promote it immediately without reconfiguring the actor or replaying events.
+func ensure_body_presentation() -> void:
+	if not _body_attachment_pending or not is_instance_valid(avatar) or is_queued_for_deletion():
+		return
+	_body_attachment_pending = false
+	var queue := BODY_PRESENTATION_QUEUE.find_for(self)
+	if queue != null:
+		queue.cancel(self, BODY_PRESENTATION_SLOT)
+	avatar.attach_body()
+	avatar.set_ai_state(ai_state)
+	if ai_state == "death_warning":
+		avatar.sync_death_warning(_state_time, _death_warning_duration_sec)
+	else:
+		_sync_ordinary_body(0.0)
+	_ensure_overhead_health_bar()
+
+
+func _flash_body_hit(play_hit_pose := true, damage_confirmed := false) -> void:
+	ensure_body_presentation()
+	avatar.flash_hit(play_hit_pose, damage_confirmed)
 
 
 ## 取关卡级 AI 参数（`monster_ai`，由 `MonsterInjector._ai_overrides()` 随配置下发）。
@@ -2141,12 +2190,7 @@ func _process(delta: float) -> void:
 			avatar.sync_elite_presentation(arms_taker_combat.presentation_context())
 			_ensure_elite_hit_volumes()
 		else:
-			var motion := get_real_velocity()
-			var speed := Vector2(motion.x, motion.z).length()
-			var pose_state := ai_state
-			if ai_state == "chase" and speed <= 0.05 and _uses_stationary_zombie_melee():
-				pose_state = "idle"
-			avatar.sync_presentation(pose_state, _state_time, speed, _telegraph_duration(), _recovery_duration(), get_effective_move_speed(), delta)
+			_sync_ordinary_body(delta)
 		_sync_animated_hit_volumes()
 	_tick_overhead_health_bar_delay(delta)
 	# 已加载但尚未进入近距离 AI 圈的怪物仍需低成本监听真实受光刺激。
@@ -2154,6 +2198,17 @@ func _process(delta: float) -> void:
 	if _runtime_ai_active or ai_state == "dead" or illumination_sensor == null or _narrative_holds_combat():
 		return
 	illumination_sensor.tick(delta)
+
+
+func _sync_ordinary_body(delta: float) -> void:
+	if _body_attachment_pending:
+		return
+	var motion := get_real_velocity()
+	var speed := Vector2(motion.x, motion.z).length()
+	var pose_state := ai_state
+	if ai_state == "chase" and speed <= 0.05 and _uses_stationary_zombie_melee():
+		pose_state = "idle"
+	avatar.sync_presentation(pose_state, _state_time, speed, _telegraph_duration(), _recovery_duration(), get_effective_move_speed(), delta)
 
 
 func _ensure_monitor_hit_volumes() -> void:
@@ -4322,7 +4377,7 @@ func _begin_blink_telegraph(cfg: Dictionary) -> void:
 		return
 	_blink_telegraph = lead
 	# 复用受击闪白通道：模型闪一下 = "它要闪了"，不新增特效资产。
-	avatar.flash_hit()
+	_flash_body_hit()
 
 
 ## 真正位移，并开始计冷却。
@@ -4562,7 +4617,7 @@ func _reveal_disguise() -> void:
 		return
 	_disguised = false
 	_blink_timer = 0.0
-	avatar.flash_hit()
+	_flash_body_hit()
 
 
 ## 立刻现形（外部调用口，2026-10-30 宝箱拟态用）。
@@ -4667,7 +4722,7 @@ func _tick_egt_grab(delta: float) -> void:
 			if _grab_timer <= 0.0 and is_instance_valid(_target):
 				_grab_state = "telegraph"
 				_grab_timer = float(cfg.get("telegraph_sec", 0.8))
-				avatar.flash_hit()
+				_flash_body_hit()
 		"telegraph":
 			_hold_hover(hover_height)
 			_grab_timer = maxf(0.0, _grab_timer - delta)
@@ -4716,7 +4771,7 @@ func _begin_grab() -> void:
 		return
 	_grab_state = "telegraph"
 	_grab_timer = float((spec as Dictionary).get("telegraph_sec", 0.8))
-	avatar.flash_hit()
+	_flash_body_hit()
 
 
 ## 把玩家从当前点**抛向远离抓握大师的方向**。伤害为 0，只做位移与击退。
@@ -5044,7 +5099,7 @@ func take_damage(amount: int, critical := false, hit_direction := Vector3.ZERO, 
 	if _disguised:
 		_reveal_disguise()
 	if _is_egt_invulnerable():
-		avatar.flash_hit()
+		_flash_body_hit()
 		_spawn_effect("VFX-IMPACT-3D", 0.82)
 		return
 	# 受伤窗口：`interrupt` 用它判断「自己受伤就中断施法」（枪歌者）。
@@ -5058,7 +5113,7 @@ func take_damage(amount: int, critical := false, hit_direction := Vector3.ZERO, 
 			_target.call("take_damage", maxi(1, int(amount * 0.35)), false, -hit_direction)
 	if not wall_crushed and enemy_kind == "shielded" and not _bypass_shield_once and hit_direction.dot(-global_basis.z) < -0.15:
 		if randf() < 0.15:
-			avatar.flash_hit()
+			_flash_body_hit()
 			_spawn_effect("VFX-IMPACT-3D", 0.82)
 			return
 		applied = maxi(1, int(applied * 0.32))
@@ -5073,7 +5128,7 @@ func take_damage(amount: int, critical := false, hit_direction := Vector3.ZERO, 
 	_update_boss_phase()
 	_last_hit_direction = hit_direction
 	_hit_knockback = maxf(0.0, hit_knockback)
-	avatar.flash_hit(true, previous_hp > current_hp)
+	_flash_body_hit(true, previous_hp > current_hp)
 	# 只留一处飘字。历史上这里还有一行 `_spawn_effect("VFX-DAMAGE-NUMBER-3D", 0.72)`
 	# 与下一行双发：它不带 context.text_value ⇒ 飘出一个 "0"（2026-09-21 审计 P0-1）。
 	_spawn_damage_number(applied, critical, _damage_element)
@@ -5117,7 +5172,7 @@ func take_projectile_damage(
 	if _disguised:
 		_reveal_disguise()
 	if _is_egt_invulnerable():
-		avatar.flash_hit()
+		_flash_body_hit()
 		_spawn_effect("VFX-IMPACT-3D", 0.82)
 		return
 	if is_instance_valid(attacker):
@@ -5244,7 +5299,7 @@ func _tick_fate_statuses(delta: float) -> void:
 			var applied := maxi(1, int(round(float(state["damage"]) * float(state["ratio"]) * int(state["stacks"]) * ticks)))
 			current_hp = maxi(0, current_hp - applied)
 			health_changed.emit(self, current_hp, max_hp)
-			avatar.flash_hit(false, true)
+			_flash_body_hit(false, true)
 			_spawn_damage_number(applied, false, "poison" if str(key).begins_with("poison") else "fire")
 			if current_hp <= 0:
 				var source: Variant = state["source"]
@@ -5279,7 +5334,7 @@ func _tick_damage_over_time(delta: float) -> void:
 	var applied := maxi(1, int(ceil(float(_dot_damage) * 0.2)))
 	current_hp = maxi(0, current_hp - applied)
 	health_changed.emit(self, current_hp, max_hp)
-	avatar.flash_hit(true, true)
+	_flash_body_hit(true, true)
 	_spawn_damage_number(applied, false)
 	if current_hp <= 0:
 		_die(DeathCause.LETHAL_DAMAGE)
@@ -5706,6 +5761,9 @@ func _on_illumination_state_changed(previous: String, current: String, context: 
 
 
 func _on_tree_exiting() -> void:
+	var queue := BODY_PRESENTATION_QUEUE.find_for(self)
+	if queue != null:
+		queue.cancel(self, BODY_PRESENTATION_SLOT)
 	if MonsterAIManager != null:
 		MonsterAIManager.unregister_enemy(self)
 
@@ -6459,6 +6517,8 @@ func _die(cause := DeathCause.OTHER, immediate := false) -> void:
 func _commit_death() -> void:
 	if ai_state in ["dead", "defeated"] or _elite_defeat_active:
 		return
+	# Keep formal death duration and same-frame model queries even for a direct scripted kill.
+	ensure_body_presentation()
 	if boss_defeat_handoff.is_valid() and bool(boss_defeat_handoff.call(self)):
 		_clear_fate_visuals()
 		transition_to("dead")
@@ -6655,6 +6715,7 @@ func hit_effect_size_scale() -> float:
 ## 连怪体中心都与命中点重合时原样返回（不动比乱动安全）。
 ## ⚠ 只对怪调用：墙面 / 掩体不存在「模型比碰撞盒小」的问题。
 func hit_effect_anchor(hit_point: Vector3, surface_normal: Vector3) -> Vector3:
+	ensure_body_presentation()
 	var outward := surface_normal
 	if outward.length_squared() < 0.0001:
 		outward = hit_point - global_position

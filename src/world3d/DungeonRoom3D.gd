@@ -3710,9 +3710,9 @@ func _build_shell() -> void:
 		set_meta("procedural_floor_skipped", true)
 	else:
 		_spawn_prefab("Floor", FLOOR_PREFAB, Vector3(0, -0.18, 0), Vector3(dimensions.x, 0.36, dimensions.y), _floor_material)
-		_spawn_prefab("FloorInset", FLOOR_INSET_PREFAB, Vector3(0, 0.012, 0), Vector3(dimensions.x * 0.80, 0.025, dimensions.y * 0.80), _material(theme.floor_color.lightened(0.055), 0.04, 0.94))
+		_spawn_floor_decoration("FloorInset", FLOOR_INSET_PREFAB, Vector3(0, 0.012, 0), Vector3(dimensions.x * 0.80, 0.025, dimensions.y * 0.80), _material(theme.floor_color.lightened(0.055), 0.04, 0.94))
 		for x in range(-int(dimensions.x * 0.4), int(dimensions.x * 0.4), 3):
-			_spawn_prefab("FloorSeam", FLOOR_SEAM_PREFAB, Vector3(float(x), 0.03, 0), Vector3(0.025, 0.018, dimensions.y * 0.76), _trim_material)
+			_spawn_floor_decoration("FloorSeam", FLOOR_SEAM_PREFAB, Vector3(float(x), 0.03, 0), Vector3(0.025, 0.018, dimensions.y * 0.76), _trim_material)
 	if size_class == "rooftop":
 		_build_rooftop_shell(dimensions)
 		return
@@ -9406,6 +9406,21 @@ func _on_service_activated(station: ServiceStation3D) -> void:
 
 # —— prefab 通用入口：实例化 + 设位置/缩放/材质
 # 预制体内部 mesh/collision 已经是 1×1×1 或真实参考尺寸，scale 整体传递到子节点。
+const ROOM_PRESENTATION_QUEUE := preload("res://src/world3d/WorldPresentationQueue3D.gd")
+
+
+func _spawn_floor_decoration(node_name: String, prefab: PackedScene, point: Vector3, size: Vector3, material: StandardMaterial3D) -> void:
+	var queue := ROOM_PRESENTATION_QUEUE.find_for(self)
+	if queue == null:
+		_spawn_prefab(node_name, prefab, point, size, material)
+		return
+	# Both floor-decoration prefabs are centered unit boxes. The structural
+	# FloorBody and its shadow remain on the immediate path above.
+	var bounds := AABB(point - size * 0.5, size)
+	var slot := StringName("%s:%s" % [node_name, point])
+	queue.submit(self, slot, bounds, _spawn_prefab.bind(node_name, prefab, point, size, material))
+
+
 func _spawn_prefab(node_name: String, prefab: PackedScene, position: Vector3, scale_vec: Vector3, material: StandardMaterial3D) -> Node3D:
 	if prefab == null:
 		push_error("DungeonRoom3D: missing prefab for %s" % node_name)

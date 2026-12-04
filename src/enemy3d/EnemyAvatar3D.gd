@@ -347,14 +347,39 @@ const EYE_SOCKET_NODE_NAME := "StrongEyeSocket3D"
 const EYE_BONE_NAME := "Head"
 
 
-func configure(kind: String) -> void:
+static func common_warmup_kinds() -> Array[String]:
+	var kinds: Array[String] = []
+	var seen := {}
+	for kind: String in FORMAL_NORMAL_SCENES:
+		var path := formal_normal_scene_path_for(kind)
+		if not path.is_empty() and not seen.has(path):
+			seen[path] = true
+			kinds.append(kind)
+	return kinds
+
+
+static func can_attach_without_loading(kind: String) -> bool:
+	var path := formal_normal_scene_path_for(kind)
+	return path.is_empty() or _scene_cache.has(path) or ResourceLoader.has_cached(path)
+
+
+func configure(kind: String, build_now := true) -> void:
 	# 别名先解析：`egt_*` 这类「借用别人资产的复刻怪」要在 `known` 判定之前落地，
 	# 否则会被下面的 else 分支静默换成 melee_chaser（本表存在的理由见 PROXY_ASSET_KIND 注释）。
 	var asset_kind := resolve_asset_kind(kind)
 	var known := COLORS.has(asset_kind) or MonsterVariants.is_variant(asset_kind)
 	enemy_kind = kind if known else "melee_chaser"
 	_base_kind = _base_kind_for_asset(asset_kind)
-	_rebuild()
+	_rebuild(build_now)
+
+
+func is_body_attached() -> bool:
+	return is_instance_valid(_root)
+
+
+func attach_body() -> void:
+	if not is_body_attached():
+		_rebuild()
 
 
 func configure_boss_content(content_id: String) -> bool:
@@ -408,6 +433,8 @@ func configure_elite_content(content_id: String, asset_id: String, scene_path: S
 
 func set_ai_state(state_id: String) -> void:
 	ai_state = state_id
+	if is_instance_valid(_tell_ring):
+		_tell_ring.visible = state_id == "telegraph" and not has_animated_boss()
 	if state_id == "dormant":
 		_damage_flash.clear()
 	if state_id == "attack" and enemy_kind == "crt_shooter" and _crt_skeletal != null \
@@ -494,8 +521,9 @@ func get_component_snapshot() -> Dictionary:
 		# 「kind 是变种、但外观/碰撞确实取自原怪」。
 		"base_kind": _base_kind,
 		"ai_state": ai_state,
-		"components": ["skeletal_model", "state_vfx"] if has_formal_normal() else ["core", "shell", "appendages", "state_vfx"],
-		"component_count": 2 if has_formal_normal() else 4,
+		"body_attached": is_body_attached(),
+		"components": [] if not is_body_attached() else (["skeletal_model", "state_vfx"] if has_formal_normal() else ["core", "shell", "appendages", "state_vfx"]),
+		"component_count": 0 if not is_body_attached() else (2 if has_formal_normal() else 4),
 		"formal_normal_asset": has_formal_normal(),
 		"presentation": _formal_normal_root.get_presentation_snapshot() if has_formal_normal() else {},
 		"elite_presentation": (
@@ -504,7 +532,7 @@ func get_component_snapshot() -> Dictionary:
 				and _formal_elite_root.has_method("get_presentation_snapshot")
 			else {}
 		),
-		"procedural_pose": not has_formal_normal() and not has_animated_boss() and not has_animated_elite(),
+		"procedural_pose": is_body_attached() and not has_formal_normal() and not has_animated_boss() and not has_animated_elite(),
 		"boss_presentation": _formal_boss_root.get_presentation_snapshot() if has_animated_boss() else {},
 		"footprint": get_footprint_profile(enemy_kind),
 		"ambush_revealed": _ambush_revealed,
@@ -571,7 +599,7 @@ func _process(delta: float) -> void:
 		_core_material.emission_energy_multiplier = pulse
 
 
-func _rebuild() -> void:
+func _rebuild(build_now := true) -> void:
 	_damage_flash.clear()
 	_crt_visual = null
 	_crt_animation = null
@@ -581,8 +609,15 @@ func _rebuild() -> void:
 	_crt_power_visual_phase = "off"
 	_crt_walk_time = 0.0
 	for child in get_children():
+		remove_child(child)
 		child.queue_free()
-	_root = Node3D.new()
+	_root = null
+	_core = null
+	_shell = null
+	_appendages = null
+	_tell_ring = null
+	_shell_material = null
+	_core_material = null
 	_formal_boss_root = null
 	_formal_elite_root = null
 	_formal_normal_root = null
@@ -595,6 +630,9 @@ func _rebuild() -> void:
 	_eye_pending = false
 	_elite_content_id = ""
 	_elite_presentation_asset_id = ""
+	if not build_now:
+		return
+	_root = Node3D.new()
 	_root.name = "VisualRoot"
 	add_child(_root)
 	# 颜色优先取**怪种本身**，没登记才回退基类。
@@ -645,6 +683,7 @@ func _rebuild() -> void:
 	ring_mesh.material = _material(Color(1.0, 0.20, 0.08, 0.76), 0.0, 0.55, true, true)
 	_tell_ring = MeshInstance3D.new()
 	_tell_ring.name = "StateVFX"
+	_tell_ring.visible = ai_state == "telegraph"
 	_tell_ring.position.y = 0.055
 	_tell_ring.mesh = ring_mesh
 	_tell_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON

@@ -2065,6 +2065,10 @@
         },
         {
           "kind": "scene",
+          "id": "verify_world_presentation_queue"
+        },
+        {
+          "kind": "scene",
           "id": "verify_performance_runtime_complete"
         },
         {

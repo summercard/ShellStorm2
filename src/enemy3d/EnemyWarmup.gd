@@ -53,10 +53,6 @@ extends RefCounted
 ## 都不可能被看见，同时避免与房间几何/遮挡判断产生任何交互。
 const WARM_OFFSET := Vector3(0.0, -1200.0, 0.0)
 
-## 正式模型的四个原生怪种，也是**全部关卡**的预热集合。
-## 别名解析见 `EnemyAvatar3D.resolve_asset_kind`。
-const BASE_KINDS: Array[String] = ["melee_chaser", "ranged_caster", "fat_zombie03", "exploder"]
-
 const AVATAR_SCRIPT := preload("res://src/enemy3d/EnemyAvatar3D.gd")
 const CRT := preload("res://src/enemy3d/CrtEnemyRules.gd")
 const CRT_DRAW_BUDGET_MS := 8000
@@ -270,7 +266,9 @@ static func spawn_probe(stage: Node3D, kind: String) -> Node3D:
 ##
 ## `stage` 必须是一个**已经在场景树里、且它的 world_3d 是可见的**节点
 ## （加载页里传当前关卡场景根）。传 null 或未入树时会静默跳过。
-static func warm_avatars(stage: Node3D, kinds: Array = BASE_KINDS) -> void:
+static func warm_avatars(stage: Node3D, kinds: Array = []) -> void:
+	if kinds.is_empty():
+		kinds = AVATAR_SCRIPT.common_warmup_kinds()
 	if stage == null or not is_instance_valid(stage) or not stage.is_inside_tree():
 		return
 	var tree := stage.get_tree()

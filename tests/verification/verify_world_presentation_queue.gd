@@ -1,0 +1,177 @@
+extends Node3D
+
+const QUEUE := preload("res://src/world3d/WorldPresentationQueue3D.gd")
+const ENEMY := preload("res://assets/art/enemies/enemy_3d/enm_ecosystem_kit_root_top3d_v001.tscn")
+const ROOM := preload("res://assets/art/environments/dungeon_3d/env_dungeon_runtime_kit_top3d.tscn")
+const BOX := AABB(Vector3(-0.2, -0.2, -0.2), Vector3(0.4, 0.4, 0.4))
+var _failures: Array[String] = []
+var _checks := 0
+var _hits := 0
+var _settled := 0
+
+
+func _ready() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var isolated := OS.get_environment("PROFILE_ROOT").replace("\\", "/")
+	var actual := OS.get_user_data_dir().replace("\\", "/")
+	var suite_dir := OS.get_environment("SHELLSTORM_VERIFICATION_USER_DIR_NAME")
+	var isolated_profile := not isolated.is_empty() and actual.begins_with(isolated + "/")
+	var isolated_suite := suite_dir.begins_with("ShellStorm2Verification_") and actual.get_file() == suite_dir
+	if not isolated_profile and not isolated_suite:
+		push_error("Presentation verification needs an isolated user directory before startup")
+		get_tree().quit(2)
+		return
+	var camera := Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = 8.0
+	add_child(camera)
+	camera.make_current()
+	QUEUE.install(self)
+	var queue := get_node(QUEUE.NODE_NAME)
+	queue.set("enabled", true)
+	queue.process_mode = Node.PROCESS_MODE_DISABLED  # Clock the same process entry deterministically.
+	var frustum := camera.get_frustum()
+	_check(QUEUE.classify_bounds(frustum, _bounds_at(Vector3(0, 0, -10))) == QUEUE.REQUIRED, "center is required")
+	_check(QUEUE.classify_bounds(frustum, _bounds_at(Vector3(0, 6, -10))) == QUEUE.PREFETCH, "expanded frustum prepares a border object")
+	_check(QUEUE.classify_bounds(frustum, _bounds_at(Vector3(0, 20, -10))) == QUEUE.OUTSIDE, "far object remains outside")
+	_check(QUEUE.classify_bounds(frustum, _bounds_at(Vector3(0, 0, 10))) == QUEUE.OUTSIDE, "behind camera remains outside")
+
+	var copies := EnemyAvatar3D.common_warmup_kinds()
+	var distinct := {}
+	for kind in copies:
+		distinct[EnemyAvatar3D.formal_normal_scene_path_for(kind)] = true
+	_check(distinct.size() == copies.size() and not distinct.is_empty(), "warmup uses distinct formal routes")
+	var probe := EnemyWarmup.spawn_probe(self, "melee_chaser")
+	probe.free()
+	for n in range(5):
+		var anchor := Node3D.new()
+		anchor.position = Vector3(float(n) * 0.2, 6, -10)
+		add_child(anchor)
+		queue.submit(anchor, &"decor", BOX, func(): _hits += 1)
+	queue._process(0.0)
+	_check(_hits == 2 and queue.get_snapshot().pending == 3, "prefetch budget applies across anchors")
+	camera.position.y = 6.0
+	queue._process(0.0)
+	_check(_hits == 5 and queue.get_snapshot().required == 3, "camera jump serves newly visible work immediately")
+	camera.position.y = 0.0
+
+	# Player-centered prefetch works even when a cutaway is looking elsewhere.
+	var focus := Node3D.new()
+	focus.position = Vector3(60, 0, -10)
+	add_child(focus)
+	queue.set_focus(focus)
+	var nearby := Node3D.new()
+	var upstairs := Node3D.new()
+	nearby.position = focus.position + Vector3(10, 0, 0)
+	upstairs.position = focus.position + Vector3(0, 12, 0)
+	add_child(nearby)
+	add_child(upstairs)
+	queue.submit(nearby, &"decor", BOX, func(): _hits += 1)
+	queue.submit(upstairs, &"decor", BOX, func(): _hits += 10)
+	queue._process(0.0)
+	_check(_hits == 6 and queue.get_snapshot().prefetched == 1, "off-camera player prepares nearby same-floor presentation")
+	_check(queue.get_snapshot().pending == 1, "other floor does not prefetch just because XZ is nearby")
+	focus.position.y += 12.0
+	queue._process(0.0)
+	_check(_hits == 16 and queue.get_snapshot().pending == 0, "prefetch range moves with player rather than camera")
+	camera.position = Vector3(0, 10, 0)
+	camera.rotation_degrees.x = -90.0
+	var small_radius := QUEUE.screen_ground_radius(camera, 0.0)
+	camera.size = 16.0
+	_check(small_radius > 0.0 and QUEUE.screen_ground_radius(camera, 0.0) > small_radius * 1.9, "ground coverage follows zoom")
+	camera.size = 8.0
+	camera.position = Vector3.ZERO
+	camera.rotation_degrees.x = 0.0
+	focus.free()
+
+	var room := ROOM.instantiate() as DungeonRoom3D
+	room.configure({"room_id": "probe", "room_type": "COMBAT", "size_class": "small"})
+	room.position = Vector3(120, 0, -15)
+	add_child(room)
+	room.ensure_shell_built()
+	_check(room.find_child("FloorBody", true, false) is StaticBody3D, "floor support exists before decoration")
+	queue._process(0.0)
+	_check(room.find_child("FloorInset", true, false) == null, "far room does not attach decoration")
+	camera.position = Vector3(120, 10, -15)
+	camera.rotation_degrees.x = -90
+	queue._process(0.0)
+	_check(room.find_child("FloorInset", true, false) != null, "room decoration attached on camera arrival")
+	room.free()
+	queue._process(0.0)
+	_check(queue.get_snapshot().pending == 0, "room teardown drops its pending decorations")
+	camera.position = Vector3(0, 0, 0)
+	camera.rotation_degrees.x = 0
+
+	var enemy := _spawn("melee_chaser", Vector3(50, -0.6, -10))
+	var hp := enemy.current_hp
+	var pre_state := enemy.export_runtime_state()
+	_check(not enemy.avatar.is_body_attached() and enemy.collision_layer != 0 and enemy.is_runtime_ai_active(), "gameplay body active with no visual nodes")
+	queue._process(0.0)
+	_check(not enemy.avatar.is_body_attached() and queue.get_snapshot().pending == 1, "outside enemy remains queued")
+	camera.position.x = enemy.position.x
+	queue._process(0.0)
+	_check(enemy.avatar.has_formal_normal(), "original skeletal model attaches in view")
+	_check(enemy.current_hp == hp and enemy.export_runtime_state() == pre_state, "attaching changes no saved gameplay state")
+	var mesh := enemy.avatar.find_children("*", "MeshInstance3D", true, false)
+	_check(not mesh.is_empty(), "formal model contains real mesh")
+	if DisplayServer.get_name() != "headless":
+		enemy.set_physics_process(false)
+		var before := Engine.get_frames_drawn()
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		_check(Engine.get_frames_drawn() > before and get_viewport().get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME) > 0, "real renderer draws attached model")
+	camera.position = Vector3.ZERO
+	queue._process(0.0)
+	_check(enemy.avatar.has_formal_normal(), "no churn when camera leaves")
+	enemy.free()
+
+	var far := _spawn("melee_chaser", Vector3(80, 0, -10))
+	var restored_hp := far.current_hp - 2
+	var saved := far.export_runtime_state()
+	saved["hp"] = restored_hp
+	_check(far.import_runtime_state(saved) and not far.avatar.is_body_attached() and far.current_hp == restored_hp, "snapshot restores gameplay before any model attachment")
+	var surviving_hp := far.current_hp
+	far.take_damage(1)
+	_check(far.avatar.has_formal_normal() and far.current_hp == surviving_hp - 1, "first hit preserves feedback and damage")
+	far.killed.connect(func(_enemy, _data): _settled += 1)
+	far.take_damage(far.current_hp)
+	_check(_settled == 1 and far.ai_state == "dead", "ordinary death settles exactly once")
+	var discarded := _spawn("summoner", Vector3(120, 0, -10))
+	_check(not discarded.avatar.is_body_attached(), "different presentation family needs no per-kind case")
+	discarded.free()
+	queue._process(0.0)
+	_check(queue.get_snapshot().pending == 0, "exit cancels visual lease")
+	var crt := _spawn("crt_shooter", Vector3(120, 0, -10))
+	_check(crt.avatar.is_body_attached() and crt.avatar.get_crt_clip() != &"", "bone-dependent CRT remains eager")
+	crt.free()
+	queue.set("enabled", false)
+	var eager := _spawn("melee_chaser", Vector3(120, 0, -10))
+	_check(eager.avatar.has_formal_normal(), "disabled queue returns eager behavior")
+	eager.free()
+	for failure in _failures:
+		push_error(failure)
+	print("WORLD_PRESENTATION %d/%d renderer=%s" % [_checks - _failures.size(), _checks, DisplayServer.get_name()])
+	get_tree().quit(0 if _failures.is_empty() else 1)
+
+
+func _spawn(kind: String, point: Vector3) -> Enemy3D:
+	var enemy := ENEMY.instantiate() as Enemy3D
+	enemy.stage_configure_after_ready()
+	enemy.position = point
+	add_child(enemy)
+	enemy.configure_from_enemy_data({"enemy_type": kind, "persistent_id": kind})
+	enemy.set_runtime_active(true, true)
+	return enemy
+
+
+func _bounds_at(point: Vector3) -> AABB:
+	return AABB(BOX.position + point, BOX.size)
+
+
+func _check(condition: bool, message: String) -> void:
+	_checks += 1
+	if not condition:
+		_failures.append(message)

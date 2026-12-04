@@ -33,5 +33,6 @@
 - 系统箭头可见性只有 `PointerPolicy`（autoload）一处裁决，玩法档必须 `CONFINED_HIDDEN`（`HIDDEN`/`CAPTURED` 会让鼠标绝对坐标停更，瞄准死）。**只写 mouse_mode 隐不掉光标**（macOS 内嵌游戏面板下 OS 光标归编辑器窗口，实测读回 4 但箭头仍在）：必须同时 `set_custom_mouse_cursor(16×16 全透明, 全部 17 个 CursorShape)` 并在 UI 出现时还原。世界准星与箭头互斥。新增玩法场景要加入 `PointerPolicy.PROVIDER_GROUP`（`"pointer_cursor_provider"`）并实现 `wants_pointer_cursor()`。
 
 ## 已确认结论
+- 近屏挂接以主角为中心，范围比当前地面屏占大一圈；实际镜头做当帧兜底。新普通怪沿用正式表现路由，不另添调度/预热表；门禁、碰撞、导航、灯光、清房不依赖视觉队列。
 - 收租人战败事务（2026-11-08）正式专项已通过；旧性能日志中的 UID 警告不代表当前专项失败。
 - 远征03真实渲染修复后稳态约 13 ms GPU，剩余长帧主要来自进房 detail/首波刷怪时的同步构建，不是开火。

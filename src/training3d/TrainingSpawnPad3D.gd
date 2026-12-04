@@ -21,6 +21,7 @@ const ENEMY_SCENE: PackedScene = preload("res://assets/art/enemies/enemy_3d/enm_
 ## 可点名的普通怪种（与 MonsterInjector.is_authorable_enemy_type 的白名单一致）。
 const ENEMY_OPTIONS := ["melee_chaser", "fat_zombie03", "ranged_caster", "summoner", "exploder", "ambusher"]
 ## 环形落点半径：怪围成一圈出现，避免全部叠在中心互相卡位。
+const PRESENTATION_QUEUE := preload("res://src/world3d/WorldPresentationQueue3D.gd")
 const SPAWN_RING_RADIUS_M := 4.2
 const TRIGGER_RADIUS_M := 8.0
 
@@ -64,6 +65,8 @@ func spawn_wave_with(count: int, type_id: String) -> int:
 	var host := enemy_container if enemy_container != null else get_parent()
 	if host == null:
 		return 0
+	# All pads use the same queue under their shared enemy container.
+	PRESENTATION_QUEUE.install(host)
 	var resolved_type := type_id if ENEMY_OPTIONS.has(type_id) else "melee_chaser"
 	var multipliers := world_game_mode.consume_wave_multipliers() if world_game_mode != null else {}
 	var hp_multiplier := float(multipliers.get("hp_multiplier", 1.0))
@@ -83,6 +86,7 @@ func spawn_wave_with(count: int, type_id: String) -> int:
 		var enemy := ENEMY_SCENE.instantiate() as Enemy3D
 		if enemy == null:
 			break
+		enemy.stage_configure_after_ready()
 		host.add_child(enemy)
 		var angle := TAU * float(index) / float(total)
 		enemy.global_position = global_position + Vector3(cos(angle), 0.0, sin(angle)) * SPAWN_RING_RADIUS_M

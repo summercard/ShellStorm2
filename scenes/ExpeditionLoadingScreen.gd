@@ -513,7 +513,7 @@ func _drain_warmup(target: Node) -> Dictionary:
 		report["skipped"] = true
 		return report
 	var stage := target as Node3D
-	var kinds: Array = ENEMY_WARMUP.BASE_KINDS.duplicate()
+	var kinds := EnemyAvatar3D.common_warmup_kinds()
 	report["kinds_total"] = kinds.size()
 	var kind_index := 0
 	var probe: Node3D = null

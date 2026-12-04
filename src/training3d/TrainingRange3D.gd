@@ -14,6 +14,7 @@ extends Node3D
 ## 本场背包。正式掉落走 Dungeon3D 的奖励协调器与房间奖励计划，靶场不接入它 ——
 ## 这里只需要让"有背包"这件事成立，好让依赖背包/宝箱的命运卡能看到落点。
 
+const PRESENTATION_QUEUE := preload("res://src/world3d/WorldPresentationQueue3D.gd")
 const SERVICE_SCENE: PackedScene = preload("res://assets/art/props/dungeon_3d/prp_service_station_root_top3d.tscn")
 
 ## 军械库阵列：枪身一排、弹药一排，货架正面统一朝北（场地中心方向）。
@@ -92,6 +93,7 @@ var _weapon_panel: WeaponAssemblyTreePanel = null
 
 
 func _ready() -> void:
+	PRESENTATION_QUEUE.install($Enemies, player)
 	if BaseManager != null:
 		_base_snapshot = _get_training_owned_base_snapshot()
 	_configure_environment()
@@ -154,6 +156,23 @@ func _warm_combat_first_shot() -> void:
 	await get_tree().process_frame
 	if is_instance_valid(sample):
 		pool.finish_render_warmup(sample)
+	# The range has no expedition loading screen. Use the same discovered
+	# model routes in a tiny private viewport, without creating live enemies.
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(320, 180)
+	viewport.own_world_3d = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(viewport)
+	var warm_camera := Camera3D.new()
+	viewport.add_child(warm_camera)
+	warm_camera.make_current()
+	for kind in EnemyAvatar3D.common_warmup_kinds():
+		var avatar := EnemyWarmup.spawn_probe(warm_camera, kind)
+		if avatar != null:
+			avatar.position = Vector3(0, -0.8, -5.0)
+			await RenderingServer.frame_post_draw
+			avatar.free()
+	viewport.queue_free()
 
 
 func _cursor_context() -> UiCursorMode.Presentation:
