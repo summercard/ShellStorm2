@@ -1,3 +1,11 @@
+### 2026-12-04 · Boss 房02 北墙再退 30 m（-95 → -125）与 15 段封口
+
+- `WORLD-PLAN / ASSET-PIPELINE`，工程 `0.1.0`。[落地记录](2026-12-04_boss_room02_north_wall_125m.md) · [装配契约](../design/远征关卡01_Boss房02装配.md)。
+- 业主看过第一轮的实际场景后判定 25 m 仍不够，本轮在 -95 基础上再退 30 m 到 z=-125：`NorthShellClosure` 依 `Bay9` 复制出 `Bay10…Bay15`（-97.5…-122.5，每段 46 件），封口由 9 段 414 件增至 **15 段 690 件**（210 墙 / 240 底 / 240 顶）；`RoofSection2` 移到 z=-97.5、遮光盒 80×0.4×55、视觉 z 向 ×11，顶部遮挡补到新墙；两关 `room_view_curtain_bounds` 同步到 `AABB(-40,-36.4,-125,80,72.8,175)`。节点 452→728，行 1570→2483。
+- 净空：屏组后撤 6 m 后最北面 -42.42，墙内表面 -124.6，实测 **82.18 m**（第一轮 52.18 m）；后撤量放大到 88 m 仍不碰墙。
+- 验收：战斗台专项北墙判定改局部 -102.5、侧墙射线扩到 15 条（到 z=-100），`PLATFORM_RESULT 159 checks / 7 failures`；7 项 FAIL 与第一轮基线逐字相同（增援源、二阶段环绕取景、宝箱 5 项），本轮涉及的 7 条墙体与封口断言全部 PASS。文档门禁仍为既有 11 处断链，无新增；`check_level_decoupling.py` violations 0。
+- 新增 `tools/_boss_phase2_takeover_record.gd/.tscn`：走正式 `nar_main_032_platform_takeover`（`monitor_defeated()` 触发，非伪造演出），用 `--write-movie` + `--fixed-fps 30` 录 878 帧合成 29.3 s 过场视频；录制上限按逻辑帧而非墙钟。未改产品字体，中文字幕在成片里仍为方块（项目未内置 CJK 字体，正式游戏同现状）。战斗台专项仍需 Windows 真渲染机复跑。
+
 ### 2026-12-04 · Boss 房02 北墙再退 25 m 与整套封口
 
 - `WORLD-PLAN / ASSET-PIPELINE`，工程 `0.1.0`，工作区基线 `ccb8c661`。[落地记录](2026-12-04_boss_room02_north_wall_25m.md) · [装配契约](../design/远征关卡01_Boss房02装配.md)。

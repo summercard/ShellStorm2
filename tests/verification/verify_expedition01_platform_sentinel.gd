@@ -93,14 +93,14 @@ func _run() -> void:
 	check(fight.grapples.all(func(unit: PlatformSentinelUnit3D) -> bool: return unit.get_parent().name == &"Arms" and unit.hit_body.get_parent() == unit)
 		and fight.sentries.all(func(unit: PlatformSentinelUnit3D) -> bool: return unit.get_parent().name == &"Sentries" and unit.armor != null),
 		"twenty detached scene instances own their attack mechanics and colliders")
-	# 北墙世界 z=-95（战斗台局部 -72.5）。二阶段屏组后撤 6m 后仍留 52m 净空，
-	# 由本轮 25m 加深保证；侧墙 / 底 / 顶跟进 5 个 5m 舱段（world -70 → -95）。
+	# 北墙世界 z=-125（战斗台局部 -102.5）。二阶段屏组后撤 6m 后仍留 82m 净空，
+	# 由 25m + 30m 两次加深保证；侧墙 / 底 / 顶跟进 5m 舱段（world -50 → -125）。
 	var north_wall := deck.get_node("../../BossRoom02/Components/外壳_后墙/CollisionBody") as StaticBody3D
-	check(is_equal_approx(fight.to_local(north_wall.global_position).z, -72.5) and _wall_ray(Vector3(0, 12, -70), Vector3(0, 12, -76), north_wall), "moved north wall retains its own actual collision")
+	check(is_equal_approx(fight.to_local(north_wall.global_position).z, -102.5) and _wall_ray(Vector3(0, 12, -100), Vector3(0, 12, -106), north_wall), "moved north wall retains its own actual collision")
 	check(_wall_ray(Vector3(38, 12, -30), Vector3(42, 12, -30)) and _wall_ray(Vector3(-38, 12, -30), Vector3(-42, 12, -30)), "both extension corners have side-wall collision")
 	var gate := deck.get_node("../../BossRoom02/ArenaGate") as BossRoom02ArenaGate3D
 	check(not gate.use_stair_camera_override, "room disables forced stair camera")
-	for z: float in [-30, -35, -40, -45, -50, -55, -60, -65, -70]:
+	for z: float in [-30, -35, -40, -45, -50, -55, -60, -65, -70, -75, -80, -85, -90, -95, -100]:
 		check(_wall_ray(Vector3(38, 12, z), Vector3(42, 12, z)) and _wall_ray(Vector3(-38, 12, z), Vector3(-42, 12, z)), "both wall returns at z=%s" % z)
 	check(_wall_ray(Vector3(0, -37, -67.5), Vector3(0, -35.5, -67.5)) and _wall_ray(Vector3(0, 37, -67.5), Vector3(0, 35.5, -67.5)), "deep extension floor and ceiling stay sealed")
 	_verify_boss_camera("before")

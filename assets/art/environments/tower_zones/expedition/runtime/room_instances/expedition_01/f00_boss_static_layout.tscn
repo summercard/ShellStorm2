@@ -16,7 +16,7 @@
 size = Vector3(80, 0.4, 20)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_room_roof_2"]
-size = Vector3(80, 0.4, 25)
+size = Vector3(80, 0.4, 55)
 
 [node name="Expedition01BossRoom02" type="Node3D"]
 metadata/schema = "shellstorm2.expedition.room_static_layout.v001"
@@ -42,7 +42,7 @@ metadata/authored_room_light_switch = false
 [node name="BossRoom02" parent="." instance=ExtResource("1_room02")]
 
 [node name="外壳_后墙" parent="BossRoom02/Components"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -36, -95)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -36, -125)
 
 [node name="NorthShellClosure" type="Node3D" parent="."]
 
@@ -1414,6 +1414,918 @@ position = Vector3(32.5, 36, -92.5)
 [node name="Bay9_TopClosure16" parent="NorthShellClosure" instance=ExtResource("6_closure")]
 position = Vector3(37.5, 36, -92.5)
 
+
+[node name="Bay10_WestReturn1" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, -36.0, -97.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay10_WestReturn2" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, -24.11, -97.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay10_WestReturn3" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, -12.22, -97.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay10_WestReturn4" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, -0.33, -97.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay10_WestReturn5" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, 11.56, -97.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay10_WestReturn6" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, 23.45, -97.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay10_WestReturn7" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40.10, 24.1, -97.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay10_EastReturn1" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, -36.0, -97.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay10_EastReturn2" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, -24.11, -97.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay10_EastReturn3" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, -12.22, -97.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay10_EastReturn4" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, -0.33, -97.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay10_EastReturn5" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, 11.56, -97.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay10_EastReturn6" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, 23.45, -97.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay10_EastReturn7" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40.10, 24.1, -97.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay10_BottomClosure01" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-37.5, -36.4, -97.5)
+
+[node name="Bay10_BottomClosure02" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-32.5, -36.4, -97.5)
+
+[node name="Bay10_BottomClosure03" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-27.5, -36.4, -97.5)
+
+[node name="Bay10_BottomClosure04" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-22.5, -36.4, -97.5)
+
+[node name="Bay10_BottomClosure05" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-17.5, -36.4, -97.5)
+
+[node name="Bay10_BottomClosure06" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-12.5, -36.4, -97.5)
+
+[node name="Bay10_BottomClosure07" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-7.5, -36.4, -97.5)
+
+[node name="Bay10_BottomClosure08" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-2.5, -36.4, -97.5)
+
+[node name="Bay10_BottomClosure09" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(2.5, -36.4, -97.5)
+
+[node name="Bay10_BottomClosure10" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(7.5, -36.4, -97.5)
+
+[node name="Bay10_BottomClosure11" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(12.5, -36.4, -97.5)
+
+[node name="Bay10_BottomClosure12" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(17.5, -36.4, -97.5)
+
+[node name="Bay10_BottomClosure13" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(22.5, -36.4, -97.5)
+
+[node name="Bay10_BottomClosure14" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(27.5, -36.4, -97.5)
+
+[node name="Bay10_BottomClosure15" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(32.5, -36.4, -97.5)
+
+[node name="Bay10_BottomClosure16" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(37.5, -36.4, -97.5)
+
+[node name="Bay10_TopClosure01" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-37.5, 36, -97.5)
+
+[node name="Bay10_TopClosure02" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-32.5, 36, -97.5)
+
+[node name="Bay10_TopClosure03" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-27.5, 36, -97.5)
+
+[node name="Bay10_TopClosure04" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-22.5, 36, -97.5)
+
+[node name="Bay10_TopClosure05" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-17.5, 36, -97.5)
+
+[node name="Bay10_TopClosure06" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-12.5, 36, -97.5)
+
+[node name="Bay10_TopClosure07" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-7.5, 36, -97.5)
+
+[node name="Bay10_TopClosure08" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-2.5, 36, -97.5)
+
+[node name="Bay10_TopClosure09" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(2.5, 36, -97.5)
+
+[node name="Bay10_TopClosure10" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(7.5, 36, -97.5)
+
+[node name="Bay10_TopClosure11" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(12.5, 36, -97.5)
+
+[node name="Bay10_TopClosure12" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(17.5, 36, -97.5)
+
+[node name="Bay10_TopClosure13" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(22.5, 36, -97.5)
+
+[node name="Bay10_TopClosure14" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(27.5, 36, -97.5)
+
+[node name="Bay10_TopClosure15" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(32.5, 36, -97.5)
+
+[node name="Bay10_TopClosure16" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(37.5, 36, -97.5)
+
+[node name="Bay11_WestReturn1" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, -36.0, -102.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay11_WestReturn2" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, -24.11, -102.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay11_WestReturn3" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, -12.22, -102.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay11_WestReturn4" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, -0.33, -102.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay11_WestReturn5" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, 11.56, -102.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay11_WestReturn6" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, 23.45, -102.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay11_WestReturn7" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40.10, 24.1, -102.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay11_EastReturn1" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, -36.0, -102.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay11_EastReturn2" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, -24.11, -102.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay11_EastReturn3" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, -12.22, -102.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay11_EastReturn4" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, -0.33, -102.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay11_EastReturn5" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, 11.56, -102.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay11_EastReturn6" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, 23.45, -102.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay11_EastReturn7" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40.10, 24.1, -102.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay11_BottomClosure01" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-37.5, -36.4, -102.5)
+
+[node name="Bay11_BottomClosure02" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-32.5, -36.4, -102.5)
+
+[node name="Bay11_BottomClosure03" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-27.5, -36.4, -102.5)
+
+[node name="Bay11_BottomClosure04" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-22.5, -36.4, -102.5)
+
+[node name="Bay11_BottomClosure05" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-17.5, -36.4, -102.5)
+
+[node name="Bay11_BottomClosure06" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-12.5, -36.4, -102.5)
+
+[node name="Bay11_BottomClosure07" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-7.5, -36.4, -102.5)
+
+[node name="Bay11_BottomClosure08" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-2.5, -36.4, -102.5)
+
+[node name="Bay11_BottomClosure09" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(2.5, -36.4, -102.5)
+
+[node name="Bay11_BottomClosure10" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(7.5, -36.4, -102.5)
+
+[node name="Bay11_BottomClosure11" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(12.5, -36.4, -102.5)
+
+[node name="Bay11_BottomClosure12" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(17.5, -36.4, -102.5)
+
+[node name="Bay11_BottomClosure13" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(22.5, -36.4, -102.5)
+
+[node name="Bay11_BottomClosure14" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(27.5, -36.4, -102.5)
+
+[node name="Bay11_BottomClosure15" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(32.5, -36.4, -102.5)
+
+[node name="Bay11_BottomClosure16" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(37.5, -36.4, -102.5)
+
+[node name="Bay11_TopClosure01" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-37.5, 36, -102.5)
+
+[node name="Bay11_TopClosure02" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-32.5, 36, -102.5)
+
+[node name="Bay11_TopClosure03" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-27.5, 36, -102.5)
+
+[node name="Bay11_TopClosure04" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-22.5, 36, -102.5)
+
+[node name="Bay11_TopClosure05" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-17.5, 36, -102.5)
+
+[node name="Bay11_TopClosure06" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-12.5, 36, -102.5)
+
+[node name="Bay11_TopClosure07" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-7.5, 36, -102.5)
+
+[node name="Bay11_TopClosure08" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-2.5, 36, -102.5)
+
+[node name="Bay11_TopClosure09" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(2.5, 36, -102.5)
+
+[node name="Bay11_TopClosure10" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(7.5, 36, -102.5)
+
+[node name="Bay11_TopClosure11" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(12.5, 36, -102.5)
+
+[node name="Bay11_TopClosure12" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(17.5, 36, -102.5)
+
+[node name="Bay11_TopClosure13" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(22.5, 36, -102.5)
+
+[node name="Bay11_TopClosure14" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(27.5, 36, -102.5)
+
+[node name="Bay11_TopClosure15" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(32.5, 36, -102.5)
+
+[node name="Bay11_TopClosure16" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(37.5, 36, -102.5)
+
+[node name="Bay12_WestReturn1" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, -36.0, -107.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay12_WestReturn2" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, -24.11, -107.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay12_WestReturn3" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, -12.22, -107.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay12_WestReturn4" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, -0.33, -107.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay12_WestReturn5" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, 11.56, -107.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay12_WestReturn6" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, 23.45, -107.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay12_WestReturn7" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40.10, 24.1, -107.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay12_EastReturn1" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, -36.0, -107.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay12_EastReturn2" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, -24.11, -107.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay12_EastReturn3" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, -12.22, -107.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay12_EastReturn4" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, -0.33, -107.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay12_EastReturn5" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, 11.56, -107.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay12_EastReturn6" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, 23.45, -107.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay12_EastReturn7" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40.10, 24.1, -107.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay12_BottomClosure01" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-37.5, -36.4, -107.5)
+
+[node name="Bay12_BottomClosure02" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-32.5, -36.4, -107.5)
+
+[node name="Bay12_BottomClosure03" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-27.5, -36.4, -107.5)
+
+[node name="Bay12_BottomClosure04" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-22.5, -36.4, -107.5)
+
+[node name="Bay12_BottomClosure05" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-17.5, -36.4, -107.5)
+
+[node name="Bay12_BottomClosure06" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-12.5, -36.4, -107.5)
+
+[node name="Bay12_BottomClosure07" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-7.5, -36.4, -107.5)
+
+[node name="Bay12_BottomClosure08" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-2.5, -36.4, -107.5)
+
+[node name="Bay12_BottomClosure09" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(2.5, -36.4, -107.5)
+
+[node name="Bay12_BottomClosure10" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(7.5, -36.4, -107.5)
+
+[node name="Bay12_BottomClosure11" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(12.5, -36.4, -107.5)
+
+[node name="Bay12_BottomClosure12" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(17.5, -36.4, -107.5)
+
+[node name="Bay12_BottomClosure13" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(22.5, -36.4, -107.5)
+
+[node name="Bay12_BottomClosure14" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(27.5, -36.4, -107.5)
+
+[node name="Bay12_BottomClosure15" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(32.5, -36.4, -107.5)
+
+[node name="Bay12_BottomClosure16" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(37.5, -36.4, -107.5)
+
+[node name="Bay12_TopClosure01" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-37.5, 36, -107.5)
+
+[node name="Bay12_TopClosure02" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-32.5, 36, -107.5)
+
+[node name="Bay12_TopClosure03" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-27.5, 36, -107.5)
+
+[node name="Bay12_TopClosure04" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-22.5, 36, -107.5)
+
+[node name="Bay12_TopClosure05" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-17.5, 36, -107.5)
+
+[node name="Bay12_TopClosure06" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-12.5, 36, -107.5)
+
+[node name="Bay12_TopClosure07" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-7.5, 36, -107.5)
+
+[node name="Bay12_TopClosure08" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-2.5, 36, -107.5)
+
+[node name="Bay12_TopClosure09" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(2.5, 36, -107.5)
+
+[node name="Bay12_TopClosure10" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(7.5, 36, -107.5)
+
+[node name="Bay12_TopClosure11" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(12.5, 36, -107.5)
+
+[node name="Bay12_TopClosure12" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(17.5, 36, -107.5)
+
+[node name="Bay12_TopClosure13" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(22.5, 36, -107.5)
+
+[node name="Bay12_TopClosure14" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(27.5, 36, -107.5)
+
+[node name="Bay12_TopClosure15" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(32.5, 36, -107.5)
+
+[node name="Bay12_TopClosure16" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(37.5, 36, -107.5)
+
+[node name="Bay13_WestReturn1" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, -36.0, -112.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay13_WestReturn2" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, -24.11, -112.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay13_WestReturn3" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, -12.22, -112.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay13_WestReturn4" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, -0.33, -112.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay13_WestReturn5" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, 11.56, -112.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay13_WestReturn6" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, 23.45, -112.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay13_WestReturn7" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40.10, 24.1, -112.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay13_EastReturn1" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, -36.0, -112.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay13_EastReturn2" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, -24.11, -112.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay13_EastReturn3" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, -12.22, -112.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay13_EastReturn4" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, -0.33, -112.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay13_EastReturn5" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, 11.56, -112.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay13_EastReturn6" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, 23.45, -112.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay13_EastReturn7" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40.10, 24.1, -112.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay13_BottomClosure01" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-37.5, -36.4, -112.5)
+
+[node name="Bay13_BottomClosure02" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-32.5, -36.4, -112.5)
+
+[node name="Bay13_BottomClosure03" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-27.5, -36.4, -112.5)
+
+[node name="Bay13_BottomClosure04" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-22.5, -36.4, -112.5)
+
+[node name="Bay13_BottomClosure05" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-17.5, -36.4, -112.5)
+
+[node name="Bay13_BottomClosure06" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-12.5, -36.4, -112.5)
+
+[node name="Bay13_BottomClosure07" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-7.5, -36.4, -112.5)
+
+[node name="Bay13_BottomClosure08" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-2.5, -36.4, -112.5)
+
+[node name="Bay13_BottomClosure09" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(2.5, -36.4, -112.5)
+
+[node name="Bay13_BottomClosure10" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(7.5, -36.4, -112.5)
+
+[node name="Bay13_BottomClosure11" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(12.5, -36.4, -112.5)
+
+[node name="Bay13_BottomClosure12" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(17.5, -36.4, -112.5)
+
+[node name="Bay13_BottomClosure13" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(22.5, -36.4, -112.5)
+
+[node name="Bay13_BottomClosure14" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(27.5, -36.4, -112.5)
+
+[node name="Bay13_BottomClosure15" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(32.5, -36.4, -112.5)
+
+[node name="Bay13_BottomClosure16" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(37.5, -36.4, -112.5)
+
+[node name="Bay13_TopClosure01" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-37.5, 36, -112.5)
+
+[node name="Bay13_TopClosure02" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-32.5, 36, -112.5)
+
+[node name="Bay13_TopClosure03" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-27.5, 36, -112.5)
+
+[node name="Bay13_TopClosure04" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-22.5, 36, -112.5)
+
+[node name="Bay13_TopClosure05" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-17.5, 36, -112.5)
+
+[node name="Bay13_TopClosure06" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-12.5, 36, -112.5)
+
+[node name="Bay13_TopClosure07" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-7.5, 36, -112.5)
+
+[node name="Bay13_TopClosure08" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-2.5, 36, -112.5)
+
+[node name="Bay13_TopClosure09" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(2.5, 36, -112.5)
+
+[node name="Bay13_TopClosure10" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(7.5, 36, -112.5)
+
+[node name="Bay13_TopClosure11" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(12.5, 36, -112.5)
+
+[node name="Bay13_TopClosure12" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(17.5, 36, -112.5)
+
+[node name="Bay13_TopClosure13" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(22.5, 36, -112.5)
+
+[node name="Bay13_TopClosure14" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(27.5, 36, -112.5)
+
+[node name="Bay13_TopClosure15" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(32.5, 36, -112.5)
+
+[node name="Bay13_TopClosure16" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(37.5, 36, -112.5)
+
+[node name="Bay14_WestReturn1" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, -36.0, -117.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay14_WestReturn2" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, -24.11, -117.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay14_WestReturn3" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, -12.22, -117.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay14_WestReturn4" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, -0.33, -117.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay14_WestReturn5" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, 11.56, -117.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay14_WestReturn6" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, 23.45, -117.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay14_WestReturn7" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40.10, 24.1, -117.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay14_EastReturn1" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, -36.0, -117.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay14_EastReturn2" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, -24.11, -117.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay14_EastReturn3" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, -12.22, -117.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay14_EastReturn4" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, -0.33, -117.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay14_EastReturn5" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, 11.56, -117.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay14_EastReturn6" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, 23.45, -117.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay14_EastReturn7" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40.10, 24.1, -117.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay14_BottomClosure01" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-37.5, -36.4, -117.5)
+
+[node name="Bay14_BottomClosure02" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-32.5, -36.4, -117.5)
+
+[node name="Bay14_BottomClosure03" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-27.5, -36.4, -117.5)
+
+[node name="Bay14_BottomClosure04" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-22.5, -36.4, -117.5)
+
+[node name="Bay14_BottomClosure05" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-17.5, -36.4, -117.5)
+
+[node name="Bay14_BottomClosure06" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-12.5, -36.4, -117.5)
+
+[node name="Bay14_BottomClosure07" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-7.5, -36.4, -117.5)
+
+[node name="Bay14_BottomClosure08" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-2.5, -36.4, -117.5)
+
+[node name="Bay14_BottomClosure09" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(2.5, -36.4, -117.5)
+
+[node name="Bay14_BottomClosure10" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(7.5, -36.4, -117.5)
+
+[node name="Bay14_BottomClosure11" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(12.5, -36.4, -117.5)
+
+[node name="Bay14_BottomClosure12" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(17.5, -36.4, -117.5)
+
+[node name="Bay14_BottomClosure13" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(22.5, -36.4, -117.5)
+
+[node name="Bay14_BottomClosure14" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(27.5, -36.4, -117.5)
+
+[node name="Bay14_BottomClosure15" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(32.5, -36.4, -117.5)
+
+[node name="Bay14_BottomClosure16" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(37.5, -36.4, -117.5)
+
+[node name="Bay14_TopClosure01" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-37.5, 36, -117.5)
+
+[node name="Bay14_TopClosure02" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-32.5, 36, -117.5)
+
+[node name="Bay14_TopClosure03" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-27.5, 36, -117.5)
+
+[node name="Bay14_TopClosure04" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-22.5, 36, -117.5)
+
+[node name="Bay14_TopClosure05" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-17.5, 36, -117.5)
+
+[node name="Bay14_TopClosure06" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-12.5, 36, -117.5)
+
+[node name="Bay14_TopClosure07" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-7.5, 36, -117.5)
+
+[node name="Bay14_TopClosure08" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-2.5, 36, -117.5)
+
+[node name="Bay14_TopClosure09" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(2.5, 36, -117.5)
+
+[node name="Bay14_TopClosure10" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(7.5, 36, -117.5)
+
+[node name="Bay14_TopClosure11" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(12.5, 36, -117.5)
+
+[node name="Bay14_TopClosure12" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(17.5, 36, -117.5)
+
+[node name="Bay14_TopClosure13" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(22.5, 36, -117.5)
+
+[node name="Bay14_TopClosure14" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(27.5, 36, -117.5)
+
+[node name="Bay14_TopClosure15" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(32.5, 36, -117.5)
+
+[node name="Bay14_TopClosure16" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(37.5, 36, -117.5)
+
+[node name="Bay15_WestReturn1" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, -36.0, -122.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay15_WestReturn2" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, -24.11, -122.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay15_WestReturn3" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, -12.22, -122.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay15_WestReturn4" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, -0.33, -122.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay15_WestReturn5" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, 11.56, -122.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay15_WestReturn6" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40, 23.45, -122.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay15_WestReturn7" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(-40.10, 24.1, -122.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay15_EastReturn1" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, -36.0, -122.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay15_EastReturn2" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, -24.11, -122.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay15_EastReturn3" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, -12.22, -122.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay15_EastReturn4" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, -0.33, -122.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay15_EastReturn5" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, 11.56, -122.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay15_EastReturn6" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40, 23.45, -122.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay15_EastReturn7" parent="NorthShellClosure" instance=ExtResource("5_return")]
+position = Vector3(40.10, 24.1, -122.5)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Bay15_BottomClosure01" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-37.5, -36.4, -122.5)
+
+[node name="Bay15_BottomClosure02" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-32.5, -36.4, -122.5)
+
+[node name="Bay15_BottomClosure03" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-27.5, -36.4, -122.5)
+
+[node name="Bay15_BottomClosure04" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-22.5, -36.4, -122.5)
+
+[node name="Bay15_BottomClosure05" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-17.5, -36.4, -122.5)
+
+[node name="Bay15_BottomClosure06" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-12.5, -36.4, -122.5)
+
+[node name="Bay15_BottomClosure07" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-7.5, -36.4, -122.5)
+
+[node name="Bay15_BottomClosure08" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-2.5, -36.4, -122.5)
+
+[node name="Bay15_BottomClosure09" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(2.5, -36.4, -122.5)
+
+[node name="Bay15_BottomClosure10" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(7.5, -36.4, -122.5)
+
+[node name="Bay15_BottomClosure11" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(12.5, -36.4, -122.5)
+
+[node name="Bay15_BottomClosure12" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(17.5, -36.4, -122.5)
+
+[node name="Bay15_BottomClosure13" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(22.5, -36.4, -122.5)
+
+[node name="Bay15_BottomClosure14" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(27.5, -36.4, -122.5)
+
+[node name="Bay15_BottomClosure15" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(32.5, -36.4, -122.5)
+
+[node name="Bay15_BottomClosure16" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(37.5, -36.4, -122.5)
+
+[node name="Bay15_TopClosure01" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-37.5, 36, -122.5)
+
+[node name="Bay15_TopClosure02" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-32.5, 36, -122.5)
+
+[node name="Bay15_TopClosure03" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-27.5, 36, -122.5)
+
+[node name="Bay15_TopClosure04" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-22.5, 36, -122.5)
+
+[node name="Bay15_TopClosure05" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-17.5, 36, -122.5)
+
+[node name="Bay15_TopClosure06" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-12.5, 36, -122.5)
+
+[node name="Bay15_TopClosure07" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-7.5, 36, -122.5)
+
+[node name="Bay15_TopClosure08" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(-2.5, 36, -122.5)
+
+[node name="Bay15_TopClosure09" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(2.5, 36, -122.5)
+
+[node name="Bay15_TopClosure10" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(7.5, 36, -122.5)
+
+[node name="Bay15_TopClosure11" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(12.5, 36, -122.5)
+
+[node name="Bay15_TopClosure12" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(17.5, 36, -122.5)
+
+[node name="Bay15_TopClosure13" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(22.5, 36, -122.5)
+
+[node name="Bay15_TopClosure14" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(27.5, 36, -122.5)
+
+[node name="Bay15_TopClosure15" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(32.5, 36, -122.5)
+
+[node name="Bay15_TopClosure16" parent="NorthShellClosure" instance=ExtResource("6_closure")]
+position = Vector3(37.5, 36, -122.5)
 [node name="ArenaGate" parent="BossRoom02"]
 use_stair_camera_override = false
 
@@ -1448,13 +2360,13 @@ position = Vector3(0, 0.2, 0)
 shape = SubResource("BoxShape3D_room_roof_1")
 
 [node name="RoofSection2" type="StaticBody3D" parent="RoomRoof"]
-position = Vector3(0, 0, -82.5)
+position = Vector3(0, 0, -97.5)
 collision_layer = 1
 collision_mask = 0
 metadata/top_cover_occluder = true
 
 [node name="Deck" parent="RoomRoof/RoofSection2" instance=ExtResource("01_roof_visual")]
-scale = Vector3(16, 1.5384615, 5)
+scale = Vector3(16, 1.5384615, 11)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RoomRoof/RoofSection2"]
 position = Vector3(0, 0.2, 0)
