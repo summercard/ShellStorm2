@@ -28,6 +28,25 @@
 - 目的与判据：二阶段三巨屏后撤不穿模。屏组原位最北面 z≈-36.42，后撤 6 m 后 -42.42，到北墙内表面（-94.6）实测净空 **52.18 m**；战斗台专项新增 `_rear_screen_clearance()`，取屏体与机箱真实网格 AABB 八角、换算到战斗台局部系比较，要求 > 1 m，并打印 `PLATFORM_REAR_CLEARANCE`。
 - 未动：v027 基础房（652 实例 / 46 组件）、一体走面、导航多边形、80×100 逻辑足迹、灯光、首领与屏组脚本、`rear_screen_travel=6.0`、端口与门位；扩展部分无走面，玩家进不去。99 的薄引用壳照旧共用本场景。
 - 验收：Godot 4.7.2 headless 读正式场景实测墙位、屏组后撤 AABB 与 9 段封口（126 墙 / 144 底 / 144 顶）。战斗台专项的北墙判定改局部 -72.5、侧墙射线扩到 9 段、新增底顶封口射线；同一份测试在改前基线上 153 项 **14 FAIL**、改后 **7 FAIL**，差的 7 条正好是本轮新增／改判的墙体与封口断言，判别力成立；两组净空读数 27.18 → 52.18 m。余下 7 条（增援源、二阶段环绕取景、宝箱 5 项）改前改后逐字相同，非本轮引入。**需在 Windows 真渲染机复跑**（本机官方套件被 `level_plan.json` 投影漂移与 `verification_workspace.py` 清理异常挡住）。`verify_chest_spot_prefab` 未跑（Boss 房无手摆点位）。`test_expedition_boss_ceiling_contract.py` 改前即红（仍按 Boss 房01 契约找 10 条 `ceiling_deck`），未借机改判据。文档门禁仍为既有 11 处断链与 `openpyxl` 缺失，无新增。
+### 2026-12-04 · 远征01 room_03/04/05 触发区与场景按批注调整
+
+- `LEVEL-PLAN` / `ENEMY-AI` r12 · 工程 `0.1.0`。业主三张批注图：room_03 / room_04 各把触发区改到指定位置，room_04 另改场景（中央遮挡模块做成 3 m 墙 + 顶部黑色封盖），room_05 桥心盒交错、靠门四盒内缩一格。[开发记录](2026-12-04_exp01_room030405_trigger_and_void.md)、[设计 §3.3.9](../design/触发器刷怪设计.md)。
+- `encounter.trigger` 新增**数组**写法（双入口房各一处触发区）。单对象仍合法，数组是增量。`room_03` 两区 (-7.5,-2.5) 与 (7.5,-2.5) 各 5×15 m；`room_04` 两区 (-12.5,-10) 10×10 与 (2.5,12.5) 10×15（U 形两臂相距 28 m，单盒盖住等于「进房即触发」）。逐区 `origin_port_id` 决定反半区：room_03 为东/西，room_04 为东/北 —— 两区**不同轴**，故侧栏与标注图逐区列出，不再用一条全局中线加两个半区标签表达。
+- 新增 `src/map/EncounterTriggerSpec.gd` 作 `trigger` 归一化的唯一入口。直接 `as Dictionary` 读数组会静默得空字典 ⇒ 触发区消失、房间永不接敌且不报错，是本次最危险失败形态，已加一条会失败的退化断言（`verify_encounter_trigger_multi` D 组）。`Dungeon3D` 判定与取入口合并为一次遍历（`_encounter_trigger_hit()`），入口优先序：命中的门 > 区级 `origin_port_id` > encounter 级。
+- room_04 场景：14 面 `ROOM04_U_WALL_INNER_*` y 缩放 0.2521008 ⇒ **3.0 m**（原点契约 bottom_center，墙底仍 y=0；`S_05` 原下沉 -1.895 归位 0）；新增 `VoidCover3m` 黑色封盖 29.9×0.08×10，中心 y=3.0，**零碰撞**（纯视觉，避免变隐形墙）。外墙 31 面未动，实测仍 11.90 m。
+- room_05：桥心 8 盒改左右交替（x 在 ±2.5 间跳，相邻不再同侧）；靠门四盒 z 从 ±22.5 收到 ±17.5（内缩一格 5 m）。
+- 验证：`verify_encounter_trigger_multi.tscn` → `ENCOUNTER_TRIGGER_MULTI_PASS`（6 组：归一化 / 正面 / 反面 / 退化守卫 / 运行时 7 取点 + 4 条口径 / 真数据含 room_05 交错断言）；`probe_room04_void.gd` → `ROOM04_VOID_PASS`（实例化房间按 `get_aabb()` 算真实世界高度，不读文本）。回归 `verify_encounter_trigger_box` / `verify_exp01_room01_spawn` / `verify_expedition02_level_plan` 全绿，`check_level_decoupling.py` 退出 0。
+- 第二批（18:12 补图）：`room_06` 两区各 6×19 m（`(-12.75, 4.5)` / `(12.75, 4.5)`）、`room_09` 两区各 12×18 m（`(-9, -2.5)` / `(9, -2.5)`），四区各带 A/B 入口。定标用「已知门圆圈」两段换算（网页截图有缩放，白墙外框会把页面边框算进去）。
+- **顺带修掉一个静默错位**：`FloorPlanGenerator` 会把端口、刷怪盒、Boss 增援点、授权实例都跟着 `rotation_deg` 旋转，**唯独 `encounter.trigger` 原样照抄**。room_06 被桥房族转置 90° 后盒超出房间（校验器报 `encounter_trigger_box_outside_room`）；room_03 转 180° 尺寸不变、越界校验拦不住，触发区**静默落在相反那半边**。新增 `_rotated_encounter_trigger()` 在两处旋转点调用，`door_entries` 不参与旋转。补 6 条旋转断言，其中 180° 那条专盯静默翻转。
+- 文档门禁 11 项既有坏链（`enchant_hit_feedback` / `small_zombie_v007` 等），本轮新增 0 项。
+
+### 2026-12-04 · 踩点触发新增矩形盒 `shape: "box"`
+
+- `ENEMY-AI` / `LEVEL-PLAN` r12 · 工程 `0.1.0`。业主：「这个踩门触发没有触发盒子吗？无法让我控制到哪触发？」原三种形状各缺一角：`door_entries` 位置被门绑死、带宽锁死为 2.2 m；`circle` 位置自由但贴墙可绕；`band` 不可绕过但只能横贯整房。新增 `shape:"box"`（`center_m` 房间局部米 + `size_m` 每边 1—60 m），位置任意且不可绕过。[开发记录](2026-12-04_encounter_trigger_box_shape.md)、[设计 §3.3.8](../design/触发器刷怪设计.md)。
+- 中心只认 `center_m`，`offset_m` 在 box 上是报错键 —— 两套中心并存会让「哪个生效」说不清；反向也拦：`center_m`/`size_m` 写到 circle/band/door_entries 上同样报错。
+- `opposite_entry` 连带改动：矩形不含门信息，必须显式写 `spawn_origin_port_id`（校验错误码 `encounter_box_opposite_entry_requires_origin`）；运行时 `Dungeon3D._encounter_entry_port_id()` 未命中门时回落到它。放宽只到 box，circle/band 仍禁止 `opposite_entry`（`encounter_opposite_entry_requires_door_or_box`）。不写 origin 时远端域为空、一只怪不出且**不报错**，故必须在静态层拦住。
+- 验证：`verify_encounter_trigger_box.tscn` 退出 `0`，20 条断言全绿（正面 3 / 反面 9 / 运行时判定 6 取点 + 平移旋转复测 / 入口口径 3）。判定与入口口径两条都直调运行时真身，不复刻规则。探针首次跑出假绿：房间未进树时 `to_local()` 退化成 identity，会让「旋转后仍正确」假通过，已修为 `add_child()` 后再测。
+- 未做：远征01 五个限时房仍是 `door_entries`，本次不改 —— 换 box 会连带改远端刷怪半区判据，属设计取舍，留待逐房指定。无编辑器可视化摆框工具，目前手写坐标后重跑烘焙看图。
 
 ### 2026-12-04 · 主画面特殊技能冷却与耗尽反馈
 

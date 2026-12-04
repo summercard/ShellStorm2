@@ -15,6 +15,9 @@ const CLEAR_DROP_SERVICE_SCRIPT = preload("res://src/game/ClearDropService.gd")
 const SPAWN_BOX_CATALOG_SCRIPT = preload("res://src/map/SpawnBoxCatalog.gd")
 const ENCOUNTER_EVENT_DIRECTOR_SCRIPT = preload("res://src/world3d/EncounterEventDirector3D.gd")
 const ENCOUNTER_EVENT_HOST_SCRIPT = preload("res://src/world3d/EncounterEventHost3D.gd")
+## `encounter.trigger` 单值/数组归一化。直接 `as Dictionary` 读数组会静默得空字典，
+## 表现是「触发区消失、房间永不接敌、且不报错」—— 见该脚本头注释。
+const ENCOUNTER_TRIGGER_SPEC = preload("res://src/map/EncounterTriggerSpec.gd")
 
 
 const AVATAR_CUSTOMIZATION_PERSISTENCE = preload(
@@ -5272,42 +5275,93 @@ const STRONG_RANDOM_FALLBACK: Array[String] = [
 func _room_has_encounter_trigger(room: DungeonRoom3D) -> bool:
 	if room == null:
 		return false
-	return not (room.encounter.get("trigger", {}) as Dictionary).is_empty()
+	return not ENCOUNTER_TRIGGER_SPEC.is_empty(room.encounter.get("trigger", null))
 
 
-## 触发区中心（带心 / 圆心）。**按房间局部坐标换算到世界**，不是把偏移当世界轴用 ——
+## 触发区中心（带心 / 圆心 / 盒心）。**按房间局部坐标换算到世界**，不是把偏移当世界轴用 ——
 ## 远征01 的 room_04 / room_06 / room_10 被端口对接链旋转过 90°，布局里的
 ## `size_m` / `position_m` 是**示例版图**口径，与运行时局部轴不是同一套
 ## （实测：room_04 布局写 45×40，运行时是 40×45；布局写 `template_rotation_deg: 0`，
 ## 而运行时几何已经转过了）。
+##
+## ⚠ 多触发区时这里只返回**第一个**区的中心 —— 它只服务于「警报/HUD 朝哪边看」这类
+## 表现用途，不参与判定。判定走 `_encounter_trigger_hit()` 逐区遍历。
 func _room_encounter_trigger_center(room: DungeonRoom3D) -> Vector3:
-	var trigger := room.encounter.get("trigger", {}) as Dictionary
-	var offset := _placement_vec2(trigger.get("offset_m", [0.0, 0.0]))
+	var triggers := ENCOUNTER_TRIGGER_SPEC.normalize(room.encounter.get("trigger", null))
+	var trigger: Dictionary = triggers[0] if not triggers.is_empty() else {}
+	if trigger.is_empty():
+		return room.to_global(Vector3.ZERO)
+	# 盒用绝对中心（`center_m`），circle/band 用相对房心的 `offset_m`。
+	# 后者是为了兼容既有数据，别统一成一种 —— 已发布的 circle/band 配置不能改语义。
+	var raw: Variant = trigger.get("center_m", [0.0, 0.0]) if str(trigger.get("shape", "circle")) == "box" \
+		else trigger.get("offset_m", [0.0, 0.0])
+	var offset := _placement_vec2(raw)
 	return room.to_global(Vector3(offset.x, 0.0, offset.y))
 
 
-## 触发判定：`circle`（房心半径，沿用）或 `band`（**满宽带**）。
+## 兼容入口：任一触发区命中即为真。形状细节见 `_trigger_entry_contains()`。
+func _room_encounter_trigger_contains(room: DungeonRoom3D, world_position: Vector3) -> bool:
+	return bool(_encounter_trigger_hit(room, world_position).get("hit", false))
+
+
+## 逐区遍历触发区，返回**第一个命中**的区域信息。
+##
+## 返回 `{hit, index, port_id, origin_port_id}`：
+##   · `port_id` 只有 `door_entries` 才有（命中那扇门）；
+##   · `origin_port_id` 是该区声明的入口门覆盖（box 用于算反半区）。
+## `_room_encounter_trigger_contains` 与触发入口都从这里取，避免两处各判一遍 ——
+## 分了岔就会出现「HUD 说踩到了、实际没起遭遇」这类只在多区房间出现的错位。
+func _encounter_trigger_hit(room: DungeonRoom3D, world_position: Vector3) -> Dictionary:
+	if room == null:
+		return {"hit": false, "index": -1, "port_id": "", "origin_port_id": ""}
+	var triggers := ENCOUNTER_TRIGGER_SPEC.normalize(room.encounter.get("trigger", null))
+	for index in triggers.size():
+		var entry: Dictionary = triggers[index]
+		if not _trigger_entry_contains(room, entry, world_position):
+			continue
+		var port_id := ""
+		if str(entry.get("shape", "circle")) == "door_entries":
+			port_id = str(room.match_door_entry_trigger(entry, world_position).get("port_id", ""))
+		return {
+			"hit": true,
+			"index": index,
+			"port_id": port_id,
+			"origin_port_id": ENCOUNTER_TRIGGER_SPEC.origin_port_id(entry),
+		}
+	return {"hit": false, "index": -1, "port_id": "", "origin_port_id": ""}
+
+
+## 单个触发区的命中判定（形状规则**唯一实现**）。
 ##
 ## 为什么要有带：圆的半径再大也**绕得过去** —— 玩家贴着墙走就能从旁边溜过，
 ## 触发不了。带的作用是**不可绕过**：它沿 `axis` 铺满房间在该轴上的整个跨度，
 ## 只在另一根轴上有 `thickness_m` 的厚度；只要厚度轴与**入口门的法线同轴**，
 ## 从入口进来的任何一条连续路径都必须穿过它。
 ##
+## 为什么还要有盒（2026-12-04 业主）：带子不可绕过，但只能是横贯整房的一条，
+## 框不住「房间中部那一小块」。盒 = 任意中心 + 长宽，既不可绕过又能落在指定位置。
+## 判据见设计 §3.3.8 / §3.3.9。
+##
 ## 判定在**房间局部坐标**里做（`to_local`），因此房间被旋转过也照样正确 ——
 ## 而且「铺满整轴」按的是运行时 `get_dimensions()`，不是写死的数字：
 ## 房间被重新对接、尺寸变化时，带子自动跟着铺满，不会留下一条可钻的缝。
-func _room_encounter_trigger_contains(room: DungeonRoom3D, world_position: Vector3) -> bool:
-	if room == null:
-		return false
-	var trigger := room.encounter.get("trigger", {}) as Dictionary
+func _trigger_entry_contains(room: DungeonRoom3D, trigger: Dictionary, world_position: Vector3) -> bool:
 	if trigger.is_empty():
 		return false
-	if str(trigger.get("shape", "circle")) == "door_entries":
+	var shape := str(trigger.get("shape", "circle"))
+	if shape == "door_entries":
 		return bool(room.match_door_entry_trigger(trigger, world_position).get("hit", false))
+	if shape == "box":
+		# 盒心是绝对位置（房间局部米），**不再叠 `offset_m`** —— 两套中心并存会让
+		# 「到底哪个生效」说不清；校验器把 offset_m 当报错键处理。
+		var box_center := _placement_vec2(trigger.get("center_m", [0.0, 0.0]))
+		var box_size := _placement_vec2(trigger.get("size_m", [1.0, 1.0]))
+		var spot := room.to_local(world_position) - Vector3(box_center.x, 0.0, box_center.y)
+		return absf(spot.x) <= box_size.x * 0.5 and absf(spot.z) <= box_size.y * 0.5
 	var offset := _placement_vec2(trigger.get("offset_m", [0.0, 0.0]))
 	var local := room.to_local(world_position) - Vector3(offset.x, 0.0, offset.y)
 	local.y = 0.0
-	if str(trigger.get("shape", "circle")) == "band":
+	if shape == "band":
 		var thickness := maxf(0.1, float(trigger.get("thickness_m", 6.0)))
 		var dimensions := room.get_dimensions()
 		# 轴约定与 `DungeonRoom3D` 的门位表同一套：北 = -z、南 = +z、东 = +x、西 = -x。
@@ -5398,21 +5452,53 @@ func _tick_room_encounter_triggers(_delta: float) -> void:
 		return
 	if not _room_encounter_trigger_contains(room, player.global_position):
 		return
-	var trigger_port_id := ""
-	if str((room.encounter.get("trigger", {}) as Dictionary).get("shape", "circle")) == "door_entries":
-		trigger_port_id = str(room.match_door_entry_trigger(room.encounter["trigger"], player.global_position).get("port_id", ""))
-	_start_room_encounter(room, trigger_port_id)
+	# 命中哪一个区就在这里定：`door_entries` 只有命中那扇门才有 port，
+	# `box` 则带上该区自己声明的 `origin_port_id`（多区房间各对应一个入口）。
+	var hit := _encounter_trigger_hit(room, player.global_position)
+	if not bool(hit.get("hit", false)):
+		return
+	_start_room_encounter(room, str(hit.get("port_id", "")), str(hit.get("origin_port_id", "")))
 
 
-func _start_room_encounter(room: DungeonRoom3D, trigger_port_id: String = "") -> Dictionary:
+## 触发时「入口门 id」口径。三级优先，顺序不能换：
+##   ① 命中的门（`door_entries`）；
+##   ② 命中那个触发区自己声明的 `origin_port_id` —— 多触发区房间靠它区分方向，
+##      例如 room_04 的 A 门侧区与 B 门侧区，反半区必须各自算；
+##   ③ encounter 级 `spawn_origin_port_id`（单区房间的兜底）。
+## 抽成独立函数是为了能被探针直接断言 —— 这段逻辑一旦被删/改，`opposite_entry`
+## 会静默退化成「一只怪都不出」，表现是「踩了触发、封了门、计时在走、就是不打」。
+func _encounter_entry_port_id(room: DungeonRoom3D, matched_port_id: String, trigger_origin_port_id := "") -> String:
+	if not matched_port_id.is_empty():
+		return matched_port_id
+	if not trigger_origin_port_id.is_empty():
+		return trigger_origin_port_id
+	return str(room.encounter.get("spawn_origin_port_id", ""))
+
+
+func _start_room_encounter(room: DungeonRoom3D, trigger_port_id: String = "", trigger_origin_port_id: String = "") -> Dictionary:
 	if _room_encounters_fired.has(room.room_id):
 		return {"ok": true, "already_fired": true, "instance_id": str(_room_encounter_active.get(room.room_id, ""))}
-	var trigger := room.encounter.get("trigger", {}) as Dictionary
-	if str(trigger.get("shape", "circle")) == "door_entries" and trigger_port_id.is_empty():
-		var hit := room.match_door_entry_trigger(trigger, player.global_position) if is_instance_valid(player) else {}
-		trigger_port_id = str(hit.get("port_id", ""))
-		if trigger_port_id.is_empty():
+	# `door_entries` 触发区必须有「命中的门」才能定入口。多区时逐区看谁命中，
+	# 而不是拿第一个区去 match —— 拿错了会直接判 `door_entry_not_hit` 拒开。
+	var door_entries_hit := false
+	var triggers := ENCOUNTER_TRIGGER_SPEC.normalize(room.encounter.get("trigger", null))
+	for entry: Dictionary in triggers:
+		if str(entry.get("shape", "circle")) == "door_entries":
+			door_entries_hit = true
+			break
+	if door_entries_hit and trigger_port_id.is_empty() and trigger_origin_port_id.is_empty():
+		var hit := _encounter_trigger_hit(room, player.global_position) if is_instance_valid(player) \
+			else {"hit": false, "port_id": "", "origin_port_id": ""}
+		if bool(hit.get("hit", false)):
+			trigger_port_id = str(hit.get("port_id", ""))
+			trigger_origin_port_id = str(hit.get("origin_port_id", ""))
+		if trigger_port_id.is_empty() and trigger_origin_port_id.is_empty():
 			return {"ok": false, "error": "door_entry_not_hit"}
+	# 矩形盒（及其它不含门信息的形状）自己没有「命中的门」，但 `opposite_entry`
+	# 的远端域仍然需要一个入口才能算出反半区 —— 用触发区或 encounter 显式声明的
+	# `origin_port_id`。校验器强制 box + opposite_entry 必须写它，见设计 §3.3.8。
+	# 不填时整条远端域为空、怪一只都不出，而这种失败**不报错**，所以宁可在这里补全。
+	trigger_port_id = _encounter_entry_port_id(room, trigger_port_id, trigger_origin_port_id)
 	# 房间一次性闸拥有两个入口；封门必须早于 Director 的启动信号和准备锁。
 	_room_encounters_fired[room.room_id] = true
 	var was_sealed := _sealed_rooms.has(room.room_id)

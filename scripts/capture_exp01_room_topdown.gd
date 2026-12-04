@@ -41,7 +41,10 @@ const ROOMS := {
 
 const SETTLE_FRAMES := 10
 ## 正交尺寸 = 房间长边 × 该倍率。留一点墙外空白，便于看出边界。
-const MARGIN_SCALE := 1.16
+## 正交边长 = 房间长边 + 该边距（米，单侧）。
+## 为什么用固定米数而不是倍率：门外的箭头、标签、圆点要落在画框内，
+## 否则烘焙阶段裁剪只能被 1400×1400 的原图边界卡住，标注被切半。
+const MARGIN_M := 15.0
 const CAM_HEIGHT := 320.0
 
 var _order: Array = []
@@ -211,7 +214,7 @@ func _frame_camera() -> void:
 	# -90° X：视线朝下，屏幕上方 = 世界 -Z，屏幕右方 = 世界 +X。
 	# 于是 u = x，v = +z（z 越大越靠下），与 floor_00 的 x/z 平面一一对应。
 	_cam.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
-	var span := maxf(design_w, design_h) * MARGIN_SCALE
+	var span := maxf(design_w, design_h) + MARGIN_M * 2.0
 	_cam.size = span
 	_cam.near = 1.0
 	_cam.far = CAM_HEIGHT * 2.0

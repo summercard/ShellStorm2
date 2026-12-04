@@ -14,6 +14,9 @@ const AREA_BUDGET := preload("res://src/map/LevelAreaBudget.gd")
 ## 显式 preload 而非依赖 class_name 全局：新增脚本在 global_script_class_cache.cfg
 ## 刷新前用全局名会直接 parse error，headless 门禁会因此静默红掉。
 const LOADER := preload("res://src/map/LevelPlanLoader.gd")
+## `encounter.trigger` 单值/数组归一化。显式 preload 的理由同 LOADER：
+## 新脚本进 global_script_class_cache 之前，用全局类名会 parse error。
+const ENCOUNTER_TRIGGER_SPEC := preload("res://src/map/EncounterTriggerSpec.gd")
 
 const EPS := 0.01
 ## 安全房/楼梯厅允许压核心筒与楼梯保留区（它们是核心筒的交通接口）。
@@ -66,14 +69,23 @@ const TRIGGER_ENCOUNTER_FLAGS := [
 	"seal_room", "light_on_finish", "hunt_player", "hud_countdown", "repeat_last_stage",
 ]
 ## 触发区形状。`circle` = 房心半径（早期写法）；`band` = **满宽带**（沿一根轴铺满房间，
-## 另一根轴上只有厚度）—— 圆的半径再大也能贴墙绕过去，带子是**不可绕过**的那个。
-const TRIGGER_SHAPES := ["circle", "band", "door_entries"]
+## 另一根轴上只有厚度）—— 圆的半径再大也能贴墙绕过去，带子是**不可绕过**的那个；
+## `box` = **矩形盒**（任意中心 + 长宽）—— 位置任意且不可绕过，补 band 框不住
+## 「房间中某一小块」的缺口，见设计 §3.3.8。
+const TRIGGER_SHAPES := ["circle", "band", "door_entries", "box"]
 ## `trigger` 子字典允许的键。**同样不许有未知键**：`from` / `width` 这类"看着像但对不上"的
 ## 拼写会静默退化成默认圆，玩家照样能绕过去。
-const TRIGGER_KEYS := ["shape", "axis", "radius_m", "thickness_m", "offset_m", "port_ids", "inset_m", "depth_m"]
+const TRIGGER_KEYS := [
+	"shape", "axis", "radius_m", "thickness_m", "offset_m", "port_ids", "inset_m", "depth_m",
+	"center_m", "size_m", "origin_port_id",
+]
 ## 带子厚度上限（米）。厚度大到吃掉半间房，就退化成"进房即触发"，
 ## 与"走到带上才触发"的意图相反 —— 与圆的 60 m 上限同一取舍。
 const TRIGGER_BAND_THICKNESS_MAX_M := 20.0
+## 矩形触发盒单边上限（米）。同上：盖满整房就等于"进房即出"。
+## 下限 1 m 与 `radius_m` 同一条取舍 —— 判定是逐帧轮询，太小的框会被单帧位移穿过。
+const TRIGGER_BOX_SIDE_MIN_M := 1.0
+const TRIGGER_BOX_SIDE_MAX_M := 60.0
 
 
 ## 校验整张关卡（L1 + 全部 L2 + 引用的全部 L3）。
@@ -1110,9 +1122,11 @@ static func _validate_spawn_boxes(
 		# 踩点触发式遭遇（`encounter.trigger`）：本房**不在进房时刷怪**，
 		# 该用什么怪由 `encounter.stages[].monsters` 直接写死，与刷怪盒无关。
 		# 所以判据 A「真敌对房必须有盒」对它不成立 —— 它本来就不该有盒。
-		var trigger_encounter := not (
-			(room.get("encounter", {}) as Dictionary).get("trigger", {}) as Dictionary
-		).is_empty()
+		# ⚠ 走 `EncounterTriggerSpec` 而不是 `as Dictionary`：`trigger` 允许写成数组
+		# （双入口房各一处触发区，见该类头注释），强转会静默得到空字典。
+		var trigger_encounter := not ENCOUNTER_TRIGGER_SPEC.is_empty(
+			(room.get("encounter", {}) as Dictionary).get("trigger", null)
+		)
 		if boxes_only and hostile and not trigger_encounter:
 			# A deliberately empty box-only room uses the existing empty-room clear
 			# path; other plans still fail if they accidentally omit their boxes.
@@ -1322,7 +1336,7 @@ static func _validate_encounter(
 		errors.append("encounter_spawn_mode_invalid:%s" % key)
 		return errors
 	if spawn_mode == "preplaced":
-		if not (encounter.get("trigger", {}) as Dictionary).is_empty():
+		if not ENCOUNTER_TRIGGER_SPEC.is_empty(encounter.get("trigger", null)):
 			errors.append("encounter_preplaced_trigger_forbidden:%s" % key)
 			return errors
 		var distance: Variant = encounter.get("min_player_distance_m", 0.0)
@@ -1336,8 +1350,7 @@ static func _validate_encounter(
 			errors.append("encounter_preplaced_requires_single_stage:%s" % key)
 	# 踩点触发式遭遇与盒子式共用 `encounter` 这一层，但 `stages` 的语义完全不同：
 	# 那边写盒子下标（`boxes`），这边写显式编成（`monsters`）。两条校验互不走对方的分支。
-	var trigger := encounter.get("trigger", {}) as Dictionary
-	if not trigger.is_empty():
+	if not ENCOUNTER_TRIGGER_SPEC.is_empty(encounter.get("trigger", null)):
 		return _validate_triggered_encounter(encounter, key, room)
 	if placement_count <= 0:
 		errors.append("encounter_without_placements:%s" % key)
@@ -1388,6 +1401,67 @@ static func _validate_encounter(
 	return errors
 
 
+## 单个触发区的形状校验（`trigger` 是数组时逐项调用）。返回该区的 `shape`。
+##
+## 抽成独立函数只为让「数组 vs 单值」的差异只存在于循环里 —— 形状规则本身
+## 只有这一份，`_validate_triggered_encounter` 不再复刻。
+## `errors` 是引用类型（Array），调用者的数组会被就地追加。
+static func _validate_trigger_entry(trigger: Dictionary, key: String, room: Dictionary, errors: Array[String]) -> String:
+	for trigger_key in trigger.keys():
+		if str(trigger_key) not in TRIGGER_KEYS:
+			errors.append("encounter_trigger_unknown_field:%s:%s" % [key, str(trigger_key)])
+	if trigger.has("offset_m") and not (trigger.get("offset_m") is Array):
+		errors.append("encounter_trigger_offset_invalid:%s" % key)
+	var shape := str(trigger.get("shape", "circle"))
+	if shape not in TRIGGER_SHAPES:
+		errors.append("encounter_trigger_shape_invalid:%s:%s" % [key, shape])
+	# 两套形状各自只认自己的键：带子上写 `radius_m`、或圆上写 `axis`，
+	# 都是"配了但没生效"—— 报错而不是静默取默认。
+	if shape == "door_entries":
+		errors.append_array(_validate_door_entry_trigger(trigger, key, room))
+	elif shape == "box":
+		errors.append_array(_validate_box_trigger(trigger, key, room))
+	elif shape == "band":
+		if trigger.has("radius_m"):
+			errors.append("encounter_trigger_radius_on_band:%s" % key)
+		# 盒专用键出现在带上同样要报错：带子用 offset_m，盒用 center_m/size_m，
+		# 写错了不报错就会静默退化成"房心那条带"。
+		for box_key in ["center_m", "size_m"]:
+			if trigger.has(box_key):
+				errors.append("encounter_trigger_box_key_on_band:%s:%s" % [key, box_key])
+		var axis := str(trigger.get("axis", ""))
+		if axis not in ["x", "z"]:
+			errors.append("encounter_trigger_axis_invalid:%s:%s" % [key, axis])
+		var thickness := float(trigger.get("thickness_m", 0.0))
+		if thickness < 1.0 or thickness > TRIGGER_BAND_THICKNESS_MAX_M:
+			errors.append("encounter_trigger_thickness_invalid:%s:%s" % [key, str(thickness)])
+	else:
+		if trigger.has("axis") or trigger.has("thickness_m"):
+			errors.append("encounter_trigger_band_keys_on_circle:%s" % key)
+		for box_key in ["center_m", "size_m"]:
+			if trigger.has(box_key):
+				errors.append("encounter_trigger_box_key_on_circle:%s:%s" % [key, box_key])
+		var radius := float(trigger.get("radius_m", 6.0))
+		if radius < 1.0 or radius > 60.0:
+			errors.append("encounter_trigger_radius_invalid:%s:%s" % [key, str(radius)])
+	if shape != "door_entries":
+		for door_key in ["port_ids", "inset_m", "depth_m"]:
+			if trigger.has(door_key):
+				errors.append("encounter_trigger_door_key_on_other_shape:%s:%s" % [key, door_key])
+	# 区级入口门：只对不含门信息的形状有意义（door_entries 用命中的门）。
+	# 写错端口名 → 反半区取不到入口 → 一只怪不出且不报错，必须在静态层拦。
+	if trigger.has("origin_port_id"):
+		var port_id := ENCOUNTER_TRIGGER_SPEC.origin_port_id(trigger)
+		if port_id.is_empty():
+			errors.append("encounter_trigger_origin_port_empty:%s" % key)
+		elif shape == "door_entries":
+			errors.append("encounter_trigger_origin_port_on_door_entries:%s" % key)
+		elif not room.is_empty() and bool(room.get("geometry_authoritative", false)) \
+				and not _encounter_port_exists(room, port_id):
+			errors.append("encounter_trigger_origin_port_missing:%s:%s" % [key, port_id])
+	return shape
+
+
 ## 踩点触发式遭遇（`encounter.trigger`）的逐条校验。
 ##
 ## 判据：
@@ -1412,38 +1486,21 @@ static func _validate_triggered_encounter(encounter: Dictionary, key: String, ro
 		errors.append("encounter_%s:%s" % [str(alert_validation.get("error", "alert_invalid")), key])
 	if encounter.has("monster_ai") and not (encounter.get("monster_ai") is Dictionary):
 		errors.append("encounter_trigger_monster_ai_not_object:%s" % key)
-	var trigger := encounter.get("trigger", {}) as Dictionary
-	for trigger_key in trigger.keys():
-		if str(trigger_key) not in TRIGGER_KEYS:
-			errors.append("encounter_trigger_unknown_field:%s:%s" % [key, str(trigger_key)])
-	if trigger.has("offset_m") and not (trigger.get("offset_m") is Array):
-		errors.append("encounter_trigger_offset_invalid:%s" % key)
-	var shape := str(trigger.get("shape", "circle"))
-	if shape not in TRIGGER_SHAPES:
-		errors.append("encounter_trigger_shape_invalid:%s:%s" % [key, shape])
-	# 两套形状各自只认自己的键：带子上写 `radius_m`、或圆上写 `axis`，
-	# 都是"配了但没生效"—— 报错而不是静默取默认。
-	if shape == "door_entries":
-		errors.append_array(_validate_door_entry_trigger(trigger, key, room))
-	elif shape == "band":
-		if trigger.has("radius_m"):
-			errors.append("encounter_trigger_radius_on_band:%s" % key)
-		var axis := str(trigger.get("axis", ""))
-		if axis not in ["x", "z"]:
-			errors.append("encounter_trigger_axis_invalid:%s:%s" % [key, axis])
-		var thickness := float(trigger.get("thickness_m", 0.0))
-		if thickness < 1.0 or thickness > TRIGGER_BAND_THICKNESS_MAX_M:
-			errors.append("encounter_trigger_thickness_invalid:%s:%s" % [key, str(thickness)])
-	else:
-		if trigger.has("axis") or trigger.has("thickness_m"):
-			errors.append("encounter_trigger_band_keys_on_circle:%s" % key)
-		var radius := float(trigger.get("radius_m", 6.0))
-		if radius < 1.0 or radius > 60.0:
-			errors.append("encounter_trigger_radius_invalid:%s:%s" % [key, str(radius)])
-	if shape != "door_entries":
-		for door_key in ["port_ids", "inset_m", "depth_m"]:
-			if trigger.has(door_key):
-				errors.append("encounter_trigger_door_key_on_other_shape:%s:%s" % [key, door_key])
+	# `trigger` 可以是单个对象，也可以是**对象数组**（双入口房各一处触发区）。
+	# 逐项校验，错误键在多重时带 `[i]` 后缀，单重时保持旧格式不变。
+	var triggers := ENCOUNTER_TRIGGER_SPEC.normalize(encounter.get("trigger", null))
+	if triggers.is_empty():
+		errors.append("encounter_trigger_missing:%s" % key)
+	var has_door_entries := false
+	var has_box := false
+	for index in triggers.size():
+		var entry: Dictionary = triggers[index]
+		var entry_key := key if triggers.size() == 1 else "%s[%d]" % [key, index]
+		var entry_shape := _validate_trigger_entry(entry, entry_key, room, errors)
+		if entry_shape == "door_entries":
+			has_door_entries = true
+		elif entry_shape == "box":
+			has_box = true
 	for time_key in ["start_delay_sec", "preparation_sec", "freeze_player_sec"]:
 		var time_value: Variant = encounter.get(time_key, 1.0 if time_key == "start_delay_sec" else 0.0)
 		if not _finite_number(time_value) or float(time_value) < 0.0:
@@ -1462,8 +1519,23 @@ static func _validate_triggered_encounter(encounter: Dictionary, key: String, ro
 		var origin_id := str(encounter.get("spawn_origin_port_id", ""))
 		if not origin_id.is_empty() and not _encounter_port_exists(room, origin_id):
 			errors.append("encounter_spawn_origin_port_missing:%s:%s" % [key, origin_id])
-	if str(encounter.get("remote_spawn_policy", "")) == "opposite_entry" and shape != "door_entries":
-		errors.append("encounter_opposite_entry_requires_door_entries:%s" % key)
+	if str(encounter.get("remote_spawn_policy", "")) == "opposite_entry":
+		# 半区刷怪需要一个「入口域」才能算出反半区。
+		# `door_entries` 由命中的门自动提供；`box` 不含门信息，必须显式点名 ——
+		# 否则运行时 candidate 域为空、一只怪都不出，且不会报错（最坏那种失败）。
+		# 多个触发区时，入口按**各自**的 `origin_port_id` 取；只有全部缺省才回退 encounter 级。
+		if triggers.is_empty():
+			errors.append("encounter_opposite_entry_requires_door_or_box:%s" % key)
+		var encounter_origin := str(encounter.get("spawn_origin_port_id", ""))
+		for index in triggers.size():
+			var entry: Dictionary = triggers[index]
+			var entry_key := key if triggers.size() == 1 else "%s[%d]" % [key, index]
+			var entry_shape := str(entry.get("shape", "circle"))
+			if entry_shape not in ["door_entries", "box"]:
+				errors.append("encounter_opposite_entry_requires_door_or_box:%s" % entry_key)
+			elif entry_shape == "box" and encounter_origin.is_empty() \
+					and ENCOUNTER_TRIGGER_SPEC.origin_port_id(entry).is_empty():
+				errors.append("encounter_box_opposite_entry_requires_origin:%s" % entry_key)
 	var duration_value: Variant = encounter.get("duration_sec", 60.0)
 	var duration := float(duration_value) if _finite_number(duration_value) else -1.0
 	if not _finite_number(duration_value) or duration < 0.0:
@@ -1577,7 +1649,7 @@ static func _encounter_port_exists(room: Dictionary, port_id: String) -> bool:
 
 static func _validate_door_entry_trigger(trigger: Dictionary, key: String, room: Dictionary) -> Array[String]:
 	var errors: Array[String] = []
-	for forbidden in ["axis", "radius_m", "thickness_m", "offset_m"]:
+	for forbidden in ["axis", "radius_m", "thickness_m", "offset_m", "center_m", "size_m"]:
 		if trigger.has(forbidden):
 			errors.append("encounter_trigger_foreign_key_on_door_entries:%s:%s" % [key, forbidden])
 	var inset: Variant = trigger.get("inset_m", 0.0)
@@ -1615,6 +1687,55 @@ static func _validate_door_entry_trigger(trigger: Dictionary, key: String, room:
 				errors.append("encounter_trigger_port_width_invalid:%s:%s" % [key, port_id])
 			if not position.is_finite() or not outward.is_finite() or outward.is_zero_approx() or absf(end.x) > size.x * 0.5 or absf(end.y) > size.y * 0.5:
 				errors.append("encounter_trigger_strip_outside_room:%s:%s" % [key, port_id])
+	return errors
+
+
+## 矩形触发盒（`shape: "box"`）的逐条校验。设计见 §3.3.8。
+##
+## 中心只认 `center_m`（房间局部米，与 `spawn_placements[].center_m` 同一写法）——
+## 不再收 `offset_m`：两套中心并存时「到底哪个生效」说不清，正是本项目最忌讳的
+## 「配了没生效」形态。所以它是**报错键**，不是兼容键。
+static func _validate_box_trigger(trigger: Dictionary, key: String, room: Dictionary) -> Array[String]:
+	var errors: Array[String] = []
+	for forbidden in ["axis", "radius_m", "thickness_m", "offset_m"]:
+		if trigger.has(forbidden):
+			errors.append("encounter_trigger_foreign_key_on_box:%s:%s" % [key, forbidden])
+	var center_value: Variant = trigger.get("center_m")
+	if not center_value is Array or (center_value as Array).size() != 2:
+		errors.append("encounter_trigger_box_center_invalid:%s" % key)
+		return errors
+	var center_arr := center_value as Array
+	if not _finite_number(center_arr[0]) or not _finite_number(center_arr[1]):
+		errors.append("encounter_trigger_box_center_invalid:%s" % key)
+		return errors
+	var center := Vector2(float(center_arr[0]), float(center_arr[1]))
+	var size_value: Variant = trigger.get("size_m")
+	if not size_value is Array or (size_value as Array).size() != 2:
+		errors.append("encounter_trigger_box_size_invalid:%s" % key)
+		return errors
+	var size_arr := size_value as Array
+	var half := Vector2.ZERO
+	for i in 2:
+		if not _finite_number(size_arr[i]):
+			errors.append("encounter_trigger_box_size_invalid:%s" % key)
+			return errors
+		var side := float(size_arr[i])
+		if side < TRIGGER_BOX_SIDE_MIN_M or side > TRIGGER_BOX_SIDE_MAX_M:
+			errors.append("encounter_trigger_box_size_invalid:%s:%s" % [key, str(side)])
+			return errors
+		if i == 0:
+			half.x = side * 0.5
+		else:
+			half.y = side * 0.5
+	# 蓝图房型可能尚未生成权威几何；只在权威几何下校验盒是否出界。
+	if not bool(room.get("geometry_authoritative", false)):
+		return errors
+	var room_size: Vector2 = room.get("size", _vec2(room.get("size_m", [])))
+	if room_size.is_zero_approx():
+		return errors
+	if absf(center.x - half.x) > room_size.x * 0.5 or absf(center.x + half.x) > room_size.x * 0.5 \
+			or absf(center.y - half.y) > room_size.y * 0.5 or absf(center.y + half.y) > room_size.y * 0.5:
+		errors.append("encounter_trigger_box_outside_room:%s:%s" % [key, str(center)])
 	return errors
 
 

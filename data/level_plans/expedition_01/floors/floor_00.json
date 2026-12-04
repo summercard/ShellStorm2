@@ -166,21 +166,21 @@
           "box": "box_corner_ambush",
           "center_m": [
             0.0,
-            -12.5
+            -7.5
           ]
         },
         {
           "box": "box_corner_ambush",
           "center_m": [
-            15.0,
+            10.0,
             -2.5
           ]
         },
         {
           "box": "box_corner_ambush",
           "center_m": [
-            15.0,
-            12.5
+            10.0,
+            7.5
           ],
           "spawn_overrides": [
             {
@@ -193,6 +193,20 @@
             4.0,
             4.0
           ]
+        },
+        {
+          "box": "box_corner_ambush",
+          "center_m": [
+            0.0,
+            2.5
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 3,
+              "delay_sec": 0.0
+            }
+          ]
         }
       ],
       "encounter": {
@@ -202,7 +216,8 @@
               0,
               1,
               2,
-              3
+              3,
+              4
             ]
           }
         ],
@@ -364,15 +379,32 @@
       ],
       "spawn_placements": [],
       "encounter": {
-        "trigger": {
-          "shape": "door_entries",
-          "port_ids": [
-            "A",
-            "B"
-          ],
-          "inset_m": 2.0,
-          "depth_m": 3.0
-        },
+        "trigger": [
+          {
+            "shape": "box",
+            "center_m": [
+              -7.5,
+              -2.5
+            ],
+            "size_m": [
+              5.0,
+              15.0
+            ],
+            "origin_port_id": "A"
+          },
+          {
+            "shape": "box",
+            "center_m": [
+              7.5,
+              -2.5
+            ],
+            "size_m": [
+              5.0,
+              15.0
+            ],
+            "origin_port_id": "B"
+          }
+        ],
         "duration_sec": 40.0,
         "start_delay_sec": 2.0,
         "preparation_sec": 0.0,
@@ -542,15 +574,32 @@
       ],
       "spawn_placements": [],
       "encounter": {
-        "trigger": {
-          "shape": "door_entries",
-          "port_ids": [
-            "A",
-            "B"
-          ],
-          "inset_m": 2.0,
-          "depth_m": 3.0
-        },
+        "trigger": [
+          {
+            "shape": "box",
+            "center_m": [
+              -12.5,
+              -10.0
+            ],
+            "size_m": [
+              10.0,
+              10.0
+            ],
+            "origin_port_id": "A"
+          },
+          {
+            "shape": "box",
+            "center_m": [
+              2.5,
+              12.5
+            ],
+            "size_m": [
+              10.0,
+              15.0
+            ],
+            "origin_port_id": "B"
+          }
+        ],
         "duration_sec": 40.0,
         "start_delay_sec": 2.0,
         "preparation_sec": 0.0,
@@ -682,7 +731,7 @@
           "box": "box_room_spread",
           "center_m": [
             -7.5,
-            -22.5
+            -17.5
           ],
           "count_bonus": 1
         },
@@ -690,14 +739,14 @@
           "box": "box_corner_ambush",
           "center_m": [
             7.5,
-            -22.5
+            -17.5
           ]
         },
         {
           "box": "box_center_elite",
           "center_m": [
             -7.5,
-            22.5
+            17.5
           ],
           "count_bonus": 2,
           "spawn_overrides": [
@@ -717,7 +766,7 @@
           "box": "box_room_spread",
           "center_m": [
             7.5,
-            22.5
+            17.5
           ],
           "count_bonus": 2
         },
@@ -747,7 +796,7 @@
         {
           "box": "box_bridge_center",
           "center_m": [
-            2.5,
+            -2.5,
             -12.5
           ],
           "spawn_overrides": [
@@ -793,7 +842,7 @@
         {
           "box": "box_bridge_center",
           "center_m": [
-            2.5,
+            -2.5,
             -2.5
           ],
           "spawn_overrides": [
@@ -839,7 +888,7 @@
         {
           "box": "box_bridge_center",
           "center_m": [
-            2.5,
+            -2.5,
             7.5
           ],
           "spawn_overrides": [
@@ -885,7 +934,7 @@
         {
           "box": "box_bridge_center",
           "center_m": [
-            2.5,
+            -2.5,
             17.5
           ],
           "spawn_overrides": [
@@ -977,15 +1026,32 @@
       ],
       "spawn_placements": [],
       "encounter": {
-        "trigger": {
-          "shape": "door_entries",
-          "port_ids": [
-            "A",
-            "B"
-          ],
-          "inset_m": 2.0,
-          "depth_m": 3.0
-        },
+        "trigger": [
+          {
+            "shape": "box",
+            "center_m": [
+              -12.75,
+              4.5
+            ],
+            "size_m": [
+              6.0,
+              19.0
+            ],
+            "origin_port_id": "A"
+          },
+          {
+            "shape": "box",
+            "center_m": [
+              12.75,
+              4.5
+            ],
+            "size_m": [
+              6.0,
+              19.0
+            ],
+            "origin_port_id": "B"
+          }
+        ],
         "duration_sec": 40.0,
         "start_delay_sec": 2.0,
         "preparation_sec": 0.0,
@@ -1490,15 +1556,32 @@
       ],
       "spawn_placements": [],
       "encounter": {
-        "trigger": {
-          "shape": "door_entries",
-          "port_ids": [
-            "A",
-            "B"
-          ],
-          "inset_m": 2.0,
-          "depth_m": 3.0
-        },
+        "trigger": [
+          {
+            "shape": "box",
+            "center_m": [
+              -9.0,
+              -2.5
+            ],
+            "size_m": [
+              12.0,
+              18.0
+            ],
+            "origin_port_id": "A"
+          },
+          {
+            "shape": "box",
+            "center_m": [
+              9.0,
+              -2.5
+            ],
+            "size_m": [
+              12.0,
+              18.0
+            ],
+            "origin_port_id": "B"
+          }
+        ],
         "duration_sec": 40.0,
         "start_delay_sec": 2.0,
         "preparation_sec": 0.0,

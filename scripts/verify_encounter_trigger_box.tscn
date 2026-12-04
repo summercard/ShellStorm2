@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/verify_encounter_trigger_box.gd" id="1_verify"]
+
+[node name="VerifyEncounterTriggerBox" type="Node"]
+script = ExtResource("1_verify")

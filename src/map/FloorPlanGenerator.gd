@@ -2255,6 +2255,67 @@ static func _rotated_connection_ports(ports: Array, rotation_deg: float) -> Arra
 	return result
 
 
+## 触发区随房一起转。**漏转就是「触发区停在一个已经不存在的方位上」**：
+##
+##   · `circle` / `band` 用 `offset_m`（相对房心），不转会指到隔壁那半间；
+##   · `box` 用 `center_m` + `size_m`（房间局部米），不转会整块压到墙外/门洞上；
+##   · `door_entries` 靠命中的门现算，**不需要转**，转了反而错。
+##
+## 2026-12-04 实测踩到：远征01 room_06 布局写 40×30、运行时被桥房族转置成 30×40，
+## 而 `encounter.trigger` 原样抄了过去 ⇒ 两个 6×19 m 的盒 x 到 ±15.75 超出半宽 15，
+## 校验器当场报 `encounter_trigger_box_outside_room`。room_03 更阴 —— 它 180° 转置后
+## 尺寸不变（30×40 → 30×40），越界校验过不了它，触发区只是**静默地落在了相反那半边**。
+##
+## `size_m` / `thickness_m` / `axis` 在 90°/270° 下要跟着换轴：转置的是房间，
+## 盒的「宽」与「深」也跟着互换，否则旋转后盒会变成竖条变横条。
+static func _rotated_encounter_trigger(encounter: Dictionary, rotation_deg: float) -> Dictionary:
+	if encounter.is_empty() or is_zero_approx(fposmod(rotation_deg, 360.0)):
+		return encounter
+	var raw: Variant = encounter.get("trigger", null)
+	if raw == null:
+		return encounter
+	var was_array: bool = raw is Array
+	var entries: Array = []
+	if raw is Array:
+		entries = raw as Array
+	elif raw is Dictionary:
+		entries = [raw]
+	else:
+		return encounter
+	var steps := posmod(int(round(rotation_deg / 90.0)), 4)
+	var swap_axes := steps % 2 == 1
+	var rotated: Array = []
+	for value in entries:
+		if not (value is Dictionary) or (value as Dictionary).is_empty():
+			continue
+		var zone: Dictionary = (value as Dictionary).duplicate(true)
+		var shape := str(zone.get("shape", "circle"))
+		if shape == "door_entries":
+			rotated.append(zone)
+			continue
+		# box 用 center_m，其余用 offset_m —— 两套中心不混，见设计 §3.3.8。
+		var center_key := "center_m" if shape == "box" else "offset_m"
+		if zone.has(center_key):
+			var center := _rotate_port_vector(_port_vec2(zone, center_key), rotation_deg)
+			zone[center_key] = [center.x, center.y]
+		if shape == "box" and swap_axes and zone.has("size_m"):
+			var size := _port_vec2(zone, "size_m")
+			zone["size_m"] = [size.y, size.x]
+		if shape == "band":
+			if swap_axes:
+				var axis := str(zone.get("axis", "z"))
+				zone["axis"] = "z" if axis == "x" else "x"
+			if steps == 2 and zone.has("offset_m"):
+				# 180° 只翻符号，轴不变 —— 上面已按向量转过，这里不需额外处理。
+				pass
+		rotated.append(zone)
+	if rotated.is_empty():
+		return encounter
+	var out := encounter.duplicate(true)
+	out["trigger"] = rotated if was_array else rotated[0]
+	return out
+
+
 ## 墙面法线（本地系，x 向东、z 向南）：与 `_side_from_outward` 同一口径。
 static func _wall_normal_2d(wall: String) -> Vector2:
 	match wall:
@@ -2371,6 +2432,11 @@ static func _apply_final_global_rotation(rooms: Array, rotation_deg: float) -> v
 		)
 		room["spawn_placements"] = _rotated_spawn_placements(
 			room.get("spawn_placements", []) as Array, rotation_deg
+		)
+		# 触发区与房一起转。漏转时 room_03（180°）尺寸不变、越界校验拦不住，
+		# 触发区会静默落在相反那半边 —— 这是「配了但位置反了」最难发现的一种。
+		room["encounter"] = _rotated_encounter_trigger(
+			room.get("encounter", {}) as Dictionary, rotation_deg
 		)
 		room["boss_reinforcement_plan"] = _rotated_boss_reinforcement_plan(
 			room.get("boss_reinforcement_plan", {}) as Dictionary, rotation_deg
@@ -3004,7 +3070,10 @@ static func _constrained_floor_from(
 				slot.get("spawn_placements", []) as Array,
 				float(placed_room.get("rotation_deg", 0.0))
 			),
-			"encounter": (slot.get("encounter", {}) as Dictionary).duplicate(true),
+			"encounter": _rotated_encounter_trigger(
+				slot.get("encounter", {}) as Dictionary,
+				float(placed_room.get("rotation_deg", 0.0))
+			),
 			"spawn_boxes_only": bool(slot.get("spawn_boxes_only", false)),
 			"declared_ports": [],
 			"ports": [],

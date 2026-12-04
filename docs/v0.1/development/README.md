@@ -1,3 +1,5 @@
+- 2026-12-04 · LEVEL-PLAN / ENEMY-AI · [远征01 room_03/04/05 触发区与场景按批注调整](2026-12-04_exp01_room030405_trigger_and_void.md)。`encounter.trigger` 支持数组，双入口房各一处；room_03/04/06/09 改双区并各带入口，room_04 内墙压到 3 m 加零碰撞封盖；顺带修掉「触发区不跟房旋转」——room_03 转 180° 时尺寸不变、越界校验拦不住，触发区会静默落在相反半边。
+- 2026-12-04 · LEVEL-PLAN / ENEMY-AI · [踩点触发新增矩形盒 `shape:"box"`](2026-12-04_encounter_trigger_box_shape.md)。原三种形状凑不出「位置任意 × 不可绕过」：door_entries 被门绑死、circle 贴墙可绕、band 只能横贯整房。中心只认 `center_m`，`offset_m` 改判报错键；`opposite_entry` 放宽到 box 但强制写入口。
 - 2026-12-04 · WORLD-PLAN / ASSET-PIPELINE · [Boss 房02 后方六座凸出塔随墙北移 9.9 m](2026-12-04_boss_room02_matrix_towers.md)。第一轮漏掉同一面墙上的六座机柜塔（slug 是 compute_tower_*，不叫 matrix_*），它们从井底升到甲板上方 11 m，屏组后撤会穿进去 3.9 m；本轮随墙同位移北移，守卫扩为「后方墙组」。
 - 2026-12-04 · WORLD-PLAN / ASSET-PIPELINE · [Boss 房02 北面矩阵墙北移 9.9 m，外壳墙回退到 -70](2026-12-04_boss_room02_matrix_wall.md)。穿模真因是屏组后方的矩阵墙没跟着动（-40 vs -42.4），该排 91 个模块 + 3 条缆束北移到 -50，净空 5.68 m；前两轮的外壳墙加深全部回退。
 - 2026-12-04 · WORLD-PLAN / ASSET-PIPELINE · [Boss 房02 北墙再退 30 m 与 15 段封口](2026-12-04_boss_room02_north_wall_125m.md)（已回退）。第二轮把北墙从 -95 再退到 -125，围护按 6 个新舱段续成 15 段、屋顶遮光盒扩到 55 m 段；屏组后撤 6 m 后净空 82.18 m。同批新增二阶段过场录制探针（正式 TAKEOVER 剧本，`--write-movie` 逐帧出片）。

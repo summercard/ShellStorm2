@@ -158,6 +158,10 @@ _scratch/**/app_userdata/
 
 # WorkBuddy 会话的临时探查脚本与运行日志（scratch，不入库；记忆与工具仍正常入库）
 .workbuddy/tmp/
+# 改动前的逐文件回滚副本（.bak / .xlsx.bak，单批 1—2 MB、无版本价值）。
+# 与 ShellStorm2-backup/ 的差别：那边是入库的正式回滚点，这边是"改之前先抄一份"，
+# 用完即弃；开发记录里只写路径，不指望从仓库取回，故不入库。
+.workbuddy/backup/
 
 # Godot 运行期 appdata 副本（--headless 探针用独立 appdata 时落在项目内，非资产）
 _godot_appdata*/

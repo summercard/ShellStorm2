@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/verify_exp01_room01_spawn.gd" id="1_verify"]
+
+[node name="VerifyExp01Room01Spawn" type="Node"]
+script = ExtResource("1_verify")

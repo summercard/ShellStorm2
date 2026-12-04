@@ -1,3 +1,7 @@
+- ENCOUNTER-EVENT / WORLD-PLAN · [远征01 room_03/04/05 触发区与场景按批注调整](development/2026-12-04_exp01_room030405_trigger_and_void.md)：`encounter.trigger` 新增**数组**写法（双入口房各一处），单对象仍合法。room_03 两区各 5×15 m、room_04 两区 10×10 与 10×15（U 形两臂相距 28 m，单盒盖住等于进房即触发），逐区 `origin_port_id` 定反半区（room_04 两区**不同轴**：东/北）。新增 `EncounterTriggerSpec` 作归一化唯一入口 —— 直接 `as Dictionary` 读数组会静默得空字典、房间永不接敌且不报错，已加退化断言盯着。room_04 场景把 14 面内墙压到 **3 m** 并加零碰撞黑色封盖（外墙 31 面未动，实测仍 11.9 m）。room_05 桥心 8 盒左右交替、靠门 4 盒内缩一格。`verify_encounter_trigger_multi` 与 `probe_room04_void` 均退出 0；`room_06` 批注未附图片，本轮未动。
+
+- ENCOUNTER-EVENT / WORLD-PLAN · [踩点触发新增矩形盒 `shape:"box"`](development/2026-12-04_encounter_trigger_box_shape.md)：原三种形状各缺一角（`door_entries` 被门绑死、`circle` 贴墙可绕、`band` 只能横贯整房），新增 `center_m`（房间局部米）+ `size_m`（每边 1—60 m）的矩形触发区，位置任意且不可绕过。中心只认 `center_m`，`offset_m` 在 box 上改判报错键（两套中心并存会让「哪个生效」说不清），反向亦拦 `center_m`/`size_m` 写错形状。`opposite_entry` 放宽到 box 但**强制**显式 `spawn_origin_port_id`（矩形不含门信息，缺它时远端域为空、一只怪不出且不报错）。`verify_encounter_trigger_box` 退出 0、20 条断言，判定与入口口径均直调运行时真身。远征01 五个限时房仍是 `door_entries`，本次不改；无编辑器摆框工具。
+
 - WEAPON-COMBAT / WORLD-LOOT · [出厂枪维持豌豆手枪 + 射速 ×2 / 弹匣 20](development/2026-12-03_starting_weapon_pistol_rate_mag.md)：当日先换初始步枪、随即按业主要求换回，`DEFAULT_STARTING_GUN_ID` 与开场剧本 `scene.spawn_item` 两处同改回 `bp_pistol`；同时 `fire_rate` 2.3 → **4.6**、`magazine_size` 10 → **20**（打空时长与单匣周期逐值不变，带标准弹 DPS 75.9 → **151.8**）。出场枪契约、新档交接、开场剧情、命运移速、弹药两套共 7 个验收同步，并顺带修掉一条因函数重构而假红的门策略源码守卫与「命运槽 8 vs 4」的长期假红。
 
 - ASSET-PIPELINE / ENEMY-AI · [NPC 与怪物骨骼蒙皮硬规则](16.1_角色美术制作与动作导入流程.md#npc-与怪物骨骼蒙皮硬规则)：双母版，Godot 本体只走骨骼与蒙皮。存量节点驱动待迁移，未替换资产或提升验收状态。
