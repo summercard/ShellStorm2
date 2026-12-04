@@ -93,16 +93,13 @@ func _run() -> void:
 	check(fight.grapples.all(func(unit: PlatformSentinelUnit3D) -> bool: return unit.get_parent().name == &"Arms" and unit.hit_body.get_parent() == unit)
 		and fight.sentries.all(func(unit: PlatformSentinelUnit3D) -> bool: return unit.get_parent().name == &"Sentries" and unit.armor != null),
 		"twenty detached scene instances own their attack mechanics and colliders")
-	# 北墙世界 z=-125（战斗台局部 -102.5）。二阶段屏组后撤 6m 后仍留 82m 净空，
-	# 由 25m + 30m 两次加深保证；侧墙 / 底 / 顶跟进 5m 舱段（world -50 → -125）。
 	var north_wall := deck.get_node("../../BossRoom02/Components/外壳_后墙/CollisionBody") as StaticBody3D
-	check(is_equal_approx(fight.to_local(north_wall.global_position).z, -102.5) and _wall_ray(Vector3(0, 12, -100), Vector3(0, 12, -106), north_wall), "moved north wall retains its own actual collision")
+	check(is_equal_approx(fight.to_local(north_wall.global_position).z, -47.5) and _wall_ray(Vector3(0, 12, -44), Vector3(0, 12, -51), north_wall), "moved north wall retains its own actual collision")
 	check(_wall_ray(Vector3(38, 12, -30), Vector3(42, 12, -30)) and _wall_ray(Vector3(-38, 12, -30), Vector3(-42, 12, -30)), "both extension corners have side-wall collision")
 	var gate := deck.get_node("../../BossRoom02/ArenaGate") as BossRoom02ArenaGate3D
 	check(not gate.use_stair_camera_override, "room disables forced stair camera")
-	for z: float in [-30, -35, -40, -45, -50, -55, -60, -65, -70, -75, -80, -85, -90, -95, -100]:
+	for z: float in [-30, -35, -40, -45]:
 		check(_wall_ray(Vector3(38, 12, z), Vector3(42, 12, z)) and _wall_ray(Vector3(-38, 12, z), Vector3(-42, 12, z)), "both wall returns at z=%s" % z)
-	check(_wall_ray(Vector3(0, -37, -67.5), Vector3(0, -35.5, -67.5)) and _wall_ray(Vector3(0, 37, -67.5), Vector3(0, 35.5, -67.5)), "deep extension floor and ceiling stay sealed")
 	_verify_boss_camera("before")
 	if "--arm-feedback-only" in OS.get_cmdline_user_args():
 		await _verify_arm_feedback_only()
@@ -209,9 +206,11 @@ func _run() -> void:
 			fascia_top = maxf(fascia_top, fight.to_local(mesh.to_global(mesh.get_aabb().end)).y)
 	check(fascia_top < 0.0, "the lifted outer shell stays below the walk surface")
 	check(screen.position.is_equal_approx(screen_rest + Vector3.FORWARD * 6.0), "three screen groups finish their authored retraction")
-	var rear_clearance := _rear_screen_clearance()
-	print("PLATFORM_REAR_CLEARANCE ", rear_clearance)
-	check(rear_clearance > 1.0, "retracted screens keep real clearance to the north wall")
+	# 后撤的落点必须留在后方矩阵墙之前：2026-12-04 之前矩阵墙停在 z≈-40，
+	# 屏组后撤到 -42.4 会直接穿进去。矩阵墙已整体退到 z≈-50，这里守住净空。
+	var matrix_clearance := _rear_matrix_clearance()
+	print("PLATFORM_MATRIX_CLEARANCE ", matrix_clearance)
+	check(matrix_clearance > 1.0, "retracted screens keep real clearance to the rear matrix wall")
 	check(not await _rail_projectile(), "same real projectile passes the rail lane in phase two")
 	check(await _hit_arms_with_projectiles(), "four deck-height grazing shots damage their own widened arm volumes")
 	await _verify_west_arm_box()
@@ -1013,30 +1012,6 @@ func _verify_boss_camera(stage_label: String) -> void:
 		tower._apply_indoor_camera_pose()
 
 
-## 二阶段屏组后撤完成后，最北面几何到北墙内表面的实际净空，米。
-## >0 即不穿墙；取真实网格 AABB 的 8 个角，统一换算到战斗台局部系
-## （布局根会按本局门向整体旋转，不能直接比世界 z）。
-func _rear_screen_clearance() -> float:
-	# 与 `deck.get_node("../../BossRoom02")` 同一条父链：deck 的父是 encounter，
-	# encounter 的父才是共享布局根。
-	var arena := fight.get_parent().get_node("BossRoom02") as Node3D
-	var wall := arena.get_node("Components/外壳_后墙") as Node3D
-	var wall_face := fight.to_local(wall.global_position).z + 0.4
-	var rear := INF
-	for path in fight.deck.rear_screen_parts + fight.deck.rear_screen_chassis:
-		var part := arena.get_node(path) as Node3D
-		for mesh: MeshInstance3D in part.find_children("*", "MeshInstance3D", true, false):
-			var box := mesh.mesh.get_aabb()
-			var xf := mesh.global_transform
-			for corner in 8:
-				var point := box.position + Vector3(
-					box.size.x if (corner & 1) != 0 else 0.0,
-					box.size.y if (corner & 2) != 0 else 0.0,
-					box.size.z if (corner & 4) != 0 else 0.0)
-				rear = minf(rear, fight.to_local(xf * point).z)
-	return rear - wall_face
-
-
 func _wall_ray(from: Vector3, to: Vector3, expected: StaticBody3D = null) -> bool:
 	var query := PhysicsRayQueryParameters3D.create(fight.to_global(from), fight.to_global(to), 1)
 	var space := fight.get_world_3d().direct_space_state
@@ -1050,6 +1025,41 @@ func _wall_ray(from: Vector3, to: Vector3, expected: StaticBody3D = null) -> boo
 			return true
 		excluded.append(hit.rid)
 	return false
+
+
+func _rear_matrix_clearance() -> float:
+	# 与 `deck.get_node("../../BossRoom02")` 同一条父链：deck 的父是 encounter，
+	# encounter 的父才是共享布局根。矩阵墙只取北面那一排（局部 z < -35），
+	# 东西两侧的矩阵墙不动，不能参与判定。
+	var arena := fight.get_parent().get_node("BossRoom02") as Node3D
+	var front := -INF
+	for child in arena.get_node("Components").get_children():
+		var part := child as Node3D
+		if part == null or not str(part.get_meta("slug", "")).begins_with("matrix_"):
+			continue
+		if part.transform.origin.z > -35.0:
+			continue
+		front = maxf(front, _deepest_local_z(part, true))
+	var rear := INF
+	for path in fight.deck.rear_screen_parts + fight.deck.rear_screen_chassis:
+		var part := arena.get_node(path) as Node3D
+		rear = minf(rear, _deepest_local_z(part, false))
+	return rear - front
+
+
+func _deepest_local_z(part: Node3D, farthest: bool) -> float:
+	var edge := -INF if farthest else INF
+	for mesh: MeshInstance3D in part.find_children("*", "MeshInstance3D", true, false):
+		var box := mesh.mesh.get_aabb()
+		var xf := mesh.global_transform
+		for corner in 8:
+			var point := box.position + Vector3(
+				box.size.x if (corner & 1) != 0 else 0.0,
+				box.size.y if (corner & 2) != 0 else 0.0,
+				box.size.z if (corner & 4) != 0 else 0.0)
+			var z := fight.to_local(xf * point).z
+			edge = maxf(edge, z) if farthest else minf(edge, z)
+	return edge
 
 
 func _rail_projectile() -> bool:

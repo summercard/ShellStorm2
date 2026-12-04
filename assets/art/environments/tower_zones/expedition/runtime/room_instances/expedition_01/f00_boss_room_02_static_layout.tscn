@@ -5446,7 +5446,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "短层计算机塔_042"
 
 [node name="后方矩阵模块_043" type="Node3D" parent="Components" unique_id=239374028 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, -18, -39.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, -18, -49.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -5466,7 +5466,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_043"
 
 [node name="后方矩阵模块_044" type="Node3D" parent="Components" unique_id=292936160 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, -18, -40.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, -18, -50.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -5486,7 +5486,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_044"
 
 [node name="后方矩阵模块_045" type="Node3D" parent="Components" unique_id=631009681 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -18, -40.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -18, -50.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -5506,7 +5506,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_045"
 
 [node name="后方矩阵模块_046" type="Node3D" parent="Components" unique_id=205876042 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -18, -39.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -18, -49.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -5526,7 +5526,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_046"
 
 [node name="后方矩阵模块_047" type="Node3D" parent="Components" unique_id=317570513 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -18, -40.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -18, -50.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -5546,7 +5546,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_047"
 
 [node name="后方矩阵模块_048" type="Node3D" parent="Components" unique_id=1024355764 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -18, -40.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -18, -50.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -5566,7 +5566,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_048"
 
 [node name="后方矩阵模块_049" type="Node3D" parent="Components" unique_id=691406318 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -18, -39.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -18, -49.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -5586,7 +5586,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_049"
 
 [node name="后方矩阵模块_050" type="Node3D" parent="Components" unique_id=1002486517 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -18, -40.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -18, -50.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -5606,7 +5606,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_050"
 
 [node name="后方矩阵模块_051" type="Node3D" parent="Components" unique_id=901982843 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -18, -40.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -18, -50.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -5626,7 +5626,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_051"
 
 [node name="后方矩阵模块_052" type="Node3D" parent="Components" unique_id=1619813741 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, -18, -39.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, -18, -49.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -5646,7 +5646,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_052"
 
 [node name="后方矩阵模块_053" type="Node3D" parent="Components" unique_id=1585321193 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -18, -40.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -18, -50.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -5666,7 +5666,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_053"
 
 [node name="后方矩阵模块_054" type="Node3D" parent="Components" unique_id=601310482 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, -18, -40.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, -18, -50.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -5686,7 +5686,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_054"
 
 [node name="后方矩阵模块_055" type="Node3D" parent="Components" unique_id=1323998432 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, -18, -39.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, -18, -49.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -5706,7 +5706,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_055"
 
 [node name="后方矩阵模块_056" type="Node3D" parent="Components" unique_id=2036431194 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, -6.1, -40.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, -6.1, -50.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -5726,7 +5726,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_056"
 
 [node name="矩阵横向连接桥架_057" type="Node3D" parent="Components" unique_id=1318439161 instance=ExtResource("18_h70d3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, -5.55, -39.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, -5.55, -49.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BUS-5M"
 metadata/slug = "matrix_bus_5m"
 metadata/version = "v027"
@@ -5746,7 +5746,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "矩阵横向连接桥架_057"
 
 [node name="后方矩阵模块_058" type="Node3D" parent="Components" unique_id=1812852118 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, -6.1, -40.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, -6.1, -50.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -5766,7 +5766,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_058"
 
 [node name="矩阵横向连接桥架_059" type="Node3D" parent="Components" unique_id=1746042142 instance=ExtResource("18_h70d3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, -5.55, -39.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, -5.55, -49.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BUS-5M"
 metadata/slug = "matrix_bus_5m"
 metadata/version = "v027"
@@ -5786,7 +5786,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "矩阵横向连接桥架_059"
 
 [node name="后方矩阵模块_060" type="Node3D" parent="Components" unique_id=1095663777 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -6.1, -39.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -6.1, -49.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -5806,7 +5806,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_060"
 
 [node name="矩阵横向连接桥架_061" type="Node3D" parent="Components" unique_id=1086591142 instance=ExtResource("18_h70d3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -5.55, -38.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -5.55, -48.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BUS-5M"
 metadata/slug = "matrix_bus_5m"
 metadata/version = "v027"
@@ -5826,7 +5826,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "矩阵横向连接桥架_061"
 
 [node name="后方矩阵模块_062" type="Node3D" parent="Components" unique_id=134377455 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -6.1, -40.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -6.1, -50.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -5846,7 +5846,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_062"
 
 [node name="矩阵横向连接桥架_063" type="Node3D" parent="Components" unique_id=1197229981 instance=ExtResource("18_h70d3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -5.55, -39.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -5.55, -49.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BUS-5M"
 metadata/slug = "matrix_bus_5m"
 metadata/version = "v027"
@@ -5866,7 +5866,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "矩阵横向连接桥架_063"
 
 [node name="后方矩阵模块_064" type="Node3D" parent="Components" unique_id=368987247 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -6.1, -40.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -6.1, -50.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -5886,7 +5886,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_064"
 
 [node name="矩阵横向连接桥架_065" type="Node3D" parent="Components" unique_id=437040828 instance=ExtResource("18_h70d3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -5.55, -39.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -5.55, -49.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BUS-5M"
 metadata/slug = "matrix_bus_5m"
 metadata/version = "v027"
@@ -5906,7 +5906,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "矩阵横向连接桥架_065"
 
 [node name="后方矩阵模块_066" type="Node3D" parent="Components" unique_id=519017170 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -6.1, -39.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -6.1, -49.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -5926,7 +5926,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_066"
 
 [node name="矩阵横向连接桥架_067" type="Node3D" parent="Components" unique_id=1181047872 instance=ExtResource("18_h70d3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -5.55, -38.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -5.55, -48.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BUS-5M"
 metadata/slug = "matrix_bus_5m"
 metadata/version = "v027"
@@ -5946,7 +5946,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "矩阵横向连接桥架_067"
 
 [node name="后方矩阵模块_068" type="Node3D" parent="Components" unique_id=1820206406 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6.1, -40.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6.1, -50.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -5966,7 +5966,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_068"
 
 [node name="矩阵横向连接桥架_069" type="Node3D" parent="Components" unique_id=388002824 instance=ExtResource("18_h70d3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5.55, -39.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5.55, -49.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BUS-5M"
 metadata/slug = "matrix_bus_5m"
 metadata/version = "v027"
@@ -5986,7 +5986,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "矩阵横向连接桥架_069"
 
 [node name="后方矩阵模块_070" type="Node3D" parent="Components" unique_id=285830569 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -6.1, -40.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -6.1, -50.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6006,7 +6006,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_070"
 
 [node name="矩阵横向连接桥架_071" type="Node3D" parent="Components" unique_id=816316479 instance=ExtResource("18_h70d3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -5.55, -39.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -5.55, -49.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BUS-5M"
 metadata/slug = "matrix_bus_5m"
 metadata/version = "v027"
@@ -6026,7 +6026,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "矩阵横向连接桥架_071"
 
 [node name="后方矩阵模块_072" type="Node3D" parent="Components" unique_id=572695779 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -6.1, -39.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -6.1, -49.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6046,7 +6046,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_072"
 
 [node name="矩阵横向连接桥架_073" type="Node3D" parent="Components" unique_id=2039740698 instance=ExtResource("18_h70d3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -5.55, -38.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -5.55, -48.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BUS-5M"
 metadata/slug = "matrix_bus_5m"
 metadata/version = "v027"
@@ -6066,7 +6066,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "矩阵横向连接桥架_073"
 
 [node name="后方矩阵模块_074" type="Node3D" parent="Components" unique_id=1314401152 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, -6.1, -40.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, -6.1, -50.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6086,7 +6086,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_074"
 
 [node name="矩阵横向连接桥架_075" type="Node3D" parent="Components" unique_id=117886570 instance=ExtResource("18_h70d3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, -5.55, -39.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, -5.55, -49.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BUS-5M"
 metadata/slug = "matrix_bus_5m"
 metadata/version = "v027"
@@ -6106,7 +6106,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "矩阵横向连接桥架_075"
 
 [node name="后方矩阵模块_076" type="Node3D" parent="Components" unique_id=478182715 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -6.1, -40.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -6.1, -50.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6126,7 +6126,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_076"
 
 [node name="矩阵横向连接桥架_077" type="Node3D" parent="Components" unique_id=1947744788 instance=ExtResource("18_h70d3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -5.55, -39.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -5.55, -49.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BUS-5M"
 metadata/slug = "matrix_bus_5m"
 metadata/version = "v027"
@@ -6146,7 +6146,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "矩阵横向连接桥架_077"
 
 [node name="后方矩阵模块_078" type="Node3D" parent="Components" unique_id=1498168439 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, -6.1, -39.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, -6.1, -49.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6166,7 +6166,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_078"
 
 [node name="矩阵横向连接桥架_079" type="Node3D" parent="Components" unique_id=742713195 instance=ExtResource("18_h70d3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, -5.55, -38.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, -5.55, -48.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BUS-5M"
 metadata/slug = "matrix_bus_5m"
 metadata/version = "v027"
@@ -6186,7 +6186,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "矩阵横向连接桥架_079"
 
 [node name="后方矩阵模块_080" type="Node3D" parent="Components" unique_id=1997066870 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, -6.1, -40.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, -6.1, -50.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6206,7 +6206,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_080"
 
 [node name="矩阵横向连接桥架_081" type="Node3D" parent="Components" unique_id=2056217876 instance=ExtResource("18_h70d3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, -5.55, -39.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, -5.55, -49.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BUS-5M"
 metadata/slug = "matrix_bus_5m"
 metadata/version = "v027"
@@ -6226,7 +6226,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "矩阵横向连接桥架_081"
 
 [node name="后方矩阵模块_082" type="Node3D" parent="Components" unique_id=1143042495 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 5.8, -40.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 5.8, -50.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6246,7 +6246,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_082"
 
 [node name="后方矩阵模块_083" type="Node3D" parent="Components" unique_id=1207309317 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 5.8, -39.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 5.8, -49.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6266,7 +6266,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_083"
 
 [node name="后方矩阵模块_084" type="Node3D" parent="Components" unique_id=1480082669 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 5.8, -40.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 5.8, -50.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6286,7 +6286,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_084"
 
 [node name="后方矩阵模块_085" type="Node3D" parent="Components" unique_id=1581106250 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 5.8, -40.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 5.8, -50.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6306,7 +6306,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_085"
 
 [node name="后方矩阵模块_086" type="Node3D" parent="Components" unique_id=1465371678 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 5.8, -39.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 5.8, -49.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6326,7 +6326,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_086"
 
 [node name="后方矩阵模块_087" type="Node3D" parent="Components" unique_id=30739647 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 5.8, -40.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 5.8, -50.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6346,7 +6346,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_087"
 
 [node name="后方矩阵模块_088" type="Node3D" parent="Components" unique_id=902862828 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.8, -40.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.8, -50.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6366,7 +6366,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_088"
 
 [node name="后方矩阵模块_089" type="Node3D" parent="Components" unique_id=1672518774 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 5.8, -39.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 5.8, -49.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6386,7 +6386,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_089"
 
 [node name="后方矩阵模块_090" type="Node3D" parent="Components" unique_id=1511033426 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 5.8, -40.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 5.8, -50.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6406,7 +6406,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_090"
 
 [node name="后方矩阵模块_091" type="Node3D" parent="Components" unique_id=1421129248 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 5.8, -40.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 5.8, -50.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6426,7 +6426,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_091"
 
 [node name="后方矩阵模块_092" type="Node3D" parent="Components" unique_id=1804002778 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 5.8, -39.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 5.8, -49.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6446,7 +6446,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_092"
 
 [node name="后方矩阵模块_093" type="Node3D" parent="Components" unique_id=1272369056 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 5.8, -40.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 5.8, -50.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6466,7 +6466,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_093"
 
 [node name="后方矩阵模块_094" type="Node3D" parent="Components" unique_id=439201957 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 5.8, -40.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 5.8, -50.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6486,7 +6486,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_094"
 
 [node name="后方矩阵模块_095" type="Node3D" parent="Components" unique_id=1135136268 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 17.7, -39.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 17.7, -49.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6506,7 +6506,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_095"
 
 [node name="矩阵横向连接桥架_096" type="Node3D" parent="Components" unique_id=1657069004 instance=ExtResource("18_h70d3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 18.25, -38.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 18.25, -48.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BUS-5M"
 metadata/slug = "matrix_bus_5m"
 metadata/version = "v027"
@@ -6526,7 +6526,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "矩阵横向连接桥架_096"
 
 [node name="后方矩阵模块_097" type="Node3D" parent="Components" unique_id=1099704692 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 17.7, -40.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 17.7, -50.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6546,7 +6546,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_097"
 
 [node name="矩阵横向连接桥架_098" type="Node3D" parent="Components" unique_id=575542682 instance=ExtResource("18_h70d3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 18.25, -39.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 18.25, -49.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BUS-5M"
 metadata/slug = "matrix_bus_5m"
 metadata/version = "v027"
@@ -6566,7 +6566,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "矩阵横向连接桥架_098"
 
 [node name="后方矩阵模块_099" type="Node3D" parent="Components" unique_id=1487629953 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 17.7, -40.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 17.7, -50.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6586,7 +6586,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_099"
 
 [node name="矩阵横向连接桥架_100" type="Node3D" parent="Components" unique_id=1068070007 instance=ExtResource("18_h70d3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 18.25, -39.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 18.25, -49.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BUS-5M"
 metadata/slug = "matrix_bus_5m"
 metadata/version = "v027"
@@ -6606,7 +6606,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "矩阵横向连接桥架_100"
 
 [node name="后方矩阵模块_101" type="Node3D" parent="Components" unique_id=712073152 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 17.7, -39.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 17.7, -49.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6626,7 +6626,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_101"
 
 [node name="矩阵横向连接桥架_102" type="Node3D" parent="Components" unique_id=270035220 instance=ExtResource("18_h70d3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 18.25, -38.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 18.25, -48.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BUS-5M"
 metadata/slug = "matrix_bus_5m"
 metadata/version = "v027"
@@ -6646,7 +6646,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "矩阵横向连接桥架_102"
 
 [node name="后方矩阵模块_103" type="Node3D" parent="Components" unique_id=1651319519 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 17.7, -40.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 17.7, -50.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6666,7 +6666,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_103"
 
 [node name="矩阵横向连接桥架_104" type="Node3D" parent="Components" unique_id=2101519803 instance=ExtResource("18_h70d3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 18.25, -39.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 18.25, -49.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BUS-5M"
 metadata/slug = "matrix_bus_5m"
 metadata/version = "v027"
@@ -6686,7 +6686,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "矩阵横向连接桥架_104"
 
 [node name="后方矩阵模块_105" type="Node3D" parent="Components" unique_id=1548672318 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 17.7, -40.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 17.7, -50.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6706,7 +6706,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_105"
 
 [node name="矩阵横向连接桥架_106" type="Node3D" parent="Components" unique_id=524407247 instance=ExtResource("18_h70d3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 18.25, -39.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 18.25, -49.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BUS-5M"
 metadata/slug = "matrix_bus_5m"
 metadata/version = "v027"
@@ -6726,7 +6726,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "矩阵横向连接桥架_106"
 
 [node name="后方矩阵模块_107" type="Node3D" parent="Components" unique_id=2021237504 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.7, -39.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.7, -49.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6746,7 +6746,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_107"
 
 [node name="矩阵横向连接桥架_108" type="Node3D" parent="Components" unique_id=2136548463 instance=ExtResource("18_h70d3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18.25, -38.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18.25, -48.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BUS-5M"
 metadata/slug = "matrix_bus_5m"
 metadata/version = "v027"
@@ -6766,7 +6766,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "矩阵横向连接桥架_108"
 
 [node name="后方矩阵模块_109" type="Node3D" parent="Components" unique_id=1989273888 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 17.7, -40.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 17.7, -50.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6786,7 +6786,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_109"
 
 [node name="矩阵横向连接桥架_110" type="Node3D" parent="Components" unique_id=383585118 instance=ExtResource("18_h70d3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 18.25, -39.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 18.25, -49.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BUS-5M"
 metadata/slug = "matrix_bus_5m"
 metadata/version = "v027"
@@ -6806,7 +6806,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "矩阵横向连接桥架_110"
 
 [node name="后方矩阵模块_111" type="Node3D" parent="Components" unique_id=2103093552 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 17.7, -40.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 17.7, -50.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6826,7 +6826,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_111"
 
 [node name="矩阵横向连接桥架_112" type="Node3D" parent="Components" unique_id=2018263391 instance=ExtResource("18_h70d3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 18.25, -39.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 18.25, -49.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BUS-5M"
 metadata/slug = "matrix_bus_5m"
 metadata/version = "v027"
@@ -6846,7 +6846,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "矩阵横向连接桥架_112"
 
 [node name="后方矩阵模块_113" type="Node3D" parent="Components" unique_id=1345111416 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 17.7, -39.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 17.7, -49.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6866,7 +6866,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_113"
 
 [node name="矩阵横向连接桥架_114" type="Node3D" parent="Components" unique_id=727853285 instance=ExtResource("18_h70d3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 18.25, -38.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 18.25, -48.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BUS-5M"
 metadata/slug = "matrix_bus_5m"
 metadata/version = "v027"
@@ -6886,7 +6886,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "矩阵横向连接桥架_114"
 
 [node name="后方矩阵模块_115" type="Node3D" parent="Components" unique_id=1985871676 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 17.7, -40.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 17.7, -50.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6906,7 +6906,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_115"
 
 [node name="矩阵横向连接桥架_116" type="Node3D" parent="Components" unique_id=1045176415 instance=ExtResource("18_h70d3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 18.25, -39.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 18.25, -49.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BUS-5M"
 metadata/slug = "matrix_bus_5m"
 metadata/version = "v027"
@@ -6926,7 +6926,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "矩阵横向连接桥架_116"
 
 [node name="后方矩阵模块_117" type="Node3D" parent="Components" unique_id=443974810 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 17.7, -40.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 17.7, -50.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6946,7 +6946,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_117"
 
 [node name="矩阵横向连接桥架_118" type="Node3D" parent="Components" unique_id=1514211831 instance=ExtResource("18_h70d3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 18.25, -39.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 18.25, -49.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BUS-5M"
 metadata/slug = "matrix_bus_5m"
 metadata/version = "v027"
@@ -6966,7 +6966,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "矩阵横向连接桥架_118"
 
 [node name="后方矩阵模块_119" type="Node3D" parent="Components" unique_id=55367707 instance=ExtResource("17_p1c2o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 17.7, -39.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 17.7, -49.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BAY-5M"
 metadata/slug = "matrix_bay_5m"
 metadata/version = "v027"
@@ -6986,7 +6986,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵模块_119"
 
 [node name="矩阵横向连接桥架_120" type="Node3D" parent="Components" unique_id=1505827760 instance=ExtResource("18_h70d3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 18.25, -38.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 18.25, -48.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-BUS-5M"
 metadata/slug = "matrix_bus_5m"
 metadata/version = "v027"
@@ -8075,7 +8075,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "门侧巨柱_出口装甲门框_157_1"
 
 [node name="侧翼下垂重缆束_0388" type="Node3D" parent="Components" unique_id=566153755 instance=ExtResource("31_k0loe")]
-transform = Transform3D(0.8599675, 0.14662309, 0.4888328, 0.004799826, 0.9554747, -0.2950341, -0.51032615, 0.25606605, 0.82097346, -14.620987, 1.4616797, -43.368256)
+transform = Transform3D(0.8599675, 0.14662309, 0.4888328, 0.004799826, 0.9554747, -0.2950341, -0.51032615, 0.25606605, 0.82097346, -14.620987, 1.4616797, -53.268256)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-CABLES-SWEPT"
 metadata/slug = "cables_swept"
 metadata/version = "v027"
@@ -8095,7 +8095,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "侧翼下垂重缆束_0388"
 
 [node name="中央供电与数据缆束_0389" type="Node3D" parent="Components" unique_id=712641876 instance=ExtResource("32_ix63u")]
-transform = Transform3D(1, -5.7982515e-17, 7.704135e-18, 5.798252e-17, 0.96530354, -0.26113003, 7.704149e-18, 0.26113003, 0.96530354, 3.9926677e-16, 0.046713352, -43.014343)
+transform = Transform3D(1, -5.7982515e-17, 7.704135e-18, 5.798252e-17, 0.96530354, -0.26113003, 7.704149e-18, 0.26113003, 0.96530354, 3.9926677e-16, 0.046713352, -52.914343)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-CABLES-CROWN"
 metadata/slug = "cables_crown"
 metadata/version = "v027"
@@ -8115,7 +8115,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "中央供电与数据缆束_0389"
 
 [node name="侧翼反向重缆束_0390" type="Node3D" parent="Components" unique_id=593394724 instance=ExtResource("33_bvno2")]
-transform = Transform3D(0.83393866, -0.10401158, -0.54196674, -0.021266514, 0.9752914, -0.21989647, 0.5514472, 0.1949059, 0.8111212, 13.904411, 0.5149967, -42.537865)
+transform = Transform3D(0.83393866, -0.10401158, -0.54196674, -0.021266514, 0.9752914, -0.21989647, 0.5514472, 0.1949059, 0.8111212, 13.904411, 0.5149967, -52.437865)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-CABLES-MIRRORED"
 metadata/slug = "cables_mirrored"
 metadata/version = "v027"
@@ -13795,7 +13795,7 @@ metadata/collision_shape_count = 1
 metadata/source_instance_id = "平台桥接缝盖板_1"
 
 [node name="井底延伸_后方矩阵模块_043" type="Node3D" parent="Components" unique_id=1344524508 instance=ExtResource("51_bphd8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, -39.6, -39.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, -39.6, -49.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-FOUNDATION-5M"
 metadata/slug = "matrix_foundation_5m"
 metadata/version = "v027"
@@ -13815,7 +13815,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "井底延伸_后方矩阵模块_043"
 
 [node name="井底延伸_后方矩阵模块_044" type="Node3D" parent="Components" unique_id=871769965 instance=ExtResource("51_bphd8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, -39.6, -40.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, -39.6, -50.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-FOUNDATION-5M"
 metadata/slug = "matrix_foundation_5m"
 metadata/version = "v027"
@@ -13835,7 +13835,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "井底延伸_后方矩阵模块_044"
 
 [node name="井底延伸_后方矩阵模块_045" type="Node3D" parent="Components" unique_id=71090813 instance=ExtResource("51_bphd8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -39.6, -40.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -39.6, -50.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-FOUNDATION-5M"
 metadata/slug = "matrix_foundation_5m"
 metadata/version = "v027"
@@ -13855,7 +13855,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "井底延伸_后方矩阵模块_045"
 
 [node name="井底延伸_后方矩阵模块_046" type="Node3D" parent="Components" unique_id=720126835 instance=ExtResource("51_bphd8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -39.6, -39.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -39.6, -49.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-FOUNDATION-5M"
 metadata/slug = "matrix_foundation_5m"
 metadata/version = "v027"
@@ -13875,7 +13875,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "井底延伸_后方矩阵模块_046"
 
 [node name="井底延伸_后方矩阵模块_047" type="Node3D" parent="Components" unique_id=1816030647 instance=ExtResource("51_bphd8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -39.6, -40.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -39.6, -50.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-FOUNDATION-5M"
 metadata/slug = "matrix_foundation_5m"
 metadata/version = "v027"
@@ -13895,7 +13895,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "井底延伸_后方矩阵模块_047"
 
 [node name="井底延伸_后方矩阵模块_048" type="Node3D" parent="Components" unique_id=961863005 instance=ExtResource("51_bphd8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -39.6, -40.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -39.6, -50.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-FOUNDATION-5M"
 metadata/slug = "matrix_foundation_5m"
 metadata/version = "v027"
@@ -13915,7 +13915,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "井底延伸_后方矩阵模块_048"
 
 [node name="井底延伸_后方矩阵模块_049" type="Node3D" parent="Components" unique_id=392259599 instance=ExtResource("51_bphd8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -39.6, -39.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -39.6, -49.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-FOUNDATION-5M"
 metadata/slug = "matrix_foundation_5m"
 metadata/version = "v027"
@@ -13935,7 +13935,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "井底延伸_后方矩阵模块_049"
 
 [node name="井底延伸_后方矩阵模块_050" type="Node3D" parent="Components" unique_id=388814793 instance=ExtResource("51_bphd8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -39.6, -40.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -39.6, -50.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-FOUNDATION-5M"
 metadata/slug = "matrix_foundation_5m"
 metadata/version = "v027"
@@ -13955,7 +13955,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "井底延伸_后方矩阵模块_050"
 
 [node name="井底延伸_后方矩阵模块_051" type="Node3D" parent="Components" unique_id=435138447 instance=ExtResource("51_bphd8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -39.6, -40.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -39.6, -50.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-FOUNDATION-5M"
 metadata/slug = "matrix_foundation_5m"
 metadata/version = "v027"
@@ -13975,7 +13975,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "井底延伸_后方矩阵模块_051"
 
 [node name="井底延伸_后方矩阵模块_052" type="Node3D" parent="Components" unique_id=2009744418 instance=ExtResource("51_bphd8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, -39.6, -39.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, -39.6, -49.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-FOUNDATION-5M"
 metadata/slug = "matrix_foundation_5m"
 metadata/version = "v027"
@@ -13995,7 +13995,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "井底延伸_后方矩阵模块_052"
 
 [node name="井底延伸_后方矩阵模块_053" type="Node3D" parent="Components" unique_id=1963660662 instance=ExtResource("51_bphd8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -39.6, -40.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -39.6, -50.05)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-FOUNDATION-5M"
 metadata/slug = "matrix_foundation_5m"
 metadata/version = "v027"
@@ -14015,7 +14015,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "井底延伸_后方矩阵模块_053"
 
 [node name="井底延伸_后方矩阵模块_054" type="Node3D" parent="Components" unique_id=1982663629 instance=ExtResource("51_bphd8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, -39.6, -40.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, -39.6, -50.55)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-FOUNDATION-5M"
 metadata/slug = "matrix_foundation_5m"
 metadata/version = "v027"
@@ -14035,7 +14035,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "井底延伸_后方矩阵模块_054"
 
 [node name="井底延伸_后方矩阵模块_055" type="Node3D" parent="Components" unique_id=1091813123 instance=ExtResource("51_bphd8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, -39.6, -39.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, -39.6, -49.5)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-MATRIX-FOUNDATION-5M"
 metadata/slug = "matrix_foundation_5m"
 metadata/version = "v027"

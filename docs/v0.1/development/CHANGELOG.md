@@ -1,4 +1,12 @@
-### 2026-12-04 · Boss 房02 北墙再退 30 m（-95 → -125）与 15 段封口
+### 2026-12-04 · Boss 房02 北面矩阵墙北移 9.9 m，外壳墙回退到 -70
+
+- `WORLD-PLAN / ASSET-PIPELINE`，工程 `0.1.0`。[落地记录](2026-12-04_boss_room02_matrix_wall.md) · [装配契约](../design/远征关卡01_Boss房02装配.md)。
+- 前两轮把「二阶段屏组后撤穿模」误判成外壳墙不够深（-70 → -95 → -125）。业主看过过场视频后指出真因：**屏组后方的北面矩阵墙没有跟着动**。屏组退到 z=-42.42 时，矩阵舱体停在 -39.60…-40.65、横向桥架正面到 -38.10，实际穿模约 2.3 m；外壳墙加深对这个症状完全无效。
+- 本轮把 `f00_boss_room_02_static_layout.tscn` 里北面那一排矩阵整体北移 9.9 m（只改 `transform` 的 origin.z）：`matrix_bay_5m` 52 件 → -49.50…-50.55、`matrix_bus_5m` 26 件 → -48.50…-49.55、`matrix_foundation_5m` 13 件跟随，另加三条缆束（-43.37/-43.01/-42.54 → -53.27/-52.91/-52.44）继续贴墙背。东西两侧矩阵墙 `_121…_152` **未动**。
+- 外壳墙、`NorthShellClosure` 封口、`RoofSection2`、两关 `room_view_curtain_bounds` 与测试北墙断言全部回退到 `d8ea7a983^`（墙 -70、4 段封口 184 件、黑幕 -70/120）。
+- 实测：矩阵墙最靠南实体面 -48.10，屏组后撤到位 -42.42，净空 **+5.68 m**（改前 -2.3 m）。战斗台专项新增 `_rear_matrix_clearance()` 回归守卫（只统计局部 z < -35 的 `matrix_*`，两侧不参与），断言 > 1 m 并打印 `PLATFORM_MATRIX_CLEARANCE`。文档门禁仍为既有 11 处断链，无新增；`check_level_decoupling.py` violations 0；`check_asset_runtime_naming.py` 通过。战斗台专项仍需 Windows 真渲染机复跑。
+
+### 2026-12-04 · Boss 房02 北墙再退 30 m（-95 → -125）与 15 段封口（已回退）
 
 - `WORLD-PLAN / ASSET-PIPELINE`，工程 `0.1.0`。[落地记录](2026-12-04_boss_room02_north_wall_125m.md) · [装配契约](../design/远征关卡01_Boss房02装配.md)。
 - 业主看过第一轮的实际场景后判定 25 m 仍不够，本轮在 -95 基础上再退 30 m 到 z=-125：`NorthShellClosure` 依 `Bay9` 复制出 `Bay10…Bay15`（-97.5…-122.5，每段 46 件），封口由 9 段 414 件增至 **15 段 690 件**（210 墙 / 240 底 / 240 顶）；`RoofSection2` 移到 z=-97.5、遮光盒 80×0.4×55、视觉 z 向 ×11，顶部遮挡补到新墙；两关 `room_view_curtain_bounds` 同步到 `AABB(-40,-36.4,-125,80,72.8,175)`。节点 452→728，行 1570→2483。
@@ -6,7 +14,7 @@
 - 验收：战斗台专项北墙判定改局部 -102.5、侧墙射线扩到 15 条（到 z=-100），`PLATFORM_RESULT 159 checks / 7 failures`；7 项 FAIL 与第一轮基线逐字相同（增援源、二阶段环绕取景、宝箱 5 项），本轮涉及的 7 条墙体与封口断言全部 PASS。文档门禁仍为既有 11 处断链，无新增；`check_level_decoupling.py` violations 0。
 - 新增 `tools/_boss_phase2_takeover_record.gd/.tscn`：走正式 `nar_main_032_platform_takeover`（`monitor_defeated()` 触发，非伪造演出），用 `--write-movie` + `--fixed-fps 30` 录 878 帧合成 29.3 s 过场视频；录制上限按逻辑帧而非墙钟。未改产品字体，中文字幕在成片里仍为方块（项目未内置 CJK 字体，正式游戏同现状）。战斗台专项仍需 Windows 真渲染机复跑。
 
-### 2026-12-04 · Boss 房02 北墙再退 25 m 与整套封口
+### 2026-12-04 · Boss 房02 北墙再退 25 m 与整套封口（已回退）
 
 - `WORLD-PLAN / ASSET-PIPELINE`，工程 `0.1.0`，工作区基线 `ccb8c661`。[落地记录](2026-12-04_boss_room02_north_wall_25m.md) · [装配契约](../design/远征关卡01_Boss房02装配.md)。
 - 共享完整场景 `expedition_01/f00_boss_static_layout.tscn` 把 `外壳_后墙` 覆写由 z=-70 退到 -95；`NorthShellClosure` 在原 4 段后追加 `Bay5…Bay9`（z=-72.5…-92.5，每段 46 件：东西 5m 通高墙 7+7、底面 16、顶面 16），屋顶遮光盒新增 `RoofSection2`（z=-82.5，80×0.4×25）补到新墙。共 +230 实例 + 3 屋顶节点，`load_steps` 12→13。
