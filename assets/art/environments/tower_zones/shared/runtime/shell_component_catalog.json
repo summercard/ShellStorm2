@@ -88,12 +88,12 @@
       "prefab_asset_id": "ENV-BATTLE-COMMON-FLOOR-TILE-R01-C01",
       "prefab_path": "res://assets/art/environments/tower_zones/battle/runtime/common_components/floor_tile_5m/floor_tile_r01_c01_root_top3d.tscn",
       "bounds_size_m_godot": [
-        4.94,
+        5.0,
         0.056,
-        4.94
+        5.0
       ],
       "collision_owner": "floor_support",
-      "note": "棋盘格角块与中心块；内嵌静态碰撞由房间层关掉，承重归 TowerFloorStage3D._build_support()。"
+      "note": "棋盘格角块与中心块；内嵌静态碰撞由房间层关掉，承重归 TowerFloorStage3D._build_support()。v005 起底板铺满 5.00m（砖面仍 4.94m），取消旧的 6cm 拼缝，5m 网格整格铺装无可见缝。"
     },
     {
       "component_id": "ENV-SHARED-GENERIC-FLOOR-TILE-R01-C02",
@@ -107,12 +107,12 @@
       "prefab_asset_id": "ENV-BATTLE-COMMON-FLOOR-TILE-R01-C02",
       "prefab_path": "res://assets/art/environments/tower_zones/battle/runtime/common_components/floor_tile_5m/floor_tile_r01_c02_root_top3d.tscn",
       "bounds_size_m_godot": [
-        4.94,
-        0.0852,
-        4.94
+        5.0,
+        0.081,
+        5.0
       ],
       "collision_owner": "floor_support",
-      "note": "棋盘格边中块（统一取带方形检修盖的一版）；碰撞归属同 c01。"
+      "note": "棋盘格边中块（统一取带方形检修盖的一版）；v005 起底板铺满 5.00m，碰撞归属同 c01。"
     },
     {
       "component_id": "ENV-SHARED-GENERIC-CORNER-L-5M",

@@ -9,13 +9,9 @@ extends Node3D
 ## 两处都要 billboard，各写一遍必然漂移（朝向算法 / 尺寸契约 / 快照字段）。
 ##
 ## 契约：
-##   - **朝向**：局部基 = 相机基（折掉宿主基）。面片法线 (+Z) 因此正对镜头。
-##     刻意不用 `BaseMaterial3D.billboard_mode` —— 那个只绕 **Y 轴**转，
-##     本作相机俯视约 52°，面片会被压成 sin(52°) ≈ 0.79 的椭圆。
-##   - **尺寸**：`hit_diameter` = 判定球直径；图标实际边长再乘
-##     `GameDesignConfig.ENEMY_BULLET_ICON_SCALE`（2026-11-10 业主：公告板弹丸太大，先 70%）。
-##     ⇒ 1.0 时核心直径 = 判定球直径（所见即所中）；0.7 时核心比判定球小 30%，
-##     视觉收缩、判定不动。白热核心的 UV 直径占 0.6。
+##   - **朝向**：面片正对相机，局部 X 轴对准视觉宿主 -Z 在屏幕上的投影。
+##   - **尺寸**：短径按 `ENEMY_BULLET_ICON_SCALE`，长径最多为短径的 3 倍。
+##     白热核心的 UV 直径占 0.6；两轴都只影响视觉。
 ##   - **池化安全**：节点恒建、靠 `visible` 切换，绝不重建 —— 重建会让调用方手里的引用失效。
 ##
 ## 为什么挂在 `self` 而不是弹体的 `_body_root`：`_body_root` 会被弹体的脉动 / 轴向拉伸缩放，
@@ -29,11 +25,16 @@ const ICON_SHADER: Shader = preload(
 const CORE_UV_RADIUS := 0.30
 ## 判定球基准半径（与 `Projectile3D` 的 0.12 同口径）。
 const HIT_RADIUS_M := 0.12
+const FLIGHT_ASPECT_MAX := 3.0
+# Fade to a circle if barely moving across the screen (e.g. straight into the lens).
+const PROJECTION_FADE_START := 0.02
+const PROJECTION_FADE_END := 0.15
 
 var _icon: MeshInstance3D
 var _material: ShaderMaterial
 var _hit_diameter := HIT_RADIUS_M * 2.0
 var _icon_size_scale := GameDesignConfig.ENEMY_BULLET_ICON_SCALE
+var _round_only := false
 
 
 ## 惰性建节点：父类可能在自己的 `_ready` 里 add_child，此时本节点尚未入树，
@@ -60,19 +61,20 @@ func set_tint(color: Color) -> void:
 	_material.set_shader_parameter("bullet_color", color)
 
 
-## 设定判定球直径（米）。图标按 `ENEMY_BULLET_ICON_SCALE` 收缩后铺开 ——
-## 1.0 时核心正好等于判定球直径，< 1.0 时核心小于判定球（判定不变）。
-func set_hit_diameter(meters: float, size_scale: float = GameDesignConfig.ENEMY_BULLET_ICON_SCALE) -> void:
+## 逐发设置纯视觉尺寸和形状，不反写碰撞；复借不继承上一发。
+func configure_shape(meters: float, size_scale: float, round_only: bool) -> void:
 	ensure_built()
 	_hit_diameter = maxf(0.01, meters)
 	_icon_size_scale = maxf(0.05, size_scale)
-	# 面片边长 = 图标核心直径 / 核心占 UV 的直径比例（2 × 0.30 = 0.6）。
+	_round_only = round_only
+	# 先复位为圆形；只为允许拉伸的面片在 pose() 中更新长轴。
 	var icon_core := _hit_diameter * _icon_size_scale
-	_icon.scale = Vector3.ONE * (icon_core / (CORE_UV_RADIUS * 2.0))
+	var short_side := icon_core / (CORE_UV_RADIUS * 2.0)
+	_icon.scale = Vector3(short_side, short_side, 1.0)
 
 
 func configure_round(meters: float, size_scale: float) -> void:
-	set_hit_diameter(meters, size_scale)
+	configure_shape(meters, size_scale, true)
 
 
 ## 每帧校朝向。折**父节点**基写局部基：宿主 `Projectile3D` 每帧 `look_at()` 飞行方向，
@@ -91,12 +93,33 @@ func pose() -> void:
 	var camera := viewport.get_camera_3d()
 	if camera == null or not is_instance_valid(camera):
 		return
-	var wanted := camera.global_transform.basis.orthonormalized()
+	var camera_transform := camera.get_camera_transform()
+	var camera_basis := camera_transform.basis.orthonormalized()
 	var parent := get_parent() as Node3D
-	var parent_basis := Basis.IDENTITY
-	if parent != null:
-		parent_basis = parent.global_transform.basis.orthonormalized()
-	var local := parent_basis.inverse() * wanted
+	var parent_basis := parent.global_transform.basis.orthonormalized() if parent != null else Basis.IDENTITY
+	var projected := Vector2.ZERO
+	if not _round_only:
+		var inverse_camera_basis := camera_basis.transposed()
+		var flight := inverse_camera_basis * -parent_basis.z
+		projected = Vector2(flight.x, flight.y)
+		if camera.projection != Camera3D.PROJECTION_ORTHOGONAL:
+			var view_pos := inverse_camera_basis * (global_position - camera_transform.origin)
+			if -view_pos.z > camera.near:
+				# Derivative of projected xy / depth, also valid away from the optical axis.
+				projected += Vector2(view_pos.x, view_pos.y) * (flight.z / -view_pos.z)
+			else:
+				projected = Vector2.ZERO
+	var projection_strength := projected.length()
+	var stretch := lerpf(1.0, FLIGHT_ASPECT_MAX, smoothstep(PROJECTION_FADE_START, PROJECTION_FADE_END, projection_strength))
+	var desired_length := _icon.scale.y * stretch
+	if not is_equal_approx(_icon.scale.x, desired_length):
+		_icon.scale.x = desired_length
+	var wanted := camera_basis
+	if projection_strength > PROJECTION_FADE_START:
+		var axis := projected / projection_strength
+		var long_axis := camera_basis.x * axis.x + camera_basis.y * axis.y
+		wanted = Basis(long_axis, camera_basis.z.cross(long_axis), camera_basis.z)
+	var local := parent_basis.transposed() * wanted
 	if transform.basis.is_equal_approx(local):
 		return
 	transform.basis = local
@@ -124,12 +147,12 @@ func camera_alignment() -> float:
 func get_snapshot() -> Dictionary:
 	return {
 		"icon_visible": visible,
-		"icon_world_side": _icon.scale.x if _icon != null else 0.0,
+		"icon_world_side": _icon.scale.y if _icon != null else 0.0,
 		"icon_core_diameter": (
-			_icon.scale.x * CORE_UV_RADIUS * 2.0 if _icon != null else 0.0
+			_icon.scale.y * CORE_UV_RADIUS * 2.0 if _icon != null else 0.0
 		),
 		"icon_hit_diameter": _hit_diameter,
-		# 图标核心相对判定球直径的倍率（1.0 = 所见即所中）。
+		# 白热核短径相对判定球直径的倍率。
 		"icon_size_scale": _icon_size_scale,
 		"icon_camera_alignment": camera_alignment(),
 	}

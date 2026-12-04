@@ -61,9 +61,9 @@ func _begin() -> void:
 	data.archive_unlocked = true
 	data.extraction_points = 1200
 	var registry := ItemRegistry.get_instance()
-	for item_id in ["weapon_rifle", "weapon_shotgun", "item_ammo_pack", "item_health_potion", "item_battery_l"]:
+	for item_id in ["weapon_rifle", "weapon_shotgun", "item_health_potion", "item_battery_l"]:
 		var item := BaseShopService.ensure_item_instance(registry.get_item(item_id))
-		item["count"] = 600 if item_id == "item_ammo_pack" else (18 if item_id == "item_health_potion" else 1)
+		item["count"] = 18 if item_id == "item_health_potion" else 1
 		data.pending_loadout_items.append(item)
 	data.save_revision = BaseManager.data.save_revision if BaseManager.data != null else 0
 	BaseManager.data = data

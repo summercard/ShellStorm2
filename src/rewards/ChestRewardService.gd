@@ -13,7 +13,11 @@ const _WEAPON_BULLET_DROP := preload("res://src/weapons/WeaponBulletDrop.gd")
 const TIER_NORMAL := "normal"
 const TIER_ADVANCED := "advanced"
 const FATE_ITEM_ID := "item_fate_card_drop"
-const FATE_CHANCE := 0.30
+## 2026-12-02 业主口径：**宝箱不掉命运卡**（所有关卡一致）。
+## 普通房的命运卡改由「清怪完成 → 自动开三选一购买页」提供（`Dungeon3D._open_room_clear_fate_offer`）。
+## 这里保留常量而不是删掉整条分支：旧存档里已冻结的 `fate_card_chance = 1.0` 仍会被尊重，
+## 玩家读档前看到的箱内凭据不会凭空消失；新配置默认写入 0。
+const FATE_CHANCE := 0.0
 const DEFAULT_POOL_ID := "loot_floor_1_2"
 
 
@@ -256,11 +260,15 @@ static func _resolve_fate(
 	run_seed: int,
 	room_id: String,
 	chest_id: String,
-	tier: String,
+	_tier: String,
 	floor_level: int
 ) -> Dictionary:
-	var chance := float(config.get("fate_card_chance", FATE_CHANCE if tier == TIER_NORMAL else 1.0))
+	var chance := float(config.get("fate_card_chance", FATE_CHANCE))
 	chance = clampf(chance, 0.0, 1.0)
+	# 0 概率直接短路：不建 spec、不掷骰、不产生 `item_fate_card_drop`。
+	# 旧存档冻结的 1.0 走下面原路径，凭据照旧落到地上。
+	if chance <= 0.0:
+		return {"ok": true, "grants": []}
 	var spec := {
 		"spec_id": "chest:%s:%s:fate" % [room_id, chest_id],
 		"entries": [{

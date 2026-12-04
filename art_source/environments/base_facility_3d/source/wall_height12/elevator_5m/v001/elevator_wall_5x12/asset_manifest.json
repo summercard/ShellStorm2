@@ -1,0 +1,127 @@
+{
+  "asset_id": "ENV-BASE99-WALL-ELEVATOR-5X12",
+  "slug": "elevator_wall_5x12",
+  "component_family": "base99_wall_plain",
+  "variant_parent": "ENV-BASE99-WALL-PLAIN-5X12",
+  "variant_axis": "structure_state",
+  "variant_value": "center_slide_elevator",
+  "variant_reason": "实墙底段改为贯通门洞、门袋和双扇滑门；不同拓扑及开门接口",
+  "bounds_blender_xyz_m": [
+    5.0,
+    0.36,
+    11.9
+  ],
+  "logical_wall_height_m": 12,
+  "center_opening_x_m": [
+    -1.15,
+    1.15
+  ],
+  "opening_z_m": [
+    0.014,
+    2.764
+  ],
+  "door_travel_per_side_m": 1.17,
+  "front_axis": "+Y",
+  "godot_front_axis": "-Z",
+  "version": "v001",
+  "title": "99F_电梯双开门墙",
+  "asset_category": "environment_module",
+  "component_blend": "art_source/environments/base_facility_3d/source/wall_height12/elevator_5m/v001/elevator_wall_5x12/99F_电梯双开门墙_5x12_v001.blend",
+  "sha256": "00f47fe9b28fb2380318e262923259a7478543b072314e1274f44de1bd87c327",
+  "collection": "02_游戏输出_整合模型",
+  "root_object": "ENV-BASE99-WALL-ELEVATOR-5X12_输出根节点",
+  "local_origin": [
+    0,
+    0,
+    0
+  ],
+  "allowed_rotations_y_deg": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "palette_uv_layer": "PaletteUV",
+  "palette_relative_to_blend": "//../../../../../../../../assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png",
+  "materials": [
+    "01_精工金属_紫色骨架",
+    "02_细腻哑光_青绿大面",
+    "03_清漆反光_紫粉点缀",
+    "04_柔和自发光_UI灯光"
+  ],
+  "output_objects": [
+    "静态_主体_金属哑光反光",
+    "静态_UI灯光_柔和自发光",
+    "左门扇_主体_金属哑光反光",
+    "右门扇_主体_金属哑光反光"
+  ],
+  "scope": "room_type_local",
+  "serves_room_types": [
+    "FACILITY"
+  ],
+  "instance_count": 0,
+  "assembly": {
+    "wall_origin_blender_m": [
+      0,
+      0,
+      0
+    ],
+    "cabin_offset_blender_m": [
+      0,
+      -2.68,
+      -0.12
+    ],
+    "cabin_offset_godot_m": [
+      0,
+      -0.12,
+      2.68
+    ],
+    "wall_rear_face_y_m": -0.18,
+    "assembled_cabin_entry_y_m": -0.18,
+    "assembled_cabin_walk_z_m": 0,
+    "rotation_deg": 0
+  },
+  "collision_owner": "godot_wrapper_closed_full_slot",
+  "delivered_stage": "godot_closed_landing_wall_validated",
+  "exported": true,
+  "prefab_created": true,
+  "runtime_integrated": true,
+  "optimized_blend": "art_source/environments/base_facility_3d/source/wall_height12/elevator_5m/v001/elevator_wall_5x12/export/v001/env_base99_wall_elevator_5x12_optimized_v001.blend",
+  "optimized_sha256": "0d117de81df41d61419af9205a7b3714f884c5a7dec3ab31be911c95e20bb5ff",
+  "glb": "assets/art/environments/base_facility_3d/components/env_base99_wall_elevator_5x12/env_base99_wall_elevator_5x12_visual_top3d.glb",
+  "glb_sha256": "0bc2831b964a76564e7342d6d4e4e3b7623eb0d88bc8d0655d6e9c52b5c40a92",
+  "prefab": "assets/art/environments/base_facility_3d/runtime/env_base99_wall_elevator_5x12/env_base99_wall_elevator_5x12_root_top3d.tscn",
+  "prefab_sha256": "5777c85c8a286f42f87042f8174eef88e6cff2b98395cdc9a30e703f2fc295a7",
+  "triangles_before": 15334,
+  "triangles_after": 15334,
+  "runtime_instances": ["Blocks/Base/Floor_99/ClosedElevator99F", "Blocks/Stairs/OfficeNorthPassage/ClosedElevator98F"],
+  "asset_ledger_domain": "scenes",
+  "source_wall_sha256": "108d3ecb1febda0d32ee914e0bdd2c09a01c9f74e300d811de22b064ddc77dfb",
+  "animation": {
+    "fps": 24,
+    "clip_range": [
+      1,
+      96
+    ],
+    "closed_frames": [
+      1,
+      13,
+      85,
+      96
+    ],
+    "open_hold_frames": [
+      37,
+      61
+    ],
+    "open_seconds": 1.0,
+    "close_seconds": 1.0,
+    "actions": [
+      "Elevator_LeftSlide",
+      "Elevator_RightSlide"
+    ]
+  },
+  "original_high_rail_faces": 36,
+  "stop_gap_m": 0.1,
+  "entrance_sill_max_z_m": 0.016,
+  "variant_parent_id": "ENV-BASE99-WALL-PLAIN-5X12"
+}

@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://src/world3d/BreakableClutter3D.gd" id="12_xkjbd"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/common_components/breakable_chair/breakable_chair_root_top3d.tscn" id="13_i6glk"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/common_components/breakable_jar/breakable_jar_root_top3d.tscn" id="14_vjky5"]
+[ext_resource type="PackedScene" path="res://scenes/world3d/ChestSpot3D.tscn" id="910_chest_spot"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_osarw"]
 size = Vector3(1.84, 2.53, 0.6925)
@@ -2187,3 +2188,10 @@ metadata/theme_placement = "行李搬运侧厅"
 [node name="Shape" type="CollisionShape3D" parent="ArtComponents/ThemedLayout/Theme_054_TransferBay_Green/LayoutCollision" unique_id=1101421157]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68786, 0)
 shape = SubResource("BoxShape3D_j4eax")
+
+[node name="ChestSpot_01" parent="." instance=ExtResource("910_chest_spot")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -7, 0, 0)
+[node name="ChestSpot_02" parent="." instance=ExtResource("910_chest_spot")]
+transform = Transform3D(-1, 0, -1.22465e-16, 0, 1, 0, 1.22465e-16, 0, -1, 0, 0, 0)
+[node name="ChestSpot_03" parent="." instance=ExtResource("910_chest_spot")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 7, 0, 0)

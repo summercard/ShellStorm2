@@ -194,7 +194,7 @@ func _ready() -> void:
 		var weapon_was_processing := hud_weapon.is_processing()
 		var hud_inventory := dungeon.get("_inventory") as InventoryModule
 		if hud_inventory != null:
-			hud_inventory.add_item(ItemRegistry.get_instance().get_item("item_ammo_pack"), 6)
+			hud_inventory.add_item(ItemRegistry.get_instance().get_item("item_health_potion"), 3)
 		hud_weapon.current_ammo = maxi(0, hud_weapon.magazine_size - 3)
 		# 故意留下过期位置，确保真实开始事件当场重新定位，而非等下一次 tick 才碰巧正确。
 		reload_ring.position = Vector2(-1000.0, -1000.0)

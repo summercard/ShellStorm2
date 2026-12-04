@@ -2,139 +2,60 @@
   "date": "2026-11-19",
   "sources": [
     {
-      "path": "art_source/enemies/normal_enemy_3d/crt_orb/source/model/enm_crt_orb_model_v004.blend",
-      "bytes": 715791,
-      "family": "art_source/enemies/normal_enemy_3d/crt_orb/source/model/enm_crt_orb_model_VERSION.blend",
-      "version": [
-        4
-      ],
-      "sha256": "7d51a5dd5a0bbea601c5de781e947f1ceeb26e9a87add74542e4ff9bb0adbd71"
+      "path": "art_source/environments/base_facility_3d/source/wall_height12/elevator_5m/v001/elevator_wall_5x12/99F_电梯双开门墙_5x12_v001.blend",
+      "bytes": 367306,
+      "family": "art_source/environments/base_facility_3d/source/wall_height12/elevator_5m/VERSION/elevator_wall_5x12/99F_电梯双开门墙_5x12_VERSION.blend",
+      "version": [1],
+      "sha256": "00f47fe9b28fb2380318e262923259a7478543b072314e1274f44de1bd87c327"
     },
     {
-      "path": "art_source/enemies/normal_enemy_3d/crt_orb/source/animation/enm_crt_orb_animation_v004.blend",
-      "bytes": 2332194,
-      "family": "art_source/enemies/normal_enemy_3d/crt_orb/source/animation/enm_crt_orb_animation_VERSION.blend",
-      "version": [
-        4
-      ],
-      "sha256": "3d7f72c420dfa29de7c01c2dc80d9cf8706f1bc1c7e2203b89bb2a95ef004813"
+      "path": "art_source/environments/base_facility_3d/source/wall_height12/elevator_5m/v001/elevator_cabin_5x5/99F_电梯轿厢_5x5_v001.blend",
+      "bytes": 582312,
+      "family": "art_source/environments/base_facility_3d/source/wall_height12/elevator_5m/VERSION/elevator_cabin_5x5/99F_电梯轿厢_5x5_VERSION.blend",
+      "version": [1],
+      "sha256": "9f82c968df9c586bf9e0f62bd5837fd64ebe00412487df8b2751b4ff1ee51a01"
     },
     {
-      "path": "art_source/vfx/combat_3d/crt_orb_break/source/vfx_crt_orb_break_v001.blend",
-      "bytes": 251787,
-      "family": "art_source/vfx/combat_3d/crt_orb_break/source/vfx_crt_orb_break_VERSION.blend",
-      "version": [
-        1
-      ],
-      "sha256": "589f89dc9bc7bb9e01ff4b00a6279d26700ccbcbcc396b051f465969305865cf"
+      "path": "art_source/environments/tower_descent_3d/source/f97_cable_route/env_tower_wall_damage_breached_5m_source_v001.blend",
+      "bytes": 393362,
+      "family": "art_source/environments/tower_descent_3d/source/f97_cable_route/env_tower_wall_damage_breached_5m_source_VERSION.blend",
+      "version": [1],
+      "sha256": "9d67ce78d8f8dc6682ebb13a8ea4521d015033ace60e1e8c7e6702b159fbd008"
     },
     {
-      "path": "art_source/enemies/normal_enemy_3d/crt_shooter/source/animation/enm_crt_shooter_variant_v003.blend",
-      "bytes": 604703,
-      "family": "art_source/enemies/normal_enemy_3d/crt_shooter/source/animation/enm_crt_shooter_variant_VERSION.blend",
-      "version": [
-        3
-      ],
-      "sha256": "1efb7dc9569db866f226e85d4a1e1c75b04d4d2ce2035f7471a37a6fce7864b1"
+      "path": "art_source/environments/tower_descent_3d/source/f97_cable_route/env_tower_wall_damage_breached_5m_optimized_v001.blend",
+      "bytes": 272919,
+      "family": "art_source/environments/tower_descent_3d/source/f97_cable_route/env_tower_wall_damage_breached_5m_optimized_VERSION.blend",
+      "version": [1],
+      "sha256": "5fc68a823bab9cc99e1474684510ddfc31660a683397ba097084a2d5716fd880"
     },
     {
-      "path": "art_source/enemies/normal_enemy_3d/crt_lasher/source/model/enm_crt_lasher_model_v005.blend",
-      "bytes": 423258,
-      "family": "art_source/enemies/normal_enemy_3d/crt_lasher/source/model/enm_crt_lasher_model_VERSION.blend",
-      "version": [
-        5
-      ],
-      "sha256": "6beb9dd92544792071af999ae3a50ade316043d0725657199e3279a5d4aeaa3d"
+      "path": "art_source/environments/tower_descent_3d/source/f97_cable_route/env_tower_wall_damage_peeled_5m_source_v001.blend",
+      "bytes": 373392,
+      "family": "art_source/environments/tower_descent_3d/source/f97_cable_route/env_tower_wall_damage_peeled_5m_source_VERSION.blend",
+      "version": [1],
+      "sha256": "cfb37851780742800e3bc6bd984be55a136f0c7c77c6d1cc9e5adcf29d42305a"
     },
     {
-      "path": "art_source/enemies/normal_enemy_3d/crt_lasher/source/animation/enm_crt_lasher_animation_v007.blend",
-      "bytes": 845613,
-      "family": "art_source/enemies/normal_enemy_3d/crt_lasher/source/animation/enm_crt_lasher_animation_VERSION.blend",
-      "version": [
-        7
-      ],
-      "sha256": "9b94f142fd280f984efeee845dfb5c074ba75b1cee0fbf7b069f0602088d8790"
+      "path": "art_source/environments/tower_descent_3d/source/f97_cable_route/env_tower_wall_damage_peeled_5m_optimized_v001.blend",
+      "bytes": 258550,
+      "family": "art_source/environments/tower_descent_3d/source/f97_cable_route/env_tower_wall_damage_peeled_5m_optimized_VERSION.blend",
+      "version": [1],
+      "sha256": "45eabecddfb4a1530fc4e3e1d1ac341b95394f29b8cc252135cc97bd794b73ce"
     },
     {
-      "path": "art_source/vfx/combat_3d/crt_lasher_break/source/vfx_crt_lasher_break_v001.blend",
-      "bytes": 369527,
-      "family": "art_source/vfx/combat_3d/crt_lasher_break/source/vfx_crt_lasher_break_VERSION.blend",
-      "version": [
-        1
-      ],
-      "sha256": "b507ca805062ca0db19b73ac580605cfb303ae15d7f1cb8fd14ce975edd6652e"
+      "path": "art_source/environments/tower_descent_3d/source/f97_cable_route/env_tower_wall_damage_ruptured_5m_source_v001.blend",
+      "bytes": 380833,
+      "family": "art_source/environments/tower_descent_3d/source/f97_cable_route/env_tower_wall_damage_ruptured_5m_source_VERSION.blend",
+      "version": [1],
+      "sha256": "0b25abe7749624585e398fa7434ccbcf2dc6cf62faa9bcc1f34cba113d43bd3c"
     },
     {
-      "path": "art_source/enemies/normal_enemy_3d/crt_lasher/export/v007/enm_crt_lasher_optimized_v007.blend",
-      "bytes": 1639997,
-      "family": "art_source/enemies/normal_enemy_3d/crt_lasher/export/VERSION/enm_crt_lasher_optimized_VERSION.blend",
-      "version": [
-        7
-      ],
-      "sha256": "73330ac0926c060814fbb87220b66c89178c7d4e3335ea97a0f4957f72bf6c84"
-    },
-    {
-      "path": "art_source/enemies/normal_enemy_3d/crt_shooter/export/v003/enm_crt_shooter_optimized_v003.blend",
-      "bytes": 1669669,
-      "family": "art_source/enemies/normal_enemy_3d/crt_shooter/export/VERSION/enm_crt_shooter_optimized_VERSION.blend",
-      "version": [
-        3
-      ],
-      "sha256": "b52bd2b00a96c82c1dad364027da77b6eed29089e800ef6af680023f8de9622f"
-    },
-    {
-      "path": "art_source/vfx/combat_3d/crt_lasher_break/export/v001/vfx_crt_lasher_break_optimized_v001.blend",
-      "bytes": 301290,
-      "family": "art_source/vfx/combat_3d/crt_lasher_break/export/VERSION/vfx_crt_lasher_break_optimized_VERSION.blend",
-      "version": [
-        1
-      ],
-      "sha256": "daed31bfd7ea6d4bbae860ee9df647f9c8860b5d39931329ca76389014d999c1"
-    },
-    {
-      "path": "art_source/enemies/normal_enemy_3d/interferer/source/model/enm_interferer_model_v003.blend",
-      "bytes": 3836225,
-      "family": "art_source/enemies/normal_enemy_3d/interferer/source/model/enm_interferer_model_VERSION.blend",
-      "version": [
-        3
-      ],
-      "sha256": "9b9022fedbb5932fbe98b62282751920dcb683d824da7a42f4aafacb9b4f50ee"
-    },
-    {
-      "path": "art_source/enemies/normal_enemy_3d/interferer/source/animation/enm_interferer_animation_v003.blend",
-      "bytes": 5794243,
-      "family": "art_source/enemies/normal_enemy_3d/interferer/source/animation/enm_interferer_animation_VERSION.blend",
-      "version": [
-        3
-      ],
-      "sha256": "61f9cff954638c5b879d61086f40e779c7528040b1e0f2e33785085c26b1e864"
-    },
-    {
-      "path": "art_source/enemies/normal_enemy_3d/interferer/export/v003/enm_interferer_optimized_v003.blend",
-      "bytes": 3618148,
-      "family": "art_source/enemies/normal_enemy_3d/interferer/export/VERSION/enm_interferer_optimized_VERSION.blend",
-      "version": [
-        3
-      ],
-      "sha256": "ee0068f3cfb1c9e491c7eb2ff2e656b7565b1af1755bbdf8c49d440ca916aaa0"
-    },
-    {
-      "path": "art_source/enemies/normal_enemy_3d/crt_orb/export/v004/enm_crt_orb_optimized_v004.blend",
-      "bytes": 1649939,
-      "family": "art_source/enemies/normal_enemy_3d/crt_orb/export/VERSION/enm_crt_orb_optimized_VERSION.blend",
-      "version": [
-        4
-      ],
-      "sha256": "14e4700d2680e4af324924a38b83f9fe2190c020ba22ed4a07c2c0e8f7b92997"
-    },
-    {
-      "path": "art_source/vfx/combat_3d/crt_orb_break/export/v001/vfx_crt_orb_break_optimized_v001.blend",
-      "bytes": 485870,
-      "family": "art_source/vfx/combat_3d/crt_orb_break/export/VERSION/vfx_crt_orb_break_optimized_VERSION.blend",
-      "version": [
-        1
-      ],
-      "sha256": "aff3481fa32956e9284f4791aa4ac9ee61d2c4e2377bbe69cbb2a67b36789178"
+      "path": "art_source/environments/tower_descent_3d/source/f97_cable_route/env_tower_wall_damage_ruptured_5m_optimized_v001.blend",
+      "bytes": 267156,
+      "family": "art_source/environments/tower_descent_3d/source/f97_cable_route/env_tower_wall_damage_ruptured_5m_optimized_VERSION.blend",
+      "version": [1],
+      "sha256": "948abb3b1cb8ceac088cce5fd6f5076d6aaeea9ee652312ff0298664db884ff0"
     },
     {
       "path": "art_source/environments/tower_descent_3d/source/f97_cable_route/env_tower_armor_breached_source_v002.blend",
@@ -188,6 +109,27 @@
       "sha256": "f7dfc3e82651b3f44a0f227e49fafedeadc38d934d8e14c36280db32c7c47119"
     },
     {
+      "path": "art_source/enemies/normal_enemy_3d/crt_orb/source/model/enm_crt_orb_model_v004.blend",
+      "bytes": 715791,
+      "family": "art_source/enemies/normal_enemy_3d/crt_orb/source/model/enm_crt_orb_model_VERSION.blend",
+      "version": [4],
+      "sha256": "7d51a5dd5a0bbea601c5de781e947f1ceeb26e9a87add74542e4ff9bb0adbd71"
+    },
+    {
+      "path": "art_source/enemies/normal_enemy_3d/crt_orb/source/animation/enm_crt_orb_animation_v004.blend",
+      "bytes": 2332194,
+      "family": "art_source/enemies/normal_enemy_3d/crt_orb/source/animation/enm_crt_orb_animation_VERSION.blend",
+      "version": [4],
+      "sha256": "3d7f72c420dfa29de7c01c2dc80d9cf8706f1bc1c7e2203b89bb2a95ef004813"
+    },
+    {
+      "path": "art_source/vfx/combat_3d/crt_orb_break/source/vfx_crt_orb_break_v001.blend",
+      "bytes": 251787,
+      "family": "art_source/vfx/combat_3d/crt_orb_break/source/vfx_crt_orb_break_VERSION.blend",
+      "version": [1],
+      "sha256": "589f89dc9bc7bb9e01ff4b00a6279d26700ccbcbcc396b051f465969305865cf"
+    },
+    {
       "path": "art_source/enemies/normal_enemy_3d/crt_shooter/enm_crt_shooter_model_actions_v002.blend",
       "bytes": 1759981,
       "family": "art_source/enemies/normal_enemy_3d/crt_shooter/enm_crt_shooter_model_actions_VERSION.blend",
@@ -195,6 +137,13 @@
         2
       ],
       "sha256": "5a3cee3a89dc0931823a956b42d9928eb8cd349f441f279e70516261d278d016"
+    },
+    {
+      "path": "art_source/enemies/normal_enemy_3d/crt_shooter/source/animation/enm_crt_shooter_variant_v003.blend",
+      "bytes": 604703,
+      "family": "art_source/enemies/normal_enemy_3d/crt_shooter/source/animation/enm_crt_shooter_variant_VERSION.blend",
+      "version": [3],
+      "sha256": "1efb7dc9569db866f226e85d4a1e1c75b04d4d2ce2035f7471a37a6fce7864b1"
     },
     {
       "path": "art_source/enemies/normal_enemy_3d/crt_lasher/enm_crt_lasher_model_actions_v004.blend",
@@ -206,6 +155,48 @@
       "sha256": "ef01ac08c7ed25821db33a37d333cbf6d378fdc863755366d4bb7c48831f034a"
     },
     {
+      "path": "art_source/enemies/normal_enemy_3d/crt_lasher/source/model/enm_crt_lasher_model_v005.blend",
+      "bytes": 423258,
+      "family": "art_source/enemies/normal_enemy_3d/crt_lasher/source/model/enm_crt_lasher_model_VERSION.blend",
+      "version": [5],
+      "sha256": "6beb9dd92544792071af999ae3a50ade316043d0725657199e3279a5d4aeaa3d"
+    },
+    {
+      "path": "art_source/enemies/normal_enemy_3d/crt_lasher/source/animation/enm_crt_lasher_animation_v007.blend",
+      "bytes": 845613,
+      "family": "art_source/enemies/normal_enemy_3d/crt_lasher/source/animation/enm_crt_lasher_animation_VERSION.blend",
+      "version": [7],
+      "sha256": "9b94f142fd280f984efeee845dfb5c074ba75b1cee0fbf7b069f0602088d8790"
+    },
+    {
+      "path": "art_source/vfx/combat_3d/crt_lasher_break/source/vfx_crt_lasher_break_v001.blend",
+      "bytes": 369527,
+      "family": "art_source/vfx/combat_3d/crt_lasher_break/source/vfx_crt_lasher_break_VERSION.blend",
+      "version": [1],
+      "sha256": "b507ca805062ca0db19b73ac580605cfb303ae15d7f1cb8fd14ce975edd6652e"
+    },
+    {
+      "path": "art_source/enemies/normal_enemy_3d/crt_lasher/export/v007/enm_crt_lasher_optimized_v007.blend",
+      "bytes": 1639997,
+      "family": "art_source/enemies/normal_enemy_3d/crt_lasher/export/VERSION/enm_crt_lasher_optimized_VERSION.blend",
+      "version": [7],
+      "sha256": "73330ac0926c060814fbb87220b66c89178c7d4e3335ea97a0f4957f72bf6c84"
+    },
+    {
+      "path": "art_source/enemies/normal_enemy_3d/crt_shooter/export/v003/enm_crt_shooter_optimized_v003.blend",
+      "bytes": 1669669,
+      "family": "art_source/enemies/normal_enemy_3d/crt_shooter/export/VERSION/enm_crt_shooter_optimized_VERSION.blend",
+      "version": [3],
+      "sha256": "b52bd2b00a96c82c1dad364027da77b6eed29089e800ef6af680023f8de9622f"
+    },
+    {
+      "path": "art_source/vfx/combat_3d/crt_lasher_break/export/v001/vfx_crt_lasher_break_optimized_v001.blend",
+      "bytes": 301290,
+      "family": "art_source/vfx/combat_3d/crt_lasher_break/export/VERSION/vfx_crt_lasher_break_optimized_VERSION.blend",
+      "version": [1],
+      "sha256": "daed31bfd7ea6d4bbae860ee9df647f9c8860b5d39931329ca76389014d999c1"
+    },
+    {
       "path": "art_source/enemies/normal_enemy_3d/interferer/enm_interferer_model_actions_v002.blend",
       "bytes": 6793952,
       "family": "art_source/enemies/normal_enemy_3d/interferer/enm_interferer_model_actions_VERSION.blend",
@@ -213,6 +204,41 @@
         2
       ],
       "sha256": "7a75e9445f06fe73f2967574535808b7ad227bae96aeb1391a7299d8b29057d5"
+    },
+    {
+      "path": "art_source/enemies/normal_enemy_3d/interferer/source/model/enm_interferer_model_v003.blend",
+      "bytes": 3836225,
+      "family": "art_source/enemies/normal_enemy_3d/interferer/source/model/enm_interferer_model_VERSION.blend",
+      "version": [3],
+      "sha256": "9b9022fedbb5932fbe98b62282751920dcb683d824da7a42f4aafacb9b4f50ee"
+    },
+    {
+      "path": "art_source/enemies/normal_enemy_3d/interferer/source/animation/enm_interferer_animation_v003.blend",
+      "bytes": 5794243,
+      "family": "art_source/enemies/normal_enemy_3d/interferer/source/animation/enm_interferer_animation_VERSION.blend",
+      "version": [3],
+      "sha256": "61f9cff954638c5b879d61086f40e779c7528040b1e0f2e33785085c26b1e864"
+    },
+    {
+      "path": "art_source/enemies/normal_enemy_3d/interferer/export/v003/enm_interferer_optimized_v003.blend",
+      "bytes": 3618148,
+      "family": "art_source/enemies/normal_enemy_3d/interferer/export/VERSION/enm_interferer_optimized_VERSION.blend",
+      "version": [3],
+      "sha256": "ee0068f3cfb1c9e491c7eb2ff2e656b7565b1af1755bbdf8c49d440ca916aaa0"
+    },
+    {
+      "path": "art_source/enemies/normal_enemy_3d/crt_orb/export/v004/enm_crt_orb_optimized_v004.blend",
+      "bytes": 1649939,
+      "family": "art_source/enemies/normal_enemy_3d/crt_orb/export/VERSION/enm_crt_orb_optimized_VERSION.blend",
+      "version": [4],
+      "sha256": "14e4700d2680e4af324924a38b83f9fe2190c020ba22ed4a07c2c0e8f7b92997"
+    },
+    {
+      "path": "art_source/vfx/combat_3d/crt_orb_break/export/v001/vfx_crt_orb_break_optimized_v001.blend",
+      "bytes": 485870,
+      "family": "art_source/vfx/combat_3d/crt_orb_break/export/VERSION/vfx_crt_orb_break_optimized_VERSION.blend",
+      "version": [1],
+      "sha256": "aff3481fa32956e9284f4791aa4ac9ee61d2c4e2377bbe69cbb2a67b36789178"
     },
     {
       "path": "art_source/characters/npc/channel_manager/chr_npc_channel_manager_model_v002.blend",

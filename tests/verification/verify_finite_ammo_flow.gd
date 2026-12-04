@@ -1,5 +1,14 @@
 extends Node
 
+## 有限备弹 / HUD 口径验收（2026-12-03 起改为「备弹跟枪」）。
+##
+## 旧口径（背包里的 `item_ammo_pack`）已退役；本用例保留原名，钉三件事：
+##   ① 战局 HUD 布局与 50% 透明度契约不变；
+##   ② 有限备弹的枪换弹只扣自己的备弹，HUD 的 `N备弹` 必须跟着这把枪走；
+##   ③ 备弹耗尽后拒绝换弹；切枪来回不重置备弹；怪物不再掉通用弹药。
+##
+## 判据：`FINITE_AMMO_FLOW_OK`。
+
 const DUNGEON_SCENE: PackedScene = preload("res://scenes/Dungeon3D.tscn")
 const RUNTIME_REWARD_COORDINATOR := preload("res://src/rewards/RuntimeRewardCoordinator.gd")
 
@@ -31,51 +40,46 @@ func _ready() -> void:
 			failures.append("gameplay HUD panel background exceeds the fifty-percent alpha contract")
 			break
 
-	var inventory := dungeon.get("_inventory") as InventoryModule
-	var ammo := ItemRegistry.get_instance().get_item("item_ammo_pack")
-	# 2026-11-09：出厂豌豆手枪改**弹匣无限**（开火不扣弹、换弹不吃备弹），
-	# 它已经验不了「有限备弹按缺口装填」这条规则。规则的样本枪换成步枪 ——
-	# **规则本身没变**，只是不能再拿无限弹匣的枪当反例。
+	# 出厂枪是备弹无限的豌豆手枪 ⇒ 规则样本换步枪。
 	if not bool(dungeon.player.weapon.get("infinite_reserve_ammo")):
-		failures.append("出场手枪应为无限备弹（2026-11-09 业主口径）")
+		failures.append("出场手枪应为无限备弹（2026-11-09 业主口径，2026-12-03 确认保留）")
 	var finite_gun := ItemRegistry.get_instance().get_item("weapon_rifle")
 	var equip_finite := dungeon.player.equip_weapon_item_to_slot(finite_gun, 0)
 	if not bool(equip_finite.get("success", false)):
 		failures.append("cannot equip rifle for the finite-reserve reload check")
-	elif bool(dungeon.player.weapon.get("infinite_reserve_ammo")):
-		failures.append("rifle must not be flagged as infinite ammo")
-	if inventory == null or inventory.add_item(ammo, 5) != 5:
-		failures.append("cannot stage five reserve rounds in the backpack")
 	else:
-		# 2026-11-13 回归（报障：拾取后右下角备弹不更新）：备弹是独立物品，
-		# 拾取只改背包计数、**不发 `player.ammo_changed`**（弹匣当前数没变），
-		# 所以 HUD 必须靠 `inventory_changed` 立刻重推。这条断言盯的就是那条连线。
-		if dungeon.ammo_label == null or not dungeon.ammo_label.text.ends_with("· 5备弹"):
-			failures.append(
-				"picking up five reserve rounds did not refresh the weapon HUD: %s"
-				% ("<null>" if dungeon.ammo_label == null else dungeon.ammo_label.text)
-			)
 		var weapon := dungeon.player.weapon
+		await get_tree().process_frame
+		if weapon.reserve_ammo != 180 or weapon.reserve_ammo_max != 180:
+			failures.append("rifle reserve is %d/%d, expected 180/180" % [weapon.reserve_ammo, weapon.reserve_ammo_max])
+		# 换弹只扣自己的备弹
 		var before := maxi(0, weapon.magazine_size - 8)
 		weapon.current_ammo = before
-		weapon.ammo_changed.emit(before, weapon.magazine_size)
+		weapon.call("cancel_reload")
+		weapon.set("_reload_remaining", 0.0)
 		if not dungeon.player.request_reload():
 			failures.append("finite reload refused despite reserve ammo")
 		else:
-			weapon.call("_process", weapon.reload_time + 0.01)
-			if weapon.current_ammo != before + 5:
-				failures.append("partial reload did not load exactly the five available rounds")
-			if inventory.get_item_count("item_ammo_pack") != 0:
-				failures.append("reload did not consume the exact reserve count")
-			if dungeon.ammo_label == null or not dungeon.ammo_label.text.ends_with("· 0备弹"):
+			weapon.call("_finish_reload")
+			if weapon.current_ammo != weapon.magazine_size:
+				failures.append("reload did not fill the magazine from the gun's own reserve")
+			if weapon.reserve_ammo != 180 - 8:
+				failures.append("reload consumed %d reserve, expected 8" % (180 - weapon.reserve_ammo))
+			await get_tree().process_frame
+			if dungeon.ammo_label == null or not dungeon.ammo_label.text.ends_with("· %d备弹" % weapon.reserve_ammo):
 				failures.append(
-					"weapon HUD still showed spent reserve ammo after reload: %s"
+					"weapon HUD did not show the gun's own reserve: %s"
 					% ("<null>" if dungeon.ammo_label == null else dungeon.ammo_label.text)
 				)
+		# 空备弹拒绝
+		weapon.set_reserve_ammo(0)
+		weapon.current_ammo = 0
+		weapon.call("cancel_reload")
+		weapon.set("_reload_remaining", 0.0)
 		if dungeon.player.request_reload():
 			failures.append("reload started with an empty reserve")
 
-	# 主副武器各自保存弹匣。直接发出弹量事件等价于一次真实射击后的同步。
+	# 主副武器各自保存弹匣与备弹。直接发出弹量事件等价于一次真实射击后的同步。
 	var secondary := ItemRegistry.get_instance().get_item("weapon_shotgun")
 	var equip_result := dungeon.player.equip_weapon_item_to_slot(secondary, 1)
 	if not bool(equip_result.get("success", false)):
@@ -84,12 +88,15 @@ func _ready() -> void:
 		var primary_ammo := maxi(0, dungeon.player.weapon.magazine_size - 3)
 		dungeon.player.weapon.current_ammo = primary_ammo
 		dungeon.player.weapon.ammo_changed.emit(primary_ammo, dungeon.player.weapon.magazine_size)
+		dungeon.player.weapon.set_reserve_ammo(77)
 		if not bool(dungeon.player.switch_weapon_slot(1).get("success", false)):
 			failures.append("cannot switch to secondary weapon")
 		elif not bool(dungeon.player.switch_weapon_slot(0).get("success", false)):
 			failures.append("cannot switch back to primary weapon")
 		elif dungeon.player.weapon.current_ammo != primary_ammo:
 			failures.append("switching away and back refilled the primary magazine")
+		elif dungeon.player.weapon.reserve_ammo != 77:
+			failures.append("switching away and back reset the primary reserve")
 
 	var rewards := RUNTIME_REWARD_COORDINATOR.new()
 	rewards.configure(8312026)
@@ -99,17 +106,14 @@ func _ready() -> void:
 		"loot_table": "loot_floor_1_2",
 		"is_elite": true,
 	}, "finite_ammo_elite").get("grants", []) as Array
-	var dropped_rounds := 0
 	for grant in elite_drops:
 		if str(grant.get("item_id", "")) == "item_ammo_pack":
-			dropped_rounds += int(grant.get("count", 0))
-	if dropped_rounds < 8:
-		failures.append("elite enemy did not produce its guaranteed reserve-ammo stack")
+			failures.append("elite enemy still drops retired universal ammo")
 
 	dungeon.queue_free()
 	await get_tree().process_frame
 	if failures.is_empty():
-		print("FINITE_AMMO_FLOW_OK: reserve rounds are consumed exactly, empty reload is blocked, weapon magazines persist across swaps, and enemies drop ammo")
+		print("FINITE_AMMO_FLOW_OK: reserve follows the gun, reload consumes its own pool, empty reserve blocks reload, magazines and reserve persist across swaps, enemies no longer drop universal ammo")
 		get_tree().quit(0)
 		return
 	for failure in failures:

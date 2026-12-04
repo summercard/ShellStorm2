@@ -1,7 +1,7 @@
 class_name LibraryVfxAdapter3D
 extends "res://src/vfx/VfxEffectBase3D.gd"
 ## ShellStorm2 生命周期壳。
-## 不修改 UnityVFXLibrary 的源场景、粒子参数或运行脚本；只负责把库特效接入 VfxPool3D。
+## 不修改素材源场景或运行脚本；枪口可单独重染播放实例的粒子色阶。
 
 ## Wrapper scale = existing call-site size × source_to_game_scale.
 @export var source_to_game_scale: float = 1.0
@@ -11,14 +11,47 @@ extends "res://src/vfx/VfxEffectBase3D.gd"
 @export var mirror_second_swing: bool = false
 @export var yaw_offset_degrees: float = 0.0
 @export var forward_offset_per_size: float = 0.0
+## Only the muzzle wrapper opts in. Its Unity emitters use RGB lifetime gradient keys.
+@export var allow_shot_color: bool = false
 
 @onready var library_effect: Node3D = $LibraryEffect
 var _forward := Vector3.FORWARD
+var _shot_gradients: Array[Dictionary] = []
 
 func _enter_tree() -> void:
 	# Parent enters before the library child. Configure only this instance,
 	# not the source PackedScene or its shared resources.
-	prepare_visual(get_node("LibraryEffect") as Node3D)
+	var child := get_node("LibraryEffect") as Node3D
+	prepare_visual(child)
+	if allow_shot_color and _shot_gradients.is_empty():
+		_cache_shot_gradients(child)
+
+
+func _cache_shot_gradients(parent: Node) -> void:
+	for child in parent.get_children():
+		if child.has_signal("source_event"):
+			var source: Dictionary = child.get("source")
+			var local_source := source.duplicate(true)
+			var gradient: Dictionary = local_source.get("color_over_lifetime", {}).get("color", {}).get("gradient", {})
+			var keys: Array = gradient.get("color_keys", [])
+			if not keys.is_empty():
+				# The library emitter holds this instance-local dictionary after prepare().
+				child.set("source", local_source)
+				_shot_gradients.append({"keys": keys, "original": keys.duplicate(true)})
+		_cache_shot_gradients(child)
+
+
+func _apply_shot_color(color: Color, use_shot_color: bool) -> void:
+	for gradient in _shot_gradients:
+		var keys: Array = gradient["keys"]
+		var original: Array = gradient["original"]
+		for index in keys.size():
+			var key: Array = keys[index]
+			var source_key: Array = original[index]
+			var value := maxf(float(source_key[1]), maxf(float(source_key[2]), float(source_key[3])))
+			key[1] = color.r * value if use_shot_color else source_key[1]
+			key[2] = color.g * value if use_shot_color else source_key[2]
+			key[3] = color.b * value if use_shot_color else source_key[3]
 
 
 ## Also used by compound effects that own their timing instead of retiring with the library clip.
@@ -49,7 +82,7 @@ func _ready() -> void:
 	visible = false
 	process_mode = Node.PROCESS_MODE_DISABLED
 
-func _on_activate(_world_pos: Vector3, _color: Color, size: float, context: Dictionary) -> void:
+func _on_activate(_world_pos: Vector3, color: Color, size: float, context: Dictionary) -> void:
 	lifetime = source_lifetime
 	_forward = context.get("forward", Vector3.FORWARD)
 	var fit := maxf(0.00001, size * source_to_game_scale)
@@ -58,6 +91,8 @@ func _on_activate(_world_pos: Vector3, _color: Color, size: float, context: Dict
 	_update_pose()
 	library_effect.visible = true
 	library_effect.call("stop_exact", true)
+	if allow_shot_color:
+		_apply_shot_color(color, bool(context.get("use_shot_color", false)))
 	library_effect.call("play_exact", -1)
 
 func _update_pose() -> void:

@@ -364,7 +364,10 @@ func _exit_without_assembled(label: String) -> void:
 
 func _assembled_suite() -> void:
 	_phase = "E真实护枪购买与退场凭证"
-	_check(_player.get_equipped_weapon_instance().weapon_content_id == "weapon_pistol" and _player.get_equipped_weapon_instance().fate_slot_capacity == 4, "真实教程普通pistol必须4巢")
+	var tutorial_weapon := _player.get_equipped_weapon_instance()
+	_check(tutorial_weapon != null and tutorial_weapon.fate_slot_capacity == 4, "真实教程当前出厂枪必须4巢")
+	var pistol_instance := WeaponInstance.from_item(ItemRegistry.get_instance().get_item("weapon_pistol"))
+	_check(pistol_instance != null and pistol_instance.fate_slot_capacity == 4, "普通pistol内容基线必须4巢")
 	_check(not bool(_state().pending_assembly) and not BaseManager.has_narrative_completed(ASSEMBLED), "前段无购买原退出不触发护枪")
 	var original_item := _player.get_equipped_weapon_item().duplicate(true)
 	var original_money := GameManager.currency

@@ -1,0 +1,81 @@
+{
+  "asset_id": "ENV-BASE99-ELEVATOR-CABIN-5X5",
+  "slug": "elevator_cabin_5x5",
+  "component_family": "elevator_cabin",
+  "bounds_blender_xyz_m": [
+    5.0,
+    5.0,
+    3.25
+  ],
+  "walk_plane_z_m": 0.12,
+  "entry_front_y_m": 2.5,
+  "front_axis": "+Y",
+  "godot_front_axis": "-Z",
+  "version": "v001",
+  "title": "99F_电梯轿厢",
+  "asset_category": "fixed_facility",
+  "component_blend": "art_source/environments/base_facility_3d/source/wall_height12/elevator_5m/v001/elevator_cabin_5x5/99F_电梯轿厢_5x5_v001.blend",
+  "sha256": "9f82c968df9c586bf9e0f62bd5837fd64ebe00412487df8b2751b4ff1ee51a01",
+  "collection": "02_游戏输出_整合模型",
+  "root_object": "ENV-BASE99-ELEVATOR-CABIN-5X5_输出根节点",
+  "local_origin": [
+    0,
+    0,
+    0
+  ],
+  "allowed_rotations_y_deg": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "palette_uv_layer": "PaletteUV",
+  "palette_relative_to_blend": "//../../../../../../../../assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png",
+  "materials": [
+    "01_精工金属_紫色骨架",
+    "02_细腻哑光_青绿大面",
+    "03_清漆反光_紫粉点缀",
+    "04_柔和自发光_UI灯光"
+  ],
+  "output_objects": [
+    "静态_主体_金属哑光反光",
+    "静态_UI灯光_柔和自发光"
+  ],
+  "scope": "room_type_local",
+  "serves_room_types": [
+    "FACILITY"
+  ],
+  "instance_count": 0,
+  "assembly": {
+    "wall_origin_blender_m": [
+      0,
+      0,
+      0
+    ],
+    "cabin_offset_blender_m": [
+      0,
+      -2.68,
+      -0.12
+    ],
+    "cabin_offset_godot_m": [
+      0,
+      -0.12,
+      2.68
+    ],
+    "wall_rear_face_y_m": -0.18,
+    "assembled_cabin_entry_y_m": -0.18,
+    "assembled_cabin_walk_z_m": 0,
+    "rotation_deg": 0
+  },
+  "collision_owner": "future_godot_wrapper",
+  "delivered_stage": "blender_source_only",
+  "exported": false,
+  "prefab_created": false,
+  "asset_ledger_domain": "scenes",
+  "source_wall_sha256": "108d3ecb1febda0d32ee914e0bdd2c09a01c9f74e300d811de22b064ddc77dfb",
+  "animation": null,
+  "entry_clear_width_m": 2.4,
+  "entry_clear_height_m": 2.764,
+  "door_owner": "ENV-BASE99-WALL-ELEVATOR-5X12",
+  "visual_lights_owner": "Blender QA lights only; production lighting separate"
+}

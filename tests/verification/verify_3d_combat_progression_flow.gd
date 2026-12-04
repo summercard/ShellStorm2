@@ -76,6 +76,22 @@ func _verify_room_light_and_keyless_progression(dungeon: Dungeon3D, failures: Ar
 	if not is_equal_approx(loot.get_pickup_distance_m(), 2.25):
 		failures.append("Ground loot pickup distance runtime adjustment did not take effect")
 	loot.set_pickup_distance_m(2.0)
+	# 2026-12-02 业主口径：「玩家拾取金币的距离是 15 米半径」。
+	# 期望值硬编码：引用 CURRENCY_PICKUP_DISTANCE_M 会让「常量被改成 2」时断言跟着变绿。
+	var coin := GroundLootPickup3D.new()
+	coin.configure({"id": "__currency__", "is_currency": true, "count": 12}, Color(1.0, 0.82, 0.24))
+	dungeon.add_child(coin)
+	await get_tree().process_frame
+	if not is_equal_approx(coin.get_pickup_distance_m(), 15.0):
+		failures.append("金币拾取半径不是 15 米：%.2f" % coin.get_pickup_distance_m())
+	var coin_shape := coin.get("_pickup_collision_shape") as CollisionShape3D
+	var coin_sphere := coin_shape.shape as SphereShape3D if coin_shape != null else null
+	if coin_sphere == null or not is_equal_approx(coin_sphere.radius, 15.0):
+		failures.append("金币拾取球的物理半径没跟着改成 15 米")
+	# 反向对照：非货币必须仍是 2 米，否则「整层物资自己飞过来」会被当成本次改动通过。
+	if not is_equal_approx(loot.get_pickup_distance_m(), 2.0):
+		failures.append("非货币地面物被顺带改成了 %.2f 米" % loot.get_pickup_distance_m())
+	coin.queue_free()
 	var expected_item_scale := (
 		GroundLootPickup3D.LEGACY_ITEM_VISUAL_SCALE
 		* GroundLootPickup3D.CURRENT_BASE_SIZE_MULTIPLIER

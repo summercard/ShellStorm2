@@ -27,7 +27,9 @@ const DOT_HEIGHT_M := 1.5
 ## `sqrt(水平² + DOT_HEIGHT_M²)` —— 与控制器 `player.global_position.distance_to(anchor)`
 ## 同一口径。两档映射都吃这个 3D 距离，探针若直接拿水平距离去喂，会系统性偏乐观。
 const FOCUS_PROMPT := "[E] 搜索 · SMALL"
-const EXPECTED_FOCUS_KEY_HINT := "(e) 搜索"
+## 2026-12-02 主人要求：聚焦点也只留圆点，不再挂「(e) 功能词」牌。
+## 这里保留常量名（探针其余代码还在打印它），改成空串表示「期望没有牌子」。
+const EXPECTED_FOCUS_KEY_HINT := ""
 ## 三个采样距离（玩家到交互物的水平距离，米）。
 ## 上限不能贪：顶视角相机往下看 65°，8m 左右已接近画面上沿，再远就出画了。
 const SAMPLE_DISTANCES := [1.6, 4.6, 8.2]

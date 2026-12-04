@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="1392" viewBox="0 0 1760 1392" role="img" aria-labelledby="title description">
+  <title id="title">弹壳风暴 2 · 经验与天赋成长网 r2</title>
+  <desc id="description">角色成长可以从角色自身、枪械通用攻击和枪种专精三个入口任意起步。共十三条支线、三十六个可加点节点，其中七个交汇。箭头从前置指向可解锁节点；交汇要求全部来源。跨区连线用 X 编号在底部续接。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="8" refX="6" refY="4" orient="auto" viewBox="0 0 7 8">
+      <path d="M1 1L6 4L1 7" fill="none" stroke="#9CB0C5" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="cross-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" viewBox="0 0 8 8">
+      <path d="M1 1L7 4L1 7" fill="none" stroke="#E9A3C6" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      text{font-family:"Microsoft YaHei","Microsoft YaHei UI","Noto Sans CJK SC",sans-serif;fill:#F0F4F9;font-weight:400}
+      .kicker{font-size:16px;letter-spacing:3px;fill:#A8BBCE}.title{font-size:46px;font-weight:600;letter-spacing:2px}.sub{font-size:18px;fill:#B7C6D7}.soft{fill:#B7C6D7}.tiny{font-size:14px}.small{font-size:15px}.sect{font-size:25px;font-weight:600}.center{text-anchor:middle}
+      .c{--accent:#80DECB;--tint:#21363C;--edge:#507B7C}.a{--accent:#FFCA8C;--tint:#392E2B;--edge:#8C6B4E}.g{--accent:#C5B5FF;--tint:#2C2B46;--edge:#6A648F}.x{--accent:#FFAECE;--tint:#392A3C;--edge:#93677E}
+      .accent{fill:var(--accent)}.zone{fill:#15202D;stroke:#344358;stroke-width:1.4}.zone-rule{stroke:var(--accent);stroke-width:3;stroke-linecap:round}.entry,.merge,.xref{fill:var(--tint);stroke:var(--edge);stroke-width:1.25}.node{fill:#1D2A3B;stroke:var(--edge);stroke-width:1.25}.tier{fill:#24324A;stroke:var(--edge);stroke-width:1.3}
+      .id{font-size:15px;fill:var(--accent);font-weight:600;letter-spacing:.45px}.name{font-size:20px;font-weight:600}.detail{font-size:15px;fill:#C3D0DF}.branch{font-size:16px;fill:var(--accent);font-weight:600}.cost{font-size:14px;fill:var(--accent);text-anchor:end}.port{font-size:12px;fill:#FFAECE;text-anchor:end;font-weight:600}
+      .stem,.link,.bridge{fill:none;stroke:#839BB4;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.link{marker-end:url(#arrow)}.bridge{stroke:#D394B5;stroke-width:1.8;marker-end:url(#cross-arrow)}.joint{fill:#15202D;stroke:#CE8EB1;stroke-width:1.15}.chip{fill:#1C2635;stroke:#415069;stroke-width:1}.metric{font-size:20px;font-weight:600}.dash{fill:none;stroke:#50627A;stroke-width:1;stroke-dasharray:4 6}
+    </style>
+  </defs>
+  <rect width="1760" height="1392" fill="#0E1622"/>
+  <path d="M42 139H1718" stroke="#344459" stroke-width="1"/>
+  <text x="44" y="36" class="kicker">弹壳风暴 2 · R2 历史样稿 · 非 120 节点施工图</text>
+  <text x="42" y="87" class="title">天赋成长网</text>
+  <text x="44" y="121" class="sub">经验升级给点数。沿支线学习基础能力，连接不同末端，换一种打法。</text>
+  <g>
+    <rect x="1105" y="47" width="189" height="63" rx="10" class="chip"/><text x="1121" y="74" class="metric">3 条主线</text><text x="1121" y="96" class="tiny soft">入口可任意开启</text>
+    <rect x="1306" y="47" width="189" height="63" rx="10" class="chip"/><text x="1322" y="74" class="metric">13 条支线</text><text x="1322" y="96" class="tiny soft">36 个可加点节点</text>
+    <rect x="1507" y="47" width="211" height="63" rx="10" class="chip"/><text x="1523" y="74" class="metric">7 个交汇</text><text x="1523" y="96" class="tiny soft">其中 4 个跨主线</text>
+  </g>
+  <g class="soft">
+    <path d="M46 177H85" class="link"/><text x="98" y="183" class="small soft">前置 → 可解锁</text>
+    <circle cx="56" cy="209" r="10" class="joint"/><text x="56" y="214" class="tiny center">且</text><text x="98" y="215" class="small soft">汇合要求全部来源</text>
+    <text x="1370" y="183" class="small soft">节点右上角：该节点所需点数</text>
+    <text x="1370" y="215" class="small soft">节点右下角 X 编号：到下方接续</text>
+  </g>
+  <g id="ROOT">
+    <rect x="738" y="151" width="284" height="56" rx="13" fill="#23364B" stroke="#7996B0" stroke-width="1.4"/>
+    <text x="880" y="175" class="name center">角色成长</text>
+    <text x="880" y="194" class="tiny soft center">等级 1 起步　·　图根免费，不入档</text>
+  </g>
+  <rect x="42" y="252" width="814" height="360" rx="16" class="zone"/>
+  <rect x="904" y="252" width="814" height="360" rx="16" class="zone"/>
+  <rect x="42" y="636" width="1676" height="301" rx="16" class="zone"/>
+  <rect x="42" y="962" width="1676" height="377" rx="16" class="zone"/>
+  <path d="M880 207V226H449V281" class="link" data-from="ROOT" data-to="C00"/>
+  <path d="M880 226H1311V281" class="link" data-from="ROOT" data-to="A00"/>
+  <path d="M880 226V651" class="link" data-from="ROOT" data-to="G00"/>
+  <g class="c">
+    <path d="M67 275H108" class="zone-rule"/><text x="67" y="305" class="sect">01 角色自身</text><text x="67" y="329" class="small soft">保命、走位与照明续航</text><text x="821" y="308" text-anchor="end" class="small accent">3 支线 · 8 节点</text>
+    <path d="M449 334V347M190 347H708" class="stem"/>
+    <path d="M190 347V379" class="link" data-from="C00" data-to="C11"/><path d="M449 347V379" class="link" data-from="C00" data-to="C21"/><path d="M708 347V379" class="link" data-from="C00" data-to="C31"/>
+    <path d="M190 435V461" class="link" data-from="C11" data-to="C12"/><path d="M449 435V461" class="link" data-from="C21" data-to="C22"/><path d="M708 435V461" class="link" data-from="C31" data-to="C32"/>
+    <path d="M190 520V537H392V551" class="bridge" data-from="C12" data-to="C41"/><path d="M708 520V537H506V551" class="bridge" data-from="C32" data-to="C41"/>
+    <g id="C00" data-cost="1" transform="translate(330 282)"><rect width="238" height="52" rx="9" class="entry"/><text x="13" y="23" class="id">C00</text><text x="62" y="23" class="name">自检协议</text><text x="222" y="22" class="cost">1 点</text><text x="13" y="43" class="detail">入口 · 最大生命 +4</text></g>
+    <text x="81" y="369" class="branch">生存</text><text x="340" y="369" class="branch">机动</text><text x="599" y="369" class="branch">照明续航</text>
+    <g id="C11" data-cost="1" transform="translate(81 380)"><rect width="218" height="55" rx="8" class="node"/><text x="12" y="23" class="id">C11</text><text x="58" y="24" class="name">加固骨架</text><text x="204" y="23" class="cost">1 点</text><text x="12" y="45" class="detail">最大生命再 +8</text></g>
+    <g id="C21" data-cost="1" transform="translate(340 380)"><rect width="218" height="55" rx="8" class="node"/><text x="12" y="23" class="id">C21</text><text x="58" y="24" class="name">轻步伺服</text><text x="204" y="23" class="cost">1 点</text><text x="12" y="45" class="detail">地面移速 ×1.06</text></g>
+    <g id="C31" data-cost="1" transform="translate(599 380)"><rect width="218" height="55" rx="8" class="node"/><text x="12" y="23" class="id">C31</text><text x="58" y="24" class="name">低耗回路</text><text x="204" y="23" class="cost">1 点</text><text x="12" y="45" class="detail">正常耗电 ×0.90</text></g>
+    <g id="C12" data-cost="2" transform="translate(81 462)"><rect width="218" height="58" rx="8" class="tier"/><text x="12" y="24" class="id">C12</text><text x="58" y="25" class="name">缓冲壳层</text><text x="204" y="24" class="cost">2 点</text><text x="12" y="47" class="detail">敌方正常攻击 ×0.92</text></g>
+    <g id="C22" data-cost="2" transform="translate(340 462)"><rect width="218" height="58" rx="8" class="tier"/><text x="12" y="24" class="id">C22</text><text x="58" y="25" class="name">回转驱动</text><text x="204" y="24" class="cost">2 点</text><text x="12" y="47" class="detail">冲刺冷却 ×0.88</text><text x="204" y="47" class="port">X01 · X05</text></g>
+    <g id="C32" data-cost="2" transform="translate(599 462)"><rect width="218" height="58" rx="8" class="tier"/><text x="12" y="24" class="id">C32</text><text x="58" y="25" class="name">余电维持</text><text x="204" y="24" class="cost">2 点</text><text x="12" y="47" class="detail">低电时再省 20%</text><text x="204" y="47" class="port">X04</text></g>
+    <g id="C41" data-cost="2" class="x" transform="translate(314 552)"><rect width="270" height="46" rx="9" class="merge"/><text x="12" y="21" class="id">C41</text><text x="61" y="22" class="name">应急配电</text><text x="255" y="21" class="cost">2 点</text><text x="12" y="39" class="tiny soft">生存且续航 · 低生命时靠灯电减伤</text></g>
+  </g>
+  <g class="a">
+    <path d="M929 275H970" class="zone-rule"/><text x="929" y="305" class="sect">02 枪械通用攻击</text><text x="929" y="329" class="small soft">抢首发、快装填、压脚步</text><text x="1683" y="308" text-anchor="end" class="small accent">3 支线 · 8 节点</text>
+    <path d="M1311 334V347M1052 347H1570" class="stem"/>
+    <path d="M1052 347V379" class="link" data-from="A00" data-to="A11"/><path d="M1311 347V379" class="link" data-from="A00" data-to="A21"/><path d="M1570 347V379" class="link" data-from="A00" data-to="A31"/>
+    <path d="M1052 435V461" class="link" data-from="A11" data-to="A12"/><path d="M1311 435V461" class="link" data-from="A21" data-to="A22"/><path d="M1570 435V461" class="link" data-from="A31" data-to="A32"/>
+    <path d="M1052 520V537H1254V551" class="bridge" data-from="A12" data-to="A41"/><path d="M1311 520V537H1368V551" class="bridge" data-from="A22" data-to="A41"/>
+    <g id="A00" data-cost="1" transform="translate(1192 282)"><rect width="238" height="52" rx="9" class="entry"/><text x="13" y="23" class="id">A00</text><text x="62" y="23" class="name">射击校准</text><text x="222" y="22" class="cost">1 点</text><text x="13" y="43" class="detail">入口 · 主弹散布 ×0.96</text></g>
+    <text x="943" y="369" class="branch">精准</text><text x="1202" y="369" class="branch">装填节奏</text><text x="1461" y="369" class="branch">火力控制</text>
+    <g id="A11" data-cost="1" transform="translate(943 380)"><rect width="218" height="55" rx="8" class="node"/><text x="12" y="23" class="id">A11</text><text x="58" y="24" class="name">稳态准线</text><text x="204" y="23" class="cost">1 点</text><text x="12" y="45" class="detail">站稳后散布 ×0.80</text></g>
+    <g id="A21" data-cost="1" transform="translate(1202 380)"><rect width="218" height="55" rx="8" class="node"/><text x="12" y="23" class="id">A21</text><text x="58" y="24" class="name">顺滑供弹</text><text x="204" y="23" class="cost">1 点</text><text x="12" y="45" class="detail">正常换弹 ×0.93</text></g>
+    <g id="A31" data-cost="1" transform="translate(1461 380)"><rect width="218" height="55" rx="8" class="node"/><text x="12" y="23" class="id">A31</text><text x="58" y="24" class="name">截步弹</text><text x="204" y="23" class="cost">1 点</text><text x="12" y="45" class="detail">有效命中最多减速 1 名</text></g>
+    <g id="A12" data-cost="2" transform="translate(943 462)"><rect width="218" height="58" rx="8" class="tier"/><text x="12" y="24" class="id">A12</text><text x="58" y="25" class="name">首发定心</text><text x="204" y="24" class="cost">2 点</text><text x="12" y="47" class="detail">备好首发，直击 +10%</text><text x="204" y="47" class="port">X01</text></g>
+    <g id="A22" data-cost="2" transform="translate(1202 462)"><rect width="218" height="58" rx="8" class="tier"/><text x="12" y="24" class="id">A22</text><text x="58" y="25" class="name">空匣整备</text><text x="204" y="24" class="cost">2 点</text><text x="12" y="47" class="detail">空匣换弹再 ×0.83</text><text x="204" y="47" class="port">X02</text></g>
+    <g id="A32" data-cost="2" transform="translate(1461 462)"><rect width="218" height="58" rx="8" class="tier"/><text x="12" y="24" class="id">A32</text><text x="58" y="25" class="name">分线压制</text><text x="204" y="24" class="cost">2 点</text><text x="12" y="47" class="detail">单轮压制上限 1→2 名</text><text x="204" y="47" class="port">X05</text></g>
+    <g id="A41" data-cost="2" class="x" transform="translate(1176 552)"><rect width="270" height="46" rx="9" class="merge"/><text x="12" y="21" class="id">A41</text><text x="61" y="22" class="name">装填开场</text><text x="255" y="21" class="cost">2 点</text><text x="12" y="39" class="tiny soft">精准且节奏 · 移动中接空匣首发</text></g>
+  </g>
+  <g class="g">
+    <path d="M67 658H108" class="zone-rule"/><text x="67" y="686" class="sect">03 枪种专精</text><text x="67" y="709" class="small soft">按枪身认族，不按弹种或命运牌认族</text><text x="1683" y="688" text-anchor="end" class="small accent">7 支线 · 9 个枪身 · 15 节点</text>
+    <path d="M880 706V727M167 727H1595" class="stem"/>
+    <path d="M167 727V772" class="link" data-from="G00" data-to="G11"/><path d="M405 727V772" class="link" data-from="G00" data-to="G21"/><path d="M643 727V772" class="link" data-from="G00" data-to="G31"/><path d="M880 727V772" class="link" data-from="G00" data-to="G41"/><path d="M1119 727V772" class="link" data-from="G00" data-to="G51"/><path d="M1357 727V772" class="link" data-from="G00" data-to="G61"/><path d="M1595 727V772" class="link" data-from="G00" data-to="G71"/>
+    <path d="M167 829V853" class="link" data-from="G11" data-to="G12"/><path d="M405 829V853" class="link" data-from="G21" data-to="G22"/><path d="M643 829V853" class="link" data-from="G31" data-to="G32"/><path d="M880 829V853" class="link" data-from="G41" data-to="G42"/><path d="M1119 829V853" class="link" data-from="G51" data-to="G52"/><path d="M1357 829V853" class="link" data-from="G61" data-to="G62"/><path d="M1595 829V853" class="link" data-from="G71" data-to="G72"/>
+    <g id="G00" data-cost="1" transform="translate(761 652)"><rect width="238" height="54" rx="9" class="entry"/><text x="13" y="23" class="id">G00</text><text x="62" y="24" class="name">携枪适配</text><text x="222" y="23" class="cost">1 点</text><text x="13" y="44" class="detail">入口 · 持枪移速扣减 ×0.90</text></g>
+    <text x="57" y="755" class="branch">手枪</text><text x="295" y="755" class="branch">霰弹枪</text><text x="533" y="755" class="branch">步枪</text><text x="770" y="755" class="branch">机枪</text><text x="1009" y="755" class="branch">狙击枪</text><text x="1247" y="755" class="branch">榴弹发射器</text><text x="1485" y="755" class="branch">蓄力炮</text>
+    <g id="G11" data-cost="1" transform="translate(57 773)"><rect width="220" height="56" rx="8" class="node"/><text x="12" y="23" class="id">G11</text><text x="58" y="24" class="name">回手校正</text><text x="207" y="23" class="cost">1 点</text><text x="12" y="46" class="detail">手枪拔出 ×0.85</text></g>
+    <g id="G21" data-cost="1" transform="translate(295 773)"><rect width="220" height="56" rx="8" class="node"/><text x="12" y="23" class="id">G21</text><text x="58" y="24" class="name">散面展开</text><text x="207" y="23" class="cost">1 点</text><text x="12" y="46" class="detail">霰弹扇面 ×1.15</text></g>
+    <g id="G31" data-cost="1" transform="translate(533 773)"><rect width="220" height="56" rx="8" class="node"/><text x="12" y="23" class="id">G31</text><text x="58" y="24" class="name">三拍归零</text><text x="207" y="23" class="cost">1 点</text><text x="12" y="46" class="detail">连射第 3 轮起收束</text></g>
+    <g id="G41" data-cost="1" transform="translate(770 773)"><rect width="220" height="56" rx="8" class="node"/><text x="12" y="23" class="id">G41</text><text x="58" y="24" class="name">稳架连射</text><text x="207" y="23" class="cost">1 点</text><text x="12" y="46" class="detail">连射第 5 轮起收束</text></g>
+    <g id="G51" data-cost="1" transform="translate(1009 773)"><rect width="220" height="56" rx="8" class="node"/><text x="12" y="23" class="id">G51</text><text x="58" y="24" class="name">守线瞄准</text><text x="207" y="23" class="cost">1 点</text><text x="12" y="46" class="detail">站稳散布 ×0.68</text></g>
+    <g id="G61" data-cost="1" transform="translate(1247 773)"><rect width="220" height="56" rx="8" class="node"/><text x="12" y="23" class="id">G61</text><text x="58" y="24" class="name">定面波纹</text><text x="207" y="23" class="cost">1 点</text><text x="12" y="46" class="detail">原生爆风半径 ×1.10</text></g>
+    <g id="G71" data-cost="1" transform="translate(1485 773)"><rect width="220" height="56" rx="8" class="node"/><text x="12" y="23" class="id">G71</text><text x="58" y="24" class="name">电容并联</text><text x="207" y="23" class="cost">1 点</text><text x="12" y="46" class="detail">满蓄时间 ×0.88</text></g>
+    <g id="G12" data-cost="2" transform="translate(57 854)"><rect width="220" height="59" rx="8" class="tier"/><text x="12" y="24" class="id">G12</text><text x="58" y="25" class="name">换手首发</text><text x="207" y="24" class="cost">2 点</text><text x="12" y="48" class="detail">切入手枪，首发加成</text><text x="207" y="48" class="port">X03</text></g>
+    <g id="G22" data-cost="2" transform="translate(295 854)"><rect width="220" height="59" rx="8" class="tier"/><text x="12" y="24" class="id">G22</text><text x="58" y="25" class="name">近身卸力</text><text x="207" y="24" class="cost">2 点</text><text x="12" y="48" class="detail">3 m 内增强击退</text><text x="207" y="48" class="port">X03</text></g>
+    <g id="G32" data-cost="2" transform="translate(533 854)"><rect width="220" height="59" rx="8" class="tier"/><text x="12" y="24" class="id">G32</text><text x="58" y="25" class="name">第三拍</text><text x="207" y="24" class="cost">2 点</text><text x="12" y="48" class="detail">每第 3 轮直击 +12%</text></g>
+    <g id="G42" data-cost="2" transform="translate(770 854)"><rect width="220" height="59" rx="8" class="tier"/><text x="12" y="24" class="id">G42</text><text x="58" y="25" class="name">持续压制</text><text x="207" y="24" class="cost">2 点</text><text x="12" y="48" class="detail">持续段减速 ×0.78</text><text x="207" y="48" class="port">X02</text></g>
+    <g id="G52" data-cost="2" transform="translate(1009 854)"><rect width="220" height="59" rx="8" class="tier"/><text x="12" y="24" class="id">G52</text><text x="58" y="25" class="name">长线校验</text><text x="207" y="24" class="cost">2 点</text><text x="12" y="48" class="detail">站稳且 ≥12 m：+15%</text></g>
+    <g id="G62" data-cost="2" transform="translate(1247 854)"><rect width="220" height="59" rx="8" class="tier"/><text x="12" y="24" class="id">G62</text><text x="58" y="25" class="name">外沿震慑</text><text x="207" y="24" class="cost">2 点</text><text x="12" y="48" class="detail">减速一名外沿敌人</text><text x="207" y="48" class="port">X05</text></g>
+    <g id="G72" data-cost="2" transform="translate(1485 854)"><rect width="220" height="59" rx="8" class="tier"/><text x="12" y="24" class="id">G72</text><text x="58" y="25" class="name">满载释放</text><text x="207" y="24" class="cost">2 点</text><text x="12" y="48" class="detail">95% 蓄力爆风 +12%</text><text x="207" y="48" class="port">X04</text></g>
+  </g>
+  <g class="x">
+    <path d="M67 982H108" class="zone-rule"/><text x="67" y="1012" class="sect">跨线交汇 · 把两种打法接起来</text>
+    <text x="67" y="1038" class="small soft">同编号的来源是上图节点的续接标记。全部前置点亮后，还要支付交汇节点本身的点数。</text>
+    <text x="1683" y="1013" text-anchor="end" class="small accent">5 个跨区节点 · 不是第四条必经主线</text>
+    <path d="M380 1054V1304M712 1054V1304M1044 1054V1304M1376 1054V1304" class="dash"/>
+    <g transform="translate(64 1061)">
+      <g class="c" data-ref="C22" transform="translate(33 0)"><rect width="107" height="51" rx="8" class="xref"/><text x="53.5" y="19" class="id center">C22</text><text x="53.5" y="39" class="small center">回转驱动</text></g>
+      <g class="a" data-ref="A12" transform="translate(164 0)"><rect width="107" height="51" rx="8" class="xref"/><text x="53.5" y="19" class="id center">A12</text><text x="53.5" y="39" class="small center">首发定心</text></g>
+      <path d="M86.5 51V68H152V108" class="bridge" data-from="C22" data-to="X01"/><path d="M217.5 51V68H152" class="stem" data-from="A12" data-to="X01"/>
+      <circle cx="152" cy="82" r="11" class="joint"/><text x="152" y="87" class="tiny center">且</text>
+      <g id="X01" data-cost="2" transform="translate(15 109)"><rect width="274" height="109" rx="11" class="merge"/><text x="13" y="27" class="id">X01</text><text x="65" y="28" class="name">翻滚回线</text><text x="259" y="26" class="cost">2 点</text><text x="13" y="56" class="detail">翻滚收势后收束首发；</text><text x="13" y="77" class="detail">移动中也可兑现首发加成</text><text x="13" y="97" class="tiny accent">完整路线 10 点</text></g>
+    </g>
+    <g transform="translate(396 1061)">
+      <g class="a" data-ref="A22" transform="translate(33 0)"><rect width="107" height="51" rx="8" class="xref"/><text x="53.5" y="19" class="id center">A22</text><text x="53.5" y="39" class="small center">空匣整备</text></g>
+      <g class="g" data-ref="G42" transform="translate(164 0)"><rect width="107" height="51" rx="8" class="xref"/><text x="53.5" y="19" class="id center">G42</text><text x="53.5" y="39" class="small center">持续压制</text></g>
+      <path d="M86.5 51V68H152V108" class="bridge" data-from="A22" data-to="X02"/><path d="M217.5 51V68H152" class="stem" data-from="G42" data-to="X02"/>
+      <circle cx="152" cy="82" r="11" class="joint"/><text x="152" y="87" class="tiny center">且</text>
+      <g id="X02" data-cost="2" transform="translate(15 109)"><rect width="274" height="109" rx="11" class="merge"/><text x="13" y="27" class="id">X02</text><text x="65" y="28" class="name">换匣架设</text><text x="259" y="26" class="cost">2 点</text><text x="13" y="56" class="detail">机枪空匣装完，</text><text x="13" y="77" class="detail">新连射第 3 轮就能压制</text><text x="13" y="97" class="tiny accent">完整路线 10 点</text></g>
+    </g>
+    <g transform="translate(728 1061)">
+      <g class="g" data-ref="G12" transform="translate(33 0)"><rect width="107" height="51" rx="8" class="xref"/><text x="53.5" y="19" class="id center">G12</text><text x="53.5" y="39" class="small center">换手首发</text></g>
+      <g class="g" data-ref="G22" transform="translate(164 0)"><rect width="107" height="51" rx="8" class="xref"/><text x="53.5" y="19" class="id center">G22</text><text x="53.5" y="39" class="small center">近身卸力</text></g>
+      <path d="M86.5 51V68H152V108" class="bridge" data-from="G12" data-to="X03"/><path d="M217.5 51V68H152" class="stem" data-from="G22" data-to="X03"/>
+      <circle cx="152" cy="82" r="11" class="joint"/><text x="152" y="87" class="tiny center">且</text>
+      <g id="X03" data-cost="2" transform="translate(15 109)"><rect width="274" height="109" rx="11" class="merge"/><text x="13" y="27" class="id">X03</text><text x="65" y="28" class="name">双枪接力</text><text x="259" y="26" class="cost">2 点</text><text x="13" y="56" class="detail">手枪与霰弹互切：</text><text x="13" y="77" class="detail">首发窗更长，或击退够得更远</text><text x="13" y="97" class="tiny accent">完整路线 9 点</text></g>
+    </g>
+    <g transform="translate(1060 1061)">
+      <g class="c" data-ref="C32" transform="translate(33 0)"><rect width="107" height="51" rx="8" class="xref"/><text x="53.5" y="19" class="id center">C32</text><text x="53.5" y="39" class="small center">余电维持</text></g>
+      <g class="g" data-ref="G72" transform="translate(164 0)"><rect width="107" height="51" rx="8" class="xref"/><text x="53.5" y="19" class="id center">G72</text><text x="53.5" y="39" class="small center">满载释放</text></g>
+      <path d="M86.5 51V68H152V108" class="bridge" data-from="C32" data-to="X04"/><path d="M217.5 51V68H152" class="stem" data-from="G72" data-to="X04"/>
+      <circle cx="152" cy="82" r="11" class="joint"/><text x="152" y="87" class="tiny center">且</text>
+      <g id="X04" data-cost="2" transform="translate(15 109)"><rect width="274" height="109" rx="11" class="merge"/><text x="13" y="27" class="id">X04</text><text x="65" y="28" class="name">低载稳压</text><text x="259" y="26" class="cost">2 点</text><text x="13" y="56" class="detail">随身灯低电且亮着，</text><text x="13" y="77" class="detail">蓄力炮在 75% 就能强化爆风</text><text x="13" y="97" class="tiny accent">完整路线 10 点</text></g>
+    </g>
+    <g transform="translate(1392 1061)">
+      <g class="c" data-ref="C22" transform="translate(14 0)"><rect width="88" height="51" rx="8" class="xref"/><text x="44" y="19" class="id center">C22</text><text x="44" y="39" class="small center">回转驱动</text></g>
+      <g class="a" data-ref="A32" transform="translate(108 0)"><rect width="88" height="51" rx="8" class="xref"/><text x="44" y="19" class="id center">A32</text><text x="44" y="39" class="small center">分线压制</text></g>
+      <g class="g" data-ref="G62" transform="translate(202 0)"><rect width="88" height="51" rx="8" class="xref"/><text x="44" y="19" class="id center">G62</text><text x="44" y="39" class="small center">外沿震慑</text></g>
+      <path d="M58 51V68H152" class="stem" data-from="C22" data-to="X05"/><path d="M152 51V108" class="bridge" data-from="A32" data-to="X05"/><path d="M246 51V68H152" class="stem" data-from="G62" data-to="X05"/>
+      <circle cx="152" cy="82" r="11" class="joint"/><text x="152" y="87" class="tiny center">且</text>
+      <g id="X05" data-cost="3" transform="translate(15 109)"><rect width="274" height="109" rx="11" class="merge"/><text x="13" y="27" class="id">X05</text><text x="65" y="28" class="name">撤步封线</text><text x="259" y="26" class="cost">3 点</text><text x="13" y="56" class="detail">翻滚后打出一发榴弹，</text><text x="13" y="77" class="detail">原生爆风最多压制 3 名</text><text x="13" y="97" class="tiny accent">完整路线 15 点</text></g>
+    </g>
+    <path d="M67 1298H1693" stroke="#384559" stroke-width="1"/>
+    <text x="67" y="1321" class="small soft">示例：翻滚回线 10 点 + 双枪接力 9 点 = 19 点；不必点满三条主线。</text>
+    <text x="1693" y="1321" text-anchor="end" class="small soft">试算：19 点可用 / 全网 57 点</text>
+  </g>
+  <text x="42" y="1370" class="tiny soft">设计阅读图　·　逐节点前置、效果边界与公式以主设计 §9 为准　·　不是实装界面</text>
+  <text x="1718" y="1370" class="tiny soft" text-anchor="end">TALENT-PROGRESSION / r2</text>
+</svg>

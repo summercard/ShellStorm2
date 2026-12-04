@@ -322,6 +322,10 @@ func _case_spotlight_unfolds() -> void:
 		var key := stage.get_node("ChestSpotlightKeyLight") as OmniLight3D
 		var floor_light := stage.get_node_or_null("ChestGroundLight") as OmniLight3D
 		_expect(stage.get_node_or_null("ChestSpotlightPool") == null, "不能用圆盘叠画地面：%s" % tier)
+		# 业主 2026-12-02：「宝箱上方这个锥形的光去掉，其它保留」。断节点不存在而不是断常量：
+		# 常量被打开却忘了解引用时，常量断言照样绿。
+		_expect(stage.get_node_or_null("ChestSpotlightBeam") == null, "锥形光柱必须已移除：%s" % tier)
+		_expect(is_zero_approx(spot.light_volumetric_fog_energy), "顶部聚光不得再往体积雾里散锥：%s" % tier)
 		_expect(floor_light != null, "地面必须使用真实 OmniLight3D：%s" % tier)
 		if floor_light == null:
 			chest.queue_free()

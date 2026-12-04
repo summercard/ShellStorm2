@@ -61,6 +61,9 @@ const ENCOUNTER_ALERT_OVERLAY_SCRIPT := preload("res://src/ui/EncounterAlertOver
 ## 血条底纹槽（斜杆 + 横向位移）、回血补条、翻滚冷却环。三者都是**只画不收数**的 Control：
 ## 生命值仍只由 `Player3D` 拥有，冷却仍只由 `Player3D.dash_cooldown_timer` 拥有。
 const HUD_HEALTH_BAR_TRACK_SCRIPT := preload("res://src/ui/HudHealthBarTrack.gd")
+## 血条结构层（**2026-12-02 主人要求④**：血条太简陋）。外框 + 25% 刻度 + 受光线 + 端帽，
+## 全部由 `_draw` 画在既有矩形内 —— 不新增背板、不改锚框、不参与血量口径。
+const HUD_HEALTH_BAR_TRIM_SCRIPT := preload("res://src/ui/HudHealthBarTrim.gd")
 const HUD_HEALTH_BAR_HEAL_SCRIPT := preload("res://src/ui/HudHealthBarHeal.gd")
 const HUD_DASH_RING_SCRIPT := preload("res://src/ui/HudDashCooldownRing.gd")
 ## —— HUD 遭遇倒计时环（2026-10-16，业主标注放右上角）——
@@ -219,6 +222,18 @@ var _clear_drop_plans: Dictionary = {}
 var _clear_drop_config: Dictionary = {}
 var _clear_drop_delivery: Dictionary = {}
 var _clear_chest_retry_elapsed := 0.0
+## 清房后自动弹命运卡购买页的待办队列（2026-12-02）。
+##
+## 两种入队原因，共用一个队列、各自带倒计时：
+##   · **首次弹出**：打完最后一只怪后**停 1 秒**再弹（业主 2026-12-02），
+##     让「房间肃清」的反馈（击杀音、飘字、门开）先落地，别被一张全屏卡当场盖掉；
+##   · **暂时性阻塞重试**：模态 / 暂停 / 弹窗正在关时按 0.5 s 再试。
+## 报价索引缺失属于配置问题，重试也等不到 —— 只警告一次并出队，不然会刷满日志。
+const CLEAR_FATE_OFFER_DELAY_S := 1.0
+const CLEAR_FATE_OFFER_RETRY_S := 0.5
+var _pending_clear_fate_offers: Array[String] = []
+## room_id -> 剩余等待秒数。与队列同进同出；缺键按 0 处理（立刻尝试）。
+var _clear_fate_offer_delays: Dictionary = {}
 var _flow_barks: Array = []
 var _flow_barks_fired: Dictionary = {}
 var _flow_bark_text := ""
@@ -378,6 +393,18 @@ var _arms_taker_defeat_commits: Dictionary = {}
 ## （还要求增援/波次全清）是两条独立事实，门控按需各取其一。
 var _boss_defeated_rooms: Dictionary = {}
 var _spawned_rooms: Dictionary = {}
+## 本房**真出过算清房的怪**（房 id → true）。2026-12-02 业主口径：
+## 「统一成怪物清理后弹出命运卡购买界面」。
+##
+## 为什么不能拿 `room.cleared` 当判据：房间的肃清判定按房型各走一套 ——
+## 触发盒房、踩点遭遇房、无盒空房、事件房分别在不同时机置 `cleared`，
+## 其中「无编排战斗的房」进房即放行、「终波已处理」的房要等开门修复
+## （`_try_open_room_door()` → `_repair_room_progress()`）才补上 clear。于是命运卡
+## 会跟着这些各不相同的时机弹：有的是推门那一下，有的根本没有怪也弹。
+##
+## 这本账只记一件事：本房**实到过**至少一只 `_counts_for_room_clear()` 的怪。
+## 没怪的房间永远不弹卡；有怪的房间只在最后一只倒下、清房真正成立时弹。
+var _room_combat_engaged: Dictionary = {}
 var _run_loot: Array[Dictionary] = []
 var _run_value := 0
 ## 上一次写进右下金币读数的值，用于判断这次刷新是「获得 / 消费 / 无变化」。
@@ -577,6 +604,8 @@ var _player_health_bar_initialized := false
 ## 2026-11-10 三件血条反馈（见 `HUD_HEALTH_BAR_TRACK_SCRIPT` 上方的常量块）。
 ## 三者都只吃视觉参数，**不持有生命值** —— 真实血量仍然只有 `hp_bar.value` 一处。
 var _player_hp_track: HudHealthBarTrack = null
+## 血条结构层（外框 + 刻度 + 受光 + 端帽）。纯 `_draw`，无背板、无数值。
+var _player_hp_trim: HudHealthBarTrim = null
 var _player_heal_bar: HudHealthBarHeal = null
 var _hud_dash_ring: HudDashCooldownRing = null
 ## 受击震动只提供瞬时偏移，和模态位移一起应用到原始锚点。
@@ -592,6 +621,9 @@ var _active_boss: Enemy3D = null
 var _dot_cache_frame := -1
 var _dot_anchor_cache := Vector3.ZERO
 var _dot_visible_cache := false
+## 当前候选门的两侧锚点（2026-12-02：门要在两边各放一个圆点）。
+## 空数组 = 没有候选，控制器不会为本 provider 建圆点。
+var _dot_anchors_cache: Array[Vector3] = []
 var _reference_hud_root: Control = null
 var _hud_corner_transition_tween: Tween = null
 var _hud_corners: Dictionary[int, Dictionary] = {}
@@ -1269,6 +1301,7 @@ func _restore_runtime_save_snapshot(snapshot: Dictionary) -> void:
 		snapshot["trade_extraction_unlocked"] = false
 		snapshot["trade_extraction_room_id"] = ""
 	_restore_carried_ownership(snapshot)
+	_restore_active_special_skill(snapshot)
 	if not _fate_door_snapshot_to_restore.is_empty():
 		call_deferred("_restore_pending_door_fate_overlay")
 	_restore_merchant_stock_from_snapshot(snapshot)
@@ -1278,6 +1311,18 @@ func _restore_runtime_save_snapshot(snapshot: Dictionary) -> void:
 		var trade_room := _room_by_id.get(_trade_extraction_room_id) as DungeonRoom3D
 		if trade_room != null:
 			_ensure_conditional_extraction("TRADE", trade_room, Vector3(-4.0, 0.0, 3.0))
+
+
+func _restore_active_special_skill(snapshot: Dictionary) -> void:
+	if not _is_combat_runtime_snapshot(snapshot) or not _snapshot_matches_runtime_map(snapshot):
+		return
+	if _is_successful_extraction_carry_snapshot(snapshot) or _is_mission_operations_departure_carry_snapshot(snapshot):
+		return
+	var special_state: Variant = snapshot.get("special_items", {})
+	var legacy_count := 0
+	if special_state is Dictionary and str(special_state.get("schema", "")) == SpecialItemController3D.LEGACY_SCHEMA:
+		legacy_count = _inventory.get_item_count(str(special_state.get("item_id", "")))
+	player.get_special_item_controller().restore_state(special_state, legacy_count)
 
 
 func _restore_base_runtime_save_snapshot(snapshot: Dictionary) -> void:
@@ -1397,7 +1442,9 @@ func _import_door_fate_snapshot(value: Variant) -> bool:
 		_fate_door_quote[restored_card.get_stable_card_id()] = _fate_fixed_price(restored_card)
 	_fate_pickup_claimed = (snapshot.get("claimed_pickups", {}) as Dictionary).duplicate(true)
 	# 过渡档可能已有 pickup offer 而尚未写 claimed_pickups；冻结候选就是已认领证据。
-	if _fate_offer_source == "pickup" and not _fate_offer_pickup_id.is_empty() and had_saved_candidates:
+	if (_fate_offer_source == "pickup" or _fate_offer_source == "room_clear") and not _fate_offer_pickup_id.is_empty() and had_saved_candidates:
+		# 存档里有候选卡 ⇒ 这张报价已经开过并已认领。房间清房卡与箱子凭据共用这本账，
+		# 少写一个来源就会「读档后清房卡又弹一次、再买一遍」。
 		_fate_pickup_claimed[_fate_offer_pickup_id] = true
 	_pending_fate_door_from_id = str(snapshot.get("from_id", ""))
 	_pending_fate_door_target_id = str(snapshot.get("target_id", ""))
@@ -1452,7 +1499,6 @@ func _restore_carried_ownership(snapshot: Dictionary, restore_location := true) 
 	var inventory_slots: Variant = snapshot.get("inventory_slots", [])
 	if inventory_slots is Array:
 		_inventory.restore_slots_snapshot(inventory_slots as Array)
-	player.get_special_item_controller().restore_state(snapshot.get("special_items", {}) as Dictionary)
 	_insurance.set_max_slots(maxi(16, int(snapshot.get("insurance_capacity", _insurance.get_max_slots()))))
 	var insurance_slots: Variant = snapshot.get("insurance_slots", [])
 	if insurance_slots is Array:
@@ -1597,9 +1643,31 @@ func _import_flow_integration_state(world_state: Dictionary) -> void:
 
 
 ## 缺计划的历史档保留原奖励；仅兼容生成剥离本次新增覆盖和强制弹种。
+##
+## 2026-12-02：配置源改用**当前关卡配置**，不再读存档里冻结的 `clear_drop_config`。
+## 旧档那份是 2026-11-07 口径（`chest_chance = 1.0` = 清房必掉），拿它迁移会让
+## 读旧档后每间战斗房都被判成「必刷一只箱」—— 那是旧语义，不是点位制。
 func _migrate_legacy_clear_drop_plans(world_state: Dictionary) -> void:
-	var config := (world_state.get("clear_drop_config", _clear_drop_config) as Dictionary).duplicate(true)
-	config.erase("room_overrides")
+	var source := _clear_drop_config
+	if source.is_empty():
+		source = world_state.get("clear_drop_config", {}) as Dictionary
+	var config := source.duplicate(true)
+	# 只保留**决定出不出箱**的键，其余覆盖一律剥掉：
+	#   · `chest_chance` 必须留 —— 远征01 `room_02` 的 `1.0` 是首枪保底的载体，
+	#     整段抹掉会让旧档在 room_02 掷到 `none`，保底永久丢失（用例曾报「历史首枪保底丢失」）；
+	#   · `grants` / `additional_weapon`（逐房小包与紫枪）剥掉 —— 旧档不该因为迁移凭空多出奖励；
+	#   · `fate_card_chance` / `fate_common_offer` 已退役，剥掉。
+	var raw_overrides := config.get("room_overrides", {}) as Dictionary
+	if not raw_overrides.is_empty():
+		var sanitized_overrides := {}
+		for room_key in raw_overrides:
+			var override := raw_overrides[room_key] as Dictionary
+			var kept := {}
+			for key in ["chest_chance", "mimic_chance"]:
+				if override.has(key):
+					kept[key] = override[key]
+			sanitized_overrides[room_key] = kept
+		config["room_overrides"] = sanitized_overrides
 	for entry: Dictionary in config.get("room_guarantees", []):
 		entry.erase("bullet_module_id")
 	var legacy_service = CLEAR_DROP_SERVICE_SCRIPT.new()
@@ -1858,6 +1926,14 @@ func get_interaction_dot_anchor() -> Vector3:
 	return _dot_anchor_cache
 
 
+## 门的两侧各一个圆点（2026-12-02 业主：「就在门的两边一边放一个」）。
+## 候选门自己算锚点（`RoomDoor3D.get_interaction_dot_anchors()`），这里只做路由与缓存。
+## 返回空数组 ⇒ 控制器不为本 provider 建圆点，与「没有候选」等价。
+func get_interaction_dot_anchors() -> Array[Vector3]:
+	_refresh_interaction_dot_cache()
+	return _dot_anchors_cache
+
+
 func is_interaction_dot_visible() -> bool:
 	_refresh_interaction_dot_cache()
 	return _dot_visible_cache
@@ -1873,6 +1949,7 @@ func _refresh_interaction_dot_cache() -> void:
 	if candidate.is_empty():
 		_dot_visible_cache = false
 		_dot_anchor_cache = global_position
+		_dot_anchors_cache.clear()
 		return
 	_dot_visible_cache = true
 	var raw: Variant = candidate.get("dot_anchor")
@@ -1881,6 +1958,15 @@ func _refresh_interaction_dot_cache() -> void:
 		if raw is Vector3 and (raw as Vector3).is_finite()
 		else global_position + Vector3.UP * 1.7
 	)
+	# 候选门若支持两侧锚点就用它；否则退回单锚点（保持旧行为，不留空窗）。
+	var door := candidate.get("door") as RoomDoor3D
+	if door != null and is_instance_valid(door) and door.has_method("get_interaction_dot_anchors"):
+		var anchors: Variant = door.call("get_interaction_dot_anchors")
+		if anchors is Array and not (anchors as Array).is_empty():
+			_dot_anchors_cache.assign(anchors)
+			return
+	var single: Array[Vector3] = [_dot_anchor_cache]
+	_dot_anchors_cache.assign(single)
 
 
 func perform_interaction(
@@ -2084,6 +2170,7 @@ func _process(delta: float) -> void:
 	_tick_battery_blink(delta)
 	_tick_enemy_preactivation(delta)
 	_tick_pending_clear_chest(delta)
+	_tick_pending_clear_fate_offer(delta)
 	_hud_run_elapsed += delta
 	var elapsed_seconds := int(_hud_run_elapsed)
 	if _hud_timer_label != null and elapsed_seconds != _hud_last_elapsed_second:
@@ -2305,6 +2392,9 @@ func uses_dynamic_fate_economy() -> bool:
 ## 与命运经济同一口径：只看能力、不看关卡 ID；配什么由关卡计划决定。
 func configure_clear_drops(config: Dictionary) -> Dictionary:
 	_clear_drop_settled.clear()
+	# 新一局（换关 / 重开）必须重算「哪些房打过仗」：留着上一局的账会让没打过的房
+	# 在新局清房时误弹命运卡 —— 这本账的生命周期与本局进度一致，不跨局。
+	_room_combat_engaged.clear()
 	_clear_drop_config = config.duplicate(true)
 	var report := _clear_drop_service.configure(config)
 	if not bool(report.get("ok", false)):
@@ -2349,7 +2439,8 @@ func _setup_run_modules() -> void:
 	GameManager.currency = 0
 	GameManager.currency_changed.emit(0)
 	_inventory = InventoryModule.new(BASE_INVENTORY_CAPACITY)
-	player.set_reload_ammo_provider(Callable(self, "_provide_reload_ammo"))
+	# 2026-12-03：备弹跟枪走，正式战局不再注入背包备弹提供者。
+	# `WeaponModel3D` 直接扣自己的 `reserve_ammo`；外部提供者只留给精英夺枪者。
 	_insurance = InsuranceModule.new()
 	_quick_inventory = InventoryModule.new(2)
 	_death_settlement = DeathSettlementModule.new()
@@ -2396,19 +2487,18 @@ func _setup_run_modules() -> void:
 				item["count"] = requested - added
 				BaseManager.add_vault_item(item)
 	# 开场**不再**发放保底备弹（2026-11-09 业主取消，原 GUARANTEED_LOADOUT_AMMO_ROUNDS=300）。
-	# 豌豆手枪已改为弹匣无限，备弹对它无意义；这里保持「入场背包只有基地带上来的东西」。
+	# 2026-12-03 起备弹是枪的自带属性（6 匣，回基地补满），背包里不再有通用弹药。
 	_inventory.inventory_changed.connect(_refresh_loot_label)
-	# 2026-11-13：右下武器栏的 `N备弹` 必须跟背包**同帧**刷新。
-	# 拾取/丢弃/装填消耗备弹只改背包计数，**不产生 `ammo_changed`**（弹匣当前数没变），
-	# 而 `_apply_weapon_hud_command()` 里的备弹数是当帧现算的 —— 少了这一推，
-	# HUD 会一直停在拾取前的旧数字（本次报障就是这个）。备弹池 = 主背包 + 快捷栏，
-	# 与 `_get_reserve_ammo_count()` 的求和口径一致，所以两个信号都要接。
-	if not _inventory.inventory_changed.is_connected(_on_reserve_ammo_pool_changed):
-		_inventory.inventory_changed.connect(_on_reserve_ammo_pool_changed)
-	if _quick_inventory != null and not _quick_inventory.inventory_changed.is_connected(_on_reserve_ammo_pool_changed):
-		_quick_inventory.inventory_changed.connect(_on_reserve_ammo_pool_changed)
+	# 右下武器栏的 `N备弹` 跟着枪走：换弹扣备弹、切枪、基地补给都通过这条重推。
+	if not player.reserve_ammo_changed.is_connected(_on_weapon_reserve_ammo_changed):
+		player.reserve_ammo_changed.connect(_on_weapon_reserve_ammo_changed)
 	GameManager.currency_changed.connect(_on_run_currency_changed)
-	player.get_special_item_controller().configure(player, _inventory, _can_use_special_item)
+	var read_skill := Callable()
+	var commit_skill := Callable()
+	if not test_mode and BaseManager != null:
+		read_skill = BaseManager.get_special_skill_selection
+		commit_skill = BaseManager.commit_special_skill_selection
+	player.get_special_item_controller().configure(player, _can_use_special_item, _can_equip_special_skill, read_skill, commit_skill)
 	_inventory_ui = InventoryUI.new()
 	_inventory_ui.name = "InventoryUI3D"
 	_inventory_ui.accept_tab_shortcut = true
@@ -2530,10 +2620,9 @@ func _build_reference_main_hud() -> void:
 
 	var cyan := Color(0.23, 0.88, 1.0)
 	var subdued := Color(0.62, 0.74, 0.82)
-	var identity := _make_hud_label("弹壳风暴 2  |  向下，寻找世界的答案", 15, Color(0.86, 0.92, 0.96))
-	_anchor_control(identity, 0.0, 0.0, 0.0, 0.0, 18, 10, 520, 36)
-	_reference_hud_root.add_child(identity)
-
+	# 2026-12-02 主人要求③：左上**最上一行**的白字「弹壳风暴 2 | 向下，寻找世界的答案」去掉。
+	# 不建节点、也不隐藏节点 —— 坐标那块位置随后交给世界时钟（原来在右上，与地点重复）。
+	# 理由与 `_install_offscreen_enemy_indicator` 同口径：建了再藏等于每帧还占一个 HUD 子节点。
 	room_label = _make_hud_label("ROOM", 14, Color(0.60, 0.90, 1.0))
 	room_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_anchor_control(room_label, 0.5, 0.0, 0.5, 0.0, -220, 14, 220, 38)
@@ -2552,7 +2641,11 @@ func _build_reference_main_hud() -> void:
 	# 受击震动要改它的 `position`：必须是 `_reference_hud_root` 下的绝对锚定控件，
 	# 不能是任何 `Container` 的子节点（容器每帧会覆盖子节点位置）。
 	_player_status_block = player_panel
-	_anchor_control(player_panel, 0.0, 0.0, 0.0, 0.0, 18, 44, 358, 174)
+	# 2026-12-02 主人要求③：左上最上一行白字撤掉后，状态块整体上提 24 设计 px 补位
+	# （44..174 → 20..150）—— 否则顶部会空出一条比血条还高的空档，左上角读起来是"缺了一块"。
+	# 尺寸一个像素不动（宽 340 / 高 130 设计 px），`verify_reference_hud_fate_visual`
+	# 的 `size.x <= 280` 契约不受影响；受击震动/模态退场均按初始 offsets 平移，自动跟随。
+	_anchor_control(player_panel, 0.0, 0.0, 0.0, 0.0, 18, 20, 358, 150)
 	_reference_hud_root.add_child(player_panel)
 	# tap 头像 → 切换背包（键 I / Tab 等效）
 	player_panel.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -2618,6 +2711,14 @@ func _build_reference_main_hud() -> void:
 	hp_fill.shadow_size = 0
 	hp_bar.add_theme_stylebox_override("fill", hp_fill)
 	hp_stack.add_child(hp_bar)
+	# 2026-12-02 主人要求④：血条结构层 —— 方角外框 + 上沿受光 + 下沿投影 + 25/50/75 刻度 + 左端端帽。
+	# 压在红条之上（刻度要盖住红条）、回血补条与读数之下（补条与数字不能被线穿过）。
+	# 纯 `_draw`：不新增背板、不改锚框尺寸，`hp_bar.value` 仍是唯一血量真源。
+	_player_hp_trim = HUD_HEALTH_BAR_TRIM_SCRIPT.new() as HudHealthBarTrim
+	_player_hp_trim.name = "PlayerHealthBarTrim"
+	_player_hp_trim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_player_hp_trim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hp_stack.add_child(_player_hp_trim)
 	# 2026-11-10 主人要求④：回血补条。压在红条**之上**、读数之下 ——
 	# 它只在治疗的那一截上把白色前沿推过去，播完自行隐藏。
 	_player_heal_bar = HUD_HEALTH_BAR_HEAL_SCRIPT.new() as HudHealthBarHeal
@@ -2633,24 +2734,64 @@ func _build_reference_main_hud() -> void:
 	var energy := HBoxContainer.new()
 	energy.name = "FlashlightBatteryPanel"
 	energy.custom_minimum_size = _hud_size(Vector2(220, 18))
-	energy.add_theme_constant_override("separation", _hud_int(6))
+	# 0 间距：三格共用一条边线 ⇒ 读成"一节电池分三舱"，而不是三块独立方块。
+	energy.add_theme_constant_override("separation", 0)
 	energy.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stat_vbox.add_child(energy)
 	_hud_battery_panel = energy
-	for index in range(3):
+	# 2026-12-02 主人要求④：电芯示意重做 —— 三舱串成**一节电池**：
+	#   中性白细线外壳（恒在，是"电池壳"）+ 内缩 2 px 的实心电芯（按电量点亮、tier 变色）
+	#   + 末端正极凸头。首/末舱只在外侧倒角，中间舱方角 ⇒ 整体是一个圆柱件的三段。
+	# 优化前是三只同样的细框空方块，满格/空格只差 0.32 的透明度，读不出"还剩几格"。
+	const BATTERY_CELL_COUNT := 3
+	for index in range(BATTERY_CELL_COUNT):
 		var pip := Panel.new()
 		pip.name = "BatteryCell_%d" % index
-		pip.custom_minimum_size = _hud_size(Vector2(34, 11))
+		pip.custom_minimum_size = _hud_size(Vector2(32, 13))
+		# HBox 默认把子节点纵向拉满（18 设计 px），会把电芯拉成一块竖条 —— 必须 SHRINK_CENTER。
+		pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		pip.add_theme_stylebox_override(
-			"panel",
-			_make_prism_hud_card_style(UIPalette.PRISM_LINE, 0.46, 1, 1)
+			"panel", _make_battery_cell_shell(false, index, BATTERY_CELL_COUNT)
 		)
 		energy.add_child(pip)
+		var cell_core := Panel.new()
+		cell_core.name = "BatteryCellCore"
+		cell_core.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cell_core.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var core_inset := _hud_size(Vector2(2, 2))
+		cell_core.offset_left = core_inset.x
+		cell_core.offset_top = core_inset.y
+		cell_core.offset_right = -core_inset.x
+		cell_core.offset_bottom = -core_inset.y
+		# 电芯本体默认隐形；`_apply_battery_fill_color` 按格点亮。
+		cell_core.visible = false
+		pip.add_child(cell_core)
+		if index == BATTERY_CELL_COUNT - 1:
+			# 正极凸头：挂在末舱右缘外侧。`Panel` 不裁剪子节点，可以画到框外 ——
+			# 这是"这一串是电池而不是三个色块"的形状线索。高度约 40% 舱高、上下居中。
+			var nub := Panel.new()
+			nub.name = "BatteryCellNub"
+			nub.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			nub.anchor_left = 1.0
+			nub.anchor_right = 1.0
+			nub.anchor_top = 0.5
+			nub.anchor_bottom = 0.5
+			nub.offset_left = 0.0
+			nub.offset_right = maxf(3.0, _hud_size(Vector2(4, 0)).x)
+			nub.offset_top = maxf(2.0, -_hud_size(Vector2(0, 3)).y)
+			nub.offset_bottom = maxf(2.0, _hud_size(Vector2(0, 3)).y)
+			var nub_style := StyleBoxFlat.new()
+			nub_style.bg_color = Color(1.0, 1.0, 1.0, 0.55)
+			nub_style.set_corner_radius_all(1)
+			nub_style.shadow_size = 0
+			nub.add_theme_stylebox_override("panel", nub_style)
+			pip.add_child(nub)
 		_hud_battery_cells.append(pip)
 	_hud_battery_time_label = _make_hud_label("基地内暂停耗电 · 100%", 12, Color(0.84, 0.92, 0.98))
 	_hud_battery_time_label.name = "BatteryTimeLabel"
 	_hud_battery_time_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_hud_battery_time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_hud_battery_time_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	energy.add_child(_hud_battery_time_label)
 	for label in [hp_label, _hud_battery_time_label]:
 		label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.88))
@@ -2681,9 +2822,14 @@ func _build_reference_main_hud() -> void:
 	_reference_hud_root.add_child(_hud_dash_ring)
 
 
+	# 2026-12-02 主人要求③：左上「塔楼种子 996278409」去掉 —— 这块位置让给世界时钟。
+	# **只隐藏、不删节点**：`verify_tower_extraction_return_flow` 逐字读 `tower.seed_label.text`
+	# （"塔楼种子 %d"）；`visible=false` 时 text 仍可读写、仍由 `_update_hud_seed_label` 刷新，
+	# 探针契约零影响。将来要恢复只需删掉下面这一行。
 	seed_label = _make_hud_label("SEED", 12, subdued)
 	_anchor_control(seed_label, 0.0, 0.0, 0.0, 0.0, 22, 180, 360, 202)
 	_reference_hud_root.add_child(seed_label)
+	seed_label.visible = false
 
 	# 右上角小地图：**2026-10-28 起改为"挺进地牢式"矩形拼图**（业主指令）。
 	# 与 2026-09-28 退役的圆形雷达不是同一个形态：不跟随玩家、不居中、不裁圆，
@@ -2710,6 +2856,11 @@ func _build_reference_main_hud() -> void:
 	_hud_floor_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_anchor_control(_hud_floor_label, 1.0, 0.0, 1.0, 0.0, -300, 12, -12, 38)
 	_reference_hud_root.add_child(_hud_floor_label)
+	# 2026-12-02 主人要求②：右上「高塔外层 · 99F」去掉 —— 与顶部中央的房间标签重复
+	# （那里已经写了「99F · 旧航基地 · 安全区」）。只隐藏节点：`_hud_floor_label_text()`
+	# 仍被 `verify_expedition_level01_flow` / `verify_test_level_99_flow` 调用，
+	# 且每 MINIMAP_RUNTIME_INTERVAL 仍在写 text，口径与可见性无关。
+	_hud_floor_label.visible = false
 
 	# —— 右上角遭遇倒计时环（2026-10-16）——
 	# 位置按业主标注：右上角，落在世界时间（`WorldDateTimeHUD`，右缘 -18、y 48..98）
@@ -2856,7 +3007,6 @@ func _build_reference_main_hud() -> void:
 	_hud_weapon_meta_label.visible = false
 	weapon_panel.add_child(_hud_weapon_meta_label)
 	_outline_labels([ammo_label, _hud_weapon_fate_label])
-	special_hud.match_readout_style(ammo_label)
 	# 有效信息三（2026-10-15）：右下角只显示本局金币（保持字号26与右对齐契约）。
 	loot_label = _make_hud_label("金币 0", 26, RUN_COIN_READOUT_COLOR)
 	loot_label.name = "RunLootReadout"
@@ -2880,10 +3030,12 @@ func _build_reference_main_hud() -> void:
 	for quick_index in range(2):
 		var quick_panel := _make_bare_hud_panel()
 		quick_panel.name = "QuickItemHUD_%d" % quick_index
-		var backing := _make_bare_hud_style()
-		backing.bg_color = Color(UIPalette.PRISM_INK, 0.48)
-		backing.set_corner_radius_all(_hud_int(4))
-		quick_panel.add_theme_stylebox_override("panel", backing)
+		# 2026-12-02 主人要求①：左下两个快捷槽的「空」去掉，**只保留快捷键**。
+		# 空槽 = 全透明外壳 + 只有 `[3]` / `[4]`；背板由 `_refresh_quick_item_hud`
+		# 在槽里真有物品时现给（那时需要一层底托住 3D 图标，不然模型飘在实景上）。
+		# 面板尺寸仍由锚框决定（46.4×44 canvas），`verify_finite_ammo_flow` 的
+		# 「≤50×48 且 bg alpha ≤ 0.51」两条契约都不受影响。
+		quick_panel.add_theme_stylebox_override("panel", _make_quick_item_slot_style(false))
 		# Position both beside the dash portrait, in the same lower-left modal group.
 		var left := HUD_DASH_RING_LEFT_DESIGN + HUD_DASH_RING_DIAMETER_DESIGN + 8.0 + 65.0 * quick_index
 		var bottom := -HUD_DASH_RING_BOTTOM_DESIGN
@@ -2904,7 +3056,7 @@ func _build_reference_main_hud() -> void:
 		quick_icon_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		quick_box.add_child(quick_icon_host)
 		_hud_quick_item_icon_hosts.append(quick_icon_host)
-		var quick_label := _make_hud_label("[%d] 空" % (quick_index + 3), 13, Color(0.92, 0.96, 1.0))
+		var quick_label := _make_hud_label("[%d]" % (quick_index + 3), 13, Color(0.92, 0.96, 1.0))
 		quick_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		quick_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		quick_box.add_child(quick_label)
@@ -2917,7 +3069,7 @@ func _build_reference_main_hud() -> void:
 	var upper_right := Vector2(420, -300)
 	var lower_left := Vector2(-420, 260)
 	var lower_right := Vector2(420, 260)
-	for node: Control in [identity, player_panel, seed_label]:
+	for node: Control in [player_panel, seed_label]:
 		_register_hud_corner(node, upper_left)
 	for node: Control in [minimap, _hud_floor_label]:
 		_register_hud_corner(node, upper_right)
@@ -2933,10 +3085,18 @@ func _build_reference_main_hud() -> void:
 ## 屏幕外怪物指示箭头（UI-HUD r2）。设计与判据见
 ## `docs/v0.1/design/对话与战斗信息呈现设计.md` 的「屏幕外怪物指示箭头」。
 ##
+## 2026-12-02 主人要求隐藏：屏幕边缘那两支红色小三角不再出现。
+## 关掉的是**安装点**（这里直接不建节点），不是把箭头画成透明 ——
+## 建了再藏等于每帧还在算投影、还在占 HUD 子节点，只是看不见，属于自欺。
+## 恢复：把 OFFSCREEN_ENEMY_INDICATOR_ENABLED 改回 true，其余代码一行不动。
+const OFFSCREEN_ENEMY_INDICATOR_ENABLED := false
+##
 ## 放在 `$HUD` 下、而**不是** ReferenceCombatHUD 里：它与小地图同属"看世界"的层，
 ## 不参与 HUD 面板布局；`z_index = 110` 压在小地图（105）之上、低血量暗角（220）之下，
 ## 保证箭头不被面板背板吃掉，但也盖不住血量告急的全屏效果。
 func _install_offscreen_enemy_indicator() -> void:
+	if not OFFSCREEN_ENEMY_INDICATOR_ENABLED:
+		return
 	if _offscreen_indicator != null and is_instance_valid(_offscreen_indicator):
 		return
 	var indicator := OFFSCREEN_INDICATOR_SCRIPT.new() as OffscreenEnemyIndicator3D
@@ -3124,6 +3284,26 @@ func _make_bare_hud_panel() -> PanelContainer:
 	return panel
 
 
+## 快捷物品槽（左下 `[3]` / `[4]`）的外壳。**空槽全透明** —— 2026-12-02 主人要求①：
+## 那两个空方块去掉，只留快捷键读数（读数靠 `_make_hud_label` 自带描边压在实景上）。
+## 只有槽里真有物品时才给一层 46% 墨底 + 1 px 弱线：那时底下有一个 3D 模型图标，
+## 没有底会跟实景糊在一起。
+func _make_quick_item_slot_style(has_item: bool) -> StyleBoxFlat:
+	var style := _make_bare_hud_style()
+	if not has_item:
+		return style
+	style.bg_color = Color(UIPalette.PRISM_INK, 0.46)
+	style.border_color = Color(
+		UIPalette.PRISM_LINE_SOFT.r,
+		UIPalette.PRISM_LINE_SOFT.g,
+		UIPalette.PRISM_LINE_SOFT.b,
+		0.24
+	)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(_hud_int(3))
+	return style
+
+
 ## 给 Label 加文字描边。撤掉背板后文字直接压在实景上，浅色天花板/桥体下
 ## 白字与浅蓝字会同明度而读不出。描边不是背板 —— 不占像素、不改颜色、不改布局。
 func _outline_labels(labels: Array) -> void:
@@ -3139,6 +3319,36 @@ func _make_bar_style(color: Color, radius: int) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
 	style.set_corner_radius_all(radius)
+	return style
+
+
+## 电芯外壳（2026-12-02 主人要求④）：1 px 方角细线 + 极淡内底。
+## **外壳恒为中性白**，颜色只由内部电芯给 —— 外壳跟着 tier 变绿会变成"三块绿方块"，
+## 读不出"电池外壳 + 里面的电"这层结构。`filled` 只改亮度，不改存在性：
+## 三格总量必须任何时候都读得出来。
+## `index` / `count` 只用于把首末舱的外侧倒角，让三舱连成一个圆柱件。
+func _make_battery_cell_shell(filled: bool, index: int = 1, count: int = 3) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.020, 0.035, 0.055, 0.16 if filled else 0.26)
+	style.border_color = Color(1.0, 1.0, 1.0, 0.52 if filled else 0.26)
+	style.set_border_width_all(1)
+	var radius := 2
+	var first := index <= 0
+	var last := index >= count - 1
+	style.corner_radius_top_left = radius if first else 0
+	style.corner_radius_bottom_left = radius if first else 0
+	style.corner_radius_top_right = radius if last else 0
+	style.corner_radius_bottom_right = radius if last else 0
+	style.shadow_size = 0
+	return style
+
+
+## 电芯本体：外壳内缩 2 px 的实心块，颜色吃 `_apply_battery_fill_color` 的 tier 色。
+func _make_battery_core_style(color: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(color.r, color.g, color.b, 0.92)
+	style.set_corner_radius_all(1)
+	style.shadow_size = 0
 	return style
 
 
@@ -3245,7 +3455,9 @@ func _sync_hud_corners(inventory_open: bool) -> void:
 		return
 	var world_clock := _reference_hud_root.get_node_or_null("WorldDateTimeHUD") as Control if is_instance_valid(_reference_hud_root) else null
 	if world_clock != null and not _hud_corners.has(world_clock.get_instance_id()):
-		_register_hud_corner(world_clock, Vector2(420, -300))
+		# 2026-12-02：世界时钟从右上挪到左上（塔楼种子原位），退场方向随之改成左上。
+		# 仍用右上那套 (420, -300) 会让它在模态时往**屏幕里**滑，压在血条上。
+		_register_hud_corner(world_clock, Vector2(-540, -300))
 		_apply_hud_corner(world_clock)
 	var obscured := inventory_open or _has_exclusive_modal()
 	var coin_obscured := obscured and not _door_fate_active
@@ -3488,7 +3700,8 @@ func try_close_modal_for_pause() -> bool:
 		_close_full_map()
 		return true
 	if _inventory_ui != null and _inventory_ui.is_inventory_open():
-		_inventory_ui.set_inventory_panel_open(false)
+		if not _inventory_ui.try_close_special_skill_picker():
+			_inventory_ui.set_inventory_panel_open(false)
 		return true
 	if _workbench_panel != null and is_instance_valid(_workbench_panel):
 		handle_esc()
@@ -4964,10 +5177,17 @@ func _on_room_entered(room: DungeonRoom3D) -> void:
 	# 重进已探索房间也走这里，房间侧的旗标与 `is_opened()` 会挡掉重播。
 	room.ensure_detail_built()
 	room.play_chest_appear_effects()
+	# 2026-12-02：普通箱在**进房**这一刻结算（三处点位掷一次），不再等清怪。
+	# 必须在 `ensure_detail_built()` 之后 —— 运行期箱要挂进 detail 树才跟流送一起走。
+	_ensure_room_spot_chest(room)
+	# 已清房重进 / 读档恢复时补一次清房命运卡报价；`_fate_pickup_claimed` 挡住重复弹。
+	# 2026-12-02：补调改成**排队 1 秒**，不再直接开窗 —— 直接开窗的表现是
+	# 「一推门/一读档就弹出全屏购买页」，与业主说的「开门那一下判定过关」同观感。
+	call_deferred("_resume_room_clear_fate_offer", room)
 	room_label.text = "%s · %s/%s" % [room.room_id, room.room_type, room.size_class.to_upper()]
 	_update_wave_hud(room.room_id)
 	if _spawned_rooms.has(room.room_id):
-		_ensure_room_clear_drop(room)
+		_ensure_room_spot_chest(room)
 		if is_room_boss_defeated(room.room_id):
 			_ensure_boss_chest_drop(room.room_id)
 		# 房间钥匙已退役；清房只结算保留的奖励。
@@ -7082,6 +7302,10 @@ func _spawn_enemy_batch(room: DungeonRoom3D, enemy_configs: Array[Dictionary], a
 			int(_alive_by_room.get(room.room_id, 0))
 			- (_combat_config_count(enemy_configs) - spawned_combat)
 		)
+	# 真出了算清房的怪才算「本房打过仗」。延迟出怪的条目在到点那次重入本函数时
+	# 才真正上场，届时同样走这里记账 —— 所以这里只看**本次实到**的条数。
+	if spawned_combat > 0:
+		_room_combat_engaged[room.room_id] = true
 	return spawned_count + queued_total
 
 
@@ -7930,8 +8154,20 @@ func _resolve_room_enemy_departure(enemy: Enemy3D, did_escape: bool, enemy_data:
 	if not _alive_by_room.has(enemy.room_id) or _room_spawn_blocked.has(enemy.room_id):
 		return
 	if int(_alive_by_room[enemy.room_id]) > 0:
-		status_label.text = "残余敌对信号：%d" % int(_alive_by_room[enemy.room_id])
-		return
+		# 账上还有残余时**先按实体事实复核**，再决定要不要真的拦住清房。
+		#
+		# 只信 `_alive_by_room` 会把任何一处漏减（延迟出怪、召唤/分裂预约、CRT 死亡表现、
+		# 读档回灌……）变成永久软锁：玩家把怪全打光，房间仍判「残余敌对信号」，
+		# 直到去按一次门 —— `_try_open_room_door()` → `_repair_hostile_room_progress()`
+		# 按节点重算 —— 才忽然清房、才弹命运卡。2026-12-02 业主报的远征00 `room_05`
+		# 就是这个观感（「清完怪还要去开门才跳出命运卡」）。
+		#
+		# `_synchronize_room_clear_live_count()` 是踩点遭遇房清房时同一个重算口径
+		# （在途预约 + 未死节点），两处用同一把尺子，才不会「Director 说打完 / 房间说还有怪」。
+		var factual := _synchronize_room_clear_live_count(enemy.room_id)
+		if factual > 0:
+			status_label.text = "残余敌对信号：%d" % factual
+			return
 	var pending_waves := _room_wave_queues.get(enemy.room_id, []) as Array
 	if not pending_waves.is_empty():
 		_schedule_room_wave_intermission(enemy.room_id)
@@ -10208,9 +10444,20 @@ func _mark_room_cleared(room: DungeonRoom3D, _spawn_key: bool) -> void:
 		var bounty := int(_room_fate_bounties.get(room.room_id, 0)) + int(_room_fate_clear_currency.get(room.room_id, 0))
 		_grant_run_currency(bounty)
 		_refresh_loot_label()
-	# 宝箱/补给按房间的独立清房配置发放；旧布尔入参仅兼容调用签名。
+	# 2026-12-02 业主口径：清怪完成**不再掉普通宝箱** —— 普通箱改由「进房时三处点位掷一次」
+	# 产生（见 `_ensure_room_spot_chest`）。清房只剩一件事：按配置自动开命运卡三选一。
+	# Boss 保底箱不在这里，挂在 `_mark_room_boss_defeated` 上。
 	if not was_cleared:
-		call_deferred("_ensure_room_clear_drop", room)
+		# 2026-12-02 业主口径：「打完所有怪不要立刻弹出，间隔个 1 秒再弹出」。
+		# 用队列 + 倒计时而不是 `create_timer` 的 await：await 会把这个函数拉成协程，
+		# 而它被击杀链同步调用 —— 一旦挂起，`room_cleared.emit` 之后的所有收尾都会延后一帧。
+		#
+		# 2026-12-02 追加（业主：「统一成怪物清理后弹出命运卡购买界面」）：
+		# **只有真打过怪的房才排队**。`room.cleared` 不是「怪物清理完」的同义词 ——
+		# 空房 / 无编排战斗房进房即放行，终波已处理的房要等开门修复才补 clear。
+		# 那两种时机都不该弹购买页；见 `_room_combat_engaged` 的注释。
+		if _room_had_combat(room.room_id):
+			_queue_clear_fate_offer(room.room_id, CLEAR_FATE_OFFER_DELAY_S)
 
 
 ## 本房该不该产出「房间钥匙」奖励（= 本房的门是否消耗钥匙）。
@@ -10266,44 +10513,209 @@ func _on_room_key_collected(_room_id: String) -> void:
 	return
 
 
-## 清房掉落（2026-11-06）：本房清完，按 `clear_drops` 掷一次 —— 宝箱或补给。
+## 房间三处点位的刷箱结算（2026-12-02 业主口径）。
+##
+## **时机从「清怪完成」挪到「进房」**：推门就看见（或看不见）箱子，
+## 「这间要不要打」在进门三秒内就能决定 —— 这正是「刷宝箱」要的探索感。
+## 清怪完成时**不再**产生任何普通箱。
 ##
 ## 四个判据，缺一条都会出错：
 ##   · 服务未配置 ⇒ 什么都不做（塔楼 / 未声明该段的关卡逐字不变）；
-##   · **Boss 房不走这里**：首领箱挂在 `_mark_room_boss_defeated` 上（见那条注释），
-##     否则「Boss 阵亡但增援未清」时会先不发，等杂兵清完才补一只，位置也在那时才定；
-##   · **无怪房不走这里**（见下）；
-##   · 非内容房（入口 / 撤离）不结算 —— 那些房没有「怪物清空」这件事。
-func _ensure_room_clear_drop(room: DungeonRoom3D) -> void:
+##   · **Boss 房不走这里**：首领箱挂在 `_mark_room_boss_defeated` 上，
+##     否则「Boss 阵亡但增援未清」时会先不发，等杂兵清完才补一只；
+##   · **无怪房 / 固定宝箱房不走这里**：前者没有「打不打」这个决定，后者已有手摆箱；
+##   · 非内容房（入口 / 撤离 / 商店）不结算。
+##
+## 幂等：`_clear_drop_settled` 一房一条，重进房间只补没落地的箱子，不重掷。
+func _ensure_room_spot_chest(room: DungeonRoom3D) -> void:
 	if not _clear_drop_service.is_configured():
 		return
-	if room == null or not is_instance_valid(room) or not room.cleared:
+	if room == null or not is_instance_valid(room):
 		return
-	# **无怪房（`authored_layout_peaceful`）不清房结算**（2026-11-09 业主报障）。
-	#
-	# 这些房进房走 `_spawn_room_enemies()` 的和平区分支，直接 `_mark_room_cleared()`
-	# ⇒ `was_cleared` 为假 ⇒ 清房掉落被 deferred 触发一次。它们**从来没有怪**，
-	# 「清空敌人」这件事从未发生，给奖励就是把宝箱白送。
-	#
-	# 为什么不能用房型排除：flow 关卡的走廊运行时 `room_type` 是**空串**、商店是
-	# `MERCHANT`、Boss 前厅是 `UPGRADE`、宝箱房是 `STORAGE` —— 四个都不在
-	# `NON_CONTENT_ROOM_TYPES` 里，按房型排除必然漏（远征03 实测：每间通道房固定
-	# 刷一只 `drop_<room_id>` 宝箱，业主截图就是这条）。`authored_layout_peaceful`
-	# 才是「本房没有敌群」的唯一事实所有者，与 `_room_produces_room_key()` 同判据。
+	if not _is_content_room(room):
+		return
+	if room.room_type == "BOSS":
+		return
+	# 「本房没有敌群」的唯一事实所有者，与清房判据同源。
+	# 用 `authored_layout_peaceful` 而不是房型：flow 关卡走廊的 `room_type` 是空串、
+	# 商店是 MERCHANT、Boss 前厅是 UPGRADE —— 都不在 `NON_CONTENT_ROOM_TYPES` 里。
 	if room.authored_layout_peaceful:
 		return
-	if room.room_type == "BOSS" or not _is_content_room(room):
-		return
-	# 设计期已声明固定宝箱的奖励房不是“清房后再掉一只箱子”的房型。
-	# 这些房在 enemyless 路径进房即清，会进入本函数；若不排除，固定箱之外
-	# 还会被 clear_drops 追加一只运行期箱，形成 declared=1 / built=2。
+	# 设计期已声明固定宝箱的奖励房不参与点位刷箱（否则固定 1 只 + 随机 1 只）。
 	if not room.chest_placements.is_empty():
 		return
 	if _clear_drop_settled.has(room.room_id):
 		return
 	if not _clear_drop_plans.has(room.room_id):
 		return
-	_apply_clear_drop(room, _clear_drop_plans[room.room_id], "clear_drop:%s" % room.room_id)
+	_apply_clear_drop(room, _clear_drop_plans[room.room_id], "spot_chest:%s" % room.room_id)
+
+
+## 点位落点：`spot_index` 指向 `DungeonRoom3D.get_chest_spots()` 的一处。
+##
+## 2026-12-03：点位可以是**业主手摆的 `ChestSpot3D`**（`authored = true`），
+## 也可以是没有摆点位的房间退回的程序化点位（`authored = false`）。
+## 两者都返回 `{offset, rotation_deg, authored}`；`authored` 决定要不要在落地时
+## 再走一次吸附/玩家避让 —— 手摆的坐标不能被代码挪回去。
+## 越界 / 空表一律退回房心 —— 不能让一次配置手误把整只箱子丢掉。
+func _spot_chest_spot(room: DungeonRoom3D, spot_index: int) -> Dictionary:
+	if room == null:
+		return {"offset": Vector2.ZERO, "rotation_deg": 0.0, "authored": false}
+	var spots := room.get_chest_spots()
+	if spots.is_empty():
+		return {"offset": _clear_drop_offset(room), "rotation_deg": 0.0, "authored": false}
+	return spots[clampi(spot_index, 0, spots.size() - 1)]
+
+
+## 兼容：只要坐标的旧调用点。
+func _spot_chest_offset(room: DungeonRoom3D, spot_index: int) -> Vector2:
+	var spot := _spot_chest_spot(room, spot_index)
+	var offset: Vector2 = spot.get("offset", Vector2.ZERO)
+	return offset
+
+
+## 清房完成自动开命运卡三选一（2026-12-02 恢复业主旧口径）。
+##
+## 触发条件四层：
+##   · 本房计划里 `clear_fate_offer` 为真（`ClearDropService` 按 seed 掷，读档不重掷）；
+##   · 本房是**有敌群的内容房**（和平房 / 固定箱房 / 商店不弹）；
+##   · 本房**真出过算清房的怪**（`_room_had_combat`）—— 空房与无编排战斗房不弹；
+##   · 本房这一轮才第一次清（`_mark_room_cleared` 的 `not was_cleared` 分支）
+##     或读档后 `_fate_pickup_claimed` 里还没有这条凭据。
+##
+## 与宝箱的关系：宝箱**不再掉 `item_fate_card_drop`**，普通房命运卡改由这里直接开购买页。
+## 所以这个弹窗是普通房命运卡的唯一来源，不能静默失败 —— 暂时性阻塞要重试。
+##
+## `pickup_id` 用 `room_clear:<room_id>`：与宝箱凭据的 `chest:...` 分属两个命名空间，
+## 同一套 `_fate_pickup_claimed` 记账不会互相覆盖。
+func _open_room_clear_fate_offer(room: DungeonRoom3D) -> void:
+	if room == null or not is_instance_valid(room):
+		return
+	if not _clear_drop_service.is_configured():
+		return
+	if not _is_content_room(room) or room.authored_layout_peaceful:
+		_forget_clear_fate_offer(room.room_id)
+		return
+	# **必须已清房**：本函数在 `_on_room_entered` 里也会被补调（读档 / 重进），
+	# 少了这一条，玩家第一次推门就会看到一张「清房奖励」的购买页。
+	if not room.cleared:
+		return
+	# 2026-12-02 业主口径：「统一成怪物清理后弹出命运卡购买界面」。
+	# 原判据是 `spawn_placements.is_empty()`（拿盒位当「有怪」的代理），这会误伤两类房：
+	# 踩点遭遇房**本来就没有盒位**却满房是怪，被判成空房一辈子不弹；
+	# 而摆了几个盒位、实际一只算清房的怪都没出的房，仍会弹。
+	# 现在只认「本房实到过算清房的怪」。Boss 房由首领本体的实到记账覆盖，不需要特例。
+	if not _room_had_combat(room.room_id):
+		_forget_clear_fate_offer(room.room_id)
+		return
+	var plan := _clear_drop_plans.get(room.room_id, {}) as Dictionary
+	if plan.is_empty() or not bool(plan.get("clear_fate_offer", false)):
+		_forget_clear_fate_offer(room.room_id)
+		return
+	var pickup_id := "room_clear:%s" % room.room_id
+	if _fate_pickup_claimed.has(pickup_id):
+		_forget_clear_fate_offer(room.room_id)
+		return
+	if _door_fate_active or _fate_overlay_closing or _has_exclusive_modal() or get_tree().paused:
+		_queue_clear_fate_offer(room.room_id, CLEAR_FATE_OFFER_RETRY_S)
+		return
+	if not _show_door_fate_choices("room_clear", pickup_id, {"source_room_id": room.room_id}):
+		# 报价索引缺失 / 卡池为空属于配置问题，重试也等不到；只留一条警告并出队。
+		push_warning("[Dungeon3D] 清房命运卡报价失败，已跳过：%s" % room.room_id)
+		_forget_clear_fate_offer(room.room_id)
+		return
+	_forget_clear_fate_offer(room.room_id)
+	_fate_pickup_claimed[pickup_id] = true
+	_queue_runtime_autosave("room_clear_fate_offer_opened")
+	if is_instance_valid(_fate_tutorial):
+		_fate_tutorial.call("notify_offer_open", pickup_id, _fate_door_offer_id)
+
+
+## 进房补投（读档 / 走回已清房）。
+##
+## 只在「本房清过、真打过仗、凭据未认领、计划允许」时把这条报价**排进队列**，
+## 由 `_tick_pending_clear_fate_offer` 走完 1 秒再开窗 —— 与清怪当场那条路径完全一致。
+## ⛔ 不要在这里直接 `_open_room_clear_fate_offer()`：那会变成「推门即弹」。
+func _resume_room_clear_fate_offer(room: DungeonRoom3D) -> void:
+	if room == null or not is_instance_valid(room) or not room.cleared:
+		return
+	if not _clear_drop_service.is_configured():
+		return
+	if not _is_content_room(room) or room.authored_layout_peaceful:
+		return
+	if not _room_had_combat(room.room_id):
+		return
+	var plan := _clear_drop_plans.get(room.room_id, {}) as Dictionary
+	if plan.is_empty() or not bool(plan.get("clear_fate_offer", false)):
+		return
+	if _fate_pickup_claimed.has("room_clear:%s" % room.room_id):
+		return
+	_queue_clear_fate_offer(room.room_id, CLEAR_FATE_OFFER_DELAY_S)
+
+
+## 本房是否**真打过仗** —— 判定见 `_room_combat_engaged` 的注释。
+##
+## 只认这一本账，不再拿 `room.cleared` 或 `spawn_placements` 反推：
+## 那两条都是**设计意图**，不是「怪物确实上场过」的事实，而这正是本次要修的分歧来源。
+## 旧档的反推在 `_restore_room_runtime_state()` 里做一次，结果照样落进这本账。
+func _room_had_combat(room_id: String) -> bool:
+	return not room_id.is_empty() and bool(_room_combat_engaged.get(room_id, false))
+
+
+## 入队并定一个等待秒数。同一间房重复入队取**较晚**的那个时刻：
+## 「清房 1 秒后弹」与「被模态挡住、0.5 秒后重试」可能先后落在同一帧，
+## 后一次不能把前一次的停顿缩短。
+func _queue_clear_fate_offer(room_id: String, delay_sec: float) -> void:
+	if room_id.is_empty():
+		return
+	if not _pending_clear_fate_offers.has(room_id):
+		_pending_clear_fate_offers.append(room_id)
+	_clear_fate_offer_delays[room_id] = maxf(
+		float(_clear_fate_offer_delays.get(room_id, 0.0)), maxf(0.0, delay_sec)
+	)
+
+
+## 出队（已弹过 / 配置不可用 / 房间没了）。
+func _forget_clear_fate_offer(room_id: String) -> void:
+	_pending_clear_fate_offers.erase(room_id)
+	_clear_fate_offer_delays.erase(room_id)
+
+
+## 队列滴答。逐房倒计时，到 0 才尝试开窗；与 `_tick_pending_clear_chest` 同节拍。
+##
+## **只在当前房开窗**，但走开不再把这条排队丢掉（2026-12-02）：清房到弹窗之间隔 1 秒，
+## 玩家完全可能正好在这 1 秒里推门走人。旧实现在这里 `_forget_clear_fate_offer()`，
+## 于是「打完怪 → 刚好走出去」的房永远拿不到这张卡，而凭据也没被认领 ——
+## 下次推回这间房（`_on_room_entered` 的补调）才弹，表现就是「一开门就弹卡」，
+## 与业主说的「开门那一下判定过关」是同一个观感。现在改为**冻结倒计时、原地等待**：
+## 玩家回来时接着走完剩下的一点时间，弹窗仍然只发生在他清完怪的那间房里。
+func _tick_pending_clear_fate_offer(delta: float) -> void:
+	if _pending_clear_fate_offers.is_empty():
+		return
+	# 先清掉房间已不存在的排队（流送释放 / 换局）。**只删这类确定失效的**，
+	# 玩家离开本房不算失效 —— 他随时会走回来。
+	var index := 0
+	while index < _pending_clear_fate_offers.size():
+		var queued_id := str(_pending_clear_fate_offers[index])
+		if _room_by_id.has(queued_id):
+			index += 1
+			continue
+		_forget_clear_fate_offer(queued_id)
+	# **只推进当前房的那一条**：别的房间既不计时也不开窗，但不丢弃。
+	# 旧实现只看队首，一个永远不满足条件的队首会把后面所有房间的卡都堵死。
+	var room_id := _current_room_id
+	if room_id.is_empty() or not _pending_clear_fate_offers.has(room_id):
+		return
+	var remaining := float(_clear_fate_offer_delays.get(room_id, 0.0)) - delta
+	if remaining > 0.0:
+		_clear_fate_offer_delays[room_id] = remaining
+		return
+	_clear_fate_offer_delays[room_id] = 0.0
+	var room := _room_by_id.get(room_id) as DungeonRoom3D
+	if room == null or not is_instance_valid(room):
+		_forget_clear_fate_offer(room_id)
+		return
+	_open_room_clear_fate_offer(room)
 
 
 ## 首领箱：**保底一只**，不掷概率。挂在首领阵亡上，见 `_mark_room_boss_defeated`。
@@ -10326,11 +10738,26 @@ func _apply_clear_drop(room: DungeonRoom3D, drop: Dictionary, context: String) -
 	_clear_drop_delivery[room.room_id] = ledger
 	var kind := str(drop.get("kind", "none"))
 	if not bool(ledger.get("chest_done", false)):
-		if kind == "chest":
+		if kind == "spot_chest" or kind == "chest":
 			var chest_config := _prepare_story_boss_chest_config(room, (drop.get("chest", {}) as Dictionary).duplicate(true))
 			var chest_id := str(chest_config.get("id", ""))
 			var existing := room.get_persistent_detail_state("treasure_chests")
-			ledger["chest_done"] = existing.has(chest_id) or room.spawn_runtime_chest(chest_config, _clear_drop_offset(room)) != null
+			if existing.has(chest_id):
+				ledger["chest_done"] = true
+			else:
+				# `spot_chest` 用房间点位表；`chest`（旧计划 / Boss 保底）仍旧走房心锚点。
+				var offset := _clear_drop_offset(room)
+				var rotation_deg := 0.0
+				var trust_offset := false
+				if kind == "spot_chest":
+					var spot := _spot_chest_spot(room, int(drop.get("spot_index", 0)))
+					offset = spot.get("offset", Vector2.ZERO)
+					rotation_deg = float(spot.get("rotation_deg", 0.0))
+					# 业主手摆的点位：坐标与朝向原样使用，不再吸附、不再避让玩家。
+					trust_offset = bool(spot.get("authored", false))
+				ledger["chest_done"] = (
+					room.spawn_runtime_chest(chest_config, offset, rotation_deg, trust_offset) != null
+				)
 		else:
 			ledger["chest_done"] = true
 	for channel in ["grants", "additional_weapon", "item"]:
@@ -10382,7 +10809,8 @@ func _tick_pending_clear_chest(delta: float) -> void:
 	if bool(ledger.get("chest_done", false)) or not _clear_drop_plans.has(_current_room_id):
 		return
 	var drop := _clear_drop_plans[_current_room_id] as Dictionary
-	if str(drop.get("kind", "")) != "chest":
+	var drop_kind := str(drop.get("kind", ""))
+	if drop_kind != "chest" and drop_kind != "spot_chest":
 		return
 	_clear_chest_retry_elapsed += delta
 	if _clear_chest_retry_elapsed < 0.5:
@@ -10394,7 +10822,7 @@ func _tick_pending_clear_chest(delta: float) -> void:
 	if is_room_boss_defeated(room.room_id):
 		_ensure_boss_chest_drop(room.room_id)
 	else:
-		_ensure_room_clear_drop(room)
+		_ensure_room_spot_chest(room)
 
 
 ## 取「从 `room_id` 走向 `target_room_id` 这扇门」的策略：**优先房间声明的那份**，
@@ -10544,7 +10972,9 @@ func try_open_room_door(target_room_id: String) -> bool:
 
 ## 保留旧内部命名供存档/UI共用；新 offer 只接受主动交互的世界凭据。
 func _show_door_fate_choices(source := "", pickup_id := "", metadata: Dictionary = {}) -> bool:
-	if source != "pickup" or pickup_id.is_empty() or _door_fate_active:
+	# 2026-12-02 起两种来源都合法：世界凭据（`pickup`）与清房自动报价（`room_clear`）。
+	# 旧的门后 `triggers_fate` 自动弹窗仍不恢复 —— 那不是「清房」这件事的一部分。
+	if (source != "pickup" and source != "room_clear") or pickup_id.is_empty() or _door_fate_active:
 		return false
 	var price_index := _fate_economy.price_index_for_room(str(metadata.get("source_room_id", ""))) if uses_dynamic_fate_economy() else 1
 	if price_index < 0:
@@ -10645,7 +11075,7 @@ func _build_door_fate_overlay() -> void:
 	# 三张卡是本弹窗的主体，占据余额行与退出按钮之间的全部纵向空间。
 	_fate_presentation = load("res://src/ui/weapon_build/FateHologramPresentation.gd").new() as Control
 	_fate_presentation.name = "FateHologramPresentation"
-	var expedition_purchase := _fate_offer_source == "pickup" and has_method("is_expedition") and bool(call("is_expedition"))
+	var expedition_purchase := (_fate_offer_source == "pickup" or _fate_offer_source == "room_clear") and has_method("is_expedition") and bool(call("is_expedition"))
 	_fate_presentation.set("expedition_purchase_layout", expedition_purchase)
 	_fate_overlay.add_child(_fate_presentation)
 	_fate_presentation.call("set_player", player)
@@ -12182,6 +12612,10 @@ func _capture_room_runtime_state(room_id: String) -> void:
 		# 🔴 本房有没有「建立过波次账」的显式标记。见 `_restore_room_runtime_state`
 		#    顶部注释：没这个标记就无法区分「真的只有 1 波」和「抓快照时还没刷怪」。
 		"wave_established": _room_wave_totals.has(room_id),
+		# 本房是否真出过算清房的怪。清房命运卡只认这本账（业主 2026-12-02：
+		# 「统一成怪物清理后弹出命运卡购买界面」），不认 `cleared` —— 后者在空房、
+		# 无编排战斗房、开门修复三条路径上都会先于「怪物打完」成立。
+		"combat_engaged": _room_combat_engaged.has(room_id),
 		"boss_reinforcement_state": (
 			_boss_reinforcement_states.get(room_id, {}) as Dictionary
 		).duplicate(true),
@@ -12241,6 +12675,18 @@ func _restore_room_runtime_state(room_id: String) -> void:
 		_room_spawn_blocked[room_id] = true
 	if bool(state.get("fate_wave_queued", false)):
 		_room_fate_wave_queued[room_id] = true
+	# 战斗是否发生过：新档直接读账；旧档没有该字段，按设计源反推一次并**写进账**，
+	# 之后只认账 —— 这样 `_room_had_combat()` 不会在「刚清房」的瞬间被自己的反推逻辑误导。
+	if state.has("combat_engaged"):
+		if bool(state.get("combat_engaged", false)):
+			_room_combat_engaged[room_id] = true
+	elif bool(state.get("cleared", false)):
+		if (
+			not room.spawn_placements.is_empty()
+			or bool(state.get("wave_established", false))
+			or _room_has_encounter_trigger(room)
+		):
+			_room_combat_engaged[room_id] = true
 	# 🔴 快照可能是「本房建立波次之前」抓的：`_on_room_entered` 里的存档点
 	#    (`BaseManager.flush_runtime_checkpoint("room_transition")`) 跑在
 	#    `_spawn_room_enemies` **之前**，那时本房还没有 `_room_wave_totals` 条目，
@@ -12578,15 +13024,7 @@ func _on_inventory_item_clicked(slot_index: int, _item_hint: Dictionary) -> void
 		return
 	var item := slot.get("item", {}) as Dictionary
 	if SpecialItemCatalog.contains(str(item.get("id", ""))):
-		var result := player.get_special_item_controller().equip(str(item.id))
-		status_label.text = "已装备%s · 右键使用" % item.name if bool(result.success) else "特殊道具装备失败"
-		return
-	if str(item.get("id", "")) == "item_ammo_pack":
-		status_label.text = (
-			"开始装填 · 完成后按弹匣缺口扣除备弹"
-			if player.request_reload()
-			else "无需装填或背包没有可用备弹"
-		)
+		status_label.text = "旧物资可回收，不提供技能次数。请在99F基地点击特殊技能槽。"
 		return
 	if item.get("type", "") == "weapon":
 		_equip_weapon_from_inventory(slot_index, item)
@@ -12943,10 +13381,6 @@ func _use_quick_item(quick_slot_index: int) -> bool:
 		status_label.text = "快捷栏%d没有物品" % (quick_slot_index + 3)
 		return false
 	var item := slot.get("item", {}) as Dictionary
-	if str(item.get("id", "")) == "item_ammo_pack":
-		var reload_started := player.request_reload()
-		status_label.text = "开始装填 · 备弹将在完成时扣除" if reload_started else "无需装填或备弹不足"
-		return reload_started
 	var handler := ItemUseHandler.new()
 	var applied := handler.apply(item, {"player": player, "extraction_director": self})
 	handler.free()
@@ -12968,11 +13402,14 @@ func _refresh_quick_item_hud() -> void:
 		var slot := _quick_inventory.get_slot(quick_index) if _quick_inventory != null else {}
 		var label := _hud_quick_item_labels[quick_index]
 		var panel := label.get_parent().get_parent() as PanelContainer
+		# 2026-12-02 主人要求①：空槽只留快捷键 `[3]` / `[4]`，不给"空"字、不给方块背板。
+		# 有物品时才恢复 46% 墨底（图标需要底托）并显示 `[3] ×N`。
+		panel.add_theme_stylebox_override("panel", _make_quick_item_slot_style(not slot.is_empty()))
 		if slot.is_empty():
 			var empty_icon := _hud_quick_item_icons[quick_index] as ItemModelIcon3D
 			if empty_icon != null:
 				empty_icon.clear_model()
-			label.text = "[%d] 空" % (quick_index + 3)
+			label.text = "[%d]" % (quick_index + 3)
 			panel.tooltip_text = "快捷物品 [键%d] · 空" % (quick_index + 3)
 			continue
 		var item := slot.get("item", {}) as Dictionary
@@ -13655,6 +14092,10 @@ func _on_player_hp_changed(current: int, maximum: int) -> void:
 		"font_color",
 		Color(1.0, 0.28, 0.22) if hp_ratio <= 0.30 else Color(0.92, 0.95, 1.0),
 	)
+	# 2026-12-02：血条结构层同步进"告急"态（外框转红），与上面读数变红同一条 30% 阈值 ——
+	# 两个视觉提示必须同一个判据，否则会出现"字红了框没红"这种自相矛盾的画面。
+	if _player_hp_trim != null and is_instance_valid(_player_hp_trim):
+		_player_hp_trim.set_critical(hp_ratio <= 0.30)
 	var took_damage := _last_player_hp >= 0 and current < _last_player_hp
 	var healed := _last_player_hp >= 0 and current > _last_player_hp
 	var previous_hp := _last_player_hp
@@ -13903,12 +14344,9 @@ func _refresh_hud_weapon_model(force := false) -> void:
 	)
 
 
-## 备弹池（主背包 + 快捷栏）变化 ⇒ 立即重推武器栏。
-## 为什么需要单独一条：备弹是**独立物品**（`item_ammo_pack`），拾取它不改弹匣当前数，
-## 因此 `player.ammo_changed` 不会发；而 `_apply_weapon_hud_command()` 的 `N备弹`
-## 是**写文本时现算**的，没有这一推就永远停在拾取前的数字。
-## 只重推投影、不碰模型图标（`force=false`，避免每次拾取重建 3D 图标）。
-func _on_reserve_ammo_pool_changed() -> void:
+## 备弹变化（2026-12-03 起备弹跟枪走）⇒ 立即重推武器栏。
+## 只重推投影、不碰模型图标（`force=false`，避免每次换弹重建 3D 图标）。
+func _on_weapon_reserve_ammo_changed(_current: int, _maximum: int) -> void:
 	_refresh_hud_weapon_model()
 
 
@@ -13924,12 +14362,11 @@ func _apply_weapon_hud_command(command: Dictionary) -> void:
 			# 2026-11-09：无限**备弹**武器（豌豆手枪）当前弹数照常显示真实值（弹匣仍会打空），
 			# 只在备弹段显示 `∞` —— 语义是「换弹不用愁」，不是「弹匣用不完」。
 			var ammo_display := "%d" % int(command.get("ammo_current", 0))
-			if _inventory != null:
-				ammo_display += (
-					" · ∞备弹"
-					if bool(command.get("ammo_reserve_infinite", false))
-					else " · %d备弹" % _get_reserve_ammo_count()
-				)
+			ammo_display += (
+				" · ∞备弹"
+				if bool(command.get("ammo_reserve_infinite", false))
+				else " · %d备弹" % int(command.get("ammo_reserve", 0))
+			)
 			ammo_label.text = ammo_display
 	if _hud_weapon_meta_label != null:
 		# 面板上已不显示（visible=false），但仍按只读投影契约逐字接收文本。
@@ -13959,32 +14396,32 @@ func get_hud_weapon_model_snapshot() -> Dictionary:
 	return _hud_weapon_model_icon.get_snapshot() if _hud_weapon_model_icon != null else {}
 
 
-func _provide_reload_ammo(requested_rounds: int) -> int:
-	if _inventory == null:
-		return 0
-	var backpack_available := _inventory.get_item_count("item_ammo_pack")
-	var available := _get_reserve_ammo_count()
-	if requested_rounds <= 0:
-		return available
-	var consumed := mini(available, requested_rounds)
-	var from_backpack := mini(backpack_available, consumed)
-	if from_backpack > 0 and not _inventory.consume_item("item_ammo_pack", from_backpack):
-		return 0
-	var from_quick := consumed - from_backpack
-	if from_quick > 0 and (
-		_quick_inventory == null
-		or not _quick_inventory.consume_item("item_ammo_pack", from_quick)
-	):
-		# 理论上查询与扣除在同一主线程帧；若快捷栏异常，退回主背包部分。
-		return from_backpack
-	return consumed
-
-
+## 旧背包备弹口径已退役（2026-12-03）。保留只读查询是为了让门禁能断言「背包里没有备弹」，
+## 恒返回 0，不代表还能从背包取弹。
 func _get_reserve_ammo_count() -> int:
-	return (
-		(_inventory.get_item_count("item_ammo_pack") if _inventory != null else 0)
-		+ (_quick_inventory.get_item_count("item_ammo_pack") if _quick_inventory != null else 0)
-	)
+	return 0
+
+
+## 回 99F 主基地补给（2026-12-03）：主/副枪 + 背包/快捷栏里的枪，备弹全部补满。
+## **只补备弹，不补弹匣** —— 弹匣仍按换弹动作装填，避免「回基地顺手白送一匣」。
+## 局内任何时刻都不调用；这是唯一的备弹补充入口。
+func refill_all_weapon_reserves_at_base() -> int:
+	var refilled := 0
+	if player != null:
+		refilled += int(player.refill_weapon_reserves())
+	for bag in [_inventory, _quick_inventory]:
+		if bag == null:
+			continue
+		for entry in bag.get_occupied_slots():
+			var item := entry.get("item", {}) as Dictionary
+			if str(item.get("type", "")) != "weapon":
+				continue
+			var updated := WeaponInstance.refill_item_reserve(item)
+			if bag.replace_item_in_slot(int(entry.get("slot", -1)), updated):
+				refilled += 1
+	if refilled > 0:
+		_queue_runtime_autosave("base_ammo_refill")
+	return refilled
 
 
 func _on_player_state_changed(state_id: String, _context: Dictionary) -> void:
@@ -14289,7 +14726,6 @@ const RESCUE_MAX_SUPPLIES := 2
 ## 其余走 `ItemRegistry`），不做新的内容定义。
 const RESCUE_SUPPLY_COUNTS := {
 	"item_health_potion": 1,
-	"item_ammo_pack": 20,
 	"item_battery_s": 1,
 	"special_grenade": 1,
 }
@@ -14719,13 +15155,15 @@ func _apply_battery_fill_color(tier: int, ratio: float) -> void:
 		var cell := _hud_battery_cells[index]
 		var filled := index < active_cells
 		var was_filled := _hud_battery_cell_prev_filled[index]
-		var style := _make_prism_hud_card_style(
-			Color(1.0, 1.0, 1.0, 0.30) if not filled else color,
-			0.14 if not filled else 0.46,
-			1,
-			1
+		# 2026-12-02：外壳恒在、只换亮度；电芯本体按格显隐 ——
+		# 优化前这里给整格换 StyleBox，满格/空格看起来只是"稍微亮一点"。
+		cell.add_theme_stylebox_override(
+			"panel", _make_battery_cell_shell(filled, index, _hud_battery_cells.size())
 		)
-		cell.add_theme_stylebox_override("panel", style)
+		var cell_core := cell.get_node_or_null("BatteryCellCore") as Panel
+		if cell_core != null:
+			cell_core.visible = filled
+			cell_core.add_theme_stylebox_override("panel", _make_battery_core_style(color))
 		if filled != was_filled:
 			_animate_battery_cell_transition(cell, was_filled, filled, color, index)
 		_hud_battery_cell_prev_filled[index] = filled
@@ -14821,3 +15259,8 @@ func _tick_battery_blink(delta: float) -> void:
 
 func _can_use_special_item() -> bool:
 	return not _completed and _can_switch_weapon_slot()
+
+
+## Only a real equipment area may opt in; expedition entry rooms are not bases.
+func _can_equip_special_skill() -> bool:
+	return false

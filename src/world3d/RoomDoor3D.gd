@@ -12,6 +12,23 @@ const LOWER_CLOSE_DURATION_S := 0.36
 
 ## 默认向上升起。场景可指定下沉或左右对开。
 const OPENING_STYLE_LIFT := "lift"
+
+## —— 门两侧的常驻圆点（2026-12-02 业主口径）——
+##
+## 业主原话：「门去掉文字，但是没有这个交互可用的白点，如果是陷进门里头的话，
+## 就在门的两边一边放一个。」
+##
+## 病根：旧锚点直接沿用已退役的 `DoorPrompt` 的位置 —— `(0, 门高 2.5 + 0.62, 0)`，
+## 也就是**离地 3.12 m、正落在门楣上方那段墙里**。圆点开着深度测试，于是整块被墙体
+## 吃掉：节点在、可见性 true、快照数值全对，画面上什么都没有。
+##
+## 现在沿门法线（节点局部 ±Z）各偏一档，前后各一个，高度压到门洞中部：
+##   · 从房间侧过来只看到近侧那个，从走廊侧过来看到另一个 ——「两边一边一个」；
+##   · 高度取 1.5 m 而不是门洞中心 1.25 m：与 `SecretDoor3D.DOT_ANCHOR_LOCAL` 同档，
+##     俯视相机 52° 下这个高度既不会被地板吃掉，也不会顶到门楣；
+##   · 偏距 0.55 > 墙半厚 0.14 + 门板半厚 0.09，门开着/半开时也不会插进门垛与门板。
+const DOT_SIDE_HEIGHT_M := 1.5
+const DOT_SIDE_OFFSET_M := 0.55
 const OPENING_STYLE_LOWER := "lower"
 const OPENING_STYLE_SLIDE := "slide"
 ## 双扇**可视宽度的放大系数**。
@@ -449,13 +466,24 @@ func set_prompt_visible(_show_prompt: bool) -> void:
 	pass
 
 
-## 常驻圆点锚点：沿用原提示牌的位置。
+## 门两侧各一个常驻圆点。索引 0 = 节点局部 -Z 侧，索引 1 = 局部 +Z 侧
+## （门节点的 ±Z 就是门法线：north/south 门 rotation.y=0，east/west 门整体转 90°）。
+##
+## 为什么是「两个锚点」而不是「一个锚点贴近门口」：门是静态碰撞体，门板关着时正好
+## 挡在两锚点之间。玩家从哪一侧过来，就只看得见自己这一侧的那个 —— 一个圆点做不到
+## 这一点，它会必然有一半时间躲在门板背后（或门楣墙里）。
+func get_interaction_dot_anchors() -> Array[Vector3]:
+	var out: Array[Vector3] = [
+		to_global(Vector3(0.0, DOT_SIDE_HEIGHT_M, -DOT_SIDE_OFFSET_M)),
+		to_global(Vector3(0.0, DOT_SIDE_HEIGHT_M, DOT_SIDE_OFFSET_M)),
+	]
+	return out
+
+
+## 单锚点接口保留：候选协议的 `dot_anchor` 字段与多枚探针读它。
+## 返回局部 -Z 侧那个，与 `get_interaction_dot_anchors()[0]` 同值 —— 别在这里另算一套。
 func get_interaction_dot_anchor() -> Vector3:
-	if _status_indicator != null:
-		return _status_indicator.global_position + Vector3.UP * 1.02
-	if _prompt != null and is_instance_valid(_prompt):
-		return _prompt.global_position
-	return global_position + Vector3.UP * (TOWER_GEOMETRY.DOOR_CLEAR_HEIGHT_M + 0.62)
+	return to_global(Vector3(0.0, DOT_SIDE_HEIGHT_M, -DOT_SIDE_OFFSET_M))
 
 
 ## 已开启且不允许手动关闭的门不再可交互 —— 圆点随之淡出，玩家一眼能看出哪扇门还能开。

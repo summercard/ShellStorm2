@@ -18,7 +18,7 @@ func _run() -> void:
 	var service := CLEAR.new()
 	_check(service.configure(config)["ok"], "配置应通过")
 	for seed_value in [1, 7, 2026, 42, 808]:
-		var ammo := 0
+		var retired_ammo := 0
 		var health := 0
 		var weapons := 0
 		for index in range(1, 11):
@@ -26,9 +26,9 @@ func _run() -> void:
 			var drop: Dictionary = service.roll_room_drop(room_id, "content", seed_value)
 			_check(drop == service.roll_room_drop(room_id, "content", seed_value), "计划必须可复现")
 			for grant in drop.get("grants", []):
-				_check(grant["item_id"] in ["item_ammo_pack", "item_health_potion"], "小包不得额外发币或新物品")
-				if grant["item_id"] == "item_ammo_pack": ammo += int(grant["count"])
-				else: health += int(grant["count"])
+				_check(grant["item_id"] != "item_ammo_pack", "通用弹药已退役，清房小包不得再发")
+				_check(grant["item_id"] == "item_health_potion", "小包不得额外发币或新物品")
+				health += int(grant["count"])
 			var chest_config: Dictionary = drop["chest"]
 			_check(not chest_config.has("grants") and not chest_config.has("additional_weapon"), "箱与小包必须分账")
 			if index in [1, 2, 7, 9, 10]: _check(not chest_config["mimic"], "关键箱禁拟态")
@@ -58,7 +58,7 @@ func _run() -> void:
 				_check(item["drop_grade"] == "purple" and item["bullet_module_id"] == "mod_bullet_standard", "07紫步枪标准弹")
 				_check((item.get("fate_upgrades", []) as Array).is_empty() and not item.get("narrative_auto_equip", false), "不得迁移卡或自动装备")
 				_check(item["weapon_instance_id"] == CHEST.resolve_additional_weapon(drop, seed_value, room_id, "clear_drop:" + room_id, 1)["grants"][0]["item"]["weapon_instance_id"], "追加枪身份稳定")
-		_check(ammo == 2100 and health == 5 and weapons == 1, "全程固定小包2100弹5药，加教学100弹与1枪")
+		_check(health == 5 and weapons == 1, "全程固定小包5药、1枪；通用弹药已退役")
 	_case_box_snapshot()
 	_case_economy()
 	_case_overflow()
@@ -79,7 +79,7 @@ func _case_box_snapshot() -> void:
 	box.free()
 	box = TreasureChest3D.new()
 	box.configure({"id": "old_advanced", "chest_tier": "advanced"})
-	_check(not box.get_reward_config().has("fate_card_chance"), "旧箱缺概率不能补30%")
+	_check(not box.get_reward_config().has("fate_card_chance"), "旧箱缺概率不得补任何默认值（2026-12-02 起默认 0）")
 	var report := CHEST.resolve(box.get_reward_config(), 1, "boss", 1)
 	var fate := 0
 	for grant in report["grants"]:
@@ -113,7 +113,10 @@ func _case_economy() -> void:
 	_check(ECONOMY.ensure_common_offer(offer, [], 7, "pickup").is_empty(), "无合法普通卡必须拒绝而不是越白名单")
 
 func _case_overflow() -> void:
-	var item := ItemRegistry.get_instance().get_item("item_ammo_pack")
+	# 通用弹药退役后，用同尺寸的合成堆叠探针继续验「>999 拆栈」的背包规则。
+	var item := {"id": "stack_probe", "name": "堆叠探针", "type": "consumable", "stack_max": 999, "grid_size": [1, 1]}
+	var retired := ItemRegistry.get_instance().get_item("item_ammo_pack")
+	_check(retired.is_empty(), "item_ammo_pack 应已退役")
 	var board := InventoryModule.new(40)
 	_check(board.add_item(item, 2200) == 2200, "累计2200弹不得截到999")
 	var total := 0
@@ -137,7 +140,7 @@ func _case_old_plan(config: Dictionary) -> void:
 	no_chest["content_room"]["chest_chance"] = 0.0
 	no_chest["fallback_pool"] = []
 	service.configure(no_chest)
-	_check(service.roll_room_drop("room_10", "content", 7)["grants"].size() == 2, "无箱也保留独立小包")
+	_check(service.roll_room_drop("room_10", "content", 7)["grants"].size() == 1, "无箱也保留独立小包（仅血包）")
 
 func _case_random_stream() -> void:
 	var seen := {}
@@ -154,7 +157,7 @@ func _case_random_stream() -> void:
 
 func _case_weapon_run_identity() -> void:
 	var drop := {"additional_weapon": {"weapon_id": "weapon_rifle", "grade": "purple", "bullet_module_id": "mod_bullet_standard"}}
-	var teaching := {"id": "drop_room_02", "chest_tier": "normal", "guaranteed_items": [{"item_id": "weapon_rifle", "count": 1, "grade": "blue", "bullet_module_id": "mod_bullet_standard"}, {"item_id": "item_ammo_pack", "count": 100}]}
+	var teaching := {"id": "drop_room_02", "chest_tier": "normal", "guaranteed_items": [{"item_id": "weapon_rifle", "count": 1, "grade": "blue", "bullet_module_id": "mod_bullet_standard"}]}
 	var advanced := {"id": "drop_boss", "chest_tier": "advanced"}
 	var seen_ids := {}
 	var seen_transactions := {}

@@ -1,0 +1,17 @@
+{
+  "schema": "shellstorm2.blender_component_catalog",
+  "version": "v001",
+  "owner": "99F 基地室内场景美术",
+  "stage": "blender_source_validated",
+  "coordinate_mapping": "Blender (x,y,z) -> Godot (x,z,-y)",
+  "component_count": 2,
+  "components": [
+    {"asset_id": "ENV-BASE99-WALL-ELEVATOR-5X12", "slug": "elevator_wall_5x12", "manifest": "elevator_wall_5x12/asset_manifest.json", "parent_asset_id": "ENV-BASE99-WALL-PLAIN-5X12"},
+    {"asset_id": "ENV-BASE99-ELEVATOR-CABIN-5X5", "slug": "elevator_cabin_5x5", "manifest": "elevator_cabin_5x5/asset_manifest.json", "entry_mates_with": "ENV-BASE99-WALL-ELEVATOR-5X12"}
+  ],
+  "preview_instances": [
+    {"slug": "elevator_wall_5x12", "position_blender_m": [0, 0, 0], "rotation_deg": 0},
+    {"slug": "elevator_cabin_5x5", "position_blender_m": [0, -2.68, -0.12], "rotation_deg": 0}
+  ],
+  "preview_instances_are_not_runtime_layout": true
+}

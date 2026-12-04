@@ -70,6 +70,39 @@ class DotProbe:
 		return {"active": progress_active, "progress": progress_value}
 
 
+class MultiDotProbe:
+	extends Node3D
+
+	var probe_id := ""
+
+	func configure(id_value: String) -> void:
+		probe_id = id_value
+		add_to_group(PlayerInteractionController3D.PROVIDER_GROUP)
+
+	func get_interaction_candidate(_player: Player3D) -> Dictionary:
+		return {
+			"available": true,
+			"interaction_id": probe_id,
+			"position": global_position,
+			"priority": 10,
+			"prompt": "[E] 搜索",
+		}
+
+	func set_interaction_focus(_candidate: Dictionary, _focused: bool) -> void:
+		pass
+
+	func perform_interaction(_player: Player3D, _candidate: Dictionary) -> bool:
+		return true
+
+	## 两侧各一个锚点：模拟「门要在两边一边放一个」的 provider。
+	func get_interaction_dot_anchors() -> Array[Vector3]:
+		var out: Array[Vector3] = [
+			global_position + Vector3(0.0, 1.5, -0.55),
+			global_position + Vector3(0.0, 1.5, 0.55),
+		]
+		return out
+
+
 func _ready() -> void:
 	var failures: Array[String] = []
 	_validate_legacy_search_ui_removed(failures)
@@ -86,6 +119,8 @@ func _ready() -> void:
 	await get_tree().process_frame
 
 	await _validate_dots(tower, failures)
+	_validate_door_side_dots(tower, failures)
+	await _validate_multi_anchor_dots(tower, failures)
 
 	tower.queue_free()
 	await get_tree().process_frame
@@ -93,7 +128,7 @@ func _ready() -> void:
 		print(
 			"INTERACTION_DOT_PRESENTATION_OK: uniform white resident dots, distance clarity, "
 			+ "approach sizing bracketed to the operable range, breathing, ring progress, pulse, "
-			+ "(e) verb key hint, base facility reverted to its own prompt"
+			+ "no key-hint text (dots only, per 2026-12-02), base facility reverted to its own prompt"
 		)
 		get_tree().quit(0)
 		return
@@ -255,6 +290,129 @@ func _validate_dot_geometry(failures: Array[String]) -> void:
 		failures
 	)
 	dot.queue_free()
+
+
+## ⑪ 门两侧双圆点（2026-12-02 业主口径）。
+##
+## 业主原话：「门去掉文字，但是没有这个交互可用的白点，如果是陷进门里头的话，
+## 就在门的两边一边放一个。」
+##
+## 病根是锚点直接沿用已退役的 `DoorPrompt` 位置（离地 3.12m），整块埋进门楣墙里：
+## 节点在、visible=true、快照数值全对，画面上什么都没有。所以这里既验「有两个」，
+## 也验「高度落在门洞里、不是门楣」。
+func _validate_door_side_dots(tower: TowerDescent3D, failures: Array[String]) -> void:
+	var door: RoomDoor3D = null
+	for value in tower.find_children("*", "RoomDoor3D", true, false):
+		door = value as RoomDoor3D
+		if door != null:
+			break
+	_expect(door != null, "场景里找不到任何 RoomDoor3D，门侧圆点无从验证", failures)
+	if door == null:
+		return
+
+	var anchors := door.get_interaction_dot_anchors()
+	_expect(
+		anchors.size() == 2,
+		"门只给了 %d 个圆点锚点（期望两侧各一个）" % anchors.size(),
+		failures
+	)
+	if anchors.size() != 2:
+		return
+
+	var base := door.global_position
+	var first := anchors[0]
+	var second := anchors[1]
+	# ① 高度必须落在门洞里：既不能贴地，也不能顶进门楣（旧值 3.12m 就是被吃掉的那个）。
+	for index in range(2):
+		var height := anchors[index].y - base.y
+		_expect(
+			height > 0.6 and height < 2.4,
+			"门侧圆点 #%d 高度 %.2fm 不在门洞内（0.6~2.4m）—— 会像旧锚点那样埋进墙里" % [index, height],
+			failures
+		)
+	# ② 两侧分开：两点水平距离应约等于两倍偏距。
+	var separation := Vector2(first.x - second.x, first.z - second.z).length()
+	_expect(
+		separation > 0.5,
+		"门两侧圆点几乎重合（间距 %.2fm）—— 等于只有一个点" % separation,
+		failures
+	)
+	# ③ 两点必须对称分布在门中心两侧，且同高：不对称说明有一侧算错了轴向。
+	var mid := (first + second) * 0.5
+	_expect(
+		absf(mid.y - first.y) < 0.001 and Vector2(mid.x - base.x, mid.z - base.z).length() < 0.05,
+		"门两侧圆点没有对称分布在门中心两侧（中点 %s，门 %s）" % [str(mid), str(base)],
+		failures
+	)
+	# ④ 门板关着时，两个圆点都必须在门碰撞盒**外面** —— 这正是上一版看不见白点的成因
+	# （旧锚点落在门楣墙体内，节点/可见性/快照全对，画面被吃干净）。
+	var collision := door.get_node_or_null("DoorCollision") as CollisionShape3D
+	if collision != null and collision.shape is BoxShape3D:
+		var half := (collision.shape as BoxShape3D).size * 0.5
+		var basis := collision.global_transform.basis
+		var origin := collision.global_transform.origin
+		for index in range(2):
+			var local := basis.inverse() * (anchors[index] - origin)
+			var inside := (
+				absf(local.x) < half.x + 0.02
+				and absf(local.y) < half.y + 0.02
+				and absf(local.z) < half.z + 0.02
+			)
+			_expect(
+				not inside,
+				"门侧圆点 #%d 落在门碰撞盒内部（local=%s，半盒=%s）—— 会被门板吃掉"
+					% [index, str(local), str(half)],
+				failures
+			)
+	# ⑤ 单锚点接口不能和两侧锚点各算一套。
+	var single := door.get_interaction_dot_anchor()
+	_expect(
+		single.distance_to(first) < 0.001,
+		"get_interaction_dot_anchor() 与 get_interaction_dot_anchors()[0] 不一致（%s vs %s）"
+			% [str(single), str(first)],
+		failures
+	)
+
+
+## ⑫ 控制器要真的按多锚点建出多个圆点，而不是只建第一个。
+func _validate_multi_anchor_dots(tower: TowerDescent3D, failures: Array[String]) -> void:
+	var player := tower.player
+	if player == null:
+		return
+	var controller := player.interaction_controller
+	if controller == null:
+		return
+	var probe := MultiDotProbe.new()
+	probe.position = player.global_position + Vector3(2.0, 0.0, 0.0)
+	probe.configure("multi_anchor_probe")
+	tower.add_child(probe)
+	for _index in range(8):
+		await get_tree().process_frame
+
+	var dots: Array[Node] = []
+	for child in probe.get_children():
+		if (child as Node).get_script() == DOT_SCRIPT:
+			dots.append(child as Node)
+	_expect(
+		dots.size() == 2,
+		"多锚点 provider 只拿到 %d 个圆点（期望 2 个）—— 控制器没有按锚点表逐个创建" % dots.size(),
+		failures
+	)
+	if dots.size() == 2:
+		var expected := probe.get_interaction_dot_anchors()
+		var matched := 0
+		for dot in dots:
+			for index in range(expected.size()):
+				if (dot as Node3D).global_position.distance_to(expected[index]) < 0.02:
+					matched += 1
+					break
+		_expect(
+			matched == 2,
+			"两个圆点没有各自站在自己的锚点上（匹配 %d/2）" % matched,
+			failures
+		)
+	probe.queue_free()
+	await get_tree().process_frame
 
 
 ## ⑧ 功能词抽取。用例全是场上真实存在的文案，改坏了会直接体现在玩家看到的牌子上。
@@ -421,15 +579,18 @@ func _validate_dots(tower: TowerDescent3D, failures: Array[String]) -> void:
 		failures
 	)
 
-	# ⑧ 按键牌：聚焦那个圆点必须挂出从 prompt 抽出来的功能词。
+	# ⑧ 按键牌：功能词仍从 prompt 抽出（action_verb 是数据，不是画面）。
 	_expect(
 		str(near_dot.get("action_verb", "")) == "搜索",
 		"聚焦圆点没有抽出功能词（action_verb=「%s」）" % str(near_dot.get("action_verb", "")),
 		failures
 	)
+	# 2026-12-02 主人要求：所有交互只留圆点，不再挂「(e) 功能词」文字。
+	# 所以这里断言的是**牌子不出现**（包括聚焦点），功能词仍留在 snapshot 里供探针读。
+	# 恢复文字提示时，把这条改回「文案 == (e) 搜索」即可。
 	_expect(
-		str(near_dot.get("key_hint_text", "")) == "(e) 搜索",
-		"聚焦圆点的按键牌文案不对（「%s」，期望「(e) 搜索」）" % str(near_dot.get("key_hint_text", "")),
+		not bool(near_dot.get("key_hint_visible", false)),
+		"聚焦圆点仍挂着按键牌（「%s」）—— 主人要求只留圆点" % str(near_dot.get("key_hint_text", "")),
 		failures
 	)
 	_expect(

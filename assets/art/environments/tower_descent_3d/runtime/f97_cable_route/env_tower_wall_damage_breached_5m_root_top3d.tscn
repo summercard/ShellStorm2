@@ -1,0 +1,24 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_descent_3d/components/f97_cable_route/env_tower_wall_damage_breached_5m_root_top3d.glb" id="1_visual"]
+
+[node name="TowerWallDamageBreached5m" type="Node3D"]
+metadata/asset_id = "ENV-TOWER-WALL-DAMAGE-BREACHED-5M"
+metadata/asset_version = "v001"
+metadata/asset_family = "tower_h12"
+metadata/variant_parent_id = "ENV-TOWER-WALL-SOLID-5M"
+metadata/variant_axis = "damage_state"
+metadata/variant_value = "breached"
+metadata/source_blend = "res://art_source/environments/tower_descent_3d/source/f97_cable_route/env_tower_wall_damage_breached_5m_optimized_v001.blend"
+metadata/grid_unit_m = 5.0
+metadata/logical_height_m = 12.0
+metadata/visual_height_m = 11.9
+metadata/visual_bounds_size_m = Vector3(5, 11.9, 0.4675)
+metadata/origin_contract = "bottom_center"
+metadata/forward_axis = "+Z"
+metadata/collision_owner = "host_wall_proxy"
+metadata/visual_only = true
+metadata/preserve_authored_palette = true
+metadata/shadow_policy = "cast_and_receive"
+
+[node name="ImportedModel" parent="." instance=ExtResource("1_visual")]

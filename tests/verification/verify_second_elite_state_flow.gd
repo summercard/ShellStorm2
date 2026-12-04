@@ -191,12 +191,12 @@ func verify_confiscation() -> void:
 	dungeon.status_label = label
 	dungeon._inventory = InventoryModule.new(2)
 	dungeon._quick_inventory = InventoryModule.new(2)
-	var item := {"id": "item_ammo_pack", "name": "备弹", "stackable": true, "max_stack": 10}
+	var item := {"id": "item_battery_s", "name": "电池", "stackable": true, "max_stack": 10}
 	dungeon._quick_inventory.put_item_in_empty_slot(0, item, 2)
 	dungeon.confiscate_player_carried_item(null)
-	check(dungeon._quick_inventory.get_item_count("item_ammo_pack") == 2, "Confiscation accepted a different target")
+	check(dungeon._quick_inventory.get_item_count("item_battery_s") == 2, "Confiscation accepted a different target")
 	dungeon.confiscate_player_carried_item(player)
-	check(dungeon._quick_inventory.get_item_count("item_ammo_pack") == 1, "Confiscation must remove exactly one from a stack")
+	check(dungeon._quick_inventory.get_item_count("item_battery_s") == 1, "Confiscation must remove exactly one from a stack")
 	dungeon.confiscate_player_carried_item(player)
 	dungeon.confiscate_player_carried_item(player)
 	check(dungeon._quick_inventory.get_occupied_slots().is_empty(), "Confiscation did not handle an empty loadout")

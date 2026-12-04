@@ -42,7 +42,7 @@ const MAX_LINE_CHARS := 28
 const VANISH_DELAY_SECONDS := 10.0
 const CHEST_NEAR_NPC_M := 1.4
 const NPC_NEAR_PLAYER_M := 2.6
-const SUPPLY_IDS := ["item_health_potion", "item_ammo_pack", "item_battery_s", "special_grenade"]
+const SUPPLY_IDS := ["item_health_potion", "item_battery_s", "special_grenade"]
 ## 业主 2026-11-08 给的连败专属台词与随机池（逐字比对）。
 const EXPECTED_STREAK_2 := [
 	"看见那只僵尸了吗？接下来换你咬它了！",
@@ -272,7 +272,7 @@ func _check_sampling(failures: Array[String]) -> void:
 	_add_to_inventory(inventory, potion, 1)
 	var insured := _make_item("item_health_potion")
 	_add_to_inventory(inventory, insured, 1)
-	_add_to_inventory(inventory, _make_item("item_ammo_pack"), 12)
+	_add_to_inventory(inventory, _make_item("item_battery_s"), 3)
 	_add_to_inventory(inventory, _make_item("item_battery_l"), 1)
 	_add_to_inventory(inventory, _make_item("equipment_backpack_2"), 1)
 	if not insurance.insure_item_direct(insured):
@@ -286,7 +286,7 @@ func _check_sampling(failures: Array[String]) -> void:
 	var run_count := 0
 	var supply_count := 0
 	var allowed_run_ids := [
-		"item_health_potion", "item_ammo_pack", "item_battery_l",
+		"item_health_potion", "item_battery_s", "item_battery_l",
 		"equipment_backpack_2", "weapon_pistol", "weapon_starter_rifle",
 	]
 	var seen := {}

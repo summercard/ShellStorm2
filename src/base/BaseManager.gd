@@ -721,6 +721,43 @@ func _get_runtime_checkpoint_provider() -> Node:
 	return provider as Node if provider is Node and is_instance_valid(provider) else null
 
 
+## 特殊技能只持久化基地选择。行动余量与档案事务分别由原 Owner 管理。
+func get_special_skill_selection() -> String:
+	_ensure_data()
+	return data.special_skill_id
+
+
+func commit_special_skill_selection(skill_id: String, expected_id: String) -> Dictionary:
+	_ensure_data()
+	if not SpecialItemCatalog.contains(skill_id):
+		return {"success": false, "reason": "invalid_skill"}
+	if not _finish_room_writes(true):
+		return {"success": false, "reason": "save_failed"}
+	var digest := FileAccess.get_sha256(save_path) if FileAccess.file_exists(save_path) else ""
+	if digest != _verified_file_digest:
+		var disk := _read_validated_profile()
+		if not disk.is_empty():
+			_apply_loaded_profile(disk)
+		return {"success": false, "reason": "revision_conflict"}
+	if expected_id != data.special_skill_id:
+		return {"success": false, "reason": "revision_conflict"}
+	if skill_id == expected_id:
+		return {"success": true, "reason": "", "duplicate": true}
+	var payload := data._to_dict().duplicate(true)
+	payload["special_skill_id"] = skill_id
+	var result := SaveService.write_profile(save_path, payload, data.save_revision,
+		"special_skill_equip:%s" % skill_id, force_save_failure_for_test, digest, _verified_file_revision, digest)
+	if bool(result.get("stale", false)):
+		var disk := _read_validated_profile()
+		if not disk.is_empty():
+			_apply_loaded_profile(disk)
+		return {"success": false, "reason": "revision_conflict"}
+	if not _accept_write(result):
+		return {"success": false, "reason": "save_failed"}
+	data.special_skill_id = skill_id
+	return {"success": true, "reason": ""}
+
+
 ## — 手电筒模块持久化 —
 const FLASHLIGHT_MODULE_IDS := ["basic", "advanced", "efficient"]
 

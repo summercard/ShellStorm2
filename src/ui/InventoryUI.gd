@@ -705,7 +705,11 @@ func _bind_special_equipment() -> void:
 	var controller: SpecialItemController3D
 	if is_instance_valid(_weapon_owner) and _weapon_owner.has_method("get_special_item_controller"):
 		controller = _weapon_owner.call("get_special_item_controller") as SpecialItemController3D
-	special_equipment_slot.configure(controller)
+	special_equipment_slot.configure(controller, self)
+
+
+func try_close_special_skill_picker() -> bool:
+	return is_instance_valid(special_equipment_slot) and special_equipment_slot.close_picker()
 
 
 func set_backpack_owner(owner: Node) -> void:
@@ -733,6 +737,11 @@ func set_quick_item_assignments(item_ids: Array[String]) -> void:
 ## 显示/隐藏背包面板
 func _set_inventory_panel_visibility(visible: bool) -> void:
 	var was_visible := is_inventory_open()
+	if is_instance_valid(special_equipment_slot):
+		if visible:
+			special_equipment_slot.refresh_context()
+		else:
+			special_equipment_slot.close_picker(false)
 	if backdrop:
 		backdrop.visible = visible
 	if inventory_shell:
@@ -975,7 +984,13 @@ func _input(event: InputEvent) -> void:
 		return
 	if get_tree().paused:
 		return
+	var key_event := event as InputEventKey
+	if key_event != null and key_event.echo:
+		return
 	if is_inventory_open() and (event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE)):
+		if try_close_special_skill_picker():
+			get_viewport().set_input_as_handled()
+			return
 		if _drag_feedback_active:
 			_drag_cancelled = true
 			if inventory_grid != null:
@@ -986,11 +1001,6 @@ func _input(event: InputEvent) -> void:
 			set_inventory_panel_open(false)
 		get_viewport().set_input_as_handled()
 		return
-	var key_event := event as InputEventKey
-	# A held I/Tab key emits echo events. Treating those as fresh actions can open
-	# the inventory and immediately close it again before the player sees it.
-	if key_event != null and key_event.echo:
-		return
 	# 拖拽棋盘物品时用 R 旋转 90°；不占用未拖拽状态下的换弹逻辑。
 	if key_event != null and key_event.pressed and not key_event.echo and _drag_feedback_active and _drag_source_kind in ["inventory", "insurance"] and (key_event.keycode == KEY_R or key_event.physical_keycode == KEY_R):
 		_drag_rotation = (_drag_rotation + 1) % 4
@@ -999,11 +1009,13 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	var inventory_pressed := event.is_action_pressed("ui_inventory")
+	# In the nested skill picker Tab must reach native focus navigation, not toggle the backpack.
+	var tab_toggles_inventory := accept_tab_shortcut and (not is_instance_valid(special_equipment_slot) or not special_equipment_slot.is_picker_open())
 	if key_event != null and key_event.pressed and not key_event.echo:
 		inventory_pressed = inventory_pressed or key_event.keycode == KEY_I or key_event.physical_keycode == KEY_I
-		if accept_tab_shortcut:
+		if tab_toggles_inventory:
 			inventory_pressed = inventory_pressed or key_event.keycode == KEY_TAB
-	if accept_tab_shortcut:
+	if tab_toggles_inventory:
 		inventory_pressed = inventory_pressed or event.is_action_pressed("ui_tab")
 	if inventory_pressed:
 		# 整段演出（基地战败救援等）期间按 I 不理会：那时玩家该看戏，
@@ -1725,6 +1737,8 @@ func _show_item_hover_card(item: Dictionary, count: int = 1) -> void:
 		item_hover_body.text = "背包装备 / %s\n装备后增加 %d 个物品格\n%s\n\n左键或拖入背包槽装备" % [
 			item.get("rarity", "common"), int(item.get("extra_slots", 0)), item.get("description", ""),
 		]
+	elif str(item.get("type", "")) == "special_item" and SpecialItemCatalog.contains(str(item.get("id", ""))):
+		item_hover_body.text = "旧物资 · 可回收\n不提供特殊技能次数。请在99F基地点击特殊技能槽装配。"
 	else:
 		item_hover_body.text = "%s / %s\n%s\n\n拖拽：换位或丢弃到地面" % [
 			item.get("type", "物品"), item.get("rarity", "common"), item.get("description", ""),

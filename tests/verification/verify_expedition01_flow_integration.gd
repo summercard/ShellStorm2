@@ -193,10 +193,13 @@ func _ready() -> void:
 	check(int(tower.get_encounter_event_snapshot(id).get("dropped", -1)) == 0, "03全部已实到批次不得被截止作废")
 	await get_tree().process_frame
 	await get_tree().process_frame
-	# 正式链路自证：清房时 `_mark_room_cleared` 会 deferred 落箱，不能靠测试手动补调才算通过。
-	# 业主报告的就是「地上没有箱子」，所以这一条必须在手动补调之前成立。
-	check(room03.find_chest_by_id("drop_room_03") != null, "03清房未自动落箱（只能靠手动补调）")
-	tower._ensure_room_clear_drop(room03)
+	# 2026-12-02：普通箱改由**进房**点位结算，清房不再落箱（业主口径）。
+	# 本用例验的是「清房结算账 + 箱子唯一实例 + 读档恢复」，**不验出箱概率** ——
+	# 概率分支由 `verify_expedition03_clear_drop_rooms` 的 B 段覆盖。
+	# 因此这里把该房计划强制成 `spot_chest`，再走一次正式进房入口补齐。
+	_force_spot_chest_for(room03)
+	tower._ensure_room_spot_chest(room03)
+	check(room03.find_chest_by_id("drop_room_03") != null, "03点位箱未落地")
 	var chest := room03.find_chest_by_id("drop_room_03")
 	var chest_count := 0
 	for candidate in get_tree().get_nodes_in_group("treasure_chest_3d"):
@@ -208,7 +211,7 @@ func _ready() -> void:
 	check(tower._restore_runtime_world_save_snapshot(settled), "03清房及箱子正式恢复失败")
 	tower._encounter_event_director.tick(40.0)
 	for _retry in 3:
-		tower._ensure_room_clear_drop(room03)
+		tower._ensure_room_spot_chest(room03)
 	await get_tree().process_frame
 	var restored_chest_count := 0
 	for candidate in get_tree().get_nodes_in_group("treasure_chest_3d"):
@@ -339,9 +342,9 @@ func verify_countdown_room(room_id: String, expect: Dictionary) -> void:
 	check(int(tower._alive_by_room.get(room.room_id, -1)) == 0 and enemies(room).is_empty(), "%s 清房实体/存活账未归零" % room_id)
 	var is_event_room := room.room_type == "EVENT"
 	if is_event_room:
-		# 双职房：终端未结算 ⇒ 不许清房、不许解封、不许出箱。
+		# 双职房：终端未结算 ⇒ 不许清房、不许解封。
+		# 箱子不再与终端/清房绑定（2026-12-02 进房点位制），这里只查状态，不查箱。
 		check(not room.cleared and tower._room_is_sealed(room.room_id), "%s 终端未结算就清房解封" % room_id)
-		check(room.find_chest_by_id("drop_%s" % room_id) == null, "%s 终端未结算就落箱" % room_id)
 		var station := room.ensure_required_service_station()
 		check(station != null, "%s 正式终端缺失" % room_id)
 		if station != null:
@@ -351,18 +354,26 @@ func verify_countdown_room(room_id: String, expect: Dictionary) -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	check(room.cleared and not tower._room_is_sealed(room.room_id), "%s 收口后未清房或仍封门" % room_id)
-	check(room.find_chest_by_id("drop_%s" % room_id) != null, "%s 清房未自动落箱" % room_id)
+	# 2026-12-02：普通箱改由**进房**点位结算，清房不再落箱。本段验「唯一实例 + 读档不丢」，
+	# 先把计划强制成点位箱再走正式入口；出箱概率由 verify_expedition03_clear_drop_rooms 覆盖。
+	_force_spot_chest_for(room)
+	tower._ensure_room_spot_chest(room)
+	check(room.find_chest_by_id("drop_%s" % room_id) != null, "%s 点位箱未落地" % room_id)
 	var chest_count := 0
 	for candidate in get_tree().get_nodes_in_group("treasure_chest_3d"):
 		if room.is_ancestor_of(candidate) and not candidate.is_queued_for_deletion():
 			chest_count += 1
-	check(chest_count == 1, "%s 清房宝箱数应为 1，实际 %d" % [room_id, chest_count])
+	check(chest_count == 1, "%s 宝箱数应为 1，实际 %d" % [room_id, chest_count])
 	check(tower._clear_drop_settled.has(room.room_id), "%s 清房奖励未结算" % room_id)
 	var settled := disk_round_trip(tower.build_runtime_save_snapshot())
 	check(tower._restore_runtime_world_save_snapshot(settled), "%s 清房及箱子恢复失败" % room_id)
 	await get_tree().process_frame
 	check(room.cleared and not tower._room_is_sealed(room.room_id) and enemies(room).is_empty(), "%s 恢复后重封门/重刷" % room_id)
-	check(room.find_chest_by_id("drop_%s" % room_id) != null, "%s 恢复后丢箱" % room_id)
+	var restored_chests := 0
+	for candidate in get_tree().get_nodes_in_group("treasure_chest_3d"):
+		if room.is_ancestor_of(candidate) and not candidate.is_queued_for_deletion():
+			restored_chests += 1
+	check(restored_chests == 1 and room.find_chest_by_id("drop_%s" % room_id) != null, "%s 恢复后丢箱或双箱：%d" % [room_id, restored_chests])
 	print("FLOW_INTEGRATION_COUNTDOWN room=%s stages=%s cap=%d batches=%s survivors=%d spawned=%d cleared=true chest=1" % [room_id, str(stages), cap, str(batches), survivors, spawned_at_deadline])
 
 func verify_event_handler_orders() -> void:
@@ -490,7 +501,7 @@ func verify_partial_delivery() -> void:
 	var room := DungeonRoom3D.new()
 	room.room_id = "flow_integration_delivery"
 	add_child(room)
-	var drop := {"kind": "none", "grants": [{"item_id": "item_ammo_pack", "count": 200}, {"item_id": "item_health_potion", "count": 1}], "additional_weapon": {"weapon_id": "weapon_rifle", "grade": "purple", "bullet_module_id": "mod_bullet_standard"}}
+	var drop := {"kind": "none", "grants": [{"item_id": "item_battery_s", "count": 1}, {"item_id": "item_health_potion", "count": 1}], "additional_weapon": {"weapon_id": "weapon_rifle", "grade": "purple", "bullet_module_id": "mod_bullet_standard"}}
 	host._apply_clear_drop(room, drop, "flow_integration_partial")
 	check(host.delivered.size() == 1 and not host._clear_drop_settled.has(room.room_id), "部分失败提前结算或重复交付")
 	var world := {}
@@ -579,12 +590,41 @@ func verify_box_queue() -> void:
 		check(enemies(room)[0].get_persistent_id() == "flow_integration:box_wait", "延迟怪重掷身份")
 	clear_live(room)
 
+
+## 把该房的冻结计划强制成点位箱（本用例只验落地与幂等，不验出箱概率）。
+## 概率分支由 `verify_expedition03_clear_drop_rooms` 覆盖；这里若拿到 `none` 计划，
+## 幂等账会直接把后续调用短路，所以必须同时清掉已结算的交付账。
+func _force_spot_chest_for(room: DungeonRoom3D) -> void:
+	var plans: Dictionary = tower._clear_drop_plans
+	var plan: Dictionary = (plans.get(room.room_id, {}) as Dictionary).duplicate(true)
+	plan["kind"] = "spot_chest"
+	plan["spot_index"] = 0
+	var chest: Dictionary = (plan.get("chest", {}) as Dictionary).duplicate(true)
+	if chest.is_empty():
+		chest = {
+			"id": "drop_%s" % room.room_id,
+			"chest_tier": "normal",
+			"quality": "common",
+			"reward_pool_id": "loot_floor_1_2",
+			"drop_count": 2,
+			"source_room_id": room.room_id,
+			"fate_card_chance": 0.0,
+		}
+	plan["chest"] = chest
+	plans[room.room_id] = plan
+	(tower._clear_drop_settled as Dictionary).erase(room.room_id)
+	(tower._clear_drop_delivery as Dictionary).erase(room.room_id)
+
 func verify_rewards() -> void:
 	var room := tower._room_by_id["room_07"] as DungeonRoom3D
+	# 2026-12-02：普通箱在**进房**结算。要验「落地与幂等」，必须在进房**之前**冻结点位箱计划 ——
+	# 否则进房那次会按 33% 掷成 `none`，或者先结算一次、下面再手动补一次就变成双发
+	# （实测 400 弹药 / 2 血包 / 2 把枪，正是这条顺序踩出来的）。
+	_force_spot_chest_for(room)
 	await enter(room)
 	clear_live(room)
 	room.cleared = true
-	tower._ensure_room_clear_drop(room)
+	tower._ensure_room_spot_chest(room)
 	check(tower._clear_drop_settled.has(room.room_id), "07追加奖励未完成")
 	var ledger := tower._clear_drop_delivery.get(room.room_id, {}) as Dictionary
 	for channel in ["chest", "grants", "additional_weapon", "item"]:
@@ -593,21 +633,21 @@ func verify_rewards() -> void:
 	for pickup in get_tree().get_nodes_in_group("ground_loot_3d"):
 		if room.is_ancestor_of(pickup):
 			pickups.append(pickup)
-	var ammo := 0
+	var batteries := 0
 	var potions := 0
 	var guns := 0
 	for pickup: GroundLootPickup3D in pickups:
 		var item := pickup.item_data
-		if str(item.get("id", "")) == "item_ammo_pack":
-			ammo += int(item.get("count", 0))
+		if str(item.get("id", "")) == "item_battery_s":
+			batteries += int(item.get("count", 0))
 		if str(item.get("id", "")) == "item_health_potion":
 			potions += int(item.get("count", 0))
 		if str(item.get("id", "")) == "weapon_rifle":
 			guns += 1
 			check(str(item.get("drop_grade", "")) == "purple", "07不是紫枪")
 			check(str(item).contains("mod_bullet_standard"), "07不是标准弹")
-	check(ammo == 200 and potions == 1 and guns == 1, "07小包/枪实际数量错误 %d/%d/%d" % [ammo, potions, guns])
-	tower._ensure_room_clear_drop(room)
+	check(batteries == 1 and potions == 1 and guns == 1, "07小包/枪实际数量错误 %d/%d/%d" % [batteries, potions, guns])
+	tower._ensure_room_spot_chest(room)
 	var count := 0
 	for pickup in get_tree().get_nodes_in_group("ground_loot_3d"):
 		if room.is_ancestor_of(pickup):
@@ -616,7 +656,7 @@ func verify_rewards() -> void:
 	check(room.get_persistent_detail_state("treasure_chests").size() == 1, "07双箱")
 	var reward_save := disk_round_trip(tower.build_runtime_save_snapshot())
 	check(tower._restore_runtime_world_save_snapshot(reward_save), "07实际奖励读档失败")
-	tower._ensure_room_clear_drop(room)
+	tower._ensure_room_spot_chest(room)
 	var after_restore := 0
 	for pickup in get_tree().get_nodes_in_group("ground_loot_3d"):
 		if room.is_ancestor_of(pickup) and not pickup.is_queued_for_deletion():
@@ -754,7 +794,9 @@ func verify_legacy_reward_migration() -> void:
 		var config := drop.get("chest", {}) as Dictionary
 		check(not bool(config.get("fate_common_offer", false)), "旧档补新普通候选保底")
 		if room_id != "boss":
-			check(float(config.get("fate_card_chance", 0.3)) == 0.3, "旧箱改为必给命运凭据")
+			# 2026-12-02 起宝箱不再产命运卡：旧档迁移出来的箱子也必须写 0，
+			# 缺键按 0 处理（`ChestRewardService.FATE_CHANCE = 0`），不能回到旧的 30%。
+			check(float(config.get("fate_card_chance", 0.0)) == 0.0, "旧箱被恢复成会掉命运卡")
 		for item: Dictionary in config.get("guaranteed_items", []):
 			check(not item.has("bullet_module_id"), "旧首枪被强制标准弹")
 			if str(item.get("item_id", "")).begins_with("weapon_"):
@@ -770,10 +812,17 @@ func verify_legacy_reward_migration() -> void:
 	check(tower._restore_runtime_world_save_snapshot(settled) and tower._clear_drop_settled.has("room_10"), "旧settled账被清掉")
 	check(tower._restore_runtime_world_save_snapshot(legacy), "迁移矩阵恢复失败")
 	var ordinary := tower._room_by_id["room_10"] as DungeonRoom3D
+	# 迁移矩阵把已清房的账标成「已兑现」（旧档确实交付过）；要验「旧箱还能落地」，
+	# 必须显式清掉这本账，否则 `_ensure_room_spot_chest()` 会按幂等直接短路。
+	(tower._clear_drop_settled as Dictionary).erase(ordinary.room_id)
+	(tower._clear_drop_delivery as Dictionary).erase(ordinary.room_id)
 	await enter(ordinary)
 	clear_live(ordinary)
 	ordinary.cleared = true
-	tower._ensure_room_clear_drop(ordinary)
+	# 2026-12-02：`_ensure_room_clear_drop()` 已随「清房不再掉普通箱」退役。
+	# 旧档冻结的 `kind == "chest"` 计划仍由进房点位入口走同一条 `_apply_clear_drop()` 交付，
+	# 所以这里改走 `_ensure_room_spot_chest()` —— 它正是旧箱在现口径下的唯一交付入口。
+	tower._ensure_room_spot_chest(ordinary)
 	check(ordinary.find_chest_by_id("drop_room_10") != null, "旧未清普通房原箱缺失")
 	var delivered := tower._clear_drop_delivery.get(ordinary.room_id, {}) as Dictionary
 	check((delivered.get("grants_pending", []) as Array).is_empty() and (delivered.get("additional_weapon_pending", []) as Array).is_empty(), "旧普通房追加新奖励")

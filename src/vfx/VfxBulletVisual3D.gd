@@ -83,6 +83,7 @@ var _pulse_phase := 0.0
 ## 所以「敌方子弹改成公告板」的主战场在这里 —— 只改 `VfxBulletBody3D` 是改错了地方。
 var _billboard := false
 var _billboard_icon_scale := GameDesignConfig.ENEMY_BULLET_ICON_SCALE
+var _billboard_round := false
 var _suppress_body_light := false
 var _has_configuration := false
 var _icon: BulletBillboardIcon3D
@@ -95,6 +96,7 @@ func _ready() -> void:
 			"billboard": _billboard,
 			"suppress_body_light": _suppress_body_light,
 			"billboard_icon_scale": _billboard_icon_scale,
+			"billboard_round": _billboard_round,
 		})
 
 
@@ -207,11 +209,11 @@ func _apply_billboard_mode() -> void:
 		_trail.visible = false
 
 
-## 图标世界尺寸：核心直径 **严格等于判定球直径**（上一轮「所见即所中」的延伸）。
+## 以原弹体尺寸为基准，面片缩放与形状只作用于显示。
 func _apply_icon_scale() -> void:
 	if _icon == null:
 		return
-	_icon.set_hit_diameter(BulletBillboardIcon3D.HIT_RADIUS_M * 2.0 * _base_scale, _billboard_icon_scale)
+	_icon.configure_shape(BulletBillboardIcon3D.HIT_RADIUS_M * 2.0 * _base_scale, _billboard_icon_scale, _billboard_round)
 
 
 func configure(color: Color, size: float = 1.0, context: Dictionary = {}) -> void:
@@ -219,6 +221,7 @@ func configure(color: Color, size: float = 1.0, context: Dictionary = {}) -> voi
 	_base_scale = size
 	_billboard = bool(context.get("billboard", false))
 	_billboard_icon_scale = float(context.get("billboard_icon_scale", GameDesignConfig.ENEMY_BULLET_ICON_SCALE))
+	_billboard_round = bool(context.get("billboard_round", false))
 	_suppress_body_light = bool(context.get("suppress_body_light", false))
 	_has_configuration = true
 	_apply_light_state()

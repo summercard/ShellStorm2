@@ -652,11 +652,11 @@ func verify_health_potion(elite: Enemy3D) -> void:
 func verify_rent(elite: Enemy3D) -> void:
 	tower._inventory.clear_all()
 	tower._quick_inventory.clear_all()
-	var item := {"id": "item_ammo_pack", "name": "验证备弹", "stackable": true, "max_stack": 10, "custom_marker": "preserve_metadata"}
+	var item := {"id": "item_battery_s", "name": "验证电池", "stackable": true, "max_stack": 10, "custom_marker": "preserve_metadata"}
 	tower._inventory.put_item_in_empty_slot(0, item, 3)
 	GameManager.currency = 107
 	check(tower.collect_elite_rent(elite, tower.player, "item"), "Item rent did not commit")
-	check(tower._inventory.get_item_count("item_ammo_pack") == 2, "Item rent did not remove exactly one")
+	check(tower._inventory.get_item_count("item_battery_s") == 2, "Item rent did not remove exactly one")
 	var record := EliteRosterService.get_record(ID)
 	check(record.stolen_items.size() == 1 and record.stolen_items[0].item.custom_marker == "preserve_metadata", "Own elite archive lost full stolen item")
 	check(tower.collect_elite_rent(elite, tower.player, "currency") and GameManager.currency == 97, "Currency rent is not floor(10 percent)")

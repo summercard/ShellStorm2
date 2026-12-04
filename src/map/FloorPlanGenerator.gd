@@ -1102,15 +1102,7 @@ static func _clear_reward_spec_for(kind: String, cfg: Dictionary) -> Dictionary:
 				"draws": 1,
 				"options": options,
 			})
-	# ② 弹药独立判定（原作：清房单独掷一次，一层 6%；不是逐只怪掉）。
-	var ammo := cfg.get("ammo", {}) as Dictionary
-	if not ammo.is_empty():
-		entries.append({
-			"kind": "item",
-			"item_id": str(ammo.get("item_id", "item_ammo_pack")),
-			"count": ammo.get("count", 1),
-			"chance": clampf(float(ammo.get("chance", 1.0)), 0.0, 1.0),
-		})
+	# ② 弹药独立判定：2026-12-03 退役。通用弹药不再作为掉落物，备弹跟枪走。
 	if entries.is_empty():
 		return {}
 	# ⛔ **不能带 `spec_id`**：`RewardSpec.normalize_ref()` 先看 `spec_id`，

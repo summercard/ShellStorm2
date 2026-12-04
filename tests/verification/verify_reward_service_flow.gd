@@ -50,13 +50,13 @@ func _ready() -> void:
 	_case_negative_controls()
 	_case_monster_drop_table()
 	_case_monster_drop_empty_table_gold_only()
-	_case_normal_ammo_range()
+	_case_no_ammo_drops()
 	_case_runtime_coordinator()
 	_case_sink_delivery_confirmation()
 	_case_forced_bullet_stream()
 
 	if _failures.is_empty():
-		print("REWARD_SERVICE_FLOW_OK: registry gate, reproducibility, four dispatch sources, override chain, rejection paths, weighted/independent math, normal ammo range, truncation and negative controls pass")
+		print("REWARD_SERVICE_FLOW_OK: registry gate, reproducibility, four dispatch sources, override chain, rejection paths, weighted/independent math, no universal ammo drops, truncation and negative controls pass")
 		get_tree().quit(0)
 		return
 	for failure in _failures:
@@ -183,7 +183,7 @@ func _case_monster_drop_table() -> void:
 	_expect(physical == 2, "关卡表独立判定命中两件时必须保留 2 个实物，实际 %d" % physical)
 	_expect(currency == 1, "关卡表的金币公式应产出并合并为 1 个金币球")
 	_expect(currency_amount == 3, "floor=1 时金币公式 2+floor*1 应等于 3")
-	var room_override := coordinator.resolve_kill({"kill": {"entries": [{"kind": "item", "item_id": "item_ammo_pack", "count": 9}]}}, {
+	var room_override := coordinator.resolve_kill({"kill": {"entries": [{"kind": "item", "item_id": "item_health_potion", "count": 9}]}}, {
 		"enemy_type": "ranged_caster", "floor": 1, "loot_table": "loot_floor_1_2",
 	}, "drop_table:room_override")
 	_expect(str(room_override.get("spec_id", "")).begins_with("inline:reward_plan.room.kill"), "房间 kill 必须覆盖关卡怪物表")
@@ -262,71 +262,24 @@ func _case_monster_drop_empty_table_gold_only() -> void:
 	_expect(strict_items == 0, "未开 variant_legacy_fallback 时强化怪同样不掉物品，实际 %d 件" % strict_items)
 
 
-func _case_normal_ammo_range() -> void:
+func _case_no_ammo_drops() -> void:
 	_reset()
-	# 2026-09-27 数值调整：普通怪备弹由 3–8 上调为 30–50（概率 0.34 不变）；
-	# 精英 / Boss 仍是 8–16。
-	#
-	# 判据分两层，缺一层都不成立：
-	#  ① 规格层：直接读 `MonsterInjector.drop_spec_for` 的备弹条目区间 —— 这才是常量的唯一消费点。
-	#  ② 运行层：真跑覆盖链，证明运行时会产出 ≥30 发的备弹。
-	# ⚠️ 不能把「所有 item_ammo_pack 掉落都 ≥30」当判据：普通怪另有 26% 的**池**抽取，
-	# 池里的 `item_ammo_pack` 是「1 件 = 1 发」的地面单件（`RewardService._resolve_pool_entry`
-	# 固定 `count = 1`）。池抽到弹药、而 34% 备弹加成没中时，玩家确实只拿 1 发 —— 那是既有的
-	# 池语义，不是本次调整的产物；把它写进断言会让这条用例长期假红。
+	# 2026-12-03：通用弹药退役，怪物/宝箱/保底都不再产 `item_ammo_pack`。
 	var injector := load("res://src/map/MonsterInjector.gd")
-	var normal_spec := injector.drop_spec_for("ambusher", "normal", 0, 1) as Dictionary
-	var normal_ammo := _ammo_entry_of(normal_spec)
-	_expect(not normal_ammo.is_empty(), "普通怪的兜底公式必须带备弹条目")
-	if not normal_ammo.is_empty():
-		var normal_count := normal_ammo.get("count", {}) as Dictionary
-		_expect(int(normal_count.get("min", 0)) == 30, "普通怪备弹下限应为 30 发，实际 %s" % str(normal_count))
-		_expect(int(normal_count.get("max", 0)) == 50, "普通怪备弹上限应为 50 发，实际 %s" % str(normal_count))
-		_expect(
-			is_equal_approx(float(normal_ammo.get("chance", 0.0)), 0.34),
-			"普通怪备弹概率应保持 0.34，实际 %s" % str(normal_ammo.get("chance", ""))
-		)
-	var elite_spec := injector.drop_spec_for("melee_chaser", "elite", 0, 2) as Dictionary
-	var elite_ammo := _ammo_entry_of(elite_spec)
-	_expect(not elite_ammo.is_empty(), "精英的兜底公式必须带备弹条目")
-	if not elite_ammo.is_empty():
-		var elite_count := elite_ammo.get("count", {}) as Dictionary
-		_expect(int(elite_count.get("min", 0)) == 8, "精英备弹下限应保持 8 发，实际 %s" % str(elite_count))
-		_expect(int(elite_count.get("max", 0)) == 16, "精英备弹上限应保持 16 发，实际 %s" % str(elite_count))
-
+	for tier in ["normal", "elite", "boss"]:
+		var spec := injector.drop_spec_for("melee_chaser", tier, 0, 2) as Dictionary
+		_expect(_ammo_entry_of(spec).is_empty(), "%s 掉落规格仍带通用弹药条目" % tier)
 	var coordinator := _RUNTIME_COORDINATOR.new()
-	coordinator.configure(20260927)
-	var bonus_min := 1 << 30
-	var bonus_max := -1
-	var bonus_samples := 0
+	coordinator.configure(20261203)
+	var ammo_hits := 0
 	for index in 240:
 		var report := coordinator.resolve_kill({}, {
 			"enemy_type": "ambusher", "floor": 1, "loot_table": "loot_floor_1_2",
-		}, "ammo_range:normal_%d" % index)
+		}, "no_ammo:normal_%d" % index)
 		for value in _SINK.materialize_ground_items(report.get("grants", [])):
-			var item := value as Dictionary
-			if str(item.get("id", "")) != "item_ammo_pack":
-				continue
-			var count := int(item.get("count", 0))
-			if count < 30:
-				# 池抽到「1 发」的既有单件语义，不计入加成区间样本。
-				continue
-			bonus_samples += 1
-			bonus_min = mini(bonus_min, count)
-			bonus_max = maxi(bonus_max, count)
-	_expect(bonus_samples > 0, "运行链必须真的产出 30 发档的备弹加成，实测样本 0")
-	_expect(
-		bonus_samples == 0 or bonus_min >= 30,
-		"备弹加成下限应为 30 发，实测最小 %d" % bonus_min
-	)
-	_expect(
-		bonus_samples == 0 or bonus_max <= 50,
-		"备弹加成上限应为 50 发，实测最大 %d" % bonus_max
-	)
-	_expect(
-		bonus_max > 8,
-		"普通怪备弹已由 3–8 上调为 30–50，实测最大仅 %d 说明常量被改回去了" % bonus_max
-	)
+			if str((value as Dictionary).get("id", "")) == "item_ammo_pack":
+				ammo_hits += 1
+	_expect(ammo_hits == 0, "运行链仍产出 %d 件通用弹药" % ammo_hits)
 
 
 ## 取规格里 `item_ammo_pack` 那一条 entry（顶层或嵌套都找得到）。
@@ -349,11 +302,11 @@ func _case_runtime_coordinator() -> void:
 		_signature(first.get("grants", [])) == _signature(second.get("grants", [])),
 		"运行时协调器必须按 run seed + event id 确定性解析"
 	)
-	var fixed := coordinator.resolve_fixed_item("item_ammo_pack", 300, "guaranteed_loadout_ammo")
-	_expect(bool(fixed.get("ok", false)), "保底备弹必须走统一规格解析")
+	var fixed := coordinator.resolve_fixed_item("item_health_potion", 3, "fixed_item_probe")
+	_expect(bool(fixed.get("ok", false)), "固定物品必须走统一规格解析")
 	_expect(
-		int(((_SINK.materialize_ground_items(fixed.get("grants", [])) as Array)[0] as Dictionary).get("count", 0)) == 300,
-		"保底备弹统一解析后应保留真实发数"
+		int(((_SINK.materialize_ground_items(fixed.get("grants", [])) as Array)[0] as Dictionary).get("count", 0)) == 3,
+		"固定物品统一解析后应保留真实数量"
 	)
 	var kill := coordinator.resolve_kill({}, {
 		"enemy_type": "melee_chaser", "floor": 1, "loot_table": "loot_floor_1_2",
@@ -381,7 +334,7 @@ func _case_runtime_coordinator() -> void:
 
 func _case_sink_delivery_confirmation() -> void:
 	var host := SinkHost.new()
-	var item := ItemRegistry.get_instance().get_item("item_ammo_pack")
+	var item := ItemRegistry.get_instance().get_item("item_health_potion")
 	var weapon := ItemRegistry.get_instance().get_item("weapon_sprinkler")
 	weapon["weapon_instance_id"] = "reward-weapon-instance"
 	weapon = WeaponInstance.ensure_weapon_item(weapon)
@@ -396,8 +349,8 @@ func _case_sink_delivery_confirmation() -> void:
 		second_weapon_id = str(((weapon_grants[1] as Dictionary).get("item", {}) as Dictionary).get("weapon_instance_id", ""))
 	_expect(weapon_grants.size() == 2 and not first_weapon_id.is_empty() and first_weapon_id != second_weapon_id, "固定奖励 count=2 必须生成两把不同实例的枪")
 	var grants := [
-		{"kind": "item", "item_id": "item_ammo_pack", "item": item, "count": 1, "sink": "ground"},
-		{"kind": "item", "item_id": "item_ammo_pack", "item": item, "count": 1, "sink": "inventory"},
+		{"kind": "item", "item_id": "item_health_potion", "item": item, "count": 1, "sink": "ground"},
+		{"kind": "item", "item_id": "item_health_potion", "item": item, "count": 1, "sink": "inventory"},
 		{"kind": "currency", "currency_id": "extraction_points", "amount": 10, "sink": "wallet"},
 	]
 	var rejected := _SINK.apply(host, _SINK.plan(grants))

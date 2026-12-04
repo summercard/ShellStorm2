@@ -1,0 +1,115 @@
+{
+  "schema": "shellstorm2.component_manifest",
+  "asset_id": "ENV-TOWER-WALL-DAMAGE-RUPTURED-5M",
+  "name": "塔楼通用实墙·深断裂",
+  "slug": "env_tower_wall_damage_ruptured_5m",
+  "version": "v001",
+  "block_id": "stairs",
+  "component_family": "wall_damage",
+  "variant_axis": "damage_state",
+  "variant_value": "ruptured",
+  "variant_reason": "deep diagonal rupture cut into both front armor and substrate, leaving a continuous rear skin and ribbed interior; no decorative patch",
+  "scope": "room_type_local",
+  "serves_room_types": [
+    "97F north maintenance corridor"
+  ],
+  "source_parent_asset_id": "ENV-TOWER-WALL-SOLID-5M",
+  "source_parent_blend": "art_source/environments/tower_descent_3d/source/wall_height12/env_tower_wall_solid_5m_source_v004.blend",
+  "source_parent_sha256": "d772aad932ef1355d0fc9484b9dc5555d1b7ef67110b3f87aa1af6886990c99f",
+  "collection": "02_游戏输出_独立资产包_v001",
+  "root_object": "ENV_TOWER_WALL_DAMAGE_RUPTURED_5M",
+  "source_blend": "art_source/environments/tower_descent_3d/source/f97_cable_route/env_tower_wall_damage_ruptured_5m_source_v001.blend",
+  "optimized_blend": "art_source/environments/tower_descent_3d/source/f97_cable_route/env_tower_wall_damage_ruptured_5m_optimized_v001.blend",
+  "glb": "assets/art/environments/tower_descent_3d/components/f97_cable_route/env_tower_wall_damage_ruptured_5m_root_top3d.glb",
+  "prefab": "assets/art/environments/tower_descent_3d/runtime/f97_cable_route/env_tower_wall_damage_ruptured_5m_root_top3d.tscn",
+  "source_sha256": "0b25abe7749624585e398fa7434ccbcf2dc6cf62faa9bcc1f34cba113d43bd3c",
+  "optimized_sha256": "948abb3b1cb8ceac088cce5fd6f5076d6aaeea9ee652312ff0298664db884ff0",
+  "glb_sha256": "14b3e394c83015f41d9c555813ab64f28ffaccb367dd530d08c30e53babe62aa",
+  "bounds_size_m": [
+    5.0,
+    11.9,
+    0.4675
+  ],
+  "bbox_min_blender_xyz_m": [
+    -2.5,
+    -0.3175,
+    0.0
+  ],
+  "bbox_max_blender_xyz_m": [
+    2.5,
+    0.15,
+    11.9
+  ],
+  "dimensions_blender_xyz_m": [
+    5.0,
+    0.4675,
+    11.9
+  ],
+  "front_axis": "+Z",
+  "local_origin": [
+    0,
+    0,
+    0
+  ],
+  "allowed_rotations_y_deg": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "logical_height_m": 12.0,
+  "wall_proxy_thickness_m": 0.3,
+  "collision_owner": "host wall proxy",
+  "collision_method": "none in visual prefab; reuse existing 5 x 12 x 0.30 m body",
+  "material_roles": [
+    "01_精工金属_紫色骨架",
+    "02_细腻哑光_青绿大面",
+    "03_清漆反光_紫粉点缀"
+  ],
+  "palette": "assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png",
+  "palette_uv_layer": "PaletteUV",
+  "emissive": false,
+  "source_geometry": {
+    "base_triangles": 5319,
+    "protected_parent_triangles": 3940,
+    "parent_triangles_cut": 1082,
+    "retained_fragments": 718,
+    "unchanged_near_cut_triangles": 256,
+    "degenerate_parent_triangles_removed": 11,
+    "amber_lens_triangles_removed": 30,
+    "new_fracture_triangles": 1022,
+    "sample_xz_m": [
+      -0.2,
+      2.66
+    ],
+    "sample_front_y_before_after_m": [
+      -0.204,
+      0.088
+    ],
+    "unbroken_rear_skin": true,
+    "unaffected_parent_triangles_checked": 3940
+  },
+  "optimization": {
+    "source_version": "v001",
+    "optimized_version": "v001",
+    "source_sha256_before": "0b25abe7749624585e398fa7434ccbcf2dc6cf62faa9bcc1f34cba113d43bd3c",
+    "source_sha256_after": "0b25abe7749624585e398fa7434ccbcf2dc6cf62faa9bcc1f34cba113d43bd3c",
+    "triangles_before": 5936,
+    "triangles_after": 5812,
+    "triangles_exported": 5812,
+    "triangle_budget": null,
+    "reduction_ratio": 0.020889487870619946,
+    "vertices_before": 17808,
+    "vertices_after": 5240,
+    "cleanup": {
+      "merged_vertex_corners": 12196,
+      "triangles_collapsed_at_weld": 34,
+      "exact_duplicate_triangles": 90
+    },
+    "operations": [
+      "weld coincident vertices at one micrometer; preserve per-corner normals and palette UV",
+      "reject degenerate and duplicate triangles; retain shadow and intact join/rear faces"
+    ],
+    "uv_policy": "original valid swatch islands survive; new or clipped triangles use safe in-cell islands"
+  }
+}

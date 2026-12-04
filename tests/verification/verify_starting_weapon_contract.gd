@@ -17,32 +17,22 @@ extends Node
 ##
 ## `_probe_completed` 是防假绿哨兵：脚本中途出错会静默中断本函数并留下空失败表。
 
-## 2026-10-30 业主：「初始武器从步枪改成豌豆手枪」。前一任 `bp_starter_rifle` 转入
-## `_check_retired_factory_guns()` 的回归哨兵（仍是正式内容，只是不再白送）。
+## 2026-12-03 业主：先换初始步枪，当日再定「还是用原来的豌豆手枪，射速提高一倍、弹夹 20 发」
+## ⇒ 出厂枪回到 `bp_pistol`。本轮同时把射速 2.3 → **4.6**、弹匣 10 → **20**。
 const EXPECTED_CONTENT_ID := "weapon_pistol"
 const EXPECTED_ASSEMBLY_ID := "bp_pistol"
 const EXPECTED_NODE_NAME := "GunBody_Pistol"
 const EXPECTED_DISPLAY_NAME := "豌豆手枪"
 const EXPECTED_PRICE := 70
-## ⚠ 豌豆手枪**没有**像前任出厂枪那样把命运槽砍到 4：它同时是合成目录里的正式枪
-## （`SYN-PISTOL`）与掉落池内容，用同一个 item id，砍槽会连带改掉它在掉落/合成里的价值。
-## 业主这轮只点了「换枪 / 弹速 / 模型大小」，故沿用默认容量 8 —— 要收回成 4 需先拆
-## 「白送实例」与「掉落实例」两套口径，属单独一项设计决定。
-const EXPECTED_FATE_SLOTS := 8
+## 命运槽 4 是 2026-11-17 业主纠正后的现行事实（豌豆 4，紫 6，金 8）。
+## ⚠ 2026-12-01 之前这里写死 8，与内容侧的 4 长期冲突，是本门禁一直挂着的 2 条既有红；
+## 本轮换回出厂枪时按现行事实收口为 4，不再留「8 vs 4」的假红。
+const EXPECTED_FATE_SLOTS := 4
 const EXPECTED_DAMAGE := 25
-## 2026-10-31 业主：「射速改成 1.2 发/秒」→ 当天下午再定 **1.6 发/秒**。原 3.5 发/秒（0.286 s 一发）
-## 对手枪太快，这把枪现在的定位是节奏慢、单发重。
-## 2026-11-01 业主：「射速帮我调快一点」→ **1.8 发/秒**（0.556 s 一发）。业主口径里说的
-## 「现在 1.5」是换弹时间的旧值，改前射速实际是 1.6；这里按点名目标值 1.8 钉死。
-## 2026-11-02 业主：「改成1.7」→ **1.7 发/秒**（0.588 s 一发），从 1.8 往回退一档。
-## 2026-11-09 业主：「改成 2.3 发每秒」→ **2.3 发/秒**（0.435 s 一发）。
-const EXPECTED_FIRE_RATE := 2.3
-## 2026-10-31 业主：「换弹改成 1.8 秒」。原 1.5 s。
-## 2026-11-09 业主：「换弹速度改成 1.4 秒」→ **1.4 s**。
-const EXPECTED_RELOAD_TIME := 1.4
-## 2026-11-09 上午业主：「装弹量为 12 发」；同日晚上业主改口「弹夹保持 10 发，打完后备弹无限」⇒ **回到 10**。
-## 弹匣 10 是这把枪的固定节奏（10 发 × 0.435 s + 1.4 s 换弹）；「无限」体现在备弹侧，不在弹匣。
-const EXPECTED_MAGAZINE := 10
+## 2026-12-03 业主「射速提高一倍」：2.3 → **4.6 发/秒**（两发间隔 0.435 → 0.217 s）。
+const EXPECTED_FIRE_RATE := 4.6
+## 2026-12-03 业主「弹夹增加到 20 发」：10 → **20**。备弹仍无限，换弹仍 1.4 s。
+const EXPECTED_MAGAZINE := 20
 ## 出厂树挂的子弹必须是标准弹。
 ##
 ## ⚠️ 2026-10-17 修的真 bug：`build_default_weapon_tree()` 旧实现「挑第一个不是标准弹的子弹」，
@@ -56,7 +46,9 @@ const RIFLE_ASSEMBLY_ID := "bp_rifle"
 const RIFLE_DAMAGE := 60
 const RIFLE_MAGAZINE := 30
 
-## 前一任出厂枪 = 初始步枪。换枪只能「换指针」，不得把它删掉或改数值。
+## 出厂枪的前任们（不含当前这把）：换枪只能「换指针」，不得把它们删掉或改数值。
+## 2026-12-03 起前任 = 初始步枪（当日短暂当过出厂枪）+ 花洒机枪（再上一任）；
+## 步枪 `bp_rifle` 是原型枪，单独在下面按原型枪数值盯。
 const RETIRED_STARTER_ASSEMBLY_ID := "bp_starter_rifle"
 const RETIRED_STARTER_DAMAGE := 50
 const RETIRED_STARTER_MAGAZINE := 30
@@ -96,9 +88,12 @@ const EXPECTED_RANGES := {
 ## 换弹 1.8 s 在 2026-10-31 定；射速 1.6（10-31）→ **1.8 发/秒**（2026-11-01 业主「调快一点」）。
 ## 2026-11-09 业主「改成 2.3 发每秒 / 装弹量 12 发 / 换弹 1.4 秒」⇒ 射速 2.3、换弹 1.4；
 ## 弹匣当天晚上又改回 **10**（「弹夹保持 10 发，打完后备弹无限」）。
+## 2026-12-03 业主「射速提高一倍，弹夹增加到 20 发」⇒ 射速 **4.6**、弹匣 **20**。
 const PISTOL_ASSEMBLY_ID := "bp_pistol"
-## 弹匣数**不另设一份**：直接复用上面的 `EXPECTED_MAGAZINE`，避免同一数值出现两个真源。
+## 出厂枪就是手枪，这三项直接复用上面的 EXPECTED_*，不另立第二份真源。
 const PISTOL_MAGAZINE := EXPECTED_MAGAZINE
+const PISTOL_FIRE_RATE := EXPECTED_FIRE_RATE
+const PISTOL_RELOAD_TIME := 1.4
 const BULLET_SPEED_BASE_MPS := 23.0
 const PISTOL_BULLET_SPEED_MPS := 15.0
 const PISTOL_BULLET_SPEED_MULTIPLIER := PISTOL_BULLET_SPEED_MPS / BULLET_SPEED_BASE_MPS
@@ -183,13 +178,11 @@ func _check_int(stats: Dictionary, key: String, expected: int, failures: Array[S
 		)
 
 
-## 出厂枪的配件槽位（2026-10-30 起是手枪）。
+## 出厂枪的配件槽位（2026-12-03 起回到手枪）。
 ##
-## 旧版拿「初始步枪 vs 步枪」比，因为出厂枪是以步枪为原型做的；换枪之后这个比较失去意义
-## （手枪本来就不该有 stock / tactical）。现在钉三件事：
-##   ① 手枪必须开放它该有的 4 个槽（scope / muzzle / magazine / mutator）；
-##   ② 它开放的槽必须是统一槽位框架里的合法名（步枪那套的超集校验 ⇒ 不许凭空造槽名）；
-##   ③ 步枪（原型枪）自己的 6 个槽不得被顺手改坏。
+## 钉三件事：① 手枪必须开放它该有的 4 个槽（scope / muzzle / magazine / mutator）；
+## ② 它开放的槽必须是统一槽位框架里的合法名（步枪那套的超集校验 ⇒ 不许凭空造槽名）；
+## ③ 步枪（原型枪）自己的 6 个槽不得被顺手改坏。
 func _check_attachment_slots(failures: Array[String]) -> void:
 	var starter: Array = BlueprintRegistry.ROOT_ATTACHMENT_SUPPORT.get(EXPECTED_NODE_NAME, [])
 	if starter.is_empty():
@@ -235,7 +228,7 @@ func _check_fate_slot_capacity(failures: Array[String]) -> void:
 		)
 
 
-## 真正的「替换豌豆手枪」判据：出厂装配树的根就是新枪。
+## 真正的「换掉出厂枪」判据：出厂装配树的根就是新枪。
 func _check_starting_tree(failures: Array[String]) -> void:
 	var tree := BlueprintRegistry.get_starting_weapon_tree()
 	if tree == null or tree.get_root() == null:
@@ -279,7 +272,7 @@ func _check_machinegun_regression(failures: Array[String]) -> void:
 
 
 ## 换出厂枪只能「换指针」，不得把原型枪或历任前任出厂枪顺手改坏。
-## 2026-10-30 起历任出厂枪 = 初始步枪（上一任）+ 花洒机枪（再上一任）。
+## 2026-12-03 起历任出厂枪 = 初始步枪（当日短暂当过出厂枪）+ 花洒机枪（再上一任）。
 func _check_retired_factory_guns(failures: Array[String]) -> void:
 	_check_gun_intact(RIFLE_ASSEMBLY_ID, RIFLE_DAMAGE, RIFLE_MAGAZINE, failures)
 	_check_gun_intact(SPRINKLER_ASSEMBLY_ID, SPRINKLER_DAMAGE, SPRINKLER_MAGAZINE, failures)
@@ -383,10 +376,10 @@ func _check_pistol_egt_baseline(failures: Array[String]) -> void:
 			% [int(stats.get("magazine_size", -1)), PISTOL_MAGAZINE]
 		)
 	var reload := float(stats.get("reload_time", -1.0))
-	if absf(reload - EXPECTED_RELOAD_TIME) > 0.001:
+	if absf(reload - PISTOL_RELOAD_TIME) > 0.001:
 		failures.append(
 			"豌豆手枪的换弹是 %.2f s，期望 %.2f s（2026-11-09 业主定值）"
-			% [reload, EXPECTED_RELOAD_TIME]
+			% [reload, PISTOL_RELOAD_TIME]
 		)
 	var multiplier := float(stats.get("bullet_speed", 1.0))
 	if not is_equal_approx(multiplier, PISTOL_BULLET_SPEED_MULTIPLIER):
@@ -428,15 +421,15 @@ func _check_pistol_egt_baseline(failures: Array[String]) -> void:
 				"豌豆手枪的 WeaponModel3D.magazine_size 是 %d，期望 %d"
 				% [model.magazine_size, PISTOL_MAGAZINE]
 			)
-		if absf(model.reload_time - EXPECTED_RELOAD_TIME) > 0.001:
+		if absf(model.reload_time - PISTOL_RELOAD_TIME) > 0.001:
 			failures.append(
 				"豌豆手枪的 WeaponModel3D.reload_time 是 %.2f s，期望 %.2f s"
-				% [model.reload_time, EXPECTED_RELOAD_TIME]
+				% [model.reload_time, PISTOL_RELOAD_TIME]
 			)
-		if absf(model.fire_rate - EXPECTED_FIRE_RATE) > 0.001:
+		if absf(model.fire_rate - PISTOL_FIRE_RATE) > 0.001:
 			failures.append(
 				"豌豆手枪的 WeaponModel3D.fire_rate 是 %.2f 发/秒，期望 %.2f 发/秒"
-				% [model.fire_rate, EXPECTED_FIRE_RATE]
+				% [model.fire_rate, PISTOL_FIRE_RATE]
 			)
 	remove_child(model)
 	model.free()

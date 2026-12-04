@@ -260,16 +260,18 @@
   "economy": {
     "schema": "shellstorm2.level_economy",
     "schema_version": 1,
-    "note": "钥匙经济整体退役（2026-11-06）。判据是能力 `_room_key_economy_enabled()`：本段 false ⇒ 开局不发初始钥匙、清房不再掉钥匙、状态栏不再写「钥匙已掉落」、命运卡池剔除「太阳钥印」这类只发钥匙的空卡。清房那一格改由 clear_drops 掉宝箱/补给。",
+    "note": "钥匙经济整体退役（2026-11-06）。判据是能力 `_room_key_economy_enabled()`：本段 false ⇒ 开局不发初始钥匙、清房不再掉钥匙、状态栏不再写「钥匙已掉落」、命运卡池剔除「太阳钥印」这类只发钥匙的空卡。清房那一格已退役（2026-12-02：普通箱改由进房时三处点位掷一次，清房不再产生任何地面物资）。",
     "room_keys_enabled": false
   },
   "clear_drops": {
     "schema": "shellstorm2.battle.clear_drops",
     "schema_version": 1,
-    "note": "清房掉落（2026-11-07）：普通战斗房清房必掉普通宝箱，不再直接发物品或钥匙；Boss 保底高级宝箱。品质与拟态仍由 (run_seed, room_id) 的独立稳定哈希决定，读档/流送重建不重掷。",
+    "note": "房间宝箱点位（2026-12-02 改造，原清房掉落 2026-11-07）：普通宝箱**不再由清怪完成触发**，所有关卡一致 —— 每个内容房布 3 处点位，进房时掷一次：三处之一刷 1 只（`spot_index`），或三处都不刷。Boss 保底高级宝箱不变，仍挂在首领阵亡上。品质、拟态与出箱判定都用 (run_seed, room_id) 的独立稳定哈希，读档/流送重建不重掷。已退役：清房物品补给（旧 `fallback_pool`）。",
     "content_room": {
-      "chest_chance": 1.0,
-      "note": "普通战斗房清房必掉1只普通宝箱；不走 fallback_pool 的物品补给分支。"
+      "chest_chance": 0.33,
+      "note": "单房出箱概率 0.33：一层 7~8 间战斗房 ⇒ 期望 2.3~2.6 只/层，与原来 2 个宝箱房同量级。刷出时在 3 处点位里均匀随机 1 处（独立盐：改概率不影响落点分布）。`fate_offer_chance` 是清房后自动弹命运卡三选一购买页的概率，1.0 = 必弹；与出箱互相独立。",
+      "spot_count": 3,
+      "fate_offer_chance": 1.0
     },
     "boss": {
       "chest_count": 1,
@@ -277,7 +279,7 @@
       "note": "Boss 箱是保底，不掷概率，挂在「首领阵亡」而不是「房间肃清」上（倒下后增援可能还在跑）。min_quality=rare 只提下限、不改权重：同一份权重下 common+uncommon 占 88%，打了 Boss 却开出一只普通箱和体感不符；剔除后按 rare 10 / epic 2 归一 ⇒ 83% / 17%。不想要这层保底就把 min_quality 设为空串。"
     },
     "chest": {
-      "note": "保留原奖励与品质；Boss外的普通箱不生成拟态敌人。",
+      "note": "宝箱本身只负责「开出什么」：品质按权重掷、普通档 2~3 件消耗品、高级档 5~8 件非枪物品 + 1 把枪。**2026-12-02 起不掉命运卡**（`fate_card_chance` 默认 0）：普通房命运卡改由清房自动开购买页提供，箱内再掉一张会让同一间房连开两个购买窗口。拟态仍每箱独立掷，与品质用不同盐。",
       "quality_weights": {
         "common": 62.0,
         "uncommon": 26.0,
@@ -292,24 +294,6 @@
         "monster_kind": "egt_mimic"
       }
     },
-    "fallback_pool": [
-      {
-        "item_id": "item_health_potion",
-        "count": 1,
-        "weight": 40.405,
-        "note": "权重沿用远征03 清房权重池（删掉钥匙行后的相对值），只保留有对应物的两类"
-      },
-      {
-        "item_id": "item_ammo_pack",
-        "count": {
-          "min": 30,
-          "max": 50
-        },
-        "weight": 3.045,
-        "note": "备弹·数量区间与怪物掉落表同口径"
-      }
-    ],
-    "fallback_pool_note": "**刻意不含货币**：本关金币由击杀收益单独决定，FateEconomyService 的报价基准就是按这个收益算的；清房再掺货币会把基准抬高，卡价整体上浮。远征01 的金币口径不动。",
     "room_guarantees": [
       {
         "id": "exp01_opening_weapon_or_ammo",
@@ -323,12 +307,7 @@
         ],
         "weapon_grade": "blue",
         "weapon_count": 1,
-        "items": [
-          {
-            "item_id": "item_ammo_pack",
-            "count": 100
-          }
-        ],
+        "items": [],
         "bullet_module_id": "mod_bullet_standard"
       }
     ],
@@ -343,31 +322,15 @@
         "mimic_chance": 0.0
       },
       "room_02": {
-        "grants": [
-          {
-            "item_id": "item_ammo_pack",
-            "count": 80
-          }
-        ],
-        "mimic_chance": 0.0,
-        "fate_card_chance": 1.0,
-        "fate_common_offer": true
+        "grants": [],
+        "mimic_chance": 0.0
       },
       "room_03": {
-        "grants": [
-          {
-            "item_id": "item_ammo_pack",
-            "count": 140
-          }
-        ],
+        "grants": [],
         "mimic_chance": 0.0
       },
       "room_04": {
         "grants": [
-          {
-            "item_id": "item_ammo_pack",
-            "count": 200
-          },
           {
             "item_id": "item_health_potion",
             "count": 1
@@ -376,36 +339,21 @@
         "mimic_chance": 0.0
       },
       "room_05": {
-        "grants": [
-          {
-            "item_id": "item_ammo_pack",
-            "count": 280
-          }
-        ],
+        "grants": [],
         "mimic_chance": 0.0
       },
       "room_06": {
-        "grants": [
-          {
-            "item_id": "item_ammo_pack",
-            "count": 220
-          }
-        ],
+        "grants": [],
         "mimic_chance": 0.0
       },
       "room_07": {
         "grants": [
-          {
-            "item_id": "item_ammo_pack",
-            "count": 200
-          },
           {
             "item_id": "item_health_potion",
             "count": 1
           }
         ],
         "mimic_chance": 0.0,
-        "fate_card_chance": 1.0,
         "additional_weapon": {
           "weapon_id": "weapon_rifle",
           "grade": "purple",
@@ -413,29 +361,15 @@
         }
       },
       "room_08": {
-        "grants": [
-          {
-            "item_id": "item_ammo_pack",
-            "count": 180
-          }
-        ],
+        "grants": [],
         "mimic_chance": 0.0
       },
       "room_09": {
-        "grants": [
-          {
-            "item_id": "item_ammo_pack",
-            "count": 220
-          }
-        ],
+        "grants": [],
         "mimic_chance": 0.0
       },
       "room_10": {
         "grants": [
-          {
-            "item_id": "item_ammo_pack",
-            "count": 580
-          },
           {
             "item_id": "item_health_potion",
             "count": 2

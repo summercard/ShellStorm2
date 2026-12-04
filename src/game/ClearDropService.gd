@@ -1,16 +1,24 @@
 extends RefCounted
-## 清房掉落纯服务（2026-11-06）。
+## 房间宝箱点位服务（2026-12-02 改造；原「清房掉落」2026-11-06）。
 ##
-## 只有一个问题：**这一间清完了掉什么**。不建节点、不碰钱包、不碰奖励发放 ——
-## 落地面（`RewardSink`）与宝箱实例都留在 `Dungeon3D` / `DungeonRoom3D`。
+## 只回答一个问题：**这一间房的三处点位里，刷不刷箱、刷在第几处**。
+## 不建节点、不碰钱包、不碰奖励发放 —— 落地面（`RewardSink`）与宝箱实例都留在
+## `Dungeon3D` / `DungeonRoom3D`。
+##
+## 2026-12-02 业主口径：普通宝箱**不再由清怪完成条件触发**，所有关卡一致；
+## 每个房间布 3 处点位，掷一次只有两种结果 —— 三处之一刷 1 只箱（`spot_index` 0..2），
+## 或三处都不刷。Boss 保底高级箱不受影响，仍挂在首领阵亡上（`room_kind == "boss"`）。
 ##
 ## 掷骰口径：`ratio = hash(run_seed|room_id|用途)` 的稳定哈希，**不用运行时 RNG**。
 ## 同 seed 同房间恒得同一个结果 ⇒ 读档、流送卸载重建、重进房间都不会让
-## 「这间房掉不掉箱子」发生改变。运行时 RNG 会让同一间房读档前后换结果，
+## 「这间房刷不刷箱 / 刷在哪个点」发生改变。运行时 RNG 会让同一间房读档前后换结果，
 ## 那种不可复现的掉落无法验收，也无法解释给玩家。
 ##
+## 已退役：清房物品补给（旧 `fallback_pool`）。清房不再产生任何地面掉落，
+## 否则 67% 的房间会变成「清完送药送弹」，等于把宝箱换成了另一条固定收益。
+##
 ## 本服务不认识任何关卡 ID：配置由关卡计划的 `clear_drops` 段下发，
-## 未配置 ⇒ `is_configured() == false`；不生成关卡专用清房奖励。
+## 未配置 ⇒ `is_configured() == false`；不生成关卡专用刷箱规则。
 
 const SCHEMA := "shellstorm2.battle.clear_drops"
 ## 宝箱品质档（与 `TreasureChest3D.QUALITY_COLORS` 同序）。只用于「最低品质」过滤，
@@ -19,10 +27,17 @@ const QUALITY_ORDER: Array[String] = ["common", "uncommon", "rare", "epic"]
 
 var _configured := false
 var _chest_chance := 0.0
+## 每个房间布置的刷箱点位数。默认 3（业主 2026-12-02）；配置可改，
+## 但 `DungeonRoom3D.get_chest_spot_offsets()` 必须至少有这么多处可用点位，
+## 否则实际落点会退回房心。
+var _spot_count := 3
 var _boss_chest_count := 0
 var _boss_min_quality := ""
+## 清房后自动弹命运卡三选一购买页的开关（2026-12-02 恢复）。
+## 1.0 = 每间战斗房清完必弹一次；0.0 = 不弹。仍走稳定哈希，
+## 同 seed 同房结果恒定，读档不会「这间本来不弹，读档后弹了」。
+var _clear_fate_offer_chance := 1.0
 var _chest: Dictionary = {}
-var _fallback_pool: Array = []
 var _room_overrides: Dictionary = {}
 ## 关卡保底段 `room_guarantees`（2026-11-09）。
 ##
@@ -37,10 +52,11 @@ var _room_guarantees: Array = []
 func configure(config: Dictionary) -> Dictionary:
 	_configured = false
 	_chest_chance = 0.0
+	_spot_count = 3
+	_clear_fate_offer_chance = 1.0
 	_boss_chest_count = 0
 	_boss_min_quality = ""
 	_chest = {}
-	_fallback_pool = []
 	_room_overrides = {}
 	_room_guarantees = []
 	if config.is_empty():
@@ -50,6 +66,8 @@ func configure(config: Dictionary) -> Dictionary:
 		errors.append("clear_drops.schema 不符：%s" % str(config.get("schema", "")))
 	var content := config.get("content_room", {}) as Dictionary
 	_chest_chance = clampf(float(content.get("chest_chance", 0.0)), 0.0, 1.0)
+	_spot_count = clampi(int(content.get("spot_count", 3)), 1, 8)
+	_clear_fate_offer_chance = clampf(float(content.get("fate_offer_chance", 1.0)), 0.0, 1.0)
 	var boss := config.get("boss", {}) as Dictionary
 	_boss_chest_count = maxi(0, int(boss.get("chest_count", 0)))
 	_boss_min_quality = str(boss.get("min_quality", ""))
@@ -58,7 +76,6 @@ func configure(config: Dictionary) -> Dictionary:
 		errors.append("clear_drops.chest 段缺失：宝箱无处取参数")
 	if not errors.is_empty():
 		return {"ok": false, "errors": errors}
-	_fallback_pool = ItemRegistry.without_retired_items(config.get("fallback_pool", [])).duplicate(true)
 	_room_overrides = _parse_room_overrides(config.get("room_overrides", {}), errors)
 	_room_guarantees = _parse_room_guarantees(config.get("room_guarantees", []), errors)
 	if not errors.is_empty():
@@ -92,6 +109,12 @@ func _parse_room_overrides(raw: Variant, errors: Array[String]) -> Dictionary:
 			parsed["mimic_chance"] = clampf(float(parsed["mimic_chance"]), 0.0, 1.0)
 		if parsed.has("fate_card_chance"):
 			parsed["fate_card_chance"] = clampf(float(parsed["fate_card_chance"]), 0.0, 1.0)
+		# 单房点位概率覆盖：用于保底房（如远征01 首枪必须落地的那间）。
+		# 不写就跟随 `content_room.chest_chance`。
+		if parsed.has("chest_chance"):
+			parsed["chest_chance"] = clampf(float(parsed["chest_chance"]), 0.0, 1.0)
+		if parsed.has("fate_offer_chance"):
+			parsed["fate_offer_chance"] = clampf(float(parsed["fate_offer_chance"]), 0.0, 1.0)
 		out[room_id] = parsed
 	return out
 
@@ -132,18 +155,31 @@ func is_configured() -> bool:
 	return _configured
 
 
-## 本关是否可能掉宝箱（HUD / 探针的可读真源，避免它们各写一套概率判断）。
+## 本关点位的单房出箱概率（HUD / 探针的可读真源，避免它们各写一套概率判断）。
 func chest_chance() -> float:
 	return _chest_chance
 
 
-## 掷一次清房掉落。`room_kind`：`content`（清房）/ `boss`（首领阵亡）。
+## 本关每个房间布置的刷箱点位数。
+func spot_count() -> int:
+	return _spot_count
+
+
+## 本关单房清完后自动弹命运卡购买页的概率（1.0 = 必弹）。
+func clear_fate_offer_chance() -> float:
+	return _clear_fate_offer_chance
+
+
+## 掷一次房间宝箱点位。`room_kind`：`content`（普通房点位）/ `boss`（首领阵亡保底）。
 ##
 ## 新计划生成时调用并冻结完整结果；恢复旧计划不调用它补发覆盖奖励。
-## 返回 `{kind, chest?, item?, grants, additional_weapon, room_override?, roll, chance, room_id}`：
-##   · `kind == "chest"` —— `chest` 可直接喂 `TreasureChest3D.configure()`；
-##   · `kind == "item"`  —— `item = {item_id, count}`，走正常地面掉落通道；
-##   · `kind == "none"`  —— 没有原箱/兜底物；grants 与 additional_weapon 仍独立消费。
+## 返回 `{kind, chest?, spot_index?, clear_fate_offer?, grants, additional_weapon, room_override?, roll, chance, room_id}`：
+##   · `kind == "spot_chest"` —— `chest` 可直接喂 `TreasureChest3D.configure()`，
+##     `spot_index` 指向房间三处点位之一（0..spot_count-1）；
+##   · `kind == "chest"`     —— 旧计划/首领保底箱，落点由调用方给（Boss 无点位）；
+##   · `kind == "none"`      —— 三处都不刷；grants 与 additional_weapon 仍独立消费。
+##
+## `clear_fate_offer` 与出箱**互相独立**：它只决定清完这间是否自动弹命运卡购买页。
 ## 配置未生效 / 房号为空的返回值是**空字典**，调用方必须据此直接返回。
 func roll_room_drop(room_id: String, room_kind: String, run_seed: int) -> Dictionary:
 	if not _configured or room_id.is_empty():
@@ -151,33 +187,35 @@ func roll_room_drop(room_id: String, room_kind: String, run_seed: int) -> Dictio
 	if room_kind == "boss":
 		return _roll_boss_drop(room_id, run_seed)
 	var override := room_override_for_room(room_id)
-	var chest_chance := _chest_chance
-	var roll := _stable_ratio("%d|%s|clear_drop" % [run_seed, room_id])
-	if roll < chest_chance:
-		var chest := _build_chest(room_id, run_seed, "", override)
-		return {
-			"kind": "chest",
-			"chest": chest,
-			"grants": (override.get("grants", []) as Array).duplicate(true),
-			"additional_weapon": (override.get("additional_weapon", {}) as Dictionary).duplicate(true),
-			"room_override": override.duplicate(true),
-			"roll": roll,
-			"chance": chest_chance,
-			"room_id": room_id,
-		}
-	var item := _roll_fallback_item(room_id, run_seed)
-	if item.is_empty():
-		return {"kind": "none", "grants": (override.get("grants", []) as Array).duplicate(true), "additional_weapon": (override.get("additional_weapon", {}) as Dictionary).duplicate(true), "room_override": override.duplicate(true), "roll": roll, "chance": chest_chance, "room_id": room_id}
-	return {
-		"kind": "item",
-		"item": item,
+	var chest_chance := clampf(float(override.get("chest_chance", _chest_chance)), 0.0, 1.0)
+	var spot_count := clampi(int(override.get("spot_count", _spot_count)), 1, 8)
+	var fate_chance := clampf(float(override.get("fate_offer_chance", _clear_fate_offer_chance)), 0.0, 1.0)
+	var roll := _stable_ratio("%d|%s|spot_chest" % [run_seed, room_id])
+	var clear_fate_offer := _stable_ratio("%d|%s|clear_fate_offer" % [run_seed, room_id]) < fate_chance
+	var base := {
 		"grants": (override.get("grants", []) as Array).duplicate(true),
 		"additional_weapon": (override.get("additional_weapon", {}) as Dictionary).duplicate(true),
 		"room_override": override.duplicate(true),
 		"roll": roll,
 		"chance": chest_chance,
+		"spot_count": spot_count,
+		"clear_fate_offer": clear_fate_offer,
 		"room_id": room_id,
 	}
+	if roll >= chest_chance:
+		base["kind"] = "none"
+		return base
+	# 点位用**独立盐**掷：换掉出箱概率不会连带改变「刷在左/中/右哪一处」，
+	# 两个变量的调参因此互不牵连。
+	var spot_index := clampi(
+		int(_stable_ratio("%d|%s|spot_pick" % [run_seed, room_id]) * float(spot_count)),
+		0,
+		spot_count - 1
+	)
+	base["kind"] = "spot_chest"
+	base["chest"] = _build_chest(room_id, run_seed, "", override)
+	base["spot_index"] = spot_index
+	return base
 
 
 func _roll_boss_drop(room_id: String, run_seed: int) -> Dictionary:
@@ -223,7 +261,10 @@ func _build_chest(room_id: String, run_seed: int, min_quality: String, override:
 		"mimic": _stable_ratio(mimic_salt) < mimic_chance,
 		"mimic_monster_kind": str(mimic_cfg.get("monster_kind", "egt_mimic")),
 		"source_room_id": room_id,
-		"fate_card_chance": clampf(float(override.get("fate_card_chance", 1.0 if chest_tier == "advanced" else 0.30)), 0.0, 1.0),
+		# 2026-12-02 起宝箱**不掉命运卡**（业主口径）。保留字段是为了留一条可配置的恢复口：
+		# 关卡若显式写 `room_overrides.<room>.fate_card_chance` 仍会生效，
+		# 但默认必须是 0 —— 默认掉卡会让「清房自动弹购买页」与箱内凭据重复开两次窗口。
+		"fate_card_chance": clampf(float(override.get("fate_card_chance", 0.0)), 0.0, 1.0),
 		"fate_common_offer": bool(override.get("fate_common_offer", false)),
 	}
 	# 关卡保底条目：只有「本局被抽中的那间房」才拿到，其余房间为空数组。
@@ -321,45 +362,6 @@ func _roll_quality(weights: Dictionary, salt: String, min_quality: String) -> St
 		if roll < accumulated:
 			return str(entry["quality"])
 	return str((entries.back() as Dictionary)["quality"])
-
-
-## 兜底补给：从 `fallback_pool` 权重池抽一件。数量支持 `{min,max}` 区间，
-## 用独立盐掷 —— 同一件物品的数量与「抽到谁」互不牵连。
-func _roll_fallback_item(room_id: String, run_seed: int) -> Dictionary:
-	if _fallback_pool.is_empty():
-		return {}
-	var entries: Array = []
-	var total := 0.0
-	for entry_value in _fallback_pool:
-		var entry := entry_value as Dictionary
-		var weight := maxf(0.0, float(entry.get("weight", 0.0)))
-		if weight <= 0.0:
-			continue
-		entries.append(entry)
-		total += weight
-	if entries.is_empty() or total <= 0.0:
-		return {}
-	var roll := _stable_ratio("%d|%s|fallback_pick" % [run_seed, room_id]) * total
-	var picked: Dictionary = entries.back()
-	var accumulated := 0.0
-	for entry_value in entries:
-		var entry := entry_value as Dictionary
-		accumulated += maxf(0.0, float(entry.get("weight", 0.0)))
-		if roll < accumulated:
-			picked = entry
-			break
-	var count_value: Variant = picked.get("count", 1)
-	var count := 1
-	if count_value is Dictionary:
-		var minimum := int((count_value as Dictionary).get("min", 1))
-		var maximum := maxi(minimum, int((count_value as Dictionary).get("max", minimum)))
-		count = minimum + int(
-			_stable_ratio("%d|%s|fallback_count" % [run_seed, room_id]) * float(maximum - minimum + 1)
-		)
-		count = clampi(count, minimum, maximum)
-	else:
-		count = maxi(1, int(count_value))
-	return {"item_id": str(picked.get("item_id", "")), "count": count}
 
 
 ## 稳定哈希 → [0,1)。用 `absi(hash())` 而不是 `randf()`：Godot 的 `hash()` 对同一字符串

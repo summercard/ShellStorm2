@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/common_components/manor_sofa/env_manor_sofa_root_top3d.tscn" id="sofa"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/common_components/manor_table_lamp/env_manor_table_lamp_root_top3d.tscn" id="table_lamp"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wardrobe/env_manor_wardrobe_root_top3d.tscn" id="wardrobe"]
+[ext_resource type="PackedScene" path="res://scenes/world3d/ChestSpot3D.tscn" id="910_chest_spot"]
 
 [sub_resource type="BoxShape3D" id="Box_armchair"]
 size = Vector3(1.23, 1.09, 1.05)
@@ -8108,3 +8109,10 @@ metadata/room_owned_geometry = false
 metadata/preserve_authored_palette = true
 metadata/component_family = "wall"
 metadata/grid_unit_m = 5.0
+
+[node name="ChestSpot_01" parent="." instance=ExtResource("910_chest_spot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -11.2)
+[node name="ChestSpot_02" parent="." instance=ExtResource("910_chest_spot")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 0.786, 0, 1.933)
+[node name="ChestSpot_03" parent="." instance=ExtResource("910_chest_spot")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 1.5, 0, 11.2)

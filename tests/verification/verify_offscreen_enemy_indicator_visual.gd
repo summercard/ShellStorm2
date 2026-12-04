@@ -27,8 +27,22 @@ func _ready() -> void:
 	# 冻结战局自身的喂数，否则它每 1/20 s 会把真实怪的位置覆盖掉确定性目标。
 	dungeon.set_process(false)
 
-	var indicator := dungeon.get_node_or_null("HUD/OffscreenEnemyIndicator3D") as OffscreenEnemyIndicator3D
-	_expect(indicator != null, "HUD 下没有装屏幕外指示箭头层", failures)
+	var installed := dungeon.get_node_or_null("HUD/OffscreenEnemyIndicator3D") as OffscreenEnemyIndicator3D
+	# 2026-12-02 主人要求隐藏箭头：战局不再安装这一层，先断言这条口径成立。
+	_expect(
+		installed == null,
+		"战局仍安装了屏幕外指示箭头层（主人要求隐藏）",
+		failures
+	)
+	# 视觉验收不依赖战局的安装开关：本探针自己挂一个实例到 HUD 下，
+	# 验证的仍然是同一份 `_draw` 代码（箭头几何、描边、发光、合并）。
+	# 这样「主人要藏着不看」与「绘制能力不能悄悄坏掉」两件事互不干扰。
+	var indicator := OffscreenEnemyIndicator3D.new()
+	indicator.name = "ProbeOffscreenEnemyIndicator3D"
+	indicator.set_anchors_preset(Control.PRESET_FULL_RECT)
+	indicator.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	indicator.z_index = 110
+	(dungeon.get_node("HUD") as Node).add_child(indicator)
 	var camera := get_viewport().get_camera_3d()
 	_expect(camera != null, "战局没有活动相机", failures)
 	if indicator == null or camera == null:

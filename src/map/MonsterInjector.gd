@@ -959,16 +959,8 @@ static func get_loot_table_for_level(floor_level: int) -> String:
 
 ## 普通怪：出 1 件非货币物品的概率。
 const DROP_ITEM_CHANCE_NORMAL := 0.26
-## 普通怪：备弹概率与数量区间。
-## 【2026-09-27 数值调整】普通怪备弹由 3–8 上调为 30–50（主人指定）。概率 0.34 不变；
-## 精英 / Boss 的 8–16 是另一组常量，不在本次调整范围内。远征01已配置怪的实际发数走
-## `monster_drop_table`（作者表 CSV），本次两处同步改动，避免同关内出现两套备弹量。
-const DROP_AMMO_CHANCE_NORMAL := 0.34
-const DROP_AMMO_MIN_NORMAL := 30
-const DROP_AMMO_MAX_NORMAL := 50
-## 精英 / Boss：稳定单件 + 满额备弹。
-const DROP_AMMO_MIN_ELITE := 8
-const DROP_AMMO_MAX_ELITE := 16
+# 2026-12-03：备弹掉落整组常量退役（原普通怪 34% × 30–50 发、精英/Boss 必掉 8–16 发）。
+# 备弹改为枪械自带、回 99F 基地补满，怪物不再产任何通用弹药。
 ## 金币产量：`round(base + per_floor × floor)`。精英/Boss 的附加金币在现有实现里是**总额**
 ## （Dungeon3D 见到已有货币就不再补基础金币），故此处直接给总额，不叠加。
 const DROP_CURRENCY_BASE_NORMAL := 2
@@ -976,9 +968,6 @@ const DROP_CURRENCY_PER_FLOOR_NORMAL := 1
 const DROP_CURRENCY_BASE_ELITE := 50
 const DROP_CURRENCY_BASE_BOSS := 200
 const DROP_CURRENCY_PER_FLOOR_ELITE_BOSS := 20
-
-## 备弹物品 ID。与旧 LootModule 分支使用同一个物品，不得改成第二个 ID。
-const DROP_AMMO_ITEM_ID := "item_ammo_pack"
 
 const TIER_NORMAL := "normal"
 const TIER_ELITE := "elite"
@@ -1017,9 +1006,6 @@ static func drop_spec_for(
 
 	var pool_id := ""
 	var item_chance := 0.0
-	var ammo_chance := 0.0
-	var ammo_min := 0
-	var ammo_max := 0
 	var currency_base := 0
 	var currency_per_floor := 0
 
@@ -1027,25 +1013,16 @@ static func drop_spec_for(
 		TIER_BOSS:
 			pool_id = "boss_floor_%d" % [safe_floor]
 			item_chance = 1.0
-			ammo_chance = 1.0
-			ammo_min = DROP_AMMO_MIN_ELITE
-			ammo_max = DROP_AMMO_MAX_ELITE
 			currency_base = DROP_CURRENCY_BASE_BOSS
 			currency_per_floor = DROP_CURRENCY_PER_FLOOR_ELITE_BOSS
 		TIER_ELITE:
 			pool_id = "elite_floor_1" if safe_floor <= 2 else "elite_floor_2"
 			item_chance = 1.0
-			ammo_chance = 1.0
-			ammo_min = DROP_AMMO_MIN_ELITE
-			ammo_max = DROP_AMMO_MAX_ELITE
 			currency_base = DROP_CURRENCY_BASE_ELITE
 			currency_per_floor = DROP_CURRENCY_PER_FLOOR_ELITE_BOSS
 		_:
 			pool_id = get_loot_table_for_level(floor_level)
 			item_chance = DROP_ITEM_CHANCE_NORMAL
-			ammo_chance = DROP_AMMO_CHANCE_NORMAL
-			ammo_min = DROP_AMMO_MIN_NORMAL
-			ammo_max = DROP_AMMO_MAX_NORMAL
 			currency_base = DROP_CURRENCY_BASE_NORMAL
 			currency_per_floor = DROP_CURRENCY_PER_FLOOR_NORMAL
 
@@ -1083,16 +1060,6 @@ static func drop_spec_for(
 		entries.append({
 			"kind": "pool", "pool_id": strong_pool, "draws": 1,
 			"chance": STRONG_VARIANT_WEAPON_CHANCE, "max_drops": 1,
-		})
-	if ammo_chance > 0.0:
-		entries.append({
-			"kind": "item", "item_id": DROP_AMMO_ITEM_ID,
-			"count": { "min": ammo_min, "max": ammo_max },
-			"chance": ammo_chance,
-			# 旧行为：池已抽出同一物品时，以整包数量**覆盖**该件，而不是多出一件。
-			"merge_same_item": true,
-			# 备弹豁免关卡级空掉落：命中率是作者指定的数，不该被二次打折。
-			"exempt_from_empty": true,
 		})
 	entries.append({
 		"kind": "currency", "currency_id": "extraction_points",

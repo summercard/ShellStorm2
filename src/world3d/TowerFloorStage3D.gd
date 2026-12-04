@@ -322,6 +322,9 @@ func configure(
 
 
 var loading_frame_budget_enabled := false
+# Set by the tower layout, never by shared floor rules. INF leaves all facade slots untouched.
+var east_closed_elevator_z := INF
+const LANDING_WALL_SLOT := preload("res://src/world3d/StairLandingWallSlot3D.gd")
 
 
 func _ready() -> void:
@@ -1208,6 +1211,7 @@ func _build_outer_shell() -> void:
 		elif not is_outer_corner_segment:
 			transforms.append(_outer_visual_transform(Basis(Vector3.UP, PI), Vector3(offset_x, visual_wall_center_y, south_boundary)))
 			slot_grid_indices.append(index)
+	var elevator_installed := false
 	for index in range(segment_count_y):
 		var offset_z := _outer_segment_along(outer_rect.position.y, index)
 		var is_outer_corner_segment := floor_index == 1 and index in [0, segment_count_y - 1]
@@ -1219,6 +1223,17 @@ func _build_outer_shell() -> void:
 		if _is_in_wall_door_gap("east", index):
 			door_transforms["east"].append(Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(east_boundary, 0.0, offset_z)))
 		elif not is_outer_corner_segment:
+			if uses_facade and is_equal_approx(offset_z, east_closed_elevator_z):
+				var panel := LANDING_WALL_SLOT.create_panel()
+				if panel != null:
+					panel.name = "ClosedElevator99F"
+					panel.position = Vector3(east_boundary, 0.0, offset_z)
+					panel.rotation.y = PI * 0.5
+					panel.process_mode = Node.PROCESS_MODE_ALWAYS
+					add_child(panel)
+					elevator_installed = true
+					continue
+				push_error("99F east elevator wall unavailable; retaining original facade")
 			transforms.append(_outer_visual_transform(Basis(Vector3.UP, -PI * 0.5), Vector3(east_boundary, visual_wall_center_y, offset_z)))
 			slot_grid_indices.append(index)
 	# 99F：直段改走参考组件库 v002 的外立面件 —— 按「侧内网格序号 % 3」的节奏分流成
@@ -1327,6 +1342,27 @@ func _build_outer_shell() -> void:
 		body.set_meta("camera_lower_wall", side == "south")
 		add_child(body)
 		_add_wall_collision(body, side, wall_height)
+		if side == "east" and elevator_installed:
+			_trim_east_boundary_for_elevator(body)
+
+
+func _trim_east_boundary_for_elevator(body: StaticBody3D) -> void:
+	var low := east_closed_elevator_z - GRID_UNIT * 0.5
+	var high := east_closed_elevator_z + GRID_UNIT * 0.5
+	for child in body.get_children():
+		var collision := child as CollisionShape3D
+		var old := collision.shape as BoxShape3D
+		var a := collision.position.z - old.size.z * 0.5
+		var b := collision.position.z + old.size.z * 0.5
+		if a >= high or b <= low:
+			continue
+		var center := collision.position
+		for span: Vector2 in [Vector2(a, low), Vector2(high, b)]:
+			var length := span.y - span.x
+			if length > 0.001:
+				_add_box_collision(body, Vector3(center.x, center.y, (span.x + span.y) * 0.5), Vector3(old.size.x, old.size.y, length))
+		body.remove_child(collision)
+		collision.queue_free()
 
 
 ## 纯函数：把直段槽位按「带种子的随机排布」分成 intact + 三档破损。

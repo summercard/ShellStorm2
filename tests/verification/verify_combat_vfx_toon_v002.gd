@@ -95,10 +95,23 @@ var _samples := 0
 
 
 func _ready() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	if "--muzzle-only" in OS.get_cmdline_user_args():
+		_check_muzzle_shot_color()
+		if _failures.is_empty() and _samples == 4:
+			print("MUZZLE_SHOT_COLOR_OK: 4 samples")
+			get_tree().quit(0)
+		else:
+			_report()
+		return
 	_check_muzzle()
 	_check_muzzle_follow()
 	_check_muzzle_size_linear()
 	_check_muzzle_caller_wiring()
+	_check_muzzle_shot_color()
 	_check_impact()
 	_check_bullet()
 	_check_shell_casing()
@@ -638,7 +651,7 @@ func _check_collision_free() -> void:
 		effect.free()
 
 
-## 真实调用方接线：WeaponModel3D 必须把枪口特效交给池、绑定 muzzle 挂点、并用 80% 尺寸基准。
+## 真实调用方接线：WeaponModel3D 必须把枪口特效交给池、绑定 muzzle 挂点，并使用当前尺寸基准。
 ## 上面的 follow 用例只证明机制可用；这一条才是"游戏里真的不残留"的端到端证据。
 func _check_muzzle_caller_wiring() -> void:
 	const WEAPON_MODEL_SCENE: PackedScene = preload(
@@ -672,7 +685,7 @@ func _check_muzzle_caller_wiring() -> void:
 	weapon.global_rotation = Vector3(0.0, 0.6, 0.0)
 
 	var before := pool.active_count(VfxPool3D.FX01_MUZZLE_FLASH)
-	weapon.call("_spawn_muzzle_effect", self)
+	weapon.call("_spawn_muzzle_effect", self, Color.WHITE)
 	var bucket: Array = pool._active.get(VfxPool3D.FX01_MUZZLE_FLASH, [])
 	_samples += 1
 	if bucket.is_empty() or bucket.size() != before + 1:
@@ -686,8 +699,7 @@ func _check_muzzle_caller_wiring() -> void:
 	_expect(absf(effect.effect_size - WeaponModel3D.MUZZLE_FLASH_EFFECT_SIZE) < 0.0001,
 		"调用方接线：枪口特效尺寸未取调用方基准 %.2f（实测 %.2f）"
 		% [WeaponModel3D.MUZZLE_FLASH_EFFECT_SIZE, effect.effect_size])
-	_expect(absf(WeaponModel3D.MUZZLE_FLASH_EFFECT_SIZE - 0.8) < 0.0001,
-		"枪口花火尺寸基准不是业主定档的 80%%：%.2f" % WeaponModel3D.MUZZLE_FLASH_EFFECT_SIZE)
+	_expect(is_equal_approx(effect.effect_size, 1.0), "枪口闪光调用尺寸应为 1.0")
 
 	# 真开火调用方还必须生成一枚弹壳，且从枪械右侧获得初速度。
 	# ⚠️ `_spawn_shell_casing(shooter: Node3D)` 的类型是硬约束：传 Node 会让 `call` 抛
@@ -774,6 +786,102 @@ func _check_muzzle_caller_wiring() -> void:
 	effect.call("_retire")
 	weapon.free()
 	tree.free()
+
+
+## 从真实武器开火到库粒子，而不只是检查 VfxEffectBase3D 保存的 effect_color。
+func _check_muzzle_shot_color() -> void:
+	var pool := get_tree().get_first_node_in_group("vfx_pool_3d") as VfxPool3D
+	if pool == null:
+		_failures.append("枪口颜色：缺少正式 VFX 池")
+		return
+	var stage := Node3D.new()
+	add_child(stage)
+	var weapon := WeaponModel3D.new()
+	stage.add_child(weapon)
+	var shots: Array[Projectile3D] = []
+	weapon.projectile_spawned.connect(func(shot: Projectile3D) -> void: shots.append(shot))
+	var trees: Array[WeaponAssemblyTree] = []
+	var flashes: Array[LibraryVfxAdapter3D] = []
+	var frost := Color(0.52, 0.86, 1.0)
+	var violet := Color(0.68, 0.25, 0.95)
+	var pink := Color(0.98, 0.35, 0.72)
+	var cases := [
+		["mod_bullet_standard", {"fate_elements": {"ice": {}}}, frost],
+		["mod_bullet_blackhole", {"fate_elements": {"ice": {}}}, violet],
+		["mod_bullet_balloon", {}, pink],
+	]
+	var recycled: LibraryVfxAdapter3D
+	for sample in cases:
+		var tree := BlueprintRegistry.build_weapon_tree("bp_pistol", sample[0])
+		if tree == null:
+			_failures.append("枪口颜色：无法创建装配树 %s" % sample[0])
+			break
+		trees.append(tree)
+		if not weapon.configure_from_tree(tree):
+			_failures.append("枪口颜色：装配失败 %s" % sample[0])
+			break
+		weapon.set("_projectile_behavior", sample[1])
+		var before := pool.active_count(VfxPool3D.FX01_MUZZLE_FLASH)
+		var shot_count := shots.size()
+		if not weapon.try_fire(Vector3.FORWARD, stage) or shots.size() != shot_count + 1:
+			_failures.append("枪口颜色：武器未实际发射一颗 %s" % sample[0])
+			break
+		var bucket: Array = pool._active.get(VfxPool3D.FX01_MUZZLE_FLASH, [])
+		if bucket.size() != before + 1:
+			_failures.append("枪口颜色：每次开火应生成一次正式闪光")
+			break
+		var flash := bucket.back() as LibraryVfxAdapter3D
+		if flash == null:
+			_failures.append("枪口颜色：正式闪光没有走库包装")
+			break
+		flashes.append(flash)
+		var expected: Color = sample[2]
+		_expect(shots.back().get_body_presentation_color().is_equal_approx(expected), "实际弹色与预期不符：%s" % sample[0])
+		_expect(flash.effect_color.is_equal_approx(expected), "枪口颜色没有取实际弹色：%s" % sample[0])
+		_expect(flash.library_effect.scale.is_equal_approx(Vector3.ONE * 0.4), "正式枪口子场景的缩放应为 0.40")
+		_check_muzzle_particles(flash, expected)
+		_samples += 1
+		if flashes.size() == 2:
+			_check_muzzle_particles(flashes[0], frost)
+			recycled = flashes[0]
+			recycled.finish()
+		elif flashes.size() == 3:
+			_expect(flash == recycled, "换弹色时必须实际复借不同颜色的枪口实例")
+			flash.finish()
+			var uncolored := pool.acquire(VfxPool3D.FX01_MUZZLE_FLASH, Vector3.ZERO, Color.BLUE, 1.25) as LibraryVfxAdapter3D
+			_expect(uncolored == flash, "库原色对照必须复借同一个枪口实例")
+			if uncolored != null:
+				_expect(uncolored.library_effect.scale.is_equal_approx(Vector3.ONE * 0.5), "其他调用方尺寸不应被武器枪口改动")
+				_check_muzzle_particles(uncolored, Color(1, 0, 0), true)
+				uncolored.finish()
+				_samples += 1
+	for flash in flashes:
+		if is_instance_valid(flash):
+			flash.finish()
+	for shot in shots:
+		if is_instance_valid(shot):
+			shot.call("_retire")
+	stage.queue_free()
+	for tree in trees:
+		tree.free()
+
+
+func _check_muzzle_particles(flash: LibraryVfxAdapter3D, expected: Color, original := false) -> void:
+	flash.library_effect.call("advance_exact", 1.0 / 60.0)
+	var snapshot: Dictionary = flash.library_effect.call("debug_exact", true)
+	var layers: Dictionary = snapshot.get("layers", {})
+	_expect(layers.size() == 2 and not bool(snapshot.get("light_exists", true)), "枪口应仍是原有的两层粒子、无独立光源")
+	for key in layers:
+		var particles: Array = layers[key].get("particles", [])
+		_expect(not particles.is_empty(), "枪口粒子未发射：%s" % key)
+		for particle in particles:
+			var actual: Color = particle["color"]
+			var base: Color = particle["initial_color"]
+			if not original:
+				_expect(Vector3(actual.r, actual.g, actual.b).is_equal_approx(Vector3(expected.r, expected.g, expected.b)), "枪口真实粒子颜色不匹配：%s（%s）" % [key, actual])
+			else:
+				_expect(actual.r > 0.99 and (key != "0#1" or (actual.g > 0.6 and actual.b < 0.01)), "无染色调用未恢复库原色：%s（%s）" % [key, actual])
+			_expect(actual.a > 0.0 and actual.a <= base.a, "枪口的原始透明度包络不得被弹色覆盖")
 
 
 ## —— 抛壳随机化回归（业主 2026-09-22）——

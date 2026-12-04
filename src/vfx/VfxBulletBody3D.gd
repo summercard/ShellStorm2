@@ -145,6 +145,7 @@ var _base_body_color := Color.WHITE
 # （`VfxBulletVisual3D`），两处必须同源，否则朝向/尺寸算法会各写一遍然后漂移。
 var _billboard := false
 var _billboard_icon_scale := GameDesignConfig.ENEMY_BULLET_ICON_SCALE
+var _billboard_round := false
 var _icon: BulletBillboardIcon3D
 ## 枪身维度的弹体几何修饰（2026-10-14 业主：每把枪的子弹大小要做出区分）。
 ## 由调用方经 `activate(..., context)` 下发；缺省一律中性（不改观感）。
@@ -268,12 +269,11 @@ func _apply_billboard_mode() -> void:
 		_trail_root.visible = false
 
 
-## 图标世界尺寸：核心直径 **严格等于判定球直径**（上一轮「所见即所中」的延伸）。
-## 面片边长由 `BulletBillboardIcon3D.set_hit_diameter()` 反算，这里只给判定球直径。
+## 以原弹体尺寸为基准，面片缩放与形状只作用于显示。
 func _apply_icon_scale() -> void:
 	if _icon == null:
 		return
-	_icon.set_hit_diameter(BulletBillboardIcon3D.HIT_RADIUS_M * 2.0 * _base_scale, _billboard_icon_scale)
+	_icon.configure_shape(BulletBillboardIcon3D.HIT_RADIUS_M * 2.0 * _base_scale, _billboard_icon_scale, _billboard_round)
 
 
 func _build_light() -> void:
@@ -388,6 +388,7 @@ func configure(color: Color, size: float = 1.0, context: Dictionary = {}) -> voi
 	_flight_time = 0.0
 	_billboard = bool(context.get("billboard", false))
 	_billboard_icon_scale = float(context.get("billboard_icon_scale", GameDesignConfig.ENEMY_BULLET_ICON_SCALE))
+	_billboard_round = bool(context.get("billboard_round", false))
 	_has_configuration = true
 	_enchantment_body_tint = bool(context.get("tint_core", false))
 	_suppress_body_light = bool(context.get("suppress_body_light", false))

@@ -86,11 +86,20 @@ func _ready() -> void:
 	print("MURAL_LOWEST=",mural_min)
 	check(absf(mural_min-.091)<.001,"fallen_mural_ground_contact")
 	check(absf(mural.basis.y.z)>.3,"fallen_mural_leans")
-	check(corridor.get_node_or_null("AuthoredLayoutArtRoot/DOORWALL_east_xp20_p2.5") == null,"removed_door_wall")
+	# 节点名里的 `.` 装载后会被清洗成 `_`（`p2.5` → `p2_5`）；按原名查会静默恒真。
+	check(corridor.get_node_or_null("AuthoredLayoutArtRoot/DOORWALL_east_xp20_p2_5") == null,"removed_door_wall")
+	# 2026-12-02 业主指定：该开口以南那面墙（门厅西南 L 件臂）也拆掉，同一格补一件实墙。
+	var lobby_root := lobby.get_node_or_null("AuthoredLayoutArtRoot")
+	check(lobby_root != null,"lobby_authored_root_present")
+	if lobby_root != null:
+		check(lobby_root.get_node_or_null("CORNER_LOBBY_SW") == null,"south_opening_l_corner_removed")
+		check(lobby_root.get_node_or_null("WALL_south_ym5_p22_5") != null,"south_opening_patch_wall_present")
+		check(lobby_root.get_node_or_null("WALL_south_ym5_p27_5") != null,"south_wall_neighbor_kept")
 	corridor.call("_build_door","east","floor_01_entry",dims["corridor"])
 	check(corridor.get_door_node("east") == null,"removed_door_leaf")
 	await get_tree().physics_frame
-	# Doorway free across full 5m slot; meeting central strip tested by physical rays.
+	# Doorway free across full opening; 2026-10-09 拆门给 z∈[0,5]、2026-12-02 再拆到 z∈[0,10]。
+	# meeting central strip tested by physical rays.
 	var space := get_world_3d().direct_space_state
 	# 用户反馈（2026-10-12）：第四间掉下来的壁画原本是 visual_only，玩家可以直接穿过去。
 	var mural_shape := mural.get_node_or_null("Collision/Shape") as CollisionShape3D
@@ -111,7 +120,7 @@ func _ready() -> void:
 		print("MURAL_BOX_LOWEST=",box_lowest)
 		check(box_lowest > -0.001, "mural_collision_box_not_sunk_into_floor")
 		check(absf(box_lowest - mural_min) < .05, "mural_collision_box_ground_contact_matches_visual")
-	for z in [0.5,1.5,2.5,3.5,4.5]:
+	for z in [0.5,2.5,4.5,6.5,8.5,9.5]:
 		var q := PhysicsRayQueryParameters3D.create(Vector3(19,1,z),Vector3(21,1,z),1)
 		check(space.intersect_ray(q).is_empty(),"passage_ray:"+str(z))
 	for z in [0.0,2.5,5.0]:

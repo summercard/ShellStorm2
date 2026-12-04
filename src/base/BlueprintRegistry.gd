@@ -33,9 +33,10 @@ var _registry: Dictionary = {
 ## `scene.spawn_item` 刷出（`TowerDescent3D._clear_new_game_opening_loadout()` 会先收回
 ## 本函数白送的枪）。改出厂枪必须**同时**改那支剧本里的 `item_id`，否则新档拿到的仍是旧枪。
 ##
-## 2026-10-30 业主：「初始武器从步枪改成豌豆手枪」。前一任是 `bp_starter_rifle`（初始步枪），
-## 它仍是正式内容（tier0，掉落表里照旧），只是不再白送 —— 回归哨兵在
-## `verify_starting_weapon_contract` 的 `_check_retired_factory_guns()` 里盯着。
+## 2026-12-03 业主：先换初始步枪，当日再定「还是用原来的豌豆手枪，射速提高一倍、弹夹 20 发」
+## ⇒ 出厂枪**换回 `bp_pistol`**。2026-10-30 至今豌豆手枪一直是出厂枪，中间那次换步枪已撤销。
+## 两把都是正式内容（tier0，掉落表里照旧），换的只是「白送哪一把」——
+## 回归哨兵在 `verify_starting_weapon_contract` 的 `_check_retired_factory_guns()` 里盯着。
 const DEFAULT_STARTING_GUN_ID := "bp_pistol"
 
 ## 豌豆手枪的弹速目标（米/秒）。**业主 2026-10-31 直接指定 15 m/s**，不再由
@@ -497,7 +498,7 @@ func is_unlocked(item_id: String) -> bool:
 
 ## ========== 枪身工厂方法 ==========
 
-## 豌豆手枪 —— 2026-10-30 起**同时是出厂枪**。
+## 豌豆手枪 —— 2026-10-30 起是出厂枪（2026-12-03 白天曾短暂换成初始步枪，当日已换回）。
 ##
 ## 对标对象是**陆战队员的军用佩枪 `Marine Sidearm`**（Magazine 10 / Shot Speed 25 /
 ## Damage 5 / 0.25 s 每发 / 换弹 1.2 s）。本作落地的只有业主点名的项目：
@@ -516,15 +517,18 @@ func is_unlocked(item_id: String) -> bool:
 ##     （业主：「改成 2.3 发每秒，换弹速度改成 1.4 秒」。两发间隔 0.588 → **0.435 s**）
 ##   · `magazine_size` 10 → 12（2026-11-09 上午）→ **10**（同日晚业主改口
 ##     「弹夹保持 10 发，打完后备弹无限」）
-##   · `infinite_reserve_ammo = true`（2026-11-09 晚）：**备弹无限**，弹匣照常 10 发打空、
+##   · `infinite_reserve_ammo = true`（2026-11-09 晚）：**备弹无限**，弹匣照常打空、
 ##     照常换弹 1.4 s，只是换弹不扣备弹
+##   · `fire_rate` 2.3 → **4.6 发/秒**（= 提高一倍）、`magazine_size` 10 → **20**
+##     （2026-12-03 业主：「射速提高一倍，弹夹增加到 20 发」）
 ##
-## 当前落地值（2026-11-09 晚）：`damage 25 / fire_rate 2.3 / bullet_count 1 / range 15 /
-## spread 0.03 / reload_time 1.4 / magazine_size 10 / bullet_speed 0.6522 /
+## 当前落地值（2026-12-03）：`damage 25 / fire_rate 4.6 / bullet_count 1 / range 15 /
+## spread 0.03 / reload_time 1.4 / magazine_size 20 / bullet_speed 0.6522 /
 ## infinite_reserve_ammo true`。
 ##
-## 单匣节奏：打空 `0.435 × 10 = 4.35 s` + 换弹 `1.4 s` ⇒ 周期 **5.75 s**；
-## 因备弹无限，长期 DPS 只受换弹占 24%（1.4/5.75）限制，不再受弹药总量限制。
+## 单匣节奏：打空 `(20-1)/4.6 = 4.13 s`（首发生效无前摇）+ 换弹 `1.4 s` ⇒ 周期 **5.53 s**；
+## 因备弹无限，长期 DPS 只受换弹占比（1.4/5.53 ≈ 25%）限制，不再受弹药总量限制。
+## 两发间隔 `1/4.6 ≈ 0.217 s`。
 ##
 ## 弹速公式：`弹速 = 23 × 枪身倍率 × 弹种倍率 × 命运倍率`，所以枪身只声明**倍率**：
 ## 15 / 23 ≈ **0.6522**，挂上标准弹（倍率 1.0）后仍是 15 m/s。
@@ -535,12 +539,14 @@ func _create_gunbody_pistol() -> AssemblyNode:
 	var node := AssemblyNode.new(AssemblyNode.NodeType.GUN_BODY, "GunBody_Pistol")
 	node.tags = ["pistol", "semi_auto", "sidearm"]
 	node.set_base_stats({
-		"damage": 25, "fire_rate": 2.3, "bullet_count": 1, "range": 15,
-		"spread": 0.03, "reload_time": 1.4, "magazine_size": 10,
+		"damage": 25, "fire_rate": 4.6, "bullet_count": 1, "range": 15,
+		"spread": 0.03, "reload_time": 1.4, "magazine_size": 20,
 		"bullet_speed": PISTOL_BULLET_SPEED_MPS / BULLET_SPEED_BASE_MPS,
-		# 备弹无限（2026-11-09 业主最终口径：「弹夹保持 10 发，打完后备弹无限」）。
-		# 语义 = 弹匣照常 10 发打完要换弹、换弹不消耗备弹 ⇒ 每次换弹白拿满匣。
-		# **不是**「开火不扣弹」：弹匣与 1.4 s 换弹节奏都保留。
+		# 2026-12-03 新备弹口径：备弹跟枪、每把枪固定 = 6 个满弹匣。
+		# 手枪是唯一例外（业主 2026-12-03 确认保留无限）：`infinite_reserve_ammo`
+		# 让换弹照常走 1.4 s 但不扣备弹 ⇒ 每次换弹白拿满匣；`reserve_ammo` 仍写全量，
+		# 让 HUD / 存档 / 切枪三条路径有确定值，只是永远不会被扣。
+		"reserve_ammo": 120,
 		"infinite_reserve_ammo": true,
 	})
 	return node
@@ -580,6 +586,8 @@ func _create_gunbody_shotgun() -> AssemblyNode:
 	node.set_base_stats({
 		"damage": 45, "fire_rate": 1.2, "bullet_count": 5, "range": 7,
 		"spread": 0.35, "reload_time": 3.0, "magazine_size": 2,
+		# 备弹按「轮」记（1 轮 = 一次扣扳机），固定 6 匣 = 12 轮。
+		"reserve_ammo": 12,
 	})
 	return node
 
@@ -589,6 +597,7 @@ func _create_gunbody_rifle() -> AssemblyNode:
 	node.set_base_stats({
 		"damage": 60, "fire_rate": 6.0, "bullet_count": 1, "range": 40,
 		"spread": 0.07, "reload_time": 2.2, "magazine_size": 30,
+		"reserve_ammo": 180,
 	})
 	return node
 
@@ -598,17 +607,20 @@ func _create_gunbody_machinegun() -> AssemblyNode:
 	node.set_base_stats({
 		"damage": 15, "fire_rate": 12.0, "bullet_count": 1, "range": 18,
 		"spread": 0.15, "reload_time": 2.8, "magazine_size": 60,
+		"reserve_ammo": 360,
 	})
 	return node
 
-## 出厂机枪：沿用蜂窝机枪的射速与散布，单发伤害减半、弹匣加厚到 100 发。
-## 它是白送枪，所以不开放「特性」槽，命运槽容量由 ItemRegistry 限成 4。
+## 花洒机枪（2026-10-14 之前的出厂枪，现已退役为普通内容）：
+## 沿用蜂窝机枪的射速与散布，单发伤害减半、弹匣加厚到 100 发。
+## 它当年是为白送设计的，所以不开放「特性」槽，命运槽容量由 ItemRegistry 限成 4。
 func _create_gunbody_sprinkler() -> AssemblyNode:
 	var node := AssemblyNode.new(AssemblyNode.NodeType.GUN_BODY, "GunBody_Sprinkler")
 	node.tags = ["auto", "high_rate", "spray"]
 	node.set_base_stats({
 		"damage": 12, "fire_rate": 12.0, "bullet_count": 1, "range": 18,
 		"spread": 0.15, "reload_time": 2.8, "magazine_size": 100,
+		"reserve_ammo": 600,
 	})
 	return node
 
@@ -622,6 +634,7 @@ func _create_gunbody_starter_rifle() -> AssemblyNode:
 	node.set_base_stats({
 		"damage": 50, "fire_rate": 5.0, "bullet_count": 1, "range": 40,
 		"spread": 0.07, "reload_time": 1.8, "magazine_size": 30,
+		"reserve_ammo": 180,
 	})
 	return node
 
@@ -631,6 +644,7 @@ func _create_gunbody_sniper() -> AssemblyNode:
 	node.set_base_stats({
 		"damage": 380, "fire_rate": 1.0, "bullet_count": 1, "range": 60,
 		"spread": 0.01, "reload_time": 3.5, "magazine_size": 5,
+		"reserve_ammo": 30,
 	})
 	return node
 
@@ -640,6 +654,7 @@ func _create_gunbody_launcher() -> AssemblyNode:
 	node.set_base_stats({
 		"damage": 250, "fire_rate": 1.0, "bullet_count": 1, "range": 18,
 		"spread": 0.1, "reload_time": 4.0, "magazine_size": 3,
+		"reserve_ammo": 18,
 		# 命中范围爆炸的中心倍率：弹体伤害(250+标准弹8=258) × 0.697675 = 180。
 		# 沿用"范围伤害=弹体伤害×倍率×距离衰减"的既有模型，距离衰减 1.0→0.25。
 		"explosion_damage_scale": 0.697675,
@@ -652,6 +667,7 @@ func _create_gunbody_charge() -> AssemblyNode:
 	node.set_base_stats({
 		"damage": 880, "fire_rate": 1.5, "bullet_count": 1, "range": 18,
 		"spread": 0.05, "reload_time": 3.0, "magazine_size": 4,
+		"reserve_ammo": 24,
 		"charge_time": 1.2,
 		# 命中范围爆炸的中心倍率：弹体伤害(880+标准弹8=888) × 0.630631 = 560。
 		"explosion_damage_scale": 0.630631,

@@ -1,0 +1,16 @@
+{
+  "schema": "shellstorm2.component_source_plan",
+  "version": "v001",
+  "frozen_on": "2026-12-02",
+  "scope": "99F 基地室内墙族变体与独立固定设施；不是新房型，也不改正式布局",
+  "component_budget": {"limit": 50, "planned": 2, "remaining": 48, "accounting": "本批新增母版；不重算旧基地房"},
+  "source_wall": "art_source/environments/base_facility_3d/source/wall_height12/env_base99_wall_plain_5x12_source_v002.blend",
+  "locked": ["源母件二进制", "其它 99F 组件", "正式房间 TSCN、碰撞与电梯逻辑"],
+  "components": [
+    {"asset_id": "ENV-BASE99-WALL-ELEVATOR-5X12", "slug": "elevator_wall_5x12", "component_family": "base99_wall_plain", "variant_parent": "ENV-BASE99-WALL-PLAIN-5X12", "variant_axis": "structure_state", "variant_value": "center_slide_elevator", "variant_reason": "实墙底段改为贯通门洞、门袋和双扇滑门；不同拓扑及开门接口", "bounds_blender_xyz_m": [5.0, 0.36, 11.9], "logical_wall_height_m": 12, "center_opening_x_m": [-1.15, 1.15], "opening_z_m": [0.014, 2.764], "door_travel_per_side_m": 1.17, "front_axis": "+Y", "godot_front_axis": "-Z"},
+    {"asset_id": "ENV-BASE99-ELEVATOR-CABIN-5X5", "slug": "elevator_cabin_5x5", "component_family": "elevator_cabin", "bounds_blender_xyz_m": [5.0, 5.0, 3.25], "walk_plane_z_m": 0.12, "entry_front_y_m": 2.5, "front_axis": "+Y", "godot_front_axis": "-Z"}
+  ],
+  "assembly": {"wall_origin_blender_m": [0, 0, 0], "cabin_offset_blender_m": [0, -2.68, -0.12], "cabin_offset_godot_m": [0, -0.12, 2.68], "wall_rear_face_y_m": -0.18, "assembled_cabin_entry_y_m": -0.18, "assembled_cabin_walk_z_m": 0, "rotation_deg": 0},
+  "ownership": {"source": "Blender", "collision_and_hardpoints": "后续 Godot 包装；本批不实现", "animation_visuals": "电梯墙；轿厢不重复提供门扇", "layout_and_lights": "正式 TSCN；本批不触碰"},
+  "reference_features": ["深色倒角门框、暖色灯条、上绿下橙方向标、右侧召唤面板、黄黑警示条", "轿厢顶灯、三面装甲、扶手灯带、右侧轿厢操作板、地面检修边框"]
+}

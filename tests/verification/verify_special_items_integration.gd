@@ -1,97 +1,390 @@
 extends Node
+
+const RUN_SCHEMA := SpecialItemController3D.RUN_SCHEMA
+const TOTEM := preload("res://src/special_items/ui/SpecialSkillTotem.gd")
 var failures: Array[String] = []
 var checks := 0
 var _persistent_edges := 0
+
 func _ready() -> void:
 	call_deferred("_run")
+
 func _check(condition: bool, message: String) -> void:
 	checks += 1
 	if not condition:
 		failures.append(message)
-		push_error("SPECIAL_ITEMS_INTEGRATION_FAIL: " + message)
-func _right(down: bool) -> void:
+		push_error("SPECIAL_SKILLS_INTEGRATION_FAIL: " + message)
+
+func _mouse(button: MouseButton, down: bool, at: Vector2) -> void:
 	var event := InputEventMouseButton.new()
-	event.button_index = MOUSE_BUTTON_RIGHT
+	event.button_index = button
 	event.pressed = down
-	event.position = Vector2(640, 430)
-	event.global_position = event.position
+	event.position = at
+	event.global_position = at
 	Input.parse_input_event(event)
 	await get_tree().process_frame
 	await get_tree().physics_frame
+
+func _right(down: bool) -> void:
+	await _mouse(MOUSE_BUTTON_RIGHT, down, Vector2(640, 430))
+
+func _move_pointer(target: Vector2) -> void:
+	var move := InputEventMouseMotion.new()
+	move.position = target
+	move.global_position = target
+	get_viewport().push_input(move, true)
+	await get_tree().process_frame
+
+func _hover(target: Control) -> void:
+	await get_tree().process_frame
+	await _move_pointer(target.get_global_transform_with_canvas() * (target.size * 0.5))
+
+func _click(button: Control) -> void:
+	# Exercise real GUI hit testing in viewport coordinates (headless OS windows may
+	# have a different stretch transform and do not move the hardware pointer).
+	await get_tree().process_frame
+	await _click_at(button.get_global_transform_with_canvas() * (button.size * 0.5))
+
+func _click_at(target: Vector2) -> void:
+	await _move_pointer(target)
+	for down: bool in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = down
+		click.position = target
+		click.global_position = target
+		get_viewport().push_input(click, true)
+		await get_tree().process_frame
+
+func _key(code: Key) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.physical_keycode = code
+		event.pressed = down
+		Input.parse_input_event(event)
+		await get_tree().process_frame
+
+func _joy(button: JoyButton) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventJoypadButton.new()
+		event.button_index = button
+		event.pressed = down
+		Input.parse_input_event(event)
+		await get_tree().process_frame
+
+func _picker(ui: InventoryUI) -> Control:
+	var result := ui.get_node_or_null("SpecialSkillPicker") as Control
+	return result if is_instance_valid(result) and result.visible else null
+
 func _run() -> void:
+	var combat_only := "--combat-hud-only" in OS.get_cmdline_user_args()
+	print("SPECIAL_SKILLS_INTEGRATION_STAGE: combat")
+	await _verify_actual_dungeon()
+	if not combat_only:
+		print("SPECIAL_SKILLS_INTEGRATION_STAGE: 99F")
+		await _verify_base_picker_and_refill()
+	if failures.is_empty():
+		var scope := "actual combat HUD, inventory lock, mouse skill use, and run snapshot"
+		if not combat_only:
+			scope += "; 99F skill picker and refill"
+		print("SPECIAL_SKILLS_INTEGRATION_OK: %d checks; %s" % [checks, scope])
+	get_tree().quit(0 if failures.is_empty() else 1)
+
+func _verify_actual_dungeon() -> void:
 	var dungeon := preload("res://scenes/Dungeon3D.tscn").instantiate() as Dungeon3D
 	dungeon.test_mode = true
 	add_child(dungeon)
 	for _frame in 8:
 		await get_tree().physics_frame
 	var inventory := dungeon.get_inventory_module()
-	for definition: Dictionary in SpecialItemCatalog.definitions():
-		inventory.add_item(definition, 3)
 	var controller := dungeon.player.get_special_item_controller()
 	controller.persistent_state_changed.connect(func() -> void: _persistent_edges += 1)
+	var hud := dungeon.get_node("HUD/ReferenceCombatHUD/SpecialItemHUD") as SpecialItemHUD
+	_check(hud.controller == controller and hud.get_ui_snapshot().info == "1/1", "the actual HUD shows one default use without inventory")
+	var hud_icon := hud.find_child("SkillIcon", true, false) as TOTEM
+	_check(hud_icon != null and hud_icon.get_icon_snapshot().glyph_index == 0 and hud.find_children("*", "SubViewport", true, false).is_empty(), "the HUD uses the flat burst glyph, never a 3D viewport")
+	var readout := hud.find_child("SkillReadout", true, false) as Label
+	_check(hud.is_visible_in_tree() and readout != null and not readout.visible and hud_icon != null and hud_icon.size == Vector2(52, 52), "combat shows the larger hex badge, not its retained text readout")
+	_check(hud_icon != null and hud_icon.get_icon_snapshot().action_state == TOTEM.ActionState.READY and not hud.is_processing(), "a usable skill starts colored and does not poll")
+	_check(inventory.get_item_count(SpecialItemCatalog.GRENADE) == 0, "a new run does not mint a backpack item")
+	await _key(KEY_I)
+	var ui := dungeon._inventory_ui
+	_check(ui.is_inventory_open() and ui.special_equipment_slot.controller == controller, "actual I and equipment slot bind the same owner")
+	await _click(ui.special_equipment_slot.get_node("SpecialItemButton") as Button)
+	_check(_picker(ui) == null and controller.equip(SpecialItemCatalog.MOLOTOV).reason == "base_only", "combat UI and direct command both deny switching")
+	await _right(true)
+	_check(controller.get_snapshot().remaining == 1, "an open backpack blocks right click")
+	await _key(KEY_I)
+	await get_tree().physics_frame
+	_check(controller.get_snapshot().remaining == 1, "closing inventory while held does not cast")
+	await _right(false)
+	await _right(true)
+	_check(controller.get_snapshot().remaining == 0 and hud.get_ui_snapshot().info == "0/1", "real right click consumes the only use")
+	_check(hud_icon != null and hud_icon.get_icon_snapshot().action_state == TOTEM.ActionState.SPENT and not hud.get_ui_snapshot().cooling and not hud.is_processing(), "the last use goes gray immediately, even if the controller still has a cooldown")
+	await _right(false)
+	controller._physics_process(float(controller.get_snapshot().cooldown_total))
+	await _right(true)
+	await _right(false)
+	_check(_persistent_edges == 1 and controller.get_snapshot().remaining == 0, "repeated input and cooldown never mint an extra use")
+	_check(hud_icon != null and hud_icon.get_icon_snapshot().action_state == TOTEM.ActionState.SPENT and hud_icon.material == null, "a spent badge stays gray after its cooldown ends")
+	var legacy := ItemRegistry.get_instance().get_item(SpecialItemCatalog.GRENADE)
+	inventory.add_item(legacy, 3)
 	var slot := -1
 	for entry: Dictionary in inventory.get_occupied_slots():
 		if str(entry.item.id) == SpecialItemCatalog.GRENADE:
 			slot = int(entry.slot)
-	dungeon._on_inventory_item_clicked(slot, {})
-	_check(controller.item_id == SpecialItemCatalog.GRENADE, "actual inventory click equips")
-	_check(dungeon._inventory_ui.special_equipment_slot.controller == controller, "actual equipment slot binds same owner")
-	var hud := dungeon.get_node("HUD/ReferenceCombatHUD/SpecialItemHUD") as SpecialItemHUD
-	_check(hud.controller == controller, "actual HUD binds same owner")
-	dungeon.player.set_combat_enabled(false)
-	_check(not controller.can_use() and not bool(controller.request_use().success) and inventory.get_item_count(SpecialItemCatalog.GRENADE) == 3, "same combat lock as 99F shooting prevents special use without consumption")
-	dungeon.player.set_combat_enabled(true)
-	_check(str(hud.get_ui_snapshot().name).is_empty() and str(hud.get_ui_snapshot().info) == "×3", "HUD contains only icon and numeric quantity")
-	await _right(true)
-	for _frame in 6:
-		await get_tree().physics_frame
-	_check(inventory.get_item_count(SpecialItemCatalog.GRENADE) == 2, "real right press consumes once")
-	_check(controller.world.projectiles.size() <= 1, "holding does not repeat throw")
-	await _right(false)
-	controller.cooldown_remaining = 0.0
-	dungeon._inventory_ui.set_inventory_panel_open(true)
-	await _right(true)
-	_check(inventory.get_item_count(SpecialItemCatalog.GRENADE) == 2, "inventory modal blocks real right press")
-	dungeon._inventory_ui.set_inventory_panel_open(false)
-	await get_tree().physics_frame
-	_check(inventory.get_item_count(SpecialItemCatalog.GRENADE) == 2, "closing modal while held does not throw")
-	await _right(false)
-	controller.equip(SpecialItemCatalog.GASOLINE)
-	controller.restore_state({"item_id": SpecialItemCatalog.GASOLINE, "fuel_units": 17, "cooldown_remaining": 0.1})
+	_check(slot >= 0, "legacy fixture is a real item")
+	if slot >= 0:
+		dungeon._on_inventory_item_clicked(slot, {})
+	_check(controller.get_snapshot().remaining == 0 and inventory.get_item_count(SpecialItemCatalog.GRENADE) == 3, "legacy inventory click neither equips nor feeds the skill")
 	var snapshot := dungeon.build_runtime_save_snapshot()
-	_check(str((snapshot.get("special_items", {}) as Dictionary).get("item_id", "")) == SpecialItemCatalog.GASOLINE, "formal runtime snapshot exports selection")
-	controller.unequip()
-	dungeon._restore_carried_ownership(snapshot, false)
-	_check(controller.item_id == SpecialItemCatalog.GASOLINE and controller.fuel_units == 17, "formal restore keeps open bottle and selection")
-	_check(inventory.get_item_count(SpecialItemCatalog.GASOLINE) == 3, "save restore does not duplicate or spend unopened bottles")
-	_check(_persistent_edges >= 4, "equip/use/unequip publish persistence edges without cooldown frame spam")
+	_check(snapshot.special_items.schema == RUN_SCHEMA and snapshot.special_items.remaining == 0, "formal runtime snapshot exports a spent skill")
+	controller.restore_state({})
+	var wrong_map := snapshot.duplicate(true)
+	wrong_map["runtime_map_id"] = "another_map"
+	dungeon._restore_active_special_skill(wrong_map)
+	_check(controller.get_snapshot().remaining == 1, "another map cannot overwrite the action loadout")
+	var carry := snapshot.duplicate(true)
+	carry[Dungeon3D.MISSION_OPERATIONS_DEPARTURE_CARRY_KEY] = true
+	dungeon._restore_active_special_skill(carry)
+	_check(controller.get_snapshot().remaining == 1, "departure carry cannot import spent charges")
+	dungeon._restore_active_special_skill(snapshot)
+	_check(controller.get_snapshot().remaining == 0 and inventory.get_item_count(SpecialItemCatalog.GRENADE) == 3, "same-map active restore keeps the spent skill and old items")
+	await _verify_hud_cooldown(hud, hud_icon, controller)
 	controller.pouring = true
 	dungeon.player.set_input_locked(true)
 	_check(not controller.pouring, "opening player input lock stops pour immediately")
 	controller.pouring = true
 	controller._notification(NOTIFICATION_PAUSED)
-	_check(not controller.pouring, "tree pause cancels held pouring and requires a new press")
+	_check(not controller.pouring, "tree pause cancels held pouring")
 	controller.clear_world()
 	var player := dungeon.player
 	player.is_invincible = false
 	var health_before := player.current_hp
 	controller.world.add_fire(player.global_position, 1.25, 5.0, 12, player)
 	controller.world._damage_fire_tick()
-	_check(player.current_hp == health_before - 12, "own molotov fire damages actual player through take_damage")
+	_check(player.current_hp == health_before - 12, "own fire still damages the actual player")
 	player.is_invincible = false
-	controller.world.oil.append({"position":player.global_position,"burn_until":controller.world.clock + 5.0,"attacker":player})
+	controller.world.oil.append({"position": player.global_position, "burn_until": controller.world.clock + 5.0, "attacker": player})
 	health_before = player.current_hp
 	controller.world._damage_fire_tick()
-	_check(player.current_hp == health_before - 16, "gasoline damages actual player and overlapping fire uses the higher tick only")
+	_check(player.current_hp == health_before - 16, "overlap uses only highest fire tick")
 	player.is_invincible = true
 	health_before = player.current_hp
 	controller.world._damage_fire_tick()
-	_check(player.current_hp == health_before, "fire respects player invincibility")
+	_check(player.current_hp == health_before, "fire still respects player invincibility")
 	controller.clear_world()
 	_check(controller.world.oil.is_empty() and controller.world.fires.is_empty() and controller.world.projectiles.is_empty(), "scene/floor cleanup owns all temporary fields")
 	dungeon.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame
-	if failures.is_empty():
-		print("SPECIAL_ITEMS_INTEGRATION_OK: %d checks; actual inventory, HUD, mouse input, modal and runtime save" % checks)
-	get_tree().quit(0 if failures.is_empty() else 1)
+
+func _verify_hud_cooldown(hud: SpecialItemHUD, icon: TOTEM, controller: SpecialItemController3D) -> void:
+	if icon == null:
+		return
+	var previous := controller.export_state()
+	var edges_before := _persistent_edges
+	controller.clear_world()
+	controller.set_physics_process(false)
+	controller.restore_state({"schema": RUN_SCHEMA, "skill_id": SpecialItemCatalog.GASOLINE, "remaining": 3})
+	_check(icon.get_icon_snapshot().glyph_index == 2 and icon.get_icon_snapshot().action_state == TOTEM.ActionState.READY, "the main combat HUD switches to the equipped flat oil glyph")
+	var used := controller.request_use()
+	_check(used.success and controller.get_snapshot().remaining == 2, "a real deposit starts a cooldown with uses left")
+	var duration := float(controller.get_snapshot().cooldown_total)
+	_check(duration > 0.0 and hud.get_ui_snapshot().cooling and hud.is_processing() and icon.get_icon_snapshot().action_state == TOTEM.ActionState.COOLING and is_zero_approx(icon.get_icon_snapshot().cooldown_fill), "cooldown shows the bottom of the sweep on the same use event")
+	_check(controller.request_use().reason == "cooldown", "while recovering, the next cast is denied by the unchanged owner")
+	# Advance the owner's physics clock deterministically, never the HUD's own time.
+	controller._physics_process(duration * 0.25)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var quarter := float(icon.get_icon_snapshot().cooldown_fill)
+	var sweep := icon.material as ShaderMaterial
+	_check(is_equal_approx(quarter, 0.25) and sweep != null and is_equal_approx(float(sweep.get_shader_parameter("fill_progress")), quarter), "render uniform follows the real cooldown fraction between events")
+	get_tree().paused = true
+	controller.set_physics_process(true)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(is_equal_approx(controller.cooldown_remaining, duration * 0.75) and is_equal_approx(float(icon.get_icon_snapshot().cooldown_fill), quarter), "pausing freezes the owner clock and the shown fill")
+	controller.set_physics_process(false)
+	get_tree().paused = false
+	var host := hud.get_parent() as Control
+	host.hide()
+	_check(not hud.is_processing(), "a hidden ancestor HUD does not poll cooldown")
+	controller._physics_process(duration * 0.5)
+	host.show()
+	_check(hud.is_processing() and is_equal_approx(float(icon.get_icon_snapshot().cooldown_fill), 0.75), "showing the HUD samples the current fraction immediately")
+	var checkpoint := controller.export_state()
+	controller._physics_process(duration)
+	_check(not hud.get_ui_snapshot().cooling and not hud.is_processing() and icon.material == null and icon.get_icon_snapshot().action_state == TOTEM.ActionState.READY and controller.get_snapshot().remaining == 2, "cooldown ends at full color without creating charges or retaining the effect")
+	controller.restore_state(checkpoint)
+	_check(hud.is_processing() and is_equal_approx(float(icon.get_icon_snapshot().cooldown_fill), 0.75), "a restored cooldown starts at its actual elapsed fraction")
+	_check(_persistent_edges == edges_before + 1, "visual updates, pause, and restore do not create persistent writes")
+	controller.restore_state(previous)
+	controller.clear_world()
+	controller.set_physics_process(true)
+
+func _verify_base_picker_and_refill() -> void:
+	GameEntryFlow.request_gameplay_entry(GameEntryFlow.REASON_SUCCESSFUL_RETURN_99F, GameEntryFlow.SPAWN_BASE_99F)
+	var tower_scene := load("res://scenes/TowerDescent3D.tscn") as PackedScene
+	var tower := tower_scene.instantiate() as TowerDescent3D
+	tower.test_mode = true
+	add_child(tower)
+	for _frame in 24:
+		await get_tree().physics_frame
+	var facility := tower.get_node_or_null("Blocks/Base") as Node3D
+	var base_room: Node3D = tower._room_by_id.get("facility")
+	_check(base_room != null and facility != null, "formal Tower has a physical 99F base")
+	if base_room == null:
+		tower.queue_free()
+		return
+	var controller := tower.player.get_special_item_controller()
+	var ui := tower._inventory_ui
+	# Same owner used by the formal physical-location update; start outside the base.
+	tower.player.global_position = base_room.global_position + Vector3.UP * 12.0
+	tower._update_facility_combat_lock()
+	controller.restore_state({"schema": RUN_SCHEMA, "skill_id": SpecialItemCatalog.GRENADE, "remaining": 0})
+	_check(not controller.can_equip() and controller.get_snapshot().remaining == 0, "above the 99F floor is not the equipment area")
+	tower.player.global_position = base_room.global_position + Vector3(0.0, 0.05, 2.7)
+	tower.player.velocity = Vector3.ZERO
+	tower._update_facility_combat_lock()
+	_check(controller.can_equip() and controller.get_snapshot().remaining == 1, "arriving at actual base replenishes the default skill")
+	_check(not tower.player.combat_enabled and not controller.request_use().success, "base is still a no-combat space")
+	await _key(KEY_I)
+	_check(ui.is_inventory_open(), "base opens the actual I inventory")
+	var slot := ui.special_equipment_slot.get_node("SpecialItemButton") as Button
+	await _click(slot)
+	var picker := _picker(ui)
+	_check(picker != null, "base slot click opens the skill picker")
+	if picker != null:
+		await _verify_grid_readout(picker, controller)
+	await _key(KEY_ESCAPE)
+	_check(_picker(ui) == null and ui.is_inventory_open() and not get_tree().paused and slot.has_focus(), "first Escape closes only the picker and restores slot focus")
+	await _key(KEY_ESCAPE)
+	_check(not ui.is_inventory_open() and not get_tree().paused, "second Escape closes only inventory")
+	await _key(KEY_TAB)
+	_check(ui.is_inventory_open(), "Tab still opens inventory outside the picker")
+	await _verify_locked_tile(ui, slot, controller)
+	await _click(slot)
+	await _key(KEY_TAB)
+	await _key(KEY_RIGHT)
+	await _key(KEY_ENTER)
+	_check(_picker(ui) == null and slot.has_focus() and controller.get_snapshot().skill_id == SpecialItemCatalog.MOLOTOV, "keyboard confirmation immediately equips an unlocked skill")
+	await _click(slot)
+	picker = _picker(ui)
+	if picker != null:
+		var gas := picker.find_child(SpecialItemCatalog.GASOLINE, true, false) as Button
+		if gas != null:
+			await _click(gas)
+	_check(_picker(ui) == null and slot.has_focus() and controller.get_snapshot().skill_id == SpecialItemCatalog.GASOLINE and controller.get_snapshot().remaining == 25, "one actual click equips gasoline at full uses and returns focus")
+	var slot_icon := slot.get_node_or_null("SkillIcon") as TOTEM
+	var base_hud := tower.get_node("HUD/ReferenceCombatHUD/SpecialItemHUD") as SpecialItemHUD
+	var hud_icon := base_hud.find_child("SkillIcon", true, false) as TOTEM
+	_check(slot_icon != null and hud_icon != null and slot_icon.get_icon_snapshot().glyph_index == 2 and hud_icon.get_icon_snapshot().glyph_index == 2 and base_hud.get_ui_snapshot().info == "25/25", "the same flat icon follows the equipped skill in the slot and HUD")
+	await _key(KEY_I)
+	tower.player.global_position = base_room.global_position + Vector3.UP * 12.0
+	tower._update_facility_combat_lock()
+	controller.restore_state({"schema": RUN_SCHEMA, "skill_id": SpecialItemCatalog.GASOLINE, "remaining": 3})
+	_check(not controller.can_equip() and controller.get_snapshot().remaining == 3, "leaving 99F leaves the running skill untouched")
+	tower.player.global_position = base_room.global_position + Vector3(0.0, 0.05, 2.7)
+	tower._update_facility_combat_lock()
+	_check(controller.get_snapshot().skill_id == SpecialItemCatalog.GASOLINE and controller.get_snapshot().remaining == 25, "reentering base refills the same equipped skill")
+	var repeat := controller.export_state()
+	tower._update_facility_combat_lock()
+	_check(controller.export_state() == repeat, "standing in the base is an idempotent check")
+
+	# Alternate route uses the same shared host but must carry, not replenish, zero uses.
+	tower.player.global_position = ExpeditionEntryContext.TOWER03_SPAWN
+	tower._update_facility_combat_lock()
+	controller.restore_state({"schema": RUN_SCHEMA, "skill_id": SpecialItemCatalog.GRENADE, "remaining": 0})
+	tower._expedition_entry_source = ExpeditionEntryContext.TOWER03
+	var rooftop_return := tower._build_successful_extraction_carry_snapshot()
+	var rooftop_skill := rooftop_return.get("special_items", {}) as Dictionary
+	_check(rooftop_skill.get("schema") == RUN_SCHEMA and rooftop_skill.get("remaining", -1) == 0, "successful rooftop return carries the spent skill")
+	tower._expedition_entry_source = ExpeditionEntryContext.BASE
+	_check(not tower._build_successful_extraction_carry_snapshot().has("special_items"), "99F return does not copy spent charges")
+	controller.restore_state({})
+	tower._returning_to_tower03 = true
+	tower._restore_rooftop_special_skill(rooftop_return)
+	_check(controller.get_snapshot().remaining == 0 and not controller.can_equip(), "actual alternate return type restores zero uses and cannot equip")
+	tower.queue_free()
+	await get_tree().process_frame
+
+func _picker_label(picker: Control, field: String) -> String:
+	var label := picker.find_child(field, true, false) as Label
+	return label.text if label != null else ""
+
+func _verify_grid_readout(picker: Control, controller: SpecialItemController3D) -> void:
+	var grid := picker.find_child("SkillChoices", true, false) as GridContainer
+	var details := picker.find_child("SkillDetails", true, false) as Control
+	var close := picker.find_child("CloseButton", true, false) as Button
+	_check(grid != null and grid.get_child_count() == 3 and details != null and close != null, "three production tiles, fixed side details, and an exit")
+	if grid == null or grid.get_child_count() != 3 or details == null or close == null:
+		return
+	var grenade := grid.get_node(SpecialItemCatalog.GRENADE) as Button
+	var fire := grid.get_node(SpecialItemCatalog.MOLOTOV) as Button
+	var gas := grid.get_node(SpecialItemCatalog.GASOLINE) as Button
+	var glyph_indices: Array[int] = []
+	for tile: Button in [grenade, fire, gas]:
+		var icon := tile.get_node_or_null("SkillIcon") as TOTEM
+		_check(icon != null and tile is TOTEM.HexButton and icon.get_hexagon().size() == 6, "a flat glyph and six vertices share the skill silhouette")
+		if icon != null:
+			glyph_indices.append(int(icon.get_icon_snapshot().glyph_index))
+	_check(glyph_indices == [0, 1, 2] and grid.find_children("*", "SubViewport", true, false).is_empty() and details.get_global_rect().position.x > grid.get_global_rect().end.x, "three distinct atlas glyphs with no 3D viewports and a nonoverlapping sidebar")
+	_check(close.has_focus() and _picker_label(picker, "SkillName") == "手雷" and _picker_label(picker, "SkillState") == "已装备", "safe default focus shows the currently equipped grenade")
+	var old_state := controller.export_state()
+	await _click_at(gas.get_global_transform_with_canvas() * Vector2(3.0, 3.0))
+	_check(picker.is_visible_in_tree() and controller.export_state() == old_state and close.has_focus(), "clicking inside a tile rectangle but outside its actual hexagon never equips or steals focus")
+	await _hover(gas)
+	_check(_picker_label(picker, "SkillName") == "汽油瓶" and _picker_label(picker, "SkillUses") == "上限 25 份" and _picker_label(picker, "SkillDescription") == SpecialItemCatalog.get_item(SpecialItemCatalog.GASOLINE).description, "mouse hover previews the correct description and unit")
+	await _move_pointer(Vector2(8, 8))
+	_check(_picker_label(picker, "SkillName") == "手雷", "leaving the grid restores the equipped detail when focus is on Return")
+	await _key(KEY_TAB)
+	_check(grenade.has_focus() and picker.is_visible_in_tree(), "Tab enters the grid without closing the inventory")
+	await _key(KEY_RIGHT)
+	_check(fire.has_focus() and _picker_label(picker, "SkillName") == "燃烧瓶", "keyboard navigation changes only the side readout")
+	await _joy(JOY_BUTTON_DPAD_RIGHT)
+	_check(gas.has_focus() and _picker_label(picker, "SkillName") == "汽油瓶", "gamepad D-pad drives the same detail and focus")
+	await _joy(JOY_BUTTON_DPAD_DOWN)
+	_check(close.has_focus() and _picker_label(picker, "SkillName") == "手雷", "focus stays in the picker and the exit is reachable")
+	await _click(grenade)
+	_check(controller.export_state() == old_state and picker.is_visible_in_tree(), "hover, navigation, and clicking the current skill do not submit or refill")
+
+func _verify_locked_tile(ui: InventoryUI, slot: Button, controller: SpecialItemController3D) -> void:
+	# Test-only: simulate a talent skill without shipping any new content or changing unlock rules.
+	var fire_definition := SpecialItemCatalog._definitions[SpecialItemCatalog.MOLOTOV] as Dictionary
+	var previous_unlock := str(fire_definition.unlock)
+	fire_definition["unlock"] = "talent"
+	await _click(slot)
+	var picker := _picker(ui)
+	_check(picker != null, "picker opens with a locked choice in the catalog")
+	if picker != null:
+		var locked := picker.find_child(SpecialItemCatalog.MOLOTOV, true, false) as Button
+		var gas := picker.find_child(SpecialItemCatalog.GASOLINE, true, false) as Button
+		if locked != null and gas != null:
+			var icon := locked.get_node("SkillIcon") as TOTEM
+			var unlocked_icon := gas.get_node("SkillIcon") as TOTEM
+			var locked_ink: Color = icon.get_icon_snapshot().ink
+			var open_ink: Color = unlocked_icon.get_icon_snapshot().ink
+			_check(is_equal_approx(locked_ink.r, locked_ink.g) and is_equal_approx(locked_ink.g, locked_ink.b) and not is_equal_approx(open_ink.r, open_ink.g) and _picker_label(locked, "TileState") == "未解锁", "only the locked glyph is gray and marked")
+			var old_state := controller.export_state()
+			await _hover(locked)
+			_check(_picker_label(picker, "SkillName") == "燃烧瓶" and _picker_label(picker, "SkillState") == "未解锁" and _picker_label(picker, "SkillNotice").contains("天赋"), "locked choice is inspectable by mouse and explains how to unlock")
+			await _click(locked)
+			_check(_picker(ui) == picker and locked.has_focus() and controller.export_state() == old_state, "clicking gray keeps focus and never equips")
+			await _key(KEY_RIGHT)
+			await _joy(JOY_BUTTON_DPAD_LEFT)
+			_check(locked.has_focus() and _picker_label(picker, "SkillState") == "未解锁", "controller focus can land on a gray tile from a neighboring tile")
+			await _joy(JOY_BUTTON_A)
+			_check(_picker(ui) == picker and controller.export_state() == old_state and controller.equip(SpecialItemCatalog.MOLOTOV).reason == "locked_skill", "keyboard/gamepad confirmation and the controller both respect the lock")
+			var commit := controller._commit_selection
+			controller._commit_selection = func(_id: String, _expected: String) -> Dictionary: return {"success": false, "reason": "save_failed"}
+			await _key(KEY_RIGHT)
+			await _key(KEY_ENTER)
+			controller._commit_selection = commit
+			_check(_picker(ui) == picker and controller.export_state() == old_state and _picker_label(picker, "SkillNotice").contains("未能保存"), "failed save keeps the picker and the old choice")
+		else:
+			_check(false, "locked and unlocked fixtures both have tiles")
+		await _joy(JOY_BUTTON_B)
+		_check(_picker(ui) == null and slot.has_focus(), "gamepad cancel closes the picker and returns to the slot")
+	fire_definition["unlock"] = previous_unlock

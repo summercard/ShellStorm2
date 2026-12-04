@@ -59,7 +59,6 @@ const GROUND_SCENES := {
 	"item_battery_l": preload("res://assets/art/items_weapons/props/battery_large/runtime/itm_battery_large_ground_root_top3d.tscn"),
 	"item_battery_s": preload("res://assets/art/items_weapons/props/battery_small/runtime/itm_battery_small_ground_root_top3d.tscn"),
 	"item_health_potion": preload("res://assets/art/items_weapons/props/health_potion/runtime/itm_health_potion_ground_root_top3d.tscn"),
-	"item_ammo_pack": preload("res://assets/art/items_weapons/weapons/bullet_standard/runtime/wpn_bullet_standard_ground_root_top3d.tscn"),
 	"attach_big_mag": preload("res://assets/art/items_weapons/weapons/big_mag/runtime/wpn_big_mag_ground_root_top3d.tscn"),
 	"attach_triple_muzzle": preload("res://assets/art/items_weapons/weapons/triple_muzzle/runtime/wpn_triple_muzzle_ground_root_top3d.tscn"),
 	"attach_rubber_stock": preload("res://assets/art/items_weapons/weapons/rubber_stock/runtime/wpn_rubber_stock_ground_root_top3d.tscn"),

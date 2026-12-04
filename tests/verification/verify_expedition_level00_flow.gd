@@ -301,7 +301,11 @@ func _verify_rooms(tower: TowerDescent3D) -> void:
 		check(not tower._room_spawn_blocked.has(id) and spawned.size() >= count_range.x and spawned.size() <= count_range.y,
 			"%s direct spawn count %d expected %s" % [id, spawned.size(), str(count_range)])
 		check(not room.cleared and tower._room_has_pending_combat(room) and not tower.try_open_room_door(next_id), "live enemies gate exit: %s" % id)
-		check(room.find_chest_by_id("drop_%s" % id) == null, "no premature clear chest: %s" % id)
+		# 2026-12-02：普通箱改由**进房**三处点位掷一次（33%），清房不再产箱。
+		# 旧断言「清房前不许有箱」是旧语义，会在这里假红；改断「进房最多 1 只」。
+		var entry_chest_count := _chest_count_in(room)
+		var entry_chest_present := (room.get_persistent_detail_state("treasure_chests") as Dictionary).has("drop_%s" % id)
+		check(entry_chest_count <= 1, "entry chest at most one: %s = %d" % [id, entry_chest_count])
 		var interferers_by_group := {}
 		var bomb_count := 0
 		for enemy: Enemy3D in spawned:
@@ -342,11 +346,15 @@ func _verify_rooms(tower: TowerDescent3D) -> void:
 			await get_tree().physics_frame
 		check(room.cleared and not tower._room_has_pending_combat(room), "real kills settle room: %s" % id)
 		await get_tree().process_frame # Clear rewards are queued with call_deferred.
-		var chest := room.find_chest_by_id("drop_%s" % id)
-		check(chest != null and not chest.mimic, "clear chest appears after combat, no mimic: %s" % id)
+		# 清房**不许**新增或移除箱子：箱子的生杀只归进房那一次掷骰。
+		var chest_ledger := room.get_persistent_detail_state("treasure_chests") as Dictionary
+		check(
+			_chest_count_in(room) == entry_chest_count
+			and chest_ledger.has("drop_%s" % id) == entry_chest_present,
+			"clearing must not add or drop a chest: %s" % id
+		)
 		check(tower.try_open_room_door(next_id), "clear unlocks next door: %s" % id)
 		print("EXPEDITION00_ROOM ", id, " spawned=", spawned.size(), " cleared=", room.cleared, " bombs=", bomb_count)
-		await get_tree().process_frame
 	check(crt_seen.size() == CRT_BONE_COUNTS.size(), "actual Expedition 00 rooms exercise all six formal CRT content IDs: %s" % str(crt_seen.keys()))
 	await get_tree().process_frame
 	check(is_instance_valid(tower._secret_branch), "secret branch remains in the scene")
@@ -403,6 +411,16 @@ func _verify_room_lighting(room: DungeonRoom3D, starts_on := false) -> void:
 		check(room.is_room_light_on() == starts_on, "default restored after switch test: %s" % id)
 	print("EXPEDITION00_LIGHT ", id, " default_on=", starts_on, " switches=", switches.size(),
 		" independent_fixtures=", fixture_states.size(), " independent_native_lights=", native_states.size())
+
+
+## 本房当前在册的宝箱数量（含手摆箱）。2026-12-02 起箱子只由进房点位制产生，
+## 清房前后数量必须一致。
+##
+## ⛔ 不要用 `get_nodes_in_group("treasure_chest_3d")` 统计：箱子节点是进房当帧新建的，
+## `_ready` 还没跑，group 里查不到 —— 那一刻会数成 0，清房后数成 1，制造假红。
+## 房间自己的账（`treasure_chests`）才是权威。
+func _chest_count_in(room: DungeonRoom3D) -> int:
+	return (room.get_persistent_detail_state("treasure_chests") as Dictionary).size()
 
 
 func _authored_count(room: DungeonRoom3D) -> Vector2i:

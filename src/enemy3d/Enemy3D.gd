@@ -279,6 +279,31 @@ const HEALTH_BAR_FULL_COLOR := Color(0.93, 0.055, 0.12, 1.0)
 const HEALTH_BAR_LOW_COLOR := Color(1.0, 0.54, 0.12, 1.0)
 ## 小怪条只缩视觉，不改敌人模型、碰撞或生命数值；Boss 头顶条保持原尺寸。
 const NORMAL_HEALTH_BAR_SCALE := 0.80
+## 头顶血条是否可见（业主 2026-12-02：「去掉怪物血条」）。
+##
+## 只关**怪物头顶那根条**：屏幕顶端那条 Boss 大血条是独立 HUD（`Dungeon3D._boss_panel`），
+## 报阶段与血量，属 Boss 战读条，不在本次口径内。
+##
+## 关掉的是**画面**，不是数据：
+##   · `OverheadHealthBar` 根节点照旧创建 —— 精英名（`EliteNameText`）挂在它下面，
+##     删根节点会一起消失；
+##   · 只是不再创建 `HealthBarSprite`、不再分配 200×24 的血条纹理；
+##   · `_overhead_health_ratio` / `_overhead_delayed_health_ratio` 继续维护 —— 它们是
+##     纯数值，验收靠它判「伤害真的落到血量上」，与画不画条无关。
+##
+## 想恢复：把这里改回 true 即可，其它代码一行不用动。
+const OVERHEAD_HEALTH_BAR_VISIBLE := false
+## 怪物头顶的**照明状态文字**是否创建（`IlluminationStatusText`：手电照着显示「亮」、
+## 没照到显示「暗」、日照下显示「太阳」）。
+##
+## 2026-12-02 业主第二轮：「灯光照过去的那个『亮』还在」。第一轮说的就是这块
+## 随光线明暗变化的文字，当轮只改了门上的提示牌，这里漏了。
+##
+## 只关**文字**，不关感知：`EnemyIllumination3D` 的照明态判定、`illumination_state_changed`
+## 事件、伤害/仇恨/潜行规则一概不动；`get_snapshot().illumination_ui_text` 仍由
+## `_illumination_ui_text()` 现算，验收照旧能读到「这只怪此刻算亮还是暗」。
+## 恢复 = 改回 true，创建块原样保留。
+const OVERHEAD_ILLUMINATION_TEXT_VISIBLE := false
 ## 白段是视觉追赶层：真实血量立即减少，白段按速度追到真实比例。
 const HEALTH_BAR_DELAY_SPEED := 1.8
 const HEALTH_BAR_DELAY_COLOR := Color(1.0, 1.0, 1.0, 0.96)
@@ -1661,22 +1686,25 @@ func _ensure_overhead_health_bar() -> void:
 	add_child(_overhead_health_root)
 	_overhead_health_size = wanted_size
 	_position_overhead_health_bar()
-	_overhead_health_image = Image.create(
-		HEALTH_BAR_TEXTURE_SIZE.x, HEALTH_BAR_TEXTURE_SIZE.y, false, Image.FORMAT_RGBA8
-	)
-	_overhead_health_texture = ImageTexture.create_from_image(_overhead_health_image)
-	_overhead_health_sprite = Sprite3D.new()
-	_overhead_health_sprite.name = "HealthBarSprite"
-	_overhead_health_sprite.texture = _overhead_health_texture
-	_overhead_health_sprite.pixel_size = HEALTH_BAR_PIXEL_SIZE
-	_overhead_health_sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_overhead_health_sprite.no_depth_test = true
-	_overhead_health_sprite.scale = Vector3(
-		_overhead_health_size.x / (float(HEALTH_BAR_TEXTURE_SIZE.x) * HEALTH_BAR_PIXEL_SIZE),
-		_overhead_health_size.y / (float(HEALTH_BAR_TEXTURE_SIZE.y) * HEALTH_BAR_PIXEL_SIZE),
-		1.0
-	)
-	_overhead_health_root.add_child(_overhead_health_sprite)
+	# 2026-12-02：条不画了（见 `OVERHEAD_HEALTH_BAR_VISIBLE`）。纹理与 Sprite3D 一并跳过，
+	# 免得每只怪都白占一张 200×24 的 Image + ImageTexture。根节点、精英名和照明文字照旧。
+	if OVERHEAD_HEALTH_BAR_VISIBLE:
+		_overhead_health_image = Image.create(
+			HEALTH_BAR_TEXTURE_SIZE.x, HEALTH_BAR_TEXTURE_SIZE.y, false, Image.FORMAT_RGBA8
+		)
+		_overhead_health_texture = ImageTexture.create_from_image(_overhead_health_image)
+		_overhead_health_sprite = Sprite3D.new()
+		_overhead_health_sprite.name = "HealthBarSprite"
+		_overhead_health_sprite.texture = _overhead_health_texture
+		_overhead_health_sprite.pixel_size = HEALTH_BAR_PIXEL_SIZE
+		_overhead_health_sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_overhead_health_sprite.no_depth_test = true
+		_overhead_health_sprite.scale = Vector3(
+			_overhead_health_size.x / (float(HEALTH_BAR_TEXTURE_SIZE.x) * HEALTH_BAR_PIXEL_SIZE),
+			_overhead_health_size.y / (float(HEALTH_BAR_TEXTURE_SIZE.y) * HEALTH_BAR_PIXEL_SIZE),
+			1.0
+		)
+		_overhead_health_root.add_child(_overhead_health_sprite)
 	if not _elite_health_bar_profile.is_empty():
 		_elite_name_label = Label3D.new()
 		_elite_name_label.name = "EliteNameText"
@@ -1692,21 +1720,25 @@ func _ensure_overhead_health_bar() -> void:
 		# Thin bars still need enough room for the name and its outline.
 		_elite_name_label.position = Vector3(0.0, maxf(_overhead_health_size.y * 0.92, 0.24), 0.02)
 		_overhead_health_root.add_child(_elite_name_label)
-	_illumination_status_label = Label3D.new()
-	_illumination_status_label.name = "IlluminationStatusText"
-	_illumination_status_label.font_size = 34
-	_illumination_status_label.pixel_size = 0.005
-	_illumination_status_label.outline_size = 8
-	_illumination_status_label.outline_modulate = Color(0.015, 0.02, 0.03, 0.96)
-	_illumination_status_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_illumination_status_label.no_depth_test = true
-	_illumination_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_illumination_status_label.position = Vector3(
-		-_overhead_health_size.x * 0.38,
-		-maxf(0.34, _overhead_health_size.y * 1.6),
-		0.01
-	)
-	_overhead_health_root.add_child(_illumination_status_label)
+	# 2026-12-02：照明状态文字（「亮 / 暗 / 太阳」）不再创建，见 `OVERHEAD_ILLUMINATION_TEXT_VISIBLE`。
+	# 整块跳过而不是 visible = false：每只怪少一个 Label3D 节点，怪多时是实打实的开销。
+	# `_illumination_status_label` 保持 null，`_update_illumination_status_text()` 会自己判空返回。
+	if OVERHEAD_ILLUMINATION_TEXT_VISIBLE:
+		_illumination_status_label = Label3D.new()
+		_illumination_status_label.name = "IlluminationStatusText"
+		_illumination_status_label.font_size = 34
+		_illumination_status_label.pixel_size = 0.005
+		_illumination_status_label.outline_size = 8
+		_illumination_status_label.outline_modulate = Color(0.015, 0.02, 0.03, 0.96)
+		_illumination_status_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_illumination_status_label.no_depth_test = true
+		_illumination_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_illumination_status_label.position = Vector3(
+			-_overhead_health_size.x * 0.38,
+			-maxf(0.34, _overhead_health_size.y * 1.6),
+			0.01
+		)
+		_overhead_health_root.add_child(_illumination_status_label)
 	_on_self_health_changed(self, current_hp, max_hp)
 
 
@@ -1729,19 +1761,27 @@ func _position_overhead_health_bar() -> void:
 
 
 func _on_self_health_changed(_enemy: Enemy3D, current: int, maximum: int) -> void:
-	if _overhead_health_sprite == null or _overhead_health_image == null or _overhead_health_texture == null:
-		return
+	# ⚠ 比例记账**必须早于**「有没有血条」的判断。2026-12-02 关掉头顶条之后，
+	# 若还按旧写法先看 sprite 再 return，`_overhead_health_ratio` 会永远停在 1.0，
+	# 验收读到的就是「这只怪从没掉过血」—— 数值没坏，是记账被跳过了。
 	var next_ratio := clampf(float(current) / float(maxi(1, maximum)), 0.0, 1.0)
 	_overhead_health_ratio = next_ratio
 	# 初始化和治疗时不显示错误的白段；只有受伤时让白段暂留，随后在 _process 中追赶。
 	if not _overhead_health_bar_initialized or next_ratio >= _overhead_delayed_health_ratio:
 		_overhead_delayed_health_ratio = next_ratio
 	_overhead_health_bar_initialized = true
+	# 照明状态文字原来只在血条重绘里刷新。血条不画了（2026-12-02）这条链就断了，
+	# 当时补在这里单独刷一次。2026-12-02 第二轮把照明文字本身也关掉了
+	# （`OVERHEAD_ILLUMINATION_TEXT_VISIBLE = false`），这个调用现在空转 ——
+	# 留着是为了恢复文字时不必再改一次调用链。
+	_update_illumination_status_text()
+	if _overhead_health_sprite == null or _overhead_health_image == null or _overhead_health_texture == null:
+		return
 	_redraw_overhead_health_bar()
 
 
 func _redraw_overhead_health_bar() -> void:
-	if _overhead_health_image == null or _overhead_health_texture == null:
+	if _overhead_health_sprite == null or _overhead_health_image == null or _overhead_health_texture == null:
 		return
 	# 单张 Sprite 纹理同时包含底框、白色延迟段和当前血量。没有独立平面的平移/缩放，
 	# 所以在任意镜头角度下都不会跑出框外；Sprite3D 自身负责永久朝向摄像机。
@@ -1796,6 +1836,10 @@ func _tick_overhead_health_bar_delay(delta: float) -> void:
 	_redraw_overhead_health_bar()
 
 
+## 刷新头顶照明文字。2026-12-02 起 `OVERHEAD_ILLUMINATION_TEXT_VISIBLE = false`，
+## `_illumination_status_label` 恒为 null ⇒ 这里每帧都直接返回。
+## 保留它（而不是删掉调用点）是为了「改回 true 就能恢复」只动一个常量 ——
+## 两条调用点（`_on_self_health_changed` / `_redraw_overhead_health_bar`）不用跟着改。
 func _update_illumination_status_text() -> void:
 	if _illumination_status_label == null:
 		return
@@ -3444,7 +3488,10 @@ func _fire_projectile(
 		config["visual_id"] = behavior.get("visual_id", "")
 	if bool(_active_profile.get("projectile_round_icon", false)):
 		config["billboard"] = true
-		config["gun_bullet_geometry"] = {"billboard_icon_scale": CRT.SHOOTER_ROUND_ICON_SCALE}
+		config["gun_bullet_geometry"] = {
+			"billboard_round": true,
+			"billboard_icon_scale": CRT.SHOOTER_ROUND_ICON_SCALE,
+		}
 	var world_position := (
 		global_position + Vector3(0, 0.92, 0) + to_target.normalized() * 0.72
 	)
@@ -5493,7 +5540,7 @@ func get_state_snapshot() -> Dictionary:
 		"base_size_multiplier": DEFAULT_BASE_SIZE_MULTIPLIER,
 		"presentation_scale_multiplier": DEFAULT_BASE_SIZE_MULTIPLIER * _kind_scale_multiplier * _variant_scale_multiplier,
 		"world_collision_radius": float(shape_snapshot.get("radius", 0.0)) * scale.x,
-		"overhead_health_bar": _overhead_health_root != null,
+		"overhead_health_bar": OVERHEAD_HEALTH_BAR_VISIBLE and _overhead_health_sprite != null,
 		"overhead_health_world_locked": _overhead_health_root != null and _overhead_health_root.top_level,
 		"overhead_health_bar_size": _overhead_health_size,
 		"overhead_health_ratio": _overhead_health_ratio,
@@ -5516,6 +5563,11 @@ func get_state_snapshot() -> Dictionary:
 		"illumination_ui_state": get_illumination_state(),
 		"illumination_ui_color": ILLUMINATION_UI_COLORS.get(get_illumination_state(), Color.WHITE),
 		"illumination_ui_text": _illumination_ui_text(get_illumination_state()),
+		# 文字是否**真的挂在场**（2026-12-02 起恒 false，业主关掉了「亮/暗/太阳」）。
+		# 注意与上面 `illumination_ui_text` 的区别：那个是**领域态**（这只怪此刻算亮还是暗），
+		# 一直有效；这个只表示那颗 Label3D 存不存在。别拿后者去判玩法。
+		"illumination_status_text_visible": _illumination_status_label != null,
+		# 旧字段名保留：历史探针/日志按它读，语义同上一行（是否挂在血条前端）。
 		"illumination_ui_before_health_bar": _illumination_status_label != null,
 		"ai_decision": _ai_decision.duplicate(true),
 		"ai_memory": MonsterAIManager.get_enemy_snapshot(self).get("memory", []) if MonsterAIManager != null else [],

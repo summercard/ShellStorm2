@@ -1,5 +1,5 @@
 extends Node
-## 远征01固定02号房宝箱首枪专项：蓝品标准弹霰弹枪/步枪恰好一把+100弹。
+## 远征01固定02号房宝箱首枪专项：蓝品标准弹霰弹枪/步枪恰好一把（2026-12-03 起不再附带通用弹药）。
 ## 2026-11-11最终冻结：候选只room_02，一局一次；01/02随机选房是历史规则。
 ##
 ## 本用例只验**纯服务层**（配置解析 → 选房 → 箱子配置 → 宝箱奖励解析），
@@ -7,8 +7,8 @@ extends Node
 ##   A  结构：`clear_drops.room_guarantees` 存在且能被 `ClearDropService.configure()` 接受；
 ##   A2 ID 口径（2026-11-10 新增）：候选房 id 必须出现在**运行时**房间 id 集合里；
 ##   B  选址：每个 seed 恰好命中候选房之一，且同 seed 多次调用结果不变；
-##   C  内容：命中房里是「1 把 {散射喷壶, 步枪} 中的一把 + grade=blue」和「item_ammo_pack ×100」；
-##   D  落地：`ChestRewardService.resolve()` 真产出蓝品枪 grant 与 100 发弹药 grant（防 `_unit_grants` 把 100 拍成 1）。
+##   C  内容：命中房里是「1 把 {散射喷壶, 步枪} 中的一把 + grade=blue」，且**没有**通用弹药；
+##   D  落地：`ChestRewardService.resolve()` 真产出蓝品枪 grant，且不产 `item_ammo_pack`。
 ## 另加反向对照：抹掉 `room_guarantees` 后必须什么都不保底，证明上面的绿不是恒真。
 ##
 ## ⚠ **A2 组是一次实测事故的补丁（2026-11-10）**：原用例把候选房硬编码成
@@ -28,8 +28,7 @@ const PLAN_PATH := "res://data/level_plans/expedition_01/level_plan.json"
 const LEVEL_ID := "expedition_01"
 const GUARANTEE_ID := "exp01_opening_weapon_or_ammo"
 const CANDIDATE_GUNS: Array[String] = ["weapon_shotgun", "weapon_rifle"]
-const AMMO_ITEM_ID := "item_ammo_pack"
-const AMMO_COUNT := 100
+const RETIRED_AMMO_ITEM_ID := "item_ammo_pack"
 const SAMPLE_SEEDS: Array[int] = [1, 7, 2026, 991217, 20261109, 42, 808, 123456789]
 ## 只用来把楼层计划生成一次拿 room id；房间 id 与 seed 无关，固定下来即可。
 const RUNTIME_PROBE_SEED := 2026
@@ -136,12 +135,7 @@ func _check_structure(clear_drops: Dictionary) -> void:
 	)
 	_check(str(entry.get("bullet_module_id", "")) == "mod_bullet_standard", "教学保底必须声明标准弹")
 	var items := entry.get("items", []) as Array
-	var ammo_ok := false
-	for raw in items:
-		var item := raw as Dictionary
-		if str(item.get("item_id", "")) == AMMO_ITEM_ID and int(item.get("count", 0)) == AMMO_COUNT:
-			ammo_ok = true
-	_check(ammo_ok, "保底条目里没有 %s × %d" % [AMMO_ITEM_ID, AMMO_COUNT])
+	_check(items.is_empty(), "2026-12-03 起首枪保底不得再附带通用弹药：%s" % str(items))
 
 
 ## A2 组（事故补丁）：候选房 id 必须与运行时房间 id **同一套口径**。
@@ -215,16 +209,14 @@ func _check_contents(service: RefCounted) -> void:
 			var items := service.guaranteed_items_for_room(room_id, seed_value) as Array
 			if items.is_empty():
 				continue
-			_check(items.size() == 2, "保底必须仅1把枪和1组100弹")
+			_check(items.size() == 1, "保底必须恰好 1 把枪，且不再附带弹药")
 			_check(items == service.guaranteed_items_for_room(room_id, seed_value), "同局重建不得重抽或叠加保底")
 			var guns: Array = []
-			var ammo: Array = []
 			for raw in items:
 				var item := raw as Dictionary
+				_check(str(item.get("item_id", "")) != RETIRED_AMMO_ITEM_ID, "保底里仍有退役的通用弹药")
 				if str(item.get("item_id", "")) in CANDIDATE_GUNS:
 					guns.append(item)
-				elif str(item.get("item_id", "")) == AMMO_ITEM_ID:
-					ammo.append(item)
 			_check(
 				guns.size() == 1,
 				"seed %d / %s 保底枪数量 %d（必须 1）" % [seed_value, room_id, guns.size()]
@@ -239,11 +231,7 @@ func _check_contents(service: RefCounted) -> void:
 					int(gun.get("count", 0)) == 1,
 					"seed %d / %s 保底枪数量应为 1" % [seed_value, room_id]
 				)
-			_check(
-				ammo.size() == 1 and int((ammo[0] as Dictionary).get("count", 0)) == AMMO_COUNT,
-				"seed %d / %s 保底弹药应为 %s × %d（实际 %s）"
-				% [seed_value, room_id, AMMO_ITEM_ID, AMMO_COUNT, str(ammo)]
-			)
+
 
 
 ## D 组：真的解析进宝箱。这里同时盯住一个已知陷阱 ——
@@ -251,7 +239,6 @@ func _check_contents(service: RefCounted) -> void:
 ## 保底条目必须接在它**之后**，否则 100 发变 1 发。
 func _check_chest_grants(service: RefCounted) -> void:
 	var gun_found := 0
-	var ammo_found := 0
 	var tier_seen := {}
 	for seed_value in SAMPLE_SEEDS:
 		for room_id in _candidate_rooms:
@@ -274,7 +261,6 @@ func _check_chest_grants(service: RefCounted) -> void:
 			)
 			tier_seen[str(resolved.get("tier", ""))] = true
 			var has_gun := false
-			var has_ammo := false
 			for raw in resolved.get("grants", []):
 				var grant := raw as Dictionary
 				var item := grant.get("item", {}) as Dictionary
@@ -289,16 +275,10 @@ func _check_chest_grants(service: RefCounted) -> void:
 						"seed %d / %s 宝箱里的保底枪品质是 %s（必须 blue）"
 						% [seed_value, room_id, str(item.get("drop_grade", ""))]
 					)
-				elif item_id == AMMO_ITEM_ID and int(grant.get("count", 0)) == AMMO_COUNT:
-					has_ammo = true
-					ammo_found += 1
+				_check(item_id != RETIRED_AMMO_ITEM_ID, "宝箱奖励仍产出退役的通用弹药")
 			_check(has_gun, "seed %d / %s 宝箱奖励里没有保底枪" % [seed_value, room_id])
-			_check(
-				has_ammo,
-				"seed %d / %s 宝箱奖励里没有 %d 发保底弹药（可能被 _unit_grants 拍成 1 发）"
-				% [seed_value, room_id, AMMO_COUNT]
-			)
-	_check(gun_found == SAMPLE_SEEDS.size() and ammo_found == SAMPLE_SEEDS.size(), "每个seed必须恰好解析一把保底枪和100弹，不能双发")
+
+	_check(gun_found == SAMPLE_SEEDS.size(), "每个seed必须恰好解析一把保底枪，不能双发")
 	# 清房箱必须仍是普通档：保底不能把它偷偷升成高级箱。
 	_check(
 		tier_seen.keys() == ["normal"] or (tier_seen.has("normal") and tier_seen.size() == 1),
@@ -308,15 +288,20 @@ func _check_chest_grants(service: RefCounted) -> void:
 
 func _check_room_overrides(service: RefCounted) -> void:
 	var room_02: Dictionary = service.roll_room_drop("room_02", "content", 2026)
-	_check(str(room_02.get("kind", "")) == "chest", "room_02 应产生普通宝箱")
+	# 2026-12-02：普通箱改由点位制产生（`spot_chest` + `spot_index`），且该房锁 100% 出箱保首枪。
+	_check(str(room_02.get("kind", "")) == "spot_chest", "room_02 应产生点位普通宝箱")
+	var room_02_spot := int(room_02.get("spot_index", -1))
+	_check(room_02_spot >= 0 and room_02_spot < int(room_02.get("spot_count", 3)), "room_02 点位索引越界：%d" % room_02_spot)
+	_check(is_equal_approx(float(room_02.get("chance", 0.0)), 1.0), "room_02 必须锁 100% 出箱（首枪保底载体）")
 	_check((room_02.get("additional_weapon", {}) as Dictionary).is_empty(), "02不得再通过追加出口双发首枪")
 	var repeated: Dictionary = service.roll_room_drop("room_02", "content", 2026)
 	_check(room_02 == repeated, "同局重复查询必须恢复同一冻结计划，不叠发")
 	var room_02_chest := room_02.get("chest", {}) as Dictionary
-	_check(is_equal_approx(float(room_02_chest.get("fate_card_chance", 0.0)), 1.0), "room_02 命运机会必须冻结为1.0")
-	_check(bool(room_02_chest.get("fate_common_offer", false)), "room_02 必须冻结 fate_common_offer")
+	# 2026-12-02 起宝箱不掉命运卡：箱内概率必须冻结为 0，且不再要求普通候选标记。
+	_check(is_equal_approx(float(room_02_chest.get("fate_card_chance", -1.0)), 0.0), "room_02 箱内不得再产命运卡（应为 0）")
+	_check(not bool(room_02_chest.get("fate_common_offer", false)), "room_02 不得再冻结 fate_common_offer")
 	_check(not bool(room_02_chest.get("mimic", false)), "room_02 关键箱不得拟态")
-	_check((room_02.get("grants", []) as Array).size() == 1, "room_02 应分账输出1个清房小包")
+	_check((room_02.get("grants", []) as Array).is_empty(), "room_02 的清房小包原本只有弹药，退役后应为空")
 	var room_07: Dictionary = service.roll_room_drop("room_07", "content", 2026)
 	var room_07_chest := room_07.get("chest", {}) as Dictionary
 	var additional := room_07.get("additional_weapon", {}) as Dictionary
@@ -324,7 +309,7 @@ func _check_room_overrides(service: RefCounted) -> void:
 	_check(str(additional.get("weapon_id", "")) == "weapon_rifle", "room_07 追加武器必须是步枪")
 	_check(str(additional.get("grade", "")) == "purple", "room_07 追加武器必须是紫品")
 	_check(str(additional.get("bullet_module_id", "")) == "mod_bullet_standard", "room_07 追加武器必须绑定标准弹")
-	_check((room_07.get("grants", []) as Array).size() == 2, "room_07 应分账输出血包与弹药小包")
+	_check((room_07.get("grants", []) as Array).size() == 1, "room_07 应只分账输出血包（弹药小包已退役）")
 	var room_07_result := CHEST_REWARD_SERVICE.resolve_additional_weapon(room_07, 2026, "room_07", "clear_drop:room_07", 1)
 	var room_07_weapon_found := false
 	for grant in room_07_result.get("grants", []) as Array:
@@ -339,7 +324,7 @@ func _check_room_overrides(service: RefCounted) -> void:
 	for grant in normal.get("grants", []) as Array:
 		if str((grant as Dictionary).get("item_id", "")) == "item_fate_card_drop":
 			fate_count += 1
-	_check(fate_count == 1, "room_02 fate_card_chance=1 必须只生成一次命运凭据")
+	_check(fate_count == 0, "room_02 箱内不得再生成命运凭据（命运卡由清房自动报价提供）")
 
 
 ## 反向对照：把 `room_guarantees` 抹掉，必须**什么都不保底**。
@@ -367,8 +352,8 @@ func _finish() -> void:
 	_probe_completed = true
 	if _failures.is_empty():
 		print(
-			"EXPEDITION01_ROOM_GUARANTEE_OK: 候选房 %s 与运行时 id 对齐；固定02恰好一把蓝品标准弹霰弹枪或步枪 + %d 发通用弹药；同 seed 恒定；清房箱档位未变"
-			% [str(_candidate_rooms), AMMO_COUNT]
+			"EXPEDITION01_ROOM_GUARANTEE_OK: 候选房 %s 与运行时 id 对齐；固定02恰好一把蓝品标准弹霰弹枪或步枪（无通用弹药）；同 seed 恒定；清房箱档位未变"
+			% [str(_candidate_rooms)]
 		)
 		get_tree().quit(0)
 		return

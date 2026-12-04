@@ -93,7 +93,7 @@ func _verify_terminal(terminal: BaseFacility3D) -> void:
 	for index in 2:
 		_check(EliteRosterService.commit_run_record(ELITE_ID, {}, snapshot, {
 			"receipt_id": "archive_qa:item:%d" % index, "kind": "item",
-			"item": {"id": "item_ammo_pack", "name": "备弹"},
+			"item": {"id": "item_health_potion", "name": "治疗药水"},
 		}), "Stolen item was not recorded")
 	_check(EliteRosterService.commit_run_record(ELITE_ID, {}, snapshot, {
 		"receipt_id": "archive_qa:currency", "kind": "currency", "amount": 25,

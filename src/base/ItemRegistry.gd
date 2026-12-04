@@ -14,6 +14,8 @@ static func get_instance() -> ItemRegistry:
 ## 旧档的实物标识，不是武器装配 ID 的黑名单。读取武器的 assembly_id 时不得使用此表。
 const RETIRED_ITEM_IDS := [
 	"item_room_key",
+	# 2026-12-03：通用弹药退役。备弹改为枪械自带、回基地补满，不再作为背包物品流转。
+	"item_ammo_pack",
 	"bp_pistol", "bp_shotgun", "bp_rifle", "bp_machinegun", "bp_sprinkler",
 	"bp_starter_rifle", "bp_sniper", "bp_launcher", "bp_charge",
 ]
@@ -67,7 +69,7 @@ func _register_all_items() -> void:
 	_register_consumables()
 	_register_flashlight_modules()
 	_apply_base_shop_catalog()
-	for definition: Dictionary in SpecialItemCatalog.definitions():
+	for definition: Dictionary in SpecialItemCatalog.legacy_item_definitions():
 		_items[str(definition.id)] = definition
 
 
@@ -103,7 +105,6 @@ const GRID_SIZES: Dictionary = {
 	"equipment_backpack_8": [4, 4],
 	# 消耗品
 	"item_health_potion": [1, 1],
-	"item_ammo_pack": [1, 1],
 	"item_battery_s": [1, 1],
 	"item_battery_l": [2, 1],
 	"item_cell_pack": [2, 2],
@@ -639,27 +640,9 @@ func _register_consumables() -> void:
 			},
 			"price": 40,
 		},
-		{
-			"id": "item_ammo_pack",
-			"name": "通用弹药",
-			"description": "每个堆叠单位代表1发备弹；换弹按实际弹匣缺口消耗。散射类武器弹匣按「轮」记，装填一轮消耗的备弹数 = 该枪一次扣扳机打出的弹丸数。",
-			"type": "consumable",
-			"rarity": "common",
-			"stack_max": 999,
-			"tags": ["consumable", "ammo"],
-			"use_action": "refill_ammo",
-			"floor_loot_weights": {
-				"loot_common": 1.5,
-				"loot_floor_1_2": 2.5,
-				"spawn_starter": 2.0,
-				"combat_floor_1": 2.0,
-				"combat_floor_2": 2.5,
-				"combat_floor_3": 2.0,
-				"combat_floor_4": 2.5,
-				"combat_floor_5": 2.0,
-			},
-			"price": 30,
-		},
+		# 2026-12-03：`item_ammo_pack`「通用弹药」已退役（进 `RETIRED_ITEM_IDS`）。
+		# 备弹改为枪械自带、固定 6 匣、回 99F 基地补满；不再掉落、不进背包、
+		# 不进商人、不进救援补给。旧档残留条目由退役过滤统一清掉。
 		{
 			"id": "item_battery_s",
 			"name": "小型电池",
@@ -1170,6 +1153,9 @@ func get_item(item_id: String) -> Dictionary:
 func get_merchant_goods(tier: int) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for item in _items.values():
+		# Only omit the three recovered special supplies from new shelves. Saved offers keep their own snapshot.
+		if bool(item.get("legacy_special_supply", false)):
+			continue
 		if item.get("merchant_tier", 0) <= tier and item.get("price", 0) > 0:
 			result.append(item.duplicate())
 	return result

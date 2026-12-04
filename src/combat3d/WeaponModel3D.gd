@@ -5,6 +5,8 @@ extends Node3D
 signal shot_fired(projectile_count: int)
 signal projectile_spawned(projectile: Projectile3D)
 signal ammo_changed(current: int, maximum: int)
+## 备弹变化（2026-12-03 起备弹跟枪走）。HUD / 存档 / 切枪都靠它同步。
+signal reserve_ammo_changed(current: int, maximum: int)
 signal loadout_changed(gun_id: String, bullet_id: String)
 signal reload_started(duration: float)
 signal reload_progress_changed(progress: float, remaining: float)
@@ -16,10 +18,8 @@ const PipelineKeeper := preload("res://src/enemy3d/MaterialPipelineKeeper.gd")
 
 const PROJECTILE_SCRIPT := preload("res://src/combat3d/Projectile3D.gd")
 const EFFECT_SCENE: PackedScene = preload("res://assets/art/vfx/combat_3d/vfx_combat_kit_root_top3d.tscn")
-## 枪口花火视觉体积基准（业主 2026-09-21 观感定档：取 v002 基准的 80%）。
-## 口径：effect_size 线性作用于特效视觉体积，并同时线性作用于 MuzzleLight 范围（3.5m → 2.8m）；
-## 灯能量为固定常量，不随尺寸缩放。
-const MUZZLE_FLASH_EFFECT_SIZE := 0.8
+## 枪口表现线性放大 25%：旧 0.8 × 1.25 = 1.0，不改共用 Prefab 的基础缩放。
+const MUZZLE_FLASH_EFFECT_SIZE := 1.0
 ## 弹壳视觉尺寸（业主 2026-09-22 观感定档：缩到原基准的 80% = 0.8）。
 ## 口径：该值线性作用于弹壳三件（壳体/底缘/底火）的缩放，也同步决定贴地高度
 ## （VfxShellCasing3D 的实际半径 = SHELL_BASE_RADIUS × 此值）⇒ 缩小后仍精确贴地不浮空。
@@ -190,7 +190,7 @@ const BULLET_GEOMETRY_NEUTRAL := {
 const BULLET_GEOMETRY_BY_GUN_TAG := {
 	# 步枪族（2026-12-01 业主：「步枪的子弹太小了，放大一倍」⇒ ×2）。
 	# `bp_rifle` 与 `bp_starter_rifle` 都带 `rifle` tag，视觉与判定半径同步放大。
-	"rifle": {"scale": 2.0, "axial": 1.0, "grow_from": 1.0, "grow_duration": 0.0},
+	"rifle": {"scale": 2.0, "axial": 1.0, "grow_from": 1.0, "grow_duration": 0.0, "billboard_icon_scale": 0.462},
 	# 豌豆手枪（2026-10-30 业主：「子弹出去那个特效大小，就那个模型帮我放大一倍」⇒ ×2）。
 	# 2026-11-02 业主：「角色的子弹从原来的 2 倍改成 1.8 倍」⇒ ×1.8。
 	#   只动手枪这一条：霰弹的 ×2 是 2026-10-14「子弹太小了，出生和结束都增加 2 倍」的另一条裁定，
@@ -199,11 +199,11 @@ const BULLET_GEOMETRY_BY_GUN_TAG := {
 	# ⚠ 这条改动了本表的隐含约定：以前**手枪 = 中性档 1.00**，其余枪族都是相对手枪的倍数；
 	#   现在手枪自己也是放大档，中性档退回 `BULLET_GEOMETRY_NEUTRAL`（常量定义，不再借手枪当标尺）。
 	#   纯视觉：碰撞半径仍恒为 `Projectile3D` 的 0.12 基准球（见 `_collision_scale_factor`）。
-	"pistol": {"scale": 1.8, "axial": 1.0, "grow_from": 1.0, "grow_duration": 0.0},
+	"pistol": {"scale": 1.8, "axial": 1.0, "grow_from": 1.0, "grow_duration": 0.0, "billboard_icon_scale": 0.40425},
 	# 散射喷壶：一次 5 发散射，弹丸出生 42% 并在 0.30s 内长满 —— 打出「散开后铺开」的过程感。
 	# 2026-10-14 业主「子弹太小了，出生和结束都增加 2 倍」⇒ 整体 ×2。grow_from 是**比例**，
 	# 保持 0.42 即出生与长满两端同步翻倍（出生 0.42→0.84、长满 1.0→2.0），比例关系不变。
-	"shotgun": {"scale": 2.0, "axial": 1.0, "grow_from": 0.42, "grow_duration": 0.30},
+	"shotgun": {"scale": 2.0, "axial": 1.0, "grow_from": 0.42, "grow_duration": 0.30, "billboard_round": true},
 	# 反胃榴弹筒：重型弹药，整体放大到 1.55 倍（不拉长，保持圆钝的榴弹观感）。
 	"launcher": {"scale": 1.55, "axial": 1.0, "grow_from": 1.0, "grow_duration": 0.0},
 	# 弹弓狙击：轴向拉到 2.0 倍、横向收到 0.95 —— 细长锐利的狙击弹观感（净长度 1.90 倍）。
@@ -229,6 +229,11 @@ var reload_time := 1.5
 var character_authored_reload := false
 var magazine_size := 12
 var current_ammo := 12
+## 备弹（2026-12-03）：**跟枪绑定，不进背包**。单位与弹匣一致
+## （单发枪 1 = 1 发；散射类 1 = 1 轮扣扳机）。上限来自枪身 `reserve_ammo`（固定 6 匣）。
+## 换弹按缺口从这里扣；局内没有通用弹药可捡，只有回 99F 主基地才补满。
+var reserve_ammo := 0
+var reserve_ammo_max := 0
 ## 无限**备弹**（2026-11-09 业主两轮口径的最终版：「豌豆手枪应该是弹夹保持 10 发，打完后备弹无限」）。
 ## 由枪身 `base_stats.infinite_reserve_ammo = true` 声明，**唯一真源在内容侧**，
 ## 不在这里写枪名判断。
@@ -568,6 +573,8 @@ func configure_from_tree(tree: WeaponAssemblyTree) -> bool:
 	var stats := tree.get_computed_stats()
 	_configure_common_stats(stats, root_is_melee)
 	current_ammo = clampi(tree.current_ammo, 0, magazine_size)
+	# 备弹以装配树为准（树保存本局消耗后的真实余量）；`-1` 之外的显式值不得被满弹覆盖。
+	reserve_ammo = clampi(tree.reserve_ammo, 0, reserve_ammo_max)
 	_copy_chance = clampf(float(stats.get("copy_chance", 0.0)), 0.0, 1.0)
 	_critical_chance = 0.12 if root_is_melee else (0.28 if gun_id == "bp_sniper" else 0.10)
 	_critical_damage_multiplier = maxf(1.0, float(stats.get("crit_damage_multiplier", 1.5)))
@@ -626,6 +633,8 @@ func _configure_common_stats(stats: Dictionary, melee: bool) -> void:
 		reload_time = 0.0
 		magazine_size = 0
 		current_ammo = 0
+		reserve_ammo = 0
+		reserve_ammo_max = 0
 		bullet_speed = 0.0
 		range_m = 0.0
 		infinite_reserve_ammo = false
@@ -641,6 +650,9 @@ func _configure_common_stats(stats: Dictionary, melee: bool) -> void:
 	reload_time = maxf(0.25, float(stats.get("reload_time", 1.5)) + float(stats.get("reload_penalty", 0.0)))
 	magazine_size = maxi(1, int(float(stats.get("magazine_size", 12)) * float(stats.get("fate_magazine_multiplier", 1.0))))
 	current_ammo = magazine_size
+	# 备弹上限固定来自枪身内容（6 匣），缺省兜底同样按 6 匣算，避免旧内容变 0 备弹。
+	reserve_ammo_max = maxi(0, int(stats.get("reserve_ammo", magazine_size * 6)))
+	reserve_ammo = reserve_ammo_max
 	bullet_speed = 23.0 * float(stats.get("bullet_speed", 1.0)) * float(stats.get("fate_speed_multiplier", 1.0))
 	# 无限备弹由枪身声明；必须在这里读，才能让 `configure()` / 装配树两条路径口径一致。
 	infinite_reserve_ammo = bool(stats.get("infinite_reserve_ammo", false))
@@ -681,6 +693,8 @@ func clear_weapon() -> void:
 	bullet_geometry = BULLET_GEOMETRY_NEUTRAL.duplicate()
 	current_ammo = 0
 	magazine_size = 0
+	reserve_ammo = 0
+	reserve_ammo_max = 0
 	weapon_kind = "ranged"
 	_melee_profile.clear()
 	if _visual_root != null:
@@ -794,6 +808,7 @@ func _fire_now(aim_direction: Vector3, shooter: Node3D, shot_damage_multiplier: 
 	_reload_first_shot = false
 	var alternate_secondary := bool(behavior.get("alternate_fire", false)) and _fire_sequence % 2 == 0 and not _secondary_guns.is_empty()
 	var emitted_count := 0
+	var muzzle_color := bullet_color
 	var forced_critical := _consume_forced_critical()
 	for index in range(0 if alternate_secondary else projectile_count):
 		var angle := 0.0
@@ -832,6 +847,8 @@ func _fire_now(aim_direction: Vector3, shooter: Node3D, shot_damage_multiplier: 
 		var projectile := _acquire_projectile(
 			world, projectile_config, _muzzle.global_position if _muzzle != null else global_position
 		)
+		if index == 0:
+			muzzle_color = projectile.get_body_presentation_color()
 		projectile_spawned.emit(projectile)
 		emitted_count += 1
 		if _copy_chance > 0.0 and randf() < _copy_chance:
@@ -863,7 +880,8 @@ func _fire_now(aim_direction: Vector3, shooter: Node3D, shot_damage_multiplier: 
 			float(behavior.get("second_wave_damage_scale", 0.6)),
 			behavior,
 		)
-	_spawn_muzzle_effect(world)
+	if not alternate_secondary and projectile_count > 0:
+		_spawn_muzzle_effect(world, muzzle_color)
 	_spawn_shell_casing(shooter)
 	if AudioManager != null and not alternate_secondary:
 		AudioManager.play_fire_sfx(gun_id)
@@ -1053,11 +1071,10 @@ func _acquire_projectile(world: Node, config: Dictionary, world_position: Vector
 func request_reload() -> bool:
 	if is_melee_weapon() or display_only or gun_id.is_empty() or _reload_remaining > 0.0 or current_ammo >= magazine_size:
 		return false
-	# 正式战局注入备弹提供者；无提供者的训练场/表现测试维持无限备弹。
-	# 无限**备弹**武器不查备弹余量（换弹照常走 1.4 s，完成时白拿满匣）。
-	# 查询用 `call(0)`（返回当前余量），下限是**一轮**的成本而不是 1 发：
-	# 散弹一轮吃 5 发普通子弹，余量 4 发时开不了这一轮换弹。
-	if not infinite_reserve_ammo and _reload_ammo_provider.is_valid() and int(_reload_ammo_provider.call(0)) < get_reserve_cost_per_round():
+	# 2026-12-03：备弹跟枪走。没有提供者时直接读这把枪自己的备弹（训练场/预览同口径）；
+	# 提供者只保留给精英「夺枪者」等外部持有者。
+	# 无限**备弹**武器不查余量（换弹照常走 1.4 s，完成时白拿满匣）。
+	if not infinite_reserve_ammo and _available_reserve() < get_reserve_cost_per_round():
 		return false
 	_active_reload_duration = maxf(0.01, reload_time)
 	_reload_remaining = _active_reload_duration
@@ -1070,6 +1087,35 @@ func request_reload() -> bool:
 	# 换弹动画每帧更新，唤醒 process。
 	set_process(true)
 	return true
+
+
+## 当前可供换弹的备弹余量：外部提供者优先（精英等），否则就是这把枪自己的备弹。
+func _available_reserve() -> int:
+	if _reload_ammo_provider.is_valid():
+		return maxi(0, int(_reload_ammo_provider.call(0)))
+	return maxi(0, reserve_ammo)
+
+
+## 直接设定备弹（切枪/读档恢复用）。会夹到上限并刷新背包侧投影。
+func set_reserve_ammo(value: int) -> void:
+	reserve_ammo = clampi(value, 0, maxi(0, reserve_ammo_max))
+	_mirror_reserve_to_tree()
+	reserve_ammo_changed.emit(reserve_ammo, reserve_ammo_max)
+
+
+## 回基地补给：备弹补满。**不**补弹匣（弹匣仍按换弹动作装填）。
+func refill_reserve() -> bool:
+	if is_melee_weapon() or display_only or gun_id.is_empty():
+		return false
+	reserve_ammo = reserve_ammo_max
+	_mirror_reserve_to_tree()
+	reserve_ammo_changed.emit(reserve_ammo, reserve_ammo_max)
+	return true
+
+
+func _mirror_reserve_to_tree() -> void:
+	if is_instance_valid(_source_tree):
+		_source_tree.reserve_ammo = reserve_ammo
 
 
 func refill_ammo() -> bool:
@@ -1085,20 +1131,19 @@ func set_reload_ammo_provider(provider: Callable) -> void:
 	_reload_ammo_provider = provider
 
 
-## 每装填「一轮」（弹匣里的一格）要吃掉多少发备弹。
+## 每装填「一轮」（弹匣里的一格）要吃掉多少备弹。
 ##
-## 散射类枪身一轮扣扳机打 `projectile_count` 发弹丸，装填一轮自然也吃同样多的
-## 普通子弹 —— 业主 2026-11-10 口径：「每次打出去多少发子弹，每次装弹消耗的
-## 普通子弹数量就是多少个」。单发枪 `projectile_count == 1` ⇒ 成本 1，
-## 与旧版「一发备弹填一格」逐位相同。
-##
-## 读**运行时** `projectile_count` 而不是枪身静态 `bullet_count`：命运 / 配件把
-## 弹丸数加上去时成本跟着涨，否则会出现「打 6 发只花 5 发弹药」的口子。
-## 近战没有换弹，返回 1 只是为了不给调用方留下 0 除法。
+## 2026-12-03 起备弹**按轮**记（与弹匣同单位）：装填 1 轮永远只消耗 1 点备弹，
+## 因此恒返回 1。旧口径「散射类一轮吃 5 发通用子弹」随通用弹药一起退役 ——
+## 散射喷壶的弹匣仍是 2 轮，6 匣备弹就是 12 轮，不再折算成 60 发。
+## 保留函数名是为了让外部调用方（精英侧、验收）不用改签名。
 func get_reserve_cost_per_round() -> int:
-	if is_melee_weapon():
-		return 1
-	return maxi(1, projectile_count)
+	return 1
+
+
+## 备弹余量（只读投影，供 HUD / 验收读取）。
+func get_reserve_ammo_count() -> int:
+	return reserve_ammo
 
 
 func cancel_reload() -> bool:
@@ -1182,6 +1227,9 @@ func restore_runtime_state(state: Dictionary) -> void:
 	if state.is_empty():
 		return
 	current_ammo = clampi(int(state.get("current_ammo", current_ammo)), 0, magazine_size)
+	if state.has("reserve_ammo"):
+		reserve_ammo = clampi(int(state["reserve_ammo"]), 0, reserve_ammo_max)
+		_mirror_reserve_to_tree()
 	_cooldown = maxf(0.0, float(state.get("cooldown", 0.0)))
 	_reload_remaining = maxf(0.0, float(state.get("reload_remaining", 0.0)))
 	_active_reload_duration = maxf(0.0, float(state.get("active_reload_duration", 0.0)))
@@ -1208,6 +1256,8 @@ func get_snapshot() -> Dictionary:
 		"projectile_count": projectile_count,
 		"magazine_size": magazine_size,
 		"current_ammo": current_ammo,
+		"reserve_ammo": reserve_ammo,
+		"reserve_ammo_max": reserve_ammo_max,
 		"infinite_reserve_ammo": infinite_reserve_ammo,
 		# 装填一格要吃多少发备弹（散射类 = 弹丸数）。只读投影，供 HUD/验收读取。
 		"reserve_ammo_per_round": get_reserve_cost_per_round(),
@@ -1246,23 +1296,27 @@ func get_snapshot() -> Dictionary:
 
 func _finish_reload() -> void:
 	var missing := maxi(0, magazine_size - current_ammo)
-	# 一格的备弹成本：单发枪 = 1，散射类 = 弹丸数（见 `get_reserve_cost_per_round()`）。
+	# 2026-12-03：备弹按轮计，1 轮 = 1 点备弹；不再按弹丸数折算。
 	var cost_per_round := get_reserve_cost_per_round()
 	var loaded := missing
-	# 无限备弹不向备弹提供者扣数：`loaded` 保持 = 缺口，但 `_provide_reload_ammo` 不会被调。
-	if not infinite_reserve_ammo and _reload_ammo_provider.is_valid():
-		# 先问余量、再按**整格**下单，而不是直接要 `missing × cost_per_round`：
-		# 提供者只扣「它实际给出的量」，零头换不满一格。散弹枪余量 7 发时
-		# 直接要 10 ⇒ 扣走 7 只填 1 格（2 发凭空消失）；按整格下单则扣 5 填 1 格、余 2 发。
-		var available := maxi(0, int(_reload_ammo_provider.call(0)))
+	# 无限备弹不扣任何东西：`loaded` 保持 = 缺口。
+	if not infinite_reserve_ammo:
+		# 先问余量、再按**整格**下单，零头不扣：余量凑不满一格时那一格装不进去。
+		var available := _available_reserve()
 		var affordable := mini(missing, available / cost_per_round)
 		var granted := 0
 		if affordable > 0:
-			granted = clampi(
-				int(_reload_ammo_provider.call(affordable * cost_per_round)),
-				0,
-				affordable * cost_per_round
-			)
+			if _reload_ammo_provider.is_valid():
+				granted = clampi(
+					int(_reload_ammo_provider.call(affordable * cost_per_round)),
+					0,
+					affordable * cost_per_round
+				)
+			else:
+				granted = affordable * cost_per_round
+				reserve_ammo = maxi(0, reserve_ammo - granted)
+				_mirror_reserve_to_tree()
+				reserve_ammo_changed.emit(reserve_ammo, reserve_ammo_max)
 		# 提供者只可能少给（并发取用 / 异常），再折回整格，绝不出现「半格弹匣」。
 		loaded = mini(affordable, granted / cost_per_round)
 	current_ammo = mini(magazine_size, current_ammo + loaded)
@@ -1501,22 +1555,21 @@ func _add_imported_attachment_visuals(asset: Node3D, accent_material: StandardMa
 		)
 
 
-func _spawn_muzzle_effect(world: Node) -> void:
+func _spawn_muzzle_effect(world: Node, shot_color: Color) -> void:
 	if _muzzle == null:
 		return
-	# 枪口闪光改走全局 VfxPool（AssetID 路由），传入真实射击方向（-global_basis.z）。
-	# 跟随目标是 muzzle 挂点本身：_visual_root 会被后坐力/换弹位移带动，跟武器根会差一截。
+	# 跟随实际挂点，不跟武器根：后坐力和换弹会移动挂点。
 	var muzzle_world := _muzzle.global_position
 	var vfx_pool := _resolve_vfx_pool()
 	if vfx_pool != null:
 		vfx_pool.acquire(
-			VfxPool3D.FX01_MUZZLE_FLASH, muzzle_world, bullet_color, MUZZLE_FLASH_EFFECT_SIZE,
-			{"forward": -global_basis.z, "follow": _muzzle}
+			VfxPool3D.FX01_MUZZLE_FLASH, muzzle_world, shot_color, MUZZLE_FLASH_EFFECT_SIZE,
+			{"forward": -global_basis.z, "follow": _muzzle, "use_shot_color": true}
 		)
 		return
-	# 旧链兜底：VfxPool 不可用时退回 CombatEffect3D（EFFECT_SCENE 仍保留作兜底用途）。
+	# VfxPool 不可用时退回 CombatEffect3D，保持本发颜色和尺寸。
 	var effect := EFFECT_SCENE.instantiate() as CombatEffect3D
-	effect.configure("muzzle", bullet_color, MUZZLE_FLASH_EFFECT_SIZE)
+	effect.configure("muzzle", shot_color, MUZZLE_FLASH_EFFECT_SIZE)
 	world.add_child(effect)
 	effect.global_position = muzzle_world
 

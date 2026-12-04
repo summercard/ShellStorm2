@@ -347,7 +347,7 @@ func transaction_storage_equal(left: Variant, right: Variant) -> bool:
 func transaction_inventory(marker: String, counts: Array) -> Array:
 	var result: Array = []
 	for index in counts.size():
-		var item := ItemRegistry.get_instance().get_item("weapon_pistol" if int(counts[index]) == 1 else "item_ammo_pack").duplicate(true)
+		var item := ItemRegistry.get_instance().get_item("weapon_pistol" if int(counts[index]) == 1 else "item_health_potion").duplicate(true)
 		item["custom_marker"] = marker
 		item["qa_entry_index"] = index
 		if str(item.get("type", "")) == "weapon":

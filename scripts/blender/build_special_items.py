@@ -14,7 +14,10 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from special_items_workspace import write, work_path
 
-CATALOG = json.loads((ROOT / 'data/special_items/catalog.json').read_text(encoding='utf-8'))['items']
+CATALOG_SOURCE = json.loads((ROOT / 'data/special_items/catalog.json').read_text(encoding='utf-8'))
+if CATALOG_SOURCE.get('schema') != 'special_item_catalog_v1':
+    raise SystemExit('Historical r1-r7 source builder; do not overwrite the live r8 skill ledger or stable model assets.')
+CATALOG = CATALOG_SOURCE['items']
 PALETTE = ROOT / 'assets/art/shared/palette/item_high_visibility_palette_10x10_512.png'
 TEMPLATE = ROOT / 'art_source/items_weapons/_templates/prp/prp_template_source_v001.blend'
 ROLES = ['01_精工金属_道具骨架', '02_细腻哑光_道具大面', '03_清漆反光_道具点缀', '04_柔和自发光_道具UI']

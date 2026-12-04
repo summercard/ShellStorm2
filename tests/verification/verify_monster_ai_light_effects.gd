@@ -42,17 +42,19 @@ func _verify_state_effects_and_ui(failures: Array[String]) -> void:
 	await get_tree().physics_frame
 	enemy.force_refresh_illumination()
 	var dark := enemy.get_state_snapshot()
+	# 2026-12-02 业主：「灯光照过去的那个『亮』还在」⇒ 头顶那颗「亮/暗/太阳」文字整块停建。
+	# 口径分工：`illumination_ui_text` 是**领域态**（这只怪此刻算亮还是暗），必须继续对；
+	# 那颗 Label3D 是**画面**，必须不存在。旧断言要的是「文字挂着且写着暗」，已被推翻。
 	var status_label := enemy.get_node_or_null("OverheadHealthBar/IlluminationStatusText") as Label3D
 	if (
 		str(dark.get("illumination_state", "")) != EnemyIllumination3D.STATE_DARKNESS
 		or not is_equal_approx(float(dark.get("illumination_move_multiplier", 0.0)), 1.0)
 		or not is_equal_approx(float(dark.get("illumination_attack_frequency_multiplier", 0.0)), 1.0)
 		or str(dark.get("illumination_ui_text", "")) != "暗"
-		or not bool(dark.get("illumination_ui_before_health_bar", false))
-		or status_label == null
-		or status_label.text != "暗"
+		or bool(dark.get("illumination_status_text_visible", true))
+		or status_label != null
 	):
-		failures.append("Darkness does not preserve baseline combat values/UI: %s" % str(dark))
+		failures.append("Darkness does not preserve baseline combat values, or the overhead marker is still drawn: %s" % str(dark))
 
 	var lamp := _make_omni("EffectLamp", Vector3(40.0, 1.5, 37.0), 4.6, 9.0, "omni")
 	enemy.force_refresh_illumination()

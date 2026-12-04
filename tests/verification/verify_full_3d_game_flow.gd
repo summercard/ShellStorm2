@@ -117,9 +117,9 @@ func _ready() -> void:
 			dungeon.force_open_edge_for_test(str(search_record["parent"]), str(search_record["id"]))
 			dungeon.force_enter_room_for_test(str(search_record["id"]))
 			await get_tree().process_frame
-		var searchable := dungeon.get_tree().get_nodes_in_group("searchable_prop_3d").filter(func(node): return dungeon.is_ancestor_of(node))
-		if searchable.is_empty():
-			failures.append("No searchable 3D furniture generated in %s" % definition["id"])
+		# 2026-12-02 主人要求：可搜索容器整类撤除，所以「一个都没有」才是通过条件。
+		if not searchable.is_empty():
+			failures.append("Searchable 3D furniture still generated in %s (%d)" % [definition["id"], searchable.size()])
 		if index == 0:
 			first_signature = snapshot["records"].duplicate(true)
 			var combat_id := ""

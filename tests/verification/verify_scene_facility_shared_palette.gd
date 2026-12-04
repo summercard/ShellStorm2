@@ -17,6 +17,11 @@ const F97_ARMOR_FILES := [
 	"env_tower_armor_breached_root_top3d.glb",
 	"env_tower_cable_stain_clamp_root_top3d.glb",
 ]
+const F97_WALL_DAMAGE_FILES := [
+	"env_tower_wall_damage_peeled_5m_root_top3d.glb",
+	"env_tower_wall_damage_breached_5m_root_top3d.glb",
+	"env_tower_wall_damage_ruptured_5m_root_top3d.glb",
+]
 # Godot UVs are top-down; Blender's PaletteUV cells are bottom-up.
 const F97_ARMOR_PALETTE_CELLS := {
 	"01_精工金属_紫色骨架": Vector2i(4, 7),
@@ -42,20 +47,30 @@ func _ready() -> void:
 	var failures: Array[String] = []
 	_validate_palette_import_contract(failures)
 	_validate_runtime_palette(failures)
-	var armor_only := OS.get_cmdline_user_args().has("--f97-armor-only")
-	var roots := [F97_ARMOR_ROOT] if armor_only else COMPONENT_ROOTS
-	var contract_roots := [F97_ARMOR_ROOT] if armor_only else PALETTE_CONTRACT_ROOTS
+	var args := OS.get_cmdline_user_args()
+	var walls_only := args.has("--f97-wall-damage-only")
+	var local_only := walls_only or args.has("--f97-armor-only")
+	var roots := [F97_ARMOR_ROOT] if local_only else COMPONENT_ROOTS
+	var contract_roots := [F97_ARMOR_ROOT] if local_only else PALETTE_CONTRACT_ROOTS
 	var glbs: Array[String] = []
 	for root in roots:
 		_collect_glbs(root, glbs)
-	if not armor_only:
+	if not local_only:
 		_expect(glbs.size() >= MINIMUM_GLB_COUNT, "场景/设施GLB数量异常: %d" % glbs.size(), failures)
-	for file in F97_ARMOR_FILES:
-		_expect(glbs.has(F97_ARMOR_ROOT.path_join(file)), "缺少97F装甲组件: %s" % file, failures)
+	var expected_f97 := F97_WALL_DAMAGE_FILES if walls_only else F97_ARMOR_FILES
+	if not local_only:
+		expected_f97 = F97_ARMOR_FILES + F97_WALL_DAMAGE_FILES
+	for file in expected_f97:
+		_expect(glbs.has(F97_ARMOR_ROOT.path_join(file)), "缺少97F组件: %s" % file, failures)
+	if local_only:
+		glbs = glbs.filter(func(path: String) -> bool: return expected_f97.has(path.get_file()))
 	var material_count := 0
 	var contract_glbs: Array[String] = []
-	for contract_root in contract_roots:
-		_collect_glbs(contract_root, contract_glbs)
+	if local_only:
+		contract_glbs = glbs.duplicate()
+	else:
+		for contract_root in contract_roots:
+			_collect_glbs(contract_root, contract_glbs)
 	for path in glbs:
 		var packed := load(path) as PackedScene
 		_expect(packed != null, "GLB无法加载: %s" % path, failures)
@@ -64,8 +79,11 @@ func _ready() -> void:
 		var instance := packed.instantiate()
 		var asset_failures: Array[String] = []
 		material_count += _validate_materials(instance, path, asset_failures)
-		if path.get_base_dir() == F97_ARMOR_ROOT and F97_ARMOR_FILES.has(path.get_file()):
-			_validate_f97_armor_materials(instance, path, asset_failures)
+		if path.get_base_dir() == F97_ARMOR_ROOT:
+			if F97_ARMOR_FILES.has(path.get_file()):
+				_validate_f97_armor_materials(instance, path, asset_failures)
+			elif F97_WALL_DAMAGE_FILES.has(path.get_file()):
+				_validate_f97_wall_damage(path, asset_failures)
 		instance.free()
 		failures.append_array(asset_failures)
 	_expect(contract_glbs.size() > 0, "没有可校验导入契约的组件GLB", failures)
@@ -208,6 +226,49 @@ func _validate_f97_armor_materials(root: Node, path: String, failures: Array[Str
 					break
 			_expect(all_in_cell, "97F装甲或环扣采到错误色格: %s (%s)" % [path, role], failures)
 	_expect(roles_seen.size() == F97_ARMOR_PALETTE_CELLS.size(), "97F装甲的三种表面角色不齐: %s" % path, failures)
+
+
+func _validate_f97_wall_damage(glb_path: String, failures: Array[String]) -> void:
+	var prefab := glb_path.replace("/components/", "/runtime/").get_basename() + ".tscn"
+	var packed := load(prefab) as PackedScene
+	if packed == null:
+		failures.append("无法加载破损整墙场景: " + prefab)
+		return
+	var root := packed.instantiate() as Node3D
+	if root == null:
+		failures.append("破损整墙不是 Node3D: " + prefab)
+		return
+	var parts := root.find_children("*", "MeshInstance3D", true, false)
+	_expect(root.transform.is_equal_approx(Transform3D.IDENTITY) and parts.size() == 1
+		and root.find_children("*", "CollisionObject3D", true, false).is_empty(), "破损整墙应为单一、原点对齐的视觉件: " + prefab, failures)
+	if parts.size() == 1:
+		var visual := parts[0] as MeshInstance3D
+		var bounds := visual.get_aabb()
+		_expect(visual.transform.is_equal_approx(Transform3D.IDENTITY)
+			and bounds.position.distance_to(Vector3(-2.5, 0, -0.15)) < 0.005
+			and bounds.size.distance_to(Vector3(5, 11.9, 0.4675)) < 0.005
+			and visual.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "破损整墙包络、朝向或投影错误: " + prefab, failures)
+		var roles := {}
+		for surface in visual.mesh.get_surface_count():
+			var material := visual.get_active_material(surface) as BaseMaterial3D
+			var role := String(material.resource_name) if material != null else ""
+			if material == null or not F97_ARMOR_PALETTE_CELLS.has(role) or material.emission_enabled \
+				or not material.albedo_color.is_equal_approx(Color.WHITE):
+				failures.append("破损整墙出现非标准、黄色灯片或额外着色面: %s (%s)" % [prefab, role])
+				continue
+			roles[role] = true
+			var arrays := visual.mesh.surface_get_arrays(surface)
+			var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV] if arrays[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
+			var safe := not uvs.is_empty()
+			for uv in uvs:
+				var cell := Vector2i((uv * 10.0).floor())
+				# Original plates keep the cold-gray column; new tear faces use purple cells.
+				if cell.x != 9 and cell not in [Vector2i(5, 7), Vector2i(6, 7), Vector2i(6, 8)]:
+					safe = false
+					break
+			_expect(safe, "破损整墙未沿用母墙及破损断面的色盘格: " + prefab, failures)
+		_expect(roles.size() == 3, "破损整墙的标准材质角色不齐: " + prefab, failures)
+	root.free()
 
 
 func _collect_glbs(path: String, result: Array[String]) -> void:

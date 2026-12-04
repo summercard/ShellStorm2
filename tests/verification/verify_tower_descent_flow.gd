@@ -971,9 +971,12 @@ func _validate_floor_search_and_loot(
 		for node in get_tree().get_nodes_in_group("searchable_prop_3d"):
 			if search_room.is_ancestor_of(node):
 				searchable_count += 1
+		# 2026-12-02 主人要求：关卡内可搜索容器整类撤除（SEARCH_CONTAINERS_ENABLED=false）。
+		# 旧断言是「每层至少 1 个随机可搜容器」，那条目标设计已被主人推翻，
+		# 这里改成断言**一个都不出现** —— 不是放宽，是换成新口径。
 		_expect(
-			searchable_count >= 1,
-			"%d层没有随机可搜索容器" % (100 - physical_floor_index),
+			searchable_count == 0,
+			"%d层仍有 %d 个可搜索容器（主人要求全部去掉）" % [100 - physical_floor_index, searchable_count],
 			failures
 		)
 	if first_search_room == null:

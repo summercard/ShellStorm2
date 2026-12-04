@@ -12,6 +12,8 @@ extends Node3D
 ## snap_to_walk_plane_offset_m 保持一致，改砖就必须同步改下面的两个常量。
 
 const LIGHT_SCENE: PackedScene = preload("res://assets/art/props/dungeon_3d/prp_wasteland_light_root_top3d.tscn")
+## 地砖按 5m 网格整格铺 10×10。母版 v005 起底板铺满 5.00m（砖面 4.94m），
+## 不再有 6cm 拼缝；共用同一份几何，无变体分支。
 const FLOOR_TILE_C01_SCENE: PackedScene = preload("res://assets/art/environments/tower_zones/battle/runtime/common_components/floor_tile_5m/floor_tile_r01_c01_root_top3d.tscn")
 const FLOOR_TILE_C02_SCENE: PackedScene = preload("res://assets/art/environments/tower_zones/battle/runtime/common_components/floor_tile_5m/floor_tile_r01_c02_root_top3d.tscn")
 const WALL_SEGMENT_SCENE: PackedScene = preload("res://assets/art/environments/tower_zones/battle/runtime/common_components/wall_standard_5m/wall_standard_5m_root_top3d.tscn")

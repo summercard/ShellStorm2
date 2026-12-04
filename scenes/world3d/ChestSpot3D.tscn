@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/world3d/ChestSpot3D.gd" id="1_spot"]
+[ext_resource type="PackedScene" path="res://assets/art/items_weapons/props/reward_chests/runtime/prp_reward_chest_normal_root_top3d.tscn" id="2_preview"]
+
+[node name="ChestSpot3D" type="Node3D"]
+script = ExtResource("1_spot")
+metadata/editor_preview_only = true
+metadata/chest_spot_front_axis = "+Z"
+metadata/chest_spot_tier = "normal"
+metadata/chest_spot_note = "把本节点当宝箱原型摆进房间；位置与绕 Y 朝向就是实机出箱的位置与朝向。运行时自身隐藏。"
+
+[node name="Preview" parent="." instance=ExtResource("2_preview")]

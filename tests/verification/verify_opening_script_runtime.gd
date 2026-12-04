@@ -486,17 +486,38 @@ func _phase_f_block00_door_policies() -> void:
 		_check(doors > 0, "%s 至少有一扇门节点参与策略校验（实际 %d）" % [room_id, doors])
 
 
-	# 源码级守卫：门**开启路径**必须走 `_door_policy_towards`（会读房间声明的策略）。
+	# 源码级守卫：门**开启路径**必须最终走到 `_door_policy_towards`（会读房间声明的策略）。
 	# 退回 `_door_policy_for_edge` 就是那个「98F 每扇门都要钥匙」的老 bug —— 运行时零报错，
 	# 只有人报才会发现，所以必须能断言。
+	# ⚠ 2026-12-03：开门函数已把「要不要清房」抽成 `_room_door_needs_clear()`（策略调用下移一层），
+	# 旧版只扫 `_try_open_room_door` 前 900 字符，锚点漂移后会**假红**。改为两跳：
+	# ① 开门函数直接调策略，或经 `_room_door_needs_clear()` 间接调；② 该助手体内必须真的调策略。
 	var d3_source := FileAccess.get_file_as_string("res://src/world3d/Dungeon3D.gd")
 	var open_marker := "func _try_open_room_door(target_room_id: String) -> bool:"
 	var open_start := d3_source.find(open_marker)
 	_check(open_start >= 0, "Dungeon3D 有 _try_open_room_door（开门路径）")
 	if open_start >= 0:
-		var open_body := d3_source.substr(open_start, 900)
+		var open_body := d3_source.substr(open_start, 2400)
+		var open_end := open_body.find("\nfunc ")
+		if open_end > 0:
+			open_body = open_body.substr(0, open_end)
+		var clear_marker := "func _room_door_needs_clear("
+		var clear_start := d3_source.find(clear_marker)
+		var clear_body := ""
+		if clear_start >= 0:
+			clear_body = d3_source.substr(clear_start, 600)
+			var clear_end := clear_body.find("\nfunc ")
+			if clear_end > 0:
+				clear_body = clear_body.substr(0, clear_end)
+		var reads_policy := (
+			open_body.contains("_door_policy_towards(")
+			or (
+				open_body.contains("_room_door_needs_clear(")
+				and clear_body.contains("_door_policy_towards(")
+			)
+		)
 		_check(
-			open_body.contains("_door_policy_towards("),
+			reads_policy,
 			"开门路径读房间声明的门策略（老 bug：读硬编码默认 ⇒ 98F 每扇门都要钥匙）",
 		)
 
@@ -617,10 +638,11 @@ func _count_room_keys_in(room: DungeonRoom3D) -> int:
 	return count
 
 
-## 开场武装口径（2026-09-22 主人要求）：**身上没有枪、备弹照给、他原本那把枪躺在地上**。
+## 开场武装口径（2026-09-22 主人要求）：**身上没有枪、不额外发备弹、他原本那把枪躺在地上**。
 ## 三条都必须真机验 —— 它们全都「零报错就能是错的」：
 ## 收回武器的调用点漏了、地上那把枪指错房间、剧本里的目标点与落位常量各写各的，
 ## 运行时都只会安静地演成另一个样子。
+## ⚠ 2026-12-03：出厂枪先换初始步枪、当日又换回豌豆手枪；两次都保持「入场不发保底备弹」。
 func _phase_i_opening_loadout() -> void:
 	var rooms: Variant = _tower.get("_room_by_id")
 	if not (rooms is Dictionary):
@@ -640,7 +662,7 @@ func _phase_i_opening_loadout() -> void:
 		"开场玩家身上没有枪（实际 %s）" % ("空" if equipped_empty else str(equipped)),
 	)
 
-	# ② 备弹**不再发放**（2026-11-09 业主取消保底备弹，出厂枪改弹匣无限）。
+	# ② 备弹**不再发放**（2026-11-09 业主取消保底备弹；出厂枪仍是「备弹无限」的豌豆手枪）。
 	# 判据走 `get_guaranteed_loadout_ammo_rounds()` 这个唯一出口 —— 它恒返回 0；
 	# 若有人把发放加回来，这条会立刻判红，不会静默恢复。
 	var expected_ammo := int(_tower.call("get_guaranteed_loadout_ammo_rounds"))
@@ -716,7 +738,7 @@ func _phase_i_opening_loadout() -> void:
 		)
 		_check(
 			equipped_id == "weapon_pistol",
-			"真实拾取后主武器槽自动装备 weapon_pistol（2026-10-30 起开场枪是豌豆手枪，实际 %s）" % equipped_id,
+			"真实拾取后主武器槽自动装备 weapon_pistol（2026-12-03 起开场枪是豌豆手枪，实际 %s）" % equipped_id,
 		)
 		var remaining_opening_drops := 0
 		for value_after in get_tree().get_nodes_in_group("ground_loot_3d"):

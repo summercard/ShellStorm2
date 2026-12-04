@@ -399,6 +399,9 @@ func _check_room07_plan_difference(room: DungeonRoom3D, root: Node3D) -> void:
 	var live := _prefab_children(root)
 	var used: Dictionary = {}
 	var differences: Array[String] = []
+	# 2026-12-03：业主手摆的宝箱点位是**合法新增件**，不算结构差项；
+	# 但要单独计数并断言 3 个 —— 否则「点位被删光」会静默通过。
+	var chest_spots := 0
 	var roles: Dictionary = {}
 	for value in room.authored_layout_instances:
 		var item := value as Dictionary
@@ -429,7 +432,11 @@ func _check_room07_plan_difference(room: DungeonRoom3D, root: Node3D) -> void:
 	for instance_name in live:
 		if not used.has(instance_name):
 			var piece := live[instance_name] as Node3D
+			if piece is ChestSpot3D:
+				chest_spots += 1
+				continue
 			differences.append("extra name=%s path=%s room_position=%s" % [instance_name, piece.scene_file_path, str(root.transform * piece.position)])
+	_check(chest_spots == 3, "room_07 手摆宝箱点位应为 3 个，实得 %d" % chest_spots)
 	print("ROOM07_PLAN_DIFF plan=%d roles=%s prefab=%d direct=%d metadata=%d differences=%d" % [room.authored_layout_instances.size(), str(roles), live.size(), root.get_child_count(), int(_metadata_value(root, "layout_instance_total", -1)), differences.size()])
 	for difference in differences:
 		print("ROOM07_PLAN_ITEM %s" % difference)

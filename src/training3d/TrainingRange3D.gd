@@ -123,6 +123,37 @@ func _ready() -> void:
 	_refresh_bag_label()
 	status_label.text = "军械库任意取用枪身与弹药，刷怪台可测实战，命运卡组装台可测任意卡；所有配置仅在本场生效，离开即还原。"
 	UiCursorMode.bind_world(player.aim_cursor, _cursor_context)
+	_warm_combat_first_shot()
+
+
+## 靶场是「试枪」的地方，却没有远征那套加载页预热：`VfxPool3D.COMBAT_PREWARM` 与
+## `ProjectilePool3D.begin_render_warmup()` 都只在 `ExpeditionLoadingScreen` 里被调用。
+## 结果是进靶场后的**第一枪**要现装配弹体视觉 —— 2026-12-04 实测 126.3 ms
+## （`tools/_bullet_first_shot_probe.gd`，真渲染 RTX 4060 Ti：首发 126.3 ms / 第二次 0.9 ms），
+## 这笔钱正好落在玩家扣扳机那一帧，手感上就是「开枪卡一下」。
+##
+## 这里做两件事，都在进场后第 1 帧付掉：
+##   ① 建一个正式投射物池 —— 之前靶场没有池，`WeaponModel3D` 走 `Projectile3D.new()` 兜底，
+##      每发都新建节点与碰撞体（首发还要连带付首次装配）；
+##   ② 借出一发真实弹体样本并立刻归还，把管线编译提前到玩家开枪之前。
+##
+## 只在有渲染时做：headless（验收脚本）没有管线可编，插进去只会制造假状态与多余节点。
+func _warm_combat_first_shot() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var pool := ProjectilePool3D.new()
+	pool.name = "ProjectilePool3D"
+	add_child(pool)
+	await get_tree().process_frame
+	var origin := global_position + Vector3.DOWN * 8.0
+	var camera := get_viewport().get_camera_3d()
+	if camera != null:
+		origin = camera.global_position + Vector3.DOWN * 8.0
+	var sample := pool.begin_render_warmup(origin)
+	await RenderingServer.frame_post_draw
+	await get_tree().process_frame
+	if is_instance_valid(sample):
+		pool.finish_render_warmup(sample)
 
 
 func _cursor_context() -> UiCursorMode.Presentation:
@@ -269,7 +300,8 @@ func _build_equipment_ui() -> void:
 	_inventory_ui.accept_tab_shortcut = false
 	_inventory_ui.shortcut_enabled = true
 	$HUD.add_child(_inventory_ui)
-	player.get_special_item_controller().configure(player, _inventory, func() -> bool: return not _inventory_ui.is_inventory_open())
+	# 靶场沿用技能输入，但不注入正式基地权限或档案提交端口。
+	player.get_special_item_controller().configure(player, func() -> bool: return not _inventory_ui.is_inventory_open())
 	_inventory_ui.set_inventory_module(_inventory)
 	_inventory_ui.set_insurance_module(_insurance)
 	_inventory_ui.set_weapon_tree(player.get_weapon_tree())

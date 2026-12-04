@@ -1,6 +1,7 @@
 # Godot 4.x specific
 .godot/
 *.import
+!assets/art/ui/special_items/runtime/ui_skill_totem_atlas.png.import
 !assets/art/enemies/normal_enemy_3d/melee_chaser/components/*.glb.import
 !assets/art/enemies/normal_enemy_3d/exploder/components/*.glb.import
 !assets/art/enemies/normal_enemy_3d/exploder/components/*.jpg.import

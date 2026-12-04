@@ -1,0 +1,115 @@
+{
+  "schema": "shellstorm2.component_manifest",
+  "asset_id": "ENV-TOWER-WALL-DAMAGE-BREACHED-5M",
+  "name": "塔楼通用实墙·局部破口",
+  "slug": "env_tower_wall_damage_breached_5m",
+  "version": "v001",
+  "block_id": "stairs",
+  "component_family": "wall_damage",
+  "variant_axis": "damage_state",
+  "variant_value": "breached",
+  "variant_reason": "generic 5m wall derived with a local structural opening and broken edge; no decorative patch",
+  "scope": "room_type_local",
+  "serves_room_types": [
+    "97F north maintenance corridor"
+  ],
+  "source_parent_asset_id": "ENV-TOWER-WALL-SOLID-5M",
+  "source_parent_blend": "art_source/environments/tower_descent_3d/source/wall_height12/env_tower_wall_solid_5m_source_v004.blend",
+  "source_parent_sha256": "d772aad932ef1355d0fc9484b9dc5555d1b7ef67110b3f87aa1af6886990c99f",
+  "collection": "02_游戏输出_独立资产包_v001",
+  "root_object": "ENV_TOWER_WALL_DAMAGE_BREACHED_5M",
+  "source_blend": "art_source/environments/tower_descent_3d/source/f97_cable_route/env_tower_wall_damage_breached_5m_source_v001.blend",
+  "optimized_blend": "art_source/environments/tower_descent_3d/source/f97_cable_route/env_tower_wall_damage_breached_5m_optimized_v001.blend",
+  "glb": "assets/art/environments/tower_descent_3d/components/f97_cable_route/env_tower_wall_damage_breached_5m_root_top3d.glb",
+  "prefab": "assets/art/environments/tower_descent_3d/runtime/f97_cable_route/env_tower_wall_damage_breached_5m_root_top3d.tscn",
+  "source_sha256": "9d67ce78d8f8dc6682ebb13a8ea4521d015033ace60e1e8c7e6702b159fbd008",
+  "optimized_sha256": "5fc68a823bab9cc99e1474684510ddfc31660a683397ba097084a2d5716fd880",
+  "glb_sha256": "11ebefde273723c3a9c393542d4c870858e4204067fa307f0d882e28ea0ec423",
+  "bounds_size_m": [
+    5.0,
+    11.9,
+    0.4675
+  ],
+  "bbox_min_blender_xyz_m": [
+    -2.5,
+    -0.3175,
+    0.0
+  ],
+  "bbox_max_blender_xyz_m": [
+    2.5,
+    0.15,
+    11.9
+  ],
+  "dimensions_blender_xyz_m": [
+    5.0,
+    0.4675,
+    11.9
+  ],
+  "front_axis": "+Z",
+  "local_origin": [
+    0,
+    0,
+    0
+  ],
+  "allowed_rotations_y_deg": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "logical_height_m": 12.0,
+  "wall_proxy_thickness_m": 0.3,
+  "collision_owner": "host wall proxy",
+  "collision_method": "none in visual prefab; reuse existing 5 x 12 x 0.30 m body",
+  "material_roles": [
+    "01_精工金属_紫色骨架",
+    "02_细腻哑光_青绿大面",
+    "03_清漆反光_紫粉点缀"
+  ],
+  "palette": "assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png",
+  "palette_uv_layer": "PaletteUV",
+  "emissive": false,
+  "source_geometry": {
+    "base_triangles": 5319,
+    "protected_parent_triangles": 4326,
+    "parent_triangles_cut": 778,
+    "retained_fragments": 712,
+    "unchanged_near_cut_triangles": 174,
+    "degenerate_parent_triangles_removed": 11,
+    "amber_lens_triangles_removed": 30,
+    "new_fracture_triangles": 982,
+    "sample_xz_m": [
+      0.22,
+      2.16
+    ],
+    "sample_front_y_before_after_m": [
+      -0.204,
+      -0.014
+    ],
+    "unbroken_rear_skin": true,
+    "unaffected_parent_triangles_checked": 4326
+  },
+  "optimization": {
+    "source_version": "v001",
+    "optimized_version": "v001",
+    "source_sha256_before": "9d67ce78d8f8dc6682ebb13a8ea4521d015033ace60e1e8c7e6702b159fbd008",
+    "source_sha256_after": "9d67ce78d8f8dc6682ebb13a8ea4521d015033ace60e1e8c7e6702b159fbd008",
+    "triangles_before": 6194,
+    "triangles_after": 6063,
+    "triangles_exported": 6063,
+    "triangle_budget": null,
+    "reduction_ratio": 0.021149499515660315,
+    "vertices_before": 18582,
+    "vertices_after": 5466,
+    "cleanup": {
+      "merged_vertex_corners": 12723,
+      "triangles_collapsed_at_weld": 41,
+      "exact_duplicate_triangles": 90
+    },
+    "operations": [
+      "weld coincident vertices at one micrometer; preserve per-corner normals and palette UV",
+      "reject degenerate and duplicate triangles; retain shadow and intact join/rear faces"
+    ],
+    "uv_policy": "original valid swatch islands survive; new or clipped triangles use safe in-cell islands"
+  }
+}

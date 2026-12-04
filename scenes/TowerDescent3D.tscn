@@ -30,6 +30,8 @@ expedition_mode = false
 expedition_run_id = ""
 expedition_plan_id = ""
 expedition_non_boss_combat_enabled = true
+expedition_secret_combat_enabled = true
+expedition_extraction_defense_enabled = true
 room_view_curtain_enabled = false
 indoor_camera_base_pullback_m = -1.0
 room_view_curtain_wall_thickness_m = 0.28
@@ -191,11 +193,11 @@ omni_attenuation = -0.945
 
 [node name="东南暖色轮廓灯2" type="OmniLight3D" parent="Blocks/Base/Art/基地美术灯光_可编辑" parent_id_path=PackedInt32Array(355486011, 290828852) index="6" unique_id=1250248453]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8089886, 6.8, 5.0213623)
-light_color = Color(0.3439535, 0.3241855, 0.27806625, 1)
-light_energy = 0.236
+light_color = Color(0.37493524, 0.35411313, 0.30413723, 1)
+light_energy = 1.3
 shadow_enabled = true
 omni_range = 14.982
-omni_attenuation = -0.251
+omni_attenuation = -0.39
 
 [node name="东南暖色轮廓灯" parent="Blocks/Base/Art/基地美术灯光_可编辑" parent_id_path=PackedInt32Array(355486011, 290828852) index="7" unique_id=1735115432]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0525694, 3.4, -2.0115967)
@@ -225,8 +227,17 @@ metadata/runtime_owner = "TowerDescent3D"
 metadata/source_blends = Array[String](["assets/art/environments/tower_descent_3d/source/stairs_12m/env_tower_stairs_12m_source_v001.blend"])
 metadata/production_stage = "formal_blender_source"
 
-[node name="OfficeNorthPassage" parent="Blocks/Stairs" instance=ExtResource("9_office_route")]
-position = Vector3(-52.5, -24, -8.5)
+[node name="OfficeNorthPassage" parent="Blocks/Stairs" index="0" unique_id=593433661 instance=ExtResource("9_office_route")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52.5, -24, -8.5)
+
+[node name="LowerFlightCameraSlab" parent="Blocks/Stairs/OfficeNorthPassage" index="28" unique_id=2127978449]
+transform = Transform3D(1, 0, 0, 0, 0.92883927, 0.370483, 0, -0.370483, 0.92883927, -3.5009995, -9.439326, 10.675873)
+
+[node name="TurnLandingCameraSlab" parent="Blocks/Stairs/OfficeNorthPassage" index="31" unique_id=1328257449]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4477997, -6.15, 26.5071)
+
+[node name="Floor97" parent="Blocks/Stairs/OfficeNorthPassage" index="62"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -11.9, 0)
 
 [node name="OutdoorClouds" parent="." index="10" unique_id=375840312 instance=ExtResource("7_clouds")]
 main_towers_only = true
@@ -234,3 +245,4 @@ metadata/clearance_scope = "Tower1/Tower2/Tower3 only; peripheral chunks, SKYLIN
 
 [editable path="Blocks/Base/Art"]
 [editable path="Blocks/Stairs/OfficeNorthPassage"]
+[editable path="Blocks/Stairs/OfficeNorthPassage/Floor97"]

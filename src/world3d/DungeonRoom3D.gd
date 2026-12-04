@@ -29,6 +29,16 @@ const BASE99_MAIN_LIGHT_SCENE: PackedScene = preload(
 )
 const FURNITURE_SCENE: PackedScene = preload("res://assets/art/props/dungeon_3d/prp_room_furniture_root_top3d.tscn")
 const SEARCH_SCENE: PackedScene = preload("res://assets/art/props/dungeon_3d/prp_search_container_root_top3d.tscn")
+## 关卡里是否还生成「可搜索容器」这一批（2026-12-02 主人要求：全部去掉）。
+##
+## false ⇒ 家具循环只实例化 `FURNITURE_SCENE`（普通陈设），不再出 `SEARCH_SCENE`，
+## 因此也不会注册 `searchable_prop_3d` / 不会拿到交互圆点。
+## 这是**表现层的整类撤除**，与房间已有的 `search_facilities_enabled`（那个只管
+## 「这批东西能不能搜」，容器照样会摆出来）是两件事 —— 主人要的是容器本身不出现。
+##
+## 恢复：改回 true 即可。`search_facilities_enabled` 的关卡级开关仍然照旧生效，
+## 两处都没有被删掉，只是叠了一个总闸。
+const SEARCH_CONTAINERS_ENABLED := false
 const SERVICE_SCENE: PackedScene = preload("res://assets/art/props/dungeon_3d/prp_service_station_root_top3d.tscn")
 const HAZARD_SCENE: PackedScene = preload("res://assets/art/vfx/environment_3d/vfx_hazard_field_root_top3d.tscn")
 const DOOR_SCENE: PackedScene = preload("res://assets/art/props/dungeon_3d/prp_room_door_3d.tscn")
@@ -168,6 +178,10 @@ const SAFE_ROOM_WALL_DOOR_PREFAB: PackedScene = preload(
 # 2026-09-19：门扇统一改为塔楼 A 套正式美术 TOWER_DOOR_LEAF_PREFAB，
 # 该常量随之退场。B 套那两个文件仍留在战局通用组件库里（属库的账面资产，
 # 不由本脚本消费），不再被运行时引用。
+## 棋盘地砖在运行时按 5m 网格整格对接。母版 v005 起底板铺满 5.00m（砖面仍 4.94m），
+## 砖与砖之间不再有缝：v004 的 4.94m 底板会在每两块之间留 6cm 透光直缝，而每块砖各画
+## 一条蓝色自发光拼缝，两条线之间露出下层空洞（2026-12-02 报障的「地板拼起来有缝」）。
+## 母版只有这一份几何，不再有「网格变体 / 壳体变体」的双路径。
 const SAFE_ROOM_FLOOR_TILE_C01_PREFAB: PackedScene = preload(
 	"res://assets/art/environments/tower_zones/battle/runtime/common_components/floor_tile_5m/floor_tile_r01_c01_root_top3d.tscn"
 )
@@ -484,6 +498,11 @@ const SPAWN_BOX_TILE_M := 5.0
 ## 业主口径：「刷怪点都是靠近墙边的地砖，最好往里挪一圈到 2 圈」。
 ## 逐盒可由盒子资产 `placement_policy.wall_recess_tiles` 覆盖（0 = 允许贴墙）。
 const SPAWN_BOX_WALL_RECESS_TILES := 1
+## 刷箱点位之间的最小间距（米）。业主 2026-12-02：每房 3 处点位，
+## 三处必须能被玩家分辨成「左 / 中 / 右」三个不同位置 ——
+## 两处挤在 1 m 内时，玩家看到的是同一个位置出了两次箱，点位系统就白做了。
+## 1.9 m 约等于宝箱本体（1.1 m 宽）+ 一个身位，够玩家从任一处旁边绕过去。
+const CHEST_SPOT_MIN_SPACING_M := 1.9
 var _spawn_candidates: Array[Vector3] = []
 var _spawn_edge_candidates: Array[bool] = []
 var _spawn_blockers: Array[AABB] = []
@@ -551,6 +570,11 @@ var _authored_service_station_specs: Array[Dictionary] = []
 ## 房间节点在流送里是复用的，所以旗标跟着房间走；房间被真正销毁重建时重置，
 ## 此时对玩家而言确实是第一次进这间房，播一次是对的。
 var _chest_appear_fx_played := false
+## 房间的三处刷箱点位（本地 XZ，Y 由实例化时贴地）。见 `get_chest_spot_offsets()`。
+##
+## 缓存一次、整局复用：点位必须对同一房间恒定，否则「这局箱子在左墙、读档后在门口」
+## 无法验收。房间布局在生命周期内不变，所以缓存不需要失效钩子。
+var _chest_spot_offsets_cache: Array[Vector2] = []
 var _stream_state := -1
 var _stream_transition_count := 0
 var _last_stream_transition_msec := 0
@@ -6570,7 +6594,7 @@ func _build_content() -> void:
 	for index in range(prop_count):
 		# 可搜完全随机：每个 prop 独立 50/50。FACILITY / STAIR_LOBBY 在 prop_count=0
 		# 的分支里就已经退出，此处不再额外排除任何房间类型。
-		var is_search := search_facilities_enabled and _rng.randf() < 0.5
+		var is_search := SEARCH_CONTAINERS_ENABLED and search_facilities_enabled and _rng.randf() < 0.5
 		var prop := (SEARCH_SCENE if is_search else FURNITURE_SCENE).instantiate() as RoomFurniture3D
 		var type_options: Array[String] = theme.furniture_bias.duplicate()
 		if room_type == "STORAGE":
@@ -6744,6 +6768,130 @@ func _chest_offset_of(entry: Dictionary) -> Vector2:
 
 
 ## 地面与家具共用房间已有的落点几何；箱子只替换净空尺寸和评分。
+## 房间的刷箱点位（本地 XZ 平面坐标；Y 由 `_instantiate_chest_node()` 贴地）。
+##
+## 业主 2026-12-02：每间房布 3 处点位，进房时掷一次 —— 三处之一刷 1 只箱，或三处都不刷。
+## 点位必须**确定性**：同一房间无论重建多少次、读档多少次，三处坐标恒定；
+## 随机撒点会让「这局箱子在左墙、读档后跑到门口」成为无法验收的状态。
+##
+## 分布策略（可解释优先）：
+##   · 沿房间长边（X）按 22% / 50% / 78% 取三个基准点，正好覆盖左 / 中 / 右三段；
+##   · 每个基准点交给 `_choose_chest_offset()` 吸附到可行走地板并避让家具；
+##   · 与已有点位不足 `CHEST_SPOT_MIN_SPACING_M` 时，把基准点沿 X 往房间另一端让开再试；
+##   · 全部失败时退回基准点 —— 宁可箱子贴墙，也不让点位表出现 INF。
+##
+## 这里**不做玩家距离避让**：点位是房间属性，不是「此刻玩家在哪」的属性。
+## 真正落地时 `spawn_runtime_chest()` 会再走一次 `_choose_chest_offset(..., keep_player_distance=true)`，
+## 那一步才负责「别刷在玩家脚下」。
+## 房间的点位表（**手摆优先**）。
+## 返回 `[{offset: Vector2, rotation_deg: float, name: String, authored: bool}]`。
+##
+## 2026-12-03 业主：「把宝箱刷新的位置做成 prefab，让我手动摆放」。
+## 布局 TSCN 里每个 `ChestSpot3D` 节点就是一处点位 —— 位置与绕 Y 朝向由编辑器里
+## 那只宝箱原型直接表达，代码不再猜。房间一个都没摆时退回程序化点位，
+## 老房间不用改也能跑（不摆 = 保持 2026-12-02 的三点行为）。
+##
+## 顺序按**节点名**排序（`ChestSpot_01` → `02` → `03`），不按树序：
+## `find_children` 的顺序取决于编辑器里的父子登记次序，一次顺手拖动就会变，
+## 而 `spot_index` 已经冻结在存档计划里 —— 顺序一变，读档的箱子会换位置。
+func get_chest_spots(count := 3) -> Array[Dictionary]:
+	var authored := _authored_chest_spots()
+	if not authored.is_empty():
+		return authored
+	return _procedural_chest_spots(count)
+
+
+## 兼容入口（只要坐标的调用方：HUD / 探针 / 旧验收）。
+func get_chest_spot_offsets(count := 3) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for spot: Dictionary in get_chest_spots(count):
+		var offset: Vector2 = spot.get("offset", Vector2.ZERO)
+		out.append(offset)
+	return out
+
+
+## 手摆点位。读 `AuthoredLayoutArtRoot`（入口安全房是 `SafeRoomArtRoot`）子树。
+##
+## 每次重新读节点、**不缓存**：业主在编辑器里挪一下再跑，必须立刻生效。
+## 缓存会让"改了没反应"变成一个要重启编辑器的谜。
+##
+## ⛔ 别改成按 `class_name` 做 `find_children("*", "ChestSpot3D")`：
+## 那条 `type` 参数走的是引擎的类检查，脚本全局类名在部分构建里匹配不到，
+## 静默返回空表 ⇒ 退回程序化点位，看上去像"摆了点位但没生效"。
+func _authored_chest_spots() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var nodes: Array[Node] = []
+	for root_name in ["AuthoredLayoutArtRoot", "SafeRoomArtRoot"]:
+		var root := get_node_or_null(root_name)
+		if root == null:
+			continue
+		for value in root.find_children("*", "Node3D", true, false):
+			if value is ChestSpot3D:
+				nodes.append(value)
+	if nodes.is_empty():
+		return out
+	nodes.sort_custom(
+		func(a: Node, b: Node) -> bool:
+			return String(a.name).naturalnocasecmp_to(String(b.name)) < 0
+	)
+	for value in nodes:
+		var spot := value as ChestSpot3D
+		out.append({
+			"offset": spot.get_room_local_offset(self),
+			"rotation_deg": spot.get_room_local_rotation_deg(self),
+			"name": str(spot.name),
+			"authored": true,
+		})
+	return out
+
+
+## 程序化兜底：沿房间**长边**按 22% / 50% / 78% 取三处基准点，
+## 逐点吸附到可行走地板并避让家具。只有**一个 `ChestSpot3D` 都没摆**的房间才走这条路。
+##
+## 2026-12-03 修正长边方向：原实现固定沿 X 排布，30×60 这类**窄而深**的房间里
+## 三点会全挤在房心 ±3.8 m 内（X 只有 30 宽），玩家看到的是"同一个位置出了三次箱"。
+## 现在按 `dimensions` 的较长一边排：宽房沿 X，深房沿 Z。
+func _procedural_chest_spots(count := 3) -> Array[Dictionary]:
+	if not _chest_spot_offsets_cache.is_empty():
+		var cached: Array[Dictionary] = []
+		for offset in _chest_spot_offsets_cache:
+			cached.append({"offset": offset, "rotation_deg": 0.0, "name": "", "authored": false})
+		return cached
+	var wanted := maxi(1, count)
+	var dimensions := get_dimensions()
+	var along_z := dimensions.y > dimensions.x + 0.01
+	var span := dimensions.y if along_z else dimensions.x
+	var config := {"chest_tier": "normal"}
+	var offsets: Array[Vector2] = []
+	for index in range(wanted):
+		var ratio := 0.5 if wanted == 1 else (0.22 + 0.56 * float(index) / float(wanted - 1))
+		var along := (ratio - 0.5) * span
+		var preferred := Vector2(0.0, along) if along_z else Vector2(along, 0.0)
+		var chosen := Vector2.INF
+		var probe := preferred
+		for _attempt in range(6):
+			var candidate := _choose_chest_offset(config, probe, 0.0, false)
+			if candidate.is_finite() and not _chest_spot_conflicts(candidate, offsets):
+				chosen = candidate
+				break
+			# 被前一处点位或家具占住：沿长边往房间另一端让开，再吸附一次。
+			var step := Vector2(0.0, 0.9 if along <= 0.0 else -0.9) if along_z else Vector2(0.9 if along <= 0.0 else -0.9, 0.0)
+			probe += step
+		offsets.append(chosen if chosen.is_finite() else preferred)
+	_chest_spot_offsets_cache = offsets
+	var out: Array[Dictionary] = []
+	for offset in offsets:
+		out.append({"offset": offset, "rotation_deg": 0.0, "name": "", "authored": false})
+	return out
+
+
+func _chest_spot_conflicts(point: Vector2, used: Array[Vector2]) -> bool:
+	for other in used:
+		if point.distance_to(other) < CHEST_SPOT_MIN_SPACING_M:
+			return true
+	return false
+
+
 func _choose_chest_offset(config: Dictionary, preferred: Vector2, rotation_deg: float, keep_player_distance: bool, geometry_prepared := false) -> Vector2:
 	if not geometry_prepared:
 		_prepare_safe_spawn_selection()
@@ -6813,8 +6961,15 @@ func _choose_chest_offset(config: Dictionary, preferred: Vector2, rotation_deg: 
 ##      必须由 `_restore_treasure_chests()` 按账重建 —— 否则「清房掉的箱子走远再回来就没了」。
 ##
 ## 幂等：同 `chest_id` 已存在则直接返回那只，不重复建。
+##
+## `trust_offset`（2026-12-03）：业主手摆的 `ChestSpot3D` 位置**必须原样使用**。
+## 默认仍走 `_choose_chest_offset()` 的吸附与 2.2 m 玩家避让 —— 那条规则是给
+## 「房心锚点」「Boss 保底」这种**代码自己选的点**用的；对手摆点位再吸附一次，
+## 就等于业主挪完被代码挪回去，编辑器里摆的工作全白做。
+## 贴地仍然要过一遍 `_instantiate_chest_node()` 的 `chest_ground_point()`：
+## 业主摆的是 XZ 与朝向，Y 由真实地板决定（摆到台阶上也不会浮空）。
 func spawn_runtime_chest(
-	config: Dictionary, offset: Vector2, rotation_deg := 0.0
+	config: Dictionary, offset: Vector2, rotation_deg := 0.0, trust_offset := false
 ) -> TreasureChest3D:
 	var chest_id := str(config.get("id", ""))
 	if chest_id.is_empty():
@@ -6823,7 +6978,8 @@ func spawn_runtime_chest(
 	var existing := find_chest_by_id(chest_id)
 	if existing != null:
 		return existing
-	offset = _choose_chest_offset(config, offset, rotation_deg, true)
+	if not trust_offset:
+		offset = _choose_chest_offset(config, offset, rotation_deg, true)
 	if not offset.is_finite():
 		return null
 	var chest := _instantiate_chest_node(

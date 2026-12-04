@@ -17,7 +17,7 @@ func _ready() -> void:
 	_case_stable_streams()
 	_case_main_rng_is_untouched()
 	if _failures.is_empty():
-		print("CHEST_REWARD_SERVICE_OK: normal/advanced tiers, filters, fate metadata, deterministic streams and RNG isolation pass")
+		print("CHEST_REWARD_SERVICE_OK: normal/advanced tiers, no-card default, explicit fate override, filters, deterministic streams and RNG isolation pass")
 		get_tree().quit(0)
 		return
 	for failure in _failures:
@@ -26,47 +26,68 @@ func _ready() -> void:
 
 
 func _case_normal() -> void:
+	# 2026-12-02 业主口径：宝箱**不掉命运卡**。默认配置（无 `fate_card_chance`）必须从不产卡。
 	var config := {
 		"id": "chest_normal_01",
 		"chest_tier": "normal",
 		"quality": "common",
 		"reward_pool_id": "loot_floor_1_2",
 	}
-	var saw_fate := false
-	var saw_no_fate := false
 	for seed_value in range(1, 256):
 		var report := _SERVICE.resolve(config, seed_value, "room_normal", 1)
 		_expect(bool(report.get("ok", false)), "普通箱解析失败：%s" % str(report.get("errors", [])))
 		if not bool(report.get("ok", false)):
 			continue
-		var fate_count := 0
 		var physical_count := 0
 		for value in report.get("grants", []):
 			var grant := value as Dictionary
 			_expect(int(grant.get("count", 0)) == 1, "普通箱每件奖励 count 必须为 1")
 			var item_id := str(grant.get("item_id", ""))
-			if item_id == "item_fate_card_drop":
-				fate_count += 1
-				_expect(str(grant.get("fate_pickup_id", "")) == "chest:room_normal:chest_normal_01:fate", "命运卡掉落物缺少稳定 fate_pickup_id")
-				_expect(str(grant.get("fate_source", "")) == "treasure_chest", "命运卡掉落物来源不正确")
-				_expect(str(grant.get("source_room_id", "")) == "room_normal", "命运卡掉落物缺少 source_room_id")
-				_expect(str(grant.get("source_chest_id", "")) == "chest_normal_01", "命运卡掉落物缺少 source_chest_id")
-			else:
-				physical_count += 1
-				var item := ItemRegistry.get_instance().get_item(item_id)
-				_expect(str(item.get("type", "")) == "consumable", "普通箱非命运卡奖励必须是消耗品：%s" % item_id)
-				_expect(not _excluded(item), "普通箱消耗品不应是钥匙或命运卡：%s" % item_id)
-		_expect(physical_count >= 2 and physical_count <= 3, "普通箱应额外产出 2—3 件消耗品，实际 %d" % physical_count)
+			_expect(item_id != "item_fate_card_drop", "默认普通箱不得再产命运卡掉落物")
+			physical_count += 1
+			var item := ItemRegistry.get_instance().get_item(item_id)
+			_expect(str(item.get("type", "")) == "consumable", "普通箱奖励必须是消耗品：%s" % item_id)
+			_expect(not _excluded(item), "普通箱消耗品不应是钥匙或命运卡：%s" % item_id)
+		_expect(physical_count >= 2 and physical_count <= 3, "普通箱应产出 2—3 件消耗品，实际 %d" % physical_count)
+	_case_normal_fate_override()
+
+
+## 能力保留：关卡显式写 `fate_card_chance` 时仍能产卡（旧存档冻结值与将来的恢复口）。
+## 缺了这一段，「默认不掉」会退化成「整条命运卡分支被删」，将来想恢复得重写代码。
+func _case_normal_fate_override() -> void:
+	var config := {
+		"id": "chest_normal_01",
+		"chest_tier": "normal",
+		"quality": "common",
+		"reward_pool_id": "loot_floor_1_2",
+		"fate_card_chance": 0.3,
+	}
+	var saw_fate := false
+	var saw_no_fate := false
+	for seed_value in range(1, 256):
+		var report := _SERVICE.resolve(config, seed_value, "room_normal", 1)
+		if not bool(report.get("ok", false)):
+			continue
+		var fate_count := 0
+		for value in report.get("grants", []):
+			var grant := value as Dictionary
+			if str(grant.get("item_id", "")) != "item_fate_card_drop":
+				continue
+			fate_count += 1
+			_expect(str(grant.get("fate_pickup_id", "")) == "chest:room_normal:chest_normal_01:fate", "命运卡掉落物缺少稳定 fate_pickup_id")
+			_expect(str(grant.get("fate_source", "")) == "treasure_chest", "命运卡掉落物来源不正确")
+			_expect(str(grant.get("source_room_id", "")) == "room_normal", "命运卡掉落物缺少 source_room_id")
+			_expect(str(grant.get("source_chest_id", "")) == "chest_normal_01", "命运卡掉落物缺少 source_chest_id")
 		_expect(fate_count <= 1, "普通箱命运卡掉落物最多 1 件")
 		if fate_count == 1:
 			saw_fate = true
 		else:
 			saw_no_fate = true
-	_expect(saw_fate, "普通箱 30%% 分支在样本中从未命中")
-	_expect(saw_no_fate, "普通箱 30%% 分支在样本中从未落空")
+	_expect(saw_fate and saw_no_fate, "显式 30%% 覆盖分支必须同时有命中与落空样本")
 
 
 func _case_advanced() -> void:
+	# 默认高级箱同样不产卡；显式 1.0 才固定 1 枚（见 `_case_advanced_fate_override`）。
 	var config := {
 		"id": "chest_advanced_01",
 		"chest_tier": "advanced",
@@ -87,7 +108,6 @@ func _case_advanced() -> void:
 		var item := ItemRegistry.get_instance().get_item(item_id)
 		if item_id == "item_fate_card_drop":
 			fate_count += 1
-			_expect(str(grant.get("fate_pickup_id", "")) == "chest:room_boss:chest_advanced_01:fate", "高级箱命运卡掉落物 ID 不稳定")
 		elif str(item.get("type", "")) == "weapon":
 			gun_count += 1
 			_expect(not _WEAPON_DROP.is_melee_weapon(item), "高级箱枪械不得为近战武器：%s" % item_id)
@@ -95,9 +115,29 @@ func _case_advanced() -> void:
 			other_count += 1
 			_expect(not _excluded(item), "高级箱其他物品不应是钥匙或命运卡：%s" % item_id)
 			_expect(str(item.get("type", "")) != "weapon", "高级箱其他物品不得是枪械：%s" % item_id)
-	_expect(fate_count == 1, "高级箱必须固定 1 枚命运卡掉落物，实际 %d" % fate_count)
+	_expect(fate_count == 0, "默认高级箱不得再产命运卡掉落物，实际 %d" % fate_count)
 	_expect(gun_count == 1, "高级箱必须固定 1 把非近战枪，实际 %d" % gun_count)
 	_expect(other_count >= 5 and other_count <= 8, "高级箱应额外产出 5—8 件非枪物品，实际 %d" % other_count)
+	_case_advanced_fate_override()
+
+
+func _case_advanced_fate_override() -> void:
+	var config := {
+		"id": "chest_advanced_01",
+		"chest_tier": "advanced",
+		"quality": "rare",
+		"reward_pool_id": "loot_floor_1_2",
+		"fate_card_chance": 1.0,
+	}
+	var report := _SERVICE.resolve(config, 20261107, "room_boss", 1)
+	var fate_count := 0
+	for value in report.get("grants", []):
+		var grant := value as Dictionary
+		if str(grant.get("item_id", "")) != "item_fate_card_drop":
+			continue
+		fate_count += 1
+		_expect(str(grant.get("fate_pickup_id", "")) == "chest:room_boss:chest_advanced_01:fate", "高级箱命运卡掉落物 ID 不稳定")
+	_expect(fate_count == 1, "显式 100%% 覆盖的高级箱必须固定 1 枚命运卡掉落物，实际 %d" % fate_count)
 
 
 func _case_legacy_guarantees() -> void:
@@ -148,8 +188,10 @@ func _case_legacy_reward_delivery() -> void:
 			"items": [old_fragment, medicine], "weapon_choices": ["bp_rifle", "weapon_rifle"]}]}
 	_expect(clear_drop.configure(config)["ok"], "退役条目不应破坏旧清房配置")
 	var drop := clear_drop.roll_room_drop("room", "content", 24)
-	_expect(drop.get("item", {}).get("item_id") == "item_health_potion" and drop.get("grants") == [medicine]
-		and drop.get("additional_weapon", {}).is_empty(), "清房兜底、固定包和额外奖励均不得选中退役实物")
+	# 2026-12-02：清房物品补给（`fallback_pool`）已退役，`chest_chance = 0` 时只有 `none`；
+	# 这段仍必须守住「退役实物不进清房小包 / 追加武器」。
+	_expect(str(drop.get("kind", "")) == "none" and drop.get("grants") == [medicine]
+		and drop.get("additional_weapon", {}).is_empty(), "清房小包与追加武器均不得选中退役实物")
 	var guaranteed := clear_drop.guaranteed_items_for_room("room", 24)
 	_expect(guaranteed.size() == 2 and guaranteed[0].get("item_id") == "weapon_rifle"
 		and guaranteed[1].get("item_id") == "item_health_potion", "保底须保留合法枪与消耗品")

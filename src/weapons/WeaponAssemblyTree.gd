@@ -37,6 +37,11 @@ var fire_rate: float = 4.0  # 每秒射击次数（来自根枪身）
 var reload_time: float = 2.0  # 换弹时间（秒）
 var magazine_size: int = 30  # 弹匣容量
 var current_ammo: int = 30  # 当前弹药
+## 备弹（2026-12-03 新口径）：**跟枪、不进背包**。单位与弹匣一致 —— 单发枪 1 = 1 发，
+## 散射类 1 = 1 轮扣扳机。上限来自枪身 `base_stats.reserve_ammo`（固定 6 匣），
+## 换弹按缺口从自己的备弹扣；只在回到 99F 主基地时补满。
+var reserve_ammo: int = 0
+var reserve_ammo_max: int = 0
 var projectile_count: int = 1  # 每次射击投射物数量
 var spread: float = 0.0  # 扩散角度（弧度）
 var bullet_speed: float = 1.0  # 弹速倍率（1.0 = 不变）
@@ -252,11 +257,17 @@ func refresh_stats() -> void:
 	if root == null:
 		return
 	var previous_ammo := current_ammo
+	# 备弹是消耗品：命运/配件刷新属性时**不能**顺手补满（否则换一张卡就白嫖一整套备弹）。
+	# 首次建树 previous_max == 0 ⇒ 按新上限装满；之后只做上限夹取。
+	var previous_reserve := reserve_ammo
+	var had_reserve := reserve_ammo_max > 0
 	# 必须走 self.get_computed_stats()（含品质倍率），不能直连 root ——
 	# 直连会让「改品质后刷新」这一下把加成丢掉，只有首次装配才生效。
 	var stats := get_computed_stats()
 	_apply_stats(stats)
 	current_ammo = mini(previous_ammo, magazine_size)
+	if had_reserve:
+		reserve_ammo = clampi(previous_reserve, 0, reserve_ammo_max)
 	tree_changed.emit()
 	stats_changed.emit(stats)
 	ammo_changed.emit(current_ammo, magazine_size)
@@ -385,6 +396,8 @@ func _apply_stats(stats: Dictionary) -> void:
 		bullet_damage = 0
 		bullet_speed = 0.0
 		current_ammo = 0
+		reserve_ammo = 0
+		reserve_ammo_max = 0
 		_overheat_penalty = stats.get("overheat_penalty", 1.0)
 		return
 	fire_rate = stats.get("fire_rate", 4.0)
@@ -396,6 +409,9 @@ func _apply_stats(stats: Dictionary) -> void:
 	bullet_damage = stats.get("bullet_damage", 5)
 	bullet_speed = stats.get("bullet_speed", 1.0)
 	current_ammo = magazine_size  # 重置弹药
+	# 备弹上限固定来自枪身内容；缺省按 6 匣兜底，保证旧内容不会变成 0 备弹。
+	reserve_ammo_max = maxi(0, int(stats.get("reserve_ammo", magazine_size * 6)))
+	reserve_ammo = reserve_ammo_max
 	_overheat_penalty = stats.get("overheat_penalty", 1.0)  # 超频受击惩罚倍率
 
 

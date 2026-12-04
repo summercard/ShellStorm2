@@ -1,0 +1,2610 @@
+{
+  "schema": "shellstorm2.talent_hex_mesh.v1",
+  "status": "design_only",
+  "budget": 99,
+  "rules": {
+    "points_per_node": 1,
+    "ranks_per_node": 1,
+    "orientation": "pointy_top",
+    "projection": "x=s*sqrt(3)*(q+r/2); y=1.5*s*r",
+    "rotation": "R(q,r)=(-q-r,q)",
+    "c_row_widths": [
+      5,
+      6,
+      7,
+      7,
+      6,
+      5,
+      3
+    ],
+    "c_first_row": -8,
+    "c_local_entry": [
+      4,
+      -8
+    ]
+  },
+  "concept_source": "经验与天赋系统设计 §9（r2 题材）与 §10（现行网络、技能交汇）",
+  "branches": [
+    {
+      "id": "C",
+      "name": "角色自身",
+      "color": "#57D8BA",
+      "icon": "survival",
+      "sectors": "生存 / 机动 / 照明续航"
+    },
+    {
+      "id": "A",
+      "name": "枪械通用攻击",
+      "color": "#FFC26F",
+      "icon": "fire",
+      "sectors": "精准 / 装填节奏 / 火力控制"
+    },
+    {
+      "id": "G",
+      "name": "枪种专精",
+      "color": "#B2A0FF",
+      "icon": "specialization",
+      "sectors": "七类远程枪身专精"
+    }
+  ],
+  "icon_grid": {
+    "columns": 4,
+    "rows": 3,
+    "cell_px": 128,
+    "keys": [
+      "burst",
+      "fire",
+      "trail",
+      "survival",
+      "mobility",
+      "endurance",
+      "precision",
+      "cadence",
+      "specialization",
+      "screen",
+      "pulse",
+      "scan"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "talent_hex_c_11",
+      "code": "C11",
+      "name": "体能基底",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 2,
+      "r": -8,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "survival",
+      "topic": "生存",
+      "concept": "提高最大生命起点，不在学习时补血。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_c_12"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_c_12",
+      "code": "C12",
+      "name": "应急步态",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 3,
+      "r": -8,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "mobility",
+      "topic": "机动",
+      "concept": "改善低生命时的地面撤步手感，不提供无敌。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_c_13"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_c_13",
+      "code": "C13",
+      "name": "自检协议",
+      "kind": "entry",
+      "branch": "C",
+      "q": 4,
+      "r": -8,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "survival",
+      "topic": "生存",
+      "concept": "校准角色的基础耐受，开启自身成长支网。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_c_14",
+      "code": "C14",
+      "name": "承重校准",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 5,
+      "r": -8,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "mobility",
+      "topic": "机动",
+      "concept": "缓解持械步行负担，不改变空手速度。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_c_13"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_c_15",
+      "code": "C15",
+      "name": "灯芯校准",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 6,
+      "r": -8,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "endurance",
+      "topic": "照明续航",
+      "concept": "降低随身灯开灯时的启动负担，不改照明范围。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_c_14"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_c_21",
+      "code": "C21",
+      "name": "加固骨架",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 1,
+      "r": -7,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "survival",
+      "topic": "生存",
+      "concept": "扩充生命上限，携入生命维持原值。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_c_11"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_c_22",
+      "code": "C22",
+      "name": "缓冲壳层",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 2,
+      "r": -7,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "survival",
+      "topic": "生存",
+      "concept": "缓冲有效敌方攻击，不覆盖坠落或自伤。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_11",
+        "talent_hex_c_12"
+      ]
+    },
+    {
+      "id": "talent_hex_c_23",
+      "code": "C23",
+      "name": "轻步伺服",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 3,
+      "r": -7,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "mobility",
+      "topic": "机动",
+      "concept": "改善常规地面移动，不改冲刺跨度。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_12",
+        "talent_hex_c_13"
+      ]
+    },
+    {
+      "id": "talent_hex_c_24",
+      "code": "C24",
+      "name": "回转驱动",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 4,
+      "r": -7,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "mobility",
+      "topic": "机动",
+      "concept": "缩短完整冲刺后的再次准备时间，不增冲刺次数。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_13",
+        "talent_hex_c_14"
+      ]
+    },
+    {
+      "id": "talent_hex_c_25",
+      "code": "C25",
+      "name": "低耗回路",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 5,
+      "r": -7,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "endurance",
+      "topic": "照明续航",
+      "concept": "减少开灯时的持续耗电，不在关灯时补电。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_14",
+        "talent_hex_c_15"
+      ]
+    },
+    {
+      "id": "talent_hex_c_26",
+      "code": "C26",
+      "name": "备用电容",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 6,
+      "r": -7,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "endurance",
+      "topic": "照明续航",
+      "concept": "扩大可用灯电容量，不改变单次补给回复。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_c_15"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_c_31",
+      "code": "C31",
+      "name": "受击稳架",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 0,
+      "r": -6,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "survival",
+      "topic": "生存",
+      "concept": "减轻连续有效受击带来的动作拖滞，不消除硬直。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_c_21"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_c_32",
+      "code": "C32",
+      "name": "定向内衬",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 1,
+      "r": -6,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "survival",
+      "topic": "生存",
+      "concept": "分担来自正面的有效冲击，不改侧后方反馈。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_21",
+        "talent_hex_c_22"
+      ]
+    },
+    {
+      "id": "talent_hex_c_33",
+      "code": "C33",
+      "name": "短距回身",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 2,
+      "r": -6,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "mobility",
+      "topic": "机动",
+      "concept": "提高地面反向起步响应，空中不生效。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_22",
+        "talent_hex_c_23"
+      ]
+    },
+    {
+      "id": "talent_hex_c_34",
+      "code": "C34",
+      "name": "贴地复位",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 3,
+      "r": -6,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "mobility",
+      "topic": "机动",
+      "concept": "自然冲刺结束后加快返回走行，不认中断。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_23",
+        "talent_hex_c_24"
+      ]
+    },
+    {
+      "id": "talent_hex_c_35",
+      "code": "C35",
+      "name": "暗处指示",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 4,
+      "r": -6,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "endurance",
+      "topic": "照明续航",
+      "concept": "提示电芯剩余可照时间，不显示黑暗中的敌人。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_24",
+        "talent_hex_c_25"
+      ]
+    },
+    {
+      "id": "talent_hex_c_36",
+      "code": "C36",
+      "name": "余电维持",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 5,
+      "r": -6,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "endurance",
+      "topic": "照明续航",
+      "concept": "只在低电且实际开灯时进一步降耗。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_25",
+        "talent_hex_c_26"
+      ]
+    },
+    {
+      "id": "talent_hex_c_37",
+      "code": "C37",
+      "name": "冷却灯路",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 6,
+      "r": -6,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "endurance",
+      "topic": "照明续航",
+      "concept": "减少重复开关灯的额外负担，不跳过灯具反馈。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_c_26"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_c_41",
+      "code": "C41",
+      "name": "扛压阈值",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": -1,
+      "r": -5,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "survival",
+      "topic": "生存",
+      "concept": "在低生命受击前提供额外缓冲，跨过阈值的当次不追溯。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_c_31"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_c_42",
+      "code": "C42",
+      "name": "复原脉络",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 0,
+      "r": -5,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "survival",
+      "topic": "生存",
+      "concept": "改善合法治疗利用率，不自行产生治疗。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_31",
+        "talent_hex_c_32"
+      ]
+    },
+    {
+      "id": "talent_hex_c_43",
+      "code": "C43",
+      "name": "回撤支点",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 1,
+      "r": -5,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "mobility",
+      "topic": "机动",
+      "concept": "改善侧移转后撤的起步连贯性，不改变碰撞体积。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_32",
+        "talent_hex_c_33"
+      ]
+    },
+    {
+      "id": "talent_hex_c_44",
+      "code": "C44",
+      "name": "侧滑余量",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 2,
+      "r": -5,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "mobility",
+      "topic": "机动",
+      "concept": "侧向冲刺接地后保留少量走行余势，不延长无敌。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_33",
+        "talent_hex_c_34"
+      ]
+    },
+    {
+      "id": "talent_hex_c_45",
+      "code": "C45",
+      "name": "步进稳流",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 3,
+      "r": -5,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "mobility",
+      "topic": "机动",
+      "concept": "缓和移动中开灯的操作拖滞，不改善射击散布。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_34",
+        "talent_hex_c_35"
+      ]
+    },
+    {
+      "id": "talent_hex_c_46",
+      "code": "C46",
+      "name": "低电短闪",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 4,
+      "r": -5,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "endurance",
+      "topic": "照明续航",
+      "concept": "进入低电区时增加可读灯电提示，不自动关灯。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_35",
+        "talent_hex_c_36"
+      ]
+    },
+    {
+      "id": "talent_hex_c_47",
+      "code": "C47",
+      "name": "电芯回执",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 5,
+      "r": -5,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "endurance",
+      "topic": "照明续航",
+      "concept": "让实际恢复的灯电有独立回执，不增加补给数量。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_36",
+        "talent_hex_c_37"
+      ]
+    },
+    {
+      "id": "talent_hex_c_51",
+      "code": "C51",
+      "name": "应急配电",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": -1,
+      "r": -4,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "survival",
+      "topic": "生存",
+      "concept": "低生命且灯亮有电时缓冲敌方有效攻击，不因开灯自疗。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_41",
+        "talent_hex_c_42"
+      ]
+    },
+    {
+      "id": "talent_hex_c_52",
+      "code": "C52",
+      "name": "落脚减震",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 0,
+      "r": -4,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "mobility",
+      "topic": "机动",
+      "concept": "减轻合法着地后的恢复拖滞，不免除坠落伤害。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_42",
+        "talent_hex_c_43"
+      ]
+    },
+    {
+      "id": "talent_hex_c_53",
+      "code": "C53",
+      "name": "双向伺服",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 1,
+      "r": -4,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "mobility",
+      "topic": "机动",
+      "concept": "改善连续改变走向时的地面转移，不覆盖硬直。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_43",
+        "talent_hex_c_44"
+      ]
+    },
+    {
+      "id": "talent_hex_c_54",
+      "code": "C54",
+      "name": "静步电路",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 2,
+      "r": -4,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "endurance",
+      "topic": "照明续航",
+      "concept": "保持站定开灯时的低耗状态，移动后退出。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_44",
+        "talent_hex_c_45"
+      ]
+    },
+    {
+      "id": "talent_hex_c_55",
+      "code": "C55",
+      "name": "窄束巡检",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 3,
+      "r": -4,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "endurance",
+      "topic": "照明续航",
+      "concept": "为长路段提供节电照明模式，不能穿过遮挡。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_45",
+        "talent_hex_c_46"
+      ]
+    },
+    {
+      "id": "talent_hex_c_56",
+      "code": "C56",
+      "name": "电量保护",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 4,
+      "r": -4,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "endurance",
+      "topic": "照明续航",
+      "concept": "低电时保留提示和关灯反馈，不产生无限续航。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_46",
+        "talent_hex_c_47"
+      ]
+    },
+    {
+      "id": "talent_hex_c_61",
+      "code": "C61",
+      "name": "韧性导轨",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": -1,
+      "r": -3,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "survival",
+      "topic": "生存",
+      "concept": "对短时间内的追加敌方打击提供有限缓冲，不刷新治疗。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_51",
+        "talent_hex_c_52"
+      ]
+    },
+    {
+      "id": "talent_hex_c_62",
+      "code": "C62",
+      "name": "护幕配线",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 0,
+      "r": -3,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "survival",
+      "topic": "生存",
+      "concept": "整理临时防护的角色侧供电，只提供被动防护定位。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_52",
+        "talent_hex_c_53"
+      ]
+    },
+    {
+      "id": "talent_hex_c_63",
+      "code": "C63",
+      "name": "余势踏点",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 1,
+      "r": -3,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "mobility",
+      "topic": "机动",
+      "concept": "在地面完整撤步后维持短时转向灵活度，不接中断事件。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_53",
+        "talent_hex_c_54"
+      ]
+    },
+    {
+      "id": "talent_hex_c_64",
+      "code": "C64",
+      "name": "巡检读数",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 2,
+      "r": -3,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "endurance",
+      "topic": "照明续航",
+      "concept": "按目前开灯状态显示可用时长，区分满电与低电档。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_54",
+        "talent_hex_c_55"
+      ]
+    },
+    {
+      "id": "talent_hex_c_65",
+      "code": "C65",
+      "name": "稳压灯阵",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 3,
+      "r": -3,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "endurance",
+      "topic": "照明续航",
+      "concept": "稳定低电段的实际照明，不额外扩大亮区。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_55",
+        "talent_hex_c_56"
+      ]
+    },
+    {
+      "id": "talent_hex_c_71",
+      "code": "C71",
+      "name": "扫描接口·角色",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 0,
+      "r": -2,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "endurance",
+      "topic": "照明续航",
+      "concept": "准备短时侦察所需的角色侧供电；仍须枪种侧接口。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_62",
+        "talent_hex_c_63"
+      ]
+    },
+    {
+      "id": "talent_hex_c_72",
+      "code": "C72",
+      "name": "返场缓行",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 1,
+      "r": -2,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "mobility",
+      "topic": "机动",
+      "concept": "改善离开冲刺后的控制恢复，不提供复活或保底免伤。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_63",
+        "talent_hex_c_64"
+      ]
+    },
+    {
+      "id": "talent_hex_c_73",
+      "code": "C73",
+      "name": "护幕接口·角色",
+      "kind": "ordinary",
+      "branch": "C",
+      "q": 2,
+      "r": -2,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "survival",
+      "topic": "生存",
+      "concept": "准备临时防护的角色侧布线；仍须攻击侧接口。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_64",
+        "talent_hex_c_65"
+      ]
+    },
+    {
+      "id": "talent_hex_a_11",
+      "code": "A11",
+      "name": "定心准星",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 6,
+      "r": 2,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "precision",
+      "topic": "精准",
+      "concept": "减轻开火前的准星偏移，不改变弹丸数量。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_a_12"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_a_12",
+      "code": "A12",
+      "name": "稳态准线",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 5,
+      "r": 3,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "precision",
+      "topic": "精准",
+      "concept": "只在贴地且站稳后聚拢首轮主弹散布。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_a_13"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_a_13",
+      "code": "A13",
+      "name": "射击校准",
+      "kind": "entry",
+      "branch": "A",
+      "q": 4,
+      "r": 4,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "precision",
+      "topic": "精准",
+      "concept": "校准原生主弹基础散布，开启通用攻击支网。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_a_14",
+      "code": "A14",
+      "name": "顺滑供弹",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 3,
+      "r": 5,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "cadence",
+      "topic": "装填节奏",
+      "concept": "缩短正常装填阶段，不免扣备弹。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_a_13"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_a_15",
+      "code": "A15",
+      "name": "截步弹",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 2,
+      "r": 6,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "fire",
+      "topic": "火力控制",
+      "concept": "合格原生主发射可短时压制一个目标，不作用于首领。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_a_14"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_a_21",
+      "code": "A21",
+      "name": "首发定心",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 6,
+      "r": 1,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "precision",
+      "topic": "精准",
+      "concept": "静候后的首轮有效直击获一次奖励，打空不返还。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_a_11"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_a_22",
+      "code": "A22",
+      "name": "枪口回中",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 5,
+      "r": 2,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "precision",
+      "topic": "精准",
+      "concept": "减轻停火后准星回中的拖滞，不提升射速。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_11",
+        "talent_hex_a_12"
+      ]
+    },
+    {
+      "id": "talent_hex_a_23",
+      "code": "A23",
+      "name": "移动抑差",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 4,
+      "r": 3,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "precision",
+      "topic": "精准",
+      "concept": "缓和短步开火时的附加散布，不赋予静止判定。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_12",
+        "talent_hex_a_13"
+      ]
+    },
+    {
+      "id": "talent_hex_a_24",
+      "code": "A24",
+      "name": "空匣整备",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 3,
+      "r": 4,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "cadence",
+      "topic": "装填节奏",
+      "concept": "只有确为空匣时才进入快速装填档。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_13",
+        "talent_hex_a_14"
+      ]
+    },
+    {
+      "id": "talent_hex_a_25",
+      "code": "A25",
+      "name": "余弹整备",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 2,
+      "r": 5,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "cadence",
+      "topic": "装填节奏",
+      "concept": "改善有余弹时的主动装填，不混用空匣加速档。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_14",
+        "talent_hex_a_15"
+      ]
+    },
+    {
+      "id": "talent_hex_a_26",
+      "code": "A26",
+      "name": "分线压制",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 1,
+      "r": 6,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "fire",
+      "topic": "火力控制",
+      "concept": "允许一次合规主发射压制多个不同目标，不叠同一目标。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_a_15"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_a_31",
+      "code": "A31",
+      "name": "预瞄缺口",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 6,
+      "r": 0,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "precision",
+      "topic": "精准",
+      "concept": "改善拔枪完成至首发之间的准星稳定度。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_a_21"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_a_32",
+      "code": "A32",
+      "name": "远点标尺",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 5,
+      "r": 1,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "precision",
+      "topic": "精准",
+      "concept": "给远距离稳态射击增加可辨认的准线提示，不追踪敌人。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_21",
+        "talent_hex_a_22"
+      ]
+    },
+    {
+      "id": "talent_hex_a_33",
+      "code": "A33",
+      "name": "稳态回执",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 4,
+      "r": 2,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "precision",
+      "topic": "精准",
+      "concept": "在蓄稳完成与被打断时分别给出准星提示。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_22",
+        "talent_hex_a_23"
+      ]
+    },
+    {
+      "id": "talent_hex_a_34",
+      "code": "A34",
+      "name": "整备回门",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 3,
+      "r": 3,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "cadence",
+      "topic": "装填节奏",
+      "concept": "改善合法装填完成后的枪械就绪；取消不计。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_23",
+        "talent_hex_a_24"
+      ]
+    },
+    {
+      "id": "talent_hex_a_35",
+      "code": "A35",
+      "name": "半匣预备",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 2,
+      "r": 4,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "cadence",
+      "topic": "装填节奏",
+      "concept": "帮助保留部分弹药时选择提前换匣，不直接补弹。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_24",
+        "talent_hex_a_25"
+      ]
+    },
+    {
+      "id": "talent_hex_a_36",
+      "code": "A36",
+      "name": "贴身控点",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 1,
+      "r": 5,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "fire",
+      "topic": "火力控制",
+      "concept": "加强原生近距命中的压制辨识，不叠加减速倍率。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_25",
+        "talent_hex_a_26"
+      ]
+    },
+    {
+      "id": "talent_hex_a_37",
+      "code": "A37",
+      "name": "短压回线",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 0,
+      "r": 6,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "fire",
+      "topic": "火力控制",
+      "concept": "结束压制输出后更容易在准星确认已退出控制段。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_a_26"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_a_41",
+      "code": "A41",
+      "name": "开场校点",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 6,
+      "r": -1,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "precision",
+      "topic": "精准",
+      "concept": "让战斗首轮的实际精准变化在准星上可见。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_a_31"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_a_42",
+      "code": "A42",
+      "name": "急停对心",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 5,
+      "r": 0,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "precision",
+      "topic": "精准",
+      "concept": "短步停止后回到稳态准备更顺畅，不替代站定条件。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_31",
+        "talent_hex_a_32"
+      ]
+    },
+    {
+      "id": "talent_hex_a_43",
+      "code": "A43",
+      "name": "装填开场",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 4,
+      "r": 1,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "cadence",
+      "topic": "装填节奏",
+      "concept": "真实空匣装填后给首轮一次开场准备，换枪即撤销。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_32",
+        "talent_hex_a_33"
+      ]
+    },
+    {
+      "id": "talent_hex_a_44",
+      "code": "A44",
+      "name": "换匣回执",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 3,
+      "r": 2,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "cadence",
+      "topic": "装填节奏",
+      "concept": "区分完成、取消和换枪打断，不误发完成收益。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_33",
+        "talent_hex_a_34"
+      ]
+    },
+    {
+      "id": "talent_hex_a_45",
+      "code": "A45",
+      "name": "断流预警",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 2,
+      "r": 3,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "cadence",
+      "topic": "装填节奏",
+      "concept": "弹匣临空时提示装填时机，不触发自动装填。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_34",
+        "talent_hex_a_35"
+      ]
+    },
+    {
+      "id": "talent_hex_a_46",
+      "code": "A46",
+      "name": "封线计拍",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 1,
+      "r": 4,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "fire",
+      "topic": "火力控制",
+      "concept": "提示当前目标的再压制空档，不延长既有减速。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_35",
+        "talent_hex_a_36"
+      ]
+    },
+    {
+      "id": "talent_hex_a_47",
+      "code": "A47",
+      "name": "爆风分配",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 0,
+      "r": 5,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "fire",
+      "topic": "火力控制",
+      "concept": "按原生爆风阶段处理控制名额，不在弹头阶段抢占。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_36",
+        "talent_hex_a_37"
+      ]
+    },
+    {
+      "id": "talent_hex_a_51",
+      "code": "A51",
+      "name": "停火标定",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 5,
+      "r": -1,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "precision",
+      "topic": "精准",
+      "concept": "在连续输出主动停顿后降低再次校准成本，不赠弹。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_41",
+        "talent_hex_a_42"
+      ]
+    },
+    {
+      "id": "talent_hex_a_52",
+      "code": "A52",
+      "name": "候发准线",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 4,
+      "r": 0,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "precision",
+      "topic": "精准",
+      "concept": "区分可用首发与未到静默门槛，不叠第二份首发。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_42",
+        "talent_hex_a_43"
+      ]
+    },
+    {
+      "id": "talent_hex_a_53",
+      "code": "A53",
+      "name": "换匣定拍",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 3,
+      "r": 1,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "cadence",
+      "topic": "装填节奏",
+      "concept": "强调实装后复开火的明确时点，不能绕过拔枪。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_43",
+        "talent_hex_a_44"
+      ]
+    },
+    {
+      "id": "talent_hex_a_54",
+      "code": "A54",
+      "name": "实装检测",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 2,
+      "r": 2,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "cadence",
+      "topic": "装填节奏",
+      "concept": "只将装入有效弹轮的事件登记为完成。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_44",
+        "talent_hex_a_45"
+      ]
+    },
+    {
+      "id": "talent_hex_a_55",
+      "code": "A55",
+      "name": "控场间隔",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 1,
+      "r": 3,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "fire",
+      "topic": "火力控制",
+      "concept": "审视单目标控制恢复期，避免减速无间隔刷新。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_45",
+        "talent_hex_a_46"
+      ]
+    },
+    {
+      "id": "talent_hex_a_56",
+      "code": "A56",
+      "name": "近远分流",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 0,
+      "r": 4,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "fire",
+      "topic": "火力控制",
+      "concept": "对直击和原生爆风分别显示适用的控制反馈。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_46",
+        "talent_hex_a_47"
+      ]
+    },
+    {
+      "id": "talent_hex_a_61",
+      "code": "A61",
+      "name": "护幕转序",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 4,
+      "r": -1,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "fire",
+      "topic": "火力控制",
+      "concept": "在防护与开火意图之间提供清楚的就绪提示，不直接给技能。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_51",
+        "talent_hex_a_52"
+      ]
+    },
+    {
+      "id": "talent_hex_a_62",
+      "code": "A62",
+      "name": "开火留白",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 3,
+      "r": 0,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "precision",
+      "topic": "精准",
+      "concept": "标识停火后可回收的进攻空档，不阻塞移动。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_52",
+        "talent_hex_a_53"
+      ]
+    },
+    {
+      "id": "talent_hex_a_63",
+      "code": "A63",
+      "name": "节奏脉冲",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 2,
+      "r": 1,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "cadence",
+      "topic": "装填节奏",
+      "concept": "把换匣成功和后续开火窗口用不同短标区分。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_53",
+        "talent_hex_a_54"
+      ]
+    },
+    {
+      "id": "talent_hex_a_64",
+      "code": "A64",
+      "name": "冷凝预备",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 1,
+      "r": 2,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "cadence",
+      "topic": "装填节奏",
+      "concept": "为跨枪种控场保留节奏候选，不修改武器元素。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_54",
+        "talent_hex_a_55"
+      ]
+    },
+    {
+      "id": "talent_hex_a_65",
+      "code": "A65",
+      "name": "终点握延",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 0,
+      "r": 3,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "fire",
+      "topic": "火力控制",
+      "concept": "快速识别最后一个制动目标，不扩大控制目标预算。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_55",
+        "talent_hex_a_56"
+      ]
+    },
+    {
+      "id": "talent_hex_a_71",
+      "code": "A71",
+      "name": "护幕接口·攻击",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 2,
+      "r": 0,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "fire",
+      "topic": "火力控制",
+      "concept": "准备临时防护的攻击侧切换；仍须角色侧接口。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_62",
+        "talent_hex_a_63"
+      ]
+    },
+    {
+      "id": "talent_hex_a_72",
+      "code": "A72",
+      "name": "回隙节拍",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 1,
+      "r": 1,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "cadence",
+      "topic": "装填节奏",
+      "concept": "稳定从换匣动作回到正常输出的节奏，不发虚假完成事件。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_63",
+        "talent_hex_a_64"
+      ]
+    },
+    {
+      "id": "talent_hex_a_73",
+      "code": "A73",
+      "name": "冷凝接口·攻击",
+      "kind": "ordinary",
+      "branch": "A",
+      "q": 0,
+      "r": 2,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "cadence",
+      "topic": "装填节奏",
+      "concept": "准备短时控场的攻击侧脉冲节拍；仍须枪种侧接口。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_a_64",
+        "talent_hex_a_65"
+      ]
+    },
+    {
+      "id": "talent_hex_g_11",
+      "code": "G11",
+      "name": "回手校正",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -8,
+      "r": 6,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "specialization",
+      "topic": "手枪",
+      "concept": "优化拔出手枪阶段的手感，不缩短收枪阶段。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_g_12"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_g_12",
+      "code": "G12",
+      "name": "散面展开",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -8,
+      "r": 5,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "burst",
+      "topic": "霰弹枪",
+      "concept": "放宽多丸扇面覆盖，代价是远处更难集中。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_g_13"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_g_13",
+      "code": "G13",
+      "name": "携枪适配",
+      "kind": "entry",
+      "branch": "G",
+      "q": -8,
+      "r": 4,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "specialization",
+      "topic": "枪身基础",
+      "concept": "缓解七类已登记远程枪身的持枪负担，不作用于空手。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_g_14",
+      "code": "G14",
+      "name": "电容并联",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -8,
+      "r": 3,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "cadence",
+      "topic": "蓄力炮",
+      "concept": "让蓄力较早到达高段，不改变松手与伤害曲线。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_g_13"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_g_15",
+      "code": "G15",
+      "name": "定面波纹",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -8,
+      "r": 2,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "trail",
+      "topic": "榴弹发射器",
+      "concept": "扩展原生爆风外圈，不追加第二次爆炸。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_g_14"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_g_21",
+      "code": "G21",
+      "name": "换手首发",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -7,
+      "r": 6,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "precision",
+      "topic": "手枪",
+      "concept": "真实换入手枪后给首轮一个短暂稳定窗口。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_g_11"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_g_22",
+      "code": "G22",
+      "name": "近身卸力",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -7,
+      "r": 5,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "burst",
+      "topic": "霰弹枪",
+      "concept": "增强近距首个有效命中的推离空间，同目标不重复。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_11",
+        "talent_hex_g_12"
+      ]
+    },
+    {
+      "id": "talent_hex_g_23",
+      "code": "G23",
+      "name": "三拍归零",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -7,
+      "r": 4,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "precision",
+      "topic": "步枪",
+      "concept": "维持三拍短连发后收稳主弹散布。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_12",
+        "talent_hex_g_13"
+      ]
+    },
+    {
+      "id": "talent_hex_g_24",
+      "code": "G24",
+      "name": "稳架连射",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -7,
+      "r": 3,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "fire",
+      "topic": "机枪",
+      "concept": "连续输出起势后收拢散布，不提升射速。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_13",
+        "talent_hex_g_14"
+      ]
+    },
+    {
+      "id": "talent_hex_g_25",
+      "code": "G25",
+      "name": "满载释放",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -7,
+      "r": 2,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "cadence",
+      "topic": "蓄力炮",
+      "concept": "高蓄力段成功松手时加强原生爆风，不改变直击。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_14",
+        "talent_hex_g_15"
+      ]
+    },
+    {
+      "id": "talent_hex_g_26",
+      "code": "G26",
+      "name": "外沿震慑",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -7,
+      "r": 1,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "trail",
+      "topic": "榴弹发射器",
+      "concept": "符合外沿距离的合规爆风目标可短暂受压制。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_g_15"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_g_31",
+      "code": "G31",
+      "name": "短托收势",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -6,
+      "r": 6,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "specialization",
+      "topic": "手枪",
+      "concept": "改善手枪首轮后复位，反复同枪收拔不重开窗口。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_g_21"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_g_32",
+      "code": "G32",
+      "name": "扇边判读",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -6,
+      "r": 5,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "burst",
+      "topic": "霰弹枪",
+      "concept": "显示霰弹扇边与中心覆盖差异，不添加弹丸。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_21",
+        "talent_hex_g_22"
+      ]
+    },
+    {
+      "id": "talent_hex_g_33",
+      "code": "G33",
+      "name": "第三拍",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -6,
+      "r": 4,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "precision",
+      "topic": "步枪",
+      "concept": "以合格短连发的第三拍为奖励时点，断拍重记。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_22",
+        "talent_hex_g_23"
+      ]
+    },
+    {
+      "id": "talent_hex_g_34",
+      "code": "G34",
+      "name": "持续压制",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -6,
+      "r": 3,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "fire",
+      "topic": "机枪",
+      "concept": "进入持续段后只给合规的首个命中控制机会。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_23",
+        "talent_hex_g_24"
+      ]
+    },
+    {
+      "id": "talent_hex_g_35",
+      "code": "G35",
+      "name": "守线瞄准",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -6,
+      "r": 2,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "precision",
+      "topic": "狙击枪",
+      "concept": "贴地停稳后加强准线，不赠追踪或穿墙。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_24",
+        "talent_hex_g_25"
+      ]
+    },
+    {
+      "id": "talent_hex_g_36",
+      "code": "G36",
+      "name": "升压提示",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -6,
+      "r": 1,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "cadence",
+      "topic": "蓄力炮",
+      "concept": "将高段蓄力与未满段清楚区分，不提前触发释放。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_25",
+        "talent_hex_g_26"
+      ]
+    },
+    {
+      "id": "talent_hex_g_37",
+      "code": "G37",
+      "name": "近爆边界",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -6,
+      "r": 0,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "trail",
+      "topic": "榴弹发射器",
+      "concept": "保留爆心和外沿的判定区分，不穿越遮挡。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_g_26"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_g_41",
+      "code": "G41",
+      "name": "短点接续",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -5,
+      "r": 6,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "specialization",
+      "topic": "手枪",
+      "concept": "强化手枪换出后短点射的准备反馈，不增加备弹。",
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_g_31"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_g_42",
+      "code": "G42",
+      "name": "近扇测距",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -5,
+      "r": 5,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "burst",
+      "topic": "霰弹枪",
+      "concept": "展示合规近距离推退门槛，远距不领收益。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_31",
+        "talent_hex_g_32"
+      ]
+    },
+    {
+      "id": "talent_hex_g_43",
+      "code": "G43",
+      "name": "连拍守序",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -5,
+      "r": 4,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "precision",
+      "topic": "步枪",
+      "concept": "明确记录短连发是否已经中断，不把附加射击当一拍。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_32",
+        "talent_hex_g_33"
+      ]
+    },
+    {
+      "id": "talent_hex_g_44",
+      "code": "G44",
+      "name": "热段就绪",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -5,
+      "r": 3,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "fire",
+      "topic": "机枪",
+      "concept": "以独立提示标识持续段已建立，停火后退出。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_33",
+        "talent_hex_g_34"
+      ]
+    },
+    {
+      "id": "talent_hex_g_45",
+      "code": "G45",
+      "name": "长线校验",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -5,
+      "r": 2,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "precision",
+      "topic": "狙击枪",
+      "concept": "对站稳且距离足够的首个直击给一次奖励。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_34",
+        "talent_hex_g_35"
+      ]
+    },
+    {
+      "id": "talent_hex_g_46",
+      "code": "G46",
+      "name": "未满稳卸",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -5,
+      "r": 1,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "cadence",
+      "topic": "蓄力炮",
+      "concept": "允许辨识普通释放档，不把未满蓄冒认为满载。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_35",
+        "talent_hex_g_36"
+      ]
+    },
+    {
+      "id": "talent_hex_g_47",
+      "code": "G47",
+      "name": "爆缘优先",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -5,
+      "r": 0,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "trail",
+      "topic": "榴弹发射器",
+      "concept": "先识别适用的爆风外沿目标，不重复扣控制名额。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_36",
+        "talent_hex_g_37"
+      ]
+    },
+    {
+      "id": "talent_hex_g_51",
+      "code": "G51",
+      "name": "副手节标",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -4,
+      "r": 5,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "specialization",
+      "topic": "手枪",
+      "concept": "将真实换枪的就绪窗口与同枪重新拔出区分开。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_41",
+        "talent_hex_g_42"
+      ]
+    },
+    {
+      "id": "talent_hex_g_52",
+      "code": "G52",
+      "name": "散面外推",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -4,
+      "r": 4,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "burst",
+      "topic": "霰弹枪",
+      "concept": "对合规的外扇推离给可读反馈，不绕开墙体约束。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_42",
+        "talent_hex_g_43"
+      ]
+    },
+    {
+      "id": "talent_hex_g_53",
+      "code": "G53",
+      "name": "点放回拍",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -4,
+      "r": 3,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "precision",
+      "topic": "步枪",
+      "concept": "停火后回到新的短连射计数，不结转旧序列。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_43",
+        "talent_hex_g_44"
+      ]
+    },
+    {
+      "id": "talent_hex_g_54",
+      "code": "G54",
+      "name": "守线复定",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -4,
+      "r": 2,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "precision",
+      "topic": "狙击枪",
+      "concept": "受击后重新满足站稳才恢复守线准备，不发旧窗。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_44",
+        "talent_hex_g_45"
+      ]
+    },
+    {
+      "id": "talent_hex_g_55",
+      "code": "G55",
+      "name": "持压警界",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -4,
+      "r": 1,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "cadence",
+      "topic": "蓄力炮",
+      "concept": "区分满载可释放和蓄力已取消，不累计无效释放。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_45",
+        "talent_hex_g_46"
+      ]
+    },
+    {
+      "id": "talent_hex_g_56",
+      "code": "G56",
+      "name": "爆环测距",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -4,
+      "r": 0,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "trail",
+      "topic": "榴弹发射器",
+      "concept": "使爆风外环匹配实际有效半径，不更改伤害曲线。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_46",
+        "talent_hex_g_47"
+      ]
+    },
+    {
+      "id": "talent_hex_g_61",
+      "code": "G61",
+      "name": "冷凝转接",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -3,
+      "r": 4,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "specialization",
+      "topic": "枪身基础",
+      "concept": "让各枪种的输出复位有清楚接入点，不共享专精数值。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_51",
+        "talent_hex_g_52"
+      ]
+    },
+    {
+      "id": "talent_hex_g_62",
+      "code": "G62",
+      "name": "支架压点",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -3,
+      "r": 3,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "fire",
+      "topic": "机枪",
+      "concept": "在持续段复核首个有效命中，不受副枪推进。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_52",
+        "talent_hex_g_53"
+      ]
+    },
+    {
+      "id": "talent_hex_g_63",
+      "code": "G63",
+      "name": "专精回执",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -3,
+      "r": 2,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "specialization",
+      "topic": "枪身基础",
+      "concept": "持有不匹配枪身时标明专精不触发，不额外锁节点。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_53",
+        "talent_hex_g_54"
+      ]
+    },
+    {
+      "id": "talent_hex_g_64",
+      "code": "G64",
+      "name": "望线整定",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -3,
+      "r": 1,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "precision",
+      "topic": "狙击枪",
+      "concept": "把站定与长线直击的达成反馈分开，不显示敌人私密数据。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_54",
+        "talent_hex_g_55"
+      ]
+    },
+    {
+      "id": "talent_hex_g_65",
+      "code": "G65",
+      "name": "巡扫检线",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -3,
+      "r": 0,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "trail",
+      "topic": "榴弹发射器",
+      "concept": "将作用范围与遮挡排除用于侦察题材，不自动揭图。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_55",
+        "talent_hex_g_56"
+      ]
+    },
+    {
+      "id": "talent_hex_g_71",
+      "code": "G71",
+      "name": "冷凝接口·专精",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -2,
+      "r": 2,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "cadence",
+      "topic": "枪身基础",
+      "concept": "准备控场脉冲的枪身侧协议；仍须攻击侧接口。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_62",
+        "talent_hex_g_63"
+      ]
+    },
+    {
+      "id": "talent_hex_g_72",
+      "code": "G72",
+      "name": "枪身回读",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -2,
+      "r": 1,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "specialization",
+      "topic": "枪身基础",
+      "concept": "按已登记枪身识别本轮专精，不读取弹种来判族。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_63",
+        "talent_hex_g_64"
+      ]
+    },
+    {
+      "id": "talent_hex_g_73",
+      "code": "G73",
+      "name": "扫描接口·专精",
+      "kind": "ordinary",
+      "branch": "G",
+      "q": -2,
+      "r": 0,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "trail",
+      "topic": "枪身基础",
+      "concept": "准备局部侦察的枪种侧测量；仍须角色侧接口。",
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_g_64",
+        "talent_hex_g_65"
+      ]
+    },
+    {
+      "id": "talent_bridge_emergency_screen",
+      "code": "X01",
+      "name": "应急护幕",
+      "kind": "bridge",
+      "branches": [
+        "C",
+        "A"
+      ],
+      "q": 2,
+      "r": -1,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "screen",
+      "topic": "交汇技能",
+      "concept": "在遭遇时短暂张开防护，争取转身或脱离空间；不作为长期护盾叠加。",
+      "status": "design_only",
+      "candidate_special_skill_id": "special_emergency_screen",
+      "requires_all": [
+        "talent_hex_c_73",
+        "talent_hex_a_71"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_bridge_cryo_pulse",
+      "code": "X02",
+      "name": "冷凝脉冲",
+      "kind": "bridge",
+      "branches": [
+        "A",
+        "G"
+      ],
+      "q": -1,
+      "r": 2,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "pulse",
+      "topic": "交汇技能",
+      "concept": "在输出节奏中制造短暂控场空档；不替代枪种专精。",
+      "status": "design_only",
+      "candidate_special_skill_id": "special_cryo_pulse",
+      "requires_all": [
+        "talent_hex_a_73",
+        "talent_hex_g_71"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_bridge_scan_beacon",
+      "code": "X03",
+      "name": "扫描信标",
+      "kind": "bridge",
+      "branches": [
+        "G",
+        "C"
+      ],
+      "q": -1,
+      "r": -1,
+      "cost": 1,
+      "max_rank": 1,
+      "icon": "scan",
+      "topic": "交汇技能",
+      "concept": "为下一段探索提供局部侦察；不永久揭图。",
+      "status": "design_only",
+      "candidate_special_skill_id": "special_scan_beacon",
+      "requires_all": [
+        "talent_hex_g_73",
+        "talent_hex_c_71"
+      ],
+      "requires_any": []
+    }
+  ],
+  "computed": {
+    "node_count": 120,
+    "edge_count": 207,
+    "full_cost": 120,
+    "unallocated_at_cap": 21,
+    "shortest_bridges": {
+      "talent_bridge_emergency_screen": {
+        "points": 15,
+        "steps": [
+          "talent_hex_c_13",
+          "talent_hex_a_13",
+          "talent_hex_c_23",
+          "talent_hex_a_23",
+          "talent_hex_c_33",
+          "talent_hex_a_33",
+          "talent_hex_c_44",
+          "talent_hex_a_43",
+          "talent_hex_c_54",
+          "talent_hex_a_52",
+          "talent_hex_c_64",
+          "talent_hex_a_62",
+          "talent_hex_c_73",
+          "talent_hex_a_71",
+          "talent_bridge_emergency_screen"
+        ],
+        "source_paths": [
+          [
+            "talent_hex_c_13",
+            "talent_hex_c_23",
+            "talent_hex_c_33",
+            "talent_hex_c_44",
+            "talent_hex_c_54",
+            "talent_hex_c_64",
+            "talent_hex_c_73"
+          ],
+          [
+            "talent_hex_a_13",
+            "talent_hex_a_23",
+            "talent_hex_a_33",
+            "talent_hex_a_43",
+            "talent_hex_a_52",
+            "talent_hex_a_62",
+            "talent_hex_a_71"
+          ]
+        ]
+      },
+      "talent_bridge_cryo_pulse": {
+        "points": 15,
+        "steps": [
+          "talent_hex_a_13",
+          "talent_hex_g_13",
+          "talent_hex_a_23",
+          "talent_hex_g_23",
+          "talent_hex_a_33",
+          "talent_hex_g_33",
+          "talent_hex_a_44",
+          "talent_hex_g_43",
+          "talent_hex_a_54",
+          "talent_hex_g_52",
+          "talent_hex_a_64",
+          "talent_hex_g_62",
+          "talent_hex_a_73",
+          "talent_hex_g_71",
+          "talent_bridge_cryo_pulse"
+        ],
+        "source_paths": [
+          [
+            "talent_hex_a_13",
+            "talent_hex_a_23",
+            "talent_hex_a_33",
+            "talent_hex_a_44",
+            "talent_hex_a_54",
+            "talent_hex_a_64",
+            "talent_hex_a_73"
+          ],
+          [
+            "talent_hex_g_13",
+            "talent_hex_g_23",
+            "talent_hex_g_33",
+            "talent_hex_g_43",
+            "talent_hex_g_52",
+            "talent_hex_g_62",
+            "talent_hex_g_71"
+          ]
+        ]
+      },
+      "talent_bridge_scan_beacon": {
+        "points": 15,
+        "steps": [
+          "talent_hex_c_13",
+          "talent_hex_g_13",
+          "talent_hex_c_23",
+          "talent_hex_g_23",
+          "talent_hex_c_33",
+          "talent_hex_g_33",
+          "talent_hex_c_43",
+          "talent_hex_g_44",
+          "talent_hex_c_52",
+          "talent_hex_g_54",
+          "talent_hex_c_62",
+          "talent_hex_g_64",
+          "talent_hex_c_71",
+          "talent_hex_g_73",
+          "talent_bridge_scan_beacon"
+        ],
+        "source_paths": [
+          [
+            "talent_hex_g_13",
+            "talent_hex_g_23",
+            "talent_hex_g_33",
+            "talent_hex_g_44",
+            "talent_hex_g_54",
+            "talent_hex_g_64",
+            "talent_hex_g_73"
+          ],
+          [
+            "talent_hex_c_13",
+            "talent_hex_c_23",
+            "talent_hex_c_33",
+            "talent_hex_c_43",
+            "talent_hex_c_52",
+            "talent_hex_c_62",
+            "talent_hex_c_71"
+          ]
+        ]
+      }
+    },
+    "shortest_all_bridges": {
+      "points": 30,
+      "steps": [
+        "talent_hex_c_13",
+        "talent_hex_a_13",
+        "talent_hex_g_13",
+        "talent_hex_c_23",
+        "talent_hex_a_23",
+        "talent_hex_g_23",
+        "talent_hex_c_33",
+        "talent_hex_a_33",
+        "talent_hex_g_33",
+        "talent_hex_c_44",
+        "talent_hex_a_44",
+        "talent_hex_g_44",
+        "talent_hex_c_54",
+        "talent_hex_a_54",
+        "talent_hex_g_54",
+        "talent_hex_c_63",
+        "talent_hex_c_64",
+        "talent_hex_a_63",
+        "talent_hex_a_64",
+        "talent_hex_g_63",
+        "talent_hex_g_64",
+        "talent_hex_c_71",
+        "talent_hex_c_73",
+        "talent_hex_a_71",
+        "talent_hex_a_73",
+        "talent_hex_g_71",
+        "talent_hex_g_73",
+        "talent_bridge_emergency_screen",
+        "talent_bridge_cryo_pulse",
+        "talent_bridge_scan_beacon"
+      ]
+    }
+  }
+}

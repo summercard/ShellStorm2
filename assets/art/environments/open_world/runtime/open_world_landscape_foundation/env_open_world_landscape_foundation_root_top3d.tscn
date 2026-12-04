@@ -24,7 +24,7 @@
 [node name="OpenWorldLandscapeFoundation" type="Node3D"]
 script = ExtResource("binding")
 metadata/asset_id = "ENV-OPENWORLD-LANDSCAPE-FOUNDATION"
-metadata/asset_version = "v004"
+metadata/asset_version = "v005"
 metadata/block_id = "open_world"
 metadata/collision_status = "none_visual_only"
 metadata/material_source = "res://assets/art/environments/tower_descent_3d/components/mat_tower_wall_solid_a_v001.tres"
@@ -34,7 +34,11 @@ metadata/source_blend = "none_scene_assembly_proxy_only"
 metadata/source_policy = "02b_new_scene_assembly_proxy_no_blender_source_edit"
 
 [node name="Tower1FoundationBox" parent="." instance=ExtResource("1_tower1")]
-position = Vector3(0.0, -52.15, 5.0)
+position = Vector3(0.0, -64.15, 5.0)
+visible = false
+metadata/top_y = -36.30
+metadata/bottom_y = -92.0
+metadata/footprint_source = "原104×84m足迹和完整网格不变；沿Y整体下移12m，顶面低于97F楼板底面0.10m。"
 
 [node name="Tower2FoundationBox" parent="." instance=ExtResource("2_tower2")]
 position = Vector3(40.0, -110.5, -90.0)

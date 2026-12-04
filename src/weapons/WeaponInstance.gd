@@ -4,7 +4,7 @@ extends RefCounted
 ## 持久枪械实例。运行时 WeaponAssemblyTree 只是该实例的可执行投影；
 ## 背包、地面、保险、交易与存档统一传递 to_item_dictionary() 的纯数据结果。
 
-const SCHEMA_VERSION := 2
+const SCHEMA_VERSION := 3
 const DEFAULT_FATE_SLOT_CAPACITY := 8
 
 static var _id_sequence: int = 0
@@ -27,6 +27,10 @@ var fate_slot_capacity: int = DEFAULT_FATE_SLOT_CAPACITY
 var fate_upgrades: Array[Dictionary] = []
 var assembly_snapshot: Dictionary = {}
 var current_ammo: int = -1
+## 备弹（2026-12-03 新口径）：**跟枪绑定，不进背包**，单位与弹匣一致
+## （单发枪 1 = 1 发；散射类 1 = 1 轮）。`-1` = 尚未水合 ⇒ 建树时按内容上限装满。
+## 只在回到 99F 主基地时补满；局内没有通用弹药可捡。
+var reserve_ammo: int = -1
 var created_transaction_id: String = ""
 var _base_item: Dictionary = {}
 
@@ -101,6 +105,7 @@ static func from_item(item: Dictionary, runtime_tree: WeaponAssemblyTree = null)
 	if stored_snapshot is Dictionary:
 		instance.assembly_snapshot = _normalize_assembly_snapshot(stored_snapshot as Dictionary)
 	instance.current_ammo = int(item.get("current_ammo", nested.get("current_ammo", -1)))
+	instance.reserve_ammo = int(item.get("reserve_ammo", nested.get("reserve_ammo", -1)))
 	instance.created_transaction_id = str(item.get(
 		"created_transaction_id", nested.get("created_transaction_id", "")
 	))
@@ -154,6 +159,7 @@ func capture_runtime_tree(tree: WeaponAssemblyTree) -> void:
 		return
 	assembly_snapshot = _serialize_node(tree.get_root())
 	current_ammo = tree.current_ammo
+	reserve_ammo = tree.reserve_ammo
 	if weapon_content_id.is_empty():
 		weapon_content_id = content_id_for_root(tree.get_root())
 	if assembly_id.is_empty():
@@ -176,6 +182,10 @@ func build_runtime_tree() -> WeaponAssemblyTree:
 	tree.refresh_stats()
 	if current_ammo >= 0:
 		tree.current_ammo = clampi(current_ammo, 0, tree.magazine_size)
+	# 备弹：`-1` = 旧实例/新掉落尚未水合 ⇒ 用建树时按内容装好的满额。
+	# 显式值则原样恢复（局内打剩多少就剩多少，读档不得白送）。
+	if reserve_ammo >= 0:
+		tree.reserve_ammo = clampi(reserve_ammo, 0, tree.reserve_ammo_max)
 	return tree
 
 
@@ -198,6 +208,8 @@ func load_into_runtime_tree(tree: WeaponAssemblyTree) -> bool:
 	tree.refresh_stats()
 	if current_ammo >= 0:
 		tree.current_ammo = clampi(current_ammo, 0, tree.magazine_size)
+	if reserve_ammo >= 0:
+		tree.reserve_ammo = clampi(reserve_ammo, 0, tree.reserve_ammo_max)
 		tree.ammo_changed.emit(tree.current_ammo, tree.magazine_size)
 	return true
 
@@ -216,6 +228,36 @@ static func _free_assembly_subtree(node: AssemblyNode) -> void:
 
 func has_free_fate_slot() -> bool:
 	return fate_upgrades.size() < fate_slot_capacity
+
+
+## 这把枪的备弹上限（单位与弹匣一致）。从内容枪身现算，不落盘 ——
+## 和弹匣容量一样，内容改了上限就该跟着改，旧实例不得把旧上限焊死。
+func get_reserve_ammo_max() -> int:
+	var temp := build_runtime_tree()
+	if temp == null:
+		return maxi(0, reserve_ammo)
+	var maximum := maxi(0, temp.reserve_ammo_max)
+	temp.free()
+	return maximum
+
+
+## 回基地补给：备弹补满。只动备弹，不动弹匣（弹匣仍按换弹动作装填）。
+func refill_reserve() -> int:
+	var maximum := get_reserve_ammo_max()
+	reserve_ammo = maximum
+	return maximum
+
+
+## 背包/快捷栏条目补给用：解析 → 补满备弹 → 写回纯数据字典。
+static func refill_item_reserve(item: Dictionary) -> Dictionary:
+	var result := item.duplicate(true)
+	if str(item.get("type", "")) != "weapon":
+		return result
+	var instance := from_item(item)
+	if instance == null:
+		return result
+	instance.refill_reserve()
+	return instance.to_item_dictionary()
 
 
 func next_fate_slot_index() -> int:
@@ -260,6 +302,7 @@ func to_item_dictionary() -> Dictionary:
 	item["fate_upgrades"] = fate_upgrades.duplicate(true)
 	item["assembly_snapshot"] = stored_assembly_snapshot.duplicate(true)
 	item["current_ammo"] = current_ammo
+	item["reserve_ammo"] = reserve_ammo
 	item["created_transaction_id"] = created_transaction_id
 	item["weapon_instance"] = {
 		"schema_version": SCHEMA_VERSION,
@@ -273,6 +316,7 @@ func to_item_dictionary() -> Dictionary:
 		"fate_upgrades": fate_upgrades.duplicate(true),
 		"assembly_snapshot": stored_assembly_snapshot.duplicate(true),
 		"current_ammo": current_ammo,
+		"reserve_ammo": reserve_ammo,
 		"created_transaction_id": created_transaction_id,
 	}
 	return item
@@ -317,6 +361,7 @@ func get_presentation_snapshot(tree: WeaponAssemblyTree = null, owner_location: 
 		"bullet_module": bullet_module,
 		"computed_stats": stats.duplicate(true),
 		"current_ammo": current_ammo,
+		"reserve_ammo": reserve_ammo,
 	}
 
 

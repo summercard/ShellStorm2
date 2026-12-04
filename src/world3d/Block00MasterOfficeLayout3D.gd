@@ -62,6 +62,39 @@ const OFFICE_NORTH_WALL_Z_M := -10.0
 const NORTH_BREACH_WIDTH_M := TowerGeometry3D.DOOR_CLEAR_WIDTH_M
 const NORTH_BREACH_HEIGHT_M := TowerGeometry3D.DOOR_CLEAR_HEIGHT_M
 
+## —— 业主 2026-12-02 指定：拆掉走廊（第三间）与门厅（第四间）之间「开口以南」那面墙 ——
+##
+## 位置：x=20 那道共墙平面上、z∈[5,10] 的 5m（门厅世界足迹 x[20,35] z[-5,10]，
+## 走廊 x[15,20] z[-5,15]；z 小 = 北）。它**不是一件独立墙件** —— 摆位源把这条臂
+## 交给了门厅西南角的 L 件 `CORNER_LOBBY_SW`（L 件原点=角点，两条臂分别压在
+## x=20 与 z=10 两个平面上，各占紧邻角点的那一个 lane）。
+##
+## 所以只能「整件丢 + 补一件实墙」两步一起做：
+##   · 只丢角件 ⇒ 门厅南墙 x∈[20,25] 那 5m 跟着消失，是一个真的洞；
+##   · 只补墙   ⇒ 该拆的那条臂还在，白拆。
+## 补的实墙落在门厅南墙的第一个 lane（世界 (22.5, 10)，房间局部 (-5.0, 0, 7.5)，
+## 朝向 0° = south），与既有的 `WALL_south_ym5_p27.5` 并排，缝口对得上。
+##
+## 为什么在运行时翻译层做、而不是改摆位源：摆位源
+## `art_source/design/blender/.../block_00_master_office_layout_v002.layout.json`
+## 是 Blender 白盒的 as-built 导出，按 sha256 同步进 `data/layouts/`（见
+## `scripts/sync_runtime_design_data.py`）。上一次「第三/四房拆门」就是同一口径 ——
+## 源不动，业主批准的拆除在 `is_removed_door_pair()` 里显式登记。这里沿用同一条约定。
+##
+## 连带结果（有断言盯着，见 `verify_block00_floor98_assembly` M 段）：
+##   · 走廊↔门厅开口由 5m（原拆门那段 z∈[0,5]）变成 10m（z∈[0,10]）；
+##   · 门厅西北 L 件（z∈[-5,0]）与走廊自己的东墙（z∈[10,15]，门厅以南）都不动。
+const SOUTH_OPENING_ROOM_ID := "lobby"
+const SOUTH_OPENING_DROPPED_CORNER := "CORNER_LOBBY_SW"
+const SOUTH_OPENING_PATCH_WALL := {
+	"name": "WALL_south_ym5_p22.5",
+	"component_id": "ENV-BATTLE-COMMON-WALL-STANDARD-5M",
+	"slot_role": "solid_wall",
+	"corner_id": "",
+	"position": Vector3(-5.0, 0.0, 7.5),
+	"rotation_y_deg": 0.0,
+}
+
 
 ## Scene-specific layout only. No room/edge is added to the FloorPlan or save schema.
 static func north_passage_layout(office_position: Vector3) -> Dictionary:
@@ -392,7 +425,34 @@ static func room_shell_instances(
 			),
 			"rotation_y_deg": float(instance.get("rotation_z_deg", 0.0)),
 		})
+	# 业主拆除口径（见 SOUTH_OPENING_* 常量注释）只在门厅生效；
+	# 丢角件与补实墙必须成对出现，单做一半就是洞或白拆。
+	if authored_room_id == SOUTH_OPENING_ROOM_ID:
+		result = _apply_south_opening(result)
 	return result
+
+
+## 门厅西南 L 件 → 拆（连带那条要拆的臂），并用一件普通实墙补回它的另一条臂。
+## 返回**新**数组，不动入参；补墙的实例形状与摆位源其余 `solid_wall` 逐字段同形。
+static func _apply_south_opening(instances: Array) -> Array:
+	var result: Array = []
+	for value in instances:
+		var instance := value as Dictionary
+		if str(instance.get("name", "")) == SOUTH_OPENING_DROPPED_CORNER:
+			continue
+		result.append(instance)
+	var patch := SOUTH_OPENING_PATCH_WALL.duplicate(true)
+	patch["wall_visual_replaced"] = false
+	patch["permanent_breach"] = Vector2.ZERO
+	result.append(patch)
+	return result
+
+
+## 该房在本局会被拆掉的角件 id（验收与文档同源，避免两处各写一份字符串）。
+static func dropped_corner_ids(authored_room_id: String) -> Array[String]:
+	if authored_room_id == SOUTH_OPENING_ROOM_ID:
+		return [SOUTH_OPENING_DROPPED_CORNER]
+	return []
 
 
 ## 该层授权布局占用的世界足迹（挖通用地砖用）。只认 98F；其余楼层返回空。

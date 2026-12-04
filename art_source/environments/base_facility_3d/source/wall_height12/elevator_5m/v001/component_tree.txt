@@ -1,0 +1,10 @@
+99F 基地 · 电梯 Blender 源 · v001
+├─ elevator_wall_5x12/  ENV-BASE99-WALL-ELEVATOR-5X12
+│  ├─ 99F_电梯双开门墙_5x12_v001.blend
+│  └─ asset_manifest.json
+└─ elevator_cabin_5x5/  ENV-BASE99-ELEVATOR-CABIN-5X5
+   ├─ 99F_电梯轿厢_5x5_v001.blend
+   └─ asset_manifest.json
+
+两份 Blend 各含 01_制作组件_已统一材质、02_游戏输出_整合模型、90_展示验收_灯光相机。
+此批仅交 Blender 源；正式 Godot 布局、碰撞和交互不在此目录内。

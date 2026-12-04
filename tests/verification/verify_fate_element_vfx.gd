@@ -92,6 +92,59 @@ func run() -> void:
 	first.free()
 	second.free()
 	shot.free()
+	_verify_projectile_sources()
 	pool.clear_all()
 	print("FATE_ELEMENT_VFX checks=%d failures=%s" % [checks, failures])
 	get_tree().quit(0 if failures.is_empty() else 1)
+
+
+func _verify_projectile_sources() -> void:
+	var pool := ProjectilePool3D.new()
+	add_child(pool)
+	for via_volume: bool in [false, true]:
+		for released: String in ["shooter", "weapon_tree", "none"]:
+			_verify_projectile_source(pool, via_volume, released)
+	check(pool.get_snapshot()["created"] == 1, "source lifetime cases reuse the same pooled projectile")
+	pool.free()
+
+
+func _verify_projectile_source(pool: ProjectilePool3D, via_volume: bool, released: String) -> void:
+	var label := "%s / %s" % ["hit volume" if via_volume else "body", released]
+	var target := enemy(Vector3(11, -36, 8))
+	var receiver: Node = target
+	if via_volume:
+		var volume := EnemyHitVolume3D.new()
+		target.add_child(volume)
+		volume.bind(target)
+		receiver = volume
+	var shooter := Node3D.new()
+	add_child(shooter)
+	var source := WeaponAssemblyTree.new()
+	var shot := pool.acquire({
+		"damage": 20,
+		"shooter": shooter,
+		"behavior": {
+			"source_weapon_tree": source,
+			"fate_elements": {"fire": {"dot_duration": 3.0, "dot_damage_per_sec": 0.08}},
+		},
+	}, target.global_position)
+	check(shot.shooter == shooter and shot.source_weapon_tree == source, "%s: shot starts with live sources" % label)
+	# The projectile retains its references only if the sources are released after checkout.
+	if released == "shooter":
+		shooter.free()
+	elif released == "weapon_tree":
+		source.free()
+	shot._hit_target(receiver)
+	check(target.current_hp == 9980, "%s: the direct hit lands" % label)
+	var fire: Dictionary = target.get_fate_status_snapshot()["elements"].get("fire", {})
+	var expected_source: WeaponAssemblyTree = source if is_instance_valid(source) else null
+	var expected_attacker: Node3D = shooter if is_instance_valid(shooter) else null
+	check(not fire.is_empty() and fire.get("source") == expected_source and fire.get("attacker") == expected_attacker,
+		"%s: fire is applied with only the valid sources" % label)
+	target._tick_fate_statuses(1.0)
+	check(target.current_hp == 9978, "%s: fire ticks using the shot's damage" % label)
+	if is_instance_valid(shooter):
+		shooter.free()
+	if is_instance_valid(source):
+		source.free()
+	target.free()

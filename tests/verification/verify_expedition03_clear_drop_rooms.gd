@@ -1,15 +1,14 @@
 extends Node3D
-## 远征03 清房掉落的**房间边界**：无怪房永远不掉箱。
+## 远征03 房间宝箱点位的**房间边界**（2026-12-02 从「清房掉落」改造）。
 ##
-## 业主 2026-11-09 报障：走进通道房（`connector_10x30`）地上摆着一只宝箱。
-## 根因不是宝箱房配置，而是清房掉落（`clear_drops.content_room.chest_chance = 1.0`）
-## 把「无怪房」也算成了内容房：无怪房进房即 `cleared = true`，
-## `_mark_room_cleared()` 的 `was_cleared = false` 分支照常 deferred 一次
-## `_ensure_room_clear_drop()`，于是每间通道 / 商店 / Boss 前厅都白送一只箱子。
+## 历史：2026-11-09 业主报障通道房地上摆着一只宝箱，根因是清房掉落把无怪房
+## 也算成内容房。当时靠 `authored_layout_peaceful` 挡住。
+## 现在箱子改由「进房掷三处点位」产生（`_ensure_room_spot_chest`），同一条边界必须继续守住。
 ##
-## 这条用例守两件事，缺一条都会退化成「全绿但玩家仍看到箱子」：
-##   A 无怪房（走廊 / 商店 / 前厅）：跑一遍清房入口，名下**一只箱子都不许有**；
-##   B 战斗房：清房仍必须掉箱（防止把整条清房掉落一起关掉，用「没有箱子」换绿）。
+## 这条用例守三件事，缺一条都会退化成「全绿但玩家仍看到箱子」：
+##   A 无怪房（走廊 / 商店 / 前厅）：跑一遍点位入口，名下**一只箱子都不许有**；
+##   B 战斗房：掷骰为 `spot_chest` 必须有箱、为 `none` 必须没有（防止整条链被静默关掉）；
+##   C 固定 `chest_placements` 房只建声明数量，不被点位再加一只。
 ##
 ## 判据用 `authored_layout_peaceful`（无怪房的唯一事实所有者），**不用房型名**：
 ## 走廊运行时 `room_type` 是空串、商店是 `MERCHANT`、前厅是 `UPGRADE` ——
@@ -60,7 +59,7 @@ func _run() -> void:
 
 	var service: RefCounted = _tower.get("_clear_drop_service") as RefCounted
 	if service == null or not bool(service.call("is_configured")):
-		_fail("清房掉落服务未配置（clear_drops 段没生效，本用例无法验证）")
+		_fail("房间点位服务未配置（clear_drops 段没生效，本用例无法验证）")
 		return
 
 	var rooms := _tower.get("_room_by_id") as Dictionary
@@ -93,17 +92,17 @@ func _run() -> void:
 			)
 			continue
 
-		# —— A 无怪房：跑一遍清房入口，不许掉箱 ——
+		# —— A 无怪房：跑一遍点位入口，不许掉箱 ——
 		if room.authored_layout_peaceful:
 			peaceful_checked += 1
 			room.cleared = true
 			_tower.set("_current_room_id", room.room_id)
-			_tower.call("_ensure_room_clear_drop", room)
+			_tower.call("_ensure_room_spot_chest", room)
 			await _settle(2)
 			var spawned := room.find_chest_by_id("drop_%s" % room.room_id)
 			_check(
 				spawned == null,
-				"无怪房 %s（room_type=%s）被清房掉落塞了宝箱" % [room.room_id, room.room_type]
+				"无怪房 %s（room_type=%s）被点位刷箱塞了宝箱" % [room.room_id, room.room_type]
 			)
 			_check(
 				room.get_treasure_chests().is_empty(),
@@ -111,7 +110,7 @@ func _run() -> void:
 			)
 			continue
 
-		# —— B 战斗房：清房仍必须按掷骰结果掉箱 ——
+		# —— B 战斗房：必须严格跟随掷骰结果（两种都验，防止一半被静默关掉）——
 		if combat_checked >= 3:
 			continue
 		if room.room_type == "BOSS":
@@ -119,16 +118,23 @@ func _run() -> void:
 		combat_checked += 1
 		room.cleared = true
 		_tower.set("_current_room_id", room.room_id)
-		_tower.call("_ensure_room_clear_drop", room)
+		_tower.call("_ensure_room_spot_chest", room)
 		await _settle(2)
 		var expected: Dictionary = service.call(
 			"roll_room_drop", room.room_id, "content", _tower.run_seed
 		)
 		var chest := room.find_chest_by_id("drop_%s" % room.room_id)
-		if str(expected.get("kind", "")) == "chest":
-			_check(chest != null, "战斗房 %s 掷骰为宝箱，场上却没有" % room.room_id)
+		var kind := str(expected.get("kind", ""))
+		if kind == "spot_chest":
+			_check(chest != null, "战斗房 %s 掷骰为点位箱，场上却没有" % room.room_id)
+			var spot_index := int(expected.get("spot_index", -1))
+			_check(
+				spot_index >= 0 and spot_index < int(expected.get("spot_count", 3)),
+				"战斗房 %s 点位索引越界：%d" % [room.room_id, spot_index]
+			)
 		else:
-			_check(chest == null, "战斗房 %s 掷骰不是宝箱，场上却建了一只" % room.room_id)
+			_check(kind == "none", "战斗房 %s 出现未知 kind：%s" % [room.room_id, kind])
+			_check(chest == null, "战斗房 %s 掷骰不是点位箱，场上却建了一只" % room.room_id)
 
 	_check(peaceful_checked > 0, "没有扫到任何无怪房（用例空转，判据可能写错）")
 	_check(combat_checked > 0, "没有扫到任何战斗房（B 段空转）")
@@ -137,7 +143,92 @@ func _run() -> void:
 		"宝箱房数量应为 %d，实际 %d：%s"
 		% [EXPECTED_REWARD_ROOMS, declared_rooms.size(), str(declared_rooms)]
 	)
+	await _verify_clear_fate_delay()
 
+
+
+## 清房命运卡必须**停 1 秒**再弹（业主 2026-12-02）。
+##
+## 这条钉的是 `_mark_room_cleared()` → `_queue_clear_fate_offer(..., 1.0)` 这条接线：
+## 只测队列自身会漏掉「清房链根本没入队」这种半接状态，所以这里走真实清房入口。
+##
+## 时间点取 0.5 s 与 0.9 s 两个采样：任何一个时刻就弹，说明延迟被吃掉；
+## 两个时刻都没弹、且队列里还留着这间房，1 秒契约才成立。
+## 不再往下 tick 到 1.0 s —— 那一步会真的开全屏购买页，本用例不需要它。
+func _verify_clear_fate_delay() -> void:
+	var pending: Array = _tower.get("_pending_clear_fate_offers") as Array
+	var delays: Dictionary = _tower.get("_clear_fate_offer_delays") as Dictionary
+	pending.clear()
+	delays.clear()
+	var rooms := _tower.get("_room_by_id") as Dictionary
+	var plans := _tower.get("_clear_drop_plans") as Dictionary
+	var room: DungeonRoom3D
+	for value in rooms.values():
+		var candidate := value as DungeonRoom3D
+		# 判据与上面的 B 段一致：非和平、非 Boss、无手摆箱。**不看 `room_type`** ——
+		# flow 关卡战斗房的运行时类型可能是空串（走廊语义），按类型筛会一个都挑不到。
+		if candidate.authored_layout_peaceful or candidate.room_type == "BOSS":
+			continue
+		if not candidate.chest_placements.is_empty() or candidate.room_id == "start":
+			continue
+		if not plans.has(candidate.room_id):
+			continue
+		room = candidate
+		break
+	if not _check(room != null, "有可用于清房命运卡延迟判定的战斗房"):
+		return
+	_tower.set("_current_room_id", room.room_id)
+	room.cleared = false
+	# 2026-12-02 业主口径：「统一成怪物清理后弹出命运卡购买界面」——
+	# `_mark_room_cleared()` 现在要求本房**真出过算清房的怪**才排队。
+	# 这里必须先把这本账写成 true，否则测的是「空房也该弹卡」这个已被否掉的行为。
+	var engaged: Dictionary = _tower.get("_room_combat_engaged") as Dictionary
+	engaged[room.room_id] = true
+	_tower.call("_mark_room_cleared", room, true)
+	_check(
+		pending.has(room.room_id) and not bool(_tower.get("_door_fate_active")),
+		"清房当帧不应弹命运卡（应先入队等 1 秒）"
+	)
+	# 期望值**硬编码**（业主口径就是 1 秒）。引用 `CLEAR_FATE_OFFER_DELAY_S` 会让
+	# 「常量被改成 0」时断言跟着变绿 —— 本工程在伤害飘字上踩过这个坑，这里不重犯。
+	_check(
+		is_equal_approx(float(delays.get(room.room_id, 0.0)), 1.0),
+		"清房命运卡排队时长不是 1 秒，实际 %s" % str(delays.get(room.room_id, -1.0))
+	)
+	_tower.call("_tick_pending_clear_fate_offer", 0.5)
+	_check(
+		pending.has(room.room_id) and not bool(_tower.get("_door_fate_active")),
+		"0.5 秒时命运卡就弹了（延迟被吃掉）"
+	)
+	_tower.call("_tick_pending_clear_fate_offer", 0.4)
+	_check(
+		pending.has(room.room_id) and not bool(_tower.get("_door_fate_active")),
+		"0.9 秒时命运卡就弹了（延迟被吃掉）"
+	)
+	pending.clear()
+	delays.clear()
+	# 反向对照：**没出过怪**的房清房后不得入队。
+	# 缺这一条时，「空房/无编排战斗房进房即放行」会照样弹卡 —— 那正是本次要修的观感问题。
+	var combat_free: DungeonRoom3D
+	for value in rooms.values():
+		var candidate := value as DungeonRoom3D
+		if candidate.room_id == room.room_id or not plans.has(candidate.room_id):
+			continue
+		if candidate.authored_layout_peaceful or candidate.room_type == "BOSS":
+			continue
+		combat_free = candidate
+		break
+	if _check(combat_free != null, "有第二间房可用于无战斗反向对照"):
+		engaged.erase(combat_free.room_id)
+		_tower.set("_current_room_id", combat_free.room_id)
+		combat_free.cleared = false
+		_tower.call("_mark_room_cleared", combat_free, true)
+		_check(
+			not pending.has(combat_free.room_id),
+			"没出过算清房的怪的房清房后仍排了命运卡（应只在怪物清理后弹）"
+		)
+		pending.clear()
+		delays.clear()
 
 func _verify_entry_idempotency() -> void:
 	# 外层必须先隔离 Autoload；这里的 false 样本真实调用过房快照入口。
@@ -255,10 +346,10 @@ func _verify_reward_repair() -> void:
 	for value in rooms.values():
 		var candidate := value as DungeonRoom3D
 		var plan := plans.get(candidate.room_id, {}) as Dictionary
-		if not candidate.authored_layout_peaceful and candidate.room_type != "BOSS" and candidate.chest_placements.is_empty() and str(plan.get("kind", "")) == "chest":
+		if not candidate.authored_layout_peaceful and candidate.room_type != "BOSS" and candidate.chest_placements.is_empty() and str(plan.get("kind", "")) == "spot_chest":
 			room = candidate
 			break
-	if not _check(room != null, "有正式清房宝箱计划用于同房修复"):
+	if not _check(room != null, "有正式点位宝箱计划用于同房修复"):
 		return
 	room.cleared = true
 	(_tower.get("_spawned_rooms") as Dictionary)[room.room_id] = true
@@ -273,7 +364,7 @@ func _verify_reward_repair() -> void:
 	while Engine.get_process_frames() == frame:
 		await get_tree().process_frame
 	_tower.call("_on_room_entered", room)
-	_check(room.get_treasure_chests().size() == count + 1, "下一帧显式同房重试补齐缺失清房箱")
+	_check(room.get_treasure_chests().size() == count + 1, "下一帧显式同房重试补齐缺失点位箱")
 	var delivery := (_tower.get("_clear_drop_delivery") as Dictionary).duplicate(true)
 	_tower.call("_on_room_entered", room)
 	await _settle(2)

@@ -20,6 +20,12 @@ const ITEM_ICON_MATERIAL_PRESET := preload("res://src/ui/ItemIconMaterialPreset.
 ##   - 局部特写（avatar 部位按世界 Y 分段）：夹取没法用支撑区间表达，沿用外接盒角点。
 
 @export_range(64, 512, 8) var icon_resolution := 96
+## Optional canvas treatment for a caller's icon only (never modifies the shared model).
+var projection_material: Material:
+	set(value):
+		projection_material = value
+		if _preview_rect != null:
+			_preview_rect.material = value
 ## 取景填充比：模型投影最多占取景框 88%，余下是安全边距（描边与抗锯齿不会蹭到边缘）。
 const FIT_FILL_RATIO := 0.88
 ## 视口短边下限；控件被压到极小时不至于把渲染分辨率拉成几个像素。
@@ -142,6 +148,7 @@ func _build_studio() -> void:
 	_preview_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_preview_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_preview_rect.texture = _viewport.get_texture()
+	_preview_rect.material = projection_material
 	add_child(_preview_rect)
 
 	_camera = Camera3D.new()

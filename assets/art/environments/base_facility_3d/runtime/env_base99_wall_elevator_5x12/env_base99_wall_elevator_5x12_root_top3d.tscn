@@ -1,0 +1,51 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/art/environments/base_facility_3d/components/env_base99_wall_elevator_5x12/env_base99_wall_elevator_5x12_visual_top3d.glb" id="1_visual"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_elevator_wall_closed"]
+size = Vector3(5, 12, 0.3)
+
+[node name="基地99层电梯双开门墙体5x12米" type="Node3D"]
+metadata/asset_id = "ENV-BASE99-WALL-ELEVATOR-5X12"
+metadata/logic_id = "base99_wall_elevator_5x12"
+metadata/asset_category = "environment_module"
+metadata/component = "wall_elevator"
+metadata/variant_parent = "ENV-BASE99-WALL-PLAIN-5X12"
+metadata/variant_axis = "structure_state"
+metadata/variant_value = "center_slide_elevator"
+metadata/grid_unit_m = 5.0
+metadata/dimensions_m = Vector3(5, 12, 0.3)
+metadata/visual_dimensions_m = Vector3(5, 0.36, 11.9)
+metadata/visual_height_m = 11.9
+metadata/visual_top_clearance_m = 0.1
+metadata/center_opening_m = Vector2(2.3, 2.75)
+metadata/door_travel_per_side_m = 1.17
+metadata/door_initial_state = "closed"
+metadata/door_autoplay = false
+metadata/door_behavior = "none_in_prefab_control_animation_only"
+metadata/control_animations = ["Elevator_LeftSlide", "Elevator_RightSlide"]
+metadata/origin_contract = "bottom_center"
+metadata/blender_front_axis = "+Y"
+metadata/forward_axis = "-Z"
+metadata/visual_only = false
+metadata/collision_owner = "stable PackedScene"
+metadata/collision_strategy = "closed_door_full_slot_static_box"
+metadata/collision_size_m = Vector3(5, 12, 0.3)
+metadata/collision_covers_full_5m_slot = true
+metadata/shadow_policy = "cast_and_receive"
+metadata/source_blend = "res://art_source/environments/base_facility_3d/source/wall_height12/elevator_5m/v001/elevator_wall_5x12/99F_电梯双开门墙_5x12_v001.blend"
+metadata/optimized_blend = "res://art_source/environments/base_facility_3d/source/wall_height12/elevator_5m/v001/elevator_wall_5x12/export/v001/env_base99_wall_elevator_5x12_optimized_v001.blend"
+metadata/asset_version = "v001"
+metadata/formal_godot_import_run = true
+
+[node name="ImportedModel" parent="." instance=ExtResource("1_visual")]
+
+[node name="ClosedDoorStaticBox" type="StaticBody3D" parent="."]
+metadata/role = "closed_door_full_slot_collision"
+metadata/size_m = Vector3(5, 12, 0.3)
+metadata/initial_state = "closed"
+metadata/animation_behavior = "none"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ClosedDoorStaticBox"]
+position = Vector3(0, 6, 0)
+shape = SubResource("BoxShape3D_elevator_wall_closed")

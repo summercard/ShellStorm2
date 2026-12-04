@@ -87,29 +87,35 @@ func _verify_ai_visibility_and_hp(player: Player3D, failures: Array[String]) -> 
 		if kind != "boss":
 			expected_bar_size *= Enemy3D.NORMAL_HEALTH_BAR_SCALE
 		size_multipliers[kind] = enemy.scale.x
+		# 2026-12-02 业主口径「去掉怪物血条」：头顶不再绘制血条。
+		#
+		# 但**尺寸表与比例记账必须继续正确** —— 精英/变种的体型区分、将来恢复显示，
+		# 都吃这两份数据。所以这里断言的是「数据对 + 条不在」，不是「整块删掉」。
 		if (
 			not is_equal_approx(enemy.scale.x, expected_size)
-			or not bool(state.get("overhead_health_bar", false))
+			or bool(state.get("overhead_health_bar", true))
 			or not bool(state.get("overhead_health_world_locked", false))
-			or not bool(state.get("overhead_health_camera_billboard", false))
 			or not (state.get("overhead_health_bar_size", Vector2.ZERO) as Vector2).is_equal_approx(expected_bar_size)
 			or not is_equal_approx(float(state.get("overhead_health_ratio", 0.0)), 1.0)
 		):
-			failures.append("%s lacks a correctly sized, full, camera-facing overhead health bar" % kind)
+			failures.append("%s 体型/血条尺寸表不符，或头顶血条仍然可见" % kind)
+		var health_root := enemy.get_node_or_null("OverheadHealthBar") as Node3D
+		if health_root == null:
+			failures.append("%s 缺少 OverheadHealthBar 根节点（精英名与照明文字挂在它下面）" % kind)
 		var health_sprite := enemy.get_node_or_null("OverheadHealthBar/HealthBarSprite") as Sprite3D
-		if health_sprite == null or health_sprite.texture == null:
-			failures.append("%s overhead health bar is not the single-texture HUD-style sprite" % kind)
+		if health_sprite != null:
+			failures.append("%s 头顶血条 sprite 仍然存在（业主 2026-12-02 要求去掉）" % kind)
 		if kind == "boss":
 			if (
 				not is_equal_approx(enemy.scale.x, Enemy3D.DEFAULT_BASE_SIZE_MULTIPLIER * Enemy3D.BOSS_SIZE_MULTIPLIER)
-				or not bool(state.get("overhead_health_bar", false))
+				or bool(state.get("overhead_health_bar", true))
 				or float(state.get("world_collision_radius", 0.0)) < 1.995
 			):
-				failures.append("Boss does not have its reduced large volume, matched collision and overhead HP bar")
+				failures.append("Boss 体积/碰撞不对，或头顶血条仍然可见")
 		enemy.apply_health_multiplier(1.5)
 		health_sprite = enemy.get_node_or_null("OverheadHealthBar/HealthBarSprite") as Sprite3D
-		if enemy.current_hp != enemy.max_hp or health_sprite == null or not is_equal_approx(float(enemy.get_state_snapshot().get("overhead_health_ratio", 0.0)), 1.0):
-			failures.append("%s HP modifier did not keep actual HP and overhead bar synchronized" % kind)
+		if enemy.current_hp != enemy.max_hp or health_sprite != null or not is_equal_approx(float(enemy.get_state_snapshot().get("overhead_health_ratio", 0.0)), 1.0):
+			failures.append("%s 血量倍率未同步（或头顶条又冒出来了）" % kind)
 		enemy.rotation.y = 1.37
 		enemy.take_damage(maxi(1, enemy.max_hp / 2), false, Vector3.RIGHT)
 		state = enemy.get_state_snapshot()
@@ -128,12 +134,12 @@ func _verify_ai_visibility_and_hp(player: Player3D, failures: Array[String]) -> 
 			var actual_ratio := float(enemy.current_hp) / float(enemy.max_hp)
 			var delayed_ratio := float(state.get("overhead_delayed_health_ratio", 1.0))
 			if delayed_ratio <= actual_ratio:
-				failures.append("%s damage does not leave a visible delayed white health segment" % kind)
+				failures.append("%s 受伤后没有留下白段追赶数据（头顶条已不画，但记账必须仍在）" % kind)
 			enemy.call("_tick_overhead_health_bar_delay", 0.02)
 			var settled := float(enemy.get_state_snapshot().get("overhead_delayed_health_ratio", 0.0))
 			if settled >= delayed_ratio or settled < actual_ratio:
 				failures.append(
-					"%s delayed white health segment does not catch up toward real HP: %.4f -> %.4f (real %.4f)"
+					"%s 白段追赶没有朝真实血量收：%.4f -> %.4f (real %.4f)"
 					% [kind, delayed_ratio, settled, actual_ratio]
 				)
 		# 先等上一只怪的飘字**自然退池**（FX02 寿命 0.56 s）再取基准。

@@ -1355,27 +1355,27 @@ func _verify_fate_on_door(tower: TowerDescent3D, failures: Array[String]) -> voi
 			break
 
 
-## 清房掉落（2026-11-06）：掷骰结果与世界状态必须**逐房一致**。
+## 房间宝箱点位（2026-12-02 改造，原清房掉落 2026-11-06）：掷骰结果与世界状态必须**逐房一致**。
 ## 只断言「有东西掉」会漏掉「配置生效但落错房 / 掉错种类」这类偏差，
 ## 所以拿服务的同一份掷骰当期望值，逐房比对箱子有没有建出来。
 func _verify_clear_drops(tower: TowerDescent3D, failures: Array[String]) -> void:
 	var service: RefCounted = tower.get("_clear_drop_service") as RefCounted
 	if service == null or not bool(service.call("is_configured")):
-		failures.append("远征01 的清房掉落服务未配置（clear_drops 段未生效）")
+		failures.append("远征01 的房间点位服务未配置（clear_drops 段未生效）")
 		return
 	var observed_chests := 0
 	for room_id in ["room_01", "room_02", "room_03"]:
 		var room := tower._room_by_id.get(room_id) as DungeonRoom3D
 		if room == null:
-			failures.append("清房掉落检查缺少 %s" % room_id)
+			failures.append("点位刷箱检查缺少 %s" % room_id)
 			continue
 		room.cleared = true
 		tower._current_room_id = room_id
-		tower.call("_ensure_room_clear_drop", room)
+		tower.call("_ensure_room_spot_chest", room)
 		await get_tree().process_frame
 		var expected: Dictionary = service.call("roll_room_drop", room_id, "content", tower.run_seed)
 		var chest := room.find_chest_by_id("drop_%s" % room_id)
-		if str(expected.get("kind", "")) == "chest":
+		if str(expected.get("kind", "")) == "spot_chest":
 			observed_chests += 1
 			if chest == null:
 				failures.append("%s 掷骰为宝箱，场上却没有生成" % room_id)
@@ -1387,7 +1387,7 @@ func _verify_clear_drops(tower: TowerDescent3D, failures: Array[String]) -> void
 				failures.append("%s 的清房宝箱没有写进房间账（重建后会丢）" % room_id)
 		elif chest != null:
 			failures.append("%s 掷骰不是宝箱，场上却生成了 drop_%s" % [room_id, room_id])
-	# 三间房都不出箱是合法的（0.55³ ≈ 17%），但那样这条用例等于没测到箱子路径 ——
+	# 三间房都不出箱是合法的（0.67³ ≈ 30%），但那样这条用例等于没测到箱子路径 ——
 	# 与其静默空过，不如把样本数打到日志里，让人一眼看出这次跑没跑到。
 	print("CLEAR_DROP_SAMPLE rooms=3 chests=%d seed=%d" % [observed_chests, tower.run_seed])
 

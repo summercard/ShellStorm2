@@ -79,7 +79,6 @@ var _expedition_entry_host: Node
 var _expedition_entry_player: Node3D
 var _expedition_entry_restores: Array[Callable] = []
 var _expedition_entry_camera_yaw := 0.0
-var _expedition_entry_return: Dictionary = {}
 var _expedition_entry_attributes: CameraAttributes
 var _expedition_entry_close_attributes: CameraAttributesPractical
 var _expedition_entry_feedback: Node
@@ -216,17 +215,7 @@ func tick(delta: float) -> void:
 		# （否则会钉在那一刻的玩家位置快照上）。
 		if pivot_done and _camera_pivot_mode == "player":
 			_camera_pivot_channel = {}
-		if not _expedition_entry_return.is_empty():
-			_expedition_entry_return["t"] = float(_expedition_entry_return["t"]) + delta
-			var weight := smoothstep(0.0, 1.0, clampf(float(_expedition_entry_return["t"]) / maxf(0.001, float(_expedition_entry_return["duration"])), 0.0, 1.0))
-			if is_instance_valid(_camera):
-				_camera.global_transform = (_expedition_entry_return["from"] as Transform3D).interpolate_with(_camera_rest_global, weight)
-				if _expedition_entry_close_attributes != null and _expedition_entry_attributes is CameraAttributesPractical:
-					var original := _expedition_entry_attributes as CameraAttributesPractical
-					_expedition_entry_close_attributes.dof_blur_near_enabled = original.dof_blur_near_enabled
-					_expedition_entry_close_attributes.dof_blur_far_enabled = original.dof_blur_far_enabled
-					_expedition_entry_close_attributes.dof_blur_amount = original.dof_blur_amount * weight
-		elif not _camera_return_channel.is_empty():
+		if not _camera_return_channel.is_empty():
 			_advance_camera_return(delta)
 		elif _camera_shot_channel.is_empty():
 			_apply_camera_pose()
@@ -826,11 +815,23 @@ func _advance_camera_return(delta: float) -> void:
 	var weight := 1.0 if duration <= 0.0 else smoothstep(0.0, 1.0, clampf(elapsed / duration, 0.0, 1.0))
 	var from_transform: Transform3D = _camera_return_channel.get("from", _camera.global_transform)
 	var to_transform: Transform3D = _camera_return_channel.get("to", _camera_rest_transform)
-	_camera.global_transform = _constrain_camera_pose(from_transform.interpolate_with(to_transform, weight), to_transform.origin)
-	_camera.fov = lerpf(float(_camera_return_channel.get("from_fov", _camera.fov)), float(_camera_return_channel.get("to_fov", _camera_rest_fov)), weight)
-	if weight >= 1.0:
-		_camera.global_transform = to_transform
-		_camera.fov = _camera_rest_fov
+	if _expedition_entry_presentation != null:
+		# 插值终点与归还同用原本地位姿，角色落地时也不会跳回过期的世界坐标。
+		var parent := _camera.get_parent_node_3d()
+		if parent != null and not _camera.is_set_as_top_level():
+			to_transform = parent.global_transform * _camera_rest_local
+		var pose := from_transform.interpolate_with(to_transform, weight)
+		# 入口房内从近景直接过渡。不能从玩法机位 +0.9m 反向扫球，封顶后那个起点在顶板上方。
+		pose.origin = _constrain_expedition_entry_camera_position(pose.origin)
+		_camera.global_transform = pose
+		if _expedition_entry_close_attributes != null and _expedition_entry_attributes is CameraAttributesPractical:
+			var original := _expedition_entry_attributes as CameraAttributesPractical
+			_expedition_entry_close_attributes.dof_blur_near_enabled = original.dof_blur_near_enabled
+			_expedition_entry_close_attributes.dof_blur_far_enabled = original.dof_blur_far_enabled
+			_expedition_entry_close_attributes.dof_blur_amount = original.dof_blur_amount * weight
+	else:
+		_camera.global_transform = to_transform if weight >= 1.0 else _constrain_camera_pose(from_transform.interpolate_with(to_transform, weight), to_transform.origin)
+	_camera.fov = lerpf(float(_camera_return_channel.get("from_fov", _camera.fov)), _camera_rest_fov, weight)
 
 
 func _apply_camera_shot(weight: float) -> void:
@@ -1026,11 +1027,23 @@ func _apply_camera_pose() -> void:
 	if _expedition_entry_presentation != null:
 		var snapshot: Dictionary = _expedition_entry_presentation.get_snapshot()
 		var target := player.global_position + Vector3.UP * (float(snapshot["world_min"]) + float(snapshot["world_max"]) - player.global_position.y * 2.0) * 0.5
-		desired = desired.looking_at(target, Vector3.UP)
+		desired.origin = _constrain_expedition_entry_camera_position(desired.origin)
+		var entry_pose := _constrain_camera_pose(desired, center)
+		entry_pose.origin = _constrain_expedition_entry_camera_position(entry_pose.origin)
+		if (entry_pose.origin - target).slide(Vector3.UP).length_squared() > 0.0001:
+			entry_pose = entry_pose.looking_at(target, Vector3.UP)
+		_camera.global_transform = entry_pose
+		return
 	var constrained := _constrain_camera_pose(desired, center)
 	if _camera_pivot_mode != "player":
 		constrained = constrained.looking_at(center, Vector3.UP)
 	_camera.global_transform = constrained
+
+
+func _constrain_expedition_entry_camera_position(desired: Vector3) -> Vector3:
+	if is_instance_valid(_expedition_entry_host) and _expedition_entry_host.has_method("constrain_expedition_entry_camera_position"):
+		return _expedition_entry_host.call("constrain_expedition_entry_camera_position", desired) as Vector3
+	return desired
 
 
 func _constrain_camera_pose(desired: Transform3D, center: Vector3) -> Transform3D:
@@ -1064,7 +1077,6 @@ func release_camera_override() -> void:
 			else:
 				_camera.global_transform = _camera_rest_global
 		_camera.fov = _camera_rest_fov
-	_expedition_entry_return = {}
 	_camera_return_channel = {}
 	_camera_override_active = false
 	_camera = null
@@ -1522,7 +1534,6 @@ func restore_expedition_entry() -> void:
 	_expedition_entry_presentation = null
 	_expedition_entry_host = null
 	_expedition_entry_player = null
-	_expedition_entry_return = {}
 
 
 func _fx_instruction(action: String, params: Dictionary) -> Dictionary:

@@ -1,65 +1,134 @@
 class_name SpecialItemController3D
 extends Node
-## Binding + cooldown + open gasoline bottle. InventoryModule alone owns unopened items.
+## Owns the equipped special skill and its action budget. No inventory dependency.
 signal changed(snapshot: Dictionary)
-signal used(item_id: String)
+signal used(skill_id: String)
 signal persistent_state_changed()
 
-var item_id := ""
-var fuel_units := 0
+const RUN_SCHEMA := "special_skills_v2"
+const LEGACY_SCHEMA := "special_items_v1"
 var cooldown_remaining := 0.0
 var pouring := false
 var world: SpecialItemWorld3D
+var _skill_id := SpecialItemCatalog.DEFAULT_SKILL
+var _remaining := 0
+var _definition: Dictionary = {}
 var _player: Node3D
-var _inventory: InventoryModule
 var _input_allowed: Callable
+var _equip_allowed: Callable
+var _read_selection: Callable
+var _commit_selection: Callable
+var _unlocked_by_talent: Callable
+var _base_present := false
+var _fixture_selection := ""
+var _observed_profile_skill := ""
 var _last_oil_position := Vector3.ZERO
 var _has_oil_position := false
 var _require_release := false
 var _last_pour_cue := -1.0
 
-func configure(player_node: Node3D, inventory: InventoryModule, input_allowed: Callable) -> void:
+func configure(player_node: Node3D, input_allowed: Callable, equip_allowed := Callable(), read_selection := Callable(), commit_selection := Callable(), unlocked_by_talent := Callable()) -> void:
 	_player = player_node
 	_input_allowed = input_allowed
-	if _inventory != null and _inventory.inventory_changed.is_connected(_notify):
-		_inventory.inventory_changed.disconnect(_notify)
-	_inventory = inventory
-	_inventory.inventory_changed.connect(_notify)
+	_equip_allowed = equip_allowed
+	_read_selection = read_selection
+	_commit_selection = commit_selection
+	_unlocked_by_talent = unlocked_by_talent
 	if not is_instance_valid(world):
 		world = SpecialItemWorld3D.new()
 		world.name = "SpecialItemWorld3D"
 		_player.get_parent().add_child(world)
+	_observed_profile_skill = _get_profile_selection()
+	_set_fresh_loadout(_observed_profile_skill)
 	_notify()
 
-func equip(content_id: String) -> Dictionary:
-	if not SpecialItemCatalog.contains(content_id):
-		return {"success": false, "reason": "invalid_item"}
-	if _inventory == null or (_inventory.get_item_count(content_id) <= 0 and not (content_id == SpecialItemCatalog.GASOLINE and fuel_units > 0)):
-		return {"success": false, "reason": "no_stock"}
-	stop_pouring()
-	item_id = content_id
+func can_equip() -> bool:
+	return _equip_allowed.is_valid() and bool(_equip_allowed.call())
+
+func get_skill_choices() -> Array[Dictionary]:
+	var choices: Array[Dictionary] = []
+	for definition: Dictionary in SpecialItemCatalog.definitions():
+		var skill := str(definition.id)
+		choices.append({
+			"skill_id": skill, "name": definition.name, "description": definition.description,
+			"max_uses": int(definition.max_uses), "equipped": skill == _skill_id,
+			"unlocked": SpecialItemCatalog.is_unlocked(skill, _unlocked_by_talent),
+		})
+	return choices
+
+func equip(skill_id: String) -> Dictionary:
+	if not can_equip():
+		return {"success": false, "reason": "base_only"}
+	if not SpecialItemCatalog.contains(skill_id):
+		return {"success": false, "reason": "invalid_skill"}
+	if not SpecialItemCatalog.is_unlocked(skill_id, _unlocked_by_talent):
+		return {"success": false, "reason": "locked_skill"}
+	if skill_id == _skill_id:
+		return {"success": true, "reason": "", "duplicate": true}
+	if _commit_selection.is_valid():
+		var result: Dictionary = _commit_selection.call(skill_id, _observed_profile_skill)
+		if not bool(result.get("success", false)):
+			return result
+	elif _read_selection.is_valid():
+		return {"success": false, "reason": "save_failed"}
+	else:
+		_fixture_selection = skill_id
+	_observed_profile_skill = skill_id
+	_set_fresh_loadout(skill_id)
 	_notify()
 	persistent_state_changed.emit()
 	return {"success": true, "reason": ""}
 
-func unequip() -> void:
-	stop_pouring()
-	item_id = ""
+## A new base entry only. Repeated occupancy and floor cleanup never grant uses.
+func sync_base_presence(present: bool) -> void:
+	if present == _base_present:
+		return
+	_base_present = present
+	if not present:
+		return
+	_refill_from_profile()
+
+## If the profile was reloaded after a conflict, a reopened base picker sees the
+## authoritative choice. This is not a retry of the failed equip command.
+func refresh_base_selection() -> void:
+	if can_equip() and _get_profile_selection() != _observed_profile_skill:
+		_refill_from_profile()
+
+func _refill_from_profile() -> void:
+	var previous := export_state()
+	_observed_profile_skill = _get_profile_selection()
+	_set_fresh_loadout(_observed_profile_skill)
 	_notify()
-	persistent_state_changed.emit()
+	if export_state() != previous:
+		persistent_state_changed.emit()
+
+func _get_profile_selection() -> String:
+	return str(_read_selection.call()) if _read_selection.is_valid() else _fixture_selection
+
+func _set_fresh_loadout(selection: String) -> void:
+	var skill := selection if SpecialItemCatalog.is_unlocked(selection, _unlocked_by_talent) else SpecialItemCatalog.DEFAULT_SKILL
+	var definition := SpecialItemCatalog.get_item(skill)
+	_set_state(skill, definition, int(definition.get("max_uses", 0)), 0.0)
+
+func _set_state(skill: String, definition: Dictionary, amount: int, cooldown: float) -> void:
+	_stop_pouring(Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT))
+	_skill_id = skill
+	_definition = definition
+	_remaining = clampi(amount, 0, int(definition.get("max_uses", 0)))
+	cooldown_remaining = clampf(cooldown if is_finite(cooldown) else 0.0, 0.0, float(definition.get("cooldown", 0.0)))
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
 		if not event.pressed:
 			stop_pouring(false)
-			_require_release = false
 			return
 		if _require_release or not can_use():
 			return
-		if item_id == SpecialItemCatalog.GASOLINE:
-			pouring = true
+		if _skill_id == SpecialItemCatalog.GASOLINE:
+			pouring = _remaining > 0
 			_has_oil_position = false
-			_pour_step()
+			if pouring:
+				_pour_step()
 		else:
 			request_use()
 		get_viewport().set_input_as_handled()
@@ -69,7 +138,7 @@ func _notification(what: int) -> void:
 		stop_pouring()
 
 func can_use() -> bool:
-	if not is_instance_valid(_player) or _inventory == null or not is_instance_valid(world):
+	if not is_instance_valid(_player) or not is_instance_valid(world) or _definition.is_empty():
 		return false
 	if (_player is Player3D and not (_player as Player3D).combat_enabled) or int(_player.get("current_hp")) <= 0 or bool(_player.get("input_locked")):
 		return false
@@ -80,109 +149,118 @@ func can_use() -> bool:
 func request_use() -> Dictionary:
 	if not can_use():
 		return {"success": false, "reason": "input_locked"}
-	if item_id.is_empty():
-		return {"success": false, "reason": "empty_slot"}
+	if _remaining < 1:
+		return {"success": false, "reason": "no_uses"}
 	if cooldown_remaining > 0.0001:
 		return {"success": false, "reason": "cooldown"}
-	if item_id == SpecialItemCatalog.GASOLINE:
-		return {"success": _pour_step(), "reason": ""}
-	if _inventory.get_item_count(item_id) < 1:
-		return {"success": false, "reason": "no_stock"}
-	var definition := SpecialItemCatalog.get_item(item_id)
+	if _skill_id == SpecialItemCatalog.GASOLINE:
+		var placed := _pour_step()
+		return {"success": placed, "reason": "" if placed else "world_rejected"}
 	var forward: Vector3 = _player.get("aim_direction")
 	forward.y = 0.0
 	if forward.length_squared() < 0.001:
 		forward = Vector3.FORWARD
-	if not world.launch(definition, _player, forward.normalized()):
-		return {"success": false, "reason": "world_capacity"}
-	_inventory.consume_item(item_id, 1)
-	cooldown_remaining = float(definition.cooldown)
-	used.emit(item_id)
-	_notify()
-	persistent_state_changed.emit()
+	if not world.launch(_definition, _player, forward.normalized()):
+		return {"success": false, "reason": "world_rejected"}
+	_consume_use()
 	return {"success": true, "reason": ""}
 
 func _physics_process(delta: float) -> void:
 	var was_cooling := cooldown_remaining > 0.0
 	cooldown_remaining = maxf(0.0, cooldown_remaining - delta)
 	if pouring:
-		# Release events may have been consumed by an opened modal; never resume on close.
+		# Modal controls can consume release; require a new press after being blocked.
 		if not can_use() or not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 			stop_pouring()
 		else:
 			_pour_step()
-	if was_cooling:
+	if was_cooling and cooldown_remaining == 0.0:
 		_notify()
 	if _require_release and not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 		_require_release = false
 
 func _pour_step() -> bool:
-	if not can_use() or item_id != SpecialItemCatalog.GASOLINE or cooldown_remaining > 0.0001:
+	if not can_use() or _skill_id != SpecialItemCatalog.GASOLINE or _remaining <= 0 or cooldown_remaining > 0.0001:
 		return false
-	var definition := SpecialItemCatalog.get_item(item_id)
 	var at := _player.global_position
 	if _has_oil_position:
 		var offset := at - _last_oil_position
-		if offset.length() < float(definition.spacing):
+		if offset.length() < float(_definition.spacing):
 			return false
 		if offset.length() < 4.0:
-			at = _last_oil_position + offset.normalized() * float(definition.spacing)
-	if fuel_units <= 0 and _inventory.get_item_count(item_id) < 1:
-		stop_pouring()
-		return false
+			at = _last_oil_position + offset.normalized() * float(_definition.spacing)
 	var result := world.deposit_oil(at, _player)
 	if not bool(result.get("success", false)):
 		return false
-	if fuel_units <= 0:
-		_inventory.consume_item(item_id, 1)
-		fuel_units = int(definition.fuel_capacity)
-	fuel_units -= 1
 	if world.clock - _last_pour_cue >= 0.3:
 		AudioManager.emit_event("special.pour", {"source_node": _player, "source_position": at, "volume_db": -10.0, "max_distance": 12.0})
 		_last_pour_cue = world.clock
 	_last_oil_position = result.position
 	_has_oil_position = true
-	cooldown_remaining = float(definition.cooldown)
-	used.emit(item_id)
-	_notify()
-	persistent_state_changed.emit()
+	_consume_use()
 	return true
 
+func _consume_use() -> void:
+	_remaining -= 1
+	cooldown_remaining = float(_definition.get("cooldown", 0.0))
+	if _remaining == 0 and pouring:
+		_stop_pouring(true)
+	used.emit(_skill_id)
+	_notify()
+	persistent_state_changed.emit()
+
 func stop_pouring(require_release := true) -> void:
+	var was_pouring := pouring
+	_stop_pouring(require_release)
+	if was_pouring:
+		_notify()
+
+func _stop_pouring(require_release: bool) -> void:
 	pouring = false
 	_has_oil_position = false
 	_require_release = require_release
-	_notify()
 
 func get_snapshot() -> Dictionary:
-	var definition := SpecialItemCatalog.get_item(item_id)
 	return {
-		"schema": "special_items_v1", "item_id": item_id,
-		"name": str(definition.get("name", "未装备特殊道具")),
-		"count": _inventory.get_item_count(item_id) if _inventory != null else 0,
-		"cooldown_remaining": cooldown_remaining, "cooldown_total": float(definition.get("cooldown", 0.0)),
-		"fuel_units": fuel_units, "fuel_capacity": int(SpecialItemCatalog.get_item(SpecialItemCatalog.GASOLINE).fuel_capacity), "pouring": pouring,
+		"schema": RUN_SCHEMA, "skill_id": _skill_id, "name": str(_definition.get("name", "特殊技能")),
+		"remaining": _remaining, "max_uses": int(_definition.get("max_uses", 0)),
+		"cooldown_remaining": cooldown_remaining, "cooldown_total": float(_definition.get("cooldown", 0.0)),
+		"pouring": pouring,
 	}
 
 func export_state() -> Dictionary:
-	return {"schema": "special_items_v1", "item_id": item_id, "fuel_units": fuel_units, "cooldown_remaining": cooldown_remaining}
+	return {"schema": RUN_SCHEMA, "skill_id": _skill_id, "remaining": _remaining, "cooldown_remaining": cooldown_remaining}
 
-func restore_state(snapshot: Dictionary) -> void:
-	stop_pouring()
-	item_id = str(snapshot.get("item_id", ""))
-	if not SpecialItemCatalog.contains(item_id):
-		item_id = ""
-	fuel_units = clampi(int(snapshot.get("fuel_units", 0)), 0, int(SpecialItemCatalog.get_item(SpecialItemCatalog.GASOLINE).fuel_capacity))
-	var maximum_cooldown := 0.0
-	for definition: Dictionary in SpecialItemCatalog.definitions():
-		maximum_cooldown = maxf(maximum_cooldown, float(definition.cooldown))
-	cooldown_remaining = clampf(float(snapshot.get("cooldown_remaining", 0.0)), 0.0, maximum_cooldown)
+func restore_state(value: Variant, legacy_item_count := 0) -> void:
+	_base_present = false
+	var snapshot: Dictionary = value if value is Dictionary else {}
+	var schema := str(snapshot.get("schema", ""))
+	var skill := str(snapshot.get("skill_id" if schema == RUN_SCHEMA else "item_id", ""))
+	if value is Dictionary and (snapshot.is_empty() or (schema == LEGACY_SCHEMA and skill.is_empty())):
+		_set_fresh_loadout(SpecialItemCatalog.DEFAULT_SKILL)
+	elif schema in [RUN_SCHEMA, LEGACY_SCHEMA] and SpecialItemCatalog.contains(skill):
+		var definition := SpecialItemCatalog.get_item(skill)
+		var amount := _count_value(snapshot.get("remaining", 0))
+		if schema == LEGACY_SCHEMA:
+			var open_fuel := _count_value(snapshot.get("fuel_units", 0))
+			amount = mini(1, maxi(0, legacy_item_count))
+			if skill == SpecialItemCatalog.GASOLINE:
+				amount = open_fuel if open_fuel > 0 else (int(definition.max_uses) if amount > 0 else 0)
+		var raw_cooldown: Variant = snapshot.get("cooldown_remaining", 0.0)
+		var cooldown := float(raw_cooldown) if raw_cooldown is float or raw_cooldown is int else 0.0
+		_set_state(skill, definition, amount, cooldown)
+	else:
+		_set_state(SpecialItemCatalog.DEFAULT_SKILL, SpecialItemCatalog.get_item(SpecialItemCatalog.DEFAULT_SKILL), 0, 0.0)
 	_notify()
+
+func _count_value(value: Variant) -> int:
+	return int(clampf(float(value), 0.0, 65535.0)) if (value is int or value is float) and is_finite(float(value)) else 0
 
 func clear_world() -> void:
 	stop_pouring()
 	if is_instance_valid(world):
 		world.clear()
+	_last_pour_cue = -1.0
 
 func _notify() -> void:
 	changed.emit(get_snapshot())

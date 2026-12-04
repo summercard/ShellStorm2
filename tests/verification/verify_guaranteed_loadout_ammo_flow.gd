@@ -2,14 +2,14 @@ extends Node
 ## 开场弹药口径验收（2026-11-09 语义已反转，文件名保留）。
 ##
 ## **旧行为**：入场白送 300 发 `item_ammo_pack`，本用例证明「真的发了、HUD 带出来、换弹按缺口扣」。
-## **现行行为**（业主同日两项要求）：
+## **现行行为**（业主 2026-11-09 两项要求，2026-12-03 弹匣改 20 发）：
 ##   1. 开场**不发**任何保底备弹 —— 入场背包只有基地带上来的东西；
-##   2. 豌豆手枪**备弹无限**（业主最终原话：「弹夹保持 10 发，打完后备弹无限」）——
-##      弹匣 10 发照常打空、照常换弹 1.4 s，但换弹**不扣备弹** ⇒ 每轮都白拿满匣。
+##   2. 出厂豌豆手枪**备弹无限**（业主原话：「弹夹保持 10 发，打完后备弹无限」，12-03 改「弹夹 20 发」）——
+##      弹匣 20 发照常打空、照常换弹 1.4 s，但换弹**不扣备弹** ⇒ 每轮都白拿满匣。
 ##
 ## 本场景用「隔离存档 + test_mode=false」跑真实入场路径，证明四件事：
 ##   A 入场备弹为 0（主背包与换弹口径两个通道都为 0），且显式调用发放函数也不会加东西；
-##   B 出厂手枪 `infinite_reserve_ammo == true`，弹匣 **10** 发；
+##   B 出厂手枪 `infinite_reserve_ammo == true`，弹匣 **20** 发；
 ##   C 弹匣**照常消耗**：开火扣 1、空匣开火被拒并自动起换弹（不是「开火不扣弹」）；
 ##   D 无备弹时换弹成功且**不消耗备弹**，可无限重复（每轮都白拿满匣）；HUD 当前弹数真实、备弹段 `∞`。
 ## 存档恢复整格覆盖那条旧断言保留：它验的是「入场发放不会叠加到存档备弹上」，
@@ -54,13 +54,20 @@ func _verify_real_spawn_grant(failures: Array[String]) -> void:
 
 	var weapon := tower.player.weapon
 	if weapon == null:
-		failures.append("入场没有装配 WeaponModel3D，无限弹匣无从验证")
+		failures.append("入场没有装配 WeaponModel3D，无限备弹无从验证")
 		tower.queue_free()
 		_probe_completed = true
 		return
-	# 前提：出厂手枪必须在手，否则验的不是这把枪的口径。
-	if tower.player.get_equipped_weapon_item_for_slot(0).is_empty():
-		failures.append("入场没有拿到出厂手枪，无限弹匣无从验证")
+	# 前提：出厂枪必须在手，否则验的不是正式入场口径（2026-12-03 起出厂枪 = 豌豆手枪）。
+	# 判据按 `DEFAULT_STARTING_GUN_ID`（装配 ID）比，不写死 `bp_pistol` —— 换枪时不必再改这里。
+	var equipped_item := tower.player.get_equipped_weapon_item_for_slot(0)
+	if equipped_item.is_empty():
+		failures.append("入场没有拿到出厂枪（%s）" % BlueprintRegistry.DEFAULT_STARTING_GUN_ID)
+	elif str(equipped_item.get("assembly_id", "")) != BlueprintRegistry.DEFAULT_STARTING_GUN_ID:
+		failures.append(
+			"入场装备的不是出厂枪：%s（期望 %s）"
+			% [str(equipped_item.get("assembly_id", "")), BlueprintRegistry.DEFAULT_STARTING_GUN_ID]
+		)
 
 	var backpack := tower.get_inventory_module()
 	if backpack == null:
@@ -86,10 +93,11 @@ func _verify_real_spawn_grant(failures: Array[String]) -> void:
 	# ---------- B 组：出厂手枪声明了「备弹无限」----------
 	if not bool(weapon.get("infinite_reserve_ammo")):
 		failures.append(
-			"出场手枪的 WeaponModel3D.infinite_reserve_ammo 不是 true（内容侧声明没走到运行时）"
+			"出厂手枪的 WeaponModel3D.infinite_reserve_ammo 不是 true（内容侧声明没走到运行时）"
 		)
-	if weapon.magazine_size != 10:
-		failures.append("手枪弹匣容量应为 10，实际 %d" % weapon.magazine_size)
+	# 2026-12-03 业主「弹夹增加到 20 发」：出厂手枪满匣 20 发。
+	if weapon.magazine_size != 20:
+		failures.append("出厂手枪弹匣容量应为 20，实际 %d" % weapon.magazine_size)
 
 	# ---------- C 组：弹匣照常消耗（不是「开火不扣弹」）----------
 	weapon.call("cancel_reload")
@@ -159,18 +167,19 @@ func _verify_real_spawn_grant(failures: Array[String]) -> void:
 		if not hud_text.contains("∞备弹"):
 			failures.append("HUD 备弹段没有显示 ∞：%s" % hud_text)
 
-	# 存档恢复走 restore_slots_snapshot：整格覆盖，入场发放（现为 0）不得叠加到存档备弹上。
-	var saved_rounds := 3
+	# 2026-12-03：`item_ammo_pack` 已退役。旧档快照里的通用弹药必须被退役过滤掉，
+	# 既不能进背包，也不能变成任何备弹；备弹只认枪械实例的 `reserve_ammo`。
+	var retired_ammo := ItemRegistry.get_instance().get_item("item_ammo_pack")
 	backpack.restore_slots_snapshot([{
-		"item": ItemRegistry.get_instance().get_item("item_ammo_pack"),
-		"count": saved_rounds,
+		"item": retired_ammo,
+		"count": 3,
 	}])
-	var after_restore := int(tower.call("_get_reserve_ammo_count"))
-	if after_restore != saved_rounds:
-		failures.append(
-			"存档快照恢复后备弹为 %d，期望 %d；入场发放叠加到了存档备弹上"
-			% [after_restore, saved_rounds]
-		)
+	if not retired_ammo.is_empty():
+		failures.append("item_ammo_pack 仍然有物品定义，退役不完整")
+	if backpack.get_item_count("item_ammo_pack") != 0:
+		failures.append("退役的通用弹药仍然被装进了背包")
+	if int(tower.call("_get_reserve_ammo_count")) != 0:
+		failures.append("退役的通用弹药变成了备弹")
 
 	tower.queue_free()
 	await get_tree().process_frame
@@ -182,7 +191,7 @@ func _report_and_quit(failures: Array[String]) -> void:
 	if not _probe_completed:
 		output.append("验收流程中途中断（脚本错误或提前返回），结果不可信")
 	if output.is_empty():
-		print("GUARANTEED_LOADOUT_AMMO_OK: 开场不再发放保底备弹；出厂手枪 10 发弹匣照常打空、无备弹可无限换弹（换弹不扣备弹）、HUD 备弹显示 ∞；存档恢复整格覆盖不叠加")
+		print("GUARANTEED_LOADOUT_AMMO_OK: 开场不再发放保底备弹；出厂手枪 20 发弹匣照常打空、无备弹可无限换弹（换弹不扣备弹）、HUD 备弹显示 ∞；存档恢复整格覆盖不叠加")
 		get_tree().quit(0)
 		return
 	for failure in output:

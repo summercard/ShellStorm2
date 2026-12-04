@@ -164,15 +164,9 @@ func configure(config: Dictionary) -> void:
 		projectile_collision_mask |= COLLISION_LAYER_ENEMY
 	bullet_tags.assign(config.get("tags", []))
 	bullet_color = config.get("color", bullet_color) as Color
-	shooter = config.get("shooter", shooter) as Node3D
-	# 对象池复借 / 上一任发射者已死亡释放：`as Node3D` 会保留一个「已释放」的残留
-	# 引用（不是 null）。它传进带类型标注的参数时（`Player3D.take_projectile_damage`
-	# 的 `attacker: Node3D`）Godot 直接报 "The Object-derived class of argument 7
-	# (previously freed) is not a subclass of the expected argument class"，
-	# **整发伤害被丢弃**，玩家看不到掉血也看不到受击反馈。
-	# 归一成 null：下游每个使用点都已经按 is_instance_valid 判过，null 是安全值。
-	if not is_instance_valid(shooter):
-		shooter = null
+	# 复借时旧发射者可能已释放；必须先判有效，再做类型转换。
+	var shooter_value: Variant = config.get("shooter", shooter)
+	shooter = shooter_value as Node3D if is_instance_valid(shooter_value) else null
 	fate_behavior = (config.get("behavior", {}) as Dictionary).duplicate(true)
 	_enchant_attributes = PROJECTILE_ENCHANT_VISUALS.selected_attributes(fate_behavior)
 	# 每次 configure 一律重取（缺省空字典 ⇒ 中性档），池化复借不得残留上一发的枪身档位。
@@ -860,7 +854,10 @@ func _apply_fate_on_hit(target: Node) -> void:
 	if target.has_method("apply_fate_element"):
 		var elements: Dictionary = fate_behavior.get("fate_elements", {})
 		for element in elements:
-			target.call("apply_fate_element", element, elements[element], _flight_base_damage, source_weapon_tree, shooter)
+			# 出膛时有效的装配树和射手可能在命中前已释放。缺来源仍结算元素效果，不能把已释放对象传给带类型的接口。
+			var source: WeaponAssemblyTree = source_weapon_tree if is_instance_valid(source_weapon_tree) else null
+			var attacker: Node3D = shooter if is_instance_valid(shooter) else null
+			target.call("apply_fate_element", element, elements[element], _flight_base_damage, source, attacker)
 	var attached: Dictionary = fate_behavior.get("attached_gun", {})
 	if bool(attached.get("fire_on_hit", false)) and not _attached_hit_fired:
 		_attached_hit_fired = true
@@ -1086,6 +1083,13 @@ func _has_enchantment_body_tint() -> bool:
 	return _visual_id == "mod_bullet_standard" and not _enchant_attributes.is_empty()
 
 
+## 出膛时的弹体主色。滚石使用真实石材色，不把普通弹色误当石材颜色。
+func get_body_presentation_color() -> Color:
+	if _visual is VfxFateRock3D:
+		return (_visual as VfxFateRock3D).get_body_color()
+	return _bullet_visual_color()
+
+
 func _bullet_visual_color() -> Color:
 	if _has_enchantment_body_tint():
 		return PROJECTILE_ENCHANT_VISUALS.body_tint(_enchant_attributes)
@@ -1112,6 +1116,11 @@ func _bullet_visual_context() -> Dictionary:
 		"base_body_color": bullet_color,
 		"billboard": _is_round_bullet(),
 		"billboard_icon_scale": float(_gun_bullet_geometry.get("billboard_icon_scale", GameDesignConfig.ENEMY_BULLET_ICON_SCALE)),
+		# 玩家子弹走总开关（2026-12-04 主人：「帮我改成圆形的试试」）；敌弹保留飞行方向拉伸。
+		"billboard_round": (
+			bool(_gun_bullet_geometry.get("billboard_round", false))
+			or (not hostile and GameDesignConfig.PLAYER_BULLET_ICON_ROUND)
+		),
 	}
 
 

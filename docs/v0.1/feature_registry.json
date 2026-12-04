@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.1.0",
-  "updated_at": "2026-11-17",
+  "updated_at": "2026-12-03",
   "source_index": "docs/v0.1/MODULE_INDEX.md",
   "note": "功能级机器可追溯真源；Owner 表示当前状态事实所有者，不等于完成度或人员分工。",
   "features": [
@@ -256,6 +256,7 @@
         "docs/v0.1/development/2026-11-16_weapon_hologram_ui.md",
         "docs/v0.1/development/2026-11-16_fate_tutorial_galgame.md",
         "docs/v0.1/development/2026-11-17_weapon_link_aftercare.md",
+        "docs/v0.1/development/2026-12-02_room_clear_counter_desync.md",
         "docs/v0.1/development/2026-11-20_expedition_purchase_layout.md"
       ],
       "verification": [
@@ -375,6 +376,10 @@
         {
           "kind": "scene",
           "id": "verify_fate_pickup_runtime"
+        },
+        {
+          "kind": "scene",
+          "id": "verify_room_clear_counter_desync"
         }
       ],
       "status": "partial"
@@ -709,7 +714,10 @@
         "docs/v0.1/development/2026-11-06_expedition02_no_key_doors.md",
         "docs/v0.1/development/2026-11-09_chest_appear_fx_light_prompt.md",
         "docs/v0.1/development/2026-11-10_main_story_031_033.md",
-        "docs/v0.1/development/2026-11-11_expedition01_flow.md"
+        "docs/v0.1/development/2026-11-11_expedition01_flow.md",
+        "docs/v0.1/development/2026-12-02_chest_spot_points.md",
+        "docs/v0.1/development/2026-12-02_clear_fate_after_combat_only.md",
+        "docs/v0.1/development/2026-12-03_chest_spot_prefab.md"
       ],
       "verification": [
         {
@@ -755,6 +763,11 @@
         {
           "kind": "scene",
           "id": "verify_chest_appear_fx_prompt"
+        },
+        {
+          "kind": "scene",
+          "id": "verify_chest_spot_prefab",
+          "suite": "core"
         }
       ],
       "status": "partial",
@@ -817,10 +830,12 @@
         "docs/v0.1/06_技术施工_怪物精英与Boss.md",
         "docs/v0.1/design/怪物设计.md",
         "docs/v0.1/design/干扰者设计.md",
+        "docs/v0.1/design/甩线怪设计.md",
         "docs/v0.1/design/胖子僵尸03动作设计.md",
         "docs/v0.1/design/胖子僵尸03运行配置.md"
       ],
       "development_records": [
+        "docs/v0.1/development/CHANGELOG.md",
         "docs/v0.1/development/2026-11-30_interferer_blender.md",
         "docs/v0.1/development/2026-11-30_small_zombie_stationary_melee.md",
         "docs/v0.1/development/2026-11-20_enemy_narrative_hold.md",
@@ -919,6 +934,11 @@
         {
           "kind": "scene",
           "id": "verify_exploder_presentation"
+        },
+        {
+          "kind": "scene",
+          "id": "verify_crt_wake",
+          "suite": "core"
         }
       ],
       "status": "partial"
@@ -2090,6 +2110,7 @@
         "assets/registry/README.md",
         "docs/v0.1/design/rooftop_cross_tower_route.md",
         "docs/v0.1/design/怪物设计.md",
+        "docs/v0.1/design/甩线怪设计.md",
         "docs/v0.1/design/胖子僵尸03动作设计.md",
         "docs/v0.1/design/胖子僵尸03运行配置.md",
         "docs/v0.1/design/rooftop_first_visit_guidance.md",
@@ -2099,6 +2120,7 @@
         "docs/v0.1/design/远征墙高与场景资产路由规范.md"
       ],
       "development_records": [
+        "docs/v0.1/development/CHANGELOG.md",
         "docs/v0.1/development/2026-11-16_exploder_speed30.md",
         "docs/v0.1/development/2026-11-16_exploder_mech_animation_import.md",
         "docs/v0.1/development/2026-11-16_police_zombie25_import.md",
@@ -2130,6 +2152,27 @@
         "docs/v0.1/development/2026-11-16_small_zombie_v006_integration.md"
       ],
       "verification": [
+        {
+          "kind": "command",
+          "path": "scripts/blender/verify_crt_lasher_skinning.py",
+          "args": [],
+          "suite": "manual",
+          "requires": "Blender 4.5 后台执行，传 v004 对照、v005 模型、还原到原位置的归档 v005 动作与工程外报告路径；历史待机专项"
+        },
+        {
+          "kind": "command",
+          "path": "scripts/blender/verify_crt_lasher_move_attack.py",
+          "args": [],
+          "suite": "manual",
+          "requires": "Blender 4.5 后台执行，依次传 v004 对照、v005 模型、归档 v005 动作、归档 v006 动作与工程外报告；历史制作源专项"
+        },
+        {
+          "kind": "command",
+          "path": "scripts/blender/verify_crt_lasher_state_debris.py",
+          "args": [],
+          "suite": "manual",
+          "requires": "Blender 4.5 后台执行，依次传 v004 原源、v005 模型、归档 v006 动作、v007 动作、独立碎片源及工程外报告；骨骼状态和六件特效专项"
+        },
         {
           "kind": "command",
           "path": "scripts/verify_landscape_500_city.py",
@@ -2409,11 +2452,13 @@
     },
     {
       "feature_id": "SPECIAL-ITEMS",
-      "owner": "SpecialItemController3D / SpecialItemWorld3D",
+      "owner": "SpecialItemController3D (action uses) / SpecialItemWorld3D (effects) / BaseManager (loadout)",
       "design_docs": [
         "docs/v0.1/design/特殊道具系统设计.md"
       ],
       "development_records": [
+        "docs/v0.1/development/CHANGELOG.md",
+        "docs/v0.1/development/2026-12-03_special_skill_loadout.md",
         "docs/v0.1/development/2026-11-03_special_items.md"
       ],
       "verification": [

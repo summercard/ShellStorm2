@@ -12,6 +12,7 @@ signal presentation_state_changed(state_id: String, context: Dictionary)
 signal input_lock_changed(locked: bool)
 signal weapon_changed(gun_id: String, bullet_id: String)
 signal ammo_changed(current: int, maximum: int)
+signal reserve_ammo_changed(current: int, maximum: int)
 signal reload_started(duration: float)
 signal reload_progress_changed(progress: float, remaining: float)
 signal reload_ended(completed: bool)
@@ -2145,6 +2146,7 @@ func _ensure_weapon_model() -> void:
 		weapon.character_authored_reload = str(avatar.get_meta("assembly_version", "")) == "v021"
 		avatar.weapon_socket.add_child(weapon)
 		weapon.ammo_changed.connect(_on_weapon_ammo_changed)
+		weapon.reserve_ammo_changed.connect(_on_weapon_reserve_ammo_changed)
 		weapon.loadout_changed.connect(_on_weapon_loadout_changed)
 		weapon.reload_started.connect(_on_weapon_reload_started)
 		weapon.reload_progress_changed.connect(_on_weapon_reload_progress_changed)
@@ -2918,6 +2920,9 @@ func _load_active_weapon_instance(instance: WeaponInstance) -> bool:
 		weapon.current_ammo = clampi(stored_ammo, 0, weapon.magazine_size)
 		instance.current_ammo = weapon.current_ammo
 		weapon.ammo_changed.emit(weapon.current_ammo, weapon.magazine_size)
+	# 备弹跟实例走：`-1` = 旧档/新枪未水合 ⇒ 保持建树时的满额。
+	if weapon != null and instance.reserve_ammo >= 0:
+		weapon.set_reserve_ammo(instance.reserve_ammo)
 	var model_state: Dictionary = _fate_weapon_model_states.get(instance.weapon_instance_id, {})
 	for key: String in model_state:
 		weapon.set(key, model_state[key])
@@ -3026,10 +3031,30 @@ func _sync_equipped_weapon_instance() -> void:
 	equipped_weapon_slots[active_weapon_slot] = equipped_weapon_instance
 	if weapon != null and is_instance_valid(weapon):
 		equipped_weapon_instance.current_ammo = weapon.current_ammo
+		if not weapon.is_melee_weapon():
+			equipped_weapon_instance.reserve_ammo = weapon.reserve_ammo
 
 
 func refill_ammo() -> bool:
 	return weapon != null and weapon.refill_ammo()
+
+
+## 回 99F 主基地补给：主/副枪备弹全部补满（弹匣不动，仍按换弹动作装填）。
+## 返回补满的枪数，供基地入口做一次性提交与日志。
+func refill_weapon_reserves() -> int:
+	var refilled := 0
+	for slot_index in equipped_weapon_slots.size():
+		var instance := equipped_weapon_slots[slot_index] as WeaponInstance
+		if instance == null:
+			continue
+		instance.refill_reserve()
+		refilled += 1
+	if weapon != null and is_instance_valid(weapon) and not weapon.is_melee_weapon():
+		weapon.refill_reserve()
+	if refilled > 0:
+		_sync_equipped_weapon_instance()
+		weapon_loadout_changed.emit(get_weapon_loadout_snapshot())
+	return refilled
 
 
 func set_reload_ammo_provider(provider: Callable) -> void:
@@ -3129,6 +3154,15 @@ func _on_weapon_ammo_changed(current: int, maximum: int) -> void:
 		equipped_weapon_instance.current_ammo = current
 		weapon_instance_changed.emit(get_weapon_presentation_snapshot())
 	ammo_changed.emit(current, maximum)
+
+
+## 备弹变化（2026-12-03 起备弹跟枪走）：写回当前实例，并让 HUD/存档同步刷新。
+func _on_weapon_reserve_ammo_changed(current: int, maximum: int) -> void:
+	if equipped_weapon_instance != null and not _loading_weapon_instance:
+		equipped_weapon_instance.reserve_ammo = current
+	if equipped_weapon_instance != null:
+		equipped_weapon_slots[active_weapon_slot] = equipped_weapon_instance
+	reserve_ammo_changed.emit(current, maximum)
 
 
 func _on_weapon_loadout_changed(gun_id: String, bullet_id: String) -> void:

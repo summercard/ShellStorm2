@@ -128,7 +128,7 @@ size = Vector3(15, 24, 0.3)
 [node name="OfficeNorthPassage" type="Node3D" unique_id=848213763]
 script = ExtResource("RouteScript")
 metadata/asset_id = "ENV-TOWER-F98-F97-OFFICE-STAIR-ROUTE"
-metadata/asset_version = "v001"
+metadata/asset_version = "v002"
 metadata/block_id = "stairs"
 metadata/floor_range = "98F-97F"
 metadata/design_doc = "docs/v0.1/05.1_关卡区块设计.md"
@@ -684,18 +684,6 @@ metadata/local_bounds = AABB(-15.30, -12.20, -2.80, 15.60, 24.08, 30.60)
 
 [node name="UpperApproach" type="Marker3D" parent="CloudKeepouts"]
 metadata/local_bounds = AABB(-0.30, -0.30, -2.80, 23.10, 12.18, 6.60)
-
-[node name="Vestibule" type="Marker3D" parent="CloudKeepouts"]
-metadata/local_bounds = AABB(-0.30, -12.20, -3.30, 9.60, 12.22, 6.60)
-
-[node name="NorthCorridor" type="Marker3D" parent="CloudKeepouts"]
-metadata/local_bounds = AABB(2.70, -12.20, -43.30, 6.60, 12.22, 40.60)
-
-[node name="WestOffice" type="Marker3D" parent="CloudKeepouts"]
-metadata/local_bounds = AABB(-12.30, -12.20, -23.30, 15.60, 12.22, 15.60)
-
-[node name="EastOffice" type="Marker3D" parent="CloudKeepouts"]
-metadata/local_bounds = AABB(8.70, -12.20, -38.30, 15.60, 12.22, 15.60)
 
 [node name="Floor97" parent="." instance=ExtResource("Annex")]
 position = Vector3(0, -11.90, 0)

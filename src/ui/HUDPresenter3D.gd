@@ -33,6 +33,9 @@ func present_weapon(
 	# 「当前 / 容量」逐字输出 —— 那条是既有只读投影契约，验收逐字断言，不能因显示需求改。
 	# 注意语义是**备弹**无限、弹匣照常消耗，所以当前弹数仍要真实显示。
 	var infinite_reserve := bool(runtime_weapon.get("infinite_reserve_ammo", false))
+	# 2026-12-03：备弹跟枪走，不再从背包求和。HUD 只读这把枪的备弹投影。
+	var reserve_ammo := int(runtime_weapon.get("reserve_ammo", 0))
+	var reserve_ammo_max := int(runtime_weapon.get("reserve_ammo_max", 0))
 	var command := {
 		"ammo_text": (
 			"近战 · 三段"
@@ -43,6 +46,8 @@ func present_weapon(
 		"ammo_capacity": maximum_ammo,
 		"ammo_is_melee": melee_weapon,
 		"ammo_reserve_infinite": infinite_reserve,
+		"ammo_reserve": reserve_ammo,
+		"ammo_reserve_max": reserve_ammo_max,
 		"weapon_meta_text": "[%d] %s · %s" % [
 			active_slot + 1,
 			presentation.get("display_name", "未装备武器"),

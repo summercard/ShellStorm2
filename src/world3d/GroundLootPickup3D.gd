@@ -49,6 +49,15 @@ const SPAWN_BOUNCE_DURATIONS_S := [0.29, 0.22]
 ## 默认获取距离；实际运行值由 `pickup_distance_m` 持有，可通过
 ## `set_pickup_distance_m()` 动态调整，后续调手感不需要改判定逻辑。
 const DEFAULT_PICKUP_DISTANCE_M := 2.00
+## 金币（货币）的拾取半径（业主 2026-12-02：「玩家拾取金币的距离是 15 米半径」）。
+## 只认 `is_currency_item_data()`：弹药、血包、枪械仍是 2 m，不然整层物资会自己飞过来，
+## 「走过去捡」这个动作就没了。
+## 15 m 是**半径**（以金币为圆心），不是直径；判定用水平距离（去掉 Y），
+## 上下层叠的房间不会被隔层吸走 —— `_update_player_distance()` 里 `offset.y = 0`。
+const CURRENCY_PICKUP_DISTANCE_M := 15.0
+## 运行时允许的最大拾取半径。开到金币这一档，是为了让 `set_pickup_distance_m()`
+## 不必为单一品类开特例；默认值与 Inspector 滑条仍是 2 m。
+const MAX_PICKUP_DISTANCE_M := CURRENCY_PICKUP_DISTANCE_M
 ## 兼容旧探针和外部读取；正式逻辑统一读取实例的动态距离。
 const PICKUP_DISTANCE_M := DEFAULT_PICKUP_DISTANCE_M
 @export_range(0.25, 5.0, 0.05) var pickup_distance_m: float = DEFAULT_PICKUP_DISTANCE_M
@@ -58,8 +67,9 @@ const COLLECTION_ARC_HEIGHT_M := 0.45
 ## 原来 Label3D 用的是默认朝向（不 billboard），文字躺在自己的 XY 平面上、
 ## 只朝世界 +Z。俯视镜头看到的是纸片侧面 ⇒ 一个字都读不出来。
 ## 现在与敌人血条 / 伤害数字同一口径：始终正对镜头，且不被家具与墙体遮掉。
-## 下面这几个常量**当前生效**（2026-10-15 起 `LABEL_DISPLAY_POLICY` = "all"，名牌会创建）。
-##    2026-10-10 ~ 2026-10-15 期间策略是 "none"、名牌整块不创建，这几项曾是空转的；
+## 下面这几个常量**当前是空转的**（2026-12-02 起 `LABEL_DISPLAY_POLICY` = "none"，
+## 名牌整块不创建）。保留数值是因为「加回来」只改策略一个字就能复原，不必重新标定。
+##    2026-10-10 ~ 2026-10-15 期间同样为 "none"；
 ##    它们本来就是 2026-09-29 为调「上面的文字」定出来的：
 ##      LABEL_FONT_SIZE / LABEL_PIXEL_SIZE（字号与世界像素比）、LABEL_HEIGHT_M（离地高度）、
 ##      LABEL_OUTLINE_SIZE（黑描边宽度；结论：8 太粗会连成黑框，真要用给 2~3）
@@ -70,22 +80,28 @@ const COLLECTION_ARC_HEIGHT_M := 0.45
 ##    静态门禁：`scripts/check_label3d_fade.py`，违反会红。
 ##
 ## —— 名牌显示策略 ——
-## 业主 2026-10-15 最终口径：「原来去掉的掉落在地上的物品头上的物品名称，加回来」
-##   ⇒ 恢复成 **"all"**：所有地面掉落都在头顶挂名牌。
-## 沿革（别丢，防反复）：
+## 业主 2026-12-02 最新口径：「这个文字还在」「帮我移除掉」—— 地面掉落物头顶的物品名
+## 全都不再显示，改回 **"none"**。背景是同一轮先把门/宝箱的 `(e) 功能词` 按键牌撤掉，
+## 全场交互与物品提示统一到「只看 3D 模型本身」。
+## 沿革（别丢，防反复；这已是第三次反转，改动前先确认最新一条）：
 ##   ① 2026-10-10「把掉落的金币上面的文字『魂』隐藏掉」（当时货币显示名是「魂」，
 ##      2026-10-15 已改名「金币」）⇒ 先做成 no_currency
 ##   ② 2026-10-10「我说的是上面的字也不要，不是不要黑边，不要显示字」⇒ 收成 none
 ##   ③ 2026-10-15「原来去掉的掉落在地上的物品头上的物品名称，加回来」⇒ 回到 all
+##   ④ 2026-12-02「这个文字还在啊 帮我移除掉」⇒ 回到 none（当前）
 ## 改这一个常量即可切换，别去别处复刻判定：
-##   "all"         —— 所有掉落都显示名字（当前）
-##   "no_currency" —— 只有货币不显示（历史中间态）
-##   "none"        —— 所有掉落都不显示（2026-10-10 ~ 2026-10-15 的历史态）
+##   "all"         —— 所有掉落都显示名字
+##   "no_currency" —— 只有货币不显示
+##   "none"        —— 所有掉落都不显示（当前）
+##
+## ⚠ 只关**名字**，不关物品本身：`_build_label()` 里创建 Label3D 的分支会整块跳过，
+##    捡拾/飞行/旋转/货币分档缩放/距离判定全部照旧；`_label` 为 null 时的
+##    淡出逻辑（transparency 硬约束）本来就有空判，不需要另加分支。
 const LABEL_HEIGHT_M := 1.05
 const LABEL_FONT_SIZE := 30
 const LABEL_PIXEL_SIZE := 0.010
 const LABEL_OUTLINE_SIZE := 0
-const LABEL_DISPLAY_POLICY := "all"
+const LABEL_DISPLAY_POLICY := "none"
 ## entity_size_baseline_v2：旧资产的 70% 定义为当前世界道具的 100%。
 ## 保留旧倍率用于迁移/回退，禁止把 0.70 直接烘进各物品类型的旧值。
 const CURRENT_BASE_SIZE_MULTIPLIER := 0.70
@@ -107,6 +123,10 @@ const CURRENCY_SCALE_TIERS := [
 
 func configure(data: Dictionary, color := Color(0.38, 0.88, 0.72)) -> void:
 	item_data = WeaponInstance.ensure_weapon_item(data)
+	# 必须在 `_build_visual()` 之前定：拾取球的半径在那里一次性建出来，
+	# 建完再改会让「物理触发范围」和「距离判定」短暂不一致。
+	if is_currency_item_data(item_data):
+		pickup_distance_m = CURRENCY_PICKUP_DISTANCE_M
 	_build_visual(color)
 
 
@@ -137,7 +157,7 @@ func set_pickup_grace_seconds(seconds: float) -> void:
 ## 动态调节地面物获取距离。范围同步更新到 Area3D 的碰撞球，
 ## 距离判定和物理触发始终使用同一个运行时数值。
 func set_pickup_distance_m(distance_m: float) -> void:
-	pickup_distance_m = clampf(distance_m, 0.25, 5.0)
+	pickup_distance_m = clampf(distance_m, 0.25, MAX_PICKUP_DISTANCE_M)
 	if _pickup_collision_shape != null and is_instance_valid(_pickup_collision_shape):
 		var sphere := _pickup_collision_shape.shape as SphereShape3D
 		if sphere != null:

@@ -64,6 +64,9 @@ var vault_items: Array = []
 var unlocked_flashlight_modules: Array[String] = []
 var equipped_flashlight_module_id: String = "basic"
 
+# 只保存基地选择；每次行动的技能余量由行动检查点持有。
+var special_skill_id: String = ""
+
 # 权威世界时钟与基地能源。世界时钟保存的是从
 # 各档起点起累计的“游戏秒”：新档09:00，无起点字段的旧档17:00。
 # 基地能源只随该游戏时间推进，不使用离线墙钟补偿。
@@ -165,6 +168,7 @@ func _to_dict() -> Dictionary:
 		"vault_items": vault_items,
 		"unlocked_flashlight_modules": unlocked_flashlight_modules,
 		"equipped_flashlight_module_id": equipped_flashlight_module_id,
+		"special_skill_id": special_skill_id,
 		"world_time_start_unix_seconds": world_time_start_unix_seconds,
 		"world_time_elapsed_game_seconds": world_time_elapsed_game_seconds,
 		"base_generator_enabled": base_generator_enabled,
@@ -242,6 +246,8 @@ static func from_dict(d: Dictionary) -> BaseData:
 				data.unlocked_flashlight_modules.append(normalized)
 	if d.has("equipped_flashlight_module_id"):
 		data.equipped_flashlight_module_id = str(d["equipped_flashlight_module_id"])
+	if d.get("special_skill_id") is String:
+		data.special_skill_id = d["special_skill_id"]
 	data.world_time_start_unix_seconds = int(d.get("world_time_start_unix_seconds", TimeDomain.LEGACY_START_UNIX_SECONDS))
 	if data.world_time_start_unix_seconds not in [TimeDomain.START_UNIX_SECONDS, TimeDomain.LEGACY_START_UNIX_SECONDS]:
 		data.world_time_start_unix_seconds = TimeDomain.LEGACY_START_UNIX_SECONDS

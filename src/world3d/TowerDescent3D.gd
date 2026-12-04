@@ -43,6 +43,7 @@ const TOWER_GEOMETRY := preload("res://src/world3d/TowerGeometry3D.gd")
 const FLOOR_PLAN_GENERATOR := preload("res://src/map/FloorPlanGenerator.gd")
 const ROOM_DOOR_LANE := preload("res://src/map/RoomDoorLane.gd")
 const FLOOR_STAGE_SCRIPT := preload("res://src/world3d/TowerFloorStage3D.gd")
+const STAIR_LANDING_WALL_SLOT := preload("res://src/world3d/StairLandingWallSlot3D.gd")
 const ATMOSPHERE_SCRIPT := preload("res://src/world3d/TowerAtmosphere3D.gd")
 const DYNAMIC_ROOM_SCENE: PackedScene = preload("res://assets/art/environments/dungeon_3d/env_dungeon_runtime_kit_top3d.tscn")
 const ROOM_DOOR_SCENE: PackedScene = preload("res://assets/art/props/dungeon_3d/prp_room_door_3d.tscn")
@@ -1624,11 +1625,32 @@ func _activate_runtime_persistence() -> void:
 		return
 	if _expedition_bootstrap_failed:
 		return
+	# 续局（塔楼 98F 以下）也是正式行动，备弹必须保持打剩多少就多少。
+	var resuming_combat_run := not _runtime_restore_snapshot.is_empty()
+	# 天台不补给：在死亡保险可能接管旧检查点前，先交接它已有的技能余量。
+	if not test_mode and not resuming_combat_run and BaseManager != null:
+		_restore_rooftop_special_skill(BaseManager.get_active_run_checkpoint())
 	_restore_and_register_runtime_persistence()
+	# 2026-12-03：回到 99F 主基地 = 唯一补满备弹的时机（逐把枪按 6 匣上限补）。
+	# 远征关卡不补；续局不补；局内任何其它时刻也不补。
+	if not is_expedition() and not resuming_combat_run:
+		refill_all_weapon_reserves_at_base()
 	# 续局主页可能停留很久；等实际交回控制权再开，不在主页消耗电量。
 	if not is_instance_valid(_main_entry_screen):
 		_apply_expedition_entry_flashlight()
 	_finish_loading_after_persistence("远征地图已就绪" if is_expedition() else "基地场景已就绪")
+
+
+func _restore_rooftop_special_skill(checkpoint: Dictionary) -> void:
+	if not checkpoint.has("special_items") or not RUN_PERSISTENCE_SERVICE.supports_runtime_snapshot(checkpoint):
+		return
+	var rooftop_departure := is_expedition() and _expedition_entry_source == ExpeditionEntryContext.TOWER03 and _is_mission_operations_departure_carry_snapshot(checkpoint)
+	var rooftop_return := not is_expedition() and _returning_to_tower03 and str(checkpoint.get(ExpeditionEntryContext.RETURN_KEY, "")) == ExpeditionEntryContext.TOWER03
+	if rooftop_departure or rooftop_return:
+		var state: Variant = checkpoint["special_items"]
+		# The old r7 equipment format only belongs to a true r7 action resume.
+		if state is Dictionary and str(state.get("schema", "")) == SpecialItemController3D.RUN_SCHEMA:
+			player.get_special_item_controller().restore_state(state)
 
 
 func _apply_expedition_entry_flashlight() -> void:
@@ -2178,6 +2200,8 @@ func _build_successful_extraction_carry_snapshot() -> Dictionary:
 	snapshot["edge_states"] = {}
 	# 返航只带永久装备；已结算局的角色/世界/枪树临时命运不进入下一局。
 	snapshot.erase("fate_run_state")
+	if _expedition_entry_source != ExpeditionEntryContext.TOWER03:
+		snapshot.erase("special_items") # 99F refills; the remote rooftop does not.
 	snapshot.erase(MAIN_STORY_EXTRACTION_KEY)
 	snapshot[SUCCESSFUL_EXTRACTION_CARRY_KEY] = true
 	return snapshot
@@ -2262,6 +2286,8 @@ func _rebuild_floor_stage(floor_index: int, loading_frame_budget := false) -> vo
 	)
 	var stage = FLOOR_STAGE_SCRIPT.new()
 	stage.set("loading_frame_budget_enabled", loading_frame_budget)
+	if not is_expedition() and floor_index == 1:
+		stage.set("east_closed_elevator_z", TOWER_GEOMETRY.CORE_CENTER_XZ.y)
 	stage.call(
 		"configure",
 		floor_index,
@@ -2280,9 +2306,18 @@ func _rebuild_floor_stage(floor_index: int, loading_frame_budget := false) -> vo
 	stage.set("support_keep_out_rects", _authored_layout_keep_out_rects(floor_index))
 	var support_holes := _component_owned_support_rects(floor_index)
 	var office_passage := _office_north_passage_layout(floor_index)
+	var exact_holes: Array[Rect2] = []
 	if not office_passage.is_empty():
 		stage.set("tower_shell_override", office_passage["shell_override"])
-		var exact_holes: Array[Rect2] = [office_passage["well"], office_passage["passage"]]
+		exact_holes.append(office_passage["well"])
+		exact_holes.append(office_passage["passage"])
+	# 98F 破口以下的连续下行楼梯间：楼层楼板也要在井道足迹上开口，
+	# 否则塔楼自己的楼板会把井道逐层封死。当前塔楼不生成这些层，
+	# 这条分支是为加深下行深度准备的，必须与 98F 的洞口合并而不是覆盖。
+	var deep_well := _deep_shaft_well_hole(floor_index)
+	if deep_well.has_area():
+		exact_holes.append(deep_well)
+	if not exact_holes.is_empty():
 		stage.set("exact_floor_holes", exact_holes)
 	stage.set("authored_support_holes", support_holes)
 	stage.set("offset_floor_patches", _offset_floor_patches(floor_index))
@@ -2320,6 +2355,21 @@ func _office_north_route() -> OfficeNorthRoute3D:
 	return get_node_or_null("Blocks/Stairs/OfficeNorthPassage") as OfficeNorthRoute3D
 
 
+## 98F 破口以下连续下行楼梯间所穿过的那批楼层：井道足迹要在每层楼板上开口。
+## 足迹与 98F 破口共用同一份 layout，深度由 OfficeNorthRoute3D 的拼接层数决定。
+func _deep_shaft_well_hole(floor_index: int) -> Rect2:
+	if is_expedition():
+		return Rect2()
+	var base := Block00MasterOfficeLayout3D.FLOOR_INDEX
+	if floor_index <= base or floor_index >= base + OfficeNorthRoute3D.DEEP_SHAFT_LEVEL_COUNT:
+		return Rect2()
+	var office := _find_record(NEW_GAME_OPENING_ROOM_ID)
+	if str(office.get("authored_layout_asset_id", "")) != Block00MasterOfficeLayout3D.LAYOUT_ASSET_ID:
+		return Rect2()
+	var layout := Block00MasterOfficeLayout3D.north_passage_layout(office.get("position", Vector3.ZERO) as Vector3)
+	return layout.get("well", Rect2()) as Rect2
+
+
 func _bind_office_north_route(stage: Node3D, layout: Dictionary) -> void:
 	var route := _office_north_route()
 	if route == null:
@@ -2335,6 +2385,7 @@ func _bind_office_north_route(stage: Node3D, layout: Dictionary) -> void:
 			push_error("[TowerDescent3D] 98–97F route fitting no longer matches the 98F stair cutout")
 			return
 		route.bind_traffic_doors(player)
+		_install_office_upper_elevator(route)
 		for value in route.find_children("*", "CollisionShape3D", true, false):
 			var shape := value as CollisionShape3D
 			if shape.shape is BoxShape3D and bool(shape.get_parent().get_meta("camera_stair_slab", false)) \
@@ -2342,6 +2393,32 @@ func _bind_office_north_route(stage: Node3D, layout: Dictionary) -> void:
 				_stair_camera_guard_shapes.append(shape)
 	route.set_route_active(not layout.is_empty())
 	_register_office_cloud_keepouts()
+
+
+func _install_office_upper_elevator(route: OfficeNorthRoute3D) -> void:
+	if route.has_node("ClosedElevator98F") or not bool(route.deep_shaft_snapshot().get("built", false)):
+		return
+	# After duplication so only the authored upper landing, never the 29 lower copies, changes.
+	var model := route.get_node_or_null("ImportedStairwellRooftop12M") as Node3D
+	if model == null:
+		return
+	var visual := STAIR_LANDING_WALL_SLOT.wall_mesh(model)
+	var shape := model.get_node_or_null("EnclosureWall_VisualCollisionCollisionBody/EnclosureWall_VisualCollisionCollisionShape") as CollisionShape3D
+	var dressing := model.find_child(str(STAIR_LANDING_WALL_SLOT.DRESSING_MESH), true, false) as MeshInstance3D
+	var cut := STAIR_LANDING_WALL_SLOT.without_slot(model, visual)
+	var cut_dressing := STAIR_LANDING_WALL_SLOT.without_slot(model, dressing, true)
+	var cut_shape := STAIR_LANDING_WALL_SLOT.trimmed_collision(model, shape)
+	var panel := STAIR_LANDING_WALL_SLOT.create_panel() if cut != null and cut_dressing != null and cut_shape != null else null
+	if panel == null:
+		push_error("98F west elevator wall did not match the authored stair slot; retaining the original wall")
+		return
+	panel.name = "ClosedElevator98F"
+	panel.position = model.transform * STAIR_LANDING_WALL_SLOT.SLOT_CENTER
+	panel.rotation.y = -PI * 0.5
+	visual.mesh = cut
+	dressing.mesh = cut_dressing
+	shape.shape = cut_shape
+	route.add_child(panel)
 
 
 func _register_office_cloud_keepouts() -> void:
@@ -2918,18 +2995,34 @@ func _guard_final_stair_camera_pose(delta: float) -> void:
 			camera.look_at(focus, Vector3.UP)
 
 
+func _camera_room_ceiling_limit(room: DungeonRoom3D) -> float:
+	if room == null or not room.has_meta("room_ceiling_bottom_m"):
+		return INF
+	var room_bottom := float(room.get_meta("room_ceiling_bottom_m"))
+	var roof_y := (room.get_authored_layout_world_transform() * (Vector3.UP * room_bottom)).y
+	return roof_y - CAMERA_STAIR_SLAB_CLEARANCE_M
+
+
 func _clamp_camera_below_room_ceiling() -> void:
 	var room := _room_by_id.get(_current_room_id) as DungeonRoom3D
 	if room == null:
 		room = _secret_branch_room_ids.get(_current_room_id) as DungeonRoom3D
-	if room == null or not room.has_meta("room_ceiling_bottom_m"):
-		return
-	var room_bottom := float(room.get_meta("room_ceiling_bottom_m"))
-	var roof_y := (room.get_authored_layout_world_transform() * (Vector3.UP * room_bottom)).y
 	var current := player.camera.global_position
-	var maximum_y := roof_y - CAMERA_STAIR_SLAB_CLEARANCE_M
+	var maximum_y := _camera_room_ceiling_limit(room)
 	if current.y > maximum_y:
 		player.camera.global_position = Vector3(current.x, maximum_y, current.z)
+
+
+## 入场专用。复用当前封顶房的玩法限位，不改普通叙事镜头的碰撞规则。
+func constrain_expedition_entry_camera_position(desired: Vector3) -> Vector3:
+	var room := _room_by_id.get(_current_room_id) as DungeonRoom3D
+	var maximum_y := _camera_room_ceiling_limit(room)
+	if maximum_y == INF:
+		return desired
+	if _uses_room_view_curtain():
+		desired = _position_inside_flow_camera_room(desired, room)
+	desired.y = minf(desired.y, maximum_y)
+	return desired
 
 
 func _constrain_camera_feedback_offset(origin: Vector3, offset: Vector3) -> Vector3:
@@ -2959,22 +3052,21 @@ func _clamp_flow_camera_into_room() -> void:
 	var room := _room_by_id.get(_current_room_id) as DungeonRoom3D
 	if room == null or not is_instance_valid(room):
 		return
+	var current := player.camera.global_position
+	var clamped := _position_inside_flow_camera_room(current, room)
+	if not clamped.is_equal_approx(current):
+		player.camera.global_position = clamped
+
+
+func _position_inside_flow_camera_room(point: Vector3, room: DungeonRoom3D) -> Vector3:
 	var dims := room.get_dimensions()
 	if dims.x <= 0.0 or dims.y <= 0.0:
-		return
+		return point
 	var footprint := _room_view_curtain_footprint(room, dims)
 	var inset := Vector2.ONE * FLOW_CAMERA_ROOM_INSET_M
 	var lower := (footprint.position + inset).min(footprint.get_center())
 	var upper := (footprint.end - inset).max(footprint.get_center())
-	var current := player.camera.global_position
-	var clamped := Vector3(
-		clampf(current.x, lower.x, upper.x),
-		current.y,
-		clampf(current.z, lower.y, upper.y)
-	)
-	if clamped.is_equal_approx(current):
-		return
-	player.camera.global_position = clamped
+	return Vector3(clampf(point.x, lower.x, upper.x), point.y, clampf(point.z, lower.y, upper.y))
 
 
 ## 调试面板的镜头姿态偏移：俯仰圆轴（绕角色水平轴）+ 世界空间整体平移。
@@ -4958,6 +5050,16 @@ func _add_imported_stairwell_visual(
 	visual.set_meta("asset_version", "v002")
 	visual.set_meta("blender_source_version", "v021")
 	connector.add_child(visual)
+	if connector.name == &"Stair_B" and outward.is_equal_approx(Vector3.RIGHT):
+		var wall := STAIR_LANDING_WALL_SLOT.wall_mesh(visual)
+		var dressing := visual.find_child(str(STAIR_LANDING_WALL_SLOT.DRESSING_MESH), true, false) as MeshInstance3D
+		var cut := STAIR_LANDING_WALL_SLOT.without_slot(visual, wall)
+		var cut_dressing := STAIR_LANDING_WALL_SLOT.without_slot(visual, dressing, true)
+		if cut == null or cut_dressing == null:
+			push_error("99F east elevator wall did not match the original stair slot")
+		else:
+			wall.mesh = cut
+			dressing.mesh = cut_dressing
 	var walkable_collision_count := _add_imported_stair_collisions(visual)
 	connector.set_meta("walkable_collision_count", walkable_collision_count)
 	var enclosure_collision_count := 0
@@ -5703,13 +5805,19 @@ func _add_complete_stair_camera_slabs(root: Node3D, origin: Vector3, outward: Ve
 		var pitch := atan2(FLIGHT_SLOPE_DROP, TOWER_GEOMETRY.RUN_LENGTH_M) * (1.0 if upper else -1.0)
 		var rotation := Vector3(pitch, yaw, 0.0)
 		var normal := Basis.from_euler(rotation) * Vector3.UP
+		var center := (a + b) * 0.5 - normal * FLIGHT_DEPTH * 0.5
+		# Stair_B faces east. Lower only its outer (upper) flight's camera proxy, not the walk surface.
+		if upper:
+			center.y -= 0.30
 		_add_stair_camera_box(root, "UpperFlightCameraSlab" if upper else "LowerFlightCameraSlab",
-			(a + b) * 0.5 - normal * FLIGHT_DEPTH * 0.5,
+			center,
 			Vector3(TOWER_GEOMETRY.GRID_UNIT_M, FLIGHT_DEPTH, a.distance_to(b)), rotation,
 			STAIR_UNDERSIDE_CAMERA_LAYER, "upper" if upper else "lower")
 	# Upper and turn landings have different footprints. Keep the center of the
 	# stairwell open along the flights; a single box covering the well would not.
-	for row in [["UpperLandingCameraSlab", 0.0, 15.0, -2.6221, 3.3779, 0.0],
+	# 上平台代理比可视平台再向梯井外侧错开 6m（-2.6221..3.3779 → -8.6221..-2.6221）：
+	# 代理原本压在上跑正上方的回镜通道里，角色踩上跑时会被当成头顶楼板。
+	for row in [["UpperLandingCameraSlab", 0.0, 15.0, -8.6221, -2.6221, 0.0],
 			["TurnLandingCameraSlab", 0.3615, 14.5341, 18.0071, 23.0071, -half_drop]]:
 		var center := origin + outward * ((float(row[1]) + float(row[2])) * 0.5)
 		center += tangent * ((float(row[3]) + float(row[4])) * 0.5)
@@ -6297,7 +6405,6 @@ func _confirm_initial_loop_retreat() -> void:
 
 func _discard_run_carry_for_retreat() -> Dictionary:
 	if player != null:
-		player.get_special_item_controller().restore_state({})
 		player.get_special_item_controller().clear_world()
 	# 98F 首门反向撤退的物品契约：背包、装备枪、装备背包全部丢失；保险格按
 	# 保险规则保留。独立副本退出战局沿用同一契约，差异只在落点，因此两条
@@ -7516,12 +7623,24 @@ func _is_player_on_facility_ground_level() -> bool:
 	)
 
 
+func _is_special_skill_base() -> bool:
+	return (not is_expedition() and not _expedition_bootstrap_failed
+		and _active_transition_edge.is_empty() and _is_player_on_facility_ground_level())
+
+
+func _can_equip_special_skill() -> bool:
+	return (_is_special_skill_base() and not _has_exclusive_modal() and not _is_player_dead()
+		and not _expedition_loading_active and not bool(get_meta("loading_bootstrap_pending", false))
+		and not is_main_entry_input_locked() and not _narrative_holds_player_input() and not get_tree().paused)
+
+
 func _update_facility_combat_lock() -> void:
 	if player == null:
 		return
 	var should_enable_combat := not is_player_inside_facility()
 	if player.combat_enabled != should_enable_combat:
 		player.set_combat_enabled(should_enable_combat)
+	player.get_special_item_controller().sync_base_presence(not should_enable_combat and _is_special_skill_base())
 
 
 func _set_base99_radio_floor_active(floor_index: int) -> void:
@@ -9089,21 +9208,29 @@ func _install_world_time_hud() -> void:
 	# 2026-10-17 主人要求：时间读数撤掉背框，只留文字。内边距原样保留，读数不会贴边；
 	# 该 Label 自带 4px 描边，落在实景上仍可读。
 	var clock_style := _make_bare_hud_style()
-	clock_style.content_margin_left = 10.0
-	clock_style.content_margin_right = 10.0
-	clock_style.content_margin_top = 4.0
-	clock_style.content_margin_bottom = 4.0
+	# 左缘内边距归零：这块现在与左上血条块**同一条左缘**（30 设计 px）对齐，
+	# 再留 10 px 会视觉上比血条"缩进去一截"。
+	clock_style.content_margin_left = 0.0
+	clock_style.content_margin_right = 0.0
+	clock_style.content_margin_top = 2.0
+	clock_style.content_margin_bottom = 2.0
 	panel.add_theme_stylebox_override("panel", clock_style)
-	_anchor_control(panel, 1.0, 0.0, 1.0, 0.0, -292, 48, -18, 98)
+	# —— 2026-12-02 主人要求②③：世界时间整块从**右上**挪到**左上**（原「塔楼种子」的位置）。
+	# 右上从此只剩小地图：此前这块读数被小地图矩形压住半行，「地点 + 时间」还与顶部中央的
+	# 房间标签重复。左上落点紧贴血条块下缘（块 20..150），左缘与血条同一条线。
+	_anchor_control(panel, 0.0, 0.0, 0.0, 0.0, 30, 154, 330, 180)
 	parent_control.add_child(panel)
+	# 日期年月日 + 时分都在 `WorldTimeDomain.get_time_snapshot()["display_text"]` 里
+	# （格式 `%04d-%02d-%02d  %02d:%02d`）—— 这里绝不二次拼装：
+	# 要改"年月日"口径只改那一处，否则两处格式必然漂移。
 	_world_time_label = _make_hud_label(
-		"2075-01-01  09:00", 16, Color(0.86, 0.96, 1.0)
+		"2075-01-01  09:00", 15, Color(0.86, 0.96, 1.0)
 	)
-	_world_time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_world_time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_world_time_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	panel.add_child(_world_time_label)
 	# 加字距 —— 参考图里时间这类读数也是"宽字距技术排印"
-	UIStyleFactory.apply_prism_label(_world_time_label, "value", 2, 16)
+	UIStyleFactory.apply_prism_label(_world_time_label, "value", 2, 15)
 	_world_time_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.85))
 	_world_time_label.add_theme_constant_override("outline_size", 5)
 	if (
@@ -9243,6 +9370,11 @@ func prepare_expedition_entry_ceremony() -> void:
 	# 必须在 prepare 之前把角色转向主路第一间房的门 —— 否则出生时的 aim_yaw=0（世界−Z）
 	# 会让近景正对入口/出口侧，玩家先看到的是"回去的路"。
 	_face_player_toward_forward_door()
+	# 读取页会冻结普通镜头更新；首个玩法机位可能仍是出生房生效前算的。
+	if player != null and player.camera != null:
+		var position := player.camera.global_position
+		if not constrain_expedition_entry_camera_position(position).is_equal_approx(position):
+			_apply_indoor_camera_pose()
 	_expedition_entry_ceremony_prepared = NarrativeDirector.prepare_expedition_entry(narrative_id)
 	_expedition_entry_ceremony_notified = false
 
@@ -10338,7 +10470,11 @@ func _request_return_entry_context(success: bool) -> int:
 
 
 func _build_settlement_return_checkpoint() -> Dictionary:
-	return ExpeditionEntryContext.return_marker(_expedition_entry_source) if is_expedition() else {}
+	var marker := ExpeditionEntryContext.return_marker(_expedition_entry_source) if is_expedition() else {}
+	if not marker.is_empty() and is_instance_valid(player):
+		# A remote return marker carries just the skill allowance, not combat state.
+		marker["special_items"] = player.get_special_item_controller().export_state()
+	return marker
 
 
 func build_runtime_save_snapshot() -> Dictionary:

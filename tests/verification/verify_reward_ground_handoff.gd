@@ -38,7 +38,7 @@ func _ready() -> void:
 			failures.append("错误奖励配置仍生成了地面物")
 
 		room.reward_plan = {"kill": {"entries": [
-			{"kind": "item", "item_id": "item_ammo_pack", "count": 1},
+			{"kind": "item", "item_id": "item_health_potion", "count": 1},
 			{"kind": "currency", "currency_id": "extraction_points", "amount": 10},
 		]}}
 		var multipliers := dungeon.get("_room_currency_multipliers") as Dictionary
@@ -67,7 +67,7 @@ func _ready() -> void:
 			var found_currency := false
 			for index in range(after.size(), killed_drops.size()):
 				var dropped := killed_drops[index].item_data
-				if str(dropped.get("id", "")) == "item_ammo_pack" and int(dropped.get("count", 0)) == 1:
+				if str(dropped.get("id", "")) == "item_health_potion" and int(dropped.get("count", 0)) == 1:
 					found_ammo = true
 				if str(dropped.get("id", "")) == "__currency__" and int(dropped.get("count", 0)) == 15:
 					found_currency = true

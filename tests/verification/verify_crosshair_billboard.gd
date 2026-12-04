@@ -10,16 +10,11 @@ extends Node
 ##      材质是本项目的 SDF shader，而不是 `BaseMaterial3D` 的 billboard（只绕 Y 轴会压扁）。
 ##   B. 准星朝向：基向量 = 相机基（余弦 1.0），摇杆与鼠标两条路径一致。
 ##   C. 准星尺寸：恒定屏幕占比 —— 两个差距很大的瞄准距离下，屏幕像素数必须一样。
-##   D. 敌方子弹（**显式开启 billboard 后**）：图标可见、3D 弹体隐藏、朝向余弦 1.0、
-##      图标核心 = 判定球直径 × `ENEMY_BULLET_ICON_SCALE`。**两条路由都要测**（通用弹体 / 八弹种）。
-##      ⚠ 2026-11-10 起敌弹默认走 3D 弹体（总开关 `ENEMY_BULLET_BILLBOARD = false`），
-##      本用例靠单发 `projectile_config["billboard"] = true` 强制走到公告板分支 ——
-##      否则它验的是一条已经不在主路径上的实现，会绿得毫无意义。
-##   E. 玩家子弹：保持 3D 弹体，不出现图标。
-##   F. 防假绿哨兵。
+##   D. 默认的敌弹、八弹种、电弧弹和玩家弹：均检查面片、朝向、短轴和原球形判定。
+##   E. 椭圆长轴对准实际屏幕轨迹，覆盖转向、复借、透视离轴和直冲镜头回圆。
 ##
 ## 判据：`CROSSHAIR_BILLBOARD_OK` 行 + ERROR 计数（不看裸退出码）。
-## 只做几何与节点契约，不读 viewport 纹理 ⇒ 可安全 headless 运行。
+## 默认可无头运行；仅在设置 SHELLSTORM_BULLET_CAPTURE 时另取真渲染样片。
 
 const PLAYER := preload("res://scenes/Player3D.tscn")
 const CROSSHAIR_SHADER_PATH := "res://assets/art/ui/crosshair/crosshair_icon.gdshader"
@@ -33,11 +28,19 @@ const SCREEN_RATIO_TOLERANCE := 0.012
 const ALIGN_TOLERANCE := 0.002
 ## 判定球基准半径。
 const HIT_RADIUS_M := 0.12
-## 公告板图标的期望尺寸倍率（2026-11-10 业主：70%）。硬编码，与快照值比对。
-const EXPECTED_ICON_SCALE := 0.70
+## 相对上版：默认 70%，步枪 80%（不叠乘）；独立期望值。
+const EXPECTED_ICON_SCALE := 0.3675
+const EXPECTED_RIFLE_SCALE := 0.462
+## 玩家子弹的面片长短轴比（2026-12-04 主人：「帮我改成圆形的试试」⇒ 恒 1.0）。
+## 旧口径是 3.0（沿屏幕弹道拉成梭形），改圆形后长轴与短轴相等，**且不再随视角漂移**。
+const EXPECTED_PLAYER_ASPECT := 1.0
+## 敌方子弹仍是老形态：沿屏幕弹道最多拉长 3 倍。留这条是为了证明「拉伸代码还在、
+## 只是玩家不走」—— 否则删掉拉伸实现也能让玩家那几条断言变绿。
+const EXPECTED_ENEMY_ASPECT := 3.0
 
 var _failures: Array[String] = []
 var _samples := 0
+var _ellipse_probe_completed := false
 
 
 func _ready() -> void:
@@ -68,11 +71,14 @@ func _ready() -> void:
 	await get_tree().process_frame
 
 	_check_crosshair_scene(player)
-	_check_crosshair_facing(player, camera)
+	await _check_crosshair_facing(player, camera)
 	_check_crosshair_screen_ratio(player, camera)
 	await _check_enemy_bullet_billboard(player, stage)
 	await _check_bullet_routes(player, stage)
-
+	await _check_flight_shape(stage)
+	var capture := OS.get_environment("SHELLSTORM_BULLET_CAPTURE")
+	if not capture.is_empty():
+		await _capture_flight_ellipse(stage, capture)
 	_report()
 
 
@@ -206,7 +212,7 @@ func _check_enemy_bullet_billboard(player: Player3D, stage: Node3D) -> void:
 	_check_billboard_snapshot(defaults.get_orientation_snapshot(), "enemy default", 2.0)
 	defaults.queue_free()
 
-	# D1. 显式 `billboard = true`：走公告板分支（实现保留，随时可切回）。
+	# 显式传值的旧调用仍可用；默认路径在上面单独验。
 	var projectile := Projectile3D.new()
 	stage.add_child(projectile)
 	projectile.activate({
@@ -239,7 +245,7 @@ func _check_bullet_routes(player: Player3D, stage: Node3D) -> void:
 		)
 		projectile.queue_free()
 
-	# E. 玩家子弹必须保持 3D 弹体：billboard 只在 hostile 上开。
+	# 玩家默认子弹与敌弹共用面片，沿用 2026-11-19 的正式路径。
 	await get_tree().process_frame
 	var friendly := Projectile3D.new()
 	stage.add_child(friendly)
@@ -266,8 +272,7 @@ func _check_billboard_snapshot(snap: Dictionary, label: String, scale: float) ->
 		align > 1.0 - ALIGN_TOLERANCE,
 		"%s：图标未正对相机（法线与光轴余弦 %.4f）" % [label, align]
 	)
-	# 图标核心直径 = 判定球直径 × 图标尺寸倍率。
-	# 2026-11-10 业主：「公告板的弹丸也太大了，先缩小到 70%」⇒ 核心比判定球小 30%。
+	# 默认图标核心短径 = 判定球直径 × 本轮通用面片倍率。
 	# 倍率这里**硬编码**，不引用被测常量 —— 常量被改坏时断言必须能变红。
 	var expected_core := HIT_RADIUS_M * 2.0 * scale * EXPECTED_ICON_SCALE
 	var core := float(snap.get("icon_core_diameter", -1.0))
@@ -295,13 +300,176 @@ func _check_billboard_snapshot(snap: Dictionary, label: String, scale: float) ->
 	)
 
 
+## E. 面片形状：玩家恒圆形，敌弹仍沿屏幕弹道拉伸。
+##
+## 2026-12-04 主人：「帮我改成圆形的试试」⇒ 玩家子弹 `PLAYER_BULLET_ICON_ROUND = true`，
+## 面片长短轴比恒 1.0，**不再随视角漂移**。这里同时留着敌弹那一条（`EXPECTED_ENEMY_ASPECT`）：
+## 如果哪天有人把拉伸实现整个删掉，敌弹这条会红 —— 圆形是「玩家不走拉伸」，不是「没有拉伸」。
+func _check_flight_shape(stage: Node3D) -> void:
+	var camera := Camera3D.new()
+	stage.add_child(camera)
+	camera.position = Vector3(0, 12, 0)
+	camera.rotation_degrees.x = -42.0
+	camera.make_current()
+	var basis := camera.global_basis
+	var off_axis := camera.global_position + basis * Vector3(3, 1, -8)
+	var center := camera.global_position - basis.z * 8.0
+	var pool := ProjectilePool3D.new()
+	stage.add_child(pool)
+	var rifle := _fire_family(stage, "bp_rifle", basis.x)
+	_expect(rifle.size() == 1, "步枪应生成一发弹")
+	if rifle.size() != 1:
+		return
+	var shot := rifle[0]
+	shot.global_position = off_axis
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check_actual_quad(shot, camera, EXPECTED_PLAYER_ASPECT, "步枪横飞仍圆形")
+	_check_family_size(shot, 0.24, EXPECTED_RIFLE_SCALE, "步枪")
+	_expect(is_equal_approx(shot.range_m, 40.0) and is_equal_approx(shot.speed, 23.0), "面片改动不应影响飞行参数")
+	_expect(is_equal_approx(float(shot.get_orientation_snapshot()["collision_radius"]), 0.24), "步枪判定球应仍为 0.24 m")
+	# 换到纵向（朝相机纵深）也必须还是圆的 —— 旧口径这里会从 3 倍梭形缩回圆形，
+	# 现在两帧之间形状不变，这才是"圆形"的可验证含义。
+	shot.direction = basis.z
+	shot.call("_sync_visual_orientation")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check_actual_quad(shot, camera, EXPECTED_PLAYER_ASPECT, "透视离轴转向仍圆形")
+	var old_quad := shot.find_child("Icon", true, false)
+	shot.call("_retire")
+	var reused := pool.acquire({"visual_id": "mod_bullet_standard", "direction": basis.z,
+		"projectile_collision_mask": 0}, center)
+	reused.set_physics_process(false)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_expect(shot == reused and old_quad == reused.find_child("Icon", true, false), "复借应复用原投射物和面片")
+	_check_actual_quad(reused, camera, EXPECTED_PLAYER_ASPECT, "近光轴复借回圆")
+	_check_family_size(reused, 0.12, EXPECTED_ICON_SCALE, "复借恢复通用尺寸")
+	reused.call("_retire")
+
+	var starter := _fire_family(stage, "bp_starter_rifle", basis.x)
+	_expect(starter.size() == 1, "初始步枪应生成一发弹")
+	var pellets := _fire_family(stage, "bp_shotgun", basis.x)
+	_expect(pellets.size() == 5, "霰弹枪应生成五枚弹丸")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	for round_shot in starter:
+		_check_actual_quad(round_shot, camera, EXPECTED_PLAYER_ASPECT, "初始步枪")
+		_check_family_size(round_shot, 0.24, EXPECTED_RIFLE_SCALE, "初始步枪")
+		round_shot.call("_retire")
+	for pellet in pellets:
+		_check_actual_quad(pellet, camera, EXPECTED_PLAYER_ASPECT, "横飞的霰弹仍是圆形")
+		_check_family_size(pellet, 0.24, EXPECTED_ICON_SCALE, "霰弹")
+		pellet.call("_retire")
+	var ordinary := pool.acquire({"visual_id": "mod_bullet_standard", "direction": basis.x,
+		"projectile_collision_mask": 0}, off_axis)
+	ordinary.set_physics_process(false)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_expect(pellets.has(ordinary), "通用子弹应实际借到刚回收的霰弹节点")
+	_check_actual_quad(ordinary, camera, EXPECTED_PLAYER_ASPECT, "复借后仍不恢复拉伸")
+	_check_family_size(ordinary, 0.12, EXPECTED_ICON_SCALE, "通用子弹")
+	ordinary.call("_retire")
+
+	# 反面：敌弹的拉伸实现必须还在。显式 `billboard: true`（敌弹默认走 3D 弹体），
+	# 横飞朝向镜下应当拉成 3 倍长条。
+	var hostile := pool.acquire({
+		"visual_id": "mod_bullet_standard", "direction": basis.x,
+		"projectile_collision_mask": 0, "hostile": true,
+		"target_group": "player_3d", "billboard": true,
+	}, off_axis)
+	hostile.set_physics_process(false)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check_actual_quad(hostile, camera, EXPECTED_ENEMY_ASPECT, "敌弹横飞仍拉成梭形")
+	hostile.call("_retire")
+	_ellipse_probe_completed = true
+	pool.free()
+	camera.free()
+
+
+func _fire_family(stage: Node3D, gun_id: String, direction: Vector3) -> Array[Projectile3D]:
+	var weapon := WeaponModel3D.new()
+	stage.add_child(weapon)
+	var tree := BlueprintRegistry.build_weapon_tree(gun_id, "mod_bullet_standard")
+	weapon.configure_from_tree(tree)
+	weapon.position = Vector3(0, 6, -10)
+	var rounds: Array[Projectile3D] = []
+	weapon.projectile_spawned.connect(func(shot: Projectile3D) -> void:
+		shot.set_physics_process(false)
+		rounds.append(shot)
+	)
+	_expect(weapon.try_fire(direction, weapon), gun_id + "：装配后的枪未开火")
+	weapon.free()
+	tree.free()
+	return rounds
+
+
+func _check_family_size(shot: Projectile3D, radius: float, scale: float, label: String) -> void:
+	var snap := shot.get_orientation_snapshot()
+	_expect(is_equal_approx(float(snap["collision_radius"]), radius), label + "：碰撞半径不得改变")
+	_expect(is_equal_approx(float(snap["icon_size_scale"]), scale), label + "：未使用正确的面片倍率")
+	_expect(is_equal_approx(float(snap["icon_core_diameter"]), radius * 2.0 * scale), label + "：面片短径不符")
+
+
+func _check_actual_quad(shot: Projectile3D, camera: Camera3D, aspect: float, label: String) -> void:
+	_samples += 1
+	var quad := shot.find_child("Icon", true, false) as MeshInstance3D
+	_expect(quad != null and quad.is_visible_in_tree(), label + "：无可见面片")
+	if quad == null:
+		return
+	var basis := quad.global_basis
+	_expect(absf(basis.x.length() / basis.y.length() - aspect) < 0.001, label + "：实际 Quad 长短轴比例不符")
+	if aspect > 1.0:
+		var center_px := camera.unproject_position(quad.global_position)
+		var motion_px := camera.unproject_position(quad.global_position + shot.direction * 0.1) - center_px
+		var long_px := camera.unproject_position(quad.global_position + basis.x) - center_px
+		_expect(motion_px.normalized().dot(long_px.normalized()) > 0.999, label + "：长轴未对准屏幕弹道")
+
+
+func _capture_flight_ellipse(stage: Node3D, output: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		_expect(false, "样片必须用真实渲染器")
+		return
+	stage.hide()
+	var camera := Camera3D.new()
+	add_child(camera)
+	camera.position = Vector3(0, 100, 0)
+	camera.rotation_degrees.x = -35.0
+	camera.make_current()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color("151c2b")
+	camera.environment = environment
+	var basis := camera.global_basis
+	# Same distance, standard ammo: pistol / rifle / shotgun (one pellet).
+	var guns := ["bp_pistol", "bp_rifle", "bp_shotgun"]
+	for index in guns.size():
+		var rounds := _fire_family(camera, guns[index], basis.x)
+		if rounds.is_empty():
+			return
+		var sample := rounds[rounds.size() >> 1]
+		sample.global_position = camera.position + basis * Vector3((index - 1) * 1.45, 0.0, -4.0)
+		for shot in rounds:
+			if shot != sample:
+				shot.call("_retire")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var image := get_viewport().get_texture().get_image()
+	var error := image.save_png(output)
+	_expect(error == OK, "面片样片写盘失败：%d" % error)
+	print("BULLET_ELLIPSE_CAPTURE status=%d size=%s" % [error, image.get_size()])
+
+
 func _expect(condition: bool, message: String) -> void:
 	if not condition:
 		_failures.append(message)
 
 
 func _report() -> void:
-	# 防假绿：A 5 条 + B 3 条 + C 3 条 + D 7 条 + 两条路由 14 条 + E 3 条 ≈ 35。
+	if not _ellipse_probe_completed:
+		_failures.append("椭圆面片专项中途退出，结果无效")
 	if _samples < 28:
 		_failures.append("防假绿哨兵：样本数只有 %d，期望 >= 28" % _samples)
 	if not ResourceLoader.exists(CROSSHAIR_SHADER_PATH):

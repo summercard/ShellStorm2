@@ -1,100 +1,84 @@
 {
-  "schema": "special_items_delivery_v1",
+  "schema": "special_skills_delivery_v2",
   "feature_id": "SPECIAL-ITEMS",
-  "date": "2026-11-03",
+  "display_name": "特殊技能系统",
+  "date": "2026-12-04",
   "design": "docs/v0.1/design/特殊道具系统设计.md",
   "catalog": "data/special_items/catalog.json",
   "owner": "src/special_items/",
+  "asset_name_note": "assets[].name 保留分账本历史资产名称；玩家可见功能名称统一为特殊技能。",
   "items": [
     {
       "id": "special_grenade",
       "name": "手雷",
-      "description": "特殊槽装备 · 右键抛掷 · 落地爆炸，3米内90伤害。",
-      "type": "special_item",
+      "description": "右键抛掷，落地爆炸。基础特殊技能，初始自动装配。",
+      "type": "special_skill",
       "subtype": "grenade",
+      "unlock": "base",
       "rarity": "uncommon",
-      "stack_max": 10,
-      "grid_size": [
-        1,
-        1
-      ],
+      "max_uses": 1,
       "asset_id": "ITM-SPECIAL-GRENADE",
-      "price": 60,
-      "base_buy_price": 60,
-      "base_sell_price": 30,
-      "base_shelf_order": 8,
+      "legacy_item_value": 60,
+      "legacy_sell_price": 30,
       "cooldown": 1.2,
       "throw_distance": 8.0,
       "flight_time": 0.8,
       "radius": 3.0,
       "damage": 90,
-      "dimensions_m": [
-        0.16,
-        0.16,
-        0.24
-      ]
+      "dimensions_m": [0.16, 0.16, 0.24]
     },
     {
       "id": "special_molotov",
       "name": "燃烧瓶",
-      "description": "特殊槽装备 · 右键抛掷 · 1.25米范围燃烧5秒，每秒24伤害，可点燃汽油。 火焰也会伤害玩家。",
-      "type": "special_item",
+      "description": "右键抛掷，落地留下短时火场。火场也会伤及自身。",
+      "type": "special_skill",
       "subtype": "molotov",
+      "unlock": "base",
       "rarity": "uncommon",
-      "stack_max": 10,
-      "grid_size": [
-        1,
-        1
-      ],
+      "max_uses": 1,
       "asset_id": "ITM-SPECIAL-MOLOTOV",
-      "price": 50,
-      "base_buy_price": 50,
-      "base_sell_price": 25,
-      "base_shelf_order": 9,
+      "legacy_item_value": 50,
+      "legacy_sell_price": 25,
       "cooldown": 1.5,
       "throw_distance": 8.0,
       "flight_time": 0.8,
       "radius": 1.25,
       "damage_per_tick": 12,
       "duration": 5.0,
-      "dimensions_m": [
-        0.15,
-        0.15,
-        0.36
-      ]
+      "dimensions_m": [0.15, 0.15, 0.36]
     },
     {
       "id": "special_gasoline",
       "name": "汽油瓶",
-      "description": "特殊槽装备 · 按住右键沿路铺油 · 每瓶25份。遇火或枪击点燃，每片燃烧5秒，每秒32伤害，也会伤害玩家。",
-      "type": "special_item",
+      "description": "按住右键并移动，沿路铺油。油迹可被游戏内火焰或枪击点燃。",
+      "type": "special_skill",
       "subtype": "gasoline",
+      "unlock": "base",
       "rarity": "uncommon",
-      "stack_max": 10,
-      "grid_size": [
-        1,
-        1
-      ],
+      "max_uses": 25,
       "asset_id": "ITM-SPECIAL-GASOLINE",
-      "price": 45,
-      "base_buy_price": 45,
-      "base_sell_price": 22,
-      "base_shelf_order": 10,
+      "legacy_item_value": 45,
+      "legacy_sell_price": 22,
       "cooldown": 0.15,
-      "fuel_capacity": 25,
       "spacing": 0.7,
       "radius": 0.58,
       "dry_duration": 45.0,
       "duration": 5.0,
       "damage_per_tick": 16,
       "spread_delay": 0.12,
-      "dimensions_m": [
-        0.24,
-        0.13,
-        0.3
-      ]
+      "dimensions_m": [0.24, 0.13, 0.3]
     }
   ],
+  "loadout": {
+    "slots": 1,
+    "default_skill_id": "special_grenade",
+    "selection_owner": "BaseManager",
+    "uses_owner": "SpecialItemController3D",
+    "equip_entry": "99F 归航基地 → I 角色装备 → 特殊技能",
+    "base_refill": "99F physical restock area only",
+    "legacy_policy": "existing stock and rescue grant preserved; resale only; no contribution to uses",
+    "future_unlock": "unlocked_special_skill_ids (not wired)"
+  },
   "assets": [
     {
       "id": "ITM-SPECIAL-GRENADE",
@@ -216,8 +200,8 @@
       "glb": "",
       "script": "src/special_items/ui/SpecialItemHUD.gd",
       "collection": "",
-      "spec": "1280x720基准；36x36px模型图标；数字与弹药栏同字体/21px/5px描边；汽油余量与瓶数分两行",
-      "notes": "HUD只读快照；图标左、数字右，透明96x62布局；数字样式由正式弹药Label注入；原生手雷/汽油画面验收",
+      "spec": "1280x720基准；52×52 逻辑框内的平面六边形图腾；不显示文字或数字",
+      "notes": "使用 UI-SKILL-TOTEM-ATLAS；有余量的冷却自下往上填灰，完成复彩，耗尽固定暗灰。只读控制器快照；透明 96×62 布局与相邻武器栏不变。",
       "ledger": "assets/registry/ledgers/ShellStorm2_UI账本_v001.xlsx",
       "ledger_row": 24,
       "sha256": "ceea7977ab6a29a2049098cd2fb85fc6ce444354bc5854a88774262e3e3ddae7"
@@ -234,8 +218,8 @@
       "glb": "",
       "script": "src/special_items/ui/SpecialItemEquipmentSlot.gd",
       "collection": "",
-      "spec": "1280x720及缩放；模型图标、数量、冷却/油量",
-      "notes": "UI只读快照，装备命令不复制物品；原创，复用UIPalette/UIStyleFactory",
+      "spec": "I 角色页特殊技能槽；99F 打开六边形图腾和右侧说明；80×80 布局槽，不显示方框",
+      "notes": "UI-SKILL-TOTEM-ATLAS 平面绘制，六边形命中；锁定中性灰、已装备金边；不改装配事务或库存。",
       "ledger": "assets/registry/ledgers/ShellStorm2_UI账本_v001.xlsx",
       "ledger_row": 25,
       "sha256": "8d20eed8e4d0b4ba5e542e225286f70d8ee3c6935780131f13555b7360e4efc8"
@@ -357,18 +341,42 @@
   ],
   "verification": [
     "verify_special_items_system",
+    "verify_special_items_integration",
     "verify_special_item_assets",
+    "verify_special_items_props",
     "preview_special_items"
   ],
-  "status": "verified_desktop_mouse_path",
-  "design_revision": "r7",
-  "verification_results": {
-    "core_checks": 85,
-    "integration_checks": 19,
-    "props_light_fade_checks": 10,
-    "native_visual": "passed",
-    "feature_traceability": "passed",
-    "ledger_split": "passed"
+  "status": "verified_isolated_desktop_scope",
+  "design_revision": "r11",
+  "development_record": "docs/v0.1/development/CHANGELOG.md",
+  "totem_atlas": {
+    "asset_id": "UI-SKILL-TOTEM-ATLAS",
+    "name": "特殊技能与天赋电子图腾图集",
+    "domain": "ui",
+    "version": "v001",
+    "path": "assets/art/ui/special_items/runtime/ui_skill_totem_atlas.png",
+    "sha256": "21d70011b3165bb1b1fdb1f025d4afc010e1663ff515033fd1d586e3d4a471d5",
+    "source": "art_source/ui/UI-SKILL-TOTEM-ATLAS/source/ui_skill_totem_master_v001.png",
+    "source_sha256": "efd5a3928bfe121a5e8160255074e23ed6b4c674d86ac5980c7816d2d4ea5cb2",
+    "origin": "gpt-image-2 original; no Monster Hunter assets copied",
+    "size_px": [512, 384],
+    "cell_px": 128,
+    "runtime_cells": {"special_grenade": 0, "special_molotov": 1, "special_gasoline": 2},
+    "design_catalog": "docs/v0.1/design/talent_hex_mesh.json",
+    "registration": "machine_recorded_workbook_pending"
+  },
+  "picker_visual_contract": {
+    "tile_size_px": [80, 80],
+    "max_columns": 6,
+    "visible_rows": 3,
+    "detail_panel": "right; hover and keyboard/gamepad focus share the same readout",
+    "icon_style": "pointy-top regular hexagon; 2D stencil atlas; polygon hit test",
+    "locked_state": "neutral-gray totem and border; inspectable, cannot equip",
+    "verified_window_settings": [[1280, 720], [1920, 1080]]
+  },
+  "historical_verification": {
+    "design_revision": "r7",
+    "record": "docs/v0.1/development/2026-11-03_special_items.md"
   },
   "world_damage_targets": [
     "enemy_3d",
@@ -385,19 +393,14 @@
     "damage_duration_seconds": 5.0
   },
   "hud_visual_contract": {
-    "icon_size_px": [
-      36,
-      36
-    ],
-    "layout_size_px": [
-      96,
-      62
-    ],
-    "readout_style": "Dungeon3D.ammo_label",
-    "gasoline_readout": "fuel/capacity above bottle count",
-    "native_resolution": [
-      1280,
-      720
-    ]
+    "icon_size_px": [52, 52],
+    "layout_size_px": [96, 62],
+    "readout": "hidden; legacy remaining/max_uses projection is still available internally",
+    "source": "SpecialItemController3D.get_snapshot()",
+    "ready_state": "full-color hex totem",
+    "cooldown_state": "soft-edged gray fill rises from bottom to top with elapsed cooldown; full color when ready",
+    "spent_state": "entire badge stays neutral gray; takes precedence over cooldown",
+    "native_resolution": [1280, 720],
+    "verified_window_settings": [[1280, 720], [1920, 1080]]
   }
 }

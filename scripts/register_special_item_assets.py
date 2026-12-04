@@ -19,7 +19,10 @@ from split_asset_ledger import FIRST_DATA_ROW, CONTENT_COLUMNS, read_source_rows
 
 DOC='docs/v0.1/design/特殊道具系统设计.md'
 INDEX=json.loads((ROOT/'assets/registry/ledger_index.json').read_text(encoding='utf-8'))
-ITEMS=json.loads((ROOT/'data/special_items/catalog.json').read_text(encoding='utf-8'))['items']
+CATALOG=json.loads((ROOT/'data/special_items/catalog.json').read_text(encoding='utf-8'))
+if CATALOG.get('schema') != 'special_item_catalog_v1':
+    raise SystemExit('Historical r1–r7 asset registration only. The live special skills use r8; this script must not rewrite their ledgers.')
+ITEMS=CATALOG['items']
 BASELINE='assets/registry/ledger_split_baseline.json'
 DATE='2026-11-03'
 

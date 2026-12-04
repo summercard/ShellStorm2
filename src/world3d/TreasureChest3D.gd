@@ -130,11 +130,20 @@ const LOOT_LIGHT_RANGE := 3.0
 ## 高于 0.6 又够不到地面 —— 光斑会缩到只剩箱子脚下一点点。
 const LOOT_LIGHT_LIFT := 0.45
 
-## 保留主页面聚光演出的光柱与灯光曲线；地面亮区由独立的真实灯照出来。
+## 保留主页面聚光演出的灯光曲线；地面亮区由独立的真实灯照出来。
 const CHEST_SPOTLIGHT_HEIGHT_M := 5.2
 const CHEST_SPOTLIGHT_ENERGY := 7.0
 const CHEST_SPOTLIGHT_RANGE_M := 8.0
 const CHEST_SPOTLIGHT_ANGLE := 34.0
+## 业主 2026-12-02：「宝箱上方这个锥形的光去掉，其它保留」。
+##
+## 关的是**锥形光柱**这一个节点（`ChestSpotlightBeam` 圆柱网 + 加法着色器）。它最亮的一段
+## 落在地面上方 1.56 m（着色器 `height_ratio` 0.78~0.82 的平台），在箱盖上糊出一根亮柱，
+## 与「聚光灯照亮宝箱」的意图重复。顶部聚光、正面补光、箱下真实地面灯**全部保留**。
+##
+## 用开关而不是删代码：开启/收灯动画按节点名 `get_node_or_null` 取光柱，节点不存在时
+## 该段自然跳过，展开曲线无需分叉；将来要回滚只需改这一个布尔。
+const CHEST_SPOTLIGHT_BEAM_ENABLED := false
 const CHEST_SPOTLIGHT_BEAM_BOTTOM_RADIUS_M := 1.45
 const CHEST_SPOTLIGHT_BEAM_APEX_RADIUS_M := 0.09
 const CHEST_SPOTLIGHT_BEAM_STRENGTH := 0.230
@@ -953,7 +962,8 @@ static func _make_spotlight_stage(advanced: bool) -> Node3D:
 	var stage := Node3D.new()
 	stage.name = "ChestSpotlightStage"
 	stage.set_meta("reused_main_entry_spotlight", true)
-	stage.add_child(_make_spotlight_beam(color))
+	if CHEST_SPOTLIGHT_BEAM_ENABLED:
+		stage.add_child(_make_spotlight_beam(color))
 	_add_spotlight_lamps(stage, color)
 	var floor_light := GROUND_LIGHT_SCENE.instantiate() as OmniLight3D
 	if advanced:
@@ -973,6 +983,9 @@ static func _add_spotlight_lamps(stage: Node3D, color: Color) -> void:
 	spot.spot_angle = CHEST_SPOTLIGHT_ANGLE
 	spot.spot_angle_attenuation = 1.4
 	spot.shadow_enabled = false
+	# 与 `chest_ground_light.tscn` 同口径：宝箱的灯一律不进体积雾。
+	# 否则 7 能量的聚光会在这条 5.2 m 高度上散出一根真·体积锥，去掉了网格光柱也还剩它。
+	spot.light_volumetric_fog_energy = 0.0
 	spot.position.y = CHEST_SPOTLIGHT_HEIGHT_M
 	spot.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
 	stage.add_child(spot)
@@ -1029,6 +1042,8 @@ func _apply_chest_spotlight_progress(t: float, stage: Node3D) -> void:
 		key.light_energy = 2.0 * t
 	var beam := stage.get_node_or_null("ChestSpotlightBeam") as MeshInstance3D
 	if beam != null:
+		# 光柱已按业主口径关闭（`CHEST_SPOTLIGHT_BEAM_ENABLED = false`），正常不会有这个节点；
+		# 保留该段是为了开关打开时「光从上方落下」的曲线仍然成立。
 		# 光从上方落下：先只留一小段竖向光束，再拉满到箱体。
 		var beam_height := lerpf(0.24, 1.0, t)
 		beam.scale.y = beam_height

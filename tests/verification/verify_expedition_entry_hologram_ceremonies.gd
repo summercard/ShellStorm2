@@ -471,6 +471,10 @@ func _check_loading_e2e(seed: int, via_base_menu := false) -> void:
 	var solid := false
 	var captured_half := false
 	var last_status := ""
+	var entry_room: DungeonRoom3D
+	var camera_checks := {"samples": 0, "return_samples": 0, "min_ceiling_gap_m": INF, "min_wall_inset_m": INF, "max_return_step_m": 0.0}
+	var last_camera_position := Vector3.ZERO
+	var captured_return := false
 	while departed and Time.get_ticks_msec() - started < 420000:
 		await tree.process_frame
 		await RenderingServer.frame_post_draw
@@ -505,7 +509,17 @@ func _check_loading_e2e(seed: int, via_base_menu := false) -> void:
 			# 不禁用表情、不替换正式材质；结束信号仍逐件要求精确引用相同。
 			originals.clear()
 			for entry in presentation.get("_materials"):
-				originals.append({"mesh": entry["mesh"], "override": entry["material_override"], "overlay": entry["material_overlay"], "shadow": entry["cast_shadow"], "transparency": entry["transparency"]})
+				var mesh := instance_from_id(int(entry["mesh_id"])) as MeshInstance3D
+				if is_instance_valid(mesh):
+					originals.append({"mesh": mesh, "override": entry["material_override"], "overlay": entry["material_overlay"], "shadow": entry["cast_shadow"], "transparency": entry["transparency"]})
+			entry_room = host.get("_room_by_id").get("start") as DungeonRoom3D
+			_expect(entry_room != null and entry_room.has_meta("room_ceiling_bottom_m"), "正式入口样本必须有顶盖")
+			# 封顶后，接管前会修正读取页冻结期间过时的玩法位姿；以实际接管边界为准。
+			original["camera"] = adapter.get("_camera_rest_global")
+			original["local"] = adapter.get("_camera_rest_local")
+			original["player_position"] = player.global_position
+			if entry_room != null:
+				_sample_entry_camera(entry_room, (original["camera"] as Transform3D).origin, camera_checks, false, 0.0)
 			result["restored_mesh_count"] = originals.size()
 			_expect(originals.size() > 8, "正式prepare未保存真实多部件玩家")
 			_expect(IrisTransition.is_covered() and not NarrativeDirector.is_playing() and not presentation.is_active(), "未在全黑且尚未start时完成prepare")
@@ -539,6 +553,17 @@ func _check_loading_e2e(seed: int, via_base_menu := false) -> void:
 			_expect(bool(warm.get("completed", false)) and not bool(warm.get("skipped", true)) and int(warm.get("vfx_pending", -1)) == 0 and int(warm.get("kinds_done", 0)) == int(warm.get("kinds_total", -1)), "实际VFX/怪物预热未完成: " + str(warm))
 			_expect(not bool(rooms.get("skipped", true)) and int(rooms.get("rooms", 0)) == int(rooms.get("total", -1)) and str(rooms.get("truncated", "")).is_empty(), "逐房预热未完成: " + str(rooms))
 			_loading_event(result, "prepared_under_black")
+		if entry_room != null and prepared and (presentation != null or not finished.is_empty()):
+			var position := player.camera.global_position
+			if not finished.is_empty():
+				position = (finished["camera"] as Transform3D).origin
+			var returning := not (adapter.get("_camera_return_channel") as Dictionary).is_empty() or not finished.is_empty()
+			var step := last_camera_position.distance_to(position) if int(camera_checks["samples"]) > 1 else 0.0
+			_sample_entry_camera(entry_room, position, camera_checks, returning, step)
+			last_camera_position = position
+			if returning and not captured_return and int(camera_checks["return_samples"]) >= 30:
+				captured_return = true
+				await _capture("%s_%d_return" % [tag, seed])
 		if prepared and not active:
 			_expect(player.input_locked, "开圈期间输入提前解锁")
 			var offset := player.camera.global_position - player.global_position
@@ -565,6 +590,12 @@ func _check_loading_e2e(seed: int, via_base_menu := false) -> void:
 		if not finished.is_empty():
 			_expect(str(finished.get("reason", "")) == "flow.end", "仪式非正常结束: " + str(finished.get("reason")))
 			_expect(active and captured_half and solid, "未观察到真实start、半成形及近景成形")
+			_expect(int(camera_checks["samples"]) >= 150 and int(camera_checks["return_samples"]) >= 55 and captured_return, "未完整逐帧采样开圈、近景和回镜")
+			_expect(float(camera_checks["min_ceiling_gap_m"]) >= 0.279, "入场机位穿过顶板净空线: " + str(camera_checks))
+			_expect(float(camera_checks["min_wall_inset_m"]) >= 0.549, "入场机位越过房间侧墙限位: " + str(camera_checks))
+			_expect(float(camera_checks["max_return_step_m"]) <= 0.70, "回镜出现跳帧式位置突变: " + str(camera_checks))
+			result["camera_clearance"] = camera_checks
+			print("ENTRY_CAMERA_CLEARANCE seed=", seed, " ", camera_checks)
 			_expect(not player.input_locked and not NarrativeDirector.is_player_input_locked() and not NarrativeDirector.is_camera_override_active(), "结束输入/相机所有权未归还")
 			if not original.is_empty():
 				result["camera_diagnostic"] = {"before_global": str(original["camera"]), "after_global": str(finished["camera"]), "before_local": str(original["local"]), "after_local": str(finished["local"]), "before_player": str(original["player_position"]), "after_player": str(finished["player_position"])}
@@ -604,6 +635,17 @@ func _check_loading_e2e(seed: int, via_base_menu := false) -> void:
 	NarrativeDirector.narrative_finished.disconnect(finish_hook)
 	print("EXPEDITION_ENTRY_RESULT %s seed=%d renderer=%s failures=%d completed=%s" % [result["route"], seed, RenderingServer.get_current_rendering_method(), failures.size(), result["completed"]])
 	tree.quit(0 if failures.is_empty() and bool(result["completed"]) else 1)
+
+
+func _sample_entry_camera(room: DungeonRoom3D, eye: Vector3, checks: Dictionary, returning: bool, step: float) -> void:
+	var ceiling_y := (room.get_authored_layout_world_transform() * (Vector3.UP * float(room.get_meta("room_ceiling_bottom_m", 0.0)))).y
+	var edge_distances := room.get_dimensions() * 0.5 - (Vector2(eye.x, eye.z) - Vector2(room.global_position.x, room.global_position.z)).abs()
+	checks["samples"] = int(checks["samples"]) + 1
+	checks["min_ceiling_gap_m"] = minf(float(checks["min_ceiling_gap_m"]), ceiling_y - eye.y)
+	checks["min_wall_inset_m"] = minf(float(checks["min_wall_inset_m"]), minf(edge_distances.x, edge_distances.y))
+	if returning:
+		checks["return_samples"] = int(checks["return_samples"]) + 1
+		checks["max_return_step_m"] = maxf(float(checks["max_return_step_m"]), step)
 
 
 ## 真实基地菜单链：BaseWorld3D → 情报室交互（与按 E 同一条正式控制器）→ 真实 RogueMapSelectMenu

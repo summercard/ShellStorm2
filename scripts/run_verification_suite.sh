@@ -262,6 +262,7 @@ core_scenes=(
   verify_tower_journey_polish
   verify_arrival_gate_floor_bundle_flow
   verify_common_floor_tile_components_v004
+  verify_grid_floor_tile_seamless
   verify_common_wall_door_components_v004
   verify_battle_wall_floor_facility_kit
   verify_central_expedition_hologram_facility
@@ -351,6 +352,7 @@ core_scenes=(
   verify_expedition_fate_surplus
   verify_fate_element_vfx
   verify_finite_ammo_flow
+  verify_weapon_reserve_ammo_flow
   verify_shotgun_shell_ammo_flow
   verify_guaranteed_loadout_ammo_flow
   verify_avatar_return_persistence_flow
@@ -401,6 +403,10 @@ core_scenes=(
   verify_expedition03_special_room_relayout
   verify_expedition03_room_interactions
   verify_expedition03_clear_drop_rooms
+  # 2026-12-02：清房判据只认实体事实（存活账虚高不再堵住清房、不再要求去开门）。
+  verify_room_clear_counter_desync
+  # 2026-12-03：宝箱点位是业主手摆的 prefab，改任何房间 TSCN 后必跑。
+  verify_chest_spot_prefab
   verify_expedition03_workshop_layouts
   verify_3d_parity_core
   verify_3d_reload_state_flow
@@ -483,6 +489,10 @@ core_scenes=(
   # 尺寸 2.0 与暖金、进房只播一次且已开箱不播、灯挂视觉根且不投影、
   # 聚焦时头顶提示收起、开箱后恒不恢复。
   verify_chest_appear_fx_prompt
+  # 2026-12-04：楼梯落地双开门电梯（99F 主基地 / 98F 办公通道）。判据是单位缩放、
+  # 闭门初态、双扇动画轨迹、独占静态碰撞与落点坐标，以及电梯件不被复制到相邻槽、
+  # 楼板或深井副本；静止帧上的射线必须打在独占碰撞体上。
+  verify_stair_landing_elevators
 )
 
 # These scenes read the viewport texture and therefore require a real renderer.

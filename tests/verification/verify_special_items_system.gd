@@ -17,6 +17,7 @@ class Target extends Node3D:
 var failures: Array[String] = []
 var checks := 0
 var _modal := false
+var _at_base := false
 
 func _ready() -> void:
 	call_deferred("_run")
@@ -37,29 +38,34 @@ func _run() -> void:
 	add_child(target)
 	target.add_to_group("enemy_3d")
 	target.position = Vector3(0, 0, -8.0)
-	var inventory := InventoryModule.new(40)
-	for definition: Dictionary in SpecialItemCatalog.definitions():
-		_check(inventory.add_item(definition, 3) == 3, "seed " + str(definition.id))
 	var controller := SpecialItemController3D.new()
 	actor.add_child(controller)
-	controller.configure(actor, inventory, func() -> bool: return not _modal)
+	controller.configure(actor, func() -> bool: return not _modal, func() -> bool: return _at_base)
 	controller.set_physics_process(false)
 	controller.world.set_physics_process(false)
 	var world := controller.world
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	_check(not bool(controller.request_use().success), "empty slot rejected")
-	_check(not bool(controller.equip("invalid").success), "foreign item rejected")
-	_check(bool(controller.equip(SpecialItemCatalog.GRENADE).success), "grenade equips")
+	var default_state := controller.get_snapshot()
+	_check(default_state.skill_id == SpecialItemCatalog.GRENADE and default_state.remaining == 1 and default_state.max_uses == 1, "without inventory, default grenade starts full at one use")
+	_check(controller.equip(SpecialItemCatalog.MOLOTOV).reason == "base_only", "loadout cannot change outside base")
+	_at_base = true
+	_check(controller.equip("invalid").reason == "invalid_skill", "foreign ID rejected")
+	_check(bool(controller.equip(SpecialItemCatalog.GRENADE).duplicate), "selecting current grenade is idempotent")
+	_at_base = false
 	_modal = true
-	_check(not bool(controller.request_use().success) and inventory.get_item_count(SpecialItemCatalog.GRENADE) == 3, "modal does not consume")
+	_check(not bool(controller.request_use().success) and controller.get_snapshot().remaining == 1, "modal does not consume")
 	_modal = false
 	actor.input_locked = true
 	_check(not bool(controller.request_use().success), "player lock rejects")
 	actor.input_locked = false
-	_check(bool(controller.request_use().success), "throw succeeds")
-	_check(inventory.get_item_count(SpecialItemCatalog.GRENADE) == 2, "exactly one grenade consumed")
-	_check(not bool(controller.request_use().success) and world.projectiles.size() == 1, "cooldown prevents double throw")
+	_check(bool(controller.request_use().success), "throw succeeds without an inventory")
+	_check(controller.get_snapshot().remaining == 0, "exactly one use consumed")
+	controller.cooldown_remaining = 0.0
+	_check(controller.request_use().reason == "no_uses" and world.projectiles.size() == 1, "waiting does not refill")
+	if world.projectiles.is_empty():
+		get_tree().quit(1)
+		return
 	var initial_y: float = world.projectiles[0].node.global_position.y
 	world.advance(0.24)
 	_check(world.projectiles.size() == 1 and world.projectiles[0].node.global_position.y > initial_y + 0.2, "actual ballistic apex")
@@ -69,6 +75,12 @@ func _run() -> void:
 	_check(absf(actor.global_position.y + 1176.0) < 0.01, "nonzero floor retained")
 	world.clear()
 	await get_tree().process_frame
+	controller.sync_base_presence(true)
+	controller.sync_base_presence(false)
+	for _projectile_index in SpecialItemWorld3D.MAX_PROJECTILES:
+		world.projectiles.append({"definition": {"id": SpecialItemCatalog.GRENADE}})
+	_check(controller.request_use().reason == "world_rejected" and controller.get_snapshot().remaining == 1, "a refused world launch does not spend the charge")
+	world.projectiles.clear()
 	var throw_wall := _box(Vector3(0, 1.1, -1.0), Vector3(5, 2.2, 0.12))
 	target.damage_taken = 0
 	target.position = Vector3(0, 0, -1.7)
@@ -132,32 +144,51 @@ func _run() -> void:
 	_check(oil_flames.size() == 1 and is_equal_approx((oil_flames[0] as VfxEffectBase3D).effect_size, 1.25), "small oil area uses one full-sized shared flame")
 	world.clear()
 	await get_tree().process_frame
-	controller.cooldown_remaining = 0.0
 	actor.position = Vector3(3, 0, 4)
-	_check(bool(controller.equip(SpecialItemCatalog.GASOLINE).success), "gasoline equips")
+	_at_base = true
+	_check(bool(controller.equip(SpecialItemCatalog.GASOLINE).success), "base can equip gasoline without inventory")
+	_at_base = false
 	_check(bool(controller.request_use().success), "first gasoline deposit succeeds")
-	_check(controller.fuel_units == 24 and inventory.get_item_count(SpecialItemCatalog.GASOLINE) == 2, "opening consumes one bottle and one fuel unit")
+	_check(controller.get_snapshot().remaining == 24, "one patch consumes one of 25 uses")
 	controller.cooldown_remaining = 0.0
-	_check(not bool(controller.request_use().success) and controller.fuel_units == 24, "standing still does not waste fuel")
+	_check(not bool(controller.request_use().success) and controller.get_snapshot().remaining == 24, "standing still does not spend fuel")
 	actor.position.x += 0.8
-	_check(bool(controller.request_use().success) and controller.fuel_units == 23, "walking leaves next connected patch")
+	_check(bool(controller.request_use().success) and controller.get_snapshot().remaining == 23, "walking leaves next connected patch")
 	var saved := controller.export_state()
-	controller.unequip()
-	controller.restore_state(saved)
-	_check(controller.item_id == SpecialItemCatalog.GASOLINE and controller.fuel_units == 23, "save roundtrip preserves binding and open bottle")
 	controller.restore_state({})
-	_check(controller.item_id.is_empty() and controller.fuel_units == 0, "legacy save defaults are safe")
-	controller.equip(SpecialItemCatalog.MOLOTOV)
-	controller.cooldown_remaining = 0.0
+	_check(controller.get_snapshot().skill_id == SpecialItemCatalog.GRENADE and controller.get_snapshot().remaining == 1, "missing legacy domain defaults to one grenade")
+	controller.restore_state(saved)
+	_check(controller.get_snapshot().skill_id == SpecialItemCatalog.GASOLINE and controller.get_snapshot().remaining == 23, "save roundtrip preserves skill and remaining allowance")
+	controller.restore_state({"schema": SpecialItemController3D.LEGACY_SCHEMA, "item_id": SpecialItemCatalog.GASOLINE, "fuel_units": 19}, 6)
+	_check(controller.get_snapshot().remaining == 19, "legacy open bottle takes priority over unopened stock")
+	controller.restore_state({"schema": SpecialItemController3D.LEGACY_SCHEMA, "item_id": SpecialItemCatalog.GASOLINE}, 6)
+	_check(controller.get_snapshot().remaining == 25, "legacy remaining sealed stock projects at most one bottle")
+	controller.restore_state({"schema": SpecialItemController3D.LEGACY_SCHEMA, "item_id": SpecialItemCatalog.GRENADE}, 8)
+	_check(controller.get_snapshot().remaining == 1, "legacy grenade stock is capped at one skill use")
+	controller.restore_state({"schema": SpecialItemController3D.LEGACY_SCHEMA, "item_id": SpecialItemCatalog.GRENADE}, 0)
+	_check(controller.get_snapshot().remaining == 0, "depleted legacy slot cannot farm a free throw")
+	controller.restore_state({"schema": "unsupported", "skill_id": SpecialItemCatalog.GRENADE, "remaining": 99})
+	_check(controller.get_snapshot().remaining == 0, "malformed skill state cannot refill a live run")
+	controller.clear_world()
+	_check(controller.get_snapshot().remaining == 0, "floor cleanup does not refill")
+	controller.sync_base_presence(true)
+	_check(controller.get_snapshot().remaining == 25, "confirmed base entry refills profile's selected skill")
+	_at_base = true
+	_check(bool(controller.equip(SpecialItemCatalog.MOLOTOV).success), "base equips molotov")
+	_at_base = false
 	actor.position = Vector3(0, 0, 0)
 	_check(bool(controller.request_use().success), "molotov actual throw")
 	world.advance(0.82)
 	_check(world.fires.is_empty() and world.pending_fires.size() == 1, "molotov ground impact bursts before ignition")
+	var impact_scene := VfxPool3D.create_unpooled(VfxPool3D.FX01_EXPLOSION)
+	var impact_path := impact_scene.scene_file_path if is_instance_valid(impact_scene) else ""
+	if is_instance_valid(impact_scene):
+		impact_scene.free()
 	var impact_seen := false
 	for child: Node in world.get_children():
-		if child is VfxExplosion3D:
+		if child is VfxEffectBase3D and not impact_path.is_empty() and child.scene_file_path == impact_path and child.visible:
 			impact_seen = true
-	_check(impact_seen, "molotov actual impact spawns shared explosion prefab")
+	_check(impact_seen, "molotov impact starts the currently registered shared explosion scene before ignition")
 	world.advance(0.18)
 	_check(world.fires.size() == 1 and float(world.fires[0].radius) == LampFirePatch3D.DEFAULT_RADIUS, "molotov impacts and creates configured fire field")
 	_check(world.fires.size() == 1 and float(world.fires[0].until) - world.clock > 4.6 and float(world.fires[0].until) - world.clock <= 5.0, "molotov lifetime independently remains five seconds")
@@ -176,38 +207,49 @@ func _run() -> void:
 	_check(target.damage_taken == 12, "player/enemy group overlap is deduplicated")
 	world.clear()
 	target.remove_from_group("player_3d")
-	var old_data = BaseManager.data
-	var old_save_path := BaseManager.save_path
-	BaseManager.save_path = "user://special_items_purchase_%s.json" % Time.get_ticks_usec()
-	BaseManager.data = BaseData.new()
-	BaseManager.data.extraction_points = 1000
+	var manager := preload("res://src/base/BaseManager.gd").new()
+	manager.save_path = "user://special_skill_selection_%s.json" % Time.get_ticks_usec()
+	add_child(manager)
+	var legacy_inventory := InventoryModule.new(40)
+	manager.data.extraction_points = 1000
 	for definition: Dictionary in SpecialItemCatalog.definitions():
-		var item := ItemRegistry.get_instance().get_item(str(definition.id))
-		_check(bool(item.get("base_shop_enabled", false)), "99F goods listed " + str(definition.id))
-		var transaction := "verify_special:" + str(definition.id)
-		var before := inventory.get_item_count(str(definition.id))
-		var purchase: Dictionary = BaseManager.purchase_base_shop_item_to_inventory(str(definition.id), inventory, transaction)
-		_check(bool(purchase.get("success", false)) and inventory.get_item_count(str(definition.id)) == before + 1, "99F purchase delivers " + str(definition.id))
-		BaseManager.purchase_base_shop_item_to_inventory(str(definition.id), inventory, transaction)
-		_check(inventory.get_item_count(str(definition.id)) == before + 1, "purchase retry no duplicate " + str(definition.id))
+		var skill := str(definition.id)
+		var item := ItemRegistry.get_instance().get_item(skill)
+		_check(not bool(item.get("base_shop_enabled", true)) and int(item.get("base_buy_price", -1)) == 0, "legacy entity cannot be bought " + skill)
+		var purchase: Dictionary = manager.purchase_base_shop_item_to_inventory(skill, legacy_inventory, "verify_special:" + skill)
+		_check(not bool(purchase.get("success", false)) and legacy_inventory.get_item_count(skill) == 0 and manager.data.extraction_points == 1000, "purchase refusal changes neither inventory nor currency " + skill)
+		var expected_price: int = {SpecialItemCatalog.GRENADE: 30, SpecialItemCatalog.MOLOTOV: 25, SpecialItemCatalog.GASOLINE: 22}[skill]
+		_check(BaseShopService.get_sell_price(item) == expected_price, "legacy resale unchanged " + skill)
 		for role: StringName in [ItemModelFactory3D.MODEL_ROLE_PREVIEW, ItemModelFactory3D.MODEL_ROLE_GROUND]:
-			var model := ItemModelFactory3D.create_model(item, Color.WHITE, role)
-			_check(str(model.get_meta("asset_id", "")) == str(definition.asset_id) and ItemModelFactory3D.count_mesh_instances(model) > 0, "stable model role " + str(definition.id) + " " + str(role))
+			var model := ItemModelFactory3D.create_model(definition, Color.WHITE, role)
+			_check(str(model.get_meta("asset_id", "")) == str(definition.asset_id) and ItemModelFactory3D.count_mesh_instances(model) > 0, "stable model role " + skill + " " + str(role))
 			model.free()
-	BaseManager.data = old_data
-	BaseManager.save_path = old_save_path
-	var slot := SpecialItemEquipmentSlot.new()
-	add_child(slot)
-	slot.configure(controller)
-	var payload := {"source_kind": "inventory", "item": SpecialItemCatalog.get_item(SpecialItemCatalog.GRENADE)}
-	_check(slot._accepts(Vector2.ZERO, payload), "equipment accepts inventory special drag")
-	slot._receive(Vector2.ZERO, payload)
-	_check(controller.item_id == SpecialItemCatalog.GRENADE, "drag actually equips")
-	_check(not slot._accepts(Vector2.ZERO, {"source_kind":"insurance", "item":payload.item}), "insurance cannot alias consumable inventory")
+	var legacy_shelved := false
+	var ordinary_sellable := false
+	for item: Dictionary in ItemRegistry.get_instance().get_merchant_goods(2):
+		legacy_shelved = legacy_shelved or SpecialItemCatalog.contains(str(item.id))
+		ordinary_sellable = ordinary_sellable or str(item.id) == "item_health_potion"
+	_check(not legacy_shelved and ordinary_sellable, "fresh run merchant stock omits only the compatibility supplies")
+	_check(manager.get_special_skill_selection().is_empty(), "old profile requires no eager write")
+	var fixture_actor := Actor.new()
+	add_child(fixture_actor)
+	var saved_controller := SpecialItemController3D.new()
+	fixture_actor.add_child(saved_controller)
+	saved_controller.configure(fixture_actor, Callable(), func() -> bool: return true, manager.get_special_skill_selection, manager.commit_special_skill_selection)
+	manager.force_save_failure_for_test = true
+	_check(saved_controller.equip(SpecialItemCatalog.MOLOTOV).reason == "save_failed" and saved_controller.get_snapshot().skill_id == SpecialItemCatalog.GRENADE and manager.get_special_skill_selection().is_empty(), "injected save failure changes neither memory nor file")
+	_check(not FileAccess.file_exists(manager.save_path), "failed selection did not write")
+	manager.force_save_failure_for_test = false
+	_check(bool(saved_controller.equip(SpecialItemCatalog.MOLOTOV).success), "choice commits through save owner")
+	manager.load_base()
+	_check(manager.get_special_skill_selection() == SpecialItemCatalog.MOLOTOV and manager.data.extraction_points == 1000, "restart restores selection without altering economy")
+	_check(manager.commit_special_skill_selection(SpecialItemCatalog.GASOLINE, "").reason == "revision_conflict", "stale choice cannot overwrite committed loadout")
 	var hud := SpecialItemHUD.new()
 	add_child(hud)
-	hud.configure(controller)
-	_check(str(hud.get_ui_snapshot().item_id) == SpecialItemCatalog.GRENADE, "HUD subscribes to equipped item")
+	hud.configure(saved_controller)
+	_check(hud.get_ui_snapshot().skill_id == SpecialItemCatalog.MOLOTOV and hud.get_ui_snapshot().info == "1/1", "HUD subscribes to charges, not inventory")
+	saved_controller.clear_world()
+	manager.queue_free()
 	for asset_id: StringName in [VfxPool3D.FX01_SPECIAL_FIRE, VfxPool3D.FX01_SPECIAL_OIL, VfxPool3D.FX01_SPECIAL_BLAST]:
 		var effect := VfxPool3D.create_unpooled(asset_id)
 		add_child(effect)

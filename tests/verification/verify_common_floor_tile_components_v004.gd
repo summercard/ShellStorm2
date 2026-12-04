@@ -1,5 +1,6 @@
 extends Node
-## 战局区块通用组件库 v004 · 09 地板组件（floor_tile_5m）契约验收（无渲染）。
+## 战局区块通用组件库 09 地板组件（floor_tile_5m）契约验收（无渲染）。
+## 文件名沿用 v004 批次号；本脚本覆盖 v004 起的几何口径，v005 只把底板 4.94→5.00（缝 0.06→0）。
 ##
 ## v003 版盯的是「结构件本身」；v004 把 entry_safe_room v006 的砖面装饰
 ## （压边 / 拼缝 / 标识 / 检修格栅 / 方形检修盖）并进了组件，所以除了复核
@@ -9,7 +10,7 @@ extends Node
 ##
 ## 四件事任意一条不成立即退出码非 0：
 ##   1. 原点契约：底面中心（Godot 底面 Y=0、XZ 居中）—— 替换资产时的唯一定位基准。
-##   2. 几何口径：footprint 4.94m × 4.94m；可视顶面 = visual_bounds_size_m.y；
+##   2. 几何口径：footprint 5.00m × 5.00m（v005 起铺满整格）；可视顶面 = visual_bounds_size_m.y；
 ##      结构顶面 = thickness（= 碰撞盒厚）。
 ##   3. 内嵌碰撞按结构不按美术（collision_owner = self）。
 ##   4. 场景自报的 visual_bounds_size_m 与实测包围盒一致。
@@ -19,21 +20,21 @@ extends Node
 
 const PALETTE_PATH := "res://assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png"
 const EPS := 0.0015
-const VERSION := "v004"
+const VERSION := "v005"
 const RUNTIME_DIR := "res://assets/art/environments/tower_zones/battle/runtime/common_components/floor_tile_5m"
 
 const CASES := [
 	{
 		"slug": "floor_tile_r01_c01",
 		"asset_id": "ENV-BATTLE-COMMON-FLOOR-TILE-R01-C01",
-		"footprint": 4.94,
+		"footprint": 5.0,
 		"thickness": 0.056,
 		"visual_thickness": 0.083,
 	},
 	{
 		"slug": "floor_tile_r01_c02",
 		"asset_id": "ENV-BATTLE-COMMON-FLOOR-TILE-R01-C02",
-		"footprint": 4.94,
+		"footprint": 5.0,
 		"thickness": 0.081,
 		"visual_thickness": 0.0852,
 	},
@@ -42,10 +43,11 @@ const CASES := [
 ## 本组件沿用 L 型转角 v005 包装的写法，顺带确认该包装仍可解析。
 const REFERENCE_L_CORNER := "res://assets/art/environments/base_facility_3d/runtime/env_base99_corner_l_5m/env_base99_corner_l_5m_root_top3d.tscn"
 
-## 运行时塔楼楼板口径（TowerFloorStage3D 常量），用于断言"缝"是刻意值而非误差。
+## 运行时塔楼楼板口径（TowerFloorStage3D 常量）。v005 起底板铺满整格，
+## 缝隙口径为 0（v004 及以前是 4.94m 底板 + 0.06m 缝）。
 const RUNTIME_GRID_UNIT := 5.0
 const RUNTIME_FLOOR_THICKNESS := 0.30
-const EXPECTED_TILE_GAP := 0.06
+const EXPECTED_TILE_GAP := 0.0
 
 
 func _ready() -> void:
@@ -53,7 +55,7 @@ func _ready() -> void:
 	print("=== battle common floor tile component contract (%s) ===" % VERSION)
 	if load(REFERENCE_L_CORNER) == null:
 		failures.append("L 型转角 v005 包装无法解析，地板组件继承的包装写法已失效")
-	if not _near(RUNTIME_GRID_UNIT - 4.94, EXPECTED_TILE_GAP):
+	if not _near(RUNTIME_GRID_UNIT - 5.0, EXPECTED_TILE_GAP):
 		failures.append("地砖留缝口径漂移：期望 %.3fm" % EXPECTED_TILE_GAP)
 	for case in CASES:
 		await _check_case(case, failures)
@@ -96,7 +98,7 @@ func _check_metadata(inst: Node3D, case: Dictionary, failures: Array[String]) ->
 	_expect_meta(inst, slug, "forward_axis", "-Z", failures)
 	_expect_meta(inst, slug, "collision_owner", "self", failures)
 	_expect_meta(inst, slug, "collision_policy", "embedded_box_bottom_center", failures)
-	_expect_meta(inst, slug, "supersedes", "v003", failures)
+	_expect_meta(inst, slug, "supersedes", "v004", failures)
 	# 地板把「整层拼装口径」放在 runtime_floor_composition，绝不能占用基线键 runtime_instantiation。
 	_expect_meta(inst, slug, "runtime_instantiation", "per_instance_prefab", failures)
 	_expect_meta(inst, slug, "runtime_floor_composition", "multi_mesh_ab_chessboard", failures)

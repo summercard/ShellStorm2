@@ -142,13 +142,13 @@ func _verify_runtime_provider(failures: Array[String]) -> void:
 		await get_tree().process_frame
 
 	var indicator := dungeon.get_node_or_null("HUD/OffscreenEnemyIndicator3D") as OffscreenEnemyIndicator3D
-	_expect(indicator != null, "HUD 下没有装屏幕外指示箭头层", failures)
-	if indicator != null:
-		_expect(
-			indicator.z_index == 110,
-			"箭头层层级不是 110（会与小地图/暗角的遮挡关系错位）：%d" % indicator.z_index,
-			failures
-		)
+	# 2026-12-02 主人要求隐藏：战局不再安装这一层（Dungeon3D.OFFSCREEN_ENEMY_INDICATOR_ENABLED=false）。
+	# 所以这里断言「必须没有节点」；下面的取数口规则照旧验收，与画不画箭头无关。
+	_expect(
+		indicator == null,
+		"战局仍安装了屏幕外指示箭头层（主人要求隐藏）",
+		failures
+	)
 
 	var enemies := await _enter_first_room_with_live_enemies(dungeon)
 	_expect(enemies.size() >= 1, "没有找到任何「已进入房间的活怪」，取数口无法验证", failures)

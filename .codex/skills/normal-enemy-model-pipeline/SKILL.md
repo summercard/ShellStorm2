@@ -18,7 +18,8 @@ agent_created: true
 
 - 适用：普通怪 7 类原型的 3D 表现包 —— 视觉 GLB、runtime PackedScene、表现脚本、动作母版、12 态 → 6 剪辑映射、玩法侧接线、账本行转正。
 - 不适用：精英与 Boss（有 `configure_elite_content()` / `configure_boss_content()` 显式挂载函数，走 `game-character-model-pipeline`）；武器走 `game-weapon-model-pipeline`；道具走 `game-prop-model-pipeline`；场景与设施走环境 / 设施两套 skill。
-- 表现包只提供视觉与动作。AI、生命、伤害、掉落、碰撞与刷怪全部归 `Enemy3D`，本链路一行都不改。
+- 表现包只提供视觉与动作。AI、生命、伤害、掉落、碰撞与刷怪全部归 `Enemy3D`，本链路不改玩法。
+- **硬门禁**：按 `docs/v0.1/16.1_角色美术制作与动作导入流程.md` 的「NPC 与怪物骨骼蒙皮硬规则」，所有普通怪（含 CRT）使用模型／动作双 Blend、骨骼动画与有效蒙皮；刚性活动件也绑骨。不得交付本体节点动画、程序节点姿势，或用形态键替代骨骼动作。存量 CRT 是待迁移项，不是新接入样板。具体状态和剪辑以本怪当前契约及正式消费者为准，下文 12 态／6 剪辑不是所有怪的统一动作配额。
 
 ## 一句话链路
 
@@ -153,6 +154,7 @@ assets/art/enemies/normal_enemy_3d/<logic_id>/
   - 攻击前摇 → 命中边界采样连续；死亡立即退组、不被压扁、按表现时长回收；
   - 精英带 `is_elite` 时**不叠加**普通怪表现。
 - 跑法：`--headless --path . res://tests/verification/<场景>.tscn`，再 grep `*_OK` + `ERROR`；**不看裸退出码**。
+- 在正式消费者中断言活动网格实际由 `Skeleton3D` 与 `Skin` 驱动；对无有效蒙皮及本体节点轨道做负向对照。按正式关卡同屏编成测真实渲染，分开记录整批生成峰值与战斗稳态 CPU/GPU、P95/P99；不以单怪或无头通过代替。
 - 纪律：新断言必须做一次**反向对照**（改坏 → 变红 → 还原）。
 - 坑：语义失败标记多由 `printerr()` 打、**无 `ERROR:` 前缀**，`grep '^ERROR'` 会漏 —— 先找自打标记，再数 ERROR。
 

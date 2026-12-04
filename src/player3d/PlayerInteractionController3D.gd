@@ -35,7 +35,13 @@ const DOT_EXCLUDED_PROVIDER_SCRIPTS := [
 var player: Player3D
 var _focused_provider: Node
 var _focused_candidate: Dictionary = {}
-## provider instance_id → InteractionDot3D。常驻圆点由控制器统一创建与驱动。
+## 常驻圆点表。键 = `"<provider instance_id>:<anchor index>"`。
+##
+## 2026-12-02 起一个 provider 可以挂**多个**圆点：门要在两侧各放一个
+## （业主：「如果是陷进门里头的话，就在门的两边一边放一个」）。
+## 锚点由 provider 的**可选**接口 `get_interaction_dot_anchors() -> Array[Vector3]` 给出；
+## 没实现就退回旧的单锚点 `get_interaction_dot_anchor()`，行为与改动前逐字一致。
+## 索引 0 是该 provider 的主圆点，`get_interaction_dot_snapshot()` 只报它。
 var _dots: Dictionary = {}
 
 
@@ -214,6 +220,7 @@ func _can_player_interact() -> bool:
 # 控制器是唯一知道「谁可交互、谁被聚焦、距离多远、按 e 能做什么」的地方，所以圆点
 # 也在这里统一创建与驱动：provider 只按需暴露三个可选接口，不实现也能得到一个默认圆点。
 #   get_interaction_dot_anchor() -> Vector3    圆点世界锚点（缺省：原点上方）
+#   get_interaction_dot_anchors() -> Array[Vector3]  多圆点锚点（可选，覆盖上面那条）
 #   is_interaction_dot_visible() -> bool       圆点是否该常驻显示（缺省：true）
 #   get_interaction_progress() -> Dictionary   {"active": bool, "progress": float}
 # 圆点主色**不在这里分派**：全场是同一个白点，见 InteractionDot3D.DOT_COLOR。
@@ -227,56 +234,89 @@ func _sync_interaction_dots(delta: float) -> void:
 		return
 	# 暂停时停住动画时间，但位置与可见性继续跟随，暂停画面里圆点不会「卡在半空」。
 	var step := 0.0 if tree.paused else delta
-	var live_ids := {}
+	var live_keys := {}
 	for value in tree.get_nodes_in_group(PROVIDER_GROUP):
 		var provider := value as Node
 		if not _provider_is_eligible(provider) or not _provider_uses_dot(provider):
 			continue
-		var id := provider.get_instance_id()
-		live_ids[id] = true
-		var dot := _ensure_dot(provider, id)
-		if dot == null:
+		var anchors := _dot_anchors(provider)
+		if anchors.is_empty():
 			continue
-		var anchor := _dot_anchor(provider)
-		(dot as Node3D).global_position = anchor
-		# 距离 →（尺寸档, 清晰度）的映射只有一处实现：圆点脚本里的两个 static。
-		# 控制器曾自己抄一份算式，两处口径一旦漂移，「走近才变大」会静默失效 ——
-		# 画面看着还行，数字却对不上。故收回成一个真源。
-		var distance := player.global_position.distance_to(anchor)
-		dot.call("set_approach_from_distance", distance)
-		var clarity := INTERACTION_DOT_SCRIPT.clarity_for_distance(distance)
-		dot.call("set_visible_state", _dot_should_show(provider))
+		var id := provider.get_instance_id()
+		var show := _dot_should_show(provider)
+		var focused := provider == _focused_provider
+		# 按键牌的功能词只在被聚焦的那个 provider 上显示；其余清空，
+		# 免得残留上一句文案（聚焦量平滑衰减期间牌子上会挂着旧词）。
+		var prompt_text := str(_focused_candidate.get("prompt", "")) if focused else ""
+		# 读条进度是 provider 级状态，一次取出喂给它的每个圆点。
+		var progress_active := false
+		var progress_value := 0.0
 		if provider.has_method("get_interaction_progress"):
 			var progress := provider.call("get_interaction_progress") as Dictionary
-			dot.call(
-				"set_progress",
-				bool(progress.get("active", false)),
-				float(progress.get("progress", 0.0))
-			)
-		# 按键牌的功能词只在被聚焦的那个圆点上显示；其余圆点清空，
-		# 免得残留上一句文案（聚焦量平滑衰减期间牌子上会挂着旧词）。
-		var prompt_text := ""
-		if provider == _focused_provider:
-			prompt_text = str(_focused_candidate.get("prompt", ""))
-		dot.call("set_prompt", prompt_text)
-		dot.call("update_state", clarity, provider == _focused_provider, step)
-	_prune_dots(live_ids)
+			progress_active = bool(progress.get("active", false))
+			progress_value = float(progress.get("progress", 0.0))
+		for index in range(anchors.size()):
+			var key := _dot_key(id, index)
+			live_keys[key] = true
+			var dot := _ensure_dot(provider, key, index)
+			if dot == null:
+				continue
+			var anchor: Vector3 = anchors[index]
+			(dot as Node3D).global_position = anchor
+			# 距离 →（尺寸档, 清晰度）的映射只有一处实现：圆点脚本里的两个 static。
+			# 控制器曾自己抄一份算式，两处口径一旦漂移，「走近才变大」会静默失效 ——
+			# 画面看着还行，数字却对不上。故收回成一个真源。
+			var distance := player.global_position.distance_to(anchor)
+			dot.call("set_approach_from_distance", distance)
+			var clarity := INTERACTION_DOT_SCRIPT.clarity_for_distance(distance)
+			dot.call("set_visible_state", show)
+			dot.call("set_progress", progress_active, progress_value)
+			dot.call("set_prompt", prompt_text)
+			dot.call("update_state", clarity, focused, step)
+	_prune_dots(live_keys)
 
 
-## 让某个 provider 的圆点播一次放大脉冲。已在读条中的对象不必调用 ——
+## provider 的圆点锚点表。多锚点接口优先；没实现就退回旧的单锚点。
+##
+## 返回的数组顺序有意义：索引 0 是主圆点（快照/脉冲的默认对象）。
+func _dot_anchors(provider: Node) -> Array[Vector3]:
+	if provider.has_method("get_interaction_dot_anchors"):
+		var raw: Variant = provider.call("get_interaction_dot_anchors")
+		if raw is Array:
+			var valid: Array[Vector3] = []
+			for item in raw:
+				if item is Vector3 and (item as Vector3).is_finite():
+					valid.append(item)
+			if not valid.is_empty():
+				return valid
+	var single: Array[Vector3] = [_dot_anchor(provider)]
+	return single
+
+
+func _dot_key(id: int, index: int) -> String:
+	return "%d:%d" % [id, index]
+
+
+## 让某个 provider 的所有圆点播一次放大脉冲。已在读条中的对象不必调用 ——
 ## 进度环触顶时圆点会自己触发。
 func pulse_dot(provider: Node) -> void:
 	if provider == null or not is_instance_valid(provider):
 		return
-	var dot: Variant = _dots.get(provider.get_instance_id())
-	if dot != null and is_instance_valid(dot):
-		(dot as Node).call("play_confirm_pulse")
+	var id := provider.get_instance_id()
+	for key in _dots.keys():
+		if not str(key).begins_with("%d:" % id):
+			continue
+		var dot: Variant = _dots.get(key)
+		if dot != null and is_instance_valid(dot):
+			(dot as Node).call("play_confirm_pulse")
 
 
+## 主圆点（索引 0）的快照。多锚点 provider 的其余圆点不在这里报 ——
+## 它们与主圆点除世界坐标外全部同源，验收也不需要第二份。
 func get_interaction_dot_snapshot(provider: Node) -> Dictionary:
 	if provider == null or not is_instance_valid(provider):
 		return {}
-	var dot: Variant = _dots.get(provider.get_instance_id())
+	var dot: Variant = _dots.get(_dot_key(provider.get_instance_id(), 0))
 	if dot == null or not is_instance_valid(dot):
 		return {}
 	return (dot as Node).call("get_snapshot") as Dictionary
@@ -286,33 +326,33 @@ func get_interaction_dot_count() -> int:
 	return _dots.size()
 
 
-func _ensure_dot(provider: Node, id: int) -> Node:
+func _ensure_dot(provider: Node, key: String, index: int) -> Node:
 	# provider 被 free 时圆点作为子节点一并释放，字典里可能留下悬垂引用，
 	# 所以先取 Variant 判定有效性 —— 直接 `as Node` 转换已释放对象会报 cast 错误。
-	var existing: Variant = _dots.get(id)
+	var existing: Variant = _dots.get(key)
 	if existing != null and is_instance_valid(existing):
 		return existing as Node
 	# 用 preload + Node/动态调用，而不是全局类名类型标注：新增的 class_name 在
 	# .godot/global_script_class_cache.cfg 刷新前用全局名会 parse error（同
 	# LevelPlanValidator 的处理）。
 	var dot := INTERACTION_DOT_SCRIPT.new() as Node
-	dot.name = "InteractionDot3D"
+	dot.name = "InteractionDot3D" if index == 0 else "InteractionDot3D_%d" % (index + 1)
 	provider.add_child(dot)
-	_dots[id] = dot
+	_dots[key] = dot
 	return dot
 
 
-func _prune_dots(live_ids: Dictionary) -> void:
+func _prune_dots(live_keys: Dictionary) -> void:
 	var stale: Array = []
-	for id in _dots.keys():
-		if live_ids.has(id):
+	for key in _dots.keys():
+		if live_keys.has(key):
 			continue
-		var dot: Variant = _dots.get(id)
+		var dot: Variant = _dots.get(key)
 		if dot != null and is_instance_valid(dot):
 			(dot as Node).queue_free()
-		stale.append(id)
-	for id in stale:
-		_dots.erase(id)
+		stale.append(key)
+	for key in stale:
+		_dots.erase(key)
 
 
 func _dot_anchor(provider: Node) -> Vector3:
