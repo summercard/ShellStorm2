@@ -4,6 +4,7 @@ extends Resource
 const SAVE_VERSION := "2.0"
 const TimeDomain = preload("res://src/core/WorldTimeDomain.gd")
 const MainStoryProgress = preload("res://src/narrative/MainStoryProgress.gd")
+const CHARACTER_PROGRESSION_KEY := "character_progression"
 
 var total_runs: int = 0
 var successful_extractions: int = 0
@@ -80,6 +81,10 @@ var base_energy_last_synced_game_seconds: float = 0.0
 # 角色外观只保存合法的表现层装配 ID；不保存碰撞、武器或战斗状态。
 var avatar_customization: Dictionary = {}
 
+# Opaque optional child. An absent key and an explicit malformed payload must
+# round-trip distinctly even when no progression runtime is assembled.
+var _character_progression_record: Dictionary = {}
+
 # 下一局预选命运卡片（格式：{card_id, card_name, card_type, card_rarity, description, tags, effect, visual}）
 var pending_fate_card: Dictionary = {}
 
@@ -132,8 +137,12 @@ var narrative_history: Dictionary = {}
 # 主线3.1-3.3永久事实。钥匙状态只允许 acquired/deposited，不进入普通库存。
 var main_story: Dictionary = MainStoryProgress.default_state()
 
+func get_character_progression_record() -> Dictionary:
+	return _character_progression_record.duplicate(true)
+
+
 func _to_dict() -> Dictionary:
-	return {
+	var payload := {
 		"save_version": SAVE_VERSION,
 		"total_runs": total_runs,
 		"successful_extractions": successful_extractions,
@@ -191,6 +200,9 @@ func _to_dict() -> Dictionary:
 		"narrative_history": narrative_history,
 		"main_story": MainStoryProgress.normalize_state(main_story),
 	}
+	if _character_progression_record.has("value"):
+		payload[CHARACTER_PROGRESSION_KEY] = get_character_progression_record()["value"]
+	return payload
 
 static func from_dict(d: Dictionary) -> BaseData:
 	var data := BaseData.new()
@@ -264,6 +276,8 @@ static func from_dict(d: Dictionary) -> BaseData:
 		)
 	if d.has("avatar_customization") and d["avatar_customization"] is Dictionary:
 		data.avatar_customization = (d["avatar_customization"] as Dictionary).duplicate(true)
+	if d.has(CHARACTER_PROGRESSION_KEY):
+		data._character_progression_record = {"value": d[CHARACTER_PROGRESSION_KEY]}.duplicate(true)
 	if d.has("pending_fate_card"): data.pending_fate_card = d["pending_fate_card"]
 	# Filter only retired item records, never weapon template fields or other owned equipment.
 	if d.get("pending_loadout_items") is Array: data.pending_loadout_items = ItemRegistry.without_retired_items(d["pending_loadout_items"])

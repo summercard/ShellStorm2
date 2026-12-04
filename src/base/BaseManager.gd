@@ -236,6 +236,17 @@ func get_profile_snapshot() -> Dictionary:
 	return data._to_dict().duplicate(true) if data != null else {}
 
 
+## Read-only boundary: preserve the distinction between missing and unrecognized.
+## Do not load/migrate or save a profile merely to answer a progression query.
+func get_character_progression_snapshot() -> Dictionary:
+	if data == null:
+		return {"ok": false, "code": "profile_unavailable"}
+	var record := data.get_character_progression_record()
+	record["ok"] = true
+	record["present"] = record.has("value")
+	return record
+
+
 func get_avatar_customization_snapshot() -> Dictionary:
 	_ensure_data()
 	return data.avatar_customization.duplicate(true) if data != null else {}
