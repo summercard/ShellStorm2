@@ -6,6 +6,7 @@
 
 | FeatureID | 上游 → Owner → 下游/交接 | 解耦跟踪 | 设计文档与事实状态 | 待补的关系/文档工作 | 优先级 | 跟进状态 |
 |---|---|---|---|---|---|---|
+| TALENT-PROGRESSION | 受控事实 → `RunExperienceLedger` → `ProgressionService` → 窄候选；档案由 `BaseManager` 透传；行动桥持冻结效果 | 领域可独立，正式接入未启用 | [经验与天赋 r5](design/经验与天赋系统设计.md)；99 点／120 格；已验内存候选和只读档案 | 核定 XP、死亡与弃局，验收存档并发后接正式写入、基地加点、实战效果与技能资格 | P1 | 施工中 |
 | PLAYER-STATE | 输入/伤害 → Player3D状态 → Avatar/HUD/存档 | 局部独立 | 独立设计待补/待审；03主设计已定位；原因码待补 | 写清状态变化原因、动作采样与快照字段 | P2 | 待处理 |
 | PLAYER-INTERACT | 玩家输入/空间查询 → InteractionController → 门/设施命令 | 链路清楚 | 独立设计待补/待审；03主设计已定位；正式仲裁已实装 | 列设施拒绝码与 Tower 适配边界 | P1 | 待处理 |
 | PLAYER-LIGHT | 物品使用 → Flashlight/Vision → 可见性/电量UI | 局部独立 | 独立设计待补/待审；03/15.1已定位；基地供电目标另列 | 对齐电池ID、耗能单位、存档与基地恢复交接 | P2 | 待处理 |
@@ -40,7 +41,7 @@
 | UI-HUD | 玩家/战局快照 → HUDPresenter → HUD/地图/模态 | 局部独立 | 独立设计页已补；04 §20.1已限定HUDPresenter只拥有武器栏只读投影与模型替换命令，不代表整套HUD解耦 | 生命/金币/地图/快捷栏及模态命令仍由场景编排；逐域只读快照和真实渲染待补 | P1 | 文档已标缺口/功能待修 |
 | VFX-POOL | 战斗效果ID → VfxPool3D → Prefab/回收 | 局部独立 | 独立设计待补/待审；14.6已定位；旧池兼容链仍在 | 清点explosion旧入口、统一借还事件及资源版本 | P2 | 待处理 |
 | AUDIO-MUSIC | 领域事实/场景ID → AudioManager/MusicManager → SoundSet/CueProfile/声音总线 | 局部独立 | 108组166条SFX；七类枪种独立声音、天台风/户外鸟/四类脚步/真实设备/灯开关/楼梯回声已接，Windows输出与无头专项通过；音乐和音效生命周期继续分开 | 统一设置、更多领域触发、人工混音听感与Android待验；[本次证据](development/2026-10-19_world_audio_runtime.md) | P1 | 部分实现/人工与移动端待验 |
-| GRAPHICS-POSTFX | 画质设置 → GraphicsSettingsManager/PostfxOverlay → 画面 | 关系待收口 | 独立设计页已补；13.1独立主设计已补，分清正式cfg、临时覆盖、Overlay Shader和调参JSON | 写盘结果/回滚、UI污染与真实渲染/设备预算待验；旧7/9差异不因文档自动关闭 | P1 | 文档已对齐/功能待验 |
+| GRAPHICS-POSTFX | 画质设置 → GraphicsSettingsManager/PostfxOverlay → 画面 | 关系待收口 | [13.1](13.1_技术施工_画质设置与后处理.md)区分正式 cfg、临时覆盖、Overlay Shader 和调参 JSON；桌面默认 MSAA 2×、旧 TAA 配置兼容与移动世界 UI 实渲已验 | 写盘结果／回滚、其他 UI 后处理污染与设备预算待验；整体状态不提升 | P1 | 文档已对齐/功能待验 |
 | PERFORMANCE-RUNTIME | 场景/设置指标 → RuntimePerformanceManager → 预算/诊断 | 链路清楚 | 独立设计待补/待审；13/11已定位；当前预算红 | 对齐真实GPU、节点、尖峰和长测证据口径 | P1 | 待处理 |
 | TRAINING-RANGE | 只读蓝图 → TrainingRange3D → 会话统计/退出 | 独立 | 独立设计待补/待审；11.1独立设计完整；1.0已完成 | 新增能力另立修订，不将训练状态写入正式档 | 维护 | 持续维护 |
 | ASSET-PIPELINE | 设计/Blend → 9域账本/GLB/Prefab → 正式场景 | 局部独立 | 独立设计待补/待审；10/10.1/16.1及账本说明已定位；拉取后410/0已核对 | 持续记录共享资产单账、稳定路径、源/运行版对应 | P2 | 待处理 |

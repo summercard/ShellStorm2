@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.1.0",
-  "updated_at": "2026-12-03",
+  "updated_at": "2026-12-05",
   "source_index": "docs/v0.1/MODULE_INDEX.md",
   "note": "功能级机器可追溯真源；Owner 表示当前状态事实所有者，不等于完成度或人员分工。",
   "features": [
@@ -2015,7 +2015,8 @@
         "docs/v0.1/development/2026-09-24_design_contract_backfill.md",
         "docs/v0.1/development/2026-11-02_camera_damage_defeat_feedback.md",
         "docs/v0.1/development/2026-11-02_feedback_revision.md",
-        "docs/v0.1/development/2026-11-29_scene_color_grading.md"
+        "docs/v0.1/development/2026-11-29_scene_color_grading.md",
+        "docs/v0.1/development/CHANGELOG.md"
       ],
       "verification": [
         {
@@ -2453,6 +2454,24 @@
         }
       ],
       "status": "complete"
+    },
+    {
+      "feature_id": "TALENT-PROGRESSION",
+      "module_id": "PROGRESSION",
+      "owner": "RunExperienceLedger (pending XP) / ProgressionService (rule orchestration) / BaseManager (profile)",
+      "design_docs": [
+        "docs/v0.1/design/经验与天赋系统设计.md"
+      ],
+      "development_records": [
+        "docs/v0.1/development/CHANGELOG.md"
+      ],
+      "verification": [
+        {"kind": "scene", "id": "verify_progression_domain", "suite": "core"},
+        {"kind": "scene", "id": "verify_progression_save_transactions", "suite": "core"},
+        {"kind": "command", "path": "scripts/run_progression_domain_qa.py", "args": []},
+        {"kind": "command", "path": "scripts/check_domain_boundaries.py", "args": ["--self-test"]}
+      ],
+      "status": "development"
     },
     {
       "feature_id": "SPECIAL-ITEMS",
