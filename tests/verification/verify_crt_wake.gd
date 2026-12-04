@@ -4,6 +4,8 @@ const ENEMY := preload("res://assets/art/enemies/enemy_3d/enm_ecosystem_kit_root
 const KINDS := ["crt_lasher", "crt_shooter", "crt_orb", "interferer_a", "interferer_b", "interferer_c"]
 const SINGLE_SCREEN := ["crt_lasher", "crt_shooter"]
 const FORMAL_BONES := {"crt_lasher": 32, "crt_shooter": 32, "crt_orb": 59, "interferer_a": 73, "interferer_b": 73, "interferer_c": 73}
+# Production LOD0 geometry: count the actual imported surfaces rather than the source manifest.
+const FORMAL_TRIANGLES := {"crt_lasher": 2022, "crt_shooter": 2022, "crt_orb": 7935, "interferer_a": 7645, "interferer_b": 7645, "interferer_c": 7645}
 const CRT_ART := "res://assets/art/enemies/normal_enemy_3d/"
 const PAIR_BREAK_GLTF := CRT_ART + "crt_lasher/components/enm_crt_lasher_death.glb"
 const ORB_BREAK_GLTF := CRT_ART + "crt_orb/components/enm_crt_orb_death.glb"
@@ -75,13 +77,25 @@ func _verify_formal_asset(unit: Enemy3D, kind: String) -> void:
 		return
 	var meshes := model.find_children("*", "MeshInstance3D", true, false)
 	check(not meshes.is_empty() and (kind in SINGLE_SCREEN or meshes.size() == 3), "%s keeps the formal live meshes" % kind)
+	var triangles := 0
+	var valid_topology := not meshes.is_empty()
 	for mesh: MeshInstance3D in meshes:
 		check(mesh.mesh != null and mesh.skin != null and mesh.skin.get_bind_count() > 0 and mesh.get_node_or_null(mesh.skeleton) == skeleton
 			and mesh.mesh.get_blend_shape_count() == 0, "%s/%s has an actual bound Skin and no morphs" % [kind, mesh.name])
-		if mesh.mesh != null:
-			for surface in mesh.mesh.get_surface_count():
-				var format: int = mesh.mesh.surface_get_format(surface)
-				check(bool(format & Mesh.ARRAY_FORMAT_BONES) and bool(format & Mesh.ARRAY_FORMAT_WEIGHTS), "%s/%s/%d contains weights and joint indices" % [kind, mesh.name, surface])
+		var geometry := mesh.mesh as ArrayMesh
+		if geometry == null:
+			valid_topology = false
+			continue
+		for surface in geometry.get_surface_count():
+			var format := geometry.surface_get_format(surface)
+			check(bool(format & Mesh.ARRAY_FORMAT_BONES) and bool(format & Mesh.ARRAY_FORMAT_WEIGHTS), "%s/%s/%d contains weights and joint indices" % [kind, mesh.name, surface])
+			var arrays := geometry.surface_get_arrays(surface)
+			var vertex_count: int = arrays[Mesh.ARRAY_VERTEX].size()
+			var index_count := 0 if arrays[Mesh.ARRAY_INDEX] == null else (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
+			var corners := index_count if index_count > 0 else vertex_count
+			valid_topology = valid_topology and geometry.surface_get_primitive_type(surface) == Mesh.PRIMITIVE_TRIANGLES and corners > 0 and corners % 3 == 0
+			triangles += floori(corners / 3.0)
+	check(valid_topology and triangles == FORMAL_TRIANGLES[kind], "%s LOD0 triangle contract: actual=%d expected=%d" % [kind, triangles, FORMAL_TRIANGLES[kind]])
 	var authored := Array(anim.get_animation_list())
 	authored.erase("RESET")
 	check(authored.size() == FORMAL_CLIPS.size(), "%s has eight authored body clips excluding RESET: %s" % [kind, authored])

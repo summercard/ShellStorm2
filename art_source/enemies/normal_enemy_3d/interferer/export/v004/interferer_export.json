@@ -1,13 +1,13 @@
 {
-  "optimized_blend": "enm_interferer_optimized_v003.blend",
-  "optimized_blend_sha256": "ee0068f3cfb1c9e491c7eb2ff2e656b7565b1af1755bbdf8c49d440ca916aaa0",
+  "optimized_blend": "enm_interferer_optimized_v004.blend",
+  "optimized_blend_sha256": "53a2535d0a50c52d681f7210ad9011c893fc5004b0710de7892f0de0aafb427f",
   "sampling_hz": 96,
   "exported": {
     "a": {
       "glb": "enm_interferer_a_wake.glb",
-      "glb_sha256": "22fdfc4273cceb0cba5ff9ddadda83f499e3adb6503a2251db3271fddad52d57",
-      "glb_bytes": 3335996,
-      "triangles": 8713,
+      "glb_sha256": "fe93efe0de722dbdeaf4693b39e3a56ad4fe68b61c628ce256061ebeed0434aa",
+      "glb_bytes": 3224128,
+      "triangles": 7645,
       "meshes": 3,
       "surfaces": 6,
       "duration_s": {
@@ -97,13 +97,15 @@
           "embedded_bytes": 319541,
           "embedded_sha256": "bc684a8accffc5b519ff5f8c29b64c456dbc39ca85607e16c27b1bf398ad6dda"
         }
-      ]
+      ],
+      "runtime_path": "assets/art/enemies/normal_enemy_3d/interferer/components/enm_interferer_a_wake.glb",
+      "previous_runtime_sha256": "22fdfc4273cceb0cba5ff9ddadda83f499e3adb6503a2251db3271fddad52d57"
     },
     "b": {
       "glb": "enm_interferer_b_wake.glb",
-      "glb_sha256": "3701f32ec990ccdcbbed2a505623fe208cf582864bf612096c7f94550e194515",
-      "glb_bytes": 3332840,
-      "triangles": 8713,
+      "glb_sha256": "8c7e712c5399e5aca354da4d91ea3c6673f4655f2fac814109067f5efd77bdd0",
+      "glb_bytes": 3220972,
+      "triangles": 7645,
       "meshes": 3,
       "surfaces": 6,
       "duration_s": {
@@ -193,13 +195,15 @@
           "embedded_bytes": 316433,
           "embedded_sha256": "7788a664f7b707ea6b527c8bd55415aefce24c98d554fa2fc39cbcc172f3bd7b"
         }
-      ]
+      ],
+      "runtime_path": "assets/art/enemies/normal_enemy_3d/interferer/components/enm_interferer_b_wake.glb",
+      "previous_runtime_sha256": "3701f32ec990ccdcbbed2a505623fe208cf582864bf612096c7f94550e194515"
     },
     "c": {
       "glb": "enm_interferer_c_wake.glb",
-      "glb_sha256": "048374f8a0e5791c861f6a638e97f190dbc7ef2600fe067f41aab025b9acefa6",
-      "glb_bytes": 3355188,
-      "triangles": 8713,
+      "glb_sha256": "4ee8e0d10fbc0b0bae70660dc32bb4b46d7e6c9158e72ca8c47719316e3e1f86",
+      "glb_bytes": 3243320,
+      "triangles": 7645,
       "meshes": 3,
       "surfaces": 6,
       "duration_s": {
@@ -289,7 +293,9 @@
           "embedded_bytes": 338781,
           "embedded_sha256": "7a316846bf20c90e2b84b9c19a1044cd8d38fd60ce13323e8f1a29b61ea9686e"
         }
-      ]
+      ],
+      "runtime_path": "assets/art/enemies/normal_enemy_3d/interferer/components/enm_interferer_c_wake.glb",
+      "previous_runtime_sha256": "048374f8a0e5791c861f6a638e97f190dbc7ef2600fe067f41aab025b9acefa6"
     }
   }
 }

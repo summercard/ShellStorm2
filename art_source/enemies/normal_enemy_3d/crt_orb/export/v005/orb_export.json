@@ -1,13 +1,13 @@
 {
-  "optimized_blend": "enm_crt_orb_optimized_v004.blend",
-  "optimized_blend_sha256": "14e4700d2680e4af324924a38b83f9fe2190c020ba22ed4a07c2c0e8f7b92997",
+  "optimized_blend": "enm_crt_orb_optimized_v005.blend",
+  "optimized_blend_sha256": "7d15a10755108451babe4527cba6f3932edc4c9a33c968a7033b4dcba4cd4cd2",
   "sampling_hz": 96,
   "exported": {
     "orb": {
       "glb": "enm_crt_orb_wake.glb",
-      "glb_sha256": "b630db1d21fef25c057864f3df10d8db8e52cf1fd572352e5943404569e4ef36",
-      "glb_bytes": 2161808,
-      "triangles": 8695,
+      "glb_sha256": "8c69a9d148a95b862c70bc5380122b42022859e0bf95d37e0cdf93696242242d",
+      "glb_bytes": 2091100,
+      "triangles": 7935,
       "meshes": 3,
       "surfaces": 9,
       "duration_s": {
@@ -147,7 +147,9 @@
           "embedded_bytes": 44522,
           "embedded_sha256": "a75e59b722dc19bded9246d42b95035ce075648e91da4e2bc984417adf7b3cb2"
         }
-      ]
+      ],
+      "runtime_path": "assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_wake.glb",
+      "previous_runtime_sha256": "b630db1d21fef25c057864f3df10d8db8e52cf1fd572352e5943404569e4ef36"
     }
   }
 }

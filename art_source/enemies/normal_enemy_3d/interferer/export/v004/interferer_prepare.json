@@ -7,23 +7,23 @@
     "art_source\\enemies\\normal_enemy_3d\\interferer\\crt_interferer_b.png": "db6f92e921b43f0d759bc68d831f31ba60e40c19c01d83cf76806bd10788e390",
     "art_source\\enemies\\normal_enemy_3d\\interferer\\crt_interferer_c.png": "d853a2c033d59a074a163798eee80ed2d8aca5adfa43ea99d2676b315183ddb5"
   },
-  "optimized_blend": "enm_interferer_optimized_v003.blend",
-  "optimized_blend_sha256": "ee0068f3cfb1c9e491c7eb2ff2e656b7565b1af1755bbdf8c49d440ca916aaa0",
+  "optimized_blend": "enm_interferer_optimized_v004.blend",
+  "optimized_blend_sha256": "53a2535d0a50c52d681f7210ad9011c893fc5004b0710de7892f0de0aafb427f",
   "variants": {
     "a": {
       "source_triangles": 38684,
-      "optimized_triangles": 8713,
+      "optimized_triangles": 7645,
       "legacy_triangles": 9632,
       "source_meshes": 26,
       "source_surfaces": 54,
       "optimized_surfaces": 6,
       "mesh_stats": {
         "Interferer_A_Body": {
-          "triangles": 7381,
-          "vertices": 4832,
+          "triangles": 6313,
+          "vertices": 4298,
           "bounds": [
             [
-              -1.4126806259155273,
+              -1.4061790704727173,
               -1.5779469013214111,
               0.015799254179000854
             ],
@@ -100,24 +100,24 @@
             ]
           },
           "optimized": {
-            "triangles": 1580,
-            "vertices": 810,
+            "triangles": 1040,
+            "vertices": 540,
             "bounds": [
               [
-                -0.9718853235244751,
-                -0.780685544013977,
+                -0.9640927314758301,
+                -0.7738703489303589,
                 0.1348629593849182
               ],
               [
-                0.95664381980896,
+                0.9507365226745605,
                 0.7662765979766846,
-                2.138887405395508
+                2.137472629547119
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV",
           "operations": {
-            "strategy": "原横截面、选环与原骨权，面材质和色盘岛继承邻近源环",
+            "strategy": "按原圆环的边插值重采截面，保留轴向环、闭合端盖、材质与色盘分界",
             "source_rings_per_tube": 28,
             "kept_rings": [
               0,
@@ -130,12 +130,96 @@
               25,
               27
             ],
-            "sides": 9,
+            "source_sides": 9,
+            "target_sides": 6,
+            "radial_samples_by_tube": [
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ]
+            ],
             "tube_count": 10,
-            "aabb_max_delta_m": 0.02176135778427124,
-            "max_source_vertex_to_output_surface_m": 0.07781407237052917,
-            "p95_source_vertex_to_output_surface_m": 0.02609388865530485
-          }
+            "aabb_max_delta_m": 0.02955394983291626,
+            "max_source_vertex_to_output_surface_m": 0.0644732266664505,
+            "p95_source_vertex_to_output_surface_m": 0.029688429273664933
+          },
+          "previous_runtime_triangles": 1580
         },
         "Cable_Feet_Skin": {
           "role": "cable",
@@ -157,24 +241,24 @@
             ]
           },
           "optimized": {
-            "triangles": 2328,
-            "vertices": 1188,
+            "triangles": 1800,
+            "vertices": 924,
             "bounds": [
               [
-                -1.4126806259155273,
+                -1.4061790704727173,
                 -1.5091999769210815,
                 0.015799254179000854
               ],
               [
-                1.3900071382522583,
+                1.3833836317062378,
                 1.5357860326766968,
-                0.546154797077179
+                0.5440486669540405
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV",
           "operations": {
-            "strategy": "原横截面、选环与原骨权，面材质和色盘岛继承邻近源环",
+            "strategy": "按原圆环的边插值重采截面，保留轴向环、闭合端盖、材质与色盘分界",
             "source_rings_per_tube": 29,
             "kept_rings": [
               0,
@@ -189,12 +273,124 @@
               26,
               28
             ],
-            "sides": 9,
+            "source_sides": 9,
+            "target_sides": 7,
+            "radial_samples_by_tube": [
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ]
+            ],
             "tube_count": 12,
             "aabb_max_delta_m": 0.011330366134643555,
-            "max_source_vertex_to_output_surface_m": 0.024258354678750038,
-            "p95_source_vertex_to_output_surface_m": 0.012192022614181041
-          }
+            "max_source_vertex_to_output_surface_m": 0.03608803078532219,
+            "p95_source_vertex_to_output_surface_m": 0.014858170878142118
+          },
+          "previous_runtime_triangles": 2328
         },
         "Monitor_01_Eye": {
           "role": "screen",
@@ -241,7 +437,8 @@
             "aabb_max_delta_m": 0.0,
             "max_source_vertex_to_output_surface_m": 0.001729851239360869,
             "p95_source_vertex_to_output_surface_m": 0.0011945024598389864
-          }
+          },
+          "previous_runtime_triangles": 166
         },
         "Monitor_01_Housing": {
           "role": "rigid",
@@ -288,7 +485,8 @@
             "aabb_max_delta_m": 0.005003690719604492,
             "max_source_vertex_to_output_surface_m": 0.02863221988081932,
             "p95_source_vertex_to_output_surface_m": 0.012399537581950426
-          }
+          },
+          "previous_runtime_triangles": 454
         },
         "Monitor_01_LED": {
           "role": "led",
@@ -335,7 +533,8 @@
             "aabb_max_delta_m": 0.002871476113796234,
             "max_source_vertex_to_output_surface_m": 0.003372765611857176,
             "p95_source_vertex_to_output_surface_m": 0.0032877049525268376
-          }
+          },
+          "previous_runtime_triangles": 56
         },
         "Monitor_01_RearLead": {
           "role": "rigid",
@@ -382,7 +581,8 @@
             "aabb_max_delta_m": 0.0006829798221588135,
             "max_source_vertex_to_output_surface_m": 0.006623538676649332,
             "p95_source_vertex_to_output_surface_m": 0.004209914011880754
-          }
+          },
+          "previous_runtime_triangles": 124
         },
         "Monitor_02_Eye": {
           "role": "screen",
@@ -429,7 +629,8 @@
             "aabb_max_delta_m": 0.00033473968505859375,
             "max_source_vertex_to_output_surface_m": 0.0014292839914560318,
             "p95_source_vertex_to_output_surface_m": 0.001160601619631052
-          }
+          },
+          "previous_runtime_triangles": 166
         },
         "Monitor_02_Housing": {
           "role": "rigid",
@@ -476,7 +677,8 @@
             "aabb_max_delta_m": 0.009221076965332031,
             "max_source_vertex_to_output_surface_m": 0.019467122852802277,
             "p95_source_vertex_to_output_surface_m": 0.011845998698845506
-          }
+          },
+          "previous_runtime_triangles": 455
         },
         "Monitor_02_LED": {
           "role": "led",
@@ -523,7 +725,8 @@
             "aabb_max_delta_m": 0.0031995773315429688,
             "max_source_vertex_to_output_surface_m": 0.003840296296402812,
             "p95_source_vertex_to_output_surface_m": 0.003781721694394946
-          }
+          },
+          "previous_runtime_triangles": 56
         },
         "Monitor_02_RearLead": {
           "role": "rigid",
@@ -570,7 +773,8 @@
             "aabb_max_delta_m": 0.002332046627998352,
             "max_source_vertex_to_output_surface_m": 0.006623848807066679,
             "p95_source_vertex_to_output_surface_m": 0.004211381939239799
-          }
+          },
+          "previous_runtime_triangles": 124
         },
         "Monitor_03_Eye": {
           "role": "screen",
@@ -617,7 +821,8 @@
             "aabb_max_delta_m": 0.00044846534729003906,
             "max_source_vertex_to_output_surface_m": 0.0014935206854715943,
             "p95_source_vertex_to_output_surface_m": 0.0012844956945627928
-          }
+          },
+          "previous_runtime_triangles": 166
         },
         "Monitor_03_Housing": {
           "role": "rigid",
@@ -664,7 +869,8 @@
             "aabb_max_delta_m": 0.008360981941223145,
             "max_source_vertex_to_output_surface_m": 0.019415026530623436,
             "p95_source_vertex_to_output_surface_m": 0.012212084187194702
-          }
+          },
+          "previous_runtime_triangles": 455
         },
         "Monitor_03_LED": {
           "role": "led",
@@ -711,7 +917,8 @@
             "aabb_max_delta_m": 0.002494633197784424,
             "max_source_vertex_to_output_surface_m": 0.005364059004932642,
             "p95_source_vertex_to_output_surface_m": 0.004432773566804826
-          }
+          },
+          "previous_runtime_triangles": 56
         },
         "Monitor_03_RearLead": {
           "role": "rigid",
@@ -758,7 +965,8 @@
             "aabb_max_delta_m": 0.0013997405767440796,
             "max_source_vertex_to_output_surface_m": 0.006623086053878069,
             "p95_source_vertex_to_output_surface_m": 0.004210260207764803
-          }
+          },
+          "previous_runtime_triangles": 124
         },
         "Monitor_04_Eye": {
           "role": "screen",
@@ -805,7 +1013,8 @@
             "aabb_max_delta_m": 0.0,
             "max_source_vertex_to_output_surface_m": 0.001634394284337759,
             "p95_source_vertex_to_output_surface_m": 0.0012521811295300722
-          }
+          },
+          "previous_runtime_triangles": 166
         },
         "Monitor_04_Housing": {
           "role": "rigid",
@@ -852,7 +1061,8 @@
             "aabb_max_delta_m": 0.006724834442138672,
             "max_source_vertex_to_output_surface_m": 0.037938494235277176,
             "p95_source_vertex_to_output_surface_m": 0.016721479687839744
-          }
+          },
+          "previous_runtime_triangles": 455
         },
         "Monitor_04_LED": {
           "role": "led",
@@ -899,7 +1109,8 @@
             "aabb_max_delta_m": 0.0030611157417297363,
             "max_source_vertex_to_output_surface_m": 0.003767087822780013,
             "p95_source_vertex_to_output_surface_m": 0.0034168806741945446
-          }
+          },
+          "previous_runtime_triangles": 56
         },
         "Monitor_04_RearLead": {
           "role": "rigid",
@@ -946,7 +1157,8 @@
             "aabb_max_delta_m": 0.001973867416381836,
             "max_source_vertex_to_output_surface_m": 0.006624027621001005,
             "p95_source_vertex_to_output_surface_m": 0.004211401077918707
-          }
+          },
+          "previous_runtime_triangles": 124
         },
         "Monitor_05_Eye": {
           "role": "screen",
@@ -993,7 +1205,8 @@
             "aabb_max_delta_m": 0.0,
             "max_source_vertex_to_output_surface_m": 0.0017792582511901855,
             "p95_source_vertex_to_output_surface_m": 0.001232881098985672
-          }
+          },
+          "previous_runtime_triangles": 166
         },
         "Monitor_05_Housing": {
           "role": "rigid",
@@ -1040,7 +1253,8 @@
             "aabb_max_delta_m": 0.007389545440673828,
             "max_source_vertex_to_output_surface_m": 0.02398943342268467,
             "p95_source_vertex_to_output_surface_m": 0.013071721419692038
-          }
+          },
+          "previous_runtime_triangles": 455
         },
         "Monitor_05_LED": {
           "role": "led",
@@ -1087,7 +1301,8 @@
             "aabb_max_delta_m": 0.0033892393112182617,
             "max_source_vertex_to_output_surface_m": 0.0036745411343872547,
             "p95_source_vertex_to_output_surface_m": 0.0035984984133392572
-          }
+          },
+          "previous_runtime_triangles": 56
         },
         "Monitor_05_RearLead": {
           "role": "rigid",
@@ -1134,7 +1349,8 @@
             "aabb_max_delta_m": 0.001780867576599121,
             "max_source_vertex_to_output_surface_m": 0.006624013185501099,
             "p95_source_vertex_to_output_surface_m": 0.004211722733452915
-          }
+          },
+          "previous_runtime_triangles": 124
         },
         "Monitor_06_Eye": {
           "role": "screen",
@@ -1181,7 +1397,8 @@
             "aabb_max_delta_m": 0.0,
             "max_source_vertex_to_output_surface_m": 0.0015643859514966607,
             "p95_source_vertex_to_output_surface_m": 0.0011143761221319437
-          }
+          },
+          "previous_runtime_triangles": 166
         },
         "Monitor_06_Housing": {
           "role": "rigid",
@@ -1228,7 +1445,8 @@
             "aabb_max_delta_m": 0.011095523834228516,
             "max_source_vertex_to_output_surface_m": 0.021944310516119003,
             "p95_source_vertex_to_output_surface_m": 0.013158083846792578
-          }
+          },
+          "previous_runtime_triangles": 455
         },
         "Monitor_06_LED": {
           "role": "led",
@@ -1275,7 +1493,8 @@
             "aabb_max_delta_m": 0.00335085391998291,
             "max_source_vertex_to_output_surface_m": 0.0035315193235874176,
             "p95_source_vertex_to_output_surface_m": 0.003470838302746415
-          }
+          },
+          "previous_runtime_triangles": 56
         },
         "Monitor_06_RearLead": {
           "role": "rigid",
@@ -1322,7 +1541,8 @@
             "aabb_max_delta_m": 0.0020579099655151367,
             "max_source_vertex_to_output_surface_m": 0.006623821798712015,
             "p95_source_vertex_to_output_surface_m": 0.0042114247567951665
-          }
+          },
+          "previous_runtime_triangles": 124
         }
       },
       "bones": 73,
@@ -1473,22 +1693,26 @@
           "seconds": 0.5,
           "loop": true
         }
-      }
+      },
+      "runtime_previous_triangles": 8713,
+      "runtime_triangle_reduction_ratio": 0.12257546195340296,
+      "budget_triangles": null,
+      "budget_source": null
     },
     "b": {
       "source_triangles": 38684,
-      "optimized_triangles": 8713,
+      "optimized_triangles": 7645,
       "legacy_triangles": 9632,
       "source_meshes": 26,
       "source_surfaces": 54,
       "optimized_surfaces": 6,
       "mesh_stats": {
         "Interferer_B_Body": {
-          "triangles": 7381,
-          "vertices": 4832,
+          "triangles": 6313,
+          "vertices": 4298,
           "bounds": [
             [
-              -1.4126806259155273,
+              -1.4061790704727173,
               -1.5779469013214111,
               0.015799254179000854
             ],
@@ -1565,24 +1789,24 @@
             ]
           },
           "optimized": {
-            "triangles": 1580,
-            "vertices": 810,
+            "triangles": 1040,
+            "vertices": 540,
             "bounds": [
               [
-                -0.9718853235244751,
-                -0.780685544013977,
+                -0.9640927314758301,
+                -0.7738703489303589,
                 0.1348629593849182
               ],
               [
-                0.95664381980896,
+                0.9507365226745605,
                 0.7662765979766846,
-                2.138887405395508
+                2.137472629547119
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV",
           "operations": {
-            "strategy": "原横截面、选环与原骨权，面材质和色盘岛继承邻近源环",
+            "strategy": "按原圆环的边插值重采截面，保留轴向环、闭合端盖、材质与色盘分界",
             "source_rings_per_tube": 28,
             "kept_rings": [
               0,
@@ -1595,12 +1819,96 @@
               25,
               27
             ],
-            "sides": 9,
+            "source_sides": 9,
+            "target_sides": 6,
+            "radial_samples_by_tube": [
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ]
+            ],
             "tube_count": 10,
-            "aabb_max_delta_m": 0.02176135778427124,
-            "max_source_vertex_to_output_surface_m": 0.07781407237052917,
-            "p95_source_vertex_to_output_surface_m": 0.02609388865530485
-          }
+            "aabb_max_delta_m": 0.02955394983291626,
+            "max_source_vertex_to_output_surface_m": 0.0644732266664505,
+            "p95_source_vertex_to_output_surface_m": 0.029688429273664933
+          },
+          "previous_runtime_triangles": 1580
         },
         "Cable_Feet_Skin_B": {
           "role": "cable",
@@ -1622,24 +1930,24 @@
             ]
           },
           "optimized": {
-            "triangles": 2328,
-            "vertices": 1188,
+            "triangles": 1800,
+            "vertices": 924,
             "bounds": [
               [
-                -1.4126806259155273,
+                -1.4061790704727173,
                 -1.5091999769210815,
                 0.015799254179000854
               ],
               [
-                1.3900071382522583,
+                1.3833836317062378,
                 1.5357860326766968,
-                0.546154797077179
+                0.5440486669540405
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV",
           "operations": {
-            "strategy": "原横截面、选环与原骨权，面材质和色盘岛继承邻近源环",
+            "strategy": "按原圆环的边插值重采截面，保留轴向环、闭合端盖、材质与色盘分界",
             "source_rings_per_tube": 29,
             "kept_rings": [
               0,
@@ -1654,12 +1962,124 @@
               26,
               28
             ],
-            "sides": 9,
+            "source_sides": 9,
+            "target_sides": 7,
+            "radial_samples_by_tube": [
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ]
+            ],
             "tube_count": 12,
             "aabb_max_delta_m": 0.011330366134643555,
-            "max_source_vertex_to_output_surface_m": 0.024258354678750038,
-            "p95_source_vertex_to_output_surface_m": 0.012192022614181041
-          }
+            "max_source_vertex_to_output_surface_m": 0.03608803078532219,
+            "p95_source_vertex_to_output_surface_m": 0.014858170878142118
+          },
+          "previous_runtime_triangles": 2328
         },
         "Monitor_01_Eye_B": {
           "role": "screen",
@@ -1706,7 +2126,8 @@
             "aabb_max_delta_m": 0.0,
             "max_source_vertex_to_output_surface_m": 0.001729851239360869,
             "p95_source_vertex_to_output_surface_m": 0.0011945024598389864
-          }
+          },
+          "previous_runtime_triangles": 166
         },
         "Monitor_01_Housing_B": {
           "role": "rigid",
@@ -1753,7 +2174,8 @@
             "aabb_max_delta_m": 0.005003690719604492,
             "max_source_vertex_to_output_surface_m": 0.02863221988081932,
             "p95_source_vertex_to_output_surface_m": 0.012399537581950426
-          }
+          },
+          "previous_runtime_triangles": 454
         },
         "Monitor_01_LED_B": {
           "role": "led",
@@ -1800,7 +2222,8 @@
             "aabb_max_delta_m": 0.002871476113796234,
             "max_source_vertex_to_output_surface_m": 0.003372765611857176,
             "p95_source_vertex_to_output_surface_m": 0.0032877049525268376
-          }
+          },
+          "previous_runtime_triangles": 56
         },
         "Monitor_01_RearLead_B": {
           "role": "rigid",
@@ -1847,7 +2270,8 @@
             "aabb_max_delta_m": 0.0006829798221588135,
             "max_source_vertex_to_output_surface_m": 0.006623538676649332,
             "p95_source_vertex_to_output_surface_m": 0.004209914011880754
-          }
+          },
+          "previous_runtime_triangles": 124
         },
         "Monitor_02_Eye_B": {
           "role": "screen",
@@ -1894,7 +2318,8 @@
             "aabb_max_delta_m": 0.00033473968505859375,
             "max_source_vertex_to_output_surface_m": 0.0014292839914560318,
             "p95_source_vertex_to_output_surface_m": 0.001160601619631052
-          }
+          },
+          "previous_runtime_triangles": 166
         },
         "Monitor_02_Housing_B": {
           "role": "rigid",
@@ -1941,7 +2366,8 @@
             "aabb_max_delta_m": 0.009221076965332031,
             "max_source_vertex_to_output_surface_m": 0.019467122852802277,
             "p95_source_vertex_to_output_surface_m": 0.011845998698845506
-          }
+          },
+          "previous_runtime_triangles": 455
         },
         "Monitor_02_LED_B": {
           "role": "led",
@@ -1988,7 +2414,8 @@
             "aabb_max_delta_m": 0.0031995773315429688,
             "max_source_vertex_to_output_surface_m": 0.003840296296402812,
             "p95_source_vertex_to_output_surface_m": 0.003781721694394946
-          }
+          },
+          "previous_runtime_triangles": 56
         },
         "Monitor_02_RearLead_B": {
           "role": "rigid",
@@ -2035,7 +2462,8 @@
             "aabb_max_delta_m": 0.002332046627998352,
             "max_source_vertex_to_output_surface_m": 0.006623848807066679,
             "p95_source_vertex_to_output_surface_m": 0.004211381939239799
-          }
+          },
+          "previous_runtime_triangles": 124
         },
         "Monitor_03_Eye_B": {
           "role": "screen",
@@ -2082,7 +2510,8 @@
             "aabb_max_delta_m": 0.00044846534729003906,
             "max_source_vertex_to_output_surface_m": 0.0014935206854715943,
             "p95_source_vertex_to_output_surface_m": 0.0012844956945627928
-          }
+          },
+          "previous_runtime_triangles": 166
         },
         "Monitor_03_Housing_B": {
           "role": "rigid",
@@ -2129,7 +2558,8 @@
             "aabb_max_delta_m": 0.008360981941223145,
             "max_source_vertex_to_output_surface_m": 0.019415026530623436,
             "p95_source_vertex_to_output_surface_m": 0.012212084187194702
-          }
+          },
+          "previous_runtime_triangles": 455
         },
         "Monitor_03_LED_B": {
           "role": "led",
@@ -2176,7 +2606,8 @@
             "aabb_max_delta_m": 0.002494633197784424,
             "max_source_vertex_to_output_surface_m": 0.005364059004932642,
             "p95_source_vertex_to_output_surface_m": 0.004432773566804826
-          }
+          },
+          "previous_runtime_triangles": 56
         },
         "Monitor_03_RearLead_B": {
           "role": "rigid",
@@ -2223,7 +2654,8 @@
             "aabb_max_delta_m": 0.0013997405767440796,
             "max_source_vertex_to_output_surface_m": 0.006623086053878069,
             "p95_source_vertex_to_output_surface_m": 0.004210260207764803
-          }
+          },
+          "previous_runtime_triangles": 124
         },
         "Monitor_04_Eye_B": {
           "role": "screen",
@@ -2270,7 +2702,8 @@
             "aabb_max_delta_m": 0.0,
             "max_source_vertex_to_output_surface_m": 0.001634394284337759,
             "p95_source_vertex_to_output_surface_m": 0.0012521811295300722
-          }
+          },
+          "previous_runtime_triangles": 166
         },
         "Monitor_04_Housing_B": {
           "role": "rigid",
@@ -2317,7 +2750,8 @@
             "aabb_max_delta_m": 0.006724834442138672,
             "max_source_vertex_to_output_surface_m": 0.037938494235277176,
             "p95_source_vertex_to_output_surface_m": 0.016721479687839744
-          }
+          },
+          "previous_runtime_triangles": 455
         },
         "Monitor_04_LED_B": {
           "role": "led",
@@ -2364,7 +2798,8 @@
             "aabb_max_delta_m": 0.0030611157417297363,
             "max_source_vertex_to_output_surface_m": 0.003767087822780013,
             "p95_source_vertex_to_output_surface_m": 0.0034168806741945446
-          }
+          },
+          "previous_runtime_triangles": 56
         },
         "Monitor_04_RearLead_B": {
           "role": "rigid",
@@ -2411,7 +2846,8 @@
             "aabb_max_delta_m": 0.001973867416381836,
             "max_source_vertex_to_output_surface_m": 0.006624027621001005,
             "p95_source_vertex_to_output_surface_m": 0.004211401077918707
-          }
+          },
+          "previous_runtime_triangles": 124
         },
         "Monitor_05_Eye_B": {
           "role": "screen",
@@ -2458,7 +2894,8 @@
             "aabb_max_delta_m": 0.0,
             "max_source_vertex_to_output_surface_m": 0.0017792582511901855,
             "p95_source_vertex_to_output_surface_m": 0.001232881098985672
-          }
+          },
+          "previous_runtime_triangles": 166
         },
         "Monitor_05_Housing_B": {
           "role": "rigid",
@@ -2505,7 +2942,8 @@
             "aabb_max_delta_m": 0.007389545440673828,
             "max_source_vertex_to_output_surface_m": 0.02398943342268467,
             "p95_source_vertex_to_output_surface_m": 0.013071721419692038
-          }
+          },
+          "previous_runtime_triangles": 455
         },
         "Monitor_05_LED_B": {
           "role": "led",
@@ -2552,7 +2990,8 @@
             "aabb_max_delta_m": 0.0033892393112182617,
             "max_source_vertex_to_output_surface_m": 0.0036745411343872547,
             "p95_source_vertex_to_output_surface_m": 0.0035984984133392572
-          }
+          },
+          "previous_runtime_triangles": 56
         },
         "Monitor_05_RearLead_B": {
           "role": "rigid",
@@ -2599,7 +3038,8 @@
             "aabb_max_delta_m": 0.001780867576599121,
             "max_source_vertex_to_output_surface_m": 0.006624013185501099,
             "p95_source_vertex_to_output_surface_m": 0.004211722733452915
-          }
+          },
+          "previous_runtime_triangles": 124
         },
         "Monitor_06_Eye_B": {
           "role": "screen",
@@ -2646,7 +3086,8 @@
             "aabb_max_delta_m": 0.0,
             "max_source_vertex_to_output_surface_m": 0.0015643859514966607,
             "p95_source_vertex_to_output_surface_m": 0.0011143761221319437
-          }
+          },
+          "previous_runtime_triangles": 166
         },
         "Monitor_06_Housing_B": {
           "role": "rigid",
@@ -2693,7 +3134,8 @@
             "aabb_max_delta_m": 0.011095523834228516,
             "max_source_vertex_to_output_surface_m": 0.021944310516119003,
             "p95_source_vertex_to_output_surface_m": 0.013158083846792578
-          }
+          },
+          "previous_runtime_triangles": 455
         },
         "Monitor_06_LED_B": {
           "role": "led",
@@ -2740,7 +3182,8 @@
             "aabb_max_delta_m": 0.00335085391998291,
             "max_source_vertex_to_output_surface_m": 0.0035315193235874176,
             "p95_source_vertex_to_output_surface_m": 0.003470838302746415
-          }
+          },
+          "previous_runtime_triangles": 56
         },
         "Monitor_06_RearLead_B": {
           "role": "rigid",
@@ -2787,7 +3230,8 @@
             "aabb_max_delta_m": 0.0020579099655151367,
             "max_source_vertex_to_output_surface_m": 0.006623821798712015,
             "p95_source_vertex_to_output_surface_m": 0.0042114247567951665
-          }
+          },
+          "previous_runtime_triangles": 124
         }
       },
       "bones": 73,
@@ -2938,22 +3382,26 @@
           "seconds": 0.5,
           "loop": true
         }
-      }
+      },
+      "runtime_previous_triangles": 8713,
+      "runtime_triangle_reduction_ratio": 0.12257546195340296,
+      "budget_triangles": null,
+      "budget_source": null
     },
     "c": {
       "source_triangles": 38684,
-      "optimized_triangles": 8713,
+      "optimized_triangles": 7645,
       "legacy_triangles": 9632,
       "source_meshes": 26,
       "source_surfaces": 54,
       "optimized_surfaces": 6,
       "mesh_stats": {
         "Interferer_C_Body": {
-          "triangles": 7381,
-          "vertices": 4832,
+          "triangles": 6313,
+          "vertices": 4298,
           "bounds": [
             [
-              -1.4126806259155273,
+              -1.4061790704727173,
               -1.5779469013214111,
               0.015799254179000854
             ],
@@ -3030,24 +3478,24 @@
             ]
           },
           "optimized": {
-            "triangles": 1580,
-            "vertices": 810,
+            "triangles": 1040,
+            "vertices": 540,
             "bounds": [
               [
-                -0.9718853235244751,
-                -0.780685544013977,
+                -0.9640927314758301,
+                -0.7738703489303589,
                 0.1348629593849182
               ],
               [
-                0.95664381980896,
+                0.9507365226745605,
                 0.7662765979766846,
-                2.138887405395508
+                2.137472629547119
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV",
           "operations": {
-            "strategy": "原横截面、选环与原骨权，面材质和色盘岛继承邻近源环",
+            "strategy": "按原圆环的边插值重采截面，保留轴向环、闭合端盖、材质与色盘分界",
             "source_rings_per_tube": 28,
             "kept_rings": [
               0,
@@ -3060,12 +3508,96 @@
               25,
               27
             ],
-            "sides": 9,
+            "source_sides": 9,
+            "target_sides": 6,
+            "radial_samples_by_tube": [
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ]
+            ],
             "tube_count": 10,
-            "aabb_max_delta_m": 0.02176135778427124,
-            "max_source_vertex_to_output_surface_m": 0.07781407237052917,
-            "p95_source_vertex_to_output_surface_m": 0.02609388865530485
-          }
+            "aabb_max_delta_m": 0.02955394983291626,
+            "max_source_vertex_to_output_surface_m": 0.0644732266664505,
+            "p95_source_vertex_to_output_surface_m": 0.029688429273664933
+          },
+          "previous_runtime_triangles": 1580
         },
         "Cable_Feet_Skin_C": {
           "role": "cable",
@@ -3087,24 +3619,24 @@
             ]
           },
           "optimized": {
-            "triangles": 2328,
-            "vertices": 1188,
+            "triangles": 1800,
+            "vertices": 924,
             "bounds": [
               [
-                -1.4126806259155273,
+                -1.4061790704727173,
                 -1.5091999769210815,
                 0.015799254179000854
               ],
               [
-                1.3900071382522583,
+                1.3833836317062378,
                 1.5357860326766968,
-                0.546154797077179
+                0.5440486669540405
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV",
           "operations": {
-            "strategy": "原横截面、选环与原骨权，面材质和色盘岛继承邻近源环",
+            "strategy": "按原圆环的边插值重采截面，保留轴向环、闭合端盖、材质与色盘分界",
             "source_rings_per_tube": 29,
             "kept_rings": [
               0,
@@ -3119,12 +3651,124 @@
               26,
               28
             ],
-            "sides": 9,
+            "source_sides": 9,
+            "target_sides": 7,
+            "radial_samples_by_tube": [
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ],
+              [
+                1.0,
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.666666666666667,
+                8.333333333333334
+              ]
+            ],
             "tube_count": 12,
             "aabb_max_delta_m": 0.011330366134643555,
-            "max_source_vertex_to_output_surface_m": 0.024258354678750038,
-            "p95_source_vertex_to_output_surface_m": 0.012192022614181041
-          }
+            "max_source_vertex_to_output_surface_m": 0.03608803078532219,
+            "p95_source_vertex_to_output_surface_m": 0.014858170878142118
+          },
+          "previous_runtime_triangles": 2328
         },
         "Monitor_01_Eye_C": {
           "role": "screen",
@@ -3171,7 +3815,8 @@
             "aabb_max_delta_m": 0.0,
             "max_source_vertex_to_output_surface_m": 0.001729851239360869,
             "p95_source_vertex_to_output_surface_m": 0.0011945024598389864
-          }
+          },
+          "previous_runtime_triangles": 166
         },
         "Monitor_01_Housing_C": {
           "role": "rigid",
@@ -3218,7 +3863,8 @@
             "aabb_max_delta_m": 0.005003690719604492,
             "max_source_vertex_to_output_surface_m": 0.02863221988081932,
             "p95_source_vertex_to_output_surface_m": 0.012399537581950426
-          }
+          },
+          "previous_runtime_triangles": 454
         },
         "Monitor_01_LED_C": {
           "role": "led",
@@ -3265,7 +3911,8 @@
             "aabb_max_delta_m": 0.002871476113796234,
             "max_source_vertex_to_output_surface_m": 0.003372765611857176,
             "p95_source_vertex_to_output_surface_m": 0.0032877049525268376
-          }
+          },
+          "previous_runtime_triangles": 56
         },
         "Monitor_01_RearLead_C": {
           "role": "rigid",
@@ -3312,7 +3959,8 @@
             "aabb_max_delta_m": 0.0006829798221588135,
             "max_source_vertex_to_output_surface_m": 0.006623538676649332,
             "p95_source_vertex_to_output_surface_m": 0.004209914011880754
-          }
+          },
+          "previous_runtime_triangles": 124
         },
         "Monitor_02_Eye_C": {
           "role": "screen",
@@ -3359,7 +4007,8 @@
             "aabb_max_delta_m": 0.00033473968505859375,
             "max_source_vertex_to_output_surface_m": 0.0014292839914560318,
             "p95_source_vertex_to_output_surface_m": 0.001160601619631052
-          }
+          },
+          "previous_runtime_triangles": 166
         },
         "Monitor_02_Housing_C": {
           "role": "rigid",
@@ -3406,7 +4055,8 @@
             "aabb_max_delta_m": 0.009221076965332031,
             "max_source_vertex_to_output_surface_m": 0.019467122852802277,
             "p95_source_vertex_to_output_surface_m": 0.011845998698845506
-          }
+          },
+          "previous_runtime_triangles": 455
         },
         "Monitor_02_LED_C": {
           "role": "led",
@@ -3453,7 +4103,8 @@
             "aabb_max_delta_m": 0.0031995773315429688,
             "max_source_vertex_to_output_surface_m": 0.003840296296402812,
             "p95_source_vertex_to_output_surface_m": 0.003781721694394946
-          }
+          },
+          "previous_runtime_triangles": 56
         },
         "Monitor_02_RearLead_C": {
           "role": "rigid",
@@ -3500,7 +4151,8 @@
             "aabb_max_delta_m": 0.002332046627998352,
             "max_source_vertex_to_output_surface_m": 0.006623848807066679,
             "p95_source_vertex_to_output_surface_m": 0.004211381939239799
-          }
+          },
+          "previous_runtime_triangles": 124
         },
         "Monitor_03_Eye_C": {
           "role": "screen",
@@ -3547,7 +4199,8 @@
             "aabb_max_delta_m": 0.00044846534729003906,
             "max_source_vertex_to_output_surface_m": 0.0014935206854715943,
             "p95_source_vertex_to_output_surface_m": 0.0012844956945627928
-          }
+          },
+          "previous_runtime_triangles": 166
         },
         "Monitor_03_Housing_C": {
           "role": "rigid",
@@ -3594,7 +4247,8 @@
             "aabb_max_delta_m": 0.008360981941223145,
             "max_source_vertex_to_output_surface_m": 0.019415026530623436,
             "p95_source_vertex_to_output_surface_m": 0.012212084187194702
-          }
+          },
+          "previous_runtime_triangles": 455
         },
         "Monitor_03_LED_C": {
           "role": "led",
@@ -3641,7 +4295,8 @@
             "aabb_max_delta_m": 0.002494633197784424,
             "max_source_vertex_to_output_surface_m": 0.005364059004932642,
             "p95_source_vertex_to_output_surface_m": 0.004432773566804826
-          }
+          },
+          "previous_runtime_triangles": 56
         },
         "Monitor_03_RearLead_C": {
           "role": "rigid",
@@ -3688,7 +4343,8 @@
             "aabb_max_delta_m": 0.0013997405767440796,
             "max_source_vertex_to_output_surface_m": 0.006623086053878069,
             "p95_source_vertex_to_output_surface_m": 0.004210260207764803
-          }
+          },
+          "previous_runtime_triangles": 124
         },
         "Monitor_04_Eye_C": {
           "role": "screen",
@@ -3735,7 +4391,8 @@
             "aabb_max_delta_m": 0.0,
             "max_source_vertex_to_output_surface_m": 0.001634394284337759,
             "p95_source_vertex_to_output_surface_m": 0.0012521811295300722
-          }
+          },
+          "previous_runtime_triangles": 166
         },
         "Monitor_04_Housing_C": {
           "role": "rigid",
@@ -3782,7 +4439,8 @@
             "aabb_max_delta_m": 0.006724834442138672,
             "max_source_vertex_to_output_surface_m": 0.037938494235277176,
             "p95_source_vertex_to_output_surface_m": 0.016721479687839744
-          }
+          },
+          "previous_runtime_triangles": 455
         },
         "Monitor_04_LED_C": {
           "role": "led",
@@ -3829,7 +4487,8 @@
             "aabb_max_delta_m": 0.0030611157417297363,
             "max_source_vertex_to_output_surface_m": 0.003767087822780013,
             "p95_source_vertex_to_output_surface_m": 0.0034168806741945446
-          }
+          },
+          "previous_runtime_triangles": 56
         },
         "Monitor_04_RearLead_C": {
           "role": "rigid",
@@ -3876,7 +4535,8 @@
             "aabb_max_delta_m": 0.001973867416381836,
             "max_source_vertex_to_output_surface_m": 0.006624027621001005,
             "p95_source_vertex_to_output_surface_m": 0.004211401077918707
-          }
+          },
+          "previous_runtime_triangles": 124
         },
         "Monitor_05_Eye_C": {
           "role": "screen",
@@ -3923,7 +4583,8 @@
             "aabb_max_delta_m": 0.0,
             "max_source_vertex_to_output_surface_m": 0.0017792582511901855,
             "p95_source_vertex_to_output_surface_m": 0.001232881098985672
-          }
+          },
+          "previous_runtime_triangles": 166
         },
         "Monitor_05_Housing_C": {
           "role": "rigid",
@@ -3970,7 +4631,8 @@
             "aabb_max_delta_m": 0.007389545440673828,
             "max_source_vertex_to_output_surface_m": 0.02398943342268467,
             "p95_source_vertex_to_output_surface_m": 0.013071721419692038
-          }
+          },
+          "previous_runtime_triangles": 455
         },
         "Monitor_05_LED_C": {
           "role": "led",
@@ -4017,7 +4679,8 @@
             "aabb_max_delta_m": 0.0033892393112182617,
             "max_source_vertex_to_output_surface_m": 0.0036745411343872547,
             "p95_source_vertex_to_output_surface_m": 0.0035984984133392572
-          }
+          },
+          "previous_runtime_triangles": 56
         },
         "Monitor_05_RearLead_C": {
           "role": "rigid",
@@ -4064,7 +4727,8 @@
             "aabb_max_delta_m": 0.001780867576599121,
             "max_source_vertex_to_output_surface_m": 0.006624013185501099,
             "p95_source_vertex_to_output_surface_m": 0.004211722733452915
-          }
+          },
+          "previous_runtime_triangles": 124
         },
         "Monitor_06_Eye_C": {
           "role": "screen",
@@ -4111,7 +4775,8 @@
             "aabb_max_delta_m": 0.0,
             "max_source_vertex_to_output_surface_m": 0.0015643859514966607,
             "p95_source_vertex_to_output_surface_m": 0.0011143761221319437
-          }
+          },
+          "previous_runtime_triangles": 166
         },
         "Monitor_06_Housing_C": {
           "role": "rigid",
@@ -4158,7 +4823,8 @@
             "aabb_max_delta_m": 0.011095523834228516,
             "max_source_vertex_to_output_surface_m": 0.021944310516119003,
             "p95_source_vertex_to_output_surface_m": 0.013158083846792578
-          }
+          },
+          "previous_runtime_triangles": 455
         },
         "Monitor_06_LED_C": {
           "role": "led",
@@ -4205,7 +4871,8 @@
             "aabb_max_delta_m": 0.00335085391998291,
             "max_source_vertex_to_output_surface_m": 0.0035315193235874176,
             "p95_source_vertex_to_output_surface_m": 0.003470838302746415
-          }
+          },
+          "previous_runtime_triangles": 56
         },
         "Monitor_06_RearLead_C": {
           "role": "rigid",
@@ -4252,7 +4919,8 @@
             "aabb_max_delta_m": 0.0020579099655151367,
             "max_source_vertex_to_output_surface_m": 0.006623821798712015,
             "p95_source_vertex_to_output_surface_m": 0.0042114247567951665
-          }
+          },
+          "previous_runtime_triangles": 124
         }
       },
       "bones": 73,
@@ -4403,9 +5071,19 @@
           "seconds": 0.5,
           "loop": true
         }
-      }
+      },
+      "runtime_previous_triangles": 8713,
+      "runtime_triangle_reduction_ratio": 0.12257546195340296,
+      "budget_triangles": null,
+      "budget_source": null
     }
   },
   "filtered_previews": [],
-  "model_sha256": "9b9022fedbb5932fbe98b62282751920dcb683d824da7a42f4aafacb9b4f50ee"
+  "model_sha256": "9b9022fedbb5932fbe98b62282751920dcb683d824da7a42f4aafacb9b4f50ee",
+  "authoring_revision": "v003",
+  "optimization_revision": "v004",
+  "before_current_runtime_revision": "v003",
+  "validated_from_saved_blend": true,
+  "source_inputs_unchanged": true,
+  "pose_bounds_report": "interferer_pose_bounds.json"
 }
