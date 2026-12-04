@@ -10,6 +10,7 @@ extends Node
 ## | C 运行时全链路 | 开箱 → 箱子消失 / 不扣钥匙 / 不掉物 / 刷怪 → 击杀掉回 / **不算清房** | 开箱直接掉东西（拟态等于白送一只怪）；或宝箱房被记成「已清」 |
 ##
 ## 用法：godot --headless --path . --scene res://tools/_egt_mimic_chest_probe.tscn
+## 可选 CHEST_MIMIC_RENDER_DIR：真实窗口下只拍正式房内的单只拟态，并记录短程帧时。
 
 const SCENE: PackedScene = preload("res://scenes/ExpeditionLevel03_3D.tscn")
 const PLAN_PATH := "res://data/level_plans/expedition_03/level_plan.json"
@@ -28,6 +29,7 @@ const ENEMY := preload("res://assets/art/enemies/enemy_3d/enm_ecosystem_kit_root
 const PLAYER := preload("res://scenes/Player3D.tscn")
 
 var failures: Array[String] = []
+var _render_dir := ""
 
 
 func _check(condition: bool, message: String) -> void:
@@ -36,6 +38,16 @@ func _check(condition: bool, message: String) -> void:
 
 
 func _ready() -> void:
+	_render_dir = OS.get_environment("CHEST_MIMIC_RENDER_DIR").strip_edges()
+	if not _render_dir.is_empty():
+		if DisplayServer.get_name() == "headless" or not _render_dir.is_absolute_path() \
+				or not DirAccess.dir_exists_absolute(_render_dir):
+			push_error("拟态实渲需要真实窗口和现有的工程外输出目录")
+			get_tree().quit(2)
+			return
+		RuntimePerformanceManager.set_quality_profile("high")
+		RuntimePerformanceManager.set_verification_frame_budget_override(1000)
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	print("=== EGT_MIMIC_CHEST_PROBE 宝箱拟态 ===")
 	_verify_rolls()
 	await _verify_combat()
@@ -384,7 +396,20 @@ func _verify_runtime() -> void:
 	_check(not chest.is_opened() and tower.player.current_hp == hp_before and room.get_pending_chest_grants().is_empty(), "重叠交接没有安全拒绝，或写入了奖励账")
 	# 一步退到实体外侧，仍处于近距离开箱位置。
 	tower.player.global_position = chest_origin + chest.global_basis.z.normalized() * (dimensions.z * 0.5 + 0.44) + Vector3.UP * 0.03
+	if not _render_dir.is_empty():
+		var camera := Camera3D.new()
+		camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+		camera.size = 4.3
+		tower.add_child(camera)
+		camera.look_at_from_position(chest_origin + chest.global_basis.z.normalized() * 5.1
+			+ chest.global_basis.x.normalized() * 2.2 + Vector3.UP * 2.8, chest_origin + Vector3.UP * 0.95)
+		camera.make_current()
+		RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
+		for _frame in 16:
+			await RenderingServer.frame_post_draw
+	var handoff_begin := Time.get_ticks_usec()
 	tower._on_chest_open_requested(room, chest)
+	var handoff_ms := float(Time.get_ticks_usec() - handoff_begin) / 1000.0
 
 	# ⚠ **不 await 就取怪**：`_spawn_enemy_batch` 是同步 `add_child`，怪当帧就在索引里。
 	# 而伪装位必须在**同一帧**读 —— 晚一帧 `_tick_egt_disguise` 会按
@@ -456,11 +481,14 @@ func _verify_runtime() -> void:
 	# 这一条是从业主上一次报单学来的 —— 那只瞬移怪"双向都打不中"时，
 	# 在状态机上看起来也完全正常，所以这里的下限必须低到只有"真的接入战斗"才过。
 	var observed := {}
-	var elapsed := 0.0
-	while elapsed < 2.4:
-		await get_tree().create_timer(0.2).timeout
-		elapsed += 0.2
-		observed[str(mimicked.ai_state)] = true
+	if not _render_dir.is_empty():
+		observed = await _capture_runtime_mimic(room, mimicked, handoff_ms)
+	else:
+		var elapsed := 0.0
+		while elapsed < 2.4:
+			await get_tree().create_timer(0.2).timeout
+			elapsed += 0.2
+			observed[str(mimicked.ai_state)] = true
 	var engaged := false
 	for state_name in observed.keys():
 		if str(state_name) not in ["dormant", "idle", "patrol"]:
@@ -570,6 +598,67 @@ func _verify_runtime() -> void:
 
 	tower.queue_free()
 	await get_tree().process_frame
+
+
+## 从正式房间拍现形与进入战斗后的两个姿态；截图回读及其后两帧不计入耗时。
+func _capture_runtime_mimic(room: DungeonRoom3D, mimic: Enemy3D, handoff_ms: float) -> Dictionary:
+	var viewport := get_viewport()
+	var rid := viewport.get_viewport_rid()
+	var observed := {}
+	var elapsed := 0.0
+	var last_usec := Time.get_ticks_usec()
+	var excluded := 0
+	var wall: Array[float] = []
+	var cpu: Array[float] = []
+	var gpu: Array[float] = []
+	var captures: Array[Image] = []
+	var poses: Array[String] = []
+	var capture_times := [0.82, 1.55]
+	while elapsed < 2.4 and is_instance_valid(mimic):
+		await RenderingServer.frame_post_draw
+		if not is_instance_valid(mimic):
+			break
+		elapsed += get_process_delta_time()
+		var now := Time.get_ticks_usec()
+		observed[str(mimic.ai_state)] = true
+		if captures.size() < capture_times.size() and elapsed >= capture_times[captures.size()]:
+			captures.append(viewport.get_texture().get_image())
+			var combat := mimic.chest_mimic_combat as COMBAT
+			poses.append(String(combat.player.current_animation) if combat != null and combat.player != null else "")
+			excluded = 2
+		elif excluded > 0:
+			excluded -= 1
+		else:
+			wall.append(float(now - last_usec) / 1000.0)
+			cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(rid))
+			gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
+		last_usec = now
+	_check(captures.size() == capture_times.size() and not poses.has(""), "真实房间没有拍到两个拟态动作")
+	for index in captures.size():
+		var frame := captures[index]
+		var file := _render_dir.path_join("mimic_reveal.png" if index == 0 else "mimic_combat.png")
+		_check(frame != null and not frame.is_empty() and frame.save_png(file) == OK, "拟态画面未保存：" + file)
+	var gpu_timing := _frame_percentiles(gpu)
+	_check(wall.size() >= 60 and float(gpu_timing.get("p95", 0.0)) > 0.0, "真实房间渲染帧数或 GPU 时间戳不足")
+	print("EGT_MIMIC_RENDER_SAMPLE ", JSON.stringify({
+		"room": room.room_id, "seed": SEED_VALUE, "mimics": 1, "viewport": str(viewport.get_visible_rect().size),
+		"renderer": RenderingServer.get_current_rendering_method(), "gpu": RenderingServer.get_video_adapter_name(),
+		"quality": RuntimePerformanceManager.quality_profile, "sync_handoff_ms": handoff_ms,
+		"sample_frames": wall.size(), "wall_ms": _frame_percentiles(wall),
+		"render_cpu_ms": _frame_percentiles(cpu), "render_gpu_ms": gpu_timing, "captured_clips": poses,
+	}))
+	return observed
+
+
+func _frame_percentiles(samples: Array[float]) -> Dictionary:
+	if samples.is_empty():
+		return {}
+	samples.sort()
+	return {
+		"p95": samples[ceili(samples.size() * 0.95) - 1],
+		"p99": samples[ceili(samples.size() * 0.99) - 1],
+		"max": samples.back(),
+	}
 
 
 # ---------------------------------------------------------------------------

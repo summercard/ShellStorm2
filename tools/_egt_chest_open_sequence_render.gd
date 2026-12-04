@@ -7,16 +7,18 @@ const VIEW_W := 1800
 const VIEW_H := 500
 const PANEL_W := 300
 const CAM_POSITION := Vector3(0.0, 2.9, 8.4)
-const CAM_TARGET := Vector3(0.0, 0.72, 0.0)
+const CAM_TARGET := Vector3(0.0, 0.86, 0.0)
 const CAM_ORTHO_SIZE := 4.0
 const WARMUP_FRAMES := 15
 const CAPTURE_AT_SECONDS := 2.0
 const SHOT_TIMES := [0.09, 0.20, 0.52, 0.64, 0.82, 1.20]
 const PHASE_LABELS := ["抖动一", "抖动二", "蓄力", "爆点", "余韵", "终态"]
+const PHASES := ["SHAKING", "SHAKING", "CHARGING", "BURSTING", "SETTLING", "OPENED"]
 
 var _vp: SubViewport
 var _chests: Array[TreasureChest3D] = []
 var _output_dir := ""
+var _tier := "advanced"
 
 
 func _process(_delta: float) -> void:
@@ -32,8 +34,14 @@ func _ready() -> void:
 		get_tree().quit(2)
 		return
 	_output_dir = _output_dir.trim_suffix("/").trim_suffix("\\")
+	if OS.has_environment("CHEST_RENDER_TIER"):
+		_tier = OS.get_environment("CHEST_RENDER_TIER").strip_edges().to_lower()
+	if _tier not in ["normal", "advanced"]:
+		push_error("CHEST_RENDER_TIER 只接受 normal 或 advanced")
+		get_tree().quit(2)
+		return
 	DirAccess.make_dir_recursive_absolute(_output_dir)
-	print("CHEST_FATE_RENDER_DIR=%s" % _output_dir)
+	print("CHEST_FATE_RENDER_DIR=%s tier=%s" % [_output_dir, _tier])
 	_build_view()
 	_build_chests()
 	_hide_runtime_labels_except_captions()
@@ -90,7 +98,7 @@ func _build_chests() -> void:
 	for index in range(SHOT_TIMES.size()):
 		var chest := TreasureChest3D.new()
 		chest.name = "SequenceChest_%02d" % index
-		chest.configure({"id": "sequence_%02d" % index, "quality": "common", "chest_tier": "advanced"})
+		chest.configure({"id": "sequence_%02d" % index, "quality": "common", "chest_tier": _tier})
 		chest.position = Vector3(start_x + float(index) * 2.1, 0.0, 0.0)
 		_vp.add_child(chest)
 		chest.remove_from_group("interaction_provider_3d")
@@ -143,6 +151,7 @@ func _add_caption(text: String, position: Vector3) -> void:
 func _run() -> void:
 	for _frame in WARMUP_FRAMES:
 		await get_tree().process_frame
+	await get_tree().create_timer(TreasureChest3D.CHEST_SPOTLIGHT_APPEAR_DURATION_S).timeout
 	var start_ms := Time.get_ticks_msec()
 	# 目标启动时间从晚到早；每个箱子 commit 后都独立运行，
 	# 到统一 capture_ms 时，箱龄正好分别是 SHOT_TIMES[index]。
@@ -154,46 +163,52 @@ func _run() -> void:
 	var capture_ms := start_ms + int(round(CAPTURE_AT_SECONDS * 1000.0))
 	while Time.get_ticks_msec() < capture_ms:
 		await get_tree().process_frame
-	_capture_sequence()
-	get_tree().quit(0)
+	await RenderingServer.frame_post_draw
+	get_tree().quit(0 if _capture_sequence() else 1)
 
 
-func _capture_sequence() -> void:
+func _capture_sequence() -> bool:
+	for index in _chests.size():
+		var phase_name := str(_chests[index].get_chest_snapshot().get("open_phase_name", ""))
+		if phase_name != PHASES[index]:
+			push_error("开箱阶段不符：%s 第 %d 格期望 %s，实际 %s" % [_tier, index, PHASES[index], phase_name])
+			return false
 	var image := _vp.get_texture().get_image()
-	if image == null:
+	if image == null or image.is_empty():
 		push_error("viewport texture 为空，开箱序列拍照失败")
-		get_tree().quit(1)
-		return
+		return false
 	var sheet_path := "%s/egt_chest_open_sequence.png" % _output_dir
 	var sheet_error := image.save_png(sheet_path)
 	if sheet_error != OK:
 		push_error("保存开箱序列拼图失败 err=%d path=%s" % [sheet_error, sheet_path])
-		get_tree().quit(1)
-		return
+		return false
 	for index in range(_chests.size()):
 		var region := image.get_region(Rect2i(index * PANEL_W, 0, PANEL_W, VIEW_H))
 		var single_path := "%s/egt_chest_open_sequence_%02d.png" % [_output_dir, index]
 		var error := region.save_png(single_path)
 		if error != OK:
 			push_error("保存开箱单帧失败 err=%d path=%s" % [error, single_path])
-			get_tree().quit(1)
-			return
+			return false
 		_print_shot(index, single_path)
 	print("IMAGE egt_chest_open_sequence size=%dx%d non_empty=true path=%s" % [image.get_width(), image.get_height(), sheet_path])
 	print("EGT_CHEST_OPEN_SEQUENCE_RENDER_OK %s" % sheet_path)
+	return true
 
 
 func _print_shot(index: int, path: String) -> void:
 	var chest := _chests[index]
 	var snapshot := chest.get_chest_snapshot()
+	var rig := chest._visual_model.skeleton
+	var bone := rig.find_bone(&"ChestVisual")
+	var rock := rig.get_bone_global_pose(bone) * rig.get_bone_global_rest(bone).affine_inverse()
 	print(
 		"SHOT %d plan=%.2fs phase=%s lid=%.1f° rot_z=%.2f° pos_y=%.3f scale_y=%.3f path=%s"
 		% [
 			index, float(SHOT_TIMES[index]), snapshot.get("open_phase_name", "?"),
-			rad_to_deg(chest._lid_pivot.rotation.x) if chest._lid_pivot != null else 0.0,
-			rad_to_deg(chest._visual_root.rotation.z) if chest._visual_root != null else 0.0,
-			chest._visual_root.position.y if chest._visual_root != null else 0.0,
-			chest._visual_root.scale.y if chest._visual_root != null else 0.0,
+			float(snapshot.get("lid_open_deg", 0.0)),
+			rad_to_deg(rock.basis.get_euler().z),
+			rock.origin.y,
+			rock.basis.get_scale().y,
 			path,
 		]
 	)

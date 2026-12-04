@@ -1,6 +1,8 @@
 {
   "asset_family": "reward_chests",
   "version": "v004",
+  "record_role": "historical_node_animation_reference",
+  "current_manifest": "assets/art/items_weapons/props/reward_chests/asset_manifest.json",
   "category": "props/道具/可交互容器",
   "visual_reference": "2026-12-01 user reference: rounded blue tech chest and mechanical mimic turnarounds",
   "material_strategy": "flat semantic surfaces; no embedded texture or duplicate palette; legacy palette for old GLB only",

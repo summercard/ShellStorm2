@@ -53,7 +53,14 @@ func _on_node_added(node: Node) -> void:
 	if node is WastelandLight3D and get_parent().is_ancestor_of(node):
 		_hide_ceiling_fixture.call_deferred(node)
 	elif node is Light3D and not node is DirectionalLight3D and get_parent().is_ancestor_of(node):
-		_register_room_light.call_deferred(node)
+		# 宝箱舞台灯在读档、交接和流送时可能在本帧被释放。
+		_register_room_light_later.call_deferred(weakref(node))
+
+
+func _register_room_light_later(ref: WeakRef) -> void:
+	var light := ref.get_ref() as Light3D
+	if light != null and light.is_inside_tree() and not light.is_queued_for_deletion():
+		_register_room_light(light)
 
 
 func _is_manor_wall(node: Node) -> bool:

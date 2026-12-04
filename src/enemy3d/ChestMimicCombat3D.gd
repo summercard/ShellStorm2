@@ -20,8 +20,8 @@ const MOUTH_RADIUS := 0.34
 var enemy: Enemy3D
 var visual: RewardChestVisual3D
 var player: AnimationPlayer
-var mouth: Node3D
-var muzzles: Array[Node3D] = []
+var mouth: BoneAttachment3D
+var muzzles: Array[BoneAttachment3D] = []
 var phase := "idle"
 var elapsed := 0.0
 var duration := 0.0
@@ -78,12 +78,11 @@ func attach(model: RewardChestVisual3D) -> void:
 	model.set_visual_visible(true)
 	if model.glow != null:
 		model.glow.hide()
-	var animators := model.find_children("*", "AnimationPlayer", true, false)
-	player = animators[0] as AnimationPlayer if not animators.is_empty() else null
-	if player != null:
-		player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-	mouth = model.find_child("MouthSocket", true, false) as Node3D
-	muzzles = [model.find_child("Muzzle_L", true, false) as Node3D, model.find_child("Muzzle_R", true, false) as Node3D]
+	player = model.animation_player
+	mouth = model.socket_node(&"MouthSocket")
+	muzzles = [model.socket_node(&"Muzzle_L"), model.socket_node(&"Muzzle_R")]
+	if player == null or mouth == null or muzzles.has(null):
+		push_error("宝箱拟态缺少骨骼剪辑播放器或骨骼挂点")
 	if enemy.avatar != null:
 		enemy.avatar.hide()
 	duration = _play(&"mimic_idle", 1.8)
@@ -308,7 +307,7 @@ func _tick_shots() -> void:
 	while _shot_index < SHOT_TIMES.size() and elapsed >= SHOT_TIMES[_shot_index]:
 		if _live(target):
 			var socket := muzzles[_shot_index]
-			var origin := socket.global_position if is_instance_valid(socket) else enemy.global_position + Vector3.UP + enemy.global_basis.z.normalized() * 0.8
+			var origin := visual.socket_world_position(socket) if is_instance_valid(socket) else enemy.global_position + Vector3.UP + enemy.global_basis.z.normalized() * 0.8
 			# 交错分给两只炮，整轮合起来仍是原图案，不把 8/12 发翻倍。
 			for index in range(_shot_index, _shot_directions.size(), SHOT_TIMES.size()):
 				enemy._fire_projectile(_shot_directions[index], enemy.effective_contact_damage(), enemy._egt_projectile_color(), false, {}, 0.0, origin)
@@ -388,13 +387,10 @@ func _enter(next: String, state: String, clip: StringName, fallback_length: floa
 
 
 func _play(clip: StringName, fallback_length: float, manual := true) -> float:
-	if not is_instance_valid(player) or not player.has_animation(clip):
+	if not is_instance_valid(visual):
 		return fallback_length
-	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL if manual else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
-	player.stop(true)
-	player.play(clip)
-	player.advance(0.0)
-	return player.get_animation(clip).length
+	var length := visual.play_clip(clip, manual)
+	return length if length > 0.0 else fallback_length
 
 
 func _sample(time: float) -> void:
@@ -417,7 +413,7 @@ func _clear_exception() -> void:
 
 
 func _mouth_position() -> Vector3:
-	return mouth.global_position if is_instance_valid(mouth) else enemy.global_position + Vector3.UP + enemy.global_basis.z.normalized() * MOUTH_REACH
+	return visual.socket_world_position(mouth) if is_instance_valid(mouth) else enemy.global_position + Vector3.UP + enemy.global_basis.z.normalized() * MOUTH_REACH
 
 
 func _face(direction: Vector3) -> void:

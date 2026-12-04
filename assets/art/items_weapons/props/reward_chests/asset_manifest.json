@@ -1,8 +1,16 @@
 {
   "asset_family": "reward_chests",
-  "version": "v004",
+  "version": "v005",
   "category": "props/道具/可交互容器",
   "visual_reference": "2026-12-01 user reference: rounded blue tech chest and mechanical mimic turnarounds",
+  "legacy_reference": {
+    "version": "v004",
+    "source_blend": "art_source/items_weapons/props/reward_chests/source/prp_reward_chest_mimic_source_v004.blend",
+    "source_sha256": "1d39dd16bd1b90eda7fda48851908c3881a8c8bf60da907477f0d0099fda728a",
+    "optimized_blend": "art_source/items_weapons/props/reward_chests/source/export/v004/prp_reward_chest_mimic_optimized_v004.blend",
+    "optimized_sha256": "dc2dbfdc8f257e346ad2b658e697823c7881a34b3dde3e26cef3a20de93a49a0",
+    "unchanged": true
+  },
   "material_strategy": "flat semantic surfaces; no embedded texture or duplicate palette; legacy palette for old GLB only",
   "skins": {
     "normal": [
@@ -21,7 +29,7 @@
       "DCF7FF"
     ]
   },
-  "clips_owner": "TreasureChest3D retains exact production open tween; animation assets do not own damage, capture or movement",
+  "clips_owner": "Bone Actions supply poses and sockets; TreasureChest3D owns opening beats and feedback; Dungeon3D and Enemy3D own gameplay, collision and persistence",
   "contacts": {
     "mimic_shoot_lr": {
       "muzzle_l": 0.25,
@@ -47,18 +55,18 @@
       "asset_id": "PRP-3D-REWARD-CHEST-NORMAL",
       "slug": "prp_reward_chest_normal",
       "display_name": "普通科技宝箱",
-      "version": "v004",
+      "version": "v005",
       "category": "props/道具/可交互容器",
-      "source_blend": "art_source/items_weapons/props/reward_chests/source/prp_reward_chest_mimic_source_v004.blend",
-      "source_sha256_before": "1d39dd16bd1b90eda7fda48851908c3881a8c8bf60da907477f0d0099fda728a",
-      "source_sha256_after": "1d39dd16bd1b90eda7fda48851908c3881a8c8bf60da907477f0d0099fda728a",
+      "source_blend": "art_source/items_weapons/props/reward_chests/source/model/prp_reward_chest_mimic_model_v005.blend",
+      "source_sha256_before": "a00c813e9734b6d8c9e5c80f42425197a0ce493921f42292e847fa61c9fe3edd",
+      "source_sha256_after": "a00c813e9734b6d8c9e5c80f42425197a0ce493921f42292e847fa61c9fe3edd",
       "source_hash_unchanged": true,
-      "optimized_blend": "art_source/items_weapons/props/reward_chests/source/export/v004/prp_reward_chest_mimic_optimized_v004.blend",
-      "optimized_sha256": "dc2dbfdc8f257e346ad2b658e697823c7881a34b3dde3e26cef3a20de93a49a0",
+      "optimized_blend": "art_source/items_weapons/props/reward_chests/source/export/v005/prp_reward_chest_mimic_optimized_v005.blend",
+      "optimized_sha256": "538fd30427ed0bfff6392acd885a52010be27c40a5488453fa254cb67e998a06",
       "glb": "assets/art/items_weapons/props/reward_chests/components/prp_reward_chest_normal_visual_top3d.glb",
-      "glb_sha256": "d76e55381d5aeeaa8559fcbbc0da3d38b3a5391cf7ca8f87ef7770bf61748689",
+      "glb_sha256": "a4d2d53e2a244bad30e374f025b5500235a2803731123d9d6840e6e8a01ab577",
       "runtime_scene": "assets/art/items_weapons/props/reward_chests/runtime/prp_reward_chest_normal_root_top3d.tscn",
-      "runtime_scene_sha256": "ad66ad5c093c4aa43bd9b5c4e3816853d27db32a821653a04cdc9e7525cd3578",
+      "runtime_scene_sha256": "bbe96786d57874c9b718f3c8a0739a3561394a8e98002ff56ba522ff1d88c29c",
       "dimensions_m": [
         1.45,
         1.18,
@@ -82,50 +90,64 @@
         "SS2_Mimic_Teeth"
       ],
       "material_role_count": 7,
-      "mesh_count": 98,
+      "mesh_count": 2,
       "clips": {
         "land": 0.4,
         "open": 0.966667,
         "mimic_transform": 1.4,
+        "mimic_idle": 1.8,
+        "mimic_walk": 1.0,
+        "mimic_shoot_lr": 1.2,
         "mimic_pounce": 0.55,
         "mimic_swallow": 0.3,
         "mimic_chew": 0.8,
         "mimic_spit": 0.516667,
         "mimic_recover": 0.35,
-        "mimic_death": 1.25,
-        "mimic_idle": 1.8,
-        "mimic_walk": 1,
-        "mimic_shoot_lr": 1.2,
-        "mimic_hit": 0.433333
+        "mimic_hit": 0.433333,
+        "mimic_death": 1.25
       },
       "open_burst_delay_seconds": 0.59,
       "open_runtime_seconds": 0.97,
       "optimization": {
-        "triangles_before": 55324,
+        "triangles_before": 51988,
         "triangles_after": 51988,
-        "reduction_ratio": 0.06029933,
-        "removed_degenerate_faces": 32,
-        "small_bevel_segments_removed": 18,
+        "reduction_ratio": 0.0,
+        "mesh_objects_before": 98,
+        "mesh_objects_after": 2,
+        "operations": ["Consolidate rigid skinned body parts; keep reward glow as a separate skinned mesh; preserve the v004 optimized geometry and material roles"],
         "independently_reopened": true
       },
-      "status": "mimic_action_animation_validated"
+      "status": "runtime_imported_skeletal_verified_performance_pending",
+      "model_blend": "art_source/items_weapons/props/reward_chests/source/model/prp_reward_chest_mimic_model_v005.blend",
+      "model_sha256": "a00c813e9734b6d8c9e5c80f42425197a0ce493921f42292e847fa61c9fe3edd",
+      "animation_blend": "art_source/items_weapons/props/reward_chests/source/animation/prp_reward_chest_mimic_animation_v005.blend",
+      "animation_sha256": "271362f0e35571b2f2221181717547a8e6b691ec03dceb7d4d0621b0d69b3871",
+      "skeleton_id": "SKEL-MIMIC-CHEST-001",
+      "skeleton_signature": "d29d00bbd034e083b0f16c5cef210fdb407f8d66e9748d0884d90821218c2840",
+      "skeleton_bones": 23,
+      "deform_bones": 18,
+      "weighted_vertices": 26148,
+      "triangles": 51988,
+      "animation_driver": "Skeleton3D + Skin + bone Actions",
+      "source_runtime_forward": "Blender -Y / Godot +Z",
+      "clips_owner": "Bone Actions own body poses and sockets; TreasureChest3D owns opening beats and feedback; Dungeon3D owns reward delivery and persistence; Enemy3D owns combat motion and collision"
     },
     {
       "asset_id": "PRP-3D-REWARD-CHEST-ADVANCED",
       "slug": "prp_reward_chest_advanced",
       "display_name": "高级科技宝箱",
-      "version": "v004",
+      "version": "v005",
       "category": "props/道具/可交互容器",
-      "source_blend": "art_source/items_weapons/props/reward_chests/source/prp_reward_chest_mimic_source_v004.blend",
-      "source_sha256_before": "1d39dd16bd1b90eda7fda48851908c3881a8c8bf60da907477f0d0099fda728a",
-      "source_sha256_after": "1d39dd16bd1b90eda7fda48851908c3881a8c8bf60da907477f0d0099fda728a",
+      "source_blend": "art_source/items_weapons/props/reward_chests/source/model/prp_reward_chest_mimic_model_v005.blend",
+      "source_sha256_before": "a00c813e9734b6d8c9e5c80f42425197a0ce493921f42292e847fa61c9fe3edd",
+      "source_sha256_after": "a00c813e9734b6d8c9e5c80f42425197a0ce493921f42292e847fa61c9fe3edd",
       "source_hash_unchanged": true,
-      "optimized_blend": "art_source/items_weapons/props/reward_chests/source/export/v004/prp_reward_chest_mimic_optimized_v004.blend",
-      "optimized_sha256": "dc2dbfdc8f257e346ad2b658e697823c7881a34b3dde3e26cef3a20de93a49a0",
+      "optimized_blend": "art_source/items_weapons/props/reward_chests/source/export/v005/prp_reward_chest_mimic_optimized_v005.blend",
+      "optimized_sha256": "538fd30427ed0bfff6392acd885a52010be27c40a5488453fa254cb67e998a06",
       "glb": "assets/art/items_weapons/props/reward_chests/components/prp_reward_chest_advanced_visual_top3d.glb",
-      "glb_sha256": "8568284e2cbbf5b0806b8e18cf74fa8b3b43883c661cca4dd7bad9ffe9c593b3",
+      "glb_sha256": "09dc3f437c74bbc844f1406c170d9112fff68f5c6422fb93a41d39f12d531bc6",
       "runtime_scene": "assets/art/items_weapons/props/reward_chests/runtime/prp_reward_chest_advanced_root_top3d.tscn",
-      "runtime_scene_sha256": "de54129af1588e096b132bf375b7bfefa7733518e523ddd301cf58586d87b8af",
+      "runtime_scene_sha256": "a9136e5dd1e888189d85b059fec382e813a56612fa8ce1878d2a0039c94326cc",
       "dimensions_m": [
         1.74,
         1.416,
@@ -149,69 +171,70 @@
         "SS2_Mimic_Teeth"
       ],
       "material_role_count": 7,
-      "mesh_count": 98,
+      "mesh_count": 2,
       "clips": {
         "land": 0.4,
         "open": 0.966667,
         "mimic_transform": 1.4,
+        "mimic_idle": 1.8,
+        "mimic_walk": 1.0,
+        "mimic_shoot_lr": 1.2,
         "mimic_pounce": 0.55,
         "mimic_swallow": 0.3,
         "mimic_chew": 0.8,
         "mimic_spit": 0.516667,
         "mimic_recover": 0.35,
-        "mimic_death": 1.25,
-        "mimic_idle": 1.8,
-        "mimic_walk": 1,
-        "mimic_shoot_lr": 1.2,
-        "mimic_hit": 0.433333
+        "mimic_hit": 0.433333,
+        "mimic_death": 1.25
       },
       "open_burst_delay_seconds": 0.59,
       "open_runtime_seconds": 0.97,
       "optimization": {
-        "triangles_before": 55324,
+        "triangles_before": 51988,
         "triangles_after": 51988,
-        "reduction_ratio": 0.06029933,
-        "removed_degenerate_faces": 32,
-        "small_bevel_segments_removed": 18,
+        "reduction_ratio": 0.0,
+        "mesh_objects_before": 98,
+        "mesh_objects_after": 2,
+        "operations": ["Consolidate rigid skinned body parts; keep reward glow as a separate skinned mesh; preserve the v004 optimized geometry and material roles"],
         "independently_reopened": true
       },
-      "status": "mimic_action_animation_validated"
+      "status": "runtime_imported_skeletal_verified_performance_pending",
+      "model_blend": "art_source/items_weapons/props/reward_chests/source/model/prp_reward_chest_mimic_model_v005.blend",
+      "model_sha256": "a00c813e9734b6d8c9e5c80f42425197a0ce493921f42292e847fa61c9fe3edd",
+      "animation_blend": "art_source/items_weapons/props/reward_chests/source/animation/prp_reward_chest_mimic_animation_v005.blend",
+      "animation_sha256": "271362f0e35571b2f2221181717547a8e6b691ec03dceb7d4d0621b0d69b3871",
+      "skeleton_id": "SKEL-MIMIC-CHEST-001",
+      "skeleton_signature": "d29d00bbd034e083b0f16c5cef210fdb407f8d66e9748d0884d90821218c2840",
+      "skeleton_bones": 23,
+      "deform_bones": 18,
+      "weighted_vertices": 26148,
+      "triangles": 51988,
+      "animation_driver": "Skeleton3D + Skin + bone Actions",
+      "source_runtime_forward": "Blender -Y / Godot +Z",
+      "clips_owner": "Bone Actions own body poses and sockets; TreasureChest3D owns opening beats and feedback; Dungeon3D owns reward delivery and persistence; Enemy3D owns combat motion and collision"
     }
   ],
-  "generated_by": "scripts/blender/build_cartoon_mimic_chest.py",
+  "generated_by": "scripts/blender/build_skeletal_mimic_chest_v005.py",
   "animation_revision": {
-    "transform": {
-      "arms_finish_s": 0.45,
-      "stand_finish_s": 0.8833333333333333,
-      "jaw_peak_s": 1.15,
-      "hold_frame_ranges_60fps": [
-        [
-          28,
-          34
-        ],
-        [
-          54,
-          61
-        ],
-        [
-          70,
-          76
-        ]
-      ],
-      "next": "mimic_pounce or mimic_idle",
-      "duration_s": 1.4,
-      "rest_lid_open_deg": 44
+    "driver": "Skeleton3D + Skin + bone Actions",
+    "skeleton_id": "SKEL-MIMIC-CHEST-001",
+    "skeleton_signature": "d29d00bbd034e083b0f16c5cef210fdb407f8d66e9748d0884d90821218c2840",
+    "bone_count": 23,
+    "deform_bone_count": 18,
+    "weighted_vertices": 26148,
+    "triangles": 51988,
+    "open": {
+      "burst_delay_s": 0.59,
+      "runtime_end_s": 0.97,
+      "clip": "open"
     },
-    "death": {
-      "settled_groups": 11,
-      "floor_support_m": 0.001,
-      "duration_s": 1.25
-    },
-    "walk": {
-      "clip": "mimic_walk",
-      "duration_s": 1.0,
-      "root_motion": false,
-      "cycle_m": 1.24
-    }
+    "socket_bones": [
+      "MouthSocket",
+      "Muzzle_L",
+      "Muzzle_R"
+    ],
+    "root_motion": false,
+    "all_body_poses_skeletal": true,
+    "legacy_node_animation_removed": true
   }
 }

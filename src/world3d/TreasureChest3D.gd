@@ -55,34 +55,20 @@ const CHEST_DIMENSIONS := Vector3(1.28, 1.02, 0.92)
 # 抖动 0.42s 的取值理由：一个半周期 0.105s ≈ 人的「抖」觉阈值上限，
 # 再快就成了高频嗡嗡（像在发信号），再慢就像在摇晃而不是被按住。
 const SHAKE_SECONDS := 0.42
-const SHAKE_CYCLES := 2
-const SHAKE_DEGREES := 3.8
-## 抖完回正的 0.05s。**必须单列成常量并计入 `OPEN_BURST_DELAY_SECONDS`**：
-## 2026-11-05 首版就是把它写成魔法数字 0.05 留在序列里、常量只算 `SHAKE + CHARGE`，
-## 于是 `Dungeon3D` 以为 0.54s 就该「砰」，箱子实际到 0.59s 才弹盖 ——
-## 掉落比爆点早 0.05s，肉眼正好能看出"东西先出来、盖子后开"。
 const SHAKE_RECENTER_SECONDS := 0.05
-## 蓄力 0.12s 是**对比量**：没有这段「按住」，后面的弹开只是"快"，不是"砰"。
 const CHARGE_SECONDS := 0.12
-const CHARGE_LID_DEGREES := 3.0
-## 「砰」本身的时长。0.14s 足够让盖子走过 120°，又短到读成一记弹开而不是一次开盖。
 const BURST_SECONDS := 0.14
-## 余韵：盖子回落、箱体落地、内部光从爆亮降回常亮。
 const SETTLE_SECONDS := 0.24
-const LID_OPEN_DEGREES := 104.0
-const LID_BURST_OVERSHOOT_DEGREES := 18.0
-## 箱体在爆点弹起的高度（米）。0.055 是「看得见的跳」，再高会穿到头顶的交互点。
-const BURST_HOP_M := 0.055
+const OPEN_CLIP := &"open"
 ## 内部发光面在爆点的亮度峰值（常亮时 3.2）。
 const GLOW_BURST_ENERGY := 7.0
 const GLOW_IDLE_ENERGY := 3.2
-## 「砰」距按下 E 的秒数。`Dungeon3D` 用它把掉落与弹窗对齐到爆点（见 `get_open_burst_delay()`）。
-## 三段相加，**任何一段改了这里都会自动跟着走** —— 不要再手工写魔法数字。
+## 掉落调度与骨骼开箱共用的节拍。整段时长略长于 60 fps 的剪辑末键。
 const OPEN_BURST_DELAY_SECONDS := SHAKE_SECONDS + SHAKE_RECENTER_SECONDS + CHARGE_SECONDS
-
-## 拟态的抖动时长。0.4s 是刻意的**预警窗口**：够玩家后撤半步，
-## 又短到不会让人在箱子前面站着等它变。
-const MIMIC_SHAKE_SECONDS := 0.40
+const OPEN_END_SECONDS := OPEN_BURST_DELAY_SECONDS + BURST_SECONDS + SETTLE_SECONDS
+const OPEN_GLOW_RISE_SECONDS := 0.05
+## 不交接箱体的兼容分支保留原收箱时限。正式拟态由 ChestMimicCombat3D 播完变形。
+const LEGACY_MIMIC_VANISH_SECONDS := 0.74
 ## 品质 → 描边色。与 `Dungeon3D.FATE_RARITIES` 同序（common/uncommon/rare/epic/legendary），
 ## 但只用到前四档：宝箱品质在原作里是「棕/蓝/绿/红/黑」，不是五档品质。
 const QUALITY_COLORS := {
@@ -158,7 +144,7 @@ const SPOTLIGHT_BEAM_SHADER := preload("res://assets/shaders/chest_spotlight_bea
 const GROUND_LIGHT_SCENE := preload("res://assets/art/items_weapons/props/reward_chests/runtime/chest_ground_light.tscn")
 
 var _chest_spotlight_stage: Node3D
-var _chest_spotlight_dismiss_tween: Tween
+var _chest_spotlight_tween: Tween
 var _chest_spotlight_progress := 0.0
 
 const NORMAL_VISUAL_SCENE: PackedScene = preload(
@@ -214,14 +200,12 @@ var _opened_visual_applied := false
 var _player_in_range := false
 var _visual_model: RewardChestVisual3D
 var _visual_root: Node3D
-var _lid_pivot: Node3D
 var _prompt: Label3D
 var _body_material: StandardMaterial3D
 var _trim_material: StandardMaterial3D
 var _glow: MeshInstance3D
 var _glow_material: StandardMaterial3D
-## 宝箱自带的地面光。挂在 `_visual_root` 下 ⇒ 视觉隐藏（拟态消失 / 演出 despawn）时
-## 它跟着一起灭，不需要在三条消失路径上各写一次。
+## 宝箱自带地面光。挂在视觉子树的 `ChestVisual` 骨上，跟随侧摇和上跳，隐藏时一起熄灭。
 var _loot_light: OmniLight3D
 var _collision: CollisionShape3D
 var _solid_body: StaticBody3D
@@ -247,12 +231,8 @@ func body_overlaps_player(actor: Player3D, yaw: float) -> bool:
 	var radius := capsule.radius * maxf(collider.global_basis.x.length(), collider.global_basis.z.length())
 	var edge := Vector2(maxf(0.0, absf(delta.x) - dimensions.x * 0.5), maxf(0.0, absf(delta.z) - dimensions.z * 0.5))
 	return edge.length() < radius + 0.012
-## `_visual_root` 的静止高度。爆点的上跳/落回都相对它算，
-## 不写死 0 —— 将来给箱子加底座偏移时动画不会把它拽回地面。
-var _visual_base_y := 0.0
-## 蓄力段那条 tween。`_fire_burst()` 必须先把它 kill 掉再弹盖，
-## 否则两条 tween 抢同一组属性（见 `_begin_charge()` 的注释）。
-var _charge_tween: Tween
+## 只在开箱期间推进；动作姿态归 GLB，时钟、事件与灯光仍归箱子。
+var _open_animation_elapsed := 0.0
 ## 头顶提示牌的淡入淡出句柄。聚焦让位与开箱淡出共用一条 —— 两条 tween 同时写
 ## `transparency` 时后创建的赢，表现为「牌淡出一半又亮回来」。
 var _prompt_tween: Tween
@@ -323,7 +303,36 @@ func _ready() -> void:
 	monitorable = false
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
+	set_process(false)
 	_build_visual()
+	if _opened:
+		if mimic:
+			_vanish_for_mimic()
+		else:
+			_apply_opened_visual_state()
+
+
+func _process(delta: float) -> void:
+	_open_animation_elapsed = minf(_open_animation_elapsed + delta, OPEN_END_SECONDS)
+	if is_instance_valid(_visual_model):
+		_visual_model.seek_clip(OPEN_CLIP, _open_animation_elapsed)
+	if _open_phase == OpenPhase.SHAKING and _open_animation_elapsed >= SHAKE_SECONDS + SHAKE_RECENTER_SECONDS:
+		_open_phase = OpenPhase.CHARGING
+	if _open_phase == OpenPhase.CHARGING and _open_animation_elapsed >= OPEN_BURST_DELAY_SECONDS:
+		_fire_burst()
+	if _open_phase not in [OpenPhase.BURSTING, OpenPhase.SETTLING]:
+		return
+	var since_burst := _open_animation_elapsed - OPEN_BURST_DELAY_SECONDS
+	if _glow_material != null:
+		if since_burst <= OPEN_GLOW_RISE_SECONDS:
+			_glow_material.emission_energy_multiplier = lerpf(GLOW_IDLE_ENERGY, GLOW_BURST_ENERGY, since_burst / OPEN_GLOW_RISE_SECONDS)
+		else:
+			var fade := clampf((since_burst - OPEN_GLOW_RISE_SECONDS) / SETTLE_SECONDS, 0.0, 1.0)
+			_glow_material.emission_energy_multiplier = lerpf(GLOW_BURST_ENERGY, GLOW_IDLE_ENERGY, fade)
+	if since_burst >= BURST_SECONDS:
+		_open_phase = OpenPhase.SETTLING
+	if _open_animation_elapsed >= OPEN_END_SECONDS:
+		_finish_open_sequence()
 
 
 func _on_body_entered(body: Node3D) -> void:
@@ -448,10 +457,10 @@ func commit_opened() -> void:
 		return
 	_opened = true
 	_player_in_range = false
-	# 状态先落盘（房间在这一刻把「已开」记进账），视觉随后开播。
-	# 阶段由 `_play_open_sequence()` 推进；它内部对「无视觉根」的裸箱子有降级分支。
-	_play_open_sequence()
+	_open_phase = OpenPhase.SHAKING
 	opened.emit(self)
+	# 先通知房间记账，再发任何视觉事件。减少动效也遵守这个顺序。
+	_play_open_sequence()
 
 
 ## 「砰」距按下 E 的秒数。`Dungeon3D` 用它把掉落物落地对齐到盖子弹开那一帧。
@@ -478,129 +487,47 @@ func is_open_animation_done() -> bool:
 # ---------------------------------------------------------------------------
 
 func _play_open_sequence() -> void:
-	if _open_phase != OpenPhase.CLOSED or _visual_root == null:
-		# 视觉根不存在（探针构造的裸箱子）：直接落到终态，别留一个永远抖不完的状态。
-		# `finished` 延到下一帧发：本函数由 `commit_opened()` 在 `opened` 之前调用，
-		# 同步发会让监听方先收到「动画完了」、再收到「箱子开了」——顺序反了。
-		_apply_opened_visual_state()
-		_open_phase = OpenPhase.OPENED
-		call_deferred("_emit_open_animation_finished")
-		return
-	# 减少动效：抖两下 + 箱体上跳属于前庭刺激，与 `_animate_fate_overlay_exit` 同一口径跳过。
-	# **只跳"抖"，不跳"打开"** —— 直接不给反馈等于玩家按了 E 什么都没发生。
-	# 这里不调 `_fire_burst()`：它会起一条 0.14s 的盖子 tween，
-	# 而下面立刻要落终态，两条会抢 `rotation:x`（表现为盖子抖一下再定住）。
-	if bool(ProjectSettings.get_setting("accessibility/reduce_motion", false)):
-		_open_phase = OpenPhase.BURSTING
-		_apply_opened_visual_state()
-		if AudioManager != null:
-			AudioManager.play_sfx("container_open", -1.0)
-		burst.emit(self)
-		_open_phase = OpenPhase.OPENED
-		call_deferred("_emit_open_animation_finished")
-		return
-	_open_phase = OpenPhase.SHAKING
-	# 玩家已经按下 E，提示牌的任务结束了。淡出而不是直接 `visible = false`：
-	# 一句字「啪」地消失和它「啪」地出现一样刺眼。
-	_fade_prompt_out()
-
-	var half_period := SHAKE_SECONDS / float(SHAKE_CYCLES * 2)
-	var seq := create_tween()
-	seq.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	for _cycle in range(SHAKE_CYCLES):
-		seq.tween_property(_visual_root, "rotation:z", deg_to_rad(SHAKE_DEGREES), half_period)
-		seq.tween_property(_visual_root, "rotation:z", deg_to_rad(-SHAKE_DEGREES), half_period)
-	# 回正用固定 0.05s：抖完停在斜的那一下最难看，也最容易和蓄力段抢读。
-	seq.tween_property(_visual_root, "rotation:z", 0.0, SHAKE_RECENTER_SECONDS)
-
-	seq.tween_callback(_begin_charge)
-	seq.tween_interval(CHARGE_SECONDS)
-	seq.tween_callback(_fire_burst)
-	seq.tween_interval(BURST_SECONDS + SETTLE_SECONDS)
-	seq.tween_callback(_finish_open_sequence)
-
-
-## 蓄力：箱体被「按住」下沉、盖子反压。这一段是纯对比量，
-## 没有它，后面的弹开只是"快"，不是"砰"。
-##
-## 曲线用 `EASE_OUT` 而不是 `EASE_IN`：0.12s 里若前段几乎不动，
-## 玩家只看到"突然开了"——实测 EASE_IN 下 40% 进度时箱体才沉 0.6%，
-## 那一段等于没做（2026-11-05 首轮实拍发现）。
-func _begin_charge() -> void:
 	if _open_phase != OpenPhase.SHAKING:
 		return
-	_open_phase = OpenPhase.CHARGING
-	if _visual_root == null:
+	if not is_instance_valid(_visual_model):
+		_open_phase = OpenPhase.OPENED
+		_apply_opened_visual_state()
+		call_deferred("_emit_open_animation_finished")
 		return
-	# 保存引用：`_fire_burst()` 必须先把这条 tween 杀掉再弹盖。
-	# 否则两条 tween 抢同一组属性（`scale` / `rotation:x`），表现为"砰"那一下盖子只挪了 2°
-	# —— 谁后 process 谁赢，不是确定行为。
-	if _charge_tween != null and _charge_tween.is_valid():
-		_charge_tween.kill()
-	_charge_tween = create_tween()
-	_charge_tween.set_parallel(true)
-	_charge_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	_charge_tween.tween_property(
-		_visual_root, "scale", Vector3(1.035, 0.94, 1.035), CHARGE_SECONDS
-	)
-	if _lid_pivot != null:
-		_charge_tween.tween_property(
-			_lid_pivot, "rotation:x", deg_to_rad(CHARGE_LID_DEGREES), CHARGE_SECONDS
-		)
+	if _visual_model.play_clip(OPEN_CLIP) <= OPEN_BURST_DELAY_SECONDS:
+		# 不让显示资源失效卡住已经认领的奖励，也不重启旧节点动画。
+		push_error("宝箱缺少可用的骨骼开箱剪辑：%s" % chest_id)
+	if _visual_root != null:
+		_visual_root.show()
+	if bool(ProjectSettings.get_setting("accessibility/reduce_motion", false)):
+		_open_phase = OpenPhase.CHARGING
+		_apply_opened_visual_state()
+		_fire_burst()
+		_open_phase = OpenPhase.OPENED
+		call_deferred("_emit_open_animation_finished")
+		return
+	_fade_prompt_out()
+	_open_animation_elapsed = 0.0
+	set_process(true)
 
 
-## 「砰」：盖子过冲弹开、箱体上跳、内部光爆、音效。**掉落物在这一帧才开始落地**
-## （`Dungeon3D` 用 `get_open_burst_delay()` 等这一刻），否则会看到东西从关着的箱子里冒出来。
+func _play_open_sfx(volume_db: float) -> void:
+	if AudioManager != null:
+		AudioManager.play_sfx("container_open", volume_db)
+
+
+## 与骨骼弹盖共用爆点；本体姿势不由回调写入。
 func _fire_burst() -> void:
-	if _open_phase != OpenPhase.CHARGING:
-		return
 	_open_phase = OpenPhase.BURSTING
 	_dismiss_chest_spotlight()
-	# 先掐掉蓄力那条 tween：它还在把盖子和 scale 拉回"压住"的终点，
-	# 与下面几条抢同一组属性（2026-11-05 实拍实测：不掐的话砰那一帧盖子只挪了 2.5°）。
-	if _charge_tween != null and _charge_tween.is_valid():
-		_charge_tween.kill()
-	_charge_tween = null
 	if _glow != null:
-		_glow.visible = true
-	if _glow_material != null:
-		# 光爆是"砰"的视觉重音：单帧冲到 7.0，再在余韵里落回常亮 3.2。
-		var flash := create_tween()
-		flash.tween_property(_glow_material, "emission_energy_multiplier", GLOW_BURST_ENERGY, 0.05)
-		flash.tween_property(
-			_glow_material, "emission_energy_multiplier", GLOW_IDLE_ENERGY, SETTLE_SECONDS
-		)
-	if _lid_pivot != null:
-		# TRANS_BACK 才有那口「过头再拉回」的劲；EASE_OUT 会让它看起来像被液压杆顶开。
-		var lid := create_tween()
-		lid.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		lid.tween_property(
-			_lid_pivot, "rotation:x",
-			deg_to_rad(-(LID_OPEN_DEGREES + LID_BURST_OVERSHOOT_DEGREES)), BURST_SECONDS
-		)
-		lid.tween_property(
-			_lid_pivot, "rotation:x", deg_to_rad(-LID_OPEN_DEGREES), SETTLE_SECONDS * 0.7
-		)
-	if _visual_root != null:
-		var hop := create_tween()
-		hop.set_parallel(true)
-		hop.tween_property(
-			_visual_root, "position:y", _visual_base_y + BURST_HOP_M, BURST_SECONDS * 0.55
-		).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		hop.tween_property(_visual_root, "scale", Vector3(1.02, 0.975, 1.02), BURST_SECONDS * 0.55)
-		hop.chain().tween_property(
-			_visual_root, "position:y", _visual_base_y, SETTLE_SECONDS * 0.7
-		).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		hop.tween_property(_visual_root, "scale", Vector3.ONE, SETTLE_SECONDS * 0.7)
-	if AudioManager != null:
-		# 比原来 -2.0 响一档：这是本层最该被听见的一下。
-		AudioManager.play_sfx("container_open", -1.0)
+		_glow.show()
+	_play_open_sfx(-1.0)
 	burst.emit(self)
 
 
 func _finish_open_sequence() -> void:
-	if _open_phase != OpenPhase.BURSTING:
-		return
+	set_process(false)
 	_open_phase = OpenPhase.OPENED
 	_apply_opened_visual_state()
 	open_animation_finished.emit(self)
@@ -616,7 +543,7 @@ func _emit_open_animation_finished() -> void:
 func _apply_opened_visual_state() -> void:
 	# 幂等：`darkened()` 连做两次会把箱子压成黑块。三条调用路径里读档恢复可能被
 	# 重建流程重放一次，靠这个闸挡住。
-	if _opened_visual_applied:
+	if _opened_visual_applied or not is_node_ready():
 		return
 	_opened_visual_applied = true
 	if _prompt != null:
@@ -637,13 +564,12 @@ func _apply_opened_visual_state() -> void:
 		_glow_material.emission_energy_multiplier = GLOW_IDLE_ENERGY
 	if _visual_root != null:
 		_visual_root.visible = true
-		_visual_root.rotation.z = 0.0
-		_visual_root.position.y = _visual_base_y
-		_visual_root.scale = Vector3.ONE
+	if is_instance_valid(_visual_model):
+		_visual_model.seek_clip(OPEN_CLIP, OPEN_END_SECONDS)
+		if _visual_model.animation_player != null:
+			_visual_model.animation_player.pause()
 	if _collision != null:
 		_collision.set_deferred("disabled", true)
-	if _lid_pivot != null:
-		_lid_pivot.rotation.x = deg_to_rad(-LID_OPEN_DEGREES)
 
 
 func _fade_prompt_out() -> void:
@@ -670,6 +596,8 @@ func restore_opened_state(opened_state: bool) -> void:
 	_opened = true
 	_player_in_range = false
 	_open_phase = OpenPhase.OPENED
+	set_process(false)
+	_clear_chest_spotlight()
 	_apply_opened_visual_state()
 
 
@@ -704,7 +632,6 @@ func commit_mimic_reveal(handoff := false) -> RewardChestVisual3D:
 		var model := _visual_model
 		_visual_model = null
 		_visual_root = null
-		_lid_pivot = null
 		_glow = null
 		opened.emit(self)
 		return model
@@ -717,40 +644,26 @@ func _play_legacy_mimic_reveal() -> void:
 		return
 	_opened = true
 	_dismiss_chest_spotlight()
-	# 拟态不走普通箱的「抖动→蓄力→砰」序列（它自己的抖动就是那条序列的对位），
-	# 但阶段仍要落到终态，否则快照会报「已开但还停在抖动段」。
 	_open_phase = OpenPhase.OPENED
 	_player_in_range = false
-	# 提示牌直接隐藏而不是改写成「已开启」：接下来玩家要看的是那只怪，
-	# 一句状态文案留在半空只会挡住它。
 	if _prompt != null:
 		_prompt.visible = false
-	if _visual_root != null:
-		var shake := create_tween()
-		shake.set_loops(4)
-		shake.tween_property(_visual_root, "rotation:z", deg_to_rad(4.5), 0.05)
-		shake.tween_property(_visual_root, "rotation:z", deg_to_rad(-4.5), 0.05)
-		shake.chain().tween_property(_visual_root, "rotation:z", 0.0, 0.02)
-	if _lid_pivot != null:
-		var lid := create_tween()
-		lid.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		lid.tween_interval(MIMIC_SHAKE_SECONDS)
-		lid.tween_property(_lid_pivot, "rotation:x", deg_to_rad(-140.0), 0.16)
-	if AudioManager != null:
-		AudioManager.play_sfx("container_open", -2.0)
-	# 先发 `opened`：房间在这一刻就把「已开」记进账，之后无论 detail 重建多少次、
-	# 玩家读档重进多少次，这只箱子都不会再是可开的箱子。
+	if _visual_model != null:
+		_visual_model.set_visual_visible(true)
+		_visual_model.play_clip(&"mimic_transform", false)
+	_play_open_sfx(-2.0)
 	opened.emit(self)
-	# 消失走 tween 回调，不用 `await` —— `Dungeon3D` 紧接着就要在同一帧刷怪，
-	# 把 `commit_*` 变成协程会让「先刷怪再消失」的顺序断在第一帧。
 	var vanish := create_tween()
-	vanish.tween_interval(MIMIC_SHAKE_SECONDS + 0.34)
+	vanish.tween_interval(LEGACY_MIMIC_VANISH_SECONDS)
 	vanish.tween_callback(_vanish_for_mimic)
 
 
 ## 拟态的终态：视觉与碰撞一起收掉。
 ## 只藏视觉不关碰撞，会在房间里留一块看不见的挡路石头（玩家会以为是 bug）。
 func _vanish_for_mimic() -> void:
+	set_process(false)
+	if is_instance_valid(_visual_model) and _visual_model.animation_player != null:
+		_visual_model.animation_player.pause()
 	if _visual_root != null:
 		_visual_root.visible = false
 	if _collision != null:
@@ -769,6 +682,7 @@ func restore_mimic_state() -> void:
 	_opened = true
 	_open_phase = OpenPhase.OPENED
 	_player_in_range = false
+	_clear_chest_spotlight()
 	_vanish_for_mimic()
 
 
@@ -843,7 +757,7 @@ func get_chest_snapshot() -> Dictionary:
 		"collision_disabled": _collision.disabled if _collision != null else false,
 		"prompt": _prompt.text if _prompt != null else "",
 		"dot_visible": is_interaction_dot_visible(),
-		"lid_open_deg": rad_to_deg(_lid_pivot.rotation.x) if _lid_pivot != null else 0.0,
+		"lid_open_deg": _visual_model.lid_open_degrees() if _visual_model != null else 0.0,
 		# 明确奖励清单：箱子里装的是调用方给的那几件，不是池子抽的。
 		"has_explicit_grants": has_explicit_grants(),
 		"explicit_grant_count": explicit_grants.size(),
@@ -882,14 +796,12 @@ func _build_visual() -> void:
 		visual.refresh_handles()
 	_visual_model = visual
 	_visual_root = visual.visual_root
-	_lid_pivot = visual.lid_pivot
 	_glow = visual.glow
 	_glow_material = visual.glow_material
 	_body_material = visual.body_material
 	_trim_material = visual.trim_material
 	if _visual_root == null:
 		_visual_root = visual.get_node_or_null("ImportedModel") as Node3D
-	_visual_base_y = _visual_root.position.y if _visual_root != null else 0.0
 	_set_closed_model_appearance(visual, trim_color)
 	# 平涂配色放在品质光之后：它会把箱边自发光关掉，浅灰箱不该带任何品质色。
 	if body_tint.a > 0.0:
@@ -953,7 +865,7 @@ func _build_chest_spotlight() -> void:
 		var floor_light := _chest_spotlight_stage.get_node("ChestGroundLight") as OmniLight3D
 		floor_light.light_color = body_tint.lightened(0.5)
 	# 在首个可渲染帧之前置零，避免全亮一帧再开始展开。
-	_apply_chest_spotlight_progress(0.0, _chest_spotlight_stage)
+	_apply_chest_spotlight_progress(0.0)
 	call_deferred("_play_chest_spotlight_appear")
 
 
@@ -1002,20 +914,17 @@ static func _add_spotlight_lamps(stage: Node3D, color: Color) -> void:
 func _play_chest_spotlight_appear() -> void:
 	if not is_instance_valid(_chest_spotlight_stage):
 		return
-	# 恢复已开箱通常发生在 _ready 之后、deferred 之前，不允许旧空箱闪光。
+	# 同帧读档或交接可能已消耗箱子，不得再展开或留下待执行的收灯回调。
 	if _opened:
-		_chest_spotlight_stage.queue_free()
-		_chest_spotlight_stage = null
+		_clear_chest_spotlight()
 		return
-	if _chest_spotlight_dismiss_tween != null and _chest_spotlight_dismiss_tween.is_valid():
-		_chest_spotlight_dismiss_tween.kill()
-	_chest_spotlight_dismiss_tween = create_tween()
-	_chest_spotlight_dismiss_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	_chest_spotlight_dismiss_tween.tween_method(
-		_apply_chest_spotlight_progress.bind(_chest_spotlight_stage),
-		0.0, 1.0, CHEST_SPOTLIGHT_APPEAR_DURATION_S
+	_stop_chest_spotlight_tween()
+	_chest_spotlight_tween = create_tween()
+	_chest_spotlight_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_chest_spotlight_tween.tween_method(
+		_apply_chest_spotlight_progress, 0.0, 1.0, CHEST_SPOTLIGHT_APPEAR_DURATION_S
 	)
-	_chest_spotlight_dismiss_tween.tween_callback(_finish_chest_spotlight_appear)
+	_chest_spotlight_tween.tween_callback(_finish_chest_spotlight_appear)
 
 
 func _finish_chest_spotlight_appear() -> void:
@@ -1027,9 +936,10 @@ func _finish_chest_spotlight_appear() -> void:
 		_collision.disabled = false
 
 
-## 开灯和收灯共用一个进度写者：不能两条动画同时抢缩放、材质与亮度。
-func _apply_chest_spotlight_progress(t: float, stage: Node3D) -> void:
-	if not is_instance_valid(stage):
+## 开灯和收灯只写当前灯组；不把可能随读档、流送或交接释放的节点绑定到 Tween。
+func _apply_chest_spotlight_progress(t: float) -> void:
+	var stage := _chest_spotlight_stage
+	if not is_instance_valid(stage) or stage.is_queued_for_deletion():
 		return
 	_chest_spotlight_progress = t
 	var spread := lerpf(CHEST_SPOTLIGHT_DISMISS_END_SCALE, 1.0, t)
@@ -1133,23 +1043,35 @@ static func _set_closed_model_appearance(visual: RewardChestVisual3D, accent: Co
 	if visual.glow != null:
 		visual.glow.visible = false
 
+
 func _dismiss_chest_spotlight() -> void:
-	if _chest_spotlight_stage == null or not is_instance_valid(_chest_spotlight_stage):
+	if not is_instance_valid(_chest_spotlight_stage):
 		return
-	if _chest_spotlight_dismiss_tween != null and _chest_spotlight_dismiss_tween.is_valid():
-		_chest_spotlight_dismiss_tween.kill()
-	var stage := _chest_spotlight_stage
-	_chest_spotlight_dismiss_tween = create_tween()
-	_chest_spotlight_dismiss_tween.tween_method(
-		_apply_chest_spotlight_progress.bind(stage),
-		_chest_spotlight_progress, 0.0, CHEST_SPOTLIGHT_DISMISS_DURATION_S
+	_stop_chest_spotlight_tween()
+	_chest_spotlight_tween = create_tween()
+	_chest_spotlight_tween.tween_method(
+		_apply_chest_spotlight_progress, _chest_spotlight_progress, 0.0, CHEST_SPOTLIGHT_DISMISS_DURATION_S
 	)
-	_chest_spotlight_dismiss_tween.tween_callback(func() -> void:
-		if is_instance_valid(stage):
-			stage.queue_free()
-		if _chest_spotlight_stage == stage:
-			_chest_spotlight_stage = null
-	)
+	_chest_spotlight_tween.tween_callback(_finish_chest_spotlight_dismiss)
+
+
+func _stop_chest_spotlight_tween() -> void:
+	if _chest_spotlight_tween != null and _chest_spotlight_tween.is_valid():
+		_chest_spotlight_tween.kill()
+	_chest_spotlight_tween = null
+
+
+func _clear_chest_spotlight() -> void:
+	_stop_chest_spotlight_tween()
+	_finish_chest_spotlight_dismiss()
+
+
+func _finish_chest_spotlight_dismiss() -> void:
+	if is_instance_valid(_chest_spotlight_stage):
+		_chest_spotlight_stage.hide()
+		_chest_spotlight_stage.queue_free()
+	_chest_spotlight_stage = null
+	_chest_spotlight_progress = 0.0
 
 
 ## 宝箱自带的地面光。**故意不按品质换色**：它负责近地照明；聚光灯颜色才区分普通/高级。
@@ -1167,9 +1089,14 @@ func _build_loot_light() -> void:
 	# 阴影一律关。本作的阴影只给真正改变空间明暗的顶灯/路灯；
 	# 掉落物的光只负责"让东西看得见"，不参与照明结构，也不该为它多渲一张阴影贴图。
 	light.shadow_enabled = false
-	light.position = Vector3(0.0, CHEST_DIMENSIONS.y + LOOT_LIGHT_LIFT, 0.0)
-	# 绑在视觉根下（= 宝箱模型）而不是 `self`：模型抖动/上跳时光跟着走，
-	# 否则会出现"箱子跳了一下、地上的光没动"的错位感。
-	var host: Node3D = _visual_root if _visual_root != null else self
-	host.add_child(light)
+	var offset := Vector3(0.0, CHEST_DIMENSIONS.y + LOOT_LIGHT_LIFT, 0.0)
+	var pivot := _visual_model.socket_node(&"ChestVisual")
+	if pivot != null:
+		var rig := _visual_model.skeleton
+		var bind := rig.global_transform * rig.get_bone_global_rest(pivot.bone_idx)
+		light.position = bind.affine_inverse() * (_visual_root.global_transform * offset)
+		pivot.add_child(light)
+	else:
+		light.position = offset
+		_visual_root.add_child(light)
 	_loot_light = light

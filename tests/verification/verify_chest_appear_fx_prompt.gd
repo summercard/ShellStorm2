@@ -41,6 +41,7 @@ func _ready() -> void:
 	await _case_loot_light()
 	await _case_prompt_yields_on_focus()
 	await _case_spotlight_unfolds()
+	await _case_skeletal_open_sequence()
 	_case_loaded_models()
 	if _failures.is_empty():
 		print(
@@ -221,8 +222,9 @@ func _case_loot_light() -> void:
 	_expect(visual_root != null, "宝箱没有视觉根，灯无处可绑")
 	if visual_root != null:
 		_expect(
-			light.get_parent() == visual_root,
-			"地面光必须挂在宝箱模型下，实际父节点是 %s" % str(light.get_parent())
+			visual_root.is_ancestor_of(light) and light.get_parent() is BoneAttachment3D
+				and (light.get_parent() as BoneAttachment3D).bone_name == &"ChestVisual",
+			"地面光必须挂到宝箱模型的动作骨，实际父节点是 %s" % str(light.get_parent())
 		)
 	_expect(not light.shadow_enabled, "宝箱地面光必须关阴影")
 	_expect(
@@ -234,7 +236,7 @@ func _case_loot_light() -> void:
 		"地面光能量应为 %.1f，实际 %.2f" % [_EXPECTED_LIGHT_ENERGY, light.light_energy]
 	)
 	_expect(
-		absf(light.position.y - (1.02 + _EXPECTED_LIGHT_LIFT)) < 0.02,
+		absf((chest.global_transform.affine_inverse() * light.global_position).y - (1.02 + _EXPECTED_LIGHT_LIFT)) < 0.02,
 		"灯高应在箱体之上 %.2f m（≈1.47 m），实际 %.2f" % [_EXPECTED_LIGHT_LIFT, light.position.y]
 	)
 
@@ -381,6 +383,68 @@ func _case_spotlight_unfolds() -> void:
 	_expect(restored.get_node_or_null("ChestSpotlightStage") == null, "读档已开箱不得闪亮")
 	restored.queue_free()
 	await get_tree().process_frame
+
+
+## 主动开箱、减少动效和读档都走同一剪辑末姿态；不用时钟或旧节点角度猜。
+func _case_skeletal_open_sequence() -> void:
+	var reduce_key := "accessibility/reduce_motion"
+	var original: Variant = ProjectSettings.get_setting(reduce_key, false)
+	for tier in ["normal", "advanced"]:
+		ProjectSettings.set_setting(reduce_key, false)
+		var chest := _make_chest({"chest_tier": tier})
+		add_child(chest)
+		var signals: Array[StringName] = []
+		var burst_times: Array[float] = []
+		chest.opened.connect(func(_chest: TreasureChest3D) -> void: signals.append(&"opened"))
+		chest.burst.connect(func(source: TreasureChest3D) -> void:
+			signals.append(&"burst")
+			burst_times.append(source._open_animation_elapsed)
+		)
+		chest.open_animation_finished.connect(func(_chest: TreasureChest3D) -> void: signals.append(&"finished"))
+		var collision := chest._solid_body.get_node("CollisionShape3D") as CollisionShape3D
+		var physics_transform := collision.global_transform
+		chest.commit_opened()
+		chest.commit_opened()
+		_expect(signals == [&"opened"] and chest.get_open_phase() == TreasureChest3D.OpenPhase.SHAKING,
+			"%s 开箱没有先认领，或重复认领" % tier)
+		await _wait(0.35)
+		_expect(signals == [&"opened"] and absf(chest._visual_model.lid_open_degrees()) < 1.0,
+			"%s 侧摇期间提前弹盖或发爆点" % tier)
+		await _wait(0.75)
+		_expect(signals == [&"opened", &"burst", &"finished"] and chest.is_open_animation_done(),
+			"%s 开箱事件漏发、重发或顺序错误" % tier)
+		_expect(burst_times.size() == 1 and burst_times[0] >= 0.59 and burst_times[0] <= 0.64,
+			"%s 骨骼开箱爆点偏移：%s" % [tier, burst_times])
+		var end := chest._visual_model.lid_open_degrees()
+		_expect(absf(end + 104.0) < 0.5 and chest._glow.visible and chest._collision.disabled
+			and collision.global_transform.is_equal_approx(physics_transform), "%s 末姿态、内灯或碰撞契约错误" % tier)
+		var saved := chest.get_save_data()
+		chest.free()
+
+		var restored := _make_chest()
+		var replay := []
+		restored.burst.connect(func(_chest: TreasureChest3D) -> void: replay.append(&"burst"))
+		restored.open_animation_finished.connect(func(_chest: TreasureChest3D) -> void: replay.append(&"finished"))
+		restored.from_snapshot(saved)
+		add_child(restored)
+		await get_tree().process_frame
+		_expect(restored.is_open_animation_done() and absf(restored._visual_model.lid_open_degrees() - end) < 0.5
+			and restored._glow.visible and replay.is_empty(), "%s 读档未恢复末姿态或重播了事件" % tier)
+		restored.free()
+
+		ProjectSettings.set_setting(reduce_key, true)
+		var reduced := _make_chest({"chest_tier": tier})
+		add_child(reduced)
+		var reduced_events := []
+		reduced.opened.connect(func(_chest: TreasureChest3D) -> void: reduced_events.append(&"opened"))
+		reduced.burst.connect(func(_chest: TreasureChest3D) -> void: reduced_events.append(&"burst"))
+		reduced.commit_opened()
+		_expect(reduced.get_open_burst_delay() == 0.0 and reduced.is_open_animation_done()
+			and reduced_events == [&"opened", &"burst"] and absf(reduced._visual_model.lid_open_degrees() - end) < 0.5,
+			"%s 减少动效未在当帧采用开箱末姿态" % tier)
+		reduced.queue_free()
+		await get_tree().process_frame
+	ProjectSettings.set_setting(reduce_key, original)
 
 
 func _case_loaded_models() -> void:

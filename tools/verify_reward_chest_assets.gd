@@ -4,10 +4,11 @@ extends Node
 const ASSET_DIR := "res://assets/art/items_weapons/props/reward_chests/"
 const BASE_DIMENSIONS := Vector3(1.45, 1.18, 1.40)
 const MATERIAL_ROLES := RewardChestVisual3D.MATERIAL_ROLES
-const ANIMATION_CONTRACT := [
-	"land", "open", "mimic_transform", "mimic_idle", "mimic_walk", "mimic_shoot_lr", "mimic_pounce",
-	"mimic_swallow", "mimic_chew", "mimic_spit", "mimic_recover", "mimic_hit", "mimic_death",
-]
+const CLIP_FRAMES := {
+	"land": 24, "open": 58, "mimic_transform": 84, "mimic_idle": 108, "mimic_walk": 60,
+	"mimic_shoot_lr": 72, "mimic_pounce": 33, "mimic_swallow": 18, "mimic_chew": 48,
+	"mimic_spit": 31, "mimic_recover": 21, "mimic_hit": 26, "mimic_death": 75,
+}
 const POSE_EPS := 0.003
 
 var failures: Array[String] = []
@@ -42,9 +43,10 @@ func _verify_variant(tier: String, geometry_scale: float) -> AABB:
 	add_child(root)
 	add_child(peer)
 	_check(root.get_meta("asset_id", "") == "PRP-3D-REWARD-CHEST-" + tier.to_upper(), tier + " AssetID 不匹配")
-	_check(root.get_meta("asset_version", "") == "v004" and root.get_meta("package_metadata", "") == "v004", tier + " 包版本不是 v004")
+	_check(root.get_meta("asset_version", "") == "v005" and root.get_meta("package_metadata", "") == "v005", tier + " 包版本不是 v005")
+	_check(root.get_meta("skeleton_id", "") == "SKEL-MIMIC-CHEST-001" and root.get_meta("animation_driver", "") == "Skeleton3D + Skin + bone Actions", tier + " 骨骼动画元数据不符")
 	_check(root.get_meta("front_axis", "") == "+Z" and root.get_meta("up_axis", "") == "+Y", tier + " 坐标轴约定不符")
-	_check(root.get_meta("animation_contract", []) == ANIMATION_CONTRACT and root.get_meta("material_roles", []) == MATERIAL_ROLES,
+	_check(root.get_meta("animation_contract", []) == CLIP_FRAMES.keys() and root.get_meta("material_roles", []) == MATERIAL_ROLES,
 		tier + " 材质或动画元数据与约定不符")
 	_check(root.scale.is_equal_approx(Vector3.ONE) and root.get_meta("root_scale_contract", Vector3.ZERO) == Vector3.ONE,
 		tier + " 包装根缩放不为 1")
@@ -54,15 +56,14 @@ func _verify_variant(tier: String, geometry_scale: float) -> AABB:
 		and is_equal_approx(float(root.get_meta("geometry_scale", 0.0)), geometry_scale), tier + " 声明包络或几何倍率不符")
 	var model := root.get_node_or_null("ImportedModel") as Node3D
 	_check(model != null and model.scene_file_path == ASSET_DIR + "components/" + stem + "_visual_top3d.glb", tier + " 未引用稳定 GLB 路径")
-	_check(root.visual_root != null and root.lid_pivot != null and root.glow != null,
-		tier + " 缺少 ChestVisual / LidPivot / ChestGlow 句柄")
+	var lid := root.socket_node(&"LidPivot")
+	_check(root.visual_root != null and lid != null and root.glow != null, tier + " 缺少视觉根、铰链骨或奖励灯")
 	var bounds := AABB()
-	if model != null and root.visual_root != null and root.lid_pivot != null and root.glow != null:
-		_check(model.scale.is_equal_approx(Vector3.ONE) and root.visual_root.scale.is_equal_approx(Vector3.ONE), tier + " 导入节点或 Tween 视觉根缩放不为 1")
-		_check(root.visual_root.is_ancestor_of(root.lid_pivot) and root.visual_root.is_ancestor_of(root.glow), tier + " 盖子或奖励灯不在 ChestVisual 子树中")
-		_check((root.visual_root.global_transform.affine_inverse() * root.lid_pivot.global_position).z < 0.0,
-			tier + " 后铰链不在 -Z，箱体正向疑似错误")
-		_check(absf(root.lid_pivot.rotation_degrees.x) < 1.0 and not root.glow.visible, tier + " 默认不是闭盖、奖励灯隐藏姿态")
+	if model != null and lid != null and root.glow != null:
+		_check(model.scale.is_equal_approx(Vector3.ONE), tier + " 导入节点缩放不为 1")
+		_check(model.is_ancestor_of(lid) and model.is_ancestor_of(root.glow), tier + " 铰链或奖励灯不在视觉子树中")
+		_check((model.global_transform.affine_inverse() * root.socket_world_position(lid)).z < 0.0, tier + " 后铰链不在 -Z")
+		_check(absf(root.lid_open_degrees()) < 1.0 and not root.glow.visible, tier + " 默认不是闭盖、奖励灯隐藏姿态")
 		bounds = _closed_bounds(root)
 		# 旋转子件的局部 AABB 合并后会略大于设计包络；同几何的高级箱另做精确倍率检查。
 		var deviation := (bounds.size - dimensions).abs()
@@ -158,126 +159,211 @@ func _verify_materials(tier: String, root: RewardChestVisual3D, peer: RewardChes
 	root.glow.hide()
 
 
-func _verify_animations(tier: String, root: RewardChestVisual3D, model: Node3D) -> void:
-	var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	_check(player != null, tier + " GLB 未导入 AnimationPlayer")
-	if player == null:
+func _verify_animations(tier: String, visual: RewardChestVisual3D, model: Node3D) -> void:
+	var rig := visual.skeleton
+	var player := visual.animation_player
+	_check(player != null and rig != null and model != null, tier + " 缺少正式骨架或播放器")
+	if player == null or rig == null or model == null:
 		return
-	_check(not player.is_playing() and player.autoplay.is_empty(), tier + " 导入动画自动播放，会抢宿主 Tween")
-	var track_root := player.get_node_or_null(player.root_node)
-	_check(track_root != null, tier + " AnimationPlayer 根路径无效")
-	if track_root == null:
+	var root_bone := rig.find_bone(&"Root")
+	var rock := rig.find_bone(&"ChestVisual")
+	var left := rig.find_bone(&"Foot_L")
+	var right := rig.find_bone(&"Foot_R")
+	var lid := rig.find_bone(&"LidPivot")
+	var barrel_l := rig.find_bone(&"BarrelRotor_L")
+	var barrel_r := rig.find_bone(&"BarrelRotor_R")
+	_check(rig.get_bone_count() == 23 and root_bone >= 0 and rock >= 0 and lid >= 0
+		and left >= 0 and right >= 0 and barrel_l >= 0 and barrel_r >= 0, tier + " 骨架契约不符")
+	if root_bone < 0 or rock < 0 or lid < 0 or left < 0 or right < 0 or barrel_l < 0 or barrel_r < 0:
 		return
-	var nodes := root.visual_root.find_children("*", "Node3D", true, false)
-	nodes.push_front(root.visual_root)
-	var rest := _pose(nodes)
-	var endpoints: Dictionary = {}
-	for clip: String in ANIMATION_CONTRACT:
+	var clip_names := Array(player.get_animation_list())
+	clip_names.sort()
+	var expected := CLIP_FRAMES.keys()
+	expected.sort()
+	_check(clip_names == expected and player.autoplay.is_empty(), tier + " 剪辑集合不符或启用了自动播放")
+	var track_root := player.get_node(player.root_node)
+	var meshes := model.find_children("*", "MeshInstance3D", true, false)
+	_check(meshes.size() == 2, tier + " 本体和内灯应为两份蒙皮网格")
+	var samples: Array[Dictionary] = []
+	var triangles := 0
+	for node in meshes:
+		var mesh := node as MeshInstance3D
+		_check(_valid_skin(mesh, rig), tier + " 网格未绑定到正式 Skeleton3D：" + String(mesh.name))
+		if not _valid_skin(mesh, rig):
+			continue
+		var measured := _collect_skin(mesh, rig, samples)
+		_check(measured > 0, tier + " 无效顶点权重、bind 或三角拓扑：" + String(mesh.name))
+		triangles += measured
+	_check(triangles == 51988 and not samples.is_empty(), tier + " 权重检查或三角面数失败")
+	# Negative controls target the same predicates protecting the real import.
+	var dummy_mesh := MeshInstance3D.new()
+	_check(not _valid_skin(dummy_mesh, rig), "缺失 Skin 的反例未被拒绝")
+	dummy_mesh.free()
+	var dummy_clip := Animation.new()
+	var bad_track := dummy_clip.add_track(Animation.TYPE_POSITION_3D)
+	dummy_clip.track_set_path(bad_track, track_root.get_path_to(rig))
+	_check(not _bone_track(dummy_clip, bad_track, track_root, rig), "本体节点轨道的反例未被拒绝")
+	var rest_pose := _pose(rig)
+	var endpoints := {}
+	for clip: String in CLIP_FRAMES:
 		var label := tier + "/" + clip
-		_check(player.has_animation(clip), label + " 缺少导入动作")
 		if not player.has_animation(clip):
 			continue
 		var anim := player.get_animation(clip)
-		var first_key := INF
-		var last_key := -INF
-		for index in range(anim.get_track_count()):
-			var path := anim.track_get_path(index)
-			_check(track_root.get_node_or_null(NodePath(path.get_concatenated_names())) != null, label + " 轨道节点不存在：" + str(path))
-			var count := anim.track_get_key_count(index)
-			if count > 0:
-				first_key = minf(first_key, anim.track_get_key_time(index, 0))
-				last_key = maxf(last_key, anim.track_get_key_time(index, count - 1))
-		_check(anim.length > 0.0 and absf(first_key) <= 0.04 and absf(last_key - anim.length) <= 0.04, label + " 缺少有效时长或首尾关键帧")
-		if clip == "mimic_transform":
-			_check(absf(anim.length - 1.4) <= 0.035 and is_equal_approx(float(root.get_meta("mimic_transform_seconds", 0.0)), 1.4), label + " 变形时长不是约 1.4 秒")
-		player.play(clip, 0.0)
-		player.seek(0.0, true)
-		var first := _pose(nodes)
-		var first_y := root.visual_root.position.y
-		var first_z := root.visual_root.position.z
-		var first_lid := root.lid_pivot.rotation_degrees.x
-		var moved := false
-		var peak_y := first_y
+		_check(absf(anim.length - float(CLIP_FRAMES[clip]) / 60.0) < 0.001 and anim.get_track_count() > 0, label + " 剪辑时长或轨道错误")
+		var loop := Animation.LOOP_LINEAR if clip in ["mimic_idle", "mimic_walk", "mimic_chew"] else Animation.LOOP_NONE
+		_check(anim.loop_mode == loop, label + " Godot 导入循环标记错误")
+		for track in anim.get_track_count():
+			_check(_bone_track(anim, track, track_root, rig), label + " 本体动作用了非骨骼轨道：" + str(anim.track_get_path(track)))
+		visual.play_clip(clip)
+		var first := _pose(rig)
+		var first_skin := _skin_positions(rig, samples)
+		var max_motion := 0.0
+		var peak_y := first[rock].origin.y
 		for step in range(1, 13):
-			# 循环片段避开精确末时刻回卷到首帧，仍采样末姿态。
-			var sample_time := minf(anim.length * float(step) / 12.0, anim.length - 0.0001)
-			player.seek(sample_time, true)
-			moved = moved or not _poses_match(first, _pose(nodes))
-			peak_y = maxf(peak_y, root.visual_root.position.y)
-		_check(moved, label + " 首尾及中间采样未见姿态变化")
-		var last := _pose(nodes)
-		var last_lid := root.lid_pivot.rotation_degrees.x
+			visual.seek_clip(clip, minf(anim.length * float(step) / 12.0, anim.length - 0.00001))
+			var pose := _pose(rig)
+			var points := _skin_positions(rig, samples)
+			for i in points.size():
+				max_motion = maxf(max_motion, points[i].distance_to(first_skin[i]))
+			peak_y = maxf(peak_y, pose[rock].origin.y)
+			_check(pose[root_bone].is_equal_approx(rest_pose[root_bone]) and visual.transform.is_equal_approx(Transform3D.IDENTITY)
+				and model.transform.is_equal_approx(Transform3D.IDENTITY), label + " 驱动了静止 Root 或场景根")
+		_check(max_motion > 0.002, label + " 剪辑没带动实际 Skin 顶点")
+		var last := _pose(rig)
+		endpoints[clip] = [first, last]
 		match clip:
 			"land":
-				_check(first_y - root.visual_root.position.y > 0.10 and _poses_match(last, rest), label + " 未落回闭箱静止姿态")
+				_check(first[rock].origin.y - last[rock].origin.y > 0.10 and _poses_match(last, rest_pose), label + " 未落回闭箱")
 			"open":
-				_check(_poses_match(first, rest) and last_lid < -80.0, label + " 首帧非闭盖或末帧未开盖")
+				_check(_poses_match(first, rest_pose) and absf(visual.lid_open_degrees() + 104.0) < 0.5, label + " 开盖首末姿不符")
+				visual.seek_clip(clip, 0.730)
+				_check(visual.lid_open_degrees() <= -119.0, label + " 弹盖缺失过冲")
 			"mimic_transform":
-				_check(_poses_match(first, rest) and last_lid < -15.0, label + " 未从闭箱变成拟态张口姿势")
-			"mimic_idle", "mimic_walk":
-				_check(_poses_match(first, last), label + " 循环首尾姿态不连续")
-				_check(first_lid < -36.0 and last_lid < -36.0, label + " 展开姿态盖子遮住牙排")
+				_check(_poses_match(first, rest_pose) and visual.lid_open_degrees() < -36.0, label + " 未从闭箱露齿")
+				for hold in [[28,34], [54,61], [70,76]]:
+					visual.seek_clip(clip, (float(hold[0]) - 1.0) / 60.0)
+					var start := _pose(rig)
+					visual.seek_clip(clip, (float(hold[1]) - 1.0) / 60.0)
+					_check(_poses_match(start, _pose(rig)), label + " 机械锁止不静止：" + str(hold))
+			"mimic_idle", "mimic_walk", "mimic_chew":
+				_check(_poses_match(first, last), label + " 循环首尾不连续")
 				if clip == "mimic_walk":
-					var left := model.find_child("Foot_L", true, false) as Node3D
-					var right := model.find_child("Foot_R", true, false) as Node3D
-					_check(left != null and right != null, label + " 缺左右脚")
-					if left != null and right != null:
-						player.seek(anim.length * 0.25, true)
-						var lift_a := left.position.y - right.position.y
-						player.seek(anim.length * 0.75, true)
-						var lift_b := left.position.y - right.position.y
-						_check(lift_a * lift_b < -0.012 and root.visual_root.position.is_equal_approx(first[0].origin), label + " 没有交替抬脚或走路带根位移")
+					visual.seek_clip(clip, anim.length * 0.25)
+					var lift_a := rig.get_bone_global_pose(left).origin.y - rig.get_bone_global_pose(right).origin.y
+					visual.seek_clip(clip, anim.length * 0.75)
+					var lift_b := rig.get_bone_global_pose(left).origin.y - rig.get_bone_global_pose(right).origin.y
+					_check(lift_a * lift_b < -0.012, label + " 没有左右交替抬脚")
 			"mimic_pounce":
-				_check(peak_y - first_y > 0.08 and root.visual_root.position.z - first_z > 0.10, label + " 未向 +Z 扑出并抬离地面")
+				_check(peak_y - first[rock].origin.y > 0.08 and last[rock].origin.z - first[rock].origin.z > 0.10, label + " 扑出朝向或高度不符")
 			"mimic_shoot_lr":
-				_verify_shoot_order(label, player, model, anim.length)
+				visual.seek_clip(clip, anim.length * 0.35)
+				var l_angle := _bone_angle(first[barrel_l], rig.get_bone_global_pose(barrel_l))
+				var r_early := _bone_angle(first[barrel_r], rig.get_bone_global_pose(barrel_r))
+				visual.seek_clip(clip, anim.length * 0.85)
+				_check(l_angle > 0.20 and r_early < 0.15 and _bone_angle(first[barrel_r], rig.get_bone_global_pose(barrel_r)) > 0.20, label + " 左右炮管动作失序")
 			"mimic_death":
-				var lid_index := nodes.find(root.lid_pivot)
-				_check(first[lid_index].origin.distance_to(last[lid_index].origin) > 0.12, label + " 盖子未脱离")
-		endpoints[clip] = Vector2(first_lid, last_lid)
-		player.stop(true)
-		for i in range(nodes.size()):
-			(nodes[i] as Node3D).transform = rest[i]
+				_check(first[lid].origin.distance_to(last[lid].origin) > 0.12, label + " 箱盖未散开")
+				_verify_death_support(label, rig, samples)
 	var chain := ["mimic_transform", "mimic_pounce", "mimic_swallow", "mimic_chew", "mimic_spit", "mimic_recover", "mimic_idle"]
 	for i in range(1, chain.size()):
 		if endpoints.has(chain[i - 1]) and endpoints.has(chain[i]):
-			var previous: Vector2 = endpoints[chain[i - 1]]
-			var following: Vector2 = endpoints[chain[i]]
-			_check(absf(previous.y - following.x) < 3.0, "%s %s → %s 盖子首尾姿态跳变" % [tier, chain[i - 1], chain[i]])
+			_check(_poses_match(endpoints[chain[i - 1]][1], endpoints[chain[i]][0]), "%s %s → %s 骨姿跳变" % [tier, chain[i - 1], chain[i]])
 
 
-func _verify_shoot_order(label: String, player: AnimationPlayer, model: Node3D, length: float) -> void:
-	var left := model.find_child("BarrelRotor_L", true, false) as Node3D
-	var right := model.find_child("BarrelRotor_R", true, false) as Node3D
-	_check(left != null and right != null, label + " 缺少左右炮管节点")
-	if left == null or right == null:
-		return
-	player.seek(0.0, true)
-	var left_start := left.quaternion
-	var right_start := right.quaternion
-	player.seek(length * 0.35, true)
-	var left_early := left.quaternion.angle_to(left_start)
-	var right_early := right.quaternion.angle_to(right_start)
-	player.seek(length * 0.85, true)
-	_check(left_early > 0.20 and right_early < 0.15 and right.quaternion.angle_to(right_start) > 0.20,
-		label + " 左右炮管未在同一 clip 内依次启动")
+func _valid_skin(mesh: MeshInstance3D, rig: Skeleton3D) -> bool:
+	return mesh.mesh != null and mesh.skin != null and mesh.skin.get_bind_count() == rig.get_bone_count() \
+		and mesh.get_node_or_null(mesh.skeleton) == rig
 
 
-func _pose(nodes: Array[Node]) -> Array[Transform3D]:
-	var transforms: Array[Transform3D] = []
-	for node in nodes:
-		transforms.append((node as Node3D).transform)
-	return transforms
+func _bone_track(anim: Animation, track: int, target_root: Node, rig: Skeleton3D) -> bool:
+	var path := anim.track_get_path(track)
+	return anim.track_get_type(track) in [Animation.TYPE_POSITION_3D, Animation.TYPE_ROTATION_3D, Animation.TYPE_SCALE_3D] \
+		and path.get_subname_count() == 1 and (path.get_name_count() == 0 and target_root == rig
+			or target_root.get_node_or_null(NodePath(path.get_concatenated_names())) == rig) \
+		and rig.find_bone(path.get_subname(0)) >= 0 and anim.track_get_key_count(track) > 0
+
+
+func _collect_skin(mesh: MeshInstance3D, rig: Skeleton3D, samples: Array[Dictionary]) -> int:
+	var skin := mesh.skin
+	var bone_by_bind := PackedInt32Array()
+	for bind in skin.get_bind_count():
+		var bone_name := skin.get_bind_name(bind)
+		var bone := rig.find_bone(bone_name) if not bone_name.is_empty() else skin.get_bind_bone(bind)
+		if bone < 0 or bone >= rig.get_bone_count():
+			return 0
+		bone_by_bind.append(bone)
+	var point_by_bone := {}
+	var faces := 0
+	for surface in mesh.mesh.get_surface_count():
+		var arrays := mesh.mesh.surface_get_arrays(surface)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+		var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		if weights.size() != 4 * vertices.size() or bones.size() != weights.size() or indices.size() % 3 != 0:
+			return 0
+		@warning_ignore("integer_division")
+		faces += indices.size() / 3
+		for i in vertices.size():
+			var joint := -1
+			for influence in range(i * 4, i * 4 + 4):
+				if is_zero_approx(weights[influence]):
+					continue
+				if joint != -1 or not is_equal_approx(weights[influence], 1.0):
+					return 0
+				joint = bones[influence]
+			if joint < 0 or joint >= bone_by_bind.size():
+				return 0
+			var bone := bone_by_bind[joint]
+			var point := skin.get_bind_pose(joint) * vertices[i]
+			# Keep a bounded, spatially distributed sample for every bind. All weights were checked above.
+			if not point_by_bone.has(bone):
+				point_by_bone[bone] = [point, point, point, point, point, point]
+			var extrema: Array = point_by_bone[bone]
+			for axis in 3:
+				if point[axis] < extrema[2 * axis][axis]:
+					extrema[2 * axis] = point
+				if point[axis] > extrema[2 * axis + 1][axis]:
+					extrema[2 * axis + 1] = point
+	for bone: int in point_by_bone:
+		for local: Vector3 in point_by_bone[bone]:
+			samples.append({"bone": bone, "point": local})
+	return faces
+
+
+func _skin_positions(rig: Skeleton3D, samples: Array[Dictionary]) -> PackedVector3Array:
+	var result := PackedVector3Array()
+	for sample in samples:
+		result.append(rig.get_bone_global_pose(sample["bone"]) * (sample["point"] as Vector3))
+	return result
+
+
+func _verify_death_support(label: String, rig: Skeleton3D, samples: Array[Dictionary]) -> void:
+	var names := ["BodyServo", "LidPivot", "LockLatch", "Shoulder_L", "Shoulder_R", "Leg_L", "Leg_R", "Foot_L", "Foot_R", "Carapace_L", "Carapace_R"]
+	var floor_y := INF
+	for p in _skin_positions(rig, samples):
+		floor_y = minf(floor_y, p.y)
+	_check(floor_y >= -0.005 and floor_y < 0.02, label + " 死亡末帧未贴地")
+	for bone_name in names:
+		_check(rig.find_bone(bone_name) >= 0, label + " 缺散架骨 " + bone_name)
+
+
+func _pose(rig: Skeleton3D) -> Array[Transform3D]:
+	var result: Array[Transform3D] = []
+	for index in rig.get_bone_count():
+		result.append(rig.get_bone_global_pose(index))
+	return result
+
+
+func _bone_angle(a: Transform3D, b: Transform3D) -> float:
+	return a.basis.get_rotation_quaternion().angle_to(b.basis.get_rotation_quaternion())
 
 
 func _poses_match(a: Array[Transform3D], b: Array[Transform3D]) -> bool:
-	for i in range(a.size()):
-		var left := a[i]
-		var right := b[i]
-		if (left.origin.distance_to(right.origin) > POSE_EPS
-			or left.basis.x.distance_to(right.basis.x) > POSE_EPS
-			or left.basis.y.distance_to(right.basis.y) > POSE_EPS
-			or left.basis.z.distance_to(right.basis.z) > POSE_EPS):
+	for i in a.size():
+		if a[i].origin.distance_to(b[i].origin) > POSE_EPS or _bone_angle(a[i], b[i]) > POSE_EPS \
+			or a[i].basis.get_scale().distance_to(b[i].basis.get_scale()) > POSE_EPS:
 			return false
 	return true
 
@@ -308,7 +394,7 @@ func _verify_legacy_palette() -> void:
 
 func _finish() -> void:
 	if failures.is_empty():
-		print("REWARD_CHEST_ASSET_PROBE_OK v004 路径、尺寸、逐实例换色、v001 回滚材质及全部动画姿态通过")
+		print("REWARD_CHEST_ASSET_PROBE_OK v005 稳定路径、尺寸、Skeleton3D+Skin、逐实例换色及全部骨骼剪辑通过")
 		get_tree().quit(0)
 		return
 	print("REWARD_CHEST_ASSET_PROBE_FAIL count=%d" % failures.size())

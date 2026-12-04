@@ -8831,8 +8831,8 @@ func _on_chest_open_requested(room: DungeonRoom3D, chest: TreasureChest3D) -> vo
 	status_label.text = "宝箱开启中…"
 
 	# —— 等「砰」——
-	# `process_always = false`：暂停时计时器与箱子 tween 一起停，
-	# 否则会出现"游戏暂停着、箱内物资照样落地并弹出购买界面"。
+	# `process_always = false`：暂停时计时器与开箱剪辑一起停。房间仍持有冻结奖励，
+	# 不能直接等一个可能随流送卸载而消失的宝箱节点信号。
 	await get_tree().create_timer(burst_delay, false).timeout
 
 	# 动画期间玩家可能撤离/死亡/切场景。掉落无处可落时如实吼一声，

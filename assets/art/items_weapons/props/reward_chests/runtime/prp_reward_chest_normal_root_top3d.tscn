@@ -6,8 +6,10 @@
 [node name="RewardChestVisual3D" type="Node3D"]
 script = ExtResource("1_script")
 metadata/asset_id = "PRP-3D-REWARD-CHEST-NORMAL"
-metadata/asset_version = "v004"
-metadata/package_metadata = "v004"
+metadata/asset_version = "v005"
+metadata/package_metadata = "v005"
+metadata/skeleton_id = "SKEL-MIMIC-CHEST-001"
+metadata/animation_driver = "Skeleton3D + Skin + bone Actions"
 metadata/dimensions_m = Vector3(1.45, 1.18, 1.4)
 metadata/source_geometry_dimensions_m = Vector3(1.45, 1.18, 1.4)
 metadata/geometry_scale = 1.0
