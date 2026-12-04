@@ -7875,7 +7875,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "波形监测屏幕_内容实例"
 
 [node name="后方矩阵凸出塔_-1_0" type="Node3D" parent="Components" unique_id=1182135860 instance=ExtResource("14_ol8kg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -49.5, -41.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -49.5, -51)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-COMPUTE-TOWER-TALL"
 metadata/slug = "compute_tower_tall"
 metadata/version = "v027"
@@ -7895,7 +7895,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵凸出塔_-1_0"
 
 [node name="后方矩阵凸出塔_-1_1" type="Node3D" parent="Components" unique_id=1281080980 instance=ExtResource("15_dyxf6")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -44.5, -41.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -44.5, -51.7)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-COMPUTE-TOWER-STEPPED"
 metadata/slug = "compute_tower_stepped"
 metadata/version = "v027"
@@ -7915,7 +7915,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵凸出塔_-1_1"
 
 [node name="后方矩阵凸出塔_-1_2" type="Node3D" parent="Components" unique_id=480886823 instance=ExtResource("14_ol8kg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, -49.5, -41.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, -49.5, -51)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-COMPUTE-TOWER-TALL"
 metadata/slug = "compute_tower_tall"
 metadata/version = "v027"
@@ -7935,7 +7935,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵凸出塔_-1_2"
 
 [node name="后方矩阵凸出塔_1_0" type="Node3D" parent="Components" unique_id=643088940 instance=ExtResource("14_ol8kg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -49.5, -41.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -49.5, -51)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-COMPUTE-TOWER-TALL"
 metadata/slug = "compute_tower_tall"
 metadata/version = "v027"
@@ -7955,7 +7955,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵凸出塔_1_0"
 
 [node name="后方矩阵凸出塔_1_1" type="Node3D" parent="Components" unique_id=168930350 instance=ExtResource("15_dyxf6")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, -44.5, -41.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, -44.5, -51.7)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-COMPUTE-TOWER-STEPPED"
 metadata/slug = "compute_tower_stepped"
 metadata/version = "v027"
@@ -7975,7 +7975,7 @@ metadata/collision_shape_count = 0
 metadata/source_instance_id = "后方矩阵凸出塔_1_1"
 
 [node name="后方矩阵凸出塔_1_2" type="Node3D" parent="Components" unique_id=1888237508 instance=ExtResource("14_ol8kg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, -49.5, -41.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, -49.5, -51)
 metadata/asset_id = "ENV-EXPEDITION-BOSS-B-COMPUTE-TOWER-TALL"
 metadata/slug = "compute_tower_tall"
 metadata/version = "v027"

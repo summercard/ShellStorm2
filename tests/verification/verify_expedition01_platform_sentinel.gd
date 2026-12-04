@@ -206,11 +206,11 @@ func _run() -> void:
 			fascia_top = maxf(fascia_top, fight.to_local(mesh.to_global(mesh.get_aabb().end)).y)
 	check(fascia_top < 0.0, "the lifted outer shell stays below the walk surface")
 	check(screen.position.is_equal_approx(screen_rest + Vector3.FORWARD * 6.0), "three screen groups finish their authored retraction")
-	# 后撤的落点必须留在后方矩阵墙之前：2026-12-04 之前矩阵墙停在 z≈-40，
-	# 屏组后撤到 -42.4 会直接穿进去。矩阵墙已整体退到 z≈-50，这里守住净空。
+	# 后撤的落点必须留在后方墙组之前：2026-12-04 之前矩阵墙与六座凸出塔停在
+	# z≈-40，屏组后撤到 -42.4 会直接穿进去。整组已退到 z≈-50，这里守住净空。
 	var matrix_clearance := _rear_matrix_clearance()
 	print("PLATFORM_MATRIX_CLEARANCE ", matrix_clearance)
-	check(matrix_clearance > 1.0, "retracted screens keep real clearance to the rear matrix wall")
+	check(matrix_clearance > 1.0, "retracted screens keep real clearance to the rear wall assembly")
 	check(not await _rail_projectile(), "same real projectile passes the rail lane in phase two")
 	check(await _hit_arms_with_projectiles(), "four deck-height grazing shots damage their own widened arm volumes")
 	await _verify_west_arm_box()
@@ -1029,13 +1029,22 @@ func _wall_ray(from: Vector3, to: Vector3, expected: StaticBody3D = null) -> boo
 
 func _rear_matrix_clearance() -> float:
 	# 与 `deck.get_node("../../BossRoom02")` 同一条父链：deck 的父是 encounter，
-	# encounter 的父才是共享布局根。矩阵墙只取北面那一排（局部 z < -35），
-	# 东西两侧的矩阵墙不动，不能参与判定。
+	# encounter 的父才是共享布局根。只取北面那一排（局部 z < -35），东西两侧
+	# 的矩阵墙不动，不能参与判定。
+	#
+	# 「后方墙组」不止 matrix_*：还有六座 `后方矩阵凸出塔_*`（slug 是
+	# compute_tower_tall / stepped），它们从井底一直升到甲板上方 10.6 m，
+	# 2026-12-04 第一轮只搬了 matrix_* 把它们漏在原地，屏组后撤直接穿进去
+	# 约 4 m，所以这里必须把凸出塔一起算进净空。
 	var arena := fight.get_parent().get_node("BossRoom02") as Node3D
 	var front := -INF
 	for child in arena.get_node("Components").get_children():
 		var part := child as Node3D
-		if part == null or not str(part.get_meta("slug", "")).begins_with("matrix_"):
+		if part == null:
+			continue
+		var slug := str(part.get_meta("slug", ""))
+		var is_rear_wall := slug.begins_with("matrix_") or str(part.name).begins_with("后方矩阵凸出塔")
+		if not is_rear_wall:
 			continue
 		if part.transform.origin.z > -35.0:
 			continue

@@ -1,3 +1,10 @@
+### 2026-12-04 · Boss 房02 后方六座凸出塔随墙北移 9.9 m
+
+- `WORLD-PLAN / ASSET-PIPELINE`，工程 `0.1.0`。[落地记录](2026-12-04_boss_room02_matrix_towers.md)。
+- 第一轮只搬了 `matrix_bay_5m` / `matrix_bus_5m` / `matrix_foundation_5m` 三类，漏掉同一面墙的六座 `后方矩阵凸出塔_*`（slug `compute_tower_tall` ×4、`compute_tower_stepped` ×2）。它们从井底升到甲板上方 10.6～11.1 m，塔身南面在 -38.48 / -38.83，屏组后撤到位 -42.42，实际穿入 3.94 m。
+- 这 6 个节点 origin.z 各 **-9.9**（与墙同一位移）：-41.10 → **-51.00**、-41.80 → **-51.70**；只改 `transform`，共 6 行。改后塔身南面 -48.38，全组最靠南仍是横向桥架 -48.10，净空 5.68 m。
+- 守卫从「矩阵墙」扩为「后方墙组」：`slug.begins_with("matrix_") or name.begins_with("后方矩阵凸出塔")`。同一份测试只换塔位：塔回原位 **147 checks / 8 failures**（净空断言 FAIL），塔北移后 **147 checks / 7 failures**，`PLATFORM_MATRIX_CLEARANCE 5.67697143554688`；余下 7 项与历史基线逐字相同。战斗台专项仍需 Windows 真渲染机复跑。
+
 ### 2026-12-04 · Boss 房02 北面矩阵墙北移 9.9 m，外壳墙回退到 -70
 
 - `WORLD-PLAN / ASSET-PIPELINE`，工程 `0.1.0`。[落地记录](2026-12-04_boss_room02_matrix_wall.md) · [装配契约](../design/远征关卡01_Boss房02装配.md)。

@@ -1,3 +1,4 @@
+- 2026-12-04 · WORLD-PLAN / ASSET-PIPELINE · [Boss 房02 后方六座凸出塔随墙北移 9.9 m](2026-12-04_boss_room02_matrix_towers.md)。第一轮漏掉同一面墙上的六座机柜塔（slug 是 compute_tower_*，不叫 matrix_*），它们从井底升到甲板上方 11 m，屏组后撤会穿进去 3.9 m；本轮随墙同位移北移，守卫扩为「后方墙组」。
 - 2026-12-04 · WORLD-PLAN / ASSET-PIPELINE · [Boss 房02 北面矩阵墙北移 9.9 m，外壳墙回退到 -70](2026-12-04_boss_room02_matrix_wall.md)。穿模真因是屏组后方的矩阵墙没跟着动（-40 vs -42.4），该排 91 个模块 + 3 条缆束北移到 -50，净空 5.68 m；前两轮的外壳墙加深全部回退。
 - 2026-12-04 · WORLD-PLAN / ASSET-PIPELINE · [Boss 房02 北墙再退 30 m 与 15 段封口](2026-12-04_boss_room02_north_wall_125m.md)（已回退）。第二轮把北墙从 -95 再退到 -125，围护按 6 个新舱段续成 15 段、屋顶遮光盒扩到 55 m 段；屏组后撤 6 m 后净空 82.18 m。同批新增二阶段过场录制探针（正式 TAKEOVER 剧本，`--write-movie` 逐帧出片）。
 - 2026-12-04 · WORLD-PLAN / ASSET-PIPELINE · [Boss 房02 北墙再退 25 m 与整套封口](2026-12-04_boss_room02_north_wall_25m.md)。共享完整场景把北墙从 z=-70 覆写到 -95，侧墙／底／顶按 5 个 5m 舱段续满、屋顶遮光盒补 25 m 段；屏组后撤 6 m 后到墙内表面实测净空 52.18 m，战斗台专项新增真实网格净空断言。
