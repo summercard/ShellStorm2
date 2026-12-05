@@ -218,22 +218,22 @@
       "sha256": "b507ca805062ca0db19b73ac580605cfb303ae15d7f1cb8fd14ce975edd6652e"
     },
     {
-      "path": "art_source/enemies/normal_enemy_3d/crt_lasher/export/v007/enm_crt_lasher_optimized_v007.blend",
-      "bytes": 1639997,
+      "path": "art_source/enemies/normal_enemy_3d/crt_lasher/export/v008/enm_crt_lasher_optimized_v008.blend",
+      "bytes": 1637346,
       "family": "art_source/enemies/normal_enemy_3d/crt_lasher/export/VERSION/enm_crt_lasher_optimized_VERSION.blend",
       "version": [
-        7
+        8
       ],
-      "sha256": "73330ac0926c060814fbb87220b66c89178c7d4e3335ea97a0f4957f72bf6c84"
+      "sha256": "dd51ea9bb96b83c4dae19188f2f3d47c8fd02967353bfd70931f9f3ae08ed5e2"
     },
     {
-      "path": "art_source/enemies/normal_enemy_3d/crt_shooter/export/v003/enm_crt_shooter_optimized_v003.blend",
-      "bytes": 1669669,
+      "path": "art_source/enemies/normal_enemy_3d/crt_shooter/export/v004/enm_crt_shooter_optimized_v004.blend",
+      "bytes": 1668673,
       "family": "art_source/enemies/normal_enemy_3d/crt_shooter/export/VERSION/enm_crt_shooter_optimized_VERSION.blend",
       "version": [
-        3
+        4
       ],
-      "sha256": "b52bd2b00a96c82c1dad364027da77b6eed29089e800ef6af680023f8de9622f"
+      "sha256": "37a3fe93b70bfff3de666d3c63b5422982e9984f886b7b5a449a5b319e3f560e"
     },
     {
       "path": "art_source/vfx/combat_3d/crt_lasher_break/export/v001/vfx_crt_lasher_break_optimized_v001.blend",
@@ -272,22 +272,22 @@
       "sha256": "61f9cff954638c5b879d61086f40e779c7528040b1e0f2e33785085c26b1e864"
     },
     {
-      "path": "art_source/enemies/normal_enemy_3d/interferer/export/v004/enm_interferer_optimized_v004.blend",
-      "bytes": 3577924,
+      "path": "art_source/enemies/normal_enemy_3d/interferer/export/v005/enm_interferer_optimized_v005.blend",
+      "bytes": 3128327,
       "family": "art_source/enemies/normal_enemy_3d/interferer/export/VERSION/enm_interferer_optimized_VERSION.blend",
-      "version": [
-        4
-      ],
-      "sha256": "53a2535d0a50c52d681f7210ad9011c893fc5004b0710de7892f0de0aafb427f"
-    },
-    {
-      "path": "art_source/enemies/normal_enemy_3d/crt_orb/export/v005/enm_crt_orb_optimized_v005.blend",
-      "bytes": 1636096,
-      "family": "art_source/enemies/normal_enemy_3d/crt_orb/export/VERSION/enm_crt_orb_optimized_VERSION.blend",
       "version": [
         5
       ],
-      "sha256": "7d15a10755108451babe4527cba6f3932edc4c9a33c968a7033b4dcba4cd4cd2"
+      "sha256": "a69e0109a59badbe20534e92f106573fbc1a37286dd810941adbb7be44e9a255"
+    },
+    {
+      "path": "art_source/enemies/normal_enemy_3d/crt_orb/export/v006/enm_crt_orb_optimized_v006.blend",
+      "bytes": 1432136,
+      "family": "art_source/enemies/normal_enemy_3d/crt_orb/export/VERSION/enm_crt_orb_optimized_VERSION.blend",
+      "version": [
+        6
+      ],
+      "sha256": "7de8a87b698818608d769f8fa0726490b57197e8b5b8178709f64530f9f980b4"
     },
     {
       "path": "art_source/vfx/combat_3d/crt_orb_break/export/v001/vfx_crt_orb_break_optimized_v001.blend",

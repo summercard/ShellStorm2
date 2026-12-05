@@ -5,12 +5,12 @@
   "display_name": "滚屏球怪",
   "category": "敌人",
   "subtype": "normal",
-  "version": "v005",
+  "version": "v006",
   "production_status": "已优化并正式接入",
   "design_doc": "docs/v0.1/design/滚屏球怪设计.md",
   "source": {"path": "source/animation/enm_crt_orb_animation_v004.blend", "sha256": "3d7f72c420dfa29de7c01c2dc80d9cf8706f1bc1c7e2203b89bb2a95ef004813"},
   "legacy_source": {"path": "enm_crt_orb_model_actions_v003.blend", "sha256": "f7dfc3e82651b3f44a0f227e49fafedeadc38d934d8e14c36280db32c7c47119", "role": "original visual and 18-piece curve reference; not the current runtime source"},
-  "optimized": {"role": "optimized", "version": "v005", "path": "export/v005/enm_crt_orb_optimized_v005.blend", "sha256": "7d15a10755108451babe4527cba6f3932edc4c9a33c968a7033b4dcba4cd4cd2", "prepare_report": "export/v005/orb_prepare.json", "export_report": "export/v005/orb_export.json", "pose_bounds_report": "export/v005/crt_orb_pose_bounds.json"},
+  "optimized": {"role": "optimized", "version": "v006", "path": "export/v006/enm_crt_orb_optimized_v006.blend", "sha256": "7de8a87b698818608d769f8fa0726490b57197e8b5b8178709f64530f9f980b4", "prepare_report": "export/v006/orb_prepare.json", "export_report": "export/v006/orb_export.json", "pose_bounds_report": "export/v006/crt_orb_pose_bounds.json"},
   "skeletal_source": {
     "version": "v004",
     "status": "validated_and_integrated_in_formal_runtime",
@@ -33,9 +33,9 @@
   "wake": {
     "fps": 24, "runtime_sampling_fps": 96, "crt_off": [285, 297], "crt_boot": [301, 337],
     "runtime_glb": "res://assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_wake.glb",
-    "sha256": "8c69a9d148a95b862c70bc5380122b42022859e0bf95d37e0cdf93696242242d",
-    "triangles_before": 36776, "triangles_after": 7935, "previous_runtime_triangles": 8695,
-    "geometry_revision": "local_geometry_v005", "bones": 59, "skinned_meshes": 3, "surfaces": 9, "forward_godot": "-Z",
+    "sha256": "e4faafa30c489bfcfd1dbe35545d8a9751616d2eba48631c838e3254eb7a63dd",
+    "triangles_before": 36776, "triangles_after": 1960, "previous_runtime_triangles": 7935, "live_triangle_limit_exclusive": 2000,
+    "geometry_revision": "sub2k_v006", "bones": 59, "skinned_meshes": 3, "surfaces": 9, "forward_godot": "-Z",
     "combat_clips_imported": ["crt_idle", "crt_move", "crt_attack", "crt_hurt", "crt_death", "crt_death_unpowered"], "crt_attack_source": "attack_gray", "death_clip_imported": true
   },
   "derived_from": {"asset_id": "ENM-CRT-SHOOTER", "version": "v001", "sha256": "a0e32f8554122b62ef28eb1a943c8ec309faa97288c9a8a1ded9817071e92ba2", "monitor_scale": 1.04},
@@ -48,5 +48,5 @@
   "animation": {"fps": 24, "root_motion": false, "tracks": "skeletal pose actions", "clips_ref": "skeletal_source.clips", "preview_only_clips_ref": "skeletal_source.preview_only_clips", "screen_selection": {"status": "preview_only_not_runtime", "rule": "highest positive dot between world screen normal and direction from orb center to player", "tie": "lowest screen index", "lock": "windup through recovery", "preview_screens": [1, 4, 5, 7]}, "attack_release_frames": {"gray_melee": 119, "yellow_homing_skill_preview_only": 149, "orange_lob_preview_only": 179, "top_screen_preview_only": 259}, "death_swap_frame": 211},
   "death_debris": {"asset_id": "VFX-CRT-ORB-BREAK-3D", "mesh_count": 18, "counts": {"housing": 7, "glass": 7, "wire": 4}, "from_existing_precut": true, "live_mesh_shared": false, "physics": false},
   "runtime": {"godot_prefab": null, "godot_imported": true, "presentation_owner": "src/enemy3d/EnemyAvatar3D.gd", "wake_integrated": true, "spawn_enabled": true, "spawn_routes": ["expedition_00"], "random_spawn_pool": false, "damage_logic": true, "prototype_contact_attack": true, "homing_skill_implemented": false, "screen_selection_implemented": false, "verification": ["verify_crt_wake", "verify_expedition_level00_flow"]},
-  "ledger_registration": {"domain": "enemies", "row": 73, "ledger_revision": "v0.1.65", "workbook_asset_version": "v003", "pending_asset_version": "v005", "status": "runtime_version_update_pending", "pending_reason": "isolated_workbook_save_changed_unrelated_styles"}
+  "ledger_registration": {"domain": "enemies", "row": 73, "ledger_revision": "v0.1.65", "workbook_asset_version": "v003", "pending_asset_version": "v006", "status": "runtime_version_update_pending", "pending_reason": "workbook_edit_not_verified_lossless"}
 }

@@ -3,7 +3,7 @@
   "slug": "interferer",
   "display_name": "干扰者",
   "category": "敌人",
-  "version": "v004",
+  "version": "v005",
   "production_status": "已优化并正式接入",
   "design_doc": "docs/v0.1/design/干扰者设计.md",
   "gameplay_design": {
@@ -18,7 +18,7 @@
   },
   "source": {"path": "source/animation/enm_interferer_animation_v003.blend", "sha256": "61f9cff954638c5b879d61086f40e779c7528040b1e0f2e33785085c26b1e864"},
   "legacy_source": {"path": "enm_interferer_model_actions_v002.blend", "sha256": "7a75e9445f06fe73f2967574535808b7ad227bae96aeb1391a7299d8b29057d5", "role": "previous visual reference; not the current runtime source"},
-  "optimized": {"role": "optimized", "version": "v004", "path": "export/v004/enm_interferer_optimized_v004.blend", "sha256": "53a2535d0a50c52d681f7210ad9011c893fc5004b0710de7892f0de0aafb427f", "prepare_report": "export/v004/interferer_prepare.json", "export_report": "export/v004/interferer_export.json", "pose_bounds_report": "export/v004/interferer_pose_bounds.json"},
+  "optimized": {"role": "optimized", "version": "v005", "path": "export/v005/enm_interferer_optimized_v005.blend", "sha256": "a69e0109a59badbe20534e92f106573fbc1a37286dd810941adbb7be44e9a255", "prepare_report": "export/v005/interferer_prepare.json", "export_report": "export/v005/interferer_export.json", "pose_bounds_report": "export/v005/interferer_pose_bounds.json"},
   "skeletal_source": {
     "version": "v003",
     "status": "validated_and_integrated_in_formal_runtime",
@@ -41,12 +41,12 @@
     "fps": 24, "runtime_sampling_fps": 96, "crt_off": [193, 205], "crt_boot": [209, 245],
     "runtime_glb_pattern": "res://assets/art/enemies/normal_enemy_3d/interferer/components/enm_<logical_id>_wake.glb",
     "sha256": {
-      "interferer_a": "fe93efe0de722dbdeaf4693b39e3a56ad4fe68b61c628ce256061ebeed0434aa",
-      "interferer_b": "8c7e712c5399e5aca354da4d91ea3c6673f4655f2fac814109067f5efd77bdd0",
-      "interferer_c": "4ee8e0d10fbc0b0bae70660dc32bb4b46d7e6c9158e72ca8c47719316e3e1f86"
+      "interferer_a": "ec3d8b93fedf5380bc8fecd44ef0a8e7c20a947241e86ff5b571d185482e90e6",
+      "interferer_b": "fc3a311c52549147e13472c977eba6166f90b68a4498f68280c2cb7cc21360d3",
+      "interferer_c": "79d0da6263abc01ea107a98087b2507b9aa284f0bf7d24b363dfac44d107ec59"
     },
-    "triangles_before_per_variant": 38684, "triangles_after_per_variant": 7645, "previous_runtime_triangles_per_variant": 8713,
-    "geometry_revision": "local_geometry_v004", "bones": 73, "skinned_meshes_per_variant": 3, "surfaces_per_variant": 6, "forward_godot": "-Z",
+    "triangles_before_per_variant": 38684, "triangles_after_per_variant": 1832, "previous_runtime_triangles_per_variant": 7645, "live_triangle_limit_exclusive": 2000,
+    "geometry_revision": "sub2k_v005", "bones": 73, "skinned_meshes_per_variant": 3, "surfaces_per_variant": 6, "forward_godot": "-Z",
     "combat_clips_imported": ["crt_idle", "crt_move", "crt_attack", "crt_hurt", "crt_death", "crt_death_unpowered"], "death_clip_imported": true
   },
   "runtime_screen": "res://assets/shaders/crt_multiscreen_signal.gdshader",
@@ -71,5 +71,5 @@
     "crt_interferer_c.png": "d853a2c033d59a074a163798eee80ed2d8aca5adfa43ea99d2676b315183ddb5"
   },
   "runtime": {"godot_prefab": null, "godot_imported": true, "presentation_owner": "src/enemy3d/EnemyAvatar3D.gd", "wake_integrated": true, "spawn_routes": ["expedition_00"], "in_spawn_pool": false, "gameplay_skill_implemented": true, "receiver_vfx_implemented": true, "proximity_electric_ring_implemented": true, "verification": ["verify_crt_wake", "verify_expedition_level00_flow", "verify_interferer_support_flow"]},
-  "ledger_registration": {"domain": "enemies", "status": "runtime_version_update_pending", "sheet": "资产主表", "rows": {"ENM-INTERFERER-A": 68, "ENM-INTERFERER-B": 69, "ENM-INTERFERER-C": 70}, "ledger_revision": "v0.1.65", "workbook_asset_version": "v002", "pending_asset_version": "v004", "pending_reason": "isolated_workbook_save_changed_unrelated_styles", "design_revision": "r2"}
+  "ledger_registration": {"domain": "enemies", "status": "runtime_version_update_pending", "sheet": "资产主表", "rows": {"ENM-INTERFERER-A": 68, "ENM-INTERFERER-B": 69, "ENM-INTERFERER-C": 70}, "ledger_revision": "v0.1.65", "workbook_asset_version": "v002", "pending_asset_version": "v005", "pending_reason": "workbook_edit_not_verified_lossless", "design_revision": "r2"}
 }

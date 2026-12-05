@@ -1,0 +1,355 @@
+{
+  "blend_sha256": {
+    "previous": "7d15a10755108451babe4527cba6f3932edc4c9a33c968a7033b4dcba4cd4cd2",
+    "optimized": "7de8a87b698818608d769f8fa0726490b57197e8b5b8178709f64530f9f980b4"
+  },
+  "samples": 972,
+  "variants": {
+    "orb": {
+      "crt_attack": {
+        "samples": 101,
+        "old_min_z_m": 0.008694171905517578,
+        "new_min_z_m": 0.008694171905517578,
+        "max_dynamic_aabb_delta_m": 0.02212214469909668,
+        "max_new_below_old_or_floor_m": 0.0,
+        "frame_worst_floor_delta": 105.0,
+        "old_vertex": {
+          "mesh": "CRT_Orb_Body",
+          "vertex": 202,
+          "rest": [
+            0.6487572193145752,
+            -1.111133337020874,
+            0.08196482062339783
+          ],
+          "world": [
+            -0.6493389378047161,
+            1.1023033289675537,
+            0.02719198912382126
+          ],
+          "weights": {
+            "Cable_02_06": 1.0
+          }
+        },
+        "new_vertex": {
+          "mesh": "CRT_Orb_Body",
+          "vertex": 161,
+          "rest": [
+            -1.188554286956787,
+            0.04803840070962906,
+            0.0621333122253418
+          ],
+          "world": [
+            1.188055639526855,
+            -0.05751647099649685,
+            0.019617877900600433
+          ],
+          "weights": {
+            "Cable_06_05": 0.6536852717399597,
+            "Cable_06_06": 0.3463147282600403
+          }
+        }
+      },
+      "crt_boot": {
+        "samples": 145,
+        "old_min_z_m": 0.008999943733215332,
+        "new_min_z_m": -5.59389591217041e-05,
+        "max_dynamic_aabb_delta_m": 0.06080772308099802,
+        "max_new_below_old_or_floor_m": 5.59389591217041e-05,
+        "frame_worst_floor_delta": 301.0,
+        "old_vertex": {
+          "mesh": "CRT_Orb_Body",
+          "vertex": 624,
+          "rest": [
+            0.0,
+            0.0,
+            0.46000003814697266
+          ],
+          "world": [
+            0.0,
+            0.0,
+            0.008999943733215332
+          ],
+          "weights": {
+            "Body": 1.0
+          }
+        },
+        "new_vertex": {
+          "mesh": "CRT_Orb_Body",
+          "vertex": 170,
+          "rest": [
+            0.18004322052001953,
+            -0.06996987760066986,
+            0.4509441554546356
+          ],
+          "world": [
+            -0.1800432266369805,
+            0.06996986186079161,
+            -5.59389591217041e-05
+          ],
+          "weights": {
+            "Body": 1.0
+          }
+        }
+      },
+      "crt_death": {
+        "samples": 173,
+        "old_min_z_m": 0.027526766061782837,
+        "new_min_z_m": 0.020124830305576324,
+        "max_dynamic_aabb_delta_m": 0.017663472760597765,
+        "max_new_below_old_or_floor_m": 0.0,
+        "frame_worst_floor_delta": 201.0,
+        "old_vertex": {
+          "mesh": "CRT_Orb_Body",
+          "vertex": 618,
+          "rest": [
+            -1.179922342300415,
+            -0.020164979621767998,
+            0.07937878370285034
+          ],
+          "world": [
+            1.1865890012994305,
+            0.014982725851709382,
+            0.027526766061782837
+          ],
+          "weights": {
+            "Cable_06_06": 1.0
+          }
+        },
+        "new_vertex": {
+          "mesh": "CRT_Orb_Body",
+          "vertex": 161,
+          "rest": [
+            -1.188554286956787,
+            0.04803840070962906,
+            0.0621333122253418
+          ],
+          "world": [
+            1.1880538514232792,
+            -0.05792560472897205,
+            0.020124830305576324
+          ],
+          "weights": {
+            "Cable_06_05": 0.6536852717399597,
+            "Cable_06_06": 0.3463147282600403
+          }
+        }
+      },
+      "crt_death_unpowered": {
+        "samples": 93,
+        "old_min_z_m": 0.0018860101699829102,
+        "new_min_z_m": -5.59389591217041e-05,
+        "max_dynamic_aabb_delta_m": 0.02396344324232036,
+        "max_new_below_old_or_floor_m": 5.59389591217041e-05,
+        "frame_worst_floor_delta": 341.0,
+        "old_vertex": {
+          "mesh": "CRT_Orb_Body",
+          "vertex": 624,
+          "rest": [
+            0.0,
+            0.0,
+            0.46000003814697266
+          ],
+          "world": [
+            0.0,
+            0.0,
+            0.008999943733215332
+          ],
+          "weights": {
+            "Body": 1.0
+          }
+        },
+        "new_vertex": {
+          "mesh": "CRT_Orb_Body",
+          "vertex": 170,
+          "rest": [
+            0.18004322052001953,
+            -0.06996987760066986,
+            0.4509441554546356
+          ],
+          "world": [
+            -0.1800432266369805,
+            0.06996986186079161,
+            -5.59389591217041e-05
+          ],
+          "weights": {
+            "Body": 1.0
+          }
+        }
+      },
+      "crt_hurt": {
+        "samples": 25,
+        "old_min_z_m": 0.0230245441198349,
+        "new_min_z_m": 0.016387686133384705,
+        "max_dynamic_aabb_delta_m": 0.01264500617980957,
+        "max_new_below_old_or_floor_m": 0.0,
+        "frame_worst_floor_delta": 193.0,
+        "old_vertex": {
+          "mesh": "CRT_Orb_Body",
+          "vertex": 202,
+          "rest": [
+            0.6487572193145752,
+            -1.111133337020874,
+            0.08196482062339783
+          ],
+          "world": [
+            -0.6493389378047161,
+            1.1023033289675537,
+            0.02719198912382126
+          ],
+          "weights": {
+            "Cable_02_06": 1.0
+          }
+        },
+        "new_vertex": {
+          "mesh": "CRT_Orb_Body",
+          "vertex": 161,
+          "rest": [
+            -1.188554286956787,
+            0.04803840070962906,
+            0.0621333122253418
+          ],
+          "world": [
+            1.188055639526855,
+            -0.05751647099649685,
+            0.019617877900600433
+          ],
+          "weights": {
+            "Cable_06_05": 0.6536852717399597,
+            "Cable_06_06": 0.3463147282600403
+          }
+        }
+      },
+      "crt_idle": {
+        "samples": 193,
+        "old_min_z_m": 0.02724657952785492,
+        "new_min_z_m": 0.019948810338974,
+        "max_dynamic_aabb_delta_m": 0.019164907507314588,
+        "max_new_below_old_or_floor_m": 0.0,
+        "frame_worst_floor_delta": 1.0,
+        "old_vertex": {
+          "mesh": "CRT_Orb_Body",
+          "vertex": 618,
+          "rest": [
+            -1.179922342300415,
+            -0.020164979621767998,
+            0.07937878370285034
+          ],
+          "world": [
+            1.1865890012994305,
+            0.014982725851709382,
+            0.027526766061782837
+          ],
+          "weights": {
+            "Cable_06_06": 1.0
+          }
+        },
+        "new_vertex": {
+          "mesh": "CRT_Orb_Body",
+          "vertex": 161,
+          "rest": [
+            -1.188554286956787,
+            0.04803840070962906,
+            0.0621333122253418
+          ],
+          "world": [
+            1.1880538514232792,
+            -0.05792560472897205,
+            0.020124830305576324
+          ],
+          "weights": {
+            "Cable_06_05": 0.6536852717399597,
+            "Cable_06_06": 0.3463147282600403
+          }
+        }
+      },
+      "crt_move": {
+        "samples": 193,
+        "old_min_z_m": -0.00036278367042541504,
+        "new_min_z_m": 0.00011992454528808594,
+        "max_dynamic_aabb_delta_m": 0.02445900722824268,
+        "max_new_below_old_or_floor_m": 0.0,
+        "frame_worst_floor_delta": 53.0,
+        "old_vertex": {
+          "mesh": "CRT_Orb_Body",
+          "vertex": 3682,
+          "rest": [
+            0.39643239974975586,
+            0.8507813811302185,
+            0.1878058910369873
+          ],
+          "world": [
+            -0.3964323551743868,
+            -0.8507816542060214,
+            0.01373186707496643
+          ],
+          "weights": {
+            "CRT_06": 1.0
+          }
+        },
+        "new_vertex": {
+          "mesh": "CRT_Orb_Body",
+          "vertex": 1001,
+          "rest": [
+            0.27697399258613586,
+            0.9035208225250244,
+            0.18552176654338837
+          ],
+          "world": [
+            -0.2769739434001384,
+            -0.9035210851574416,
+            0.011447742581367493
+          ],
+          "weights": {
+            "CRT_06": 1.0
+          }
+        }
+      },
+      "crt_off": {
+        "samples": 49,
+        "old_min_z_m": 0.008999943733215332,
+        "new_min_z_m": -5.59389591217041e-05,
+        "max_dynamic_aabb_delta_m": 0.010197154333762892,
+        "max_new_below_old_or_floor_m": 5.59389591217041e-05,
+        "frame_worst_floor_delta": 285.0,
+        "old_vertex": {
+          "mesh": "CRT_Orb_Body",
+          "vertex": 624,
+          "rest": [
+            0.0,
+            0.0,
+            0.46000003814697266
+          ],
+          "world": [
+            0.0,
+            0.0,
+            0.008999943733215332
+          ],
+          "weights": {
+            "Body": 1.0
+          }
+        },
+        "new_vertex": {
+          "mesh": "CRT_Orb_Body",
+          "vertex": 170,
+          "rest": [
+            0.18004322052001953,
+            -0.06996987760066986,
+            0.4509441554546356
+          ],
+          "world": [
+            -0.1800432266369805,
+            0.06996986186079161,
+            -5.59389591217041e-05
+          ],
+          "weights": {
+            "Body": 1.0
+          }
+        }
+      }
+    }
+  },
+  "new_ground_regressions": [],
+  "scope": "Same pose curves and world datum; records whole-actor AABB and ground min Z, not continuous-time self-intersection.",
+  "old_archive": "2026-12-05_crt_aggressive_lod/original_tree/art_source/enemies/normal_enemy_3d/crt_orb/export/v005",
+  "optimized_blend": "enm_crt_orb_optimized_v006.blend"
+}

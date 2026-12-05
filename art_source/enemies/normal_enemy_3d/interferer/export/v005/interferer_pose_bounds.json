@@ -1,4 +1,8 @@
 {
+  "blend_sha256": {
+    "previous": "53a2535d0a50c52d681f7210ad9011c893fc5004b0710de7892f0de0aafb427f",
+    "optimized": "a69e0109a59badbe20534e92f106573fbc1a37286dd810941adbb7be44e9a255"
+  },
   "samples": 2940,
   "variants": {
     "a": {
@@ -6,39 +10,39 @@
         "samples": 145,
         "old_min_z_m": 0.006178595125675201,
         "new_min_z_m": 0.006178595125675201,
-        "max_dynamic_aabb_delta_m": 0.006948829770416554,
+        "max_dynamic_aabb_delta_m": 0.02224505121991882,
         "max_new_below_old_or_floor_m": 0.0,
         "frame_worst_floor_delta": 105.0
       },
       "crt_boot": {
         "samples": 145,
         "old_min_z_m": 0.01254582405090332,
-        "new_min_z_m": 0.01254582405090332,
-        "max_dynamic_aabb_delta_m": 0.0065487632802234685,
+        "new_min_z_m": 0.006514072418212891,
+        "max_dynamic_aabb_delta_m": 0.05628251060162581,
         "max_new_below_old_or_floor_m": 0.0,
         "frame_worst_floor_delta": 209.0
       },
       "crt_death": {
         "samples": 93,
         "old_min_z_m": 0.013585537672042847,
-        "new_min_z_m": 0.013585537672042847,
-        "max_dynamic_aabb_delta_m": 0.00650155648587214,
+        "new_min_z_m": 0.007758110761642456,
+        "max_dynamic_aabb_delta_m": 0.08187725535642376,
         "max_new_below_old_or_floor_m": 0.0,
         "frame_worst_floor_delta": 161.0
       },
       "crt_death_unpowered": {
         "samples": 93,
         "old_min_z_m": 0.004707813262939453,
-        "new_min_z_m": 0.004707813262939453,
-        "max_dynamic_aabb_delta_m": 0.005373118511839081,
+        "new_min_z_m": 0.008117768913507462,
+        "max_dynamic_aabb_delta_m": 0.021634109020546077,
         "max_new_below_old_or_floor_m": 0.0,
         "frame_worst_floor_delta": 249.0
       },
       "crt_hurt": {
         "samples": 49,
         "old_min_z_m": 0.015799304470419884,
-        "new_min_z_m": 0.015799304470419884,
-        "max_dynamic_aabb_delta_m": 0.00820183855419554,
+        "new_min_z_m": 0.016724415123462677,
+        "max_dynamic_aabb_delta_m": 0.019083501916199896,
         "max_new_below_old_or_floor_m": 0.0,
         "frame_worst_floor_delta": 145.0
       },
@@ -46,7 +50,7 @@
         "samples": 289,
         "old_min_z_m": 0.013812363147735596,
         "new_min_z_m": 0.013812363147735596,
-        "max_dynamic_aabb_delta_m": 0.006965518882416255,
+        "max_dynamic_aabb_delta_m": 0.022123934612453988,
         "max_new_below_old_or_floor_m": 0.0,
         "frame_worst_floor_delta": 1.0
       },
@@ -54,15 +58,15 @@
         "samples": 117,
         "old_min_z_m": 0.003570050001144409,
         "new_min_z_m": 0.003570050001144409,
-        "max_dynamic_aabb_delta_m": 0.01038324663161827,
+        "max_dynamic_aabb_delta_m": 0.0948253857246748,
         "max_new_below_old_or_floor_m": 0.0,
         "frame_worst_floor_delta": 75.0
       },
       "crt_off": {
         "samples": 49,
         "old_min_z_m": 0.01860770583152771,
-        "new_min_z_m": 0.01860770583152771,
-        "max_dynamic_aabb_delta_m": 0.005373118511839081,
+        "new_min_z_m": 0.012742549180984497,
+        "max_dynamic_aabb_delta_m": 0.01693546227493492,
         "max_new_below_old_or_floor_m": 0.0,
         "frame_worst_floor_delta": 193.0
       }
@@ -72,39 +76,39 @@
         "samples": 145,
         "old_min_z_m": 0.006178595125675201,
         "new_min_z_m": 0.006178595125675201,
-        "max_dynamic_aabb_delta_m": 0.006948829770416554,
+        "max_dynamic_aabb_delta_m": 0.02224505121991882,
         "max_new_below_old_or_floor_m": 0.0,
         "frame_worst_floor_delta": 105.0
       },
       "crt_boot": {
         "samples": 145,
         "old_min_z_m": 0.01254582405090332,
-        "new_min_z_m": 0.01254582405090332,
-        "max_dynamic_aabb_delta_m": 0.0065487632802234685,
+        "new_min_z_m": 0.006514072418212891,
+        "max_dynamic_aabb_delta_m": 0.05628251060162581,
         "max_new_below_old_or_floor_m": 0.0,
         "frame_worst_floor_delta": 209.0
       },
       "crt_death": {
         "samples": 93,
         "old_min_z_m": 0.013585537672042847,
-        "new_min_z_m": 0.013585537672042847,
-        "max_dynamic_aabb_delta_m": 0.00650155648587214,
+        "new_min_z_m": 0.007758110761642456,
+        "max_dynamic_aabb_delta_m": 0.08187725535642376,
         "max_new_below_old_or_floor_m": 0.0,
         "frame_worst_floor_delta": 161.0
       },
       "crt_death_unpowered": {
         "samples": 93,
         "old_min_z_m": 0.004707813262939453,
-        "new_min_z_m": 0.004707813262939453,
-        "max_dynamic_aabb_delta_m": 0.005373118511839081,
+        "new_min_z_m": 0.008117768913507462,
+        "max_dynamic_aabb_delta_m": 0.021634109020546077,
         "max_new_below_old_or_floor_m": 0.0,
         "frame_worst_floor_delta": 249.0
       },
       "crt_hurt": {
         "samples": 49,
         "old_min_z_m": 0.015799304470419884,
-        "new_min_z_m": 0.015799304470419884,
-        "max_dynamic_aabb_delta_m": 0.00820183855419554,
+        "new_min_z_m": 0.016724415123462677,
+        "max_dynamic_aabb_delta_m": 0.019083501916199896,
         "max_new_below_old_or_floor_m": 0.0,
         "frame_worst_floor_delta": 145.0
       },
@@ -112,7 +116,7 @@
         "samples": 289,
         "old_min_z_m": 0.013812363147735596,
         "new_min_z_m": 0.013812363147735596,
-        "max_dynamic_aabb_delta_m": 0.006965518882416255,
+        "max_dynamic_aabb_delta_m": 0.022123934612453988,
         "max_new_below_old_or_floor_m": 0.0,
         "frame_worst_floor_delta": 1.0
       },
@@ -120,15 +124,15 @@
         "samples": 117,
         "old_min_z_m": 0.003570050001144409,
         "new_min_z_m": 0.003570050001144409,
-        "max_dynamic_aabb_delta_m": 0.01038324663161827,
+        "max_dynamic_aabb_delta_m": 0.0948253857246748,
         "max_new_below_old_or_floor_m": 0.0,
         "frame_worst_floor_delta": 75.0
       },
       "crt_off": {
         "samples": 49,
         "old_min_z_m": 0.01860770583152771,
-        "new_min_z_m": 0.01860770583152771,
-        "max_dynamic_aabb_delta_m": 0.005373118511839081,
+        "new_min_z_m": 0.012742549180984497,
+        "max_dynamic_aabb_delta_m": 0.01693546227493492,
         "max_new_below_old_or_floor_m": 0.0,
         "frame_worst_floor_delta": 193.0
       }
@@ -138,39 +142,39 @@
         "samples": 145,
         "old_min_z_m": 0.006178595125675201,
         "new_min_z_m": 0.006178595125675201,
-        "max_dynamic_aabb_delta_m": 0.006948829770416554,
+        "max_dynamic_aabb_delta_m": 0.02224505121991882,
         "max_new_below_old_or_floor_m": 0.0,
         "frame_worst_floor_delta": 105.0
       },
       "crt_boot": {
         "samples": 145,
         "old_min_z_m": 0.01254582405090332,
-        "new_min_z_m": 0.01254582405090332,
-        "max_dynamic_aabb_delta_m": 0.0065487632802234685,
+        "new_min_z_m": 0.006514072418212891,
+        "max_dynamic_aabb_delta_m": 0.05628251060162581,
         "max_new_below_old_or_floor_m": 0.0,
         "frame_worst_floor_delta": 209.0
       },
       "crt_death": {
         "samples": 93,
         "old_min_z_m": 0.013585537672042847,
-        "new_min_z_m": 0.013585537672042847,
-        "max_dynamic_aabb_delta_m": 0.00650155648587214,
+        "new_min_z_m": 0.007758110761642456,
+        "max_dynamic_aabb_delta_m": 0.08187725535642376,
         "max_new_below_old_or_floor_m": 0.0,
         "frame_worst_floor_delta": 161.0
       },
       "crt_death_unpowered": {
         "samples": 93,
         "old_min_z_m": 0.004707813262939453,
-        "new_min_z_m": 0.004707813262939453,
-        "max_dynamic_aabb_delta_m": 0.005373118511839081,
+        "new_min_z_m": 0.008117768913507462,
+        "max_dynamic_aabb_delta_m": 0.021634109020546077,
         "max_new_below_old_or_floor_m": 0.0,
         "frame_worst_floor_delta": 249.0
       },
       "crt_hurt": {
         "samples": 49,
         "old_min_z_m": 0.015799304470419884,
-        "new_min_z_m": 0.015799304470419884,
-        "max_dynamic_aabb_delta_m": 0.00820183855419554,
+        "new_min_z_m": 0.016724415123462677,
+        "max_dynamic_aabb_delta_m": 0.019083501916199896,
         "max_new_below_old_or_floor_m": 0.0,
         "frame_worst_floor_delta": 145.0
       },
@@ -178,7 +182,7 @@
         "samples": 289,
         "old_min_z_m": 0.013812363147735596,
         "new_min_z_m": 0.013812363147735596,
-        "max_dynamic_aabb_delta_m": 0.006965518882416255,
+        "max_dynamic_aabb_delta_m": 0.022123934612453988,
         "max_new_below_old_or_floor_m": 0.0,
         "frame_worst_floor_delta": 1.0
       },
@@ -186,15 +190,15 @@
         "samples": 117,
         "old_min_z_m": 0.003570050001144409,
         "new_min_z_m": 0.003570050001144409,
-        "max_dynamic_aabb_delta_m": 0.01038324663161827,
+        "max_dynamic_aabb_delta_m": 0.0948253857246748,
         "max_new_below_old_or_floor_m": 0.0,
         "frame_worst_floor_delta": 75.0
       },
       "crt_off": {
         "samples": 49,
         "old_min_z_m": 0.01860770583152771,
-        "new_min_z_m": 0.01860770583152771,
-        "max_dynamic_aabb_delta_m": 0.005373118511839081,
+        "new_min_z_m": 0.012742549180984497,
+        "max_dynamic_aabb_delta_m": 0.01693546227493492,
         "max_new_below_old_or_floor_m": 0.0,
         "frame_worst_floor_delta": 193.0
       }
@@ -202,13 +206,6 @@
   },
   "new_ground_regressions": [],
   "scope": "Same pose curves and world datum; records whole-actor AABB and ground min Z, not continuous-time self-intersection.",
-  "previous_optimized_reference": {
-    "repo_relative_before_relocation": "art_source/enemies/normal_enemy_3d/interferer/export/v003/enm_interferer_optimized_v003.blend",
-    "sha256": "ee0068f3cfb1c9e491c7eb2ff2e656b7565b1af1755bbdf8c49d440ca916aaa0",
-    "archive_transaction": "2026-12-05_crt_local_geometry"
-  },
-  "optimized_reference": {
-    "path": "enm_interferer_optimized_v004.blend",
-    "sha256": "53a2535d0a50c52d681f7210ad9011c893fc5004b0710de7892f0de0aafb427f"
-  }
+  "old_archive": "2026-12-05_crt_aggressive_lod/original_tree/art_source/enemies/normal_enemy_3d/interferer/export/v004",
+  "optimized_blend": "enm_interferer_optimized_v005.blend"
 }

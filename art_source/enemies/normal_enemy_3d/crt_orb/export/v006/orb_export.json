@@ -1,0 +1,210 @@
+{
+  "optimized_blend": "enm_crt_orb_optimized_v006.blend",
+  "optimized_blend_sha256": "7de8a87b698818608d769f8fa0726490b57197e8b5b8178709f64530f9f980b4",
+  "sampling_hz": 96,
+  "exported": {
+    "orb": {
+      "glb": "enm_crt_orb_wake.glb",
+      "glb_sha256": "e4faafa30c489bfcfd1dbe35545d8a9751616d2eba48631c838e3254eb7a63dd",
+      "glb_bytes": 1377004,
+      "triangles": 1960,
+      "meshes": 3,
+      "surfaces": 9,
+      "duration_s": {
+        "crt_attack": 1.0416666666666667,
+        "crt_boot": 1.5,
+        "crt_death": 1.7916666666666667,
+        "crt_death_unpowered": 0.9583333333333334,
+        "crt_hurt": 0.25,
+        "crt_idle": 2,
+        "crt_move": 2,
+        "crt_off": 0.5
+      },
+      "animation_tracks": {
+        "crt_attack": 116,
+        "crt_boot": 116,
+        "crt_death": 116,
+        "crt_death_unpowered": 116,
+        "crt_hurt": 116,
+        "crt_idle": 116,
+        "crt_move": 116,
+        "crt_off": 116
+      },
+      "texture_roles": {
+        "CRT_Orb_Eye": {
+          "CRT_Eye_Atlas_gray": {
+            "indices": [
+              0,
+              5
+            ],
+            "image": "crt_orb_gray",
+            "uv2_bounds": [
+              [
+                0.01631774567067623,
+                0.016318082809448242
+              ],
+              [
+                0.9836822748184204,
+                0.9836824536323547
+              ]
+            ]
+          },
+          "CRT_Eye_Atlas_orange": {
+            "indices": [
+              1,
+              4
+            ],
+            "image": "crt_orb_orange",
+            "uv2_bounds": [
+              [
+                0.016317585483193398,
+                0.016318082809448242
+              ],
+              [
+                0.9836822748184204,
+                0.98368239402771
+              ]
+            ]
+          },
+          "CRT_Eye_Atlas_yellow": {
+            "indices": [
+              2,
+              3,
+              6
+            ],
+            "image": "crt_orb_yellow",
+            "uv2_bounds": [
+              [
+                0.01631779596209526,
+                0.016318082809448242
+              ],
+              [
+                0.9836822152137756,
+                0.9836828112602234
+              ]
+            ]
+          }
+        },
+        "CRT_Orb_LED": {
+          "CRT_LED": {
+            "indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "image": "设施低亮多巴胺色盘_10x10_512",
+            "uv2_bounds": [
+              [
+                0.8500000238418579,
+                0.3500000238418579
+              ],
+              [
+                0.8500000238418579,
+                0.3500000238418579
+              ]
+            ]
+          }
+        }
+      },
+      "embedded_images": [
+        {
+          "name": "设施低亮多巴胺色盘_10x10_512",
+          "image_size": [
+            512,
+            512
+          ],
+          "embedded_bytes": 2398,
+          "embedded_sha256": "a6b1838fb80ad3ce7764e998bb1dfb70edf2b9315a4282da0fb2ae35ed266ce3"
+        },
+        {
+          "name": "crt_orb_gray",
+          "image_size": [
+            960,
+            540
+          ],
+          "embedded_bytes": 41995,
+          "embedded_sha256": "17f4e5b4d7edd86c57927138c838249d6281aa64e2483e46573718e10f142e41"
+        },
+        {
+          "name": "crt_orb_orange",
+          "image_size": [
+            960,
+            540
+          ],
+          "embedded_bytes": 42685,
+          "embedded_sha256": "33e123ee57d9d08e115fcee34eab5b02e85c003d44ff77254fa74b31d274474e"
+        },
+        {
+          "name": "crt_orb_yellow",
+          "image_size": [
+            960,
+            540
+          ],
+          "embedded_bytes": 44522,
+          "embedded_sha256": "a75e59b722dc19bded9246d42b95035ce075648e91da4e2bc984417adf7b3cb2"
+        }
+      ]
+    }
+  },
+  "runtime_budget": {
+    "limit_exclusive": 2000,
+    "unit": "LOD0 live triangles per enemy",
+    "origin": "2026-12-05 user target"
+  },
+  "runtime_parity": {
+    "crt_orb": {
+      "runtime": "assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_wake.glb",
+      "uid": "uid://c3r35y0dh2a5y",
+      "cache": [
+        ".godot/imported/enm_crt_orb_wake.glb-b38837890ee6d399d2c73e2010f84c0d.scn",
+        ".godot/imported/enm_crt_orb_wake.glb-b38837890ee6d399d2c73e2010f84c0d.md5"
+      ],
+      "textures_verified": [
+        "assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_wake_CRT_BOOT_SNOW.png",
+        "assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_wake_CRT_BOOT_SNOW.png.import",
+        "assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_wake_crt_orb_gray.png",
+        "assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_wake_crt_orb_gray.png.import",
+        "assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_wake_crt_orb_orange.png",
+        "assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_wake_crt_orb_orange.png.import",
+        "assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_wake_crt_orb_yellow.png",
+        "assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_wake_crt_orb_yellow.png.import",
+        "assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_wake_设施低亮多巴胺色盘_10x10_512.png",
+        "assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_wake_设施低亮多巴胺色盘_10x10_512.png.import"
+      ],
+      "old_runtime_sha256": "8c69a9d148a95b862c70bc5380122b42022859e0bf95d37e0cdf93696242242d",
+      "new_runtime_sha256": "e4faafa30c489bfcfd1dbe35545d8a9751616d2eba48631c838e3254eb7a63dd",
+      "old_triangles": 7935,
+      "triangles": 1960,
+      "surfaces": 9,
+      "skinned_meshes": 3,
+      "bones": 59,
+      "animation_channels": {
+        "crt_attack": 116,
+        "crt_boot": 116,
+        "crt_death": 116,
+        "crt_death_unpowered": 116,
+        "crt_hurt": 116,
+        "crt_idle": 116,
+        "crt_move": 116,
+        "crt_off": 116
+      },
+      "embedded_images": {
+        "设施低亮多巴胺色盘_10x10_512": "a6b1838fb80ad3ce7764e998bb1dfb70edf2b9315a4282da0fb2ae35ed266ce3",
+        "crt_orb_gray": "17f4e5b4d7edd86c57927138c838249d6281aa64e2483e46573718e10f142e41",
+        "crt_orb_orange": "33e123ee57d9d08e115fcee34eab5b02e85c003d44ff77254fa74b31d274474e",
+        "crt_orb_yellow": "a75e59b722dc19bded9246d42b95035ce075648e91da4e2bc984417adf7b3cb2"
+      }
+    }
+  },
+  "validated_from_persistent_blend": true,
+  "unchanged_contract": [
+    "stable import URI and UID",
+    "bone transforms, inverse binding matrices and animation samples",
+    "embedded images",
+    "node names and surface material roles"
+  ]
+}

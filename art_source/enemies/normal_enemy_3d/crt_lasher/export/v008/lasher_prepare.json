@@ -1,0 +1,409 @@
+{
+  "asset_id": "ENM-CRT-LASHER",
+  "source": "art_source/enemies/normal_enemy_3d/crt_lasher/source/animation/enm_crt_lasher_animation_v007.blend",
+  "source_sha": "9b94f142fd280f984efeee845dfb5c074ba75b1cee0fbf7b069f0602088d8790",
+  "source_triangles": 2022,
+  "optimized_triangles": 1966,
+  "reduction": 0.027695351137487667,
+  "mesh_metrics": {
+    "CRT_Lasher_CableSockets.001": {
+      "operation": "unchanged",
+      "baseline_triangles": 152,
+      "optimized_triangles": 152,
+      "baseline_bounds": [
+        [
+          -0.45505401492118835,
+          -0.36129090189933777,
+          0.315218061208725
+        ],
+        [
+          0.4745999574661255,
+          0.390186071395874,
+          0.5695452690124512
+        ]
+      ],
+      "optimized_bounds": [
+        [
+          -0.45505401492118835,
+          -0.36129090189933777,
+          0.315218061208725
+        ],
+        [
+          0.4745999574661255,
+          0.390186071395874,
+          0.5695452690124512
+        ]
+      ],
+      "baseline_mesh_signature": "85a368ce776192e0f752b202a24a696f8331f4ad269a895559982cb4513e8354",
+      "optimized_mesh_signature": "85a368ce776192e0f752b202a24a696f8331f4ad269a895559982cb4513e8354"
+    },
+    "CRT_Lasher_Cable_01.001": {
+      "operation": "unchanged",
+      "baseline_triangles": 156,
+      "optimized_triangles": 156,
+      "baseline_bounds": [
+        [
+          -0.7827836871147156,
+          -0.6431173086166382,
+          0.03450760990381241
+        ],
+        [
+          -0.30759018659591675,
+          -0.1898348480463028,
+          0.418941468000412
+        ]
+      ],
+      "optimized_bounds": [
+        [
+          -0.7827836871147156,
+          -0.6431173086166382,
+          0.03450760990381241
+        ],
+        [
+          -0.30759018659591675,
+          -0.1898348480463028,
+          0.418941468000412
+        ]
+      ],
+      "baseline_mesh_signature": "afe1c3334e9f4d785aedd535eb0b753d4a61bdb4602a737721dbf30a05c03654",
+      "optimized_mesh_signature": "afe1c3334e9f4d785aedd535eb0b753d4a61bdb4602a737721dbf30a05c03654"
+    },
+    "CRT_Lasher_Cable_02.001": {
+      "operation": "unchanged",
+      "baseline_triangles": 156,
+      "optimized_triangles": 156,
+      "baseline_bounds": [
+        [
+          0.17798000574111938,
+          -0.8971955180168152,
+          0.024432238191366196
+        ],
+        [
+          0.6440721750259399,
+          -0.24096336960792542,
+          0.43800461292266846
+        ]
+      ],
+      "optimized_bounds": [
+        [
+          0.17798000574111938,
+          -0.8971955180168152,
+          0.024432238191366196
+        ],
+        [
+          0.6440721750259399,
+          -0.24096336960792542,
+          0.43800461292266846
+        ]
+      ],
+      "baseline_mesh_signature": "e954570f6e85fe5d1cfebb537c1bd698bf6fdc713d514beedc7a7133ba910b41",
+      "optimized_mesh_signature": "e954570f6e85fe5d1cfebb537c1bd698bf6fdc713d514beedc7a7133ba910b41"
+    },
+    "CRT_Lasher_Cable_03.001": {
+      "operation": "unchanged",
+      "baseline_triangles": 156,
+      "optimized_triangles": 156,
+      "baseline_bounds": [
+        [
+          0.39994776248931885,
+          0.11297908425331116,
+          0.03977692127227783
+        ],
+        [
+          0.8640152215957642,
+          0.32271435856819153,
+          0.4089921712875366
+        ]
+      ],
+      "optimized_bounds": [
+        [
+          0.39994776248931885,
+          0.11297908425331116,
+          0.03977692127227783
+        ],
+        [
+          0.8640152215957642,
+          0.32271435856819153,
+          0.4089921712875366
+        ]
+      ],
+      "baseline_mesh_signature": "be4a14f36f55578eb106fab637d16b81a2af7e557f940b67311986e66cae9e0d",
+      "optimized_mesh_signature": "be4a14f36f55578eb106fab637d16b81a2af7e557f940b67311986e66cae9e0d"
+    },
+    "CRT_Lasher_Cable_04.001": {
+      "operation": "unchanged",
+      "baseline_triangles": 156,
+      "optimized_triangles": 156,
+      "baseline_bounds": [
+        [
+          0.08804528415203094,
+          0.33522531390190125,
+          0.039901383221149445
+        ],
+        [
+          0.3454609513282776,
+          0.7806010842323303,
+          0.40878137946128845
+        ]
+      ],
+      "optimized_bounds": [
+        [
+          0.08804528415203094,
+          0.33522531390190125,
+          0.039901383221149445
+        ],
+        [
+          0.3454609513282776,
+          0.7806010842323303,
+          0.40878137946128845
+        ]
+      ],
+      "baseline_mesh_signature": "3620c1f27f9c96c24bca1ffae42876a012c428591362773eb3ddf6e45e9be498",
+      "optimized_mesh_signature": "3620c1f27f9c96c24bca1ffae42876a012c428591362773eb3ddf6e45e9be498"
+    },
+    "CRT_Lasher_Cable_05.001": {
+      "operation": "unchanged",
+      "baseline_triangles": 156,
+      "optimized_triangles": 156,
+      "baseline_bounds": [
+        [
+          -0.6925181746482849,
+          0.24445804953575134,
+          0.03993560001254082
+        ],
+        [
+          -0.2996935248374939,
+          0.618779182434082,
+          0.40895193815231323
+        ]
+      ],
+      "optimized_bounds": [
+        [
+          -0.6925181746482849,
+          0.24445804953575134,
+          0.03993560001254082
+        ],
+        [
+          -0.2996935248374939,
+          0.618779182434082,
+          0.40895193815231323
+        ]
+      ],
+      "baseline_mesh_signature": "44398e32c4005418485eea7a64a9ae6ce8581f21017f5f1bda2fa73550a333d7",
+      "optimized_mesh_signature": "44398e32c4005418485eea7a64a9ae6ce8581f21017f5f1bda2fa73550a333d7"
+    },
+    "CRT_Lasher_Cable_06.001": {
+      "operation": "unchanged",
+      "baseline_triangles": 156,
+      "optimized_triangles": 156,
+      "baseline_bounds": [
+        [
+          -0.9629352688789368,
+          -0.37170010805130005,
+          0.035075843334198
+        ],
+        [
+          -0.36181652545928955,
+          0.04486023634672165,
+          0.41899630427360535
+        ]
+      ],
+      "optimized_bounds": [
+        [
+          -0.9629352688789368,
+          -0.37170010805130005,
+          0.035075843334198
+        ],
+        [
+          -0.36181652545928955,
+          0.04486023634672165,
+          0.41899630427360535
+        ]
+      ],
+      "baseline_mesh_signature": "2bef142a8922a3c83556efbc6d46878d9b054642d6873b4573db203e9022b8b9",
+      "optimized_mesh_signature": "2bef142a8922a3c83556efbc6d46878d9b054642d6873b4573db203e9022b8b9"
+    },
+    "CRT_Lasher_Housing.001": {
+      "operation": {
+        "keep_four_of_six_rear_vent_ribs": 8,
+        "keep_three_of_five_top_vent_ribs": 12,
+        "remove_isolated_slivers": 12,
+        "remove_thin_front_badge": 20
+      },
+      "baseline_triangles": 712,
+      "optimized_triangles": 660,
+      "baseline_bounds": [
+        [
+          -0.8413618803024292,
+          -0.5174533724784851,
+          0.3762947618961334
+        ],
+        [
+          0.8413617014884949,
+          0.45110639929771423,
+          2.0175366401672363
+        ]
+      ],
+      "optimized_bounds": [
+        [
+          -0.8413618803024292,
+          -0.5120407342910767,
+          0.3762947618961334
+        ],
+        [
+          0.8413617014884949,
+          0.45110639929771423,
+          2.0175366401672363
+        ]
+      ],
+      "baseline_mesh_signature": "0c82958786903dfe5cef5f993bc4436900a5f2d70996a438ec4d019bfdbdb467",
+      "optimized_mesh_signature": "b9850d03e33935cbdc2017528fb932e3ffb7dce290f64c2bef53c41e0ab7d76d",
+      "baseline_to_candidate_m": {
+        "max": 0.05537654086947441,
+        "rms": 0.005729291475002214
+      },
+      "candidate_to_baseline_m": {
+        "max": 6.6855750446848106e-06,
+        "rms": 3.140229351472966e-07
+      },
+      "baseline_zero_area_triangles": 0,
+      "candidate_zero_area_triangles": 0
+    },
+    "CRT_Lasher_LED.001": {
+      "operation": "unchanged",
+      "baseline_triangles": 40,
+      "optimized_triangles": 40,
+      "baseline_bounds": [
+        [
+          0.5489537119865417,
+          -0.5029774904251099,
+          0.5729490518569946
+        ],
+        [
+          0.6692630648612976,
+          -0.4862748086452484,
+          0.6050537824630737
+        ]
+      ],
+      "optimized_bounds": [
+        [
+          0.5489537119865417,
+          -0.5029774904251099,
+          0.5729490518569946
+        ],
+        [
+          0.6692630648612976,
+          -0.4862748086452484,
+          0.6050537824630737
+        ]
+      ],
+      "baseline_mesh_signature": "048e2e8b1b73d5eb901f234532b174197b230a20b0ee4cb49546212ef2c53aa1",
+      "optimized_mesh_signature": "048e2e8b1b73d5eb901f234532b174197b230a20b0ee4cb49546212ef2c53aa1"
+    },
+    "CRT_Lasher_RearLead.001": {
+      "operation": "limited_bmesh_dissolve_24deg_with_palette_cell_material_flat_normal_and_hard_edge_guards",
+      "baseline_triangles": 56,
+      "optimized_triangles": 52,
+      "baseline_bounds": [
+        [
+          -0.03419097140431404,
+          0.24047993123531342,
+          0.6111661195755005
+        ],
+        [
+          0.17163784801959991,
+          0.6905105113983154,
+          1.203981876373291
+        ]
+      ],
+      "optimized_bounds": [
+        [
+          -0.03419097140431404,
+          0.24047993123531342,
+          0.6111661195755005
+        ],
+        [
+          0.17163784801959991,
+          0.6905105113983154,
+          1.203981876373291
+        ]
+      ],
+      "baseline_mesh_signature": "d0206f14d596c5e013080756b965d2284a8072db66c972976084611c847941ba",
+      "optimized_mesh_signature": "e87b2cee62f1bbba1623becafdb334017661f0fee1dcc93583265b71e3222d17",
+      "baseline_to_candidate_m": {
+        "max": 0.018680231645703316,
+        "rms": 0.0037030755711880674
+      },
+      "candidate_to_baseline_m": {
+        "max": 0.014577974565327168,
+        "rms": 0.0025415530877297182
+      },
+      "baseline_zero_area_triangles": 0,
+      "candidate_zero_area_triangles": 0
+    },
+    "CRT_Lasher_Eye": {
+      "operation": "unchanged",
+      "baseline_triangles": 126,
+      "optimized_triangles": 126,
+      "baseline_bounds": [
+        [
+          -0.7183603644371033,
+          -0.5302175283432007,
+          0.62557053565979
+        ],
+        [
+          0.5065521001815796,
+          -0.41779303550720215,
+          1.5298501253128052
+        ]
+      ],
+      "optimized_bounds": [
+        [
+          -0.7183603644371033,
+          -0.5302175283432007,
+          0.62557053565979
+        ],
+        [
+          0.5065521001815796,
+          -0.41779303550720215,
+          1.5298501253128052
+        ]
+      ],
+      "baseline_mesh_signature": "3f386eccde5e13c6da408e02f029be537ca30274b32bd9aedc2d53062f2d3c2e",
+      "optimized_mesh_signature": "3f386eccde5e13c6da408e02f029be537ca30274b32bd9aedc2d53062f2d3c2e"
+    }
+  },
+  "baseline_blend": "I:\\工作项目\\shellstrom2\\ShellStorm2\\art_source\\enemies\\normal_enemy_3d\\crt_lasher\\export\\v007\\enm_crt_lasher_optimized_v007.blend",
+  "baseline_blend_sha256": "73330ac0926c060814fbb87220b66c89178c7d4e3335ea97a0f4957f72bf6c84",
+  "dependencies": {
+    "action_source": "art_source/enemies/normal_enemy_3d/crt_lasher/source/animation/enm_crt_lasher_animation_v007.blend",
+    "action_source_sha256": "9b94f142fd280f984efeee845dfb5c074ba75b1cee0fbf7b069f0602088d8790",
+    "blend_libraries": {},
+    "images": {
+      "CRT_Lasher_Eye_Atlas": {
+        "raw_path": "I:\\工作项目\\shellstrom2\\ShellStorm2\\art_source\\enemies\\normal_enemy_3d\\crt_lasher\\crt_lasher_amber.png",
+        "path": "I:\\工作项目\\shellstrom2\\ShellStorm2\\art_source\\enemies\\normal_enemy_3d\\crt_lasher\\crt_lasher_amber.png",
+        "sha256": "4088a21b522cb66016a1b68bd7ebbaffacb75379b89f1a67f3a2163d999c8227",
+        "packed_sha256": "daf55619e00f1658cfc14cc4debe3df7a9a8c6d59a4bc0161ec71ff48d12b0b4"
+      },
+      "CRT_Shared_Palette": {
+        "raw_path": "I:\\工作项目\\shellstrom2\\ShellStorm2\\assets\\art\\shared\\palette\\设施低亮多巴胺色盘_10x10_512.png",
+        "path": "I:\\工作项目\\shellstrom2\\ShellStorm2\\assets\\art\\shared\\palette\\设施低亮多巴胺色盘_10x10_512.png",
+        "sha256": "a6b1838fb80ad3ce7764e998bb1dfb70edf2b9315a4282da0fb2ae35ed266ce3",
+        "packed_sha256": "a6b1838fb80ad3ce7764e998bb1dfb70edf2b9315a4282da0fb2ae35ed266ce3"
+      }
+    }
+  },
+  "runtime_budget": {
+    "limit_exclusive": 2000,
+    "unit": "LOD0 live triangles per enemy",
+    "origin": "2026-12-05 user target"
+  },
+  "runtime_previous_triangles": 2022,
+  "runtime_triangle_reduction_ratio": 0.027695351137487667,
+  "before_current_runtime_revision": "v007",
+  "optimization_revision": "v008",
+  "optimized_blend": "enm_crt_lasher_optimized_v008.blend",
+  "optimized_blend_sha256": "dd51ea9bb96b83c4dae19188f2f3d47c8fd02967353bfd70931f9f3ae08ed5e2",
+  "validated_from_saved_blend": true
+}

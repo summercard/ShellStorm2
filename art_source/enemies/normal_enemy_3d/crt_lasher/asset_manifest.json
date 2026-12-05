@@ -4,12 +4,12 @@
   "logical_id": "crt_lasher",
   "display_name": "甩线怪",
   "category": "敌人",
-  "version": "v007",
+  "version": "v008",
   "production_status": "已优化并正式接入",
   "design_doc": "docs/v0.1/design/甩线怪设计.md",
   "source": {"path": "source/animation/enm_crt_lasher_animation_v007.blend", "sha256": "9b94f142fd280f984efeee845dfb5c074ba75b1cee0fbf7b069f0602088d8790"},
   "legacy_source": {"path": "enm_crt_lasher_model_actions_v004.blend", "sha256": "ef01ac08c7ed25821db33a37d333cbf6d378fdc863755366d4bb7c48831f034a", "role": "visual and precut geometry reference; not the current runtime source"},
-  "optimized": {"role": "optimized", "version": "v007", "path": "export/v007/enm_crt_lasher_optimized_v007.blend", "sha256": "73330ac0926c060814fbb87220b66c89178c7d4e3335ea97a0f4957f72bf6c84", "export_report": "export/v007/enm_crt_lasher_v007_export.json"},
+  "optimized": {"role": "optimized", "version": "v008", "path": "export/v008/enm_crt_lasher_optimized_v008.blend", "sha256": "dd51ea9bb96b83c4dae19188f2f3d47c8fd02967353bfd70931f9f3ae08ed5e2", "prepare_report": "export/v008/lasher_prepare.json", "export_report": "export/v008/lasher_export.json", "pose_bounds_report": "export/v008/crt_lasher_pose_bounds.json"},
   "blender_source": {
     "version": "v007",
     "status": "validated_and_integrated_in_formal_runtime",
@@ -36,8 +36,8 @@
   "wake": {
     "scene": "CRT_Lasher_Runtime", "fps": 24, "runtime_sampling_fps": 96, "crt_off": [177, 189], "crt_boot": [192, 228],
     "runtime_glb": "res://assets/art/enemies/normal_enemy_3d/crt_lasher/components/enm_crt_lasher_wake.glb",
-    "sha256": "fb39990bf476cf2dfc66f42ebfa23e9b3f02effb96d853128ba03d6337d301ea",
-    "triangles_before": 8112, "triangles_after": 2022, "previous_runtime_triangles": 1843, "geometry_revision": "skeletal_v007",
+    "sha256": "8d4bc721f64736afc00ed5bb7361f62464133075de2bf2cf92b003dab37f70ba",
+    "triangles_before": 8112, "triangles_after": 1966, "previous_runtime_triangles": 2022, "live_triangle_limit_exclusive": 2000, "geometry_revision": "sub2k_v008",
     "skins": 1, "skinned_meshes": 11, "bones": 32, "forward_godot": "-Z",
     "combat_clips_imported": ["crt_idle", "crt_move", "crt_attack", "crt_hurt", "crt_death", "crt_death_unpowered"], "death_clip_imported": true
   },
@@ -49,5 +49,5 @@
   "layout": {"root_bone": "Root", "rig_object": "CRT_Lasher_Rig", "size_m": [1.8295,1.6843,1.9971], "root_zero": true, "forward_blender": "-Y", "screens": 1, "cables": 6},
   "death_debris": {"asset_id": "VFX-CRT-LASHER-BREAK-3D", "large": 4, "small": 2, "mesh_count": 6, "visibility_switch_frame": 138, "physics": false},
   "runtime": {"godot_prefab": null, "presentation_owner": "src/enemy3d/EnemyAvatar3D.gd", "wake_integrated": true, "spawn_enabled": true, "spawn_routes": ["expedition_00", "interferer_b_recruit"], "random_spawn_pool": false, "damage_logic": true, "verification": ["verify_crt_wake", "verify_expedition_level00_flow"]},
-  "ledger_registration": {"domain": "enemies", "row": 71, "ledger_revision": "v0.1.67"}
+  "ledger_registration": {"domain": "enemies", "row": 71, "ledger_revision": "v0.1.67", "workbook_asset_version": "v007", "pending_asset_version": "v008", "status": "runtime_version_update_pending", "pending_reason": "workbook_edit_not_verified_lossless"}
 }

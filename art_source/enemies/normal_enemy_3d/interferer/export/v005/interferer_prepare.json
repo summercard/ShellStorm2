@@ -7,30 +7,30 @@
     "art_source\\enemies\\normal_enemy_3d\\interferer\\crt_interferer_b.png": "db6f92e921b43f0d759bc68d831f31ba60e40c19c01d83cf76806bd10788e390",
     "art_source\\enemies\\normal_enemy_3d\\interferer\\crt_interferer_c.png": "d853a2c033d59a074a163798eee80ed2d8aca5adfa43ea99d2676b315183ddb5"
   },
-  "optimized_blend": "enm_interferer_optimized_v004.blend",
-  "optimized_blend_sha256": "53a2535d0a50c52d681f7210ad9011c893fc5004b0710de7892f0de0aafb427f",
+  "optimized_blend": "enm_interferer_optimized_v005.blend",
+  "optimized_blend_sha256": "a69e0109a59badbe20534e92f106573fbc1a37286dd810941adbb7be44e9a255",
   "variants": {
     "a": {
       "source_triangles": 38684,
-      "optimized_triangles": 7645,
+      "optimized_triangles": 1832,
       "legacy_triangles": 9632,
       "source_meshes": 26,
       "source_surfaces": 54,
       "optimized_surfaces": 6,
       "mesh_stats": {
         "Interferer_A_Body": {
-          "triangles": 6313,
-          "vertices": 4298,
+          "triangles": 1580,
+          "vertices": 1134,
           "bounds": [
             [
-              -1.4061790704727173,
-              -1.5779469013214111,
-              0.015799254179000854
+              -1.401085376739502,
+              -1.5794360637664795,
+              0.017623618245124817
             ],
             [
-              1.4361482858657837,
-              1.5357860326766968,
-              2.9101064205169678
+              1.4440362453460693,
+              1.5168880224227905,
+              2.91310715675354
             ]
           ],
           "materials": [
@@ -41,18 +41,18 @@
           ]
         },
         "Interferer_A_Eye": {
-          "triangles": 996,
-          "vertices": 624,
+          "triangles": 216,
+          "vertices": 150,
           "bounds": [
             [
-              -1.273850917816162,
-              -1.4443145990371704,
-              0.6143020391464233
+              -1.2710353136062622,
+              -1.4421370029449463,
+              0.6144728064537048
             ],
             [
-              1.2678661346435547,
-              1.0076295137405396,
-              2.6567511558532715
+              1.2652344703674316,
+              1.0074235200881958,
+              2.6566855907440186
             ]
           ],
           "materials": [
@@ -60,18 +60,18 @@
           ]
         },
         "Interferer_A_LED": {
-          "triangles": 336,
-          "vertices": 204,
+          "triangles": 36,
+          "vertices": 72,
           "bounds": [
             [
-              -1.2262295484542847,
-              -1.3891714811325073,
-              0.5991424918174744
+              -1.2160717248916626,
+              -1.380154013633728,
+              0.5917140245437622
             ],
             [
-              1.4232890605926514,
-              0.7908750176429749,
-              1.9832161664962769
+              1.415871262550354,
+              0.7931769490242004,
+              1.9763442277908325
             ]
           ],
           "materials": [
@@ -100,18 +100,18 @@
             ]
           },
           "optimized": {
-            "triangles": 1040,
-            "vertices": 540,
+            "triangles": 200,
+            "vertices": 120,
             "bounds": [
               [
-                -0.9640927314758301,
-                -0.7738703489303589,
+                -0.9020267128944397,
+                -0.7472872138023376,
                 0.1348629593849182
               ],
               [
-                0.9507365226745605,
-                0.7662765979766846,
-                2.137472629547119
+                0.892510175704956,
+                0.7406471967697144,
+                2.132777214050293
               ]
             ]
           },
@@ -121,105 +121,69 @@
             "source_rings_per_tube": 28,
             "kept_rings": [
               0,
-              2,
-              6,
-              10,
-              14,
+              9,
               18,
-              22,
-              25,
               27
             ],
             "source_sides": 9,
-            "target_sides": 6,
+            "target_sides": 3,
             "radial_samples_by_tube": [
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ]
             ],
             "tube_count": 10,
-            "aabb_max_delta_m": 0.02955394983291626,
-            "max_source_vertex_to_output_surface_m": 0.0644732266664505,
-            "p95_source_vertex_to_output_surface_m": 0.029688429273664933
-          },
-          "previous_runtime_triangles": 1580
+            "aabb_max_delta_m": 0.09161996841430664,
+            "max_source_vertex_to_output_surface_m": 0.16748164594173431,
+            "p95_source_vertex_to_output_surface_m": 0.11680244542658329
+          }
         },
         "Cable_Feet_Skin": {
           "role": "cable",
@@ -241,18 +205,18 @@
             ]
           },
           "optimized": {
-            "triangles": 1800,
-            "vertices": 924,
+            "triangles": 432,
+            "vertices": 240,
             "bounds": [
               [
-                -1.4061790704727173,
-                -1.5091999769210815,
-                0.015799254179000854
+                -1.350805640220642,
+                -1.4907405376434326,
+                0.017623618245124817
               ],
               [
-                1.3833836317062378,
-                1.5357860326766968,
-                0.5440486669540405
+                1.3484925031661987,
+                1.5168880224227905,
+                0.5119630694389343
               ]
             ]
           },
@@ -262,135 +226,92 @@
             "source_rings_per_tube": 29,
             "kept_rings": [
               0,
-              2,
-              5,
-              8,
-              11,
+              7,
               14,
-              17,
-              20,
-              23,
-              26,
+              21,
               28
             ],
             "source_sides": 9,
-            "target_sides": 7,
+            "target_sides": 4,
             "radial_samples_by_tube": [
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ]
             ],
             "tube_count": 12,
-            "aabb_max_delta_m": 0.011330366134643555,
-            "max_source_vertex_to_output_surface_m": 0.03608803078532219,
-            "p95_source_vertex_to_output_surface_m": 0.014858170878142118
-          },
-          "previous_runtime_triangles": 2328
+            "aabb_max_delta_m": 0.06430065631866455,
+            "max_source_vertex_to_output_surface_m": 0.09542481601238251,
+            "p95_source_vertex_to_output_surface_m": 0.06110464055091141
+          }
         },
         "Monitor_01_Eye": {
           "role": "screen",
@@ -412,33 +333,39 @@
             ]
           },
           "optimized": {
-            "triangles": 166,
-            "vertices": 104,
+            "triangles": 36,
+            "vertices": 25,
             "bounds": [
               [
-                -0.8085639476776123,
-                -1.245625376701355,
-                0.6536524295806885
+                -0.8071524500846863,
+                -1.2456252574920654,
+                0.65487140417099
               ],
               [
-                0.08374485373497009,
-                -0.8801777362823486,
-                1.2914247512817383
+                0.08233245462179184,
+                -0.880181074142456,
+                1.2902072668075562
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 680,
-            "goal": 166,
-            "strategy": "减面，边界保护；保留原真实弧面与原单格 UV",
-            "aabb_max_delta_m": 0.0,
-            "max_source_vertex_to_output_surface_m": 0.001729851239360869,
-            "p95_source_vertex_to_output_surface_m": 0.0011945024598389864
-          },
-          "previous_runtime_triangles": 166
+            "strategy": "从原弧屏射线采样厚度与单格 UV，12 点屏口 + 内圈；不截瞳孔或技能字卡",
+            "profile_vertices": 12,
+            "screen_uv_bounds": [
+              [
+                0.01631753332912922,
+                0.01631772518157959
+              ],
+              [
+                0.9836825728416443,
+                0.9836825132369995
+              ]
+            ],
+            "aabb_max_delta_m": 0.0014123991131782532,
+            "max_source_vertex_to_output_surface_m": 0.017788877710700035,
+            "p95_source_vertex_to_output_surface_m": 0.010956496000289917
+          }
         },
         "Monitor_01_Housing": {
           "role": "rigid",
@@ -460,33 +387,36 @@
             ]
           },
           "optimized": {
-            "triangles": 454,
-            "vertices": 407,
+            "triangles": 132,
+            "vertices": 112,
             "bounds": [
               [
-                -0.9107762575149536,
-                -1.3899461030960083,
-                0.36921927332878113
+                -0.8894020318984985,
+                -1.3967245817184448,
+                0.38942280411720276
               ],
               [
-                0.38728228211402893,
-                -0.2969394326210022,
-                1.394161581993103
+                0.34126991033554077,
+                -0.2965623140335083,
+                1.3878116607666016
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV",
           "operations": {
-            "welded_or_removed_vertices": 44,
-            "zero_faces": 0,
-            "after_planar_dissolve": 3260,
-            "goal": 480,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.005003690719604492,
-            "max_source_vertex_to_output_surface_m": 0.02863221988081932,
-            "p95_source_vertex_to_output_surface_m": 0.012399537581950426
-          },
-          "previous_runtime_triangles": 454
+            "strategy": "按原屏弧面和截面重拓扑；连续机壳、单层倒角、拟合开口；散热槽和旋钮压成表面细节",
+            "profile_vertices": 12,
+            "profile_rings": 5,
+            "bevel_bands": 1,
+            "fitted_screen_opening_edges": 12,
+            "side_vent_faces": 10,
+            "front_control_faces": 3,
+            "rigid_aerial_pieces_kept": 0,
+            "source_housing_islands": 49,
+            "aabb_max_delta_m": 0.05101606249809265,
+            "max_source_vertex_to_output_surface_m": 0.11080224812030792,
+            "p95_source_vertex_to_output_surface_m": 0.09214653074741364
+          }
         },
         "Monitor_01_LED": {
           "role": "led",
@@ -508,33 +438,29 @@
             ]
           },
           "optimized": {
-            "triangles": 56,
-            "vertices": 34,
+            "triangles": 6,
+            "vertices": 12,
             "bounds": [
               [
-                0.011230937205255032,
-                -1.3891714811325073,
-                0.6023604273796082
+                0.016084622591733932,
+                -1.380154013633728,
+                0.6030420064926147
               ],
               [
-                0.0976836159825325,
-                -1.352586269378662,
-                0.6356682181358337
+                0.10086148977279663,
+                -1.3264323472976685,
+                0.623458743095398
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 180,
-            "goal": 56,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.002871476113796234,
-            "max_source_vertex_to_output_surface_m": 0.003372765611857176,
-            "p95_source_vertex_to_output_surface_m": 0.0032877049525268376
-          },
-          "previous_runtime_triangles": 56
+            "strategy": "原三个灯位投到新壳正面，保留三点色盘、屏索引和发光",
+            "lights": 3,
+            "aabb_max_delta_m": 0.02338850498199463,
+            "max_source_vertex_to_output_surface_m": 0.036242395639419556,
+            "p95_source_vertex_to_output_surface_m": 0.03244440071284771
+          }
         },
         "Monitor_01_RearLead": {
           "role": "rigid",
@@ -556,18 +482,18 @@
             ]
           },
           "optimized": {
-            "triangles": 124,
-            "vertices": 64,
+            "triangles": 18,
+            "vertices": 11,
             "bounds": [
               [
-                -0.2048402726650238,
-                -0.5479482412338257,
-                0.27122876048088074
+                -0.19247941672801971,
+                -0.5258370637893677,
+                0.27106156945228577
               ],
               [
-                0.057149820029735565,
-                -0.25523102283477783,
-                0.8958455324172974
+                0.04483446106314659,
+                -0.24667994678020477,
+                0.8976525068283081
               ]
             ]
           },
@@ -575,14 +501,13 @@
           "operations": {
             "welded_or_removed_vertices": 0,
             "zero_faces": 0,
-            "after_planar_dissolve": 198,
-            "goal": 125,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.0006829798221588135,
-            "max_source_vertex_to_output_surface_m": 0.006623538676649332,
-            "p95_source_vertex_to_output_surface_m": 0.004209914011880754
-          },
-          "previous_runtime_triangles": 124
+            "after_planar_dissolve": 220,
+            "goal": 18,
+            "strategy": "按独立球芯或背面短线的预算减面，不跨部件塌边",
+            "aabb_max_delta_m": 0.022111177444458008,
+            "max_source_vertex_to_output_surface_m": 0.038016073405742645,
+            "p95_source_vertex_to_output_surface_m": 0.031983696110546585
+          }
         },
         "Monitor_02_Eye": {
           "role": "screen",
@@ -604,33 +529,39 @@
             ]
           },
           "optimized": {
-            "triangles": 166,
-            "vertices": 104,
+            "triangles": 36,
+            "vertices": 25,
             "bounds": [
               [
-                0.9809001684188843,
-                -0.2742103338241577,
-                0.6498952507972717
+                0.98282390832901,
+                -0.27400949597358704,
+                0.6511068344116211
               ],
               [
-                1.246445655822754,
-                0.5693179965019226,
-                1.2320849895477295
+                1.2438867092132568,
+                0.5691167116165161,
+                1.2308746576309204
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 680,
-            "goal": 166,
-            "strategy": "减面，边界保护；保留原真实弧面与原单格 UV",
-            "aabb_max_delta_m": 0.00033473968505859375,
-            "max_source_vertex_to_output_surface_m": 0.0014292839914560318,
-            "p95_source_vertex_to_output_surface_m": 0.001160601619631052
-          },
-          "previous_runtime_triangles": 166
+            "strategy": "从原弧屏射线采样厚度与单格 UV，12 点屏口 + 内圈；不截瞳孔或技能字卡",
+            "profile_vertices": 12,
+            "screen_uv_bounds": [
+              [
+                0.01631811261177063,
+                0.016317065805196762
+              ],
+              [
+                0.9836817979812622,
+                0.9836820363998413
+              ]
+            ],
+            "aabb_max_delta_m": 0.0022242069244384766,
+            "max_source_vertex_to_output_surface_m": 0.01679971255362034,
+            "p95_source_vertex_to_output_surface_m": 0.010202944278717041
+          }
         },
         "Monitor_02_Housing": {
           "role": "rigid",
@@ -652,33 +583,36 @@
             ]
           },
           "optimized": {
-            "triangles": 455,
-            "vertices": 407,
+            "triangles": 132,
+            "vertices": 112,
             "bounds": [
               [
-                0.4207848906517029,
-                -0.363355815410614,
-                0.37304767966270447
+                0.4216499626636505,
+                -0.36384204030036926,
+                0.38876453042030334
               ],
               [
-                1.3565261363983154,
-                0.8408071994781494,
-                1.3403774499893188
+                1.3586690425872803,
+                0.8289279937744141,
+                1.3379086256027222
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV",
           "operations": {
-            "welded_or_removed_vertices": 44,
-            "zero_faces": 0,
-            "after_planar_dissolve": 3260,
-            "goal": 480,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.009221076965332031,
-            "max_source_vertex_to_output_surface_m": 0.019467122852802277,
-            "p95_source_vertex_to_output_surface_m": 0.011845998698845506
-          },
-          "previous_runtime_triangles": 455
+            "strategy": "按原屏弧面和截面重拓扑；连续机壳、单层倒角、拟合开口；散热槽和旋钮压成表面细节",
+            "profile_vertices": 12,
+            "profile_rings": 5,
+            "bevel_bands": 1,
+            "fitted_screen_opening_edges": 12,
+            "side_vent_faces": 10,
+            "front_control_faces": 3,
+            "rigid_aerial_pieces_kept": 0,
+            "source_housing_islands": 49,
+            "aabb_max_delta_m": 0.014650315046310425,
+            "max_source_vertex_to_output_surface_m": 0.10843969881534576,
+            "p95_source_vertex_to_output_surface_m": 0.09257462732493878
+          }
         },
         "Monitor_02_LED": {
           "role": "led",
@@ -700,33 +634,29 @@
             ]
           },
           "optimized": {
-            "triangles": 56,
-            "vertices": 34,
+            "triangles": 6,
+            "vertices": 12,
             "bounds": [
               [
-                1.3191490173339844,
-                0.6194247007369995,
-                0.702025294303894
+                1.2960586547851562,
+                0.6204100251197815,
+                0.6935340166091919
               ],
               [
-                1.3418203592300415,
-                0.7051657438278198,
-                0.7298761010169983
+                1.3308082818984985,
+                0.70487380027771,
+                0.7263633012771606
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 180,
-            "goal": 56,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.0031995773315429688,
-            "max_source_vertex_to_output_surface_m": 0.003840296296402812,
-            "p95_source_vertex_to_output_surface_m": 0.003781721694394946
-          },
-          "previous_runtime_triangles": 56
+            "strategy": "原三个灯位投到新壳正面，保留三点色盘、屏索引和发光",
+            "lights": 3,
+            "aabb_max_delta_m": 0.020887374877929688,
+            "max_source_vertex_to_output_surface_m": 0.03384760394692421,
+            "p95_source_vertex_to_output_surface_m": 0.030483202543109655
+          }
         },
         "Monitor_02_RearLead": {
           "role": "rigid",
@@ -748,18 +678,18 @@
             ]
           },
           "optimized": {
-            "triangles": 124,
-            "vertices": 64,
+            "triangles": 18,
+            "vertices": 11,
             "bounds": [
               [
-                0.2950151562690735,
-                0.23266837000846863,
-                0.23761577904224396
+                0.28582116961479187,
+                0.25083428621292114,
+                0.22990186512470245
               ],
               [
-                0.5875735282897949,
-                0.4892788529396057,
-                0.8598893880844116
+                0.5796137452125549,
+                0.4779950678348541,
+                0.8654714226722717
               ]
             ]
           },
@@ -767,14 +697,13 @@
           "operations": {
             "welded_or_removed_vertices": 0,
             "zero_faces": 0,
-            "after_planar_dissolve": 198,
-            "goal": 125,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.002332046627998352,
-            "max_source_vertex_to_output_surface_m": 0.006623848807066679,
-            "p95_source_vertex_to_output_surface_m": 0.004211381939239799
-          },
-          "previous_runtime_triangles": 124
+            "after_planar_dissolve": 220,
+            "goal": 18,
+            "strategy": "按独立球芯或背面短线的预算减面，不跨部件塌边",
+            "aabb_max_delta_m": 0.018165916204452515,
+            "max_source_vertex_to_output_surface_m": 0.03801608085632324,
+            "p95_source_vertex_to_output_surface_m": 0.031983672454953184
+          }
         },
         "Monitor_03_Eye": {
           "role": "screen",
@@ -796,33 +725,39 @@
             ]
           },
           "optimized": {
-            "triangles": 166,
-            "vertices": 104,
+            "triangles": 36,
+            "vertices": 25,
             "bounds": [
               [
-                -1.1265244483947754,
-                0.21038377285003662,
-                0.6143020391464233
+                -1.1234767436981201,
+                0.21058987081050873,
+                0.6144728064537048
               ],
               [
-                -0.8541035056114197,
-                1.0076295137405396,
-                1.188814640045166
+                -0.8577904105186462,
+                1.0074235200881958,
+                1.1886451244354248
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 680,
-            "goal": 166,
-            "strategy": "减面，边界保护；保留原真实弧面与原单格 UV",
-            "aabb_max_delta_m": 0.00044846534729003906,
-            "max_source_vertex_to_output_surface_m": 0.0014935206854715943,
-            "p95_source_vertex_to_output_surface_m": 0.0012844956945627928
-          },
-          "previous_runtime_triangles": 166
+            "strategy": "从原弧屏射线采样厚度与单格 UV，12 点屏口 + 内圈；不截瞳孔或技能字卡",
+            "profile_vertices": 12,
+            "screen_uv_bounds": [
+              [
+                0.016318071633577347,
+                0.01631702296435833
+              ],
+              [
+                0.9836819171905518,
+                0.9836824536323547
+              ]
+            ],
+            "aabb_max_delta_m": 0.0036869049072265625,
+            "max_source_vertex_to_output_surface_m": 0.016102904453873634,
+            "p95_source_vertex_to_output_surface_m": 0.010957939550280571
+          }
         },
         "Monitor_03_Housing": {
           "role": "rigid",
@@ -844,33 +779,36 @@
             ]
           },
           "optimized": {
-            "triangles": 455,
-            "vertices": 406,
+            "triangles": 132,
+            "vertices": 112,
             "bounds": [
               [
-                -1.237102746963501,
-                -0.03498777002096176,
-                0.34693723917007446
+                -1.238445520401001,
+                -0.030741607770323753,
+                0.35869449377059937
               ],
               [
-                -0.3069031238555908,
-                1.1017498970031738,
-                1.2760107517242432
+                -0.3115905523300171,
+                1.0964707136154175,
+                1.2872313261032104
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV",
           "operations": {
-            "welded_or_removed_vertices": 44,
-            "zero_faces": 0,
-            "after_planar_dissolve": 3264,
-            "goal": 480,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.008360981941223145,
-            "max_source_vertex_to_output_surface_m": 0.019415026530623436,
-            "p95_source_vertex_to_output_surface_m": 0.012212084187194702
-          },
-          "previous_runtime_triangles": 455
+            "strategy": "按原屏弧面和截面重拓扑；连续机壳、单层倒角、拟合开口；散热槽和旋钮压成表面细节",
+            "profile_vertices": 12,
+            "profile_rings": 5,
+            "bevel_bands": 1,
+            "fitted_screen_opening_edges": 12,
+            "side_vent_faces": 10,
+            "front_control_faces": 3,
+            "rigid_aerial_pieces_kept": 0,
+            "source_housing_islands": 49,
+            "aabb_max_delta_m": 0.014451384544372559,
+            "max_source_vertex_to_output_surface_m": 0.10262171924114227,
+            "p95_source_vertex_to_output_surface_m": 0.08933704495429992
+          }
         },
         "Monitor_03_LED": {
           "role": "led",
@@ -892,33 +830,29 @@
             ]
           },
           "optimized": {
-            "triangles": 56,
-            "vertices": 34,
+            "triangles": 6,
+            "vertices": 12,
             "bounds": [
               [
-                -1.2262295484542847,
-                0.11608970165252686,
-                0.5991424918174744
+                -1.2160717248916626,
+                0.11621236801147461,
+                0.5917140245437622
               ],
               [
-                -1.2037842273712158,
-                0.200139582157135,
-                0.624518096446991
+                -1.1770808696746826,
+                0.19686169922351837,
+                0.6160399913787842
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 180,
-            "goal": 56,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.002494633197784424,
-            "max_source_vertex_to_output_surface_m": 0.005364059004932642,
-            "p95_source_vertex_to_output_surface_m": 0.004432773566804826
-          },
-          "previous_runtime_triangles": 56
+            "strategy": "原三个灯位投到新壳正面，保留三点色盘、屏索引和发光",
+            "lights": 3,
+            "aabb_max_delta_m": 0.02432847023010254,
+            "max_source_vertex_to_output_surface_m": 0.03746926039457321,
+            "p95_source_vertex_to_output_surface_m": 0.03421479556709528
+          }
         },
         "Monitor_03_RearLead": {
           "role": "rigid",
@@ -940,18 +874,18 @@
             ]
           },
           "optimized": {
-            "triangles": 124,
-            "vertices": 64,
+            "triangles": 18,
+            "vertices": 11,
             "bounds": [
               [
-                -0.4730288088321686,
-                0.31426292657852173,
-                0.19910328090190887
+                -0.4583861827850342,
+                0.3220508098602295,
+                0.1953945755958557
               ],
               [
-                -0.1733444333076477,
-                0.5289232134819031,
-                0.8253850936889648
+                -0.16362306475639343,
+                0.5184070467948914,
+                0.828796923160553
               ]
             ]
           },
@@ -959,14 +893,13 @@
           "operations": {
             "welded_or_removed_vertices": 0,
             "zero_faces": 0,
-            "after_planar_dissolve": 198,
-            "goal": 125,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.0013997405767440796,
-            "max_source_vertex_to_output_surface_m": 0.006623086053878069,
-            "p95_source_vertex_to_output_surface_m": 0.004210260207764803
-          },
-          "previous_runtime_triangles": 124
+            "after_planar_dissolve": 220,
+            "goal": 18,
+            "strategy": "按独立球芯或背面短线的预算减面，不跨部件塌边",
+            "aabb_max_delta_m": 0.0146426260471344,
+            "max_source_vertex_to_output_surface_m": 0.03801153600215912,
+            "p95_source_vertex_to_output_surface_m": 0.03198023494333028
+          }
         },
         "Monitor_04_Eye": {
           "role": "screen",
@@ -988,33 +921,39 @@
             ]
           },
           "optimized": {
-            "triangles": 166,
-            "vertices": 104,
+            "triangles": 36,
+            "vertices": 25,
             "bounds": [
               [
-                -0.5987745523452759,
-                -1.4443145990371704,
-                1.7859585285186768
+                -0.5986420512199402,
+                -1.4421370029449463,
+                1.786025881767273
               ],
               [
-                0.6435109376907349,
-                -1.0260878801345825,
-                2.6567511558532715
+                0.6433788537979126,
+                -1.0282692909240723,
+                2.6566855907440186
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 680,
-            "goal": 166,
-            "strategy": "减面，边界保护；保留原真实弧面与原单格 UV",
-            "aabb_max_delta_m": 0.0,
-            "max_source_vertex_to_output_surface_m": 0.001634394284337759,
-            "p95_source_vertex_to_output_surface_m": 0.0012521811295300722
-          },
-          "previous_runtime_triangles": 166
+            "strategy": "从原弧屏射线采样厚度与单格 UV，12 点屏口 + 内圈；不截瞳孔或技能字卡",
+            "profile_vertices": 12,
+            "screen_uv_bounds": [
+              [
+                0.01631808653473854,
+                0.016317900270223618
+              ],
+              [
+                0.9836819171905518,
+                0.98368239402771
+              ]
+            ],
+            "aabb_max_delta_m": 0.002181410789489746,
+            "max_source_vertex_to_output_surface_m": 0.024675514549016953,
+            "p95_source_vertex_to_output_surface_m": 0.01534601766616106
+          }
         },
         "Monitor_04_Housing": {
           "role": "rigid",
@@ -1036,33 +975,36 @@
             ]
           },
           "optimized": {
-            "triangles": 455,
-            "vertices": 413,
+            "triangles": 164,
+            "vertices": 136,
             "bounds": [
               [
-                -0.7427512407302856,
-                -1.5779469013214111,
-                1.4194940328598022
+                -0.7372927069664001,
+                -1.5794360637664795,
+                1.4451591968536377
               ],
               [
-                0.987828254699707,
-                -0.2242182046175003,
-                2.9101064205169678
+                0.9758068323135376,
+                -0.22964413464069366,
+                2.91310715675354
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV",
           "operations": {
-            "welded_or_removed_vertices": 44,
-            "zero_faces": 0,
-            "after_planar_dissolve": 3550,
-            "goal": 480,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.006724834442138672,
-            "max_source_vertex_to_output_surface_m": 0.037938494235277176,
-            "p95_source_vertex_to_output_surface_m": 0.016721479687839744
-          },
-          "previous_runtime_triangles": 455
+            "strategy": "按原屏弧面和截面重拓扑；连续机壳、单层倒角、拟合开口；散热槽和旋钮压成表面细节",
+            "profile_vertices": 12,
+            "profile_rings": 5,
+            "bevel_bands": 1,
+            "fitted_screen_opening_edges": 12,
+            "side_vent_faces": 10,
+            "front_control_faces": 3,
+            "rigid_aerial_pieces_kept": 4,
+            "source_housing_islands": 55,
+            "aabb_max_delta_m": 0.026629328727722168,
+            "max_source_vertex_to_output_surface_m": 0.1536392718553543,
+            "p95_source_vertex_to_output_surface_m": 0.12182633653283119
+          }
         },
         "Monitor_04_LED": {
           "role": "led",
@@ -1084,33 +1026,29 @@
             ]
           },
           "optimized": {
-            "triangles": 56,
-            "vertices": 34,
+            "triangles": 6,
+            "vertices": 12,
             "bounds": [
               [
-                0.7298558950424194,
-                -1.3879027366638184,
-                1.8178064823150635
+                0.7251390814781189,
+                -1.355796456336975,
+                1.8093442916870117
               ],
               [
-                0.8524351716041565,
-                -1.3465983867645264,
-                1.8602396249771118
+                0.8524996042251587,
+                -1.3369492292404175,
+                1.852304220199585
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 180,
-            "goal": 56,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.0030611157417297363,
-            "max_source_vertex_to_output_surface_m": 0.003767087822780013,
-            "p95_source_vertex_to_output_surface_m": 0.0034168806741945446
-          },
-          "previous_runtime_triangles": 56
+            "strategy": "原三个灯位投到新壳正面，保留三点色盘、屏索引和发光",
+            "lights": 3,
+            "aabb_max_delta_m": 0.03210628032684326,
+            "max_source_vertex_to_output_surface_m": 0.04221398010849953,
+            "p95_source_vertex_to_output_surface_m": 0.03705058619379997
+          }
         },
         "Monitor_04_RearLead": {
           "role": "rigid",
@@ -1132,18 +1070,18 @@
             ]
           },
           "optimized": {
-            "triangles": 124,
-            "vertices": 64,
+            "triangles": 18,
+            "vertices": 11,
             "bounds": [
               [
-                -0.0008283853530883789,
-                -0.5847558975219727,
-                1.4788987636566162
+                0.023476164788007736,
+                -0.5769178867340088,
+                1.4733855724334717
               ],
               [
-                0.1942588835954666,
-                -0.25220268964767456,
-                2.103830575942993
+                0.18669217824935913,
+                -0.23810027539730072,
+                2.108659267425537
               ]
             ]
           },
@@ -1151,14 +1089,13 @@
           "operations": {
             "welded_or_removed_vertices": 0,
             "zero_faces": 0,
-            "after_planar_dissolve": 198,
-            "goal": 125,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.001973867416381836,
-            "max_source_vertex_to_output_surface_m": 0.006624027621001005,
-            "p95_source_vertex_to_output_surface_m": 0.004211401077918707
-          },
-          "previous_runtime_triangles": 124
+            "after_planar_dissolve": 220,
+            "goal": 18,
+            "strategy": "按独立球芯或背面短线的预算减面，不跨部件塌边",
+            "aabb_max_delta_m": 0.024304550141096115,
+            "max_source_vertex_to_output_surface_m": 0.038011569529771805,
+            "p95_source_vertex_to_output_surface_m": 0.03198030050843954
+          }
         },
         "Monitor_05_Eye": {
           "role": "screen",
@@ -1180,33 +1117,39 @@
             ]
           },
           "optimized": {
-            "triangles": 166,
-            "vertices": 104,
+            "triangles": 36,
+            "vertices": 25,
             "bounds": [
               [
-                0.7813771963119507,
-                -0.25377577543258667,
-                1.804490327835083
+                0.7840120792388916,
+                -0.2532084882259369,
+                1.8045400381088257
               ],
               [
-                1.2678661346435547,
-                0.7411354184150696,
-                2.4369888305664062
+                1.2652344703674316,
+                0.7405675053596497,
+                2.436941623687744
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 680,
-            "goal": 166,
-            "strategy": "减面，边界保护；保留原真实弧面与原单格 UV",
-            "aabb_max_delta_m": 0.0,
-            "max_source_vertex_to_output_surface_m": 0.0017792582511901855,
-            "p95_source_vertex_to_output_surface_m": 0.001232881098985672
-          },
-          "previous_runtime_triangles": 166
+            "strategy": "从原弧屏射线采样厚度与单格 UV，12 点屏口 + 内圈；不截瞳孔或技能字卡",
+            "profile_vertices": 12,
+            "screen_uv_bounds": [
+              [
+                0.01631733775138855,
+                0.016317976638674736
+              ],
+              [
+                0.9836819767951965,
+                0.9836821556091309
+              ]
+            ],
+            "aabb_max_delta_m": 0.002634882926940918,
+            "max_source_vertex_to_output_surface_m": 0.01967993751168251,
+            "p95_source_vertex_to_output_surface_m": 0.012222708202898502
+          }
         },
         "Monitor_05_Housing": {
           "role": "rigid",
@@ -1228,33 +1171,36 @@
             ]
           },
           "optimized": {
-            "triangles": 455,
-            "vertices": 409,
+            "triangles": 132,
+            "vertices": 112,
             "bounds": [
               [
-                0.2292083501815796,
-                -0.3856959939002991,
-                1.3966257572174072
+                0.2382415384054184,
+                -0.36571213603019714,
+                1.4029394388198853
               ],
               [
-                1.4361482858657837,
-                1.060218095779419,
-                2.5473999977111816
+                1.4440362453460693,
+                1.0412575006484985,
+                2.5487747192382812
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV",
           "operations": {
-            "welded_or_removed_vertices": 44,
-            "zero_faces": 0,
-            "after_planar_dissolve": 3260,
-            "goal": 480,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.007389545440673828,
-            "max_source_vertex_to_output_surface_m": 0.02398943342268467,
-            "p95_source_vertex_to_output_surface_m": 0.013071721419692038
-          },
-          "previous_runtime_triangles": 455
+            "strategy": "按原屏弧面和截面重拓扑；连续机壳、单层倒角、拟合开口；散热槽和旋钮压成表面细节",
+            "profile_vertices": 12,
+            "profile_rings": 5,
+            "bevel_bands": 1,
+            "fitted_screen_opening_edges": 12,
+            "side_vent_faces": 10,
+            "front_control_faces": 3,
+            "rigid_aerial_pieces_kept": 0,
+            "source_housing_islands": 49,
+            "aabb_max_delta_m": 0.02635014057159424,
+            "max_source_vertex_to_output_surface_m": 0.12430648505687714,
+            "p95_source_vertex_to_output_surface_m": 0.10335825383663177
+          }
         },
         "Monitor_05_LED": {
           "role": "led",
@@ -1276,33 +1222,29 @@
             ]
           },
           "optimized": {
-            "triangles": 56,
-            "vertices": 34,
+            "triangles": 6,
+            "vertices": 12,
             "bounds": [
               [
-                1.3846768140792847,
-                0.6920563578605652,
-                1.776620626449585
+                1.3613576889038086,
+                0.6942428350448608,
+                1.771131157875061
               ],
               [
-                1.4232890605926514,
-                0.7908750176429749,
-                1.8067954778671265
+                1.415871262550354,
+                0.7931769490242004,
+                1.7950481176376343
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 180,
-            "goal": 56,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.0033892393112182617,
-            "max_source_vertex_to_output_surface_m": 0.0036745411343872547,
-            "p95_source_vertex_to_output_surface_m": 0.0035984984133392572
-          },
-          "previous_runtime_triangles": 56
+            "strategy": "原三个灯位投到新壳正面，保留三点色盘、屏索引和发光",
+            "lights": 3,
+            "aabb_max_delta_m": 0.021097779273986816,
+            "max_source_vertex_to_output_surface_m": 0.03630668297410011,
+            "p95_source_vertex_to_output_surface_m": 0.03244773764163256
+          }
         },
         "Monitor_05_RearLead": {
           "role": "rigid",
@@ -1324,18 +1266,18 @@
             ]
           },
           "optimized": {
-            "triangles": 124,
-            "vertices": 64,
+            "triangles": 18,
+            "vertices": 11,
             "bounds": [
               [
-                0.309270441532135,
-                0.36343079805374146,
-                1.3005356788635254
+                0.3081527054309845,
+                0.37402263283729553,
+                1.2931253910064697
               ],
               [
-                0.5918422937393188,
-                0.6136192083358765,
-                1.913957953453064
+                0.5885863900184631,
+                0.6034039855003357,
+                1.9176429510116577
               ]
             ]
           },
@@ -1343,14 +1285,13 @@
           "operations": {
             "welded_or_removed_vertices": 0,
             "zero_faces": 0,
-            "after_planar_dissolve": 198,
-            "goal": 125,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.001780867576599121,
-            "max_source_vertex_to_output_surface_m": 0.006624013185501099,
-            "p95_source_vertex_to_output_surface_m": 0.004211722733452915
-          },
-          "previous_runtime_triangles": 124
+            "after_planar_dissolve": 220,
+            "goal": 18,
+            "strategy": "按独立球芯或背面短线的预算减面，不跨部件塌边",
+            "aabb_max_delta_m": 0.011996090412139893,
+            "max_source_vertex_to_output_surface_m": 0.03801608830690384,
+            "p95_source_vertex_to_output_surface_m": 0.03198366947472095
+          }
         },
         "Monitor_06_Eye": {
           "role": "screen",
@@ -1372,33 +1313,39 @@
             ]
           },
           "optimized": {
-            "triangles": 166,
-            "vertices": 104,
+            "triangles": 36,
+            "vertices": 25,
             "bounds": [
               [
-                -1.273850917816162,
-                -0.05538541078567505,
-                1.9229791164398193
+                -1.2710353136062622,
+                -0.05526106432080269,
+                1.9230464696884155
               ],
               [
-                -0.8648188710212708,
-                0.9229801297187805,
-                2.427501678466797
+                -0.8676380515098572,
+                0.9228551387786865,
+                2.4274368286132812
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 680,
-            "goal": 166,
-            "strategy": "减面，边界保护；保留原真实弧面与原单格 UV",
-            "aabb_max_delta_m": 0.0,
-            "max_source_vertex_to_output_surface_m": 0.0015643859514966607,
-            "p95_source_vertex_to_output_surface_m": 0.0011143761221319437
-          },
-          "previous_runtime_triangles": 166
+            "strategy": "从原弧屏射线采样厚度与单格 UV，12 点屏口 + 内圈；不截瞳孔或技能字卡",
+            "profile_vertices": 12,
+            "screen_uv_bounds": [
+              [
+                0.01631820760667324,
+                0.016318222507834435
+              ],
+              [
+                0.983681857585907,
+                0.9836824536323547
+              ]
+            ],
+            "aabb_max_delta_m": 0.0028191804885864258,
+            "max_source_vertex_to_output_surface_m": 0.018734382465481758,
+            "p95_source_vertex_to_output_surface_m": 0.010691997595131397
+          }
         },
         "Monitor_06_Housing": {
           "role": "rigid",
@@ -1420,33 +1367,36 @@
             ]
           },
           "optimized": {
-            "triangles": 455,
-            "vertices": 408,
+            "triangles": 148,
+            "vertices": 124,
             "bounds": [
               [
-                -1.4008878469467163,
-                -0.34393271803855896,
-                1.528749704360962
+                -1.401085376739502,
+                -0.3340403735637665,
+                1.5277444124221802
               ],
               [
-                -0.2954147458076477,
-                1.0595625638961792,
-                2.514492988586426
+                -0.30164819955825806,
+                1.0501539707183838,
+                2.5334036350250244
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV",
           "operations": {
-            "welded_or_removed_vertices": 44,
-            "zero_faces": 0,
-            "after_planar_dissolve": 3416,
-            "goal": 480,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.011095523834228516,
-            "max_source_vertex_to_output_surface_m": 0.021944310516119003,
-            "p95_source_vertex_to_output_surface_m": 0.013158083846792578
-          },
-          "previous_runtime_triangles": 455
+            "strategy": "按原屏弧面和截面重拓扑；连续机壳、单层倒角、拟合开口；散热槽和旋钮压成表面细节",
+            "profile_vertices": 12,
+            "profile_rings": 5,
+            "bevel_bands": 1,
+            "fitted_screen_opening_edges": 12,
+            "side_vent_faces": 10,
+            "front_control_faces": 3,
+            "rigid_aerial_pieces_kept": 2,
+            "source_housing_islands": 52,
+            "aabb_max_delta_m": 0.016245603561401367,
+            "max_source_vertex_to_output_surface_m": 0.11786404997110367,
+            "p95_source_vertex_to_output_surface_m": 0.10074240788817405
+          }
         },
         "Monitor_06_LED": {
           "role": "led",
@@ -1468,33 +1418,29 @@
             ]
           },
           "optimized": {
-            "triangles": 56,
-            "vertices": 34,
+            "triangles": 6,
+            "vertices": 12,
             "bounds": [
               [
-                -1.2144758701324463,
-                -0.23549145460128784,
-                1.958953619003296
+                -1.189128041267395,
+                -0.23634786903858185,
+                1.9464442729949951
               ],
               [
-                -1.179954171180725,
-                -0.13547667860984802,
-                1.9832161664962769
+                -1.1738598346710205,
+                -0.13291707634925842,
+                1.9763442277908325
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 180,
-            "goal": 56,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.00335085391998291,
-            "max_source_vertex_to_output_surface_m": 0.0035315193235874176,
-            "p95_source_vertex_to_output_surface_m": 0.003470838302746415
-          },
-          "previous_runtime_triangles": 56
+            "strategy": "原三个灯位投到新壳正面，保留三点色盘、屏索引和发光",
+            "lights": 3,
+            "aabb_max_delta_m": 0.02702784538269043,
+            "max_source_vertex_to_output_surface_m": 0.03721219673752785,
+            "p95_source_vertex_to_output_surface_m": 0.03332395479083061
+          }
         },
         "Monitor_06_RearLead": {
           "role": "rigid",
@@ -1516,18 +1462,18 @@
             ]
           },
           "optimized": {
-            "triangles": 124,
-            "vertices": 64,
+            "triangles": 18,
+            "vertices": 11,
             "bounds": [
               [
-                -0.6164181232452393,
-                0.276751309633255,
-                1.3636157512664795
+                -0.6157687902450562,
+                0.2849244773387909,
+                1.3514552116394043
               ],
               [
-                -0.2830836772918701,
-                0.47365427017211914,
-                1.9732036590576172
+                -0.28397414088249207,
+                0.44880151748657227,
+                1.978014349937439
               ]
             ]
           },
@@ -1535,14 +1481,13 @@
           "operations": {
             "welded_or_removed_vertices": 0,
             "zero_faces": 0,
-            "after_planar_dissolve": 198,
-            "goal": 125,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.0020579099655151367,
-            "max_source_vertex_to_output_surface_m": 0.006623821798712015,
-            "p95_source_vertex_to_output_surface_m": 0.0042114247567951665
-          },
-          "previous_runtime_triangles": 124
+            "after_planar_dissolve": 220,
+            "goal": 18,
+            "strategy": "按独立球芯或背面短线的预算减面，不跨部件塌边",
+            "aabb_max_delta_m": 0.024852752685546875,
+            "max_source_vertex_to_output_surface_m": 0.0380115807056427,
+            "p95_source_vertex_to_output_surface_m": 0.03198025133460759
+          }
         }
       },
       "bones": 73,
@@ -1693,33 +1638,29 @@
           "seconds": 0.5,
           "loop": true
         }
-      },
-      "runtime_previous_triangles": 8713,
-      "runtime_triangle_reduction_ratio": 0.12257546195340296,
-      "budget_triangles": null,
-      "budget_source": null
+      }
     },
     "b": {
       "source_triangles": 38684,
-      "optimized_triangles": 7645,
+      "optimized_triangles": 1832,
       "legacy_triangles": 9632,
       "source_meshes": 26,
       "source_surfaces": 54,
       "optimized_surfaces": 6,
       "mesh_stats": {
         "Interferer_B_Body": {
-          "triangles": 6313,
-          "vertices": 4298,
+          "triangles": 1580,
+          "vertices": 1134,
           "bounds": [
             [
-              -1.4061790704727173,
-              -1.5779469013214111,
-              0.015799254179000854
+              -1.401085376739502,
+              -1.5794360637664795,
+              0.017623618245124817
             ],
             [
-              1.4361482858657837,
-              1.5357860326766968,
-              2.9101064205169678
+              1.4440362453460693,
+              1.5168880224227905,
+              2.91310715675354
             ]
           ],
           "materials": [
@@ -1730,18 +1671,18 @@
           ]
         },
         "Interferer_B_Eye": {
-          "triangles": 996,
-          "vertices": 624,
+          "triangles": 216,
+          "vertices": 150,
           "bounds": [
             [
-              -1.273850917816162,
-              -1.4443145990371704,
-              0.6143020391464233
+              -1.2710353136062622,
+              -1.4421370029449463,
+              0.6144728064537048
             ],
             [
-              1.2678661346435547,
-              1.0076295137405396,
-              2.6567511558532715
+              1.2652344703674316,
+              1.0074235200881958,
+              2.6566855907440186
             ]
           ],
           "materials": [
@@ -1749,18 +1690,18 @@
           ]
         },
         "Interferer_B_LED": {
-          "triangles": 336,
-          "vertices": 204,
+          "triangles": 36,
+          "vertices": 72,
           "bounds": [
             [
-              -1.2262295484542847,
-              -1.3891714811325073,
-              0.5991424918174744
+              -1.2160717248916626,
+              -1.380154013633728,
+              0.5917140245437622
             ],
             [
-              1.4232890605926514,
-              0.7908750176429749,
-              1.9832161664962769
+              1.415871262550354,
+              0.7931769490242004,
+              1.9763442277908325
             ]
           ],
           "materials": [
@@ -1789,18 +1730,18 @@
             ]
           },
           "optimized": {
-            "triangles": 1040,
-            "vertices": 540,
+            "triangles": 200,
+            "vertices": 120,
             "bounds": [
               [
-                -0.9640927314758301,
-                -0.7738703489303589,
+                -0.9020267128944397,
+                -0.7472872138023376,
                 0.1348629593849182
               ],
               [
-                0.9507365226745605,
-                0.7662765979766846,
-                2.137472629547119
+                0.892510175704956,
+                0.7406471967697144,
+                2.132777214050293
               ]
             ]
           },
@@ -1810,105 +1751,69 @@
             "source_rings_per_tube": 28,
             "kept_rings": [
               0,
-              2,
-              6,
-              10,
-              14,
+              9,
               18,
-              22,
-              25,
               27
             ],
             "source_sides": 9,
-            "target_sides": 6,
+            "target_sides": 3,
             "radial_samples_by_tube": [
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ]
             ],
             "tube_count": 10,
-            "aabb_max_delta_m": 0.02955394983291626,
-            "max_source_vertex_to_output_surface_m": 0.0644732266664505,
-            "p95_source_vertex_to_output_surface_m": 0.029688429273664933
-          },
-          "previous_runtime_triangles": 1580
+            "aabb_max_delta_m": 0.09161996841430664,
+            "max_source_vertex_to_output_surface_m": 0.16748164594173431,
+            "p95_source_vertex_to_output_surface_m": 0.11680244542658329
+          }
         },
         "Cable_Feet_Skin_B": {
           "role": "cable",
@@ -1930,18 +1835,18 @@
             ]
           },
           "optimized": {
-            "triangles": 1800,
-            "vertices": 924,
+            "triangles": 432,
+            "vertices": 240,
             "bounds": [
               [
-                -1.4061790704727173,
-                -1.5091999769210815,
-                0.015799254179000854
+                -1.350805640220642,
+                -1.4907405376434326,
+                0.017623618245124817
               ],
               [
-                1.3833836317062378,
-                1.5357860326766968,
-                0.5440486669540405
+                1.3484925031661987,
+                1.5168880224227905,
+                0.5119630694389343
               ]
             ]
           },
@@ -1951,135 +1856,92 @@
             "source_rings_per_tube": 29,
             "kept_rings": [
               0,
-              2,
-              5,
-              8,
-              11,
+              7,
               14,
-              17,
-              20,
-              23,
-              26,
+              21,
               28
             ],
             "source_sides": 9,
-            "target_sides": 7,
+            "target_sides": 4,
             "radial_samples_by_tube": [
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ]
             ],
             "tube_count": 12,
-            "aabb_max_delta_m": 0.011330366134643555,
-            "max_source_vertex_to_output_surface_m": 0.03608803078532219,
-            "p95_source_vertex_to_output_surface_m": 0.014858170878142118
-          },
-          "previous_runtime_triangles": 2328
+            "aabb_max_delta_m": 0.06430065631866455,
+            "max_source_vertex_to_output_surface_m": 0.09542481601238251,
+            "p95_source_vertex_to_output_surface_m": 0.06110464055091141
+          }
         },
         "Monitor_01_Eye_B": {
           "role": "screen",
@@ -2101,33 +1963,39 @@
             ]
           },
           "optimized": {
-            "triangles": 166,
-            "vertices": 104,
+            "triangles": 36,
+            "vertices": 25,
             "bounds": [
               [
-                -0.8085639476776123,
-                -1.245625376701355,
-                0.6536524295806885
+                -0.8071524500846863,
+                -1.2456252574920654,
+                0.65487140417099
               ],
               [
-                0.08374485373497009,
-                -0.8801777362823486,
-                1.2914247512817383
+                0.08233245462179184,
+                -0.880181074142456,
+                1.2902072668075562
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_B",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 680,
-            "goal": 166,
-            "strategy": "减面，边界保护；保留原真实弧面与原单格 UV",
-            "aabb_max_delta_m": 0.0,
-            "max_source_vertex_to_output_surface_m": 0.001729851239360869,
-            "p95_source_vertex_to_output_surface_m": 0.0011945024598389864
-          },
-          "previous_runtime_triangles": 166
+            "strategy": "从原弧屏射线采样厚度与单格 UV，12 点屏口 + 内圈；不截瞳孔或技能字卡",
+            "profile_vertices": 12,
+            "screen_uv_bounds": [
+              [
+                0.01631753332912922,
+                0.01631772518157959
+              ],
+              [
+                0.9836825728416443,
+                0.9836825132369995
+              ]
+            ],
+            "aabb_max_delta_m": 0.0014123991131782532,
+            "max_source_vertex_to_output_surface_m": 0.017788877710700035,
+            "p95_source_vertex_to_output_surface_m": 0.010956496000289917
+          }
         },
         "Monitor_01_Housing_B": {
           "role": "rigid",
@@ -2149,33 +2017,36 @@
             ]
           },
           "optimized": {
-            "triangles": 454,
-            "vertices": 407,
+            "triangles": 132,
+            "vertices": 112,
             "bounds": [
               [
-                -0.9107762575149536,
-                -1.3899461030960083,
-                0.36921927332878113
+                -0.8894020318984985,
+                -1.3967245817184448,
+                0.38942280411720276
               ],
               [
-                0.38728228211402893,
-                -0.2969394326210022,
-                1.394161581993103
+                0.34126991033554077,
+                -0.2965623140335083,
+                1.3878116607666016
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_B",
           "operations": {
-            "welded_or_removed_vertices": 44,
-            "zero_faces": 0,
-            "after_planar_dissolve": 3260,
-            "goal": 480,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.005003690719604492,
-            "max_source_vertex_to_output_surface_m": 0.02863221988081932,
-            "p95_source_vertex_to_output_surface_m": 0.012399537581950426
-          },
-          "previous_runtime_triangles": 454
+            "strategy": "按原屏弧面和截面重拓扑；连续机壳、单层倒角、拟合开口；散热槽和旋钮压成表面细节",
+            "profile_vertices": 12,
+            "profile_rings": 5,
+            "bevel_bands": 1,
+            "fitted_screen_opening_edges": 12,
+            "side_vent_faces": 10,
+            "front_control_faces": 3,
+            "rigid_aerial_pieces_kept": 0,
+            "source_housing_islands": 49,
+            "aabb_max_delta_m": 0.05101606249809265,
+            "max_source_vertex_to_output_surface_m": 0.11080224812030792,
+            "p95_source_vertex_to_output_surface_m": 0.09214653074741364
+          }
         },
         "Monitor_01_LED_B": {
           "role": "led",
@@ -2197,33 +2068,29 @@
             ]
           },
           "optimized": {
-            "triangles": 56,
-            "vertices": 34,
+            "triangles": 6,
+            "vertices": 12,
             "bounds": [
               [
-                0.011230937205255032,
-                -1.3891714811325073,
-                0.6023604273796082
+                0.016084622591733932,
+                -1.380154013633728,
+                0.6030420064926147
               ],
               [
-                0.0976836159825325,
-                -1.352586269378662,
-                0.6356682181358337
+                0.10086148977279663,
+                -1.3264323472976685,
+                0.623458743095398
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_B",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 180,
-            "goal": 56,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.002871476113796234,
-            "max_source_vertex_to_output_surface_m": 0.003372765611857176,
-            "p95_source_vertex_to_output_surface_m": 0.0032877049525268376
-          },
-          "previous_runtime_triangles": 56
+            "strategy": "原三个灯位投到新壳正面，保留三点色盘、屏索引和发光",
+            "lights": 3,
+            "aabb_max_delta_m": 0.02338850498199463,
+            "max_source_vertex_to_output_surface_m": 0.036242395639419556,
+            "p95_source_vertex_to_output_surface_m": 0.03244440071284771
+          }
         },
         "Monitor_01_RearLead_B": {
           "role": "rigid",
@@ -2245,18 +2112,18 @@
             ]
           },
           "optimized": {
-            "triangles": 124,
-            "vertices": 64,
+            "triangles": 18,
+            "vertices": 11,
             "bounds": [
               [
-                -0.2048402726650238,
-                -0.5479482412338257,
-                0.27122876048088074
+                -0.19247941672801971,
+                -0.5258370637893677,
+                0.27106156945228577
               ],
               [
-                0.057149820029735565,
-                -0.25523102283477783,
-                0.8958455324172974
+                0.04483446106314659,
+                -0.24667994678020477,
+                0.8976525068283081
               ]
             ]
           },
@@ -2264,14 +2131,13 @@
           "operations": {
             "welded_or_removed_vertices": 0,
             "zero_faces": 0,
-            "after_planar_dissolve": 198,
-            "goal": 125,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.0006829798221588135,
-            "max_source_vertex_to_output_surface_m": 0.006623538676649332,
-            "p95_source_vertex_to_output_surface_m": 0.004209914011880754
-          },
-          "previous_runtime_triangles": 124
+            "after_planar_dissolve": 220,
+            "goal": 18,
+            "strategy": "按独立球芯或背面短线的预算减面，不跨部件塌边",
+            "aabb_max_delta_m": 0.022111177444458008,
+            "max_source_vertex_to_output_surface_m": 0.038016073405742645,
+            "p95_source_vertex_to_output_surface_m": 0.031983696110546585
+          }
         },
         "Monitor_02_Eye_B": {
           "role": "screen",
@@ -2293,33 +2159,39 @@
             ]
           },
           "optimized": {
-            "triangles": 166,
-            "vertices": 104,
+            "triangles": 36,
+            "vertices": 25,
             "bounds": [
               [
-                0.9809001684188843,
-                -0.2742103338241577,
-                0.6498952507972717
+                0.98282390832901,
+                -0.27400949597358704,
+                0.6511068344116211
               ],
               [
-                1.246445655822754,
-                0.5693179965019226,
-                1.2320849895477295
+                1.2438867092132568,
+                0.5691167116165161,
+                1.2308746576309204
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_B",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 680,
-            "goal": 166,
-            "strategy": "减面，边界保护；保留原真实弧面与原单格 UV",
-            "aabb_max_delta_m": 0.00033473968505859375,
-            "max_source_vertex_to_output_surface_m": 0.0014292839914560318,
-            "p95_source_vertex_to_output_surface_m": 0.001160601619631052
-          },
-          "previous_runtime_triangles": 166
+            "strategy": "从原弧屏射线采样厚度与单格 UV，12 点屏口 + 内圈；不截瞳孔或技能字卡",
+            "profile_vertices": 12,
+            "screen_uv_bounds": [
+              [
+                0.01631811261177063,
+                0.016317065805196762
+              ],
+              [
+                0.9836817979812622,
+                0.9836820363998413
+              ]
+            ],
+            "aabb_max_delta_m": 0.0022242069244384766,
+            "max_source_vertex_to_output_surface_m": 0.01679971255362034,
+            "p95_source_vertex_to_output_surface_m": 0.010202944278717041
+          }
         },
         "Monitor_02_Housing_B": {
           "role": "rigid",
@@ -2341,33 +2213,36 @@
             ]
           },
           "optimized": {
-            "triangles": 455,
-            "vertices": 407,
+            "triangles": 132,
+            "vertices": 112,
             "bounds": [
               [
-                0.4207848906517029,
-                -0.363355815410614,
-                0.37304767966270447
+                0.4216499626636505,
+                -0.36384204030036926,
+                0.38876453042030334
               ],
               [
-                1.3565261363983154,
-                0.8408071994781494,
-                1.3403774499893188
+                1.3586690425872803,
+                0.8289279937744141,
+                1.3379086256027222
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_B",
           "operations": {
-            "welded_or_removed_vertices": 44,
-            "zero_faces": 0,
-            "after_planar_dissolve": 3260,
-            "goal": 480,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.009221076965332031,
-            "max_source_vertex_to_output_surface_m": 0.019467122852802277,
-            "p95_source_vertex_to_output_surface_m": 0.011845998698845506
-          },
-          "previous_runtime_triangles": 455
+            "strategy": "按原屏弧面和截面重拓扑；连续机壳、单层倒角、拟合开口；散热槽和旋钮压成表面细节",
+            "profile_vertices": 12,
+            "profile_rings": 5,
+            "bevel_bands": 1,
+            "fitted_screen_opening_edges": 12,
+            "side_vent_faces": 10,
+            "front_control_faces": 3,
+            "rigid_aerial_pieces_kept": 0,
+            "source_housing_islands": 49,
+            "aabb_max_delta_m": 0.014650315046310425,
+            "max_source_vertex_to_output_surface_m": 0.10843969881534576,
+            "p95_source_vertex_to_output_surface_m": 0.09257462732493878
+          }
         },
         "Monitor_02_LED_B": {
           "role": "led",
@@ -2389,33 +2264,29 @@
             ]
           },
           "optimized": {
-            "triangles": 56,
-            "vertices": 34,
+            "triangles": 6,
+            "vertices": 12,
             "bounds": [
               [
-                1.3191490173339844,
-                0.6194247007369995,
-                0.702025294303894
+                1.2960586547851562,
+                0.6204100251197815,
+                0.6935340166091919
               ],
               [
-                1.3418203592300415,
-                0.7051657438278198,
-                0.7298761010169983
+                1.3308082818984985,
+                0.70487380027771,
+                0.7263633012771606
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_B",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 180,
-            "goal": 56,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.0031995773315429688,
-            "max_source_vertex_to_output_surface_m": 0.003840296296402812,
-            "p95_source_vertex_to_output_surface_m": 0.003781721694394946
-          },
-          "previous_runtime_triangles": 56
+            "strategy": "原三个灯位投到新壳正面，保留三点色盘、屏索引和发光",
+            "lights": 3,
+            "aabb_max_delta_m": 0.020887374877929688,
+            "max_source_vertex_to_output_surface_m": 0.03384760394692421,
+            "p95_source_vertex_to_output_surface_m": 0.030483202543109655
+          }
         },
         "Monitor_02_RearLead_B": {
           "role": "rigid",
@@ -2437,18 +2308,18 @@
             ]
           },
           "optimized": {
-            "triangles": 124,
-            "vertices": 64,
+            "triangles": 18,
+            "vertices": 11,
             "bounds": [
               [
-                0.2950151562690735,
-                0.23266837000846863,
-                0.23761577904224396
+                0.28582116961479187,
+                0.25083428621292114,
+                0.22990186512470245
               ],
               [
-                0.5875735282897949,
-                0.4892788529396057,
-                0.8598893880844116
+                0.5796137452125549,
+                0.4779950678348541,
+                0.8654714226722717
               ]
             ]
           },
@@ -2456,14 +2327,13 @@
           "operations": {
             "welded_or_removed_vertices": 0,
             "zero_faces": 0,
-            "after_planar_dissolve": 198,
-            "goal": 125,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.002332046627998352,
-            "max_source_vertex_to_output_surface_m": 0.006623848807066679,
-            "p95_source_vertex_to_output_surface_m": 0.004211381939239799
-          },
-          "previous_runtime_triangles": 124
+            "after_planar_dissolve": 220,
+            "goal": 18,
+            "strategy": "按独立球芯或背面短线的预算减面，不跨部件塌边",
+            "aabb_max_delta_m": 0.018165916204452515,
+            "max_source_vertex_to_output_surface_m": 0.03801608085632324,
+            "p95_source_vertex_to_output_surface_m": 0.031983672454953184
+          }
         },
         "Monitor_03_Eye_B": {
           "role": "screen",
@@ -2485,33 +2355,39 @@
             ]
           },
           "optimized": {
-            "triangles": 166,
-            "vertices": 104,
+            "triangles": 36,
+            "vertices": 25,
             "bounds": [
               [
-                -1.1265244483947754,
-                0.21038377285003662,
-                0.6143020391464233
+                -1.1234767436981201,
+                0.21058987081050873,
+                0.6144728064537048
               ],
               [
-                -0.8541035056114197,
-                1.0076295137405396,
-                1.188814640045166
+                -0.8577904105186462,
+                1.0074235200881958,
+                1.1886451244354248
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_B",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 680,
-            "goal": 166,
-            "strategy": "减面，边界保护；保留原真实弧面与原单格 UV",
-            "aabb_max_delta_m": 0.00044846534729003906,
-            "max_source_vertex_to_output_surface_m": 0.0014935206854715943,
-            "p95_source_vertex_to_output_surface_m": 0.0012844956945627928
-          },
-          "previous_runtime_triangles": 166
+            "strategy": "从原弧屏射线采样厚度与单格 UV，12 点屏口 + 内圈；不截瞳孔或技能字卡",
+            "profile_vertices": 12,
+            "screen_uv_bounds": [
+              [
+                0.016318071633577347,
+                0.01631702296435833
+              ],
+              [
+                0.9836819171905518,
+                0.9836824536323547
+              ]
+            ],
+            "aabb_max_delta_m": 0.0036869049072265625,
+            "max_source_vertex_to_output_surface_m": 0.016102904453873634,
+            "p95_source_vertex_to_output_surface_m": 0.010957939550280571
+          }
         },
         "Monitor_03_Housing_B": {
           "role": "rigid",
@@ -2533,33 +2409,36 @@
             ]
           },
           "optimized": {
-            "triangles": 455,
-            "vertices": 406,
+            "triangles": 132,
+            "vertices": 112,
             "bounds": [
               [
-                -1.237102746963501,
-                -0.03498777002096176,
-                0.34693723917007446
+                -1.238445520401001,
+                -0.030741607770323753,
+                0.35869449377059937
               ],
               [
-                -0.3069031238555908,
-                1.1017498970031738,
-                1.2760107517242432
+                -0.3115905523300171,
+                1.0964707136154175,
+                1.2872313261032104
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_B",
           "operations": {
-            "welded_or_removed_vertices": 44,
-            "zero_faces": 0,
-            "after_planar_dissolve": 3264,
-            "goal": 480,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.008360981941223145,
-            "max_source_vertex_to_output_surface_m": 0.019415026530623436,
-            "p95_source_vertex_to_output_surface_m": 0.012212084187194702
-          },
-          "previous_runtime_triangles": 455
+            "strategy": "按原屏弧面和截面重拓扑；连续机壳、单层倒角、拟合开口；散热槽和旋钮压成表面细节",
+            "profile_vertices": 12,
+            "profile_rings": 5,
+            "bevel_bands": 1,
+            "fitted_screen_opening_edges": 12,
+            "side_vent_faces": 10,
+            "front_control_faces": 3,
+            "rigid_aerial_pieces_kept": 0,
+            "source_housing_islands": 49,
+            "aabb_max_delta_m": 0.014451384544372559,
+            "max_source_vertex_to_output_surface_m": 0.10262171924114227,
+            "p95_source_vertex_to_output_surface_m": 0.08933704495429992
+          }
         },
         "Monitor_03_LED_B": {
           "role": "led",
@@ -2581,33 +2460,29 @@
             ]
           },
           "optimized": {
-            "triangles": 56,
-            "vertices": 34,
+            "triangles": 6,
+            "vertices": 12,
             "bounds": [
               [
-                -1.2262295484542847,
-                0.11608970165252686,
-                0.5991424918174744
+                -1.2160717248916626,
+                0.11621236801147461,
+                0.5917140245437622
               ],
               [
-                -1.2037842273712158,
-                0.200139582157135,
-                0.624518096446991
+                -1.1770808696746826,
+                0.19686169922351837,
+                0.6160399913787842
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_B",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 180,
-            "goal": 56,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.002494633197784424,
-            "max_source_vertex_to_output_surface_m": 0.005364059004932642,
-            "p95_source_vertex_to_output_surface_m": 0.004432773566804826
-          },
-          "previous_runtime_triangles": 56
+            "strategy": "原三个灯位投到新壳正面，保留三点色盘、屏索引和发光",
+            "lights": 3,
+            "aabb_max_delta_m": 0.02432847023010254,
+            "max_source_vertex_to_output_surface_m": 0.03746926039457321,
+            "p95_source_vertex_to_output_surface_m": 0.03421479556709528
+          }
         },
         "Monitor_03_RearLead_B": {
           "role": "rigid",
@@ -2629,18 +2504,18 @@
             ]
           },
           "optimized": {
-            "triangles": 124,
-            "vertices": 64,
+            "triangles": 18,
+            "vertices": 11,
             "bounds": [
               [
-                -0.4730288088321686,
-                0.31426292657852173,
-                0.19910328090190887
+                -0.4583861827850342,
+                0.3220508098602295,
+                0.1953945755958557
               ],
               [
-                -0.1733444333076477,
-                0.5289232134819031,
-                0.8253850936889648
+                -0.16362306475639343,
+                0.5184070467948914,
+                0.828796923160553
               ]
             ]
           },
@@ -2648,14 +2523,13 @@
           "operations": {
             "welded_or_removed_vertices": 0,
             "zero_faces": 0,
-            "after_planar_dissolve": 198,
-            "goal": 125,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.0013997405767440796,
-            "max_source_vertex_to_output_surface_m": 0.006623086053878069,
-            "p95_source_vertex_to_output_surface_m": 0.004210260207764803
-          },
-          "previous_runtime_triangles": 124
+            "after_planar_dissolve": 220,
+            "goal": 18,
+            "strategy": "按独立球芯或背面短线的预算减面，不跨部件塌边",
+            "aabb_max_delta_m": 0.0146426260471344,
+            "max_source_vertex_to_output_surface_m": 0.03801153600215912,
+            "p95_source_vertex_to_output_surface_m": 0.03198023494333028
+          }
         },
         "Monitor_04_Eye_B": {
           "role": "screen",
@@ -2677,33 +2551,39 @@
             ]
           },
           "optimized": {
-            "triangles": 166,
-            "vertices": 104,
+            "triangles": 36,
+            "vertices": 25,
             "bounds": [
               [
-                -0.5987745523452759,
-                -1.4443145990371704,
-                1.7859585285186768
+                -0.5986420512199402,
+                -1.4421370029449463,
+                1.786025881767273
               ],
               [
-                0.6435109376907349,
-                -1.0260878801345825,
-                2.6567511558532715
+                0.6433788537979126,
+                -1.0282692909240723,
+                2.6566855907440186
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_B",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 680,
-            "goal": 166,
-            "strategy": "减面，边界保护；保留原真实弧面与原单格 UV",
-            "aabb_max_delta_m": 0.0,
-            "max_source_vertex_to_output_surface_m": 0.001634394284337759,
-            "p95_source_vertex_to_output_surface_m": 0.0012521811295300722
-          },
-          "previous_runtime_triangles": 166
+            "strategy": "从原弧屏射线采样厚度与单格 UV，12 点屏口 + 内圈；不截瞳孔或技能字卡",
+            "profile_vertices": 12,
+            "screen_uv_bounds": [
+              [
+                0.01631808653473854,
+                0.016317900270223618
+              ],
+              [
+                0.9836819171905518,
+                0.98368239402771
+              ]
+            ],
+            "aabb_max_delta_m": 0.002181410789489746,
+            "max_source_vertex_to_output_surface_m": 0.024675514549016953,
+            "p95_source_vertex_to_output_surface_m": 0.01534601766616106
+          }
         },
         "Monitor_04_Housing_B": {
           "role": "rigid",
@@ -2725,33 +2605,36 @@
             ]
           },
           "optimized": {
-            "triangles": 455,
-            "vertices": 413,
+            "triangles": 164,
+            "vertices": 136,
             "bounds": [
               [
-                -0.7427512407302856,
-                -1.5779469013214111,
-                1.4194940328598022
+                -0.7372927069664001,
+                -1.5794360637664795,
+                1.4451591968536377
               ],
               [
-                0.987828254699707,
-                -0.2242182046175003,
-                2.9101064205169678
+                0.9758068323135376,
+                -0.22964413464069366,
+                2.91310715675354
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_B",
           "operations": {
-            "welded_or_removed_vertices": 44,
-            "zero_faces": 0,
-            "after_planar_dissolve": 3550,
-            "goal": 480,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.006724834442138672,
-            "max_source_vertex_to_output_surface_m": 0.037938494235277176,
-            "p95_source_vertex_to_output_surface_m": 0.016721479687839744
-          },
-          "previous_runtime_triangles": 455
+            "strategy": "按原屏弧面和截面重拓扑；连续机壳、单层倒角、拟合开口；散热槽和旋钮压成表面细节",
+            "profile_vertices": 12,
+            "profile_rings": 5,
+            "bevel_bands": 1,
+            "fitted_screen_opening_edges": 12,
+            "side_vent_faces": 10,
+            "front_control_faces": 3,
+            "rigid_aerial_pieces_kept": 4,
+            "source_housing_islands": 55,
+            "aabb_max_delta_m": 0.026629328727722168,
+            "max_source_vertex_to_output_surface_m": 0.1536392718553543,
+            "p95_source_vertex_to_output_surface_m": 0.12182633653283119
+          }
         },
         "Monitor_04_LED_B": {
           "role": "led",
@@ -2773,33 +2656,29 @@
             ]
           },
           "optimized": {
-            "triangles": 56,
-            "vertices": 34,
+            "triangles": 6,
+            "vertices": 12,
             "bounds": [
               [
-                0.7298558950424194,
-                -1.3879027366638184,
-                1.8178064823150635
+                0.7251390814781189,
+                -1.355796456336975,
+                1.8093442916870117
               ],
               [
-                0.8524351716041565,
-                -1.3465983867645264,
-                1.8602396249771118
+                0.8524996042251587,
+                -1.3369492292404175,
+                1.852304220199585
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_B",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 180,
-            "goal": 56,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.0030611157417297363,
-            "max_source_vertex_to_output_surface_m": 0.003767087822780013,
-            "p95_source_vertex_to_output_surface_m": 0.0034168806741945446
-          },
-          "previous_runtime_triangles": 56
+            "strategy": "原三个灯位投到新壳正面，保留三点色盘、屏索引和发光",
+            "lights": 3,
+            "aabb_max_delta_m": 0.03210628032684326,
+            "max_source_vertex_to_output_surface_m": 0.04221398010849953,
+            "p95_source_vertex_to_output_surface_m": 0.03705058619379997
+          }
         },
         "Monitor_04_RearLead_B": {
           "role": "rigid",
@@ -2821,18 +2700,18 @@
             ]
           },
           "optimized": {
-            "triangles": 124,
-            "vertices": 64,
+            "triangles": 18,
+            "vertices": 11,
             "bounds": [
               [
-                -0.0008283853530883789,
-                -0.5847558975219727,
-                1.4788987636566162
+                0.023476164788007736,
+                -0.5769178867340088,
+                1.4733855724334717
               ],
               [
-                0.1942588835954666,
-                -0.25220268964767456,
-                2.103830575942993
+                0.18669217824935913,
+                -0.23810027539730072,
+                2.108659267425537
               ]
             ]
           },
@@ -2840,14 +2719,13 @@
           "operations": {
             "welded_or_removed_vertices": 0,
             "zero_faces": 0,
-            "after_planar_dissolve": 198,
-            "goal": 125,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.001973867416381836,
-            "max_source_vertex_to_output_surface_m": 0.006624027621001005,
-            "p95_source_vertex_to_output_surface_m": 0.004211401077918707
-          },
-          "previous_runtime_triangles": 124
+            "after_planar_dissolve": 220,
+            "goal": 18,
+            "strategy": "按独立球芯或背面短线的预算减面，不跨部件塌边",
+            "aabb_max_delta_m": 0.024304550141096115,
+            "max_source_vertex_to_output_surface_m": 0.038011569529771805,
+            "p95_source_vertex_to_output_surface_m": 0.03198030050843954
+          }
         },
         "Monitor_05_Eye_B": {
           "role": "screen",
@@ -2869,33 +2747,39 @@
             ]
           },
           "optimized": {
-            "triangles": 166,
-            "vertices": 104,
+            "triangles": 36,
+            "vertices": 25,
             "bounds": [
               [
-                0.7813771963119507,
-                -0.25377577543258667,
-                1.804490327835083
+                0.7840120792388916,
+                -0.2532084882259369,
+                1.8045400381088257
               ],
               [
-                1.2678661346435547,
-                0.7411354184150696,
-                2.4369888305664062
+                1.2652344703674316,
+                0.7405675053596497,
+                2.436941623687744
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_B",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 680,
-            "goal": 166,
-            "strategy": "减面，边界保护；保留原真实弧面与原单格 UV",
-            "aabb_max_delta_m": 0.0,
-            "max_source_vertex_to_output_surface_m": 0.0017792582511901855,
-            "p95_source_vertex_to_output_surface_m": 0.001232881098985672
-          },
-          "previous_runtime_triangles": 166
+            "strategy": "从原弧屏射线采样厚度与单格 UV，12 点屏口 + 内圈；不截瞳孔或技能字卡",
+            "profile_vertices": 12,
+            "screen_uv_bounds": [
+              [
+                0.01631733775138855,
+                0.016317976638674736
+              ],
+              [
+                0.9836819767951965,
+                0.9836821556091309
+              ]
+            ],
+            "aabb_max_delta_m": 0.002634882926940918,
+            "max_source_vertex_to_output_surface_m": 0.01967993751168251,
+            "p95_source_vertex_to_output_surface_m": 0.012222708202898502
+          }
         },
         "Monitor_05_Housing_B": {
           "role": "rigid",
@@ -2917,33 +2801,36 @@
             ]
           },
           "optimized": {
-            "triangles": 455,
-            "vertices": 409,
+            "triangles": 132,
+            "vertices": 112,
             "bounds": [
               [
-                0.2292083501815796,
-                -0.3856959939002991,
-                1.3966257572174072
+                0.2382415384054184,
+                -0.36571213603019714,
+                1.4029394388198853
               ],
               [
-                1.4361482858657837,
-                1.060218095779419,
-                2.5473999977111816
+                1.4440362453460693,
+                1.0412575006484985,
+                2.5487747192382812
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_B",
           "operations": {
-            "welded_or_removed_vertices": 44,
-            "zero_faces": 0,
-            "after_planar_dissolve": 3260,
-            "goal": 480,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.007389545440673828,
-            "max_source_vertex_to_output_surface_m": 0.02398943342268467,
-            "p95_source_vertex_to_output_surface_m": 0.013071721419692038
-          },
-          "previous_runtime_triangles": 455
+            "strategy": "按原屏弧面和截面重拓扑；连续机壳、单层倒角、拟合开口；散热槽和旋钮压成表面细节",
+            "profile_vertices": 12,
+            "profile_rings": 5,
+            "bevel_bands": 1,
+            "fitted_screen_opening_edges": 12,
+            "side_vent_faces": 10,
+            "front_control_faces": 3,
+            "rigid_aerial_pieces_kept": 0,
+            "source_housing_islands": 49,
+            "aabb_max_delta_m": 0.02635014057159424,
+            "max_source_vertex_to_output_surface_m": 0.12430648505687714,
+            "p95_source_vertex_to_output_surface_m": 0.10335825383663177
+          }
         },
         "Monitor_05_LED_B": {
           "role": "led",
@@ -2965,33 +2852,29 @@
             ]
           },
           "optimized": {
-            "triangles": 56,
-            "vertices": 34,
+            "triangles": 6,
+            "vertices": 12,
             "bounds": [
               [
-                1.3846768140792847,
-                0.6920563578605652,
-                1.776620626449585
+                1.3613576889038086,
+                0.6942428350448608,
+                1.771131157875061
               ],
               [
-                1.4232890605926514,
-                0.7908750176429749,
-                1.8067954778671265
+                1.415871262550354,
+                0.7931769490242004,
+                1.7950481176376343
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_B",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 180,
-            "goal": 56,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.0033892393112182617,
-            "max_source_vertex_to_output_surface_m": 0.0036745411343872547,
-            "p95_source_vertex_to_output_surface_m": 0.0035984984133392572
-          },
-          "previous_runtime_triangles": 56
+            "strategy": "原三个灯位投到新壳正面，保留三点色盘、屏索引和发光",
+            "lights": 3,
+            "aabb_max_delta_m": 0.021097779273986816,
+            "max_source_vertex_to_output_surface_m": 0.03630668297410011,
+            "p95_source_vertex_to_output_surface_m": 0.03244773764163256
+          }
         },
         "Monitor_05_RearLead_B": {
           "role": "rigid",
@@ -3013,18 +2896,18 @@
             ]
           },
           "optimized": {
-            "triangles": 124,
-            "vertices": 64,
+            "triangles": 18,
+            "vertices": 11,
             "bounds": [
               [
-                0.309270441532135,
-                0.36343079805374146,
-                1.3005356788635254
+                0.3081527054309845,
+                0.37402263283729553,
+                1.2931253910064697
               ],
               [
-                0.5918422937393188,
-                0.6136192083358765,
-                1.913957953453064
+                0.5885863900184631,
+                0.6034039855003357,
+                1.9176429510116577
               ]
             ]
           },
@@ -3032,14 +2915,13 @@
           "operations": {
             "welded_or_removed_vertices": 0,
             "zero_faces": 0,
-            "after_planar_dissolve": 198,
-            "goal": 125,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.001780867576599121,
-            "max_source_vertex_to_output_surface_m": 0.006624013185501099,
-            "p95_source_vertex_to_output_surface_m": 0.004211722733452915
-          },
-          "previous_runtime_triangles": 124
+            "after_planar_dissolve": 220,
+            "goal": 18,
+            "strategy": "按独立球芯或背面短线的预算减面，不跨部件塌边",
+            "aabb_max_delta_m": 0.011996090412139893,
+            "max_source_vertex_to_output_surface_m": 0.03801608830690384,
+            "p95_source_vertex_to_output_surface_m": 0.03198366947472095
+          }
         },
         "Monitor_06_Eye_B": {
           "role": "screen",
@@ -3061,33 +2943,39 @@
             ]
           },
           "optimized": {
-            "triangles": 166,
-            "vertices": 104,
+            "triangles": 36,
+            "vertices": 25,
             "bounds": [
               [
-                -1.273850917816162,
-                -0.05538541078567505,
-                1.9229791164398193
+                -1.2710353136062622,
+                -0.05526106432080269,
+                1.9230464696884155
               ],
               [
-                -0.8648188710212708,
-                0.9229801297187805,
-                2.427501678466797
+                -0.8676380515098572,
+                0.9228551387786865,
+                2.4274368286132812
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_B",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 680,
-            "goal": 166,
-            "strategy": "减面，边界保护；保留原真实弧面与原单格 UV",
-            "aabb_max_delta_m": 0.0,
-            "max_source_vertex_to_output_surface_m": 0.0015643859514966607,
-            "p95_source_vertex_to_output_surface_m": 0.0011143761221319437
-          },
-          "previous_runtime_triangles": 166
+            "strategy": "从原弧屏射线采样厚度与单格 UV，12 点屏口 + 内圈；不截瞳孔或技能字卡",
+            "profile_vertices": 12,
+            "screen_uv_bounds": [
+              [
+                0.01631820760667324,
+                0.016318222507834435
+              ],
+              [
+                0.983681857585907,
+                0.9836824536323547
+              ]
+            ],
+            "aabb_max_delta_m": 0.0028191804885864258,
+            "max_source_vertex_to_output_surface_m": 0.018734382465481758,
+            "p95_source_vertex_to_output_surface_m": 0.010691997595131397
+          }
         },
         "Monitor_06_Housing_B": {
           "role": "rigid",
@@ -3109,33 +2997,36 @@
             ]
           },
           "optimized": {
-            "triangles": 455,
-            "vertices": 408,
+            "triangles": 148,
+            "vertices": 124,
             "bounds": [
               [
-                -1.4008878469467163,
-                -0.34393271803855896,
-                1.528749704360962
+                -1.401085376739502,
+                -0.3340403735637665,
+                1.5277444124221802
               ],
               [
-                -0.2954147458076477,
-                1.0595625638961792,
-                2.514492988586426
+                -0.30164819955825806,
+                1.0501539707183838,
+                2.5334036350250244
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_B",
           "operations": {
-            "welded_or_removed_vertices": 44,
-            "zero_faces": 0,
-            "after_planar_dissolve": 3416,
-            "goal": 480,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.011095523834228516,
-            "max_source_vertex_to_output_surface_m": 0.021944310516119003,
-            "p95_source_vertex_to_output_surface_m": 0.013158083846792578
-          },
-          "previous_runtime_triangles": 455
+            "strategy": "按原屏弧面和截面重拓扑；连续机壳、单层倒角、拟合开口；散热槽和旋钮压成表面细节",
+            "profile_vertices": 12,
+            "profile_rings": 5,
+            "bevel_bands": 1,
+            "fitted_screen_opening_edges": 12,
+            "side_vent_faces": 10,
+            "front_control_faces": 3,
+            "rigid_aerial_pieces_kept": 2,
+            "source_housing_islands": 52,
+            "aabb_max_delta_m": 0.016245603561401367,
+            "max_source_vertex_to_output_surface_m": 0.11786404997110367,
+            "p95_source_vertex_to_output_surface_m": 0.10074240788817405
+          }
         },
         "Monitor_06_LED_B": {
           "role": "led",
@@ -3157,33 +3048,29 @@
             ]
           },
           "optimized": {
-            "triangles": 56,
-            "vertices": 34,
+            "triangles": 6,
+            "vertices": 12,
             "bounds": [
               [
-                -1.2144758701324463,
-                -0.23549145460128784,
-                1.958953619003296
+                -1.189128041267395,
+                -0.23634786903858185,
+                1.9464442729949951
               ],
               [
-                -1.179954171180725,
-                -0.13547667860984802,
-                1.9832161664962769
+                -1.1738598346710205,
+                -0.13291707634925842,
+                1.9763442277908325
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_B",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 180,
-            "goal": 56,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.00335085391998291,
-            "max_source_vertex_to_output_surface_m": 0.0035315193235874176,
-            "p95_source_vertex_to_output_surface_m": 0.003470838302746415
-          },
-          "previous_runtime_triangles": 56
+            "strategy": "原三个灯位投到新壳正面，保留三点色盘、屏索引和发光",
+            "lights": 3,
+            "aabb_max_delta_m": 0.02702784538269043,
+            "max_source_vertex_to_output_surface_m": 0.03721219673752785,
+            "p95_source_vertex_to_output_surface_m": 0.03332395479083061
+          }
         },
         "Monitor_06_RearLead_B": {
           "role": "rigid",
@@ -3205,18 +3092,18 @@
             ]
           },
           "optimized": {
-            "triangles": 124,
-            "vertices": 64,
+            "triangles": 18,
+            "vertices": 11,
             "bounds": [
               [
-                -0.6164181232452393,
-                0.276751309633255,
-                1.3636157512664795
+                -0.6157687902450562,
+                0.2849244773387909,
+                1.3514552116394043
               ],
               [
-                -0.2830836772918701,
-                0.47365427017211914,
-                1.9732036590576172
+                -0.28397414088249207,
+                0.44880151748657227,
+                1.978014349937439
               ]
             ]
           },
@@ -3224,14 +3111,13 @@
           "operations": {
             "welded_or_removed_vertices": 0,
             "zero_faces": 0,
-            "after_planar_dissolve": 198,
-            "goal": 125,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.0020579099655151367,
-            "max_source_vertex_to_output_surface_m": 0.006623821798712015,
-            "p95_source_vertex_to_output_surface_m": 0.0042114247567951665
-          },
-          "previous_runtime_triangles": 124
+            "after_planar_dissolve": 220,
+            "goal": 18,
+            "strategy": "按独立球芯或背面短线的预算减面，不跨部件塌边",
+            "aabb_max_delta_m": 0.024852752685546875,
+            "max_source_vertex_to_output_surface_m": 0.0380115807056427,
+            "p95_source_vertex_to_output_surface_m": 0.03198025133460759
+          }
         }
       },
       "bones": 73,
@@ -3382,33 +3268,29 @@
           "seconds": 0.5,
           "loop": true
         }
-      },
-      "runtime_previous_triangles": 8713,
-      "runtime_triangle_reduction_ratio": 0.12257546195340296,
-      "budget_triangles": null,
-      "budget_source": null
+      }
     },
     "c": {
       "source_triangles": 38684,
-      "optimized_triangles": 7645,
+      "optimized_triangles": 1832,
       "legacy_triangles": 9632,
       "source_meshes": 26,
       "source_surfaces": 54,
       "optimized_surfaces": 6,
       "mesh_stats": {
         "Interferer_C_Body": {
-          "triangles": 6313,
-          "vertices": 4298,
+          "triangles": 1580,
+          "vertices": 1134,
           "bounds": [
             [
-              -1.4061790704727173,
-              -1.5779469013214111,
-              0.015799254179000854
+              -1.401085376739502,
+              -1.5794360637664795,
+              0.017623618245124817
             ],
             [
-              1.4361482858657837,
-              1.5357860326766968,
-              2.9101064205169678
+              1.4440362453460693,
+              1.5168880224227905,
+              2.91310715675354
             ]
           ],
           "materials": [
@@ -3419,18 +3301,18 @@
           ]
         },
         "Interferer_C_Eye": {
-          "triangles": 996,
-          "vertices": 624,
+          "triangles": 216,
+          "vertices": 150,
           "bounds": [
             [
-              -1.273850917816162,
-              -1.4443145990371704,
-              0.6143020391464233
+              -1.2710353136062622,
+              -1.4421370029449463,
+              0.6144728064537048
             ],
             [
-              1.2678661346435547,
-              1.0076295137405396,
-              2.6567511558532715
+              1.2652344703674316,
+              1.0074235200881958,
+              2.6566855907440186
             ]
           ],
           "materials": [
@@ -3438,18 +3320,18 @@
           ]
         },
         "Interferer_C_LED": {
-          "triangles": 336,
-          "vertices": 204,
+          "triangles": 36,
+          "vertices": 72,
           "bounds": [
             [
-              -1.2262295484542847,
-              -1.3891714811325073,
-              0.5991424918174744
+              -1.2160717248916626,
+              -1.380154013633728,
+              0.5917140245437622
             ],
             [
-              1.4232890605926514,
-              0.7908750176429749,
-              1.9832161664962769
+              1.415871262550354,
+              0.7931769490242004,
+              1.9763442277908325
             ]
           ],
           "materials": [
@@ -3478,18 +3360,18 @@
             ]
           },
           "optimized": {
-            "triangles": 1040,
-            "vertices": 540,
+            "triangles": 200,
+            "vertices": 120,
             "bounds": [
               [
-                -0.9640927314758301,
-                -0.7738703489303589,
+                -0.9020267128944397,
+                -0.7472872138023376,
                 0.1348629593849182
               ],
               [
-                0.9507365226745605,
-                0.7662765979766846,
-                2.137472629547119
+                0.892510175704956,
+                0.7406471967697144,
+                2.132777214050293
               ]
             ]
           },
@@ -3499,105 +3381,69 @@
             "source_rings_per_tube": 28,
             "kept_rings": [
               0,
-              2,
-              6,
-              10,
-              14,
+              9,
               18,
-              22,
-              25,
               27
             ],
             "source_sides": 9,
-            "target_sides": 6,
+            "target_sides": 3,
             "radial_samples_by_tube": [
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ],
               [
-                1.0,
                 2.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                7.5
               ]
             ],
             "tube_count": 10,
-            "aabb_max_delta_m": 0.02955394983291626,
-            "max_source_vertex_to_output_surface_m": 0.0644732266664505,
-            "p95_source_vertex_to_output_surface_m": 0.029688429273664933
-          },
-          "previous_runtime_triangles": 1580
+            "aabb_max_delta_m": 0.09161996841430664,
+            "max_source_vertex_to_output_surface_m": 0.16748164594173431,
+            "p95_source_vertex_to_output_surface_m": 0.11680244542658329
+          }
         },
         "Cable_Feet_Skin_C": {
           "role": "cable",
@@ -3619,18 +3465,18 @@
             ]
           },
           "optimized": {
-            "triangles": 1800,
-            "vertices": 924,
+            "triangles": 432,
+            "vertices": 240,
             "bounds": [
               [
-                -1.4061790704727173,
-                -1.5091999769210815,
-                0.015799254179000854
+                -1.350805640220642,
+                -1.4907405376434326,
+                0.017623618245124817
               ],
               [
-                1.3833836317062378,
-                1.5357860326766968,
-                0.5440486669540405
+                1.3484925031661987,
+                1.5168880224227905,
+                0.5119630694389343
               ]
             ]
           },
@@ -3640,135 +3486,92 @@
             "source_rings_per_tube": 29,
             "kept_rings": [
               0,
-              2,
-              5,
-              8,
-              11,
+              7,
               14,
-              17,
-              20,
-              23,
-              26,
+              21,
               28
             ],
             "source_sides": 9,
-            "target_sides": 7,
+            "target_sides": 4,
             "radial_samples_by_tube": [
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ],
               [
                 1.0,
                 2.0,
-                3.0,
                 4.0,
-                5.0,
-                6.666666666666667,
-                8.333333333333334
+                5.0
               ]
             ],
             "tube_count": 12,
-            "aabb_max_delta_m": 0.011330366134643555,
-            "max_source_vertex_to_output_surface_m": 0.03608803078532219,
-            "p95_source_vertex_to_output_surface_m": 0.014858170878142118
-          },
-          "previous_runtime_triangles": 2328
+            "aabb_max_delta_m": 0.06430065631866455,
+            "max_source_vertex_to_output_surface_m": 0.09542481601238251,
+            "p95_source_vertex_to_output_surface_m": 0.06110464055091141
+          }
         },
         "Monitor_01_Eye_C": {
           "role": "screen",
@@ -3790,33 +3593,39 @@
             ]
           },
           "optimized": {
-            "triangles": 166,
-            "vertices": 104,
+            "triangles": 36,
+            "vertices": 25,
             "bounds": [
               [
-                -0.8085639476776123,
-                -1.245625376701355,
-                0.6536524295806885
+                -0.8071524500846863,
+                -1.2456252574920654,
+                0.65487140417099
               ],
               [
-                0.08374485373497009,
-                -0.8801777362823486,
-                1.2914247512817383
+                0.08233245462179184,
+                -0.880181074142456,
+                1.2902072668075562
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_C",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 680,
-            "goal": 166,
-            "strategy": "减面，边界保护；保留原真实弧面与原单格 UV",
-            "aabb_max_delta_m": 0.0,
-            "max_source_vertex_to_output_surface_m": 0.001729851239360869,
-            "p95_source_vertex_to_output_surface_m": 0.0011945024598389864
-          },
-          "previous_runtime_triangles": 166
+            "strategy": "从原弧屏射线采样厚度与单格 UV，12 点屏口 + 内圈；不截瞳孔或技能字卡",
+            "profile_vertices": 12,
+            "screen_uv_bounds": [
+              [
+                0.01631753332912922,
+                0.01631772518157959
+              ],
+              [
+                0.9836825728416443,
+                0.9836825132369995
+              ]
+            ],
+            "aabb_max_delta_m": 0.0014123991131782532,
+            "max_source_vertex_to_output_surface_m": 0.017788877710700035,
+            "p95_source_vertex_to_output_surface_m": 0.010956496000289917
+          }
         },
         "Monitor_01_Housing_C": {
           "role": "rigid",
@@ -3838,33 +3647,36 @@
             ]
           },
           "optimized": {
-            "triangles": 454,
-            "vertices": 407,
+            "triangles": 132,
+            "vertices": 112,
             "bounds": [
               [
-                -0.9107762575149536,
-                -1.3899461030960083,
-                0.36921927332878113
+                -0.8894020318984985,
+                -1.3967245817184448,
+                0.38942280411720276
               ],
               [
-                0.38728228211402893,
-                -0.2969394326210022,
-                1.394161581993103
+                0.34126991033554077,
+                -0.2965623140335083,
+                1.3878116607666016
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_C",
           "operations": {
-            "welded_or_removed_vertices": 44,
-            "zero_faces": 0,
-            "after_planar_dissolve": 3260,
-            "goal": 480,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.005003690719604492,
-            "max_source_vertex_to_output_surface_m": 0.02863221988081932,
-            "p95_source_vertex_to_output_surface_m": 0.012399537581950426
-          },
-          "previous_runtime_triangles": 454
+            "strategy": "按原屏弧面和截面重拓扑；连续机壳、单层倒角、拟合开口；散热槽和旋钮压成表面细节",
+            "profile_vertices": 12,
+            "profile_rings": 5,
+            "bevel_bands": 1,
+            "fitted_screen_opening_edges": 12,
+            "side_vent_faces": 10,
+            "front_control_faces": 3,
+            "rigid_aerial_pieces_kept": 0,
+            "source_housing_islands": 49,
+            "aabb_max_delta_m": 0.05101606249809265,
+            "max_source_vertex_to_output_surface_m": 0.11080224812030792,
+            "p95_source_vertex_to_output_surface_m": 0.09214653074741364
+          }
         },
         "Monitor_01_LED_C": {
           "role": "led",
@@ -3886,33 +3698,29 @@
             ]
           },
           "optimized": {
-            "triangles": 56,
-            "vertices": 34,
+            "triangles": 6,
+            "vertices": 12,
             "bounds": [
               [
-                0.011230937205255032,
-                -1.3891714811325073,
-                0.6023604273796082
+                0.016084622591733932,
+                -1.380154013633728,
+                0.6030420064926147
               ],
               [
-                0.0976836159825325,
-                -1.352586269378662,
-                0.6356682181358337
+                0.10086148977279663,
+                -1.3264323472976685,
+                0.623458743095398
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_C",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 180,
-            "goal": 56,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.002871476113796234,
-            "max_source_vertex_to_output_surface_m": 0.003372765611857176,
-            "p95_source_vertex_to_output_surface_m": 0.0032877049525268376
-          },
-          "previous_runtime_triangles": 56
+            "strategy": "原三个灯位投到新壳正面，保留三点色盘、屏索引和发光",
+            "lights": 3,
+            "aabb_max_delta_m": 0.02338850498199463,
+            "max_source_vertex_to_output_surface_m": 0.036242395639419556,
+            "p95_source_vertex_to_output_surface_m": 0.03244440071284771
+          }
         },
         "Monitor_01_RearLead_C": {
           "role": "rigid",
@@ -3934,18 +3742,18 @@
             ]
           },
           "optimized": {
-            "triangles": 124,
-            "vertices": 64,
+            "triangles": 18,
+            "vertices": 11,
             "bounds": [
               [
-                -0.2048402726650238,
-                -0.5479482412338257,
-                0.27122876048088074
+                -0.19247941672801971,
+                -0.5258370637893677,
+                0.27106156945228577
               ],
               [
-                0.057149820029735565,
-                -0.25523102283477783,
-                0.8958455324172974
+                0.04483446106314659,
+                -0.24667994678020477,
+                0.8976525068283081
               ]
             ]
           },
@@ -3953,14 +3761,13 @@
           "operations": {
             "welded_or_removed_vertices": 0,
             "zero_faces": 0,
-            "after_planar_dissolve": 198,
-            "goal": 125,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.0006829798221588135,
-            "max_source_vertex_to_output_surface_m": 0.006623538676649332,
-            "p95_source_vertex_to_output_surface_m": 0.004209914011880754
-          },
-          "previous_runtime_triangles": 124
+            "after_planar_dissolve": 220,
+            "goal": 18,
+            "strategy": "按独立球芯或背面短线的预算减面，不跨部件塌边",
+            "aabb_max_delta_m": 0.022111177444458008,
+            "max_source_vertex_to_output_surface_m": 0.038016073405742645,
+            "p95_source_vertex_to_output_surface_m": 0.031983696110546585
+          }
         },
         "Monitor_02_Eye_C": {
           "role": "screen",
@@ -3982,33 +3789,39 @@
             ]
           },
           "optimized": {
-            "triangles": 166,
-            "vertices": 104,
+            "triangles": 36,
+            "vertices": 25,
             "bounds": [
               [
-                0.9809001684188843,
-                -0.2742103338241577,
-                0.6498952507972717
+                0.98282390832901,
+                -0.27400949597358704,
+                0.6511068344116211
               ],
               [
-                1.246445655822754,
-                0.5693179965019226,
-                1.2320849895477295
+                1.2438867092132568,
+                0.5691167116165161,
+                1.2308746576309204
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_C",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 680,
-            "goal": 166,
-            "strategy": "减面，边界保护；保留原真实弧面与原单格 UV",
-            "aabb_max_delta_m": 0.00033473968505859375,
-            "max_source_vertex_to_output_surface_m": 0.0014292839914560318,
-            "p95_source_vertex_to_output_surface_m": 0.001160601619631052
-          },
-          "previous_runtime_triangles": 166
+            "strategy": "从原弧屏射线采样厚度与单格 UV，12 点屏口 + 内圈；不截瞳孔或技能字卡",
+            "profile_vertices": 12,
+            "screen_uv_bounds": [
+              [
+                0.01631811261177063,
+                0.016317065805196762
+              ],
+              [
+                0.9836817979812622,
+                0.9836820363998413
+              ]
+            ],
+            "aabb_max_delta_m": 0.0022242069244384766,
+            "max_source_vertex_to_output_surface_m": 0.01679971255362034,
+            "p95_source_vertex_to_output_surface_m": 0.010202944278717041
+          }
         },
         "Monitor_02_Housing_C": {
           "role": "rigid",
@@ -4030,33 +3843,36 @@
             ]
           },
           "optimized": {
-            "triangles": 455,
-            "vertices": 407,
+            "triangles": 132,
+            "vertices": 112,
             "bounds": [
               [
-                0.4207848906517029,
-                -0.363355815410614,
-                0.37304767966270447
+                0.4216499626636505,
+                -0.36384204030036926,
+                0.38876453042030334
               ],
               [
-                1.3565261363983154,
-                0.8408071994781494,
-                1.3403774499893188
+                1.3586690425872803,
+                0.8289279937744141,
+                1.3379086256027222
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_C",
           "operations": {
-            "welded_or_removed_vertices": 44,
-            "zero_faces": 0,
-            "after_planar_dissolve": 3260,
-            "goal": 480,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.009221076965332031,
-            "max_source_vertex_to_output_surface_m": 0.019467122852802277,
-            "p95_source_vertex_to_output_surface_m": 0.011845998698845506
-          },
-          "previous_runtime_triangles": 455
+            "strategy": "按原屏弧面和截面重拓扑；连续机壳、单层倒角、拟合开口；散热槽和旋钮压成表面细节",
+            "profile_vertices": 12,
+            "profile_rings": 5,
+            "bevel_bands": 1,
+            "fitted_screen_opening_edges": 12,
+            "side_vent_faces": 10,
+            "front_control_faces": 3,
+            "rigid_aerial_pieces_kept": 0,
+            "source_housing_islands": 49,
+            "aabb_max_delta_m": 0.014650315046310425,
+            "max_source_vertex_to_output_surface_m": 0.10843969881534576,
+            "p95_source_vertex_to_output_surface_m": 0.09257462732493878
+          }
         },
         "Monitor_02_LED_C": {
           "role": "led",
@@ -4078,33 +3894,29 @@
             ]
           },
           "optimized": {
-            "triangles": 56,
-            "vertices": 34,
+            "triangles": 6,
+            "vertices": 12,
             "bounds": [
               [
-                1.3191490173339844,
-                0.6194247007369995,
-                0.702025294303894
+                1.2960586547851562,
+                0.6204100251197815,
+                0.6935340166091919
               ],
               [
-                1.3418203592300415,
-                0.7051657438278198,
-                0.7298761010169983
+                1.3308082818984985,
+                0.70487380027771,
+                0.7263633012771606
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_C",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 180,
-            "goal": 56,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.0031995773315429688,
-            "max_source_vertex_to_output_surface_m": 0.003840296296402812,
-            "p95_source_vertex_to_output_surface_m": 0.003781721694394946
-          },
-          "previous_runtime_triangles": 56
+            "strategy": "原三个灯位投到新壳正面，保留三点色盘、屏索引和发光",
+            "lights": 3,
+            "aabb_max_delta_m": 0.020887374877929688,
+            "max_source_vertex_to_output_surface_m": 0.03384760394692421,
+            "p95_source_vertex_to_output_surface_m": 0.030483202543109655
+          }
         },
         "Monitor_02_RearLead_C": {
           "role": "rigid",
@@ -4126,18 +3938,18 @@
             ]
           },
           "optimized": {
-            "triangles": 124,
-            "vertices": 64,
+            "triangles": 18,
+            "vertices": 11,
             "bounds": [
               [
-                0.2950151562690735,
-                0.23266837000846863,
-                0.23761577904224396
+                0.28582116961479187,
+                0.25083428621292114,
+                0.22990186512470245
               ],
               [
-                0.5875735282897949,
-                0.4892788529396057,
-                0.8598893880844116
+                0.5796137452125549,
+                0.4779950678348541,
+                0.8654714226722717
               ]
             ]
           },
@@ -4145,14 +3957,13 @@
           "operations": {
             "welded_or_removed_vertices": 0,
             "zero_faces": 0,
-            "after_planar_dissolve": 198,
-            "goal": 125,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.002332046627998352,
-            "max_source_vertex_to_output_surface_m": 0.006623848807066679,
-            "p95_source_vertex_to_output_surface_m": 0.004211381939239799
-          },
-          "previous_runtime_triangles": 124
+            "after_planar_dissolve": 220,
+            "goal": 18,
+            "strategy": "按独立球芯或背面短线的预算减面，不跨部件塌边",
+            "aabb_max_delta_m": 0.018165916204452515,
+            "max_source_vertex_to_output_surface_m": 0.03801608085632324,
+            "p95_source_vertex_to_output_surface_m": 0.031983672454953184
+          }
         },
         "Monitor_03_Eye_C": {
           "role": "screen",
@@ -4174,33 +3985,39 @@
             ]
           },
           "optimized": {
-            "triangles": 166,
-            "vertices": 104,
+            "triangles": 36,
+            "vertices": 25,
             "bounds": [
               [
-                -1.1265244483947754,
-                0.21038377285003662,
-                0.6143020391464233
+                -1.1234767436981201,
+                0.21058987081050873,
+                0.6144728064537048
               ],
               [
-                -0.8541035056114197,
-                1.0076295137405396,
-                1.188814640045166
+                -0.8577904105186462,
+                1.0074235200881958,
+                1.1886451244354248
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_C",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 680,
-            "goal": 166,
-            "strategy": "减面，边界保护；保留原真实弧面与原单格 UV",
-            "aabb_max_delta_m": 0.00044846534729003906,
-            "max_source_vertex_to_output_surface_m": 0.0014935206854715943,
-            "p95_source_vertex_to_output_surface_m": 0.0012844956945627928
-          },
-          "previous_runtime_triangles": 166
+            "strategy": "从原弧屏射线采样厚度与单格 UV，12 点屏口 + 内圈；不截瞳孔或技能字卡",
+            "profile_vertices": 12,
+            "screen_uv_bounds": [
+              [
+                0.016318071633577347,
+                0.01631702296435833
+              ],
+              [
+                0.9836819171905518,
+                0.9836824536323547
+              ]
+            ],
+            "aabb_max_delta_m": 0.0036869049072265625,
+            "max_source_vertex_to_output_surface_m": 0.016102904453873634,
+            "p95_source_vertex_to_output_surface_m": 0.010957939550280571
+          }
         },
         "Monitor_03_Housing_C": {
           "role": "rigid",
@@ -4222,33 +4039,36 @@
             ]
           },
           "optimized": {
-            "triangles": 455,
-            "vertices": 406,
+            "triangles": 132,
+            "vertices": 112,
             "bounds": [
               [
-                -1.237102746963501,
-                -0.03498777002096176,
-                0.34693723917007446
+                -1.238445520401001,
+                -0.030741607770323753,
+                0.35869449377059937
               ],
               [
-                -0.3069031238555908,
-                1.1017498970031738,
-                1.2760107517242432
+                -0.3115905523300171,
+                1.0964707136154175,
+                1.2872313261032104
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_C",
           "operations": {
-            "welded_or_removed_vertices": 44,
-            "zero_faces": 0,
-            "after_planar_dissolve": 3264,
-            "goal": 480,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.008360981941223145,
-            "max_source_vertex_to_output_surface_m": 0.019415026530623436,
-            "p95_source_vertex_to_output_surface_m": 0.012212084187194702
-          },
-          "previous_runtime_triangles": 455
+            "strategy": "按原屏弧面和截面重拓扑；连续机壳、单层倒角、拟合开口；散热槽和旋钮压成表面细节",
+            "profile_vertices": 12,
+            "profile_rings": 5,
+            "bevel_bands": 1,
+            "fitted_screen_opening_edges": 12,
+            "side_vent_faces": 10,
+            "front_control_faces": 3,
+            "rigid_aerial_pieces_kept": 0,
+            "source_housing_islands": 49,
+            "aabb_max_delta_m": 0.014451384544372559,
+            "max_source_vertex_to_output_surface_m": 0.10262171924114227,
+            "p95_source_vertex_to_output_surface_m": 0.08933704495429992
+          }
         },
         "Monitor_03_LED_C": {
           "role": "led",
@@ -4270,33 +4090,29 @@
             ]
           },
           "optimized": {
-            "triangles": 56,
-            "vertices": 34,
+            "triangles": 6,
+            "vertices": 12,
             "bounds": [
               [
-                -1.2262295484542847,
-                0.11608970165252686,
-                0.5991424918174744
+                -1.2160717248916626,
+                0.11621236801147461,
+                0.5917140245437622
               ],
               [
-                -1.2037842273712158,
-                0.200139582157135,
-                0.624518096446991
+                -1.1770808696746826,
+                0.19686169922351837,
+                0.6160399913787842
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_C",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 180,
-            "goal": 56,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.002494633197784424,
-            "max_source_vertex_to_output_surface_m": 0.005364059004932642,
-            "p95_source_vertex_to_output_surface_m": 0.004432773566804826
-          },
-          "previous_runtime_triangles": 56
+            "strategy": "原三个灯位投到新壳正面，保留三点色盘、屏索引和发光",
+            "lights": 3,
+            "aabb_max_delta_m": 0.02432847023010254,
+            "max_source_vertex_to_output_surface_m": 0.03746926039457321,
+            "p95_source_vertex_to_output_surface_m": 0.03421479556709528
+          }
         },
         "Monitor_03_RearLead_C": {
           "role": "rigid",
@@ -4318,18 +4134,18 @@
             ]
           },
           "optimized": {
-            "triangles": 124,
-            "vertices": 64,
+            "triangles": 18,
+            "vertices": 11,
             "bounds": [
               [
-                -0.4730288088321686,
-                0.31426292657852173,
-                0.19910328090190887
+                -0.4583861827850342,
+                0.3220508098602295,
+                0.1953945755958557
               ],
               [
-                -0.1733444333076477,
-                0.5289232134819031,
-                0.8253850936889648
+                -0.16362306475639343,
+                0.5184070467948914,
+                0.828796923160553
               ]
             ]
           },
@@ -4337,14 +4153,13 @@
           "operations": {
             "welded_or_removed_vertices": 0,
             "zero_faces": 0,
-            "after_planar_dissolve": 198,
-            "goal": 125,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.0013997405767440796,
-            "max_source_vertex_to_output_surface_m": 0.006623086053878069,
-            "p95_source_vertex_to_output_surface_m": 0.004210260207764803
-          },
-          "previous_runtime_triangles": 124
+            "after_planar_dissolve": 220,
+            "goal": 18,
+            "strategy": "按独立球芯或背面短线的预算减面，不跨部件塌边",
+            "aabb_max_delta_m": 0.0146426260471344,
+            "max_source_vertex_to_output_surface_m": 0.03801153600215912,
+            "p95_source_vertex_to_output_surface_m": 0.03198023494333028
+          }
         },
         "Monitor_04_Eye_C": {
           "role": "screen",
@@ -4366,33 +4181,39 @@
             ]
           },
           "optimized": {
-            "triangles": 166,
-            "vertices": 104,
+            "triangles": 36,
+            "vertices": 25,
             "bounds": [
               [
-                -0.5987745523452759,
-                -1.4443145990371704,
-                1.7859585285186768
+                -0.5986420512199402,
+                -1.4421370029449463,
+                1.786025881767273
               ],
               [
-                0.6435109376907349,
-                -1.0260878801345825,
-                2.6567511558532715
+                0.6433788537979126,
+                -1.0282692909240723,
+                2.6566855907440186
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_C",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 680,
-            "goal": 166,
-            "strategy": "减面，边界保护；保留原真实弧面与原单格 UV",
-            "aabb_max_delta_m": 0.0,
-            "max_source_vertex_to_output_surface_m": 0.001634394284337759,
-            "p95_source_vertex_to_output_surface_m": 0.0012521811295300722
-          },
-          "previous_runtime_triangles": 166
+            "strategy": "从原弧屏射线采样厚度与单格 UV，12 点屏口 + 内圈；不截瞳孔或技能字卡",
+            "profile_vertices": 12,
+            "screen_uv_bounds": [
+              [
+                0.01631808653473854,
+                0.016317900270223618
+              ],
+              [
+                0.9836819171905518,
+                0.98368239402771
+              ]
+            ],
+            "aabb_max_delta_m": 0.002181410789489746,
+            "max_source_vertex_to_output_surface_m": 0.024675514549016953,
+            "p95_source_vertex_to_output_surface_m": 0.01534601766616106
+          }
         },
         "Monitor_04_Housing_C": {
           "role": "rigid",
@@ -4414,33 +4235,36 @@
             ]
           },
           "optimized": {
-            "triangles": 455,
-            "vertices": 413,
+            "triangles": 164,
+            "vertices": 136,
             "bounds": [
               [
-                -0.7427512407302856,
-                -1.5779469013214111,
-                1.4194940328598022
+                -0.7372927069664001,
+                -1.5794360637664795,
+                1.4451591968536377
               ],
               [
-                0.987828254699707,
-                -0.2242182046175003,
-                2.9101064205169678
+                0.9758068323135376,
+                -0.22964413464069366,
+                2.91310715675354
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_C",
           "operations": {
-            "welded_or_removed_vertices": 44,
-            "zero_faces": 0,
-            "after_planar_dissolve": 3550,
-            "goal": 480,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.006724834442138672,
-            "max_source_vertex_to_output_surface_m": 0.037938494235277176,
-            "p95_source_vertex_to_output_surface_m": 0.016721479687839744
-          },
-          "previous_runtime_triangles": 455
+            "strategy": "按原屏弧面和截面重拓扑；连续机壳、单层倒角、拟合开口；散热槽和旋钮压成表面细节",
+            "profile_vertices": 12,
+            "profile_rings": 5,
+            "bevel_bands": 1,
+            "fitted_screen_opening_edges": 12,
+            "side_vent_faces": 10,
+            "front_control_faces": 3,
+            "rigid_aerial_pieces_kept": 4,
+            "source_housing_islands": 55,
+            "aabb_max_delta_m": 0.026629328727722168,
+            "max_source_vertex_to_output_surface_m": 0.1536392718553543,
+            "p95_source_vertex_to_output_surface_m": 0.12182633653283119
+          }
         },
         "Monitor_04_LED_C": {
           "role": "led",
@@ -4462,33 +4286,29 @@
             ]
           },
           "optimized": {
-            "triangles": 56,
-            "vertices": 34,
+            "triangles": 6,
+            "vertices": 12,
             "bounds": [
               [
-                0.7298558950424194,
-                -1.3879027366638184,
-                1.8178064823150635
+                0.7251390814781189,
+                -1.355796456336975,
+                1.8093442916870117
               ],
               [
-                0.8524351716041565,
-                -1.3465983867645264,
-                1.8602396249771118
+                0.8524996042251587,
+                -1.3369492292404175,
+                1.852304220199585
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_C",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 180,
-            "goal": 56,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.0030611157417297363,
-            "max_source_vertex_to_output_surface_m": 0.003767087822780013,
-            "p95_source_vertex_to_output_surface_m": 0.0034168806741945446
-          },
-          "previous_runtime_triangles": 56
+            "strategy": "原三个灯位投到新壳正面，保留三点色盘、屏索引和发光",
+            "lights": 3,
+            "aabb_max_delta_m": 0.03210628032684326,
+            "max_source_vertex_to_output_surface_m": 0.04221398010849953,
+            "p95_source_vertex_to_output_surface_m": 0.03705058619379997
+          }
         },
         "Monitor_04_RearLead_C": {
           "role": "rigid",
@@ -4510,18 +4330,18 @@
             ]
           },
           "optimized": {
-            "triangles": 124,
-            "vertices": 64,
+            "triangles": 18,
+            "vertices": 11,
             "bounds": [
               [
-                -0.0008283853530883789,
-                -0.5847558975219727,
-                1.4788987636566162
+                0.023476164788007736,
+                -0.5769178867340088,
+                1.4733855724334717
               ],
               [
-                0.1942588835954666,
-                -0.25220268964767456,
-                2.103830575942993
+                0.18669217824935913,
+                -0.23810027539730072,
+                2.108659267425537
               ]
             ]
           },
@@ -4529,14 +4349,13 @@
           "operations": {
             "welded_or_removed_vertices": 0,
             "zero_faces": 0,
-            "after_planar_dissolve": 198,
-            "goal": 125,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.001973867416381836,
-            "max_source_vertex_to_output_surface_m": 0.006624027621001005,
-            "p95_source_vertex_to_output_surface_m": 0.004211401077918707
-          },
-          "previous_runtime_triangles": 124
+            "after_planar_dissolve": 220,
+            "goal": 18,
+            "strategy": "按独立球芯或背面短线的预算减面，不跨部件塌边",
+            "aabb_max_delta_m": 0.024304550141096115,
+            "max_source_vertex_to_output_surface_m": 0.038011569529771805,
+            "p95_source_vertex_to_output_surface_m": 0.03198030050843954
+          }
         },
         "Monitor_05_Eye_C": {
           "role": "screen",
@@ -4558,33 +4377,39 @@
             ]
           },
           "optimized": {
-            "triangles": 166,
-            "vertices": 104,
+            "triangles": 36,
+            "vertices": 25,
             "bounds": [
               [
-                0.7813771963119507,
-                -0.25377577543258667,
-                1.804490327835083
+                0.7840120792388916,
+                -0.2532084882259369,
+                1.8045400381088257
               ],
               [
-                1.2678661346435547,
-                0.7411354184150696,
-                2.4369888305664062
+                1.2652344703674316,
+                0.7405675053596497,
+                2.436941623687744
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_C",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 680,
-            "goal": 166,
-            "strategy": "减面，边界保护；保留原真实弧面与原单格 UV",
-            "aabb_max_delta_m": 0.0,
-            "max_source_vertex_to_output_surface_m": 0.0017792582511901855,
-            "p95_source_vertex_to_output_surface_m": 0.001232881098985672
-          },
-          "previous_runtime_triangles": 166
+            "strategy": "从原弧屏射线采样厚度与单格 UV，12 点屏口 + 内圈；不截瞳孔或技能字卡",
+            "profile_vertices": 12,
+            "screen_uv_bounds": [
+              [
+                0.01631733775138855,
+                0.016317976638674736
+              ],
+              [
+                0.9836819767951965,
+                0.9836821556091309
+              ]
+            ],
+            "aabb_max_delta_m": 0.002634882926940918,
+            "max_source_vertex_to_output_surface_m": 0.01967993751168251,
+            "p95_source_vertex_to_output_surface_m": 0.012222708202898502
+          }
         },
         "Monitor_05_Housing_C": {
           "role": "rigid",
@@ -4606,33 +4431,36 @@
             ]
           },
           "optimized": {
-            "triangles": 455,
-            "vertices": 409,
+            "triangles": 132,
+            "vertices": 112,
             "bounds": [
               [
-                0.2292083501815796,
-                -0.3856959939002991,
-                1.3966257572174072
+                0.2382415384054184,
+                -0.36571213603019714,
+                1.4029394388198853
               ],
               [
-                1.4361482858657837,
-                1.060218095779419,
-                2.5473999977111816
+                1.4440362453460693,
+                1.0412575006484985,
+                2.5487747192382812
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_C",
           "operations": {
-            "welded_or_removed_vertices": 44,
-            "zero_faces": 0,
-            "after_planar_dissolve": 3260,
-            "goal": 480,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.007389545440673828,
-            "max_source_vertex_to_output_surface_m": 0.02398943342268467,
-            "p95_source_vertex_to_output_surface_m": 0.013071721419692038
-          },
-          "previous_runtime_triangles": 455
+            "strategy": "按原屏弧面和截面重拓扑；连续机壳、单层倒角、拟合开口；散热槽和旋钮压成表面细节",
+            "profile_vertices": 12,
+            "profile_rings": 5,
+            "bevel_bands": 1,
+            "fitted_screen_opening_edges": 12,
+            "side_vent_faces": 10,
+            "front_control_faces": 3,
+            "rigid_aerial_pieces_kept": 0,
+            "source_housing_islands": 49,
+            "aabb_max_delta_m": 0.02635014057159424,
+            "max_source_vertex_to_output_surface_m": 0.12430648505687714,
+            "p95_source_vertex_to_output_surface_m": 0.10335825383663177
+          }
         },
         "Monitor_05_LED_C": {
           "role": "led",
@@ -4654,33 +4482,29 @@
             ]
           },
           "optimized": {
-            "triangles": 56,
-            "vertices": 34,
+            "triangles": 6,
+            "vertices": 12,
             "bounds": [
               [
-                1.3846768140792847,
-                0.6920563578605652,
-                1.776620626449585
+                1.3613576889038086,
+                0.6942428350448608,
+                1.771131157875061
               ],
               [
-                1.4232890605926514,
-                0.7908750176429749,
-                1.8067954778671265
+                1.415871262550354,
+                0.7931769490242004,
+                1.7950481176376343
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_C",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 180,
-            "goal": 56,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.0033892393112182617,
-            "max_source_vertex_to_output_surface_m": 0.0036745411343872547,
-            "p95_source_vertex_to_output_surface_m": 0.0035984984133392572
-          },
-          "previous_runtime_triangles": 56
+            "strategy": "原三个灯位投到新壳正面，保留三点色盘、屏索引和发光",
+            "lights": 3,
+            "aabb_max_delta_m": 0.021097779273986816,
+            "max_source_vertex_to_output_surface_m": 0.03630668297410011,
+            "p95_source_vertex_to_output_surface_m": 0.03244773764163256
+          }
         },
         "Monitor_05_RearLead_C": {
           "role": "rigid",
@@ -4702,18 +4526,18 @@
             ]
           },
           "optimized": {
-            "triangles": 124,
-            "vertices": 64,
+            "triangles": 18,
+            "vertices": 11,
             "bounds": [
               [
-                0.309270441532135,
-                0.36343079805374146,
-                1.3005356788635254
+                0.3081527054309845,
+                0.37402263283729553,
+                1.2931253910064697
               ],
               [
-                0.5918422937393188,
-                0.6136192083358765,
-                1.913957953453064
+                0.5885863900184631,
+                0.6034039855003357,
+                1.9176429510116577
               ]
             ]
           },
@@ -4721,14 +4545,13 @@
           "operations": {
             "welded_or_removed_vertices": 0,
             "zero_faces": 0,
-            "after_planar_dissolve": 198,
-            "goal": 125,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.001780867576599121,
-            "max_source_vertex_to_output_surface_m": 0.006624013185501099,
-            "p95_source_vertex_to_output_surface_m": 0.004211722733452915
-          },
-          "previous_runtime_triangles": 124
+            "after_planar_dissolve": 220,
+            "goal": 18,
+            "strategy": "按独立球芯或背面短线的预算减面，不跨部件塌边",
+            "aabb_max_delta_m": 0.011996090412139893,
+            "max_source_vertex_to_output_surface_m": 0.03801608830690384,
+            "p95_source_vertex_to_output_surface_m": 0.03198366947472095
+          }
         },
         "Monitor_06_Eye_C": {
           "role": "screen",
@@ -4750,33 +4573,39 @@
             ]
           },
           "optimized": {
-            "triangles": 166,
-            "vertices": 104,
+            "triangles": 36,
+            "vertices": 25,
             "bounds": [
               [
-                -1.273850917816162,
-                -0.05538541078567505,
-                1.9229791164398193
+                -1.2710353136062622,
+                -0.05526106432080269,
+                1.9230464696884155
               ],
               [
-                -0.8648188710212708,
-                0.9229801297187805,
-                2.427501678466797
+                -0.8676380515098572,
+                0.9228551387786865,
+                2.4274368286132812
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_C",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 680,
-            "goal": 166,
-            "strategy": "减面，边界保护；保留原真实弧面与原单格 UV",
-            "aabb_max_delta_m": 0.0,
-            "max_source_vertex_to_output_surface_m": 0.0015643859514966607,
-            "p95_source_vertex_to_output_surface_m": 0.0011143761221319437
-          },
-          "previous_runtime_triangles": 166
+            "strategy": "从原弧屏射线采样厚度与单格 UV，12 点屏口 + 内圈；不截瞳孔或技能字卡",
+            "profile_vertices": 12,
+            "screen_uv_bounds": [
+              [
+                0.01631820760667324,
+                0.016318222507834435
+              ],
+              [
+                0.983681857585907,
+                0.9836824536323547
+              ]
+            ],
+            "aabb_max_delta_m": 0.0028191804885864258,
+            "max_source_vertex_to_output_surface_m": 0.018734382465481758,
+            "p95_source_vertex_to_output_surface_m": 0.010691997595131397
+          }
         },
         "Monitor_06_Housing_C": {
           "role": "rigid",
@@ -4798,33 +4627,36 @@
             ]
           },
           "optimized": {
-            "triangles": 455,
-            "vertices": 408,
+            "triangles": 148,
+            "vertices": 124,
             "bounds": [
               [
-                -1.4008878469467163,
-                -0.34393271803855896,
-                1.528749704360962
+                -1.401085376739502,
+                -0.3340403735637665,
+                1.5277444124221802
               ],
               [
-                -0.2954147458076477,
-                1.0595625638961792,
-                2.514492988586426
+                -0.30164819955825806,
+                1.0501539707183838,
+                2.5334036350250244
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_C",
           "operations": {
-            "welded_or_removed_vertices": 44,
-            "zero_faces": 0,
-            "after_planar_dissolve": 3416,
-            "goal": 480,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.011095523834228516,
-            "max_source_vertex_to_output_surface_m": 0.021944310516119003,
-            "p95_source_vertex_to_output_surface_m": 0.013158083846792578
-          },
-          "previous_runtime_triangles": 455
+            "strategy": "按原屏弧面和截面重拓扑；连续机壳、单层倒角、拟合开口；散热槽和旋钮压成表面细节",
+            "profile_vertices": 12,
+            "profile_rings": 5,
+            "bevel_bands": 1,
+            "fitted_screen_opening_edges": 12,
+            "side_vent_faces": 10,
+            "front_control_faces": 3,
+            "rigid_aerial_pieces_kept": 2,
+            "source_housing_islands": 52,
+            "aabb_max_delta_m": 0.016245603561401367,
+            "max_source_vertex_to_output_surface_m": 0.11786404997110367,
+            "p95_source_vertex_to_output_surface_m": 0.10074240788817405
+          }
         },
         "Monitor_06_LED_C": {
           "role": "led",
@@ -4846,33 +4678,29 @@
             ]
           },
           "optimized": {
-            "triangles": 56,
-            "vertices": 34,
+            "triangles": 6,
+            "vertices": 12,
             "bounds": [
               [
-                -1.2144758701324463,
-                -0.23549145460128784,
-                1.958953619003296
+                -1.189128041267395,
+                -0.23634786903858185,
+                1.9464442729949951
               ],
               [
-                -1.179954171180725,
-                -0.13547667860984802,
-                1.9832161664962769
+                -1.1738598346710205,
+                -0.13291707634925842,
+                1.9763442277908325
               ]
             ]
           },
           "palette_or_eye_uv": "PaletteUV_C",
           "operations": {
-            "welded_or_removed_vertices": 0,
-            "zero_faces": 0,
-            "after_planar_dissolve": 180,
-            "goal": 56,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.00335085391998291,
-            "max_source_vertex_to_output_surface_m": 0.0035315193235874176,
-            "p95_source_vertex_to_output_surface_m": 0.003470838302746415
-          },
-          "previous_runtime_triangles": 56
+            "strategy": "原三个灯位投到新壳正面，保留三点色盘、屏索引和发光",
+            "lights": 3,
+            "aabb_max_delta_m": 0.02702784538269043,
+            "max_source_vertex_to_output_surface_m": 0.03721219673752785,
+            "p95_source_vertex_to_output_surface_m": 0.03332395479083061
+          }
         },
         "Monitor_06_RearLead_C": {
           "role": "rigid",
@@ -4894,18 +4722,18 @@
             ]
           },
           "optimized": {
-            "triangles": 124,
-            "vertices": 64,
+            "triangles": 18,
+            "vertices": 11,
             "bounds": [
               [
-                -0.6164181232452393,
-                0.276751309633255,
-                1.3636157512664795
+                -0.6157687902450562,
+                0.2849244773387909,
+                1.3514552116394043
               ],
               [
-                -0.2830836772918701,
-                0.47365427017211914,
-                1.9732036590576172
+                -0.28397414088249207,
+                0.44880151748657227,
+                1.978014349937439
               ]
             ]
           },
@@ -4913,14 +4741,13 @@
           "operations": {
             "welded_or_removed_vertices": 0,
             "zero_faces": 0,
-            "after_planar_dissolve": 198,
-            "goal": 125,
-            "strategy": "零面清理、平面合并与逐部件减面",
-            "aabb_max_delta_m": 0.0020579099655151367,
-            "max_source_vertex_to_output_surface_m": 0.006623821798712015,
-            "p95_source_vertex_to_output_surface_m": 0.0042114247567951665
-          },
-          "previous_runtime_triangles": 124
+            "after_planar_dissolve": 220,
+            "goal": 18,
+            "strategy": "按独立球芯或背面短线的预算减面，不跨部件塌边",
+            "aabb_max_delta_m": 0.024852752685546875,
+            "max_source_vertex_to_output_surface_m": 0.0380115807056427,
+            "p95_source_vertex_to_output_surface_m": 0.03198025133460759
+          }
         }
       },
       "bones": 73,
@@ -5071,19 +4898,19 @@
           "seconds": 0.5,
           "loop": true
         }
-      },
-      "runtime_previous_triangles": 8713,
-      "runtime_triangle_reduction_ratio": 0.12257546195340296,
-      "budget_triangles": null,
-      "budget_source": null
+      }
     }
   },
   "filtered_previews": [],
   "model_sha256": "9b9022fedbb5932fbe98b62282751920dcb683d824da7a42f4aafacb9b4f50ee",
-  "authoring_revision": "v003",
-  "optimization_revision": "v004",
-  "before_current_runtime_revision": "v003",
-  "validated_from_saved_blend": true,
-  "source_inputs_unchanged": true,
-  "pose_bounds_report": "interferer_pose_bounds.json"
+  "runtime_budget": {
+    "limit_exclusive": 2000,
+    "unit": "LOD0 live triangles per enemy",
+    "origin": "2026-12-05 user target"
+  },
+  "runtime_previous_triangles": 7645,
+  "runtime_triangle_reduction_ratio": 0.7603662524525834,
+  "before_current_runtime_revision": "v004",
+  "optimization_revision": "v005",
+  "validated_from_saved_blend": true
 }

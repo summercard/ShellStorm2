@@ -1,0 +1,79 @@
+{
+  "blend_sha256": {
+    "previous": "b52bd2b00a96c82c1dad364027da77b6eed29089e800ef6af680023f8de9622f",
+    "optimized": "37a3fe93b70bfff3de666d3c63b5422982e9984f886b7b5a449a5b319e3f560e"
+  },
+  "samples": 900,
+  "variants": {
+    "shooter": {
+      "crt_attack": {
+        "samples": 81,
+        "old_min_z_m": 0.003991730511188507,
+        "new_min_z_m": 0.003991730511188507,
+        "max_dynamic_aabb_delta_m": 0.0,
+        "max_new_below_old_or_floor_m": 0.0,
+        "frame_worst_floor_delta": 1.0
+      },
+      "crt_boot": {
+        "samples": 145,
+        "old_min_z_m": 0.002892283722758293,
+        "new_min_z_m": 0.002892283722758293,
+        "max_dynamic_aabb_delta_m": 0.0,
+        "max_new_below_old_or_floor_m": 0.0,
+        "frame_worst_floor_delta": 1.0
+      },
+      "crt_death": {
+        "samples": 145,
+        "old_min_z_m": 0.0038841888308525085,
+        "new_min_z_m": 0.0038841888308525085,
+        "max_dynamic_aabb_delta_m": 0.0,
+        "max_new_below_old_or_floor_m": 0.0,
+        "frame_worst_floor_delta": 1.0
+      },
+      "crt_death_unpowered": {
+        "samples": 93,
+        "old_min_z_m": 0.002885757014155388,
+        "new_min_z_m": 0.002885757014155388,
+        "max_dynamic_aabb_delta_m": 0.0,
+        "max_new_below_old_or_floor_m": 0.0,
+        "frame_worst_floor_delta": 1.0
+      },
+      "crt_hurt": {
+        "samples": 49,
+        "old_min_z_m": 0.0039289891719818115,
+        "new_min_z_m": 0.0039289891719818115,
+        "max_dynamic_aabb_delta_m": 0.0,
+        "max_new_below_old_or_floor_m": 0.0,
+        "frame_worst_floor_delta": 1.0
+      },
+      "crt_idle": {
+        "samples": 241,
+        "old_min_z_m": 0.0040057748556137085,
+        "new_min_z_m": 0.0040057748556137085,
+        "max_dynamic_aabb_delta_m": 0.0,
+        "max_new_below_old_or_floor_m": 0.0,
+        "frame_worst_floor_delta": 1.0
+      },
+      "crt_move": {
+        "samples": 97,
+        "old_min_z_m": 0.0032061561942100525,
+        "new_min_z_m": 0.0032061561942100525,
+        "max_dynamic_aabb_delta_m": 0.0,
+        "max_new_below_old_or_floor_m": 0.0,
+        "frame_worst_floor_delta": 1.0
+      },
+      "crt_off": {
+        "samples": 49,
+        "old_min_z_m": 0.004807859659194946,
+        "new_min_z_m": 0.004807859659194946,
+        "max_dynamic_aabb_delta_m": 0.0,
+        "max_new_below_old_or_floor_m": 0.0,
+        "frame_worst_floor_delta": 1.0
+      }
+    }
+  },
+  "new_ground_regressions": [],
+  "scope": "Same pose curves and world datum; records whole-actor AABB and ground min Z, not continuous-time self-intersection.",
+  "old_archive": "2026-12-05_crt_aggressive_lod/original_tree/art_source/enemies/normal_enemy_3d/crt_shooter/export/v003",
+  "optimized_blend": "enm_crt_shooter_optimized_v004.blend"
+}

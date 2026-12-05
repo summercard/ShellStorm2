@@ -5,7 +5,8 @@ const KINDS := ["crt_lasher", "crt_shooter", "crt_orb", "interferer_a", "interfe
 const SINGLE_SCREEN := ["crt_lasher", "crt_shooter"]
 const FORMAL_BONES := {"crt_lasher": 32, "crt_shooter": 32, "crt_orb": 59, "interferer_a": 73, "interferer_b": 73, "interferer_c": 73}
 # Production LOD0 geometry: count the actual imported surfaces rather than the source manifest.
-const FORMAL_TRIANGLES := {"crt_lasher": 2022, "crt_shooter": 2022, "crt_orb": 7935, "interferer_a": 7645, "interferer_b": 7645, "interferer_c": 7645}
+const LIVE_TRIANGLE_LIMIT_EXCLUSIVE := 2000
+const FORMAL_TRIANGLES := {"crt_lasher": 1966, "crt_shooter": 1966, "crt_orb": 1960, "interferer_a": 1832, "interferer_b": 1832, "interferer_c": 1832}
 const CRT_ART := "res://assets/art/enemies/normal_enemy_3d/"
 const PAIR_BREAK_GLTF := CRT_ART + "crt_lasher/components/enm_crt_lasher_death.glb"
 const ORB_BREAK_GLTF := CRT_ART + "crt_orb/components/enm_crt_orb_death.glb"
@@ -95,7 +96,8 @@ func _verify_formal_asset(unit: Enemy3D, kind: String) -> void:
 			var corners := index_count if index_count > 0 else vertex_count
 			valid_topology = valid_topology and geometry.surface_get_primitive_type(surface) == Mesh.PRIMITIVE_TRIANGLES and corners > 0 and corners % 3 == 0
 			triangles += floori(corners / 3.0)
-	check(valid_topology and triangles == FORMAL_TRIANGLES[kind], "%s LOD0 triangle contract: actual=%d expected=%d" % [kind, triangles, FORMAL_TRIANGLES[kind]])
+	check(valid_topology and triangles < LIVE_TRIANGLE_LIMIT_EXCLUSIVE and triangles == FORMAL_TRIANGLES[kind],
+		"%s LOD0 triangle contract: actual=%d expected=%d (limit < %d)" % [kind, triangles, FORMAL_TRIANGLES[kind], LIVE_TRIANGLE_LIMIT_EXCLUSIVE])
 	var authored := Array(anim.get_animation_list())
 	authored.erase("RESET")
 	check(authored.size() == FORMAL_CLIPS.size(), "%s has eight authored body clips excluding RESET: %s" % [kind, authored])
