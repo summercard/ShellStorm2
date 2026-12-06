@@ -13,7 +13,7 @@ const WAKE_VISUALS := {
 }
 const PAIR_BREAK_SCENE := "res://assets/art/vfx/combat_3d/vfx_crt_lasher_break_root_top3d.tscn"
 const ORB_BREAK_SCENE := "res://assets/art/vfx/combat_3d/vfx_crt_orb_break_root_top3d.tscn"
-# 两只单屏怪共用六件碎块，滚屏球独立十八件；干扰者没有碎块。
+# 两只单屏怪共用六件碎块，滚屏球独立十四件（七壳七屏）；干扰者没有碎块。
 const DEATH_DEBRIS := {
 	"crt_lasher": PAIR_BREAK_SCENE,
 	"crt_shooter": PAIR_BREAK_SCENE,
@@ -36,6 +36,8 @@ const SHOOTER_ROUND_COLOR := Color(1.0, 0.87, 0.18)
 # Preserve the approved visible core size without inheriting ordinary bullet tuning.
 const SHOOTER_ROUND_ICON_SCALE := 0.525 * 0.70 * 2.5
 const SHOOTER_SPREAD_RAD := PI / 15.0 # 12 degrees per side.
+# Relative to the previous live Orb. The root also scales the existing collider.
+const ORB_SIZE_MULTIPLIER := 1.20
 const ORB_ROLL_STATES := ["patrol", "chase", "search", "return"]
 const ORB_ROLL_MIN_SPEED := 0.35
 const ORB_ROLL_SIZE_GAP := 0.01
@@ -68,7 +70,7 @@ const PROFILES := {
 	"interferer_a": {"name": "干扰者 A·破坏", "crt_support": "disrupt", "hp": 64, "speed": 1.65, "damage": 8, "range": 3.0, "cooldown": 10.0, "telegraph": 0.42, "recovery": 0.28, "stagger": 0.25},
 	"interferer_b": {"name": "干扰者 B·招募", "crt_support": "recruit", "hp": 64, "speed": 1.65, "damage": 8, "range": 3.0, "cooldown": 10.0, "telegraph": 0.42, "recovery": 0.28, "stagger": 0.25},
 	"interferer_c": {"name": "干扰者 C·加时", "crt_support": "extend_time", "hp": 64, "speed": 1.65, "damage": 8, "range": 3.0, "cooldown": 10.0, "telegraph": 0.42, "recovery": 0.28, "stagger": 0.25},
-	"crt_orb": {"name": "滚屏球怪", "crt_attack": "lash", "hp": 120, "speed": 1.75, "damage": 18, "range": 2.6, "cooldown": 2.0, "telegraph": 0.65, "recovery": 0.45, "stagger": 0.28},
+	"crt_orb": {"name": "滚屏球怪", "crt_attack": "lash", "hp": 120, "speed": 1.75, "damage": 18, "range": 2.60 * ORB_SIZE_MULTIPLIER, "cooldown": 2.0, "telegraph": 0.65, "recovery": 0.45, "stagger": 0.28},
 	"crt_lasher": {"name": "甩线怪", "crt_attack": "lash", "hp": 40, "speed": 3.2, "damage": 12, "range": 1.95, "cooldown": 1.6, "telegraph": 0.5, "recovery": 0.33, "stagger": 0.25},
 	"crt_shooter": {"name": "黄眼射手", "crt_attack": "shot", "hp": 43, "speed": 2.25, "damage": 10, "range": 11.0, "projectile_range": 14.0, "projectile_round_icon": true, "cooldown": 1.8, "telegraph": 0.5, "recovery": 0.33, "stagger": 0.25},
 }

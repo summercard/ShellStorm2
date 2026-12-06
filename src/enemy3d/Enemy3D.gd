@@ -28,6 +28,7 @@ const VfxEffectBase3D = preload("res://src/vfx/VfxEffectBase3D.gd")
 const VfxHealNumber3D = preload("res://src/vfx/VfxHealNumber3D.gd")
 const DAMAGE_NUMBER_SCRIPT := preload("res://src/fx/CombatDamageNumber3D.gd")
 const ILLUMINATION_SCRIPT := preload("res://src/enemy3d/EnemyIllumination3D.gd")
+const CRT := preload("res://src/enemy3d/CrtEnemyRules.gd")
 ## 敌人分组名的唯一来源。Player3D/Projectile3D/PlayerVision3D 等按名字扫组，
 ## 名字写死在多处时改一处会静默漏掉另一处，所以从这里取。
 const GROUP_ENEMY_3D := "enemy_3d"
@@ -149,7 +150,7 @@ const BODY_SCALE_BY_KIND := {
 	"interferer_a": 1.20 * 0.80,
 	"interferer_b": 1.20 * 0.80,
 	"interferer_c": 1.20 * 0.80,
-	"crt_orb": 1.10,
+	"crt_orb": 1.10 * CRT.ORB_SIZE_MULTIPLIER,
 	# =========================================================================
 	# 远征03 复刻怪：族内变种的区分体系（2026-10-29）
 	#
@@ -803,7 +804,6 @@ const SOURCE_DAMAGE_BASE := {
 var max_hp := 58
 var current_hp := 58
 var move_speed := 3.7
-const CRT := preload("res://src/enemy3d/CrtEnemyRules.gd")
 var _crt_power_phase := "active"
 var _crt_boot_elapsed := 0.0
 var _crt_cast := ""

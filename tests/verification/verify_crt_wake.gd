@@ -3,11 +3,11 @@ extends Node3D
 const ENEMY := preload("res://assets/art/enemies/enemy_3d/enm_ecosystem_kit_root_top3d_v001.tscn")
 const KINDS := ["crt_lasher", "crt_shooter", "crt_orb", "interferer_a", "interferer_b", "interferer_c"]
 const SINGLE_SCREEN := ["crt_lasher", "crt_shooter"]
-const FORMAL_BONES := {"crt_lasher": 32, "crt_shooter": 32, "crt_orb": 59, "interferer_a": 73, "interferer_b": 73, "interferer_c": 73}
+const FORMAL_BONES := {"crt_lasher": 32, "crt_shooter": 32, "crt_orb": 23, "interferer_a": 73, "interferer_b": 73, "interferer_c": 73}
 # Production LOD0 geometry: count the actual imported surfaces rather than the source manifest.
 const LIVE_TRIANGLE_LIMIT_EXCLUSIVE := 2000
 const PAIR_TRIANGLE_LIMIT_EXCLUSIVE := 1000
-const FORMAL_TRIANGLES := {"crt_lasher": 998, "crt_shooter": 998, "crt_orb": 1960, "interferer_a": 1832, "interferer_b": 1832, "interferer_c": 1832}
+const FORMAL_TRIANGLES := {"crt_lasher": 998, "crt_shooter": 998, "crt_orb": 1648, "interferer_a": 1832, "interferer_b": 1832, "interferer_c": 1832}
 const CRT_ART := "res://assets/art/enemies/normal_enemy_3d/"
 const PAIR_BREAK_GLTF := CRT_ART + "crt_lasher/components/enm_crt_lasher_death.glb"
 const ORB_BREAK_GLTF := CRT_ART + "crt_orb/components/enm_crt_orb_death.glb"
@@ -356,7 +356,7 @@ func _verify_break_death(unit: Enemy3D, kind: String) -> void:
 	var orb := kind == "crt_orb"
 	var cue := (10.0 if orb else 5.0) / 24.0
 	var duration := (33.0 if orb else 31.0) / 24.0
-	var count := 18 if orb else 6
+	var count := 14 if orb else 6
 	var model := unit.avatar.get("_crt_visual") as Node3D
 	var screen := _formal_screen(unit)
 	check(model != null and model.is_visible_in_tree() and _break_player(unit) == null, "%s begins death on the intact body without debris" % kind)
@@ -480,6 +480,52 @@ func _verify_death(pool: VfxPool3D) -> void:
 	check(zombie_bucket.size() == 1, "ordinary zombie spawns its goo effect (count=%d)" % zombie_bucket.size())
 
 
+func _verify_orb_size_and_melee() -> void:
+	var orb := spawn("crt_orb", "orb_size_and_melee")
+	var model := orb.avatar.get("_crt_visual") as Node3D
+	var rig := _formal_skeleton(orb)
+	check(model != null and model.global_basis.get_scale().is_equal_approx(Vector3.ONE * 0.924),
+		"Orb's imported visual inherits the 20% enlargement once")
+	if rig != null:
+		var cable_bones := 0
+		for index in rig.get_bone_count():
+			cable_bones += int(String(rig.get_bone_name(index)).begins_with("Cable_"))
+		check(cable_bones == 0, "Orb has no residual tentacle bones or skin support")
+	check(is_equal_approx(orb.get_world_body_radius(), 1.1088)
+		and is_equal_approx(orb.get_world_body_height(), 1.7094), "Orb's actual world cylinder dimensions increase by 20%")
+	await get_tree().physics_frame
+	var space := orb.get_world_3d().direct_space_state
+	var center := orb.global_position
+	var side_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(center + Vector3(2.0, 0.8, 0.0), center + Vector3.UP * 0.8, orb.collision_layer))
+	var top_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(center + Vector3.UP * 2.2, center, orb.collision_layer))
+	check(side_hit.get("collider") == orb and absf((side_hit.get("position", center) as Vector3).x - center.x - 1.1088) < 0.003,
+		"physics ray hits the enlarged Orb at its new horizontal edge")
+	check(top_hit.get("collider") == orb and absf((top_hit.get("position", center) as Vector3).y - center.y - 1.7094) < 0.003,
+		"physics ray hits the taller Orb at its new top edge")
+	orb.set("_crt_power_phase", "active")
+	orb.contact_damage = 46
+	orb.set("_target", player)
+	check(is_equal_approx(orb.attack_range, 3.12), "Orb uses the enlarged 3.12 m melee range")
+	var original_hp := player.current_hp
+	player.global_position = center + Vector3.FORWARD * 3.11
+	orb._perform_attack(player.global_position - center, 3.11)
+	check(player.current_hp == original_hp - 46, "Orb hits at 3.11 m, past the old 2.60 m edge, for unchanged damage")
+	player.global_position = center + Vector3.FORWARD * 3.13
+	orb._perform_attack(player.global_position - center, 3.13)
+	check(player.current_hp == original_hp - 46, "Orb misses just beyond the new 3.12 m edge")
+	player.global_position = center + Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(25.0)) * 3.11
+	orb._perform_attack(player.global_position - center, 3.11)
+	check(player.current_hp == original_hp - 46, "The larger body does not widen the melee cone")
+	player.global_position = center + Vector3.FORWARD * 3.11
+	var partition := _roll_static(center + Vector3(0.0, 1.0, -2.0), Vector3(2.0, 2.0, 0.10))
+	await get_tree().physics_frame
+	orb._perform_attack(player.global_position - center, 3.11)
+	check(player.current_hp == original_hp - 46, "A wall still blocks the enlarged melee strike")
+	partition.free()
+	player.current_hp = original_hp
+	orb.free()
+
+
 func _roll_static(at: Vector3, size: Vector3) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.position = at
@@ -517,33 +563,43 @@ func _verify_roll() -> void:
 		actor.current_hp = 1000
 		actor.max_hp = 1000
 	other_room.room_id = "roll_other_room"
-	small.position = Vector3(1.43, 0, 0)
+	# At this distance the old 0.924 m orb cannot reach the target in one step.
+	var new_only_contact := 1.1088 + small.get_world_body_radius() - 0.012
+	small.position = Vector3(new_only_contact + 0.20, 0, 0)
 	equal.position = Vector3(0.85, 0, 0.85)
+	# The stock summoner is now smaller than the enlarged Orb. Use a larger fixture.
+	large.scale = Vector3.ONE
 	large.position = Vector3(0.85, 0, -0.85)
 	above.position = Vector3(1.0, 1.9, 0)
 	behind.position = Vector3(-0.85, 0, 0)
 	other_room.position = Vector3(1.1, 0, 0)
 	await get_tree().physics_frame
 	_roll_step(orb)
-	check(orb.is_on_floor() and small.current_hp == 977, "real floor roll inflicts half contact damage on allied monster")
-	check(small.position.x > 1.93, "open-floor impacts push forward with collision-safe motion")
-	check(equal.current_hp == 1000 and large.current_hp == 1000, "equal-size orb and larger enemy are immune")
+	check(orb.is_on_floor() and small.current_hp == 1000, "rolling cannot hit outside the enlarged sweep")
+	orb.position = Vector3.ZERO
+	small.position = Vector3(new_only_contact, 0, 0)
+	_roll_step(orb)
+	check(orb.is_on_floor() and small.current_hp == 977, "enlarged grounded roll hits beyond the old sweep for unchanged half damage")
+	check(small.position.x > new_only_contact + 0.50, "open-floor impacts push forward with collision-safe motion")
+	check(equal.current_hp == 1000 and large.get_world_body_radius() > orb.get_world_body_radius()
+		and large.current_hp == 1000, "equal-size orb and larger enemy are immune")
 	check(above.current_hp == 1000 and behind.current_hp == 1000 and other_room.current_hp == 1000, "roll ignores higher floor, trailing and adjacent-room enemies")
 	# Keep the target in contact to prove this is a latch, not a per-frame hit.
-	small.position = Vector3(1.43, 0, 0)
+	small.position = Vector3(new_only_contact, 0, 0)
 	_roll_step(orb)
 	check(small.current_hp == 977, "continuous contact is debounced")
 	small.position = Vector3(4, 0, 0)
 	_roll_step(orb)
-	small.position = orb.position + Vector3(1.43, 0, 0)
+	small.position = orb.position + Vector3(new_only_contact, 0, 0)
 	_roll_step(orb)
 	check(small.current_hp == 954, "separation rearms the target")
+	var small_radius := small.get_world_body_radius()
 	for actor in actors:
 		actor.free()
 	orb.position = Vector3(0, 0, 4)
-	var wall := _roll_static(Vector3(2.06, 1, 4), Vector3(0.10, 2, 2))
+	var wall := _roll_static(Vector3(new_only_contact + small_radius + 0.12, 1, 4), Vector3(0.10, 2, 2))
 	var crushed := spawn("crt_lasher", "roll_crushed")
-	crushed.position = Vector3(1.43, 0, 4)
+	crushed.position = Vector3(new_only_contact, 0, 4)
 	crushed.current_hp = 1000
 	crushed.max_hp = 1000
 	var kills: Array[int] = []
@@ -555,8 +611,8 @@ func _verify_roll() -> void:
 	wall.free()
 	orb.position = Vector3(0, 0, -4)
 	var screened := spawn("crt_lasher", "roll_behind_wall")
-	screened.position = Vector3(1.54, 0, -4)
-	var partition := _roll_static(Vector3(0.97, 1, -4), Vector3(0.08, 2, 2))
+	screened.position = Vector3(new_only_contact + 0.04, 0, -4)
+	var partition := _roll_static(Vector3(orb.get_world_body_radius() + 0.045, 1, -4), Vector3(0.08, 2, 2))
 	var screened_hp := screened.current_hp
 	await get_tree().physics_frame
 	_roll_step(orb)
@@ -699,7 +755,7 @@ func _verify() -> void:
 	add_child(player)
 	for kind: String in KINDS:
 		var unit := spawn(kind, kind + "_stable")
-		var size_factor := 1.2 * 0.8 if kind.begins_with("interferer_") else 1.1 if kind == "crt_orb" else 1.0
+		var size_factor := 1.2 * 0.8 if kind.begins_with("interferer_") else 1.32 if kind == "crt_orb" else 1.0
 		check(unit.scale.is_equal_approx(Vector3.ONE * Enemy3D.DEFAULT_BASE_SIZE_MULTIPLIER * size_factor), "%s uses the intended whole-body scale" % kind)
 		check(phase(unit) == "off" and unit.avatar.get_crt_clip() == &"crt_off", "%s loads real off clip" % kind)
 		_verify_formal_asset(unit, kind)
@@ -748,6 +804,7 @@ func _verify() -> void:
 	check(phase(shot) == "boot" and shot.current_hp == hp - 1, "surviving direct hit starts boot without cancelling damage")
 	shot.take_damage(100000)
 	check(shot.ai_state == "dead", "lethal damage kills during boot")
+	await _verify_orb_size_and_melee()
 	await _verify_roll()
 	await _verify_shooter_rounds()
 	if failures.is_empty():

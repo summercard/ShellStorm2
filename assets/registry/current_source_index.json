@@ -137,22 +137,22 @@
       "sha256": "f7dfc3e82651b3f44a0f227e49fafedeadc38d934d8e14c36280db32c7c47119"
     },
     {
-      "path": "art_source/enemies/normal_enemy_3d/crt_orb/source/model/enm_crt_orb_model_v004.blend",
-      "bytes": 715791,
+      "path": "art_source/enemies/normal_enemy_3d/crt_orb/source/model/enm_crt_orb_model_v005.blend",
+      "bytes": 668686,
       "family": "art_source/enemies/normal_enemy_3d/crt_orb/source/model/enm_crt_orb_model_VERSION.blend",
       "version": [
-        4
+        5
       ],
-      "sha256": "7d51a5dd5a0bbea601c5de781e947f1ceeb26e9a87add74542e4ff9bb0adbd71"
+      "sha256": "185c96bbe7c43ec16074ffb27d9b3925513dc76468980275bd41ac8517cde813"
     },
     {
-      "path": "art_source/enemies/normal_enemy_3d/crt_orb/source/animation/enm_crt_orb_animation_v004.blend",
-      "bytes": 2332194,
+      "path": "art_source/enemies/normal_enemy_3d/crt_orb/source/animation/enm_crt_orb_animation_v005.blend",
+      "bytes": 1139765,
       "family": "art_source/enemies/normal_enemy_3d/crt_orb/source/animation/enm_crt_orb_animation_VERSION.blend",
       "version": [
-        4
+        5
       ],
-      "sha256": "3d7f72c420dfa29de7c01c2dc80d9cf8706f1bc1c7e2203b89bb2a95ef004813"
+      "sha256": "1f4f161ef33484e366e754de6f69f715a6b8a7ce11e3a3b94529a85f44721769"
     },
     {
       "path": "art_source/vfx/combat_3d/crt_orb_break/source/vfx_crt_orb_break_v001.blend",
@@ -281,22 +281,22 @@
       "sha256": "a69e0109a59badbe20534e92f106573fbc1a37286dd810941adbb7be44e9a255"
     },
     {
-      "path": "art_source/enemies/normal_enemy_3d/crt_orb/export/v006/enm_crt_orb_optimized_v006.blend",
-      "bytes": 1432136,
+      "path": "art_source/enemies/normal_enemy_3d/crt_orb/export/v007/enm_crt_orb_optimized_v007.blend",
+      "bytes": 615750,
       "family": "art_source/enemies/normal_enemy_3d/crt_orb/export/VERSION/enm_crt_orb_optimized_VERSION.blend",
       "version": [
-        6
+        7
       ],
-      "sha256": "7de8a87b698818608d769f8fa0726490b57197e8b5b8178709f64530f9f980b4"
+      "sha256": "5e46a98116879eedbe6ff995cf86592bdbc41759d5c8ad7fcbbeaba49b41f4b3"
     },
     {
-      "path": "art_source/vfx/combat_3d/crt_orb_break/export/v001/vfx_crt_orb_break_optimized_v001.blend",
-      "bytes": 485870,
+      "path": "art_source/vfx/combat_3d/crt_orb_break/export/v002/vfx_crt_orb_break_optimized_v002.blend",
+      "bytes": 421025,
       "family": "art_source/vfx/combat_3d/crt_orb_break/export/VERSION/vfx_crt_orb_break_optimized_VERSION.blend",
       "version": [
-        1
+        2
       ],
-      "sha256": "aff3481fa32956e9284f4791aa4ac9ee61d2c4e2377bbe69cbb2a67b36789178"
+      "sha256": "ab66f1603685d6b7e76300c94f1ee500a4b5ae2b2c5dfb90b073c44bc099b335"
     },
     {
       "path": "art_source/characters/npc/channel_manager/chr_npc_channel_manager_model_v002.blend",

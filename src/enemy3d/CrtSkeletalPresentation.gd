@@ -59,7 +59,7 @@ func setup(visual: Node3D, player: AnimationPlayer, kind: String) -> bool:
 	_shooter = kind == "crt_shooter"
 	_orb = kind == "crt_orb"
 	_panel_count = 7 if _orb else 6 if MULTI_BACKGROUNDS.has(kind) else 1
-	var bones := 59 if _orb else 73 if _panel_count == 6 else 32
+	var bones := 23 if _orb else 73 if _panel_count == 6 else 32
 	if skeleton.get_bone_count() != bones or skeleton.find_bone("Root") < 0 \
 			or skeleton.find_bone("Chassis" if _panel_count == 6 else "Body") < 0:
 		return false
@@ -280,7 +280,7 @@ func start_break(scene: PackedScene, visual: Node3D) -> void:
 		return
 	var player := debris.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	var shards := debris.find_children("*", "MeshInstance3D", true, false)
-	if player == null or not player.has_animation(BREAK_CLIP) or shards.size() != (18 if _orb else 6) \
+	if player == null or not player.has_animation(BREAK_CLIP) or shards.size() != (14 if _orb else 6) \
 			or not debris.find_children("*", "Skeleton3D", true, false).is_empty() \
 			or not debris.find_children("*", "CollisionObject3D", true, false).is_empty():
 		debris.free()
@@ -293,7 +293,7 @@ func start_break(scene: PackedScene, visual: Node3D) -> void:
 	if animation_root == null:
 		debris.free()
 		return
-	# 名称、数量和时长都对，仍须确认为六件网格解析到了变换轨道。
+	# 数量和时长都对，仍需逐块核对是否有可解析的变换轨道。
 	var animated: Dictionary = {}
 	for i in clip.get_track_count():
 		if clip.track_get_type(i) not in [Animation.TYPE_POSITION_3D, Animation.TYPE_ROTATION_3D, Animation.TYPE_SCALE_3D]:

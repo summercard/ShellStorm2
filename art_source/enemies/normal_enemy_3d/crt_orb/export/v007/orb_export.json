@@ -1,0 +1,2723 @@
+{
+  "optimized_blend": "enm_crt_orb_optimized_v007.blend",
+  "optimized_blend_sha256": "5e46a98116879eedbe6ff995cf86592bdbc41759d5c8ad7fcbbeaba49b41f4b3",
+  "sampling_hz": 96,
+  "exported": {
+    "orb": {
+      "glb": "enm_crt_orb_wake.glb",
+      "glb_sha256": "2bd4610d9f91b464c446f1d6d9721c20f8e7e4459d163d5c08e0a4f829c2a57f",
+      "glb_bytes": 518100,
+      "triangles": 1648,
+      "meshes": 3,
+      "surfaces": 9,
+      "duration_s": {
+        "crt_attack": 1.0416666666666667,
+        "crt_boot": 1.5,
+        "crt_death": 1.7916666666666667,
+        "crt_death_unpowered": 0.9583333333333334,
+        "crt_hurt": 0.25,
+        "crt_idle": 2,
+        "crt_move": 2,
+        "crt_off": 0.5
+      },
+      "animation_tracks": {
+        "crt_attack": 44,
+        "crt_boot": 44,
+        "crt_death": 44,
+        "crt_death_unpowered": 44,
+        "crt_hurt": 44,
+        "crt_idle": 44,
+        "crt_move": 44,
+        "crt_off": 44
+      },
+      "texture_roles": {
+        "CRT_Orb_Eye": {
+          "CRT_Eye_Atlas_gray": {
+            "indices": [
+              0,
+              5
+            ],
+            "image": "crt_orb_gray",
+            "uv2_bounds": [
+              [
+                0.01631774567067623,
+                0.016318082809448242
+              ],
+              [
+                0.9836822748184204,
+                0.9836824536323547
+              ]
+            ]
+          },
+          "CRT_Eye_Atlas_orange": {
+            "indices": [
+              1,
+              4
+            ],
+            "image": "crt_orb_orange",
+            "uv2_bounds": [
+              [
+                0.016317585483193398,
+                0.016318082809448242
+              ],
+              [
+                0.9836822748184204,
+                0.98368239402771
+              ]
+            ]
+          },
+          "CRT_Eye_Atlas_yellow": {
+            "indices": [
+              2,
+              3,
+              6
+            ],
+            "image": "crt_orb_yellow",
+            "uv2_bounds": [
+              [
+                0.01631779596209526,
+                0.016318082809448242
+              ],
+              [
+                0.9836822152137756,
+                0.9836828112602234
+              ]
+            ]
+          }
+        },
+        "CRT_Orb_LED": {
+          "CRT_LED": {
+            "indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "image": "设施低亮多巴胺色盘_10x10_512",
+            "uv2_bounds": [
+              [
+                0.8500000238418579,
+                0.3500000238418579
+              ],
+              [
+                0.8500000238418579,
+                0.3500000238418579
+              ]
+            ]
+          }
+        }
+      },
+      "embedded_images": [
+        {
+          "name": "设施低亮多巴胺色盘_10x10_512",
+          "image_size": [
+            512,
+            512
+          ],
+          "embedded_bytes": 2398,
+          "embedded_sha256": "a6b1838fb80ad3ce7764e998bb1dfb70edf2b9315a4282da0fb2ae35ed266ce3"
+        },
+        {
+          "name": "crt_orb_gray",
+          "image_size": [
+            960,
+            540
+          ],
+          "embedded_bytes": 41995,
+          "embedded_sha256": "17f4e5b4d7edd86c57927138c838249d6281aa64e2483e46573718e10f142e41"
+        },
+        {
+          "name": "crt_orb_orange",
+          "image_size": [
+            960,
+            540
+          ],
+          "embedded_bytes": 42685,
+          "embedded_sha256": "33e123ee57d9d08e115fcee34eab5b02e85c003d44ff77254fa74b31d274474e"
+        },
+        {
+          "name": "crt_orb_yellow",
+          "image_size": [
+            960,
+            540
+          ],
+          "embedded_bytes": 44522,
+          "embedded_sha256": "a75e59b722dc19bded9246d42b95035ce075648e91da4e2bc984417adf7b3cb2"
+        }
+      ]
+    }
+  },
+  "comparisons_to_formal_v006": {
+    "input": {
+      "path": "../../../../ShellStorm2/assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_wake.glb",
+      "bytes": 1377004,
+      "sha256": "e4faafa30c489bfcfd1dbe35545d8a9751616d2eba48631c838e3254eb7a63dd"
+    },
+    "output": {
+      "path": "enm_crt_orb_wake.glb",
+      "bytes": 518100,
+      "sha256": "2bd4610d9f91b464c446f1d6d9721c20f8e7e4459d163d5c08e0a4f829c2a57f"
+    },
+    "glb_root_transform": {
+      "name": "CRT_Orb_Rig",
+      "rotation": [
+        0,
+        -1,
+        0,
+        4.371138828673793e-08
+      ]
+    },
+    "joint_count": [
+      59,
+      23
+    ],
+    "embedded_images_byte_identical": {
+      "设施低亮多巴胺色盘_10x10_512": "a6b1838fb80ad3ce7764e998bb1dfb70edf2b9315a4282da0fb2ae35ed266ce3",
+      "crt_orb_gray": "17f4e5b4d7edd86c57927138c838249d6281aa64e2483e46573718e10f142e41",
+      "crt_orb_orange": "33e123ee57d9d08e115fcee34eab5b02e85c003d44ff77254fa74b31d274474e",
+      "crt_orb_yellow": "a75e59b722dc19bded9246d42b95035ce075648e91da4e2bc984417adf7b3cb2"
+    },
+    "materials_json_identical": true,
+    "per_triangle_position_uv_fingerprints": {
+      "CRT_Orb_Body/CRT_Palette_Paint": {
+        "old_sha256": "dd4d6d7b71fd3666544586121259eb2a611a1163ad3b24a4c6d924b85880dc03",
+        "new_sha256": "14e41776e629a0c1d6b2eb821b4d09b6dd034326c8bf6b1dd8cd8542311d299e",
+        "new_only_corner_triangles": 0,
+        "old_only_corner_triangles": 312
+      },
+      "CRT_Orb_Body/CRT_Orb_Core": {
+        "old_sha256": "288f0459aa0f3b120862481e0ba7afdecb1dcfabb4c5cdb31a4fcbab7e80ef46",
+        "new_sha256": "288f0459aa0f3b120862481e0ba7afdecb1dcfabb4c5cdb31a4fcbab7e80ef46",
+        "new_only_corner_triangles": 0,
+        "old_only_corner_triangles": 0
+      },
+      "CRT_Orb_Body/CRT_Palette_Metal": {
+        "old_sha256": "b851ace25ddc029c04b09da4f984c83f8d03e3a2be3dc928a752c95e14802201",
+        "new_sha256": "b851ace25ddc029c04b09da4f984c83f8d03e3a2be3dc928a752c95e14802201",
+        "new_only_corner_triangles": 0,
+        "old_only_corner_triangles": 0
+      },
+      "CRT_Orb_Body/CRT_Palette_Gloss": {
+        "old_sha256": "126d24be83f158e4660a8221aab396cc428b59e18c1430025b5a8106e40060b8",
+        "new_sha256": "126d24be83f158e4660a8221aab396cc428b59e18c1430025b5a8106e40060b8",
+        "new_only_corner_triangles": 0,
+        "old_only_corner_triangles": 0
+      },
+      "CRT_Orb_Body/CRT_Palette_Marker": {
+        "old_sha256": "2359ee6f851f3d0c0d7f0b458160a56f5e5a1db0a8668185631bf78547bfeb6b",
+        "new_sha256": "2359ee6f851f3d0c0d7f0b458160a56f5e5a1db0a8668185631bf78547bfeb6b",
+        "new_only_corner_triangles": 0,
+        "old_only_corner_triangles": 0
+      },
+      "CRT_Orb_Eye/CRT_Eye_Atlas_gray": {
+        "old_sha256": "2936671bb3e31a0b91d5633e5927217d7158d338154412e48084e3bcc70a8553",
+        "new_sha256": "2936671bb3e31a0b91d5633e5927217d7158d338154412e48084e3bcc70a8553",
+        "new_only_corner_triangles": 0,
+        "old_only_corner_triangles": 0
+      },
+      "CRT_Orb_Eye/CRT_Eye_Atlas_orange": {
+        "old_sha256": "9d51d18b089376f73c7ce49a54060b94b7bd9683368220657d22cc6f07ee29fb",
+        "new_sha256": "9d51d18b089376f73c7ce49a54060b94b7bd9683368220657d22cc6f07ee29fb",
+        "new_only_corner_triangles": 0,
+        "old_only_corner_triangles": 0
+      },
+      "CRT_Orb_Eye/CRT_Eye_Atlas_yellow": {
+        "old_sha256": "98e58267662ce2af31b429e1c69c3c8af603f8be383e5d8f277ddc6d0dc4c7a4",
+        "new_sha256": "98e58267662ce2af31b429e1c69c3c8af603f8be383e5d8f277ddc6d0dc4c7a4",
+        "new_only_corner_triangles": 0,
+        "old_only_corner_triangles": 0
+      },
+      "CRT_Orb_LED/CRT_LED": {
+        "old_sha256": "e2d526e6744ad4b4b1225203ffacf73c5de849aab3dcacebd57531b93ffa322f",
+        "new_sha256": "e2d526e6744ad4b4b1225203ffacf73c5de849aab3dcacebd57531b93ffa322f",
+        "new_only_corner_triangles": 0,
+        "old_only_corner_triangles": 0
+      }
+    },
+    "per_triangle_note": "三角位置 + UV 按面角精确比对。唯一差异是 Body 涂装表面少 312 三角，没有新增或重剖分三角。",
+    "powered_death_211_body_local_glb_channels": {
+      "translation": {
+        "old": [
+          0.0,
+          1.5149999856948853,
+          0.0
+        ],
+        "new": [
+          0.0,
+          1.5149999856948853,
+          0.0
+        ],
+        "max_component_delta": 0.0
+      },
+      "rotation": {
+        "old": [
+          -0.7069883346557617,
+          -0.012941209599375725,
+          0.012941209599375725,
+          0.7069883346557617
+        ],
+        "new": [
+          -0.7069883346557617,
+          -0.012941209599375725,
+          0.012941209599375725,
+          0.7069883346557617
+        ],
+        "max_component_delta": 0.0
+      }
+    },
+    "tracks": {
+      "crt_attack": {
+        "old_count": 116,
+        "new_count": 44,
+        "removed_count": 72,
+        "changed": [
+          {
+            "target": [
+              "Antenna_01.L",
+              "rotation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 6.217248937900877e-15
+          },
+          {
+            "target": [
+              "Antenna_01.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928422171073e-07
+          },
+          {
+            "target": [
+              "Antenna_01.R",
+              "rotation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 6.217248937900877e-15
+          },
+          {
+            "target": [
+              "Antenna_01.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928422171073e-07
+          },
+          {
+            "target": [
+              "Antenna_02.L",
+              "rotation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.5873524716880638e-11
+          },
+          {
+            "target": [
+              "Antenna_02.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.3841857897674203e-07
+          },
+          {
+            "target": [
+              "Antenna_02.R",
+              "rotation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.5873524716880638e-11
+          },
+          {
+            "target": [
+              "Antenna_02.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.3841857897674203e-07
+          },
+          {
+            "target": [
+              "Antenna_03.L",
+              "rotation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.5376144801848568e-11
+          },
+          {
+            "target": [
+              "Antenna_03.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920930909070648e-07
+          },
+          {
+            "target": [
+              "Antenna_03.R",
+              "rotation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.5376144801848568e-11
+          },
+          {
+            "target": [
+              "Antenna_03.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920930909070648e-07
+          },
+          {
+            "target": [
+              "Antenna_04.L",
+              "rotation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.745092959026806e-11
+          },
+          {
+            "target": [
+              "Antenna_04.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.7881391273036215e-07
+          },
+          {
+            "target": [
+              "Antenna_04.R",
+              "rotation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.745092959026806e-11
+          },
+          {
+            "target": [
+              "Antenna_04.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.7881391273036215e-07
+          },
+          {
+            "target": [
+              "Antenna_05.L",
+              "rotation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.8474111129736135e-11
+          },
+          {
+            "target": [
+              "Antenna_05.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920930376163597e-07
+          },
+          {
+            "target": [
+              "Antenna_05.R",
+              "rotation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.8474111129736135e-11
+          },
+          {
+            "target": [
+              "Antenna_05.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920930376163597e-07
+          },
+          {
+            "target": [
+              "Antenna_06.L",
+              "rotation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 6.821210263296962e-13
+          },
+          {
+            "target": [
+              "Antenna_06.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.384185702197783e-07
+          },
+          {
+            "target": [
+              "Antenna_06.R",
+              "rotation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 6.821210263296962e-13
+          },
+          {
+            "target": [
+              "Antenna_06.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.384185702197783e-07
+          },
+          {
+            "target": [
+              "Antenna_07.L",
+              "rotation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1155520951433573e-12
+          },
+          {
+            "target": [
+              "Antenna_07.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928955078125e-07
+          },
+          {
+            "target": [
+              "Antenna_07.R",
+              "rotation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1155520951433573e-12
+          },
+          {
+            "target": [
+              "Antenna_07.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928955078125e-07
+          },
+          {
+            "target": [
+              "Body",
+              "rotation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 101,
+            "new_samples": 101,
+            "max_component_delta_on_combined_grid": 0.021562343729881084
+          },
+          {
+            "target": [
+              "Body",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 101,
+            "new_samples": 101,
+            "max_component_delta_on_combined_grid": 0.1994537115097046
+          },
+          {
+            "target": [
+              "CRT_01",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 101,
+            "new_samples": 101,
+            "max_component_delta_on_combined_grid": 4.76837158203125e-07
+          },
+          {
+            "target": [
+              "CRT_03",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 101,
+            "new_samples": 101,
+            "max_component_delta_on_combined_grid": 4.470348358154297e-07
+          },
+          {
+            "target": [
+              "CRT_04",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 5.960464477539063e-08
+          },
+          {
+            "target": [
+              "CRT_05",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 101,
+            "new_samples": 101,
+            "max_component_delta_on_combined_grid": 4.470348358154297e-07
+          },
+          {
+            "target": [
+              "CRT_06",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 101,
+            "new_samples": 101,
+            "max_component_delta_on_combined_grid": 3.8743019104003906e-07
+          },
+          {
+            "target": [
+              "CRT_07",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 101,
+            "new_samples": 101,
+            "max_component_delta_on_combined_grid": 5.960464477539062e-07
+          }
+        ],
+        "sample_counts": {
+          "Antenna_01.L/rotation": 2,
+          "Antenna_01.L/translation": 2,
+          "Antenna_01.R/rotation": 2,
+          "Antenna_01.R/translation": 2,
+          "Antenna_02.L/rotation": 2,
+          "Antenna_02.L/translation": 2,
+          "Antenna_02.R/rotation": 2,
+          "Antenna_02.R/translation": 2,
+          "Antenna_03.L/rotation": 2,
+          "Antenna_03.L/translation": 2,
+          "Antenna_03.R/rotation": 2,
+          "Antenna_03.R/translation": 2,
+          "Antenna_04.L/rotation": 2,
+          "Antenna_04.L/translation": 2,
+          "Antenna_04.R/rotation": 2,
+          "Antenna_04.R/translation": 2,
+          "Antenna_05.L/rotation": 2,
+          "Antenna_05.L/translation": 2,
+          "Antenna_05.R/rotation": 2,
+          "Antenna_05.R/translation": 2,
+          "Antenna_06.L/rotation": 2,
+          "Antenna_06.L/translation": 2,
+          "Antenna_06.R/rotation": 2,
+          "Antenna_06.R/translation": 2,
+          "Antenna_07.L/rotation": 2,
+          "Antenna_07.L/translation": 2,
+          "Antenna_07.R/rotation": 2,
+          "Antenna_07.R/translation": 2,
+          "Body/rotation": 101,
+          "Body/translation": 101,
+          "CRT_01/rotation": 2,
+          "CRT_01/translation": 101,
+          "CRT_02/rotation": 2,
+          "CRT_02/translation": 2,
+          "CRT_03/rotation": 2,
+          "CRT_03/translation": 101,
+          "CRT_04/rotation": 2,
+          "CRT_04/translation": 2,
+          "CRT_05/rotation": 2,
+          "CRT_05/translation": 101,
+          "CRT_06/rotation": 2,
+          "CRT_06/translation": 101,
+          "CRT_07/rotation": 2,
+          "CRT_07/translation": 101
+        }
+      },
+      "crt_boot": {
+        "old_count": 116,
+        "new_count": 44,
+        "removed_count": 72,
+        "changed": [
+          {
+            "target": [
+              "Antenna_01.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 145,
+            "new_samples": 145,
+            "max_component_delta_on_combined_grid": 2.980232238769531e-07
+          },
+          {
+            "target": [
+              "Antenna_01.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 145,
+            "new_samples": 145,
+            "max_component_delta_on_combined_grid": 2.980232238769531e-07
+          },
+          {
+            "target": [
+              "Antenna_02.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 145,
+            "new_samples": 145,
+            "max_component_delta_on_combined_grid": 3.5762786865234375e-07
+          },
+          {
+            "target": [
+              "Antenna_02.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 145,
+            "new_samples": 145,
+            "max_component_delta_on_combined_grid": 3.5762786865234375e-07
+          },
+          {
+            "target": [
+              "Antenna_03.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 145,
+            "new_samples": 145,
+            "max_component_delta_on_combined_grid": 4.76837158203125e-07
+          },
+          {
+            "target": [
+              "Antenna_03.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 145,
+            "new_samples": 145,
+            "max_component_delta_on_combined_grid": 4.76837158203125e-07
+          },
+          {
+            "target": [
+              "Antenna_04.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 145,
+            "new_samples": 145,
+            "max_component_delta_on_combined_grid": 3.5762786865234375e-07
+          },
+          {
+            "target": [
+              "Antenna_04.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 145,
+            "new_samples": 145,
+            "max_component_delta_on_combined_grid": 3.5762786865234375e-07
+          },
+          {
+            "target": [
+              "Antenna_05.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 145,
+            "new_samples": 145,
+            "max_component_delta_on_combined_grid": 3.5762786865234375e-07
+          },
+          {
+            "target": [
+              "Antenna_05.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 145,
+            "new_samples": 145,
+            "max_component_delta_on_combined_grid": 3.5762786865234375e-07
+          },
+          {
+            "target": [
+              "Antenna_06.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 145,
+            "new_samples": 145,
+            "max_component_delta_on_combined_grid": 4.76837158203125e-07
+          },
+          {
+            "target": [
+              "Antenna_06.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 145,
+            "new_samples": 145,
+            "max_component_delta_on_combined_grid": 4.76837158203125e-07
+          },
+          {
+            "target": [
+              "Antenna_07.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 145,
+            "new_samples": 145,
+            "max_component_delta_on_combined_grid": 3.5762786865234375e-07
+          },
+          {
+            "target": [
+              "Antenna_07.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 145,
+            "new_samples": 145,
+            "max_component_delta_on_combined_grid": 3.5762786865234375e-07
+          },
+          {
+            "target": [
+              "Body",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 145,
+            "new_samples": 145,
+            "max_component_delta_on_combined_grid": 0.36291801929473877
+          },
+          {
+            "target": [
+              "CRT_01",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 145,
+            "new_samples": 145,
+            "max_component_delta_on_combined_grid": 1.7881393432617188e-07
+          },
+          {
+            "target": [
+              "CRT_02",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 145,
+            "new_samples": 145,
+            "max_component_delta_on_combined_grid": 1.7881393432617188e-07
+          },
+          {
+            "target": [
+              "CRT_03",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 145,
+            "new_samples": 145,
+            "max_component_delta_on_combined_grid": 2.384185791015625e-07
+          },
+          {
+            "target": [
+              "CRT_04",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 145,
+            "new_samples": 145,
+            "max_component_delta_on_combined_grid": 3.5762786865234375e-07
+          },
+          {
+            "target": [
+              "CRT_05",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 145,
+            "new_samples": 145,
+            "max_component_delta_on_combined_grid": 2.384185791015625e-07
+          },
+          {
+            "target": [
+              "CRT_06",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 145,
+            "new_samples": 145,
+            "max_component_delta_on_combined_grid": 4.76837158203125e-07
+          },
+          {
+            "target": [
+              "CRT_07",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 145,
+            "new_samples": 145,
+            "max_component_delta_on_combined_grid": 4.76837158203125e-07
+          }
+        ],
+        "sample_counts": {
+          "Antenna_01.L/rotation": 145,
+          "Antenna_01.L/translation": 145,
+          "Antenna_01.R/rotation": 145,
+          "Antenna_01.R/translation": 145,
+          "Antenna_02.L/rotation": 145,
+          "Antenna_02.L/translation": 145,
+          "Antenna_02.R/rotation": 145,
+          "Antenna_02.R/translation": 145,
+          "Antenna_03.L/rotation": 145,
+          "Antenna_03.L/translation": 145,
+          "Antenna_03.R/rotation": 145,
+          "Antenna_03.R/translation": 145,
+          "Antenna_04.L/rotation": 145,
+          "Antenna_04.L/translation": 145,
+          "Antenna_04.R/rotation": 145,
+          "Antenna_04.R/translation": 145,
+          "Antenna_05.L/rotation": 145,
+          "Antenna_05.L/translation": 145,
+          "Antenna_05.R/rotation": 145,
+          "Antenna_05.R/translation": 145,
+          "Antenna_06.L/rotation": 145,
+          "Antenna_06.L/translation": 145,
+          "Antenna_06.R/rotation": 145,
+          "Antenna_06.R/translation": 145,
+          "Antenna_07.L/rotation": 145,
+          "Antenna_07.L/translation": 145,
+          "Antenna_07.R/rotation": 145,
+          "Antenna_07.R/translation": 145,
+          "Body/rotation": 2,
+          "Body/translation": 145,
+          "CRT_01/rotation": 145,
+          "CRT_01/translation": 145,
+          "CRT_02/rotation": 145,
+          "CRT_02/translation": 145,
+          "CRT_03/rotation": 145,
+          "CRT_03/translation": 145,
+          "CRT_04/rotation": 145,
+          "CRT_04/translation": 145,
+          "CRT_05/rotation": 145,
+          "CRT_05/translation": 145,
+          "CRT_06/rotation": 145,
+          "CRT_06/translation": 145,
+          "CRT_07/rotation": 145,
+          "CRT_07/translation": 145
+        }
+      },
+      "crt_death": {
+        "old_count": 116,
+        "new_count": 44,
+        "removed_count": 72,
+        "changed": [
+          {
+            "target": [
+              "Antenna_01.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 6.974403277126839e-10
+          },
+          {
+            "target": [
+              "Antenna_01.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 6.974403277126839e-10
+          },
+          {
+            "target": [
+              "Antenna_02.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.3841856489070778e-07
+          },
+          {
+            "target": [
+              "Antenna_02.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.3841856489070778e-07
+          },
+          {
+            "target": [
+              "Antenna_03.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928955078125e-07
+          },
+          {
+            "target": [
+              "Antenna_03.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928955078125e-07
+          },
+          {
+            "target": [
+              "Antenna_04.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 5.9604641222676946e-08
+          },
+          {
+            "target": [
+              "Antenna_04.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 5.9604641222676946e-08
+          },
+          {
+            "target": [
+              "Antenna_05.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928955078125e-07
+          },
+          {
+            "target": [
+              "Antenna_05.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928955078125e-07
+          },
+          {
+            "target": [
+              "Antenna_06.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.384185702197783e-07
+          },
+          {
+            "target": [
+              "Antenna_06.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.384185702197783e-07
+          },
+          {
+            "target": [
+              "Antenna_07.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928955078125e-07
+          },
+          {
+            "target": [
+              "Antenna_07.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928955078125e-07
+          },
+          {
+            "target": [
+              "Body",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 173,
+            "new_samples": 173,
+            "max_component_delta_on_combined_grid": 0.20842647552490234
+          },
+          {
+            "target": [
+              "CRT_01",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928955078125e-07
+          },
+          {
+            "target": [
+              "CRT_03",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 5.960464477539063e-08
+          },
+          {
+            "target": [
+              "CRT_04",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.9802322387695312e-08
+          },
+          {
+            "target": [
+              "CRT_05",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 5.960464477539063e-08
+          },
+          {
+            "target": [
+              "CRT_06",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 5.960464477539063e-08
+          },
+          {
+            "target": [
+              "CRT_07",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 5.960464477539063e-08
+          }
+        ],
+        "sample_counts": {
+          "Antenna_01.L/rotation": 2,
+          "Antenna_01.L/translation": 2,
+          "Antenna_01.R/rotation": 2,
+          "Antenna_01.R/translation": 2,
+          "Antenna_02.L/rotation": 2,
+          "Antenna_02.L/translation": 2,
+          "Antenna_02.R/rotation": 2,
+          "Antenna_02.R/translation": 2,
+          "Antenna_03.L/rotation": 2,
+          "Antenna_03.L/translation": 2,
+          "Antenna_03.R/rotation": 2,
+          "Antenna_03.R/translation": 2,
+          "Antenna_04.L/rotation": 2,
+          "Antenna_04.L/translation": 2,
+          "Antenna_04.R/rotation": 2,
+          "Antenna_04.R/translation": 2,
+          "Antenna_05.L/rotation": 2,
+          "Antenna_05.L/translation": 2,
+          "Antenna_05.R/rotation": 2,
+          "Antenna_05.R/translation": 2,
+          "Antenna_06.L/rotation": 2,
+          "Antenna_06.L/translation": 2,
+          "Antenna_06.R/rotation": 2,
+          "Antenna_06.R/translation": 2,
+          "Antenna_07.L/rotation": 2,
+          "Antenna_07.L/translation": 2,
+          "Antenna_07.R/rotation": 2,
+          "Antenna_07.R/translation": 2,
+          "Body/rotation": 173,
+          "Body/translation": 173,
+          "CRT_01/rotation": 2,
+          "CRT_01/translation": 2,
+          "CRT_02/rotation": 2,
+          "CRT_02/translation": 2,
+          "CRT_03/rotation": 2,
+          "CRT_03/translation": 2,
+          "CRT_04/rotation": 2,
+          "CRT_04/translation": 2,
+          "CRT_05/rotation": 2,
+          "CRT_05/translation": 2,
+          "CRT_06/rotation": 2,
+          "CRT_06/translation": 2,
+          "CRT_07/rotation": 2,
+          "CRT_07/translation": 2
+        }
+      },
+      "crt_death_unpowered": {
+        "old_count": 116,
+        "new_count": 44,
+        "removed_count": 72,
+        "changed": [
+          {
+            "target": [
+              "Antenna_01.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.384185826542762e-07
+          },
+          {
+            "target": [
+              "Antenna_01.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.384185826542762e-07
+          },
+          {
+            "target": [
+              "Antenna_02.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 5.960464477539063e-08
+          },
+          {
+            "target": [
+              "Antenna_02.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 5.960464477539063e-08
+          },
+          {
+            "target": [
+              "Antenna_03.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.3411047206091098e-07
+          },
+          {
+            "target": [
+              "Antenna_03.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.3411047206091098e-07
+          },
+          {
+            "target": [
+              "Antenna_04.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.9802322387695312e-08
+          },
+          {
+            "target": [
+              "Antenna_04.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.9802322387695312e-08
+          },
+          {
+            "target": [
+              "Antenna_05.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.384185791015625e-07
+          },
+          {
+            "target": [
+              "Antenna_05.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.384185791015625e-07
+          },
+          {
+            "target": [
+              "Antenna_06.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928955078125e-07
+          },
+          {
+            "target": [
+              "Antenna_06.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928955078125e-07
+          },
+          {
+            "target": [
+              "Antenna_07.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 8.195639011887579e-08
+          },
+          {
+            "target": [
+              "Antenna_07.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 8.195639011887579e-08
+          },
+          {
+            "target": [
+              "Body",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 0.008055925369262695
+          },
+          {
+            "target": [
+              "CRT_01",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 93,
+            "new_samples": 93,
+            "max_component_delta_on_combined_grid": 1.1920928955078125e-07
+          },
+          {
+            "target": [
+              "CRT_02",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 93,
+            "new_samples": 93,
+            "max_component_delta_on_combined_grid": 1.4901161193847656e-07
+          },
+          {
+            "target": [
+              "CRT_03",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 93,
+            "new_samples": 93,
+            "max_component_delta_on_combined_grid": 2.384185791015625e-07
+          },
+          {
+            "target": [
+              "CRT_04",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 93,
+            "new_samples": 93,
+            "max_component_delta_on_combined_grid": 4.76837158203125e-07
+          },
+          {
+            "target": [
+              "CRT_05",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 93,
+            "new_samples": 93,
+            "max_component_delta_on_combined_grid": 4.76837158203125e-07
+          },
+          {
+            "target": [
+              "CRT_06",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 93,
+            "new_samples": 93,
+            "max_component_delta_on_combined_grid": 3.5762786865234375e-07
+          },
+          {
+            "target": [
+              "CRT_07",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 93,
+            "new_samples": 93,
+            "max_component_delta_on_combined_grid": 1.7881393432617188e-07
+          }
+        ],
+        "sample_counts": {
+          "Antenna_01.L/rotation": 2,
+          "Antenna_01.L/translation": 2,
+          "Antenna_01.R/rotation": 2,
+          "Antenna_01.R/translation": 2,
+          "Antenna_02.L/rotation": 2,
+          "Antenna_02.L/translation": 2,
+          "Antenna_02.R/rotation": 2,
+          "Antenna_02.R/translation": 2,
+          "Antenna_03.L/rotation": 2,
+          "Antenna_03.L/translation": 2,
+          "Antenna_03.R/rotation": 2,
+          "Antenna_03.R/translation": 2,
+          "Antenna_04.L/rotation": 2,
+          "Antenna_04.L/translation": 2,
+          "Antenna_04.R/rotation": 2,
+          "Antenna_04.R/translation": 2,
+          "Antenna_05.L/rotation": 2,
+          "Antenna_05.L/translation": 2,
+          "Antenna_05.R/rotation": 2,
+          "Antenna_05.R/translation": 2,
+          "Antenna_06.L/rotation": 2,
+          "Antenna_06.L/translation": 2,
+          "Antenna_06.R/rotation": 2,
+          "Antenna_06.R/translation": 2,
+          "Antenna_07.L/rotation": 2,
+          "Antenna_07.L/translation": 2,
+          "Antenna_07.R/rotation": 2,
+          "Antenna_07.R/translation": 2,
+          "Body/rotation": 2,
+          "Body/translation": 2,
+          "CRT_01/rotation": 93,
+          "CRT_01/translation": 93,
+          "CRT_02/rotation": 93,
+          "CRT_02/translation": 93,
+          "CRT_03/rotation": 93,
+          "CRT_03/translation": 93,
+          "CRT_04/rotation": 93,
+          "CRT_04/translation": 93,
+          "CRT_05/rotation": 93,
+          "CRT_05/translation": 93,
+          "CRT_06/rotation": 93,
+          "CRT_06/translation": 93,
+          "CRT_07/rotation": 93,
+          "CRT_07/translation": 93
+        }
+      },
+      "crt_hurt": {
+        "old_count": 116,
+        "new_count": 44,
+        "removed_count": 72,
+        "changed": [
+          {
+            "target": [
+              "Antenna_01.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928422171073e-07
+          },
+          {
+            "target": [
+              "Antenna_01.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928422171073e-07
+          },
+          {
+            "target": [
+              "Antenna_02.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.3841857897674203e-07
+          },
+          {
+            "target": [
+              "Antenna_02.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.3841857897674203e-07
+          },
+          {
+            "target": [
+              "Antenna_03.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920930909070648e-07
+          },
+          {
+            "target": [
+              "Antenna_03.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920930909070648e-07
+          },
+          {
+            "target": [
+              "Antenna_04.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.7881391273036215e-07
+          },
+          {
+            "target": [
+              "Antenna_04.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.7881391273036215e-07
+          },
+          {
+            "target": [
+              "Antenna_05.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920930376163597e-07
+          },
+          {
+            "target": [
+              "Antenna_05.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920930376163597e-07
+          },
+          {
+            "target": [
+              "Antenna_06.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.384185702197783e-07
+          },
+          {
+            "target": [
+              "Antenna_06.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.384185702197783e-07
+          },
+          {
+            "target": [
+              "Antenna_07.L",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928955078125e-07
+          },
+          {
+            "target": [
+              "Antenna_07.R",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928955078125e-07
+          },
+          {
+            "target": [
+              "Body",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 25,
+            "max_component_delta_on_combined_grid": 0.1775217056274414
+          },
+          {
+            "target": [
+              "CRT_01",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928955078125e-07
+          },
+          {
+            "target": [
+              "CRT_03",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928955078125e-07
+          },
+          {
+            "target": [
+              "CRT_04",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 5.960464477539063e-08
+          },
+          {
+            "target": [
+              "CRT_05",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 5.960464477539063e-08
+          },
+          {
+            "target": [
+              "CRT_06",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 5.960464477539063e-08
+          },
+          {
+            "target": [
+              "CRT_07",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.043081283569336e-07
+          }
+        ],
+        "sample_counts": {
+          "Antenna_01.L/rotation": 2,
+          "Antenna_01.L/translation": 2,
+          "Antenna_01.R/rotation": 2,
+          "Antenna_01.R/translation": 2,
+          "Antenna_02.L/rotation": 2,
+          "Antenna_02.L/translation": 2,
+          "Antenna_02.R/rotation": 2,
+          "Antenna_02.R/translation": 2,
+          "Antenna_03.L/rotation": 2,
+          "Antenna_03.L/translation": 2,
+          "Antenna_03.R/rotation": 2,
+          "Antenna_03.R/translation": 2,
+          "Antenna_04.L/rotation": 2,
+          "Antenna_04.L/translation": 2,
+          "Antenna_04.R/rotation": 2,
+          "Antenna_04.R/translation": 2,
+          "Antenna_05.L/rotation": 2,
+          "Antenna_05.L/translation": 2,
+          "Antenna_05.R/rotation": 2,
+          "Antenna_05.R/translation": 2,
+          "Antenna_06.L/rotation": 2,
+          "Antenna_06.L/translation": 2,
+          "Antenna_06.R/rotation": 2,
+          "Antenna_06.R/translation": 2,
+          "Antenna_07.L/rotation": 2,
+          "Antenna_07.L/translation": 2,
+          "Antenna_07.R/rotation": 2,
+          "Antenna_07.R/translation": 2,
+          "Body/rotation": 25,
+          "Body/translation": 25,
+          "CRT_01/rotation": 2,
+          "CRT_01/translation": 2,
+          "CRT_02/rotation": 2,
+          "CRT_02/translation": 2,
+          "CRT_03/rotation": 2,
+          "CRT_03/translation": 2,
+          "CRT_04/rotation": 2,
+          "CRT_04/translation": 2,
+          "CRT_05/rotation": 2,
+          "CRT_05/translation": 2,
+          "CRT_06/rotation": 2,
+          "CRT_06/translation": 2,
+          "CRT_07/rotation": 2,
+          "CRT_07/translation": 2
+        }
+      },
+      "crt_idle": {
+        "old_count": 116,
+        "new_count": 44,
+        "removed_count": 72,
+        "changed": [
+          {
+            "target": [
+              "Antenna_01.L",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 6.974403277126839e-10
+          },
+          {
+            "target": [
+              "Antenna_01.R",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 6.974403277126839e-10
+          },
+          {
+            "target": [
+              "Antenna_02.L",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.3841856489070778e-07
+          },
+          {
+            "target": [
+              "Antenna_02.R",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.3841856489070778e-07
+          },
+          {
+            "target": [
+              "Antenna_03.L",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928955078125e-07
+          },
+          {
+            "target": [
+              "Antenna_03.R",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928955078125e-07
+          },
+          {
+            "target": [
+              "Antenna_04.L",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 5.9604641222676946e-08
+          },
+          {
+            "target": [
+              "Antenna_04.R",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 5.9604641222676946e-08
+          },
+          {
+            "target": [
+              "Antenna_05.L",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928955078125e-07
+          },
+          {
+            "target": [
+              "Antenna_05.R",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928955078125e-07
+          },
+          {
+            "target": [
+              "Antenna_06.L",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.3841856489070778e-07
+          },
+          {
+            "target": [
+              "Antenna_06.R",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.3841856489070778e-07
+          },
+          {
+            "target": [
+              "Antenna_07.L",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928955078125e-07
+          },
+          {
+            "target": [
+              "Antenna_07.R",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928955078125e-07
+          },
+          {
+            "target": [
+              "Body",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 193,
+            "new_samples": 193,
+            "max_component_delta_on_combined_grid": 0.2199167013168335
+          },
+          {
+            "target": [
+              "CRT_01",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928955078125e-07
+          },
+          {
+            "target": [
+              "CRT_03",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 5.960464477539063e-08
+          },
+          {
+            "target": [
+              "CRT_04",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.9802322387695312e-08
+          },
+          {
+            "target": [
+              "CRT_05",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 5.960464477539063e-08
+          },
+          {
+            "target": [
+              "CRT_06",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 5.960464477539063e-08
+          },
+          {
+            "target": [
+              "CRT_07",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 5.960464477539063e-08
+          }
+        ],
+        "sample_counts": {
+          "Antenna_01.L/rotation": 2,
+          "Antenna_01.L/translation": 2,
+          "Antenna_01.R/rotation": 2,
+          "Antenna_01.R/translation": 2,
+          "Antenna_02.L/rotation": 2,
+          "Antenna_02.L/translation": 2,
+          "Antenna_02.R/rotation": 2,
+          "Antenna_02.R/translation": 2,
+          "Antenna_03.L/rotation": 2,
+          "Antenna_03.L/translation": 2,
+          "Antenna_03.R/rotation": 2,
+          "Antenna_03.R/translation": 2,
+          "Antenna_04.L/rotation": 2,
+          "Antenna_04.L/translation": 2,
+          "Antenna_04.R/rotation": 2,
+          "Antenna_04.R/translation": 2,
+          "Antenna_05.L/rotation": 2,
+          "Antenna_05.L/translation": 2,
+          "Antenna_05.R/rotation": 2,
+          "Antenna_05.R/translation": 2,
+          "Antenna_06.L/rotation": 2,
+          "Antenna_06.L/translation": 2,
+          "Antenna_06.R/rotation": 2,
+          "Antenna_06.R/translation": 2,
+          "Antenna_07.L/rotation": 2,
+          "Antenna_07.L/translation": 2,
+          "Antenna_07.R/rotation": 2,
+          "Antenna_07.R/translation": 2,
+          "Body/rotation": 193,
+          "Body/translation": 193,
+          "CRT_01/rotation": 193,
+          "CRT_01/translation": 2,
+          "CRT_02/rotation": 193,
+          "CRT_02/translation": 2,
+          "CRT_03/rotation": 193,
+          "CRT_03/translation": 2,
+          "CRT_04/rotation": 193,
+          "CRT_04/translation": 2,
+          "CRT_05/rotation": 193,
+          "CRT_05/translation": 2,
+          "CRT_06/rotation": 193,
+          "CRT_06/translation": 2,
+          "CRT_07/rotation": 193,
+          "CRT_07/translation": 2
+        }
+      },
+      "crt_move": {
+        "old_count": 116,
+        "new_count": 44,
+        "removed_count": 72,
+        "changed": [
+          {
+            "target": [
+              "Antenna_01.L",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.354294454358751e-11
+          },
+          {
+            "target": [
+              "Antenna_01.R",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.354294454358751e-11
+          },
+          {
+            "target": [
+              "Antenna_02.L",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1999267712781148e-07
+          },
+          {
+            "target": [
+              "Antenna_02.R",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1999267712781148e-07
+          },
+          {
+            "target": [
+              "Antenna_03.L",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920926112907182e-07
+          },
+          {
+            "target": [
+              "Antenna_03.R",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920926112907182e-07
+          },
+          {
+            "target": [
+              "Antenna_04.L",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 5.960463766996327e-08
+          },
+          {
+            "target": [
+              "Antenna_04.R",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 5.960463766996327e-08
+          },
+          {
+            "target": [
+              "Antenna_05.L",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920930376163597e-07
+          },
+          {
+            "target": [
+              "Antenna_05.R",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920930376163597e-07
+          },
+          {
+            "target": [
+              "Antenna_06.L",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.9802322387695312e-08
+          },
+          {
+            "target": [
+              "Antenna_06.R",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.9802322387695312e-08
+          },
+          {
+            "target": [
+              "Antenna_07.L",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.384185791015625e-07
+          },
+          {
+            "target": [
+              "Antenna_07.R",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.384185791015625e-07
+          },
+          {
+            "target": [
+              "Body",
+              "translation"
+            ],
+            "old_interpolation": "LINEAR",
+            "new_interpolation": "LINEAR",
+            "old_samples": 193,
+            "new_samples": 193,
+            "max_component_delta_on_combined_grid": 0.02526688575744629
+          },
+          {
+            "target": [
+              "CRT_01",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928955078125e-07
+          },
+          {
+            "target": [
+              "CRT_03",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928955078125e-07
+          },
+          {
+            "target": [
+              "CRT_04",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 5.960464477539063e-08
+          },
+          {
+            "target": [
+              "CRT_06",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 5.960464477539063e-08
+          },
+          {
+            "target": [
+              "CRT_07",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 4.470348358154297e-08
+          }
+        ],
+        "sample_counts": {
+          "Antenna_01.L/rotation": 2,
+          "Antenna_01.L/translation": 2,
+          "Antenna_01.R/rotation": 2,
+          "Antenna_01.R/translation": 2,
+          "Antenna_02.L/rotation": 2,
+          "Antenna_02.L/translation": 2,
+          "Antenna_02.R/rotation": 2,
+          "Antenna_02.R/translation": 2,
+          "Antenna_03.L/rotation": 2,
+          "Antenna_03.L/translation": 2,
+          "Antenna_03.R/rotation": 2,
+          "Antenna_03.R/translation": 2,
+          "Antenna_04.L/rotation": 2,
+          "Antenna_04.L/translation": 2,
+          "Antenna_04.R/rotation": 2,
+          "Antenna_04.R/translation": 2,
+          "Antenna_05.L/rotation": 2,
+          "Antenna_05.L/translation": 2,
+          "Antenna_05.R/rotation": 2,
+          "Antenna_05.R/translation": 2,
+          "Antenna_06.L/rotation": 2,
+          "Antenna_06.L/translation": 2,
+          "Antenna_06.R/rotation": 2,
+          "Antenna_06.R/translation": 2,
+          "Antenna_07.L/rotation": 2,
+          "Antenna_07.L/translation": 2,
+          "Antenna_07.R/rotation": 2,
+          "Antenna_07.R/translation": 2,
+          "Body/rotation": 193,
+          "Body/translation": 193,
+          "CRT_01/rotation": 2,
+          "CRT_01/translation": 2,
+          "CRT_02/rotation": 2,
+          "CRT_02/translation": 2,
+          "CRT_03/rotation": 2,
+          "CRT_03/translation": 2,
+          "CRT_04/rotation": 2,
+          "CRT_04/translation": 2,
+          "CRT_05/rotation": 2,
+          "CRT_05/translation": 2,
+          "CRT_06/rotation": 2,
+          "CRT_06/translation": 2,
+          "CRT_07/rotation": 2,
+          "CRT_07/translation": 2
+        }
+      },
+      "crt_off": {
+        "old_count": 116,
+        "new_count": 44,
+        "removed_count": 72,
+        "changed": [
+          {
+            "target": [
+              "Antenna_01.L",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 8.677716323290952e-10
+          },
+          {
+            "target": [
+              "Antenna_01.R",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 8.677716323290952e-10
+          },
+          {
+            "target": [
+              "Antenna_02.L",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 5.960464477539063e-08
+          },
+          {
+            "target": [
+              "Antenna_02.R",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 5.960464477539063e-08
+          },
+          {
+            "target": [
+              "Antenna_03.L",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.3670415910382872e-09
+          },
+          {
+            "target": [
+              "Antenna_03.R",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.3670415910382872e-09
+          },
+          {
+            "target": [
+              "Antenna_04.L",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.2901182344648987e-09
+          },
+          {
+            "target": [
+              "Antenna_04.R",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.2901182344648987e-09
+          },
+          {
+            "target": [
+              "Antenna_05.L",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.384185791015625e-07
+          },
+          {
+            "target": [
+              "Antenna_05.R",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.384185791015625e-07
+          },
+          {
+            "target": [
+              "Antenna_06.L",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 5.265974323265254e-10
+          },
+          {
+            "target": [
+              "Antenna_06.R",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 5.265974323265254e-10
+          },
+          {
+            "target": [
+              "Antenna_07.L",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.9802322387695312e-08
+          },
+          {
+            "target": [
+              "Antenna_07.R",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.9802322387695312e-08
+          },
+          {
+            "target": [
+              "Body",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 0.008055925369262695
+          },
+          {
+            "target": [
+              "CRT_01",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 1.1920928955078125e-07
+          },
+          {
+            "target": [
+              "CRT_04",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.384185791015625e-07
+          },
+          {
+            "target": [
+              "CRT_05",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 2.9802322387695312e-08
+          },
+          {
+            "target": [
+              "CRT_06",
+              "translation"
+            ],
+            "old_interpolation": "STEP",
+            "new_interpolation": "STEP",
+            "old_samples": 2,
+            "new_samples": 2,
+            "max_component_delta_on_combined_grid": 3.5762786865234375e-07
+          }
+        ],
+        "sample_counts": {
+          "Antenna_01.L/rotation": 2,
+          "Antenna_01.L/translation": 2,
+          "Antenna_01.R/rotation": 2,
+          "Antenna_01.R/translation": 2,
+          "Antenna_02.L/rotation": 2,
+          "Antenna_02.L/translation": 2,
+          "Antenna_02.R/rotation": 2,
+          "Antenna_02.R/translation": 2,
+          "Antenna_03.L/rotation": 2,
+          "Antenna_03.L/translation": 2,
+          "Antenna_03.R/rotation": 2,
+          "Antenna_03.R/translation": 2,
+          "Antenna_04.L/rotation": 2,
+          "Antenna_04.L/translation": 2,
+          "Antenna_04.R/rotation": 2,
+          "Antenna_04.R/translation": 2,
+          "Antenna_05.L/rotation": 2,
+          "Antenna_05.L/translation": 2,
+          "Antenna_05.R/rotation": 2,
+          "Antenna_05.R/translation": 2,
+          "Antenna_06.L/rotation": 2,
+          "Antenna_06.L/translation": 2,
+          "Antenna_06.R/rotation": 2,
+          "Antenna_06.R/translation": 2,
+          "Antenna_07.L/rotation": 2,
+          "Antenna_07.L/translation": 2,
+          "Antenna_07.R/rotation": 2,
+          "Antenna_07.R/translation": 2,
+          "Body/rotation": 2,
+          "Body/translation": 2,
+          "CRT_01/rotation": 2,
+          "CRT_01/translation": 2,
+          "CRT_02/rotation": 2,
+          "CRT_02/translation": 2,
+          "CRT_03/rotation": 2,
+          "CRT_03/translation": 2,
+          "CRT_04/rotation": 2,
+          "CRT_04/translation": 2,
+          "CRT_05/rotation": 2,
+          "CRT_05/translation": 2,
+          "CRT_06/rotation": 2,
+          "CRT_06/translation": 2,
+          "CRT_07/rotation": 2,
+          "CRT_07/translation": 2
+        }
+      }
+    }
+  },
+  "from_reopened_permanent_master": true,
+  "targeted_godot_import": {
+    "runtime": "assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_wake.glb",
+    "uid": "uid://c3r35y0dh2a5y",
+    "triangles": 1648,
+    "cached": [
+      ".godot/imported/enm_crt_orb_wake.glb-b38837890ee6d399d2c73e2010f84c0d.scn",
+      ".godot/imported/enm_crt_orb_wake.glb-b38837890ee6d399d2c73e2010f84c0d.md5"
+    ],
+    "sha256": "2bd4610d9f91b464c446f1d6d9721c20f8e7e4459d163d5c08e0a4f829c2a57f",
+    "textures": {
+      "enm_crt_orb_wake_CRT_BOOT_SNOW.png": "a3780f6e6620588caa5ab0ca2ac0080fb2f472404c84801eb88af395467ba075",
+      "enm_crt_orb_wake_CRT_BOOT_SNOW.png.import": "eb6330dcafb97e8704dac1bf2e06bc36f84d59067cf9834a37cca01b66c5f0c5",
+      "enm_crt_orb_wake_crt_orb_gray.png": "17f4e5b4d7edd86c57927138c838249d6281aa64e2483e46573718e10f142e41",
+      "enm_crt_orb_wake_crt_orb_gray.png.import": "ab5859bebd07d6c79044f1ae3515dc56538ab5b2a9ab039b5881fa0129bf82ee",
+      "enm_crt_orb_wake_crt_orb_orange.png": "33e123ee57d9d08e115fcee34eab5b02e85c003d44ff77254fa74b31d274474e",
+      "enm_crt_orb_wake_crt_orb_orange.png.import": "2c7cf33db6b6b40f9c5674a1410cfc29b5ca87e763d3f37d49fbfd5ca95e3ec0",
+      "enm_crt_orb_wake_crt_orb_yellow.png": "a75e59b722dc19bded9246d42b95035ce075648e91da4e2bc984417adf7b3cb2",
+      "enm_crt_orb_wake_crt_orb_yellow.png.import": "6aea098725a0b70f0c21166210dab14bcff1e85240338884ace70f319f281747",
+      "enm_crt_orb_wake_设施低亮多巴胺色盘_10x10_512.png": "a6b1838fb80ad3ce7764e998bb1dfb70edf2b9315a4282da0fb2ae35ed266ce3",
+      "enm_crt_orb_wake_设施低亮多巴胺色盘_10x10_512.png.import": "e8a1dd899db6f111960ecba750dda95666126e2ccb8a35a22465878d31b7c893"
+    }
+  }
+}

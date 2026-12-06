@@ -8,7 +8,7 @@ visible = false
 script = ExtResource("2_base")
 lifetime = 0.0
 metadata/asset_id = "VFX-CRT-ORB-BREAK-3D"
-metadata/asset_version = "v001"
+metadata/asset_version = "v002"
 metadata/lifecycle_owner = "EnemyAvatar3D"
 
 [node name="BreakGeometry" parent="." instance=ExtResource("1_break")]

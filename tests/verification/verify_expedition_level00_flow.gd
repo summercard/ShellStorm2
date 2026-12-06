@@ -8,7 +8,7 @@ const BASE := "expedition_01"
 const SEED := 77001199
 const FIXED_LAYOUT_SEED := 77032875
 const FIXED_LAYOUT_ID := "f00_11b43cd596040012"
-const CRT_BONE_COUNTS := {"crt_lasher": 32, "crt_shooter": 32, "crt_orb": 59, "interferer_a": 73, "interferer_b": 73, "interferer_c": 73}
+const CRT_BONE_COUNTS := {"crt_lasher": 32, "crt_shooter": 32, "crt_orb": 23, "interferer_a": 73, "interferer_b": 73, "interferer_c": 73}
 const STATS := {
 	"crt_lasher": Vector2i(129, 23), "crt_shooter": Vector2i(195, 39), "crt_orb": Vector2i(257, 46),
 	"interferer_a": Vector2i(83, 10), "interferer_b": Vector2i(83, 10), "interferer_c": Vector2i(83, 10),
@@ -326,6 +326,17 @@ func _verify_rooms(tower: TowerDescent3D) -> void:
 			if CRT_BONE_COUNTS.has(kind):
 				crt_seen[kind] = true
 				check(_uses_formal_crt_body(enemy), "%s actual room spawn of %s uses its stable skinned body" % [id, kind])
+			if kind == "crt_orb":
+				check(is_equal_approx(enemy.get_world_body_radius(), 1.1088)
+					and is_equal_approx(enemy.get_world_body_height(), 1.7094)
+					and is_equal_approx(enemy.attack_range, 3.12), "%s actual Orb spawn uses the enlarged collider and melee range" % id)
+				var footprint := PhysicsShapeQueryParameters3D.new()
+				footprint.shape = enemy.collision_shape.shape
+				# Stay above floor trim on the authored walkable surface; keep the real cylinder's scale.
+				footprint.transform = enemy.collision_shape.global_transform.translated(Vector3.UP * DungeonRoom3D.SPAWN_GROUND_TOP_MAX_M)
+				footprint.collision_mask = 1
+				check(enemy.get_world_3d().direct_space_state.intersect_shape(footprint, 1).is_empty(),
+					"%s enlarged Orb has static-geometry clearance at its real spawn" % id)
 			if kind.begins_with("interferer_"):
 				var group := enemy.get_persistent_id().get_slice(":", 1)
 				interferers_by_group[group] = int(interferers_by_group.get(group, 0)) + 1

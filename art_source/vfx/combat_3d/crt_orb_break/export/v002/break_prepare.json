@@ -1,10 +1,25 @@
 {
   "inputs_sha256": {
-    "art_source\\vfx\\combat_3d\\crt_orb_break\\source\\vfx_crt_orb_break_v001.blend": "589f89dc9bc7bb9e01ff4b00a6279d26700ccbcbcc396b051f465969305865cf",
-    "assets\\art\\shared\\palette\\设施低亮多巴胺色盘_10x10_512.png": "a6b1838fb80ad3ce7764e998bb1dfb70edf2b9315a4282da0fb2ae35ed266ce3"
+    "art_source/vfx/combat_3d/crt_orb_break/source/vfx_crt_orb_break_v001.blend": "589f89dc9bc7bb9e01ff4b00a6279d26700ccbcbcc396b051f465969305865cf",
+    "assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png": "a6b1838fb80ad3ce7764e998bb1dfb70edf2b9315a4282da0fb2ae35ed266ce3",
+    "art_source/vfx/combat_3d/crt_orb_break/export/v001/vfx_crt_orb_break_optimized_v001.blend": "aff3481fa32956e9284f4791aa4ac9ee61d2c4e2377bbe69cbb2a67b36789178",
+    "assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_death.glb": "2c51ea8785e25f2d59c90dd675dda9063a660135f872faf203d1e875686f56f2",
+    "art_source/vfx/combat_3d/crt_orb_break/export/v001/break_prepare.json": "4be71ce52eadfd6d873047f5ca9a869863dabe0e26ca4e98877076bdd1dec4d6",
+    "art_source/vfx/combat_3d/crt_orb_break/export/v001/break_export.json": "8c81d518a85eb9e2fefc2287137de829a765fa7cd940dbfd1c8ca80dd9b2f0de"
   },
-  "optimized_blend": "vfx_crt_orb_break_optimized_v001.blend",
-  "optimized_blend_sha256": "aff3481fa32956e9284f4791aa4ac9ee61d2c4e2377bbe69cbb2a67b36789178",
+  "optimized_blend": "vfx_crt_orb_break_optimized_v002.blend",
+  "optimized_blend_sha256": "ab66f1603685d6b7e76300c94f1ee500a4b5ae2b2c5dfb90b073c44bc099b335",
+  "revision": "v002",
+  "changes": "直接由优化 v001 派生；只删四段粗线的独立物体及其无主网格和动作，不重建原始源，不烘焙运行缩放。",
+  "frame_space": {
+    "blender_up": "+Z",
+    "blender_forward": "-Y",
+    "gltf_up": "+Y",
+    "runtime_forward": "-Z",
+    "meters_per_unit": 1.0
+  },
+  "sampling_hz": 96,
+  "handoff_source_death_frame": 211,
   "parts": {
     "Fragment_01": {
       "source_object": "CRT01_碎片_壳体_05",
@@ -1363,7 +1378,9 @@
       ],
       "source_sample_min_z": 0.007797405248171074,
       "runtime_sample_min_z": 0.007797405248171074
-    },
+    }
+  },
+  "removed_parts": {
     "Fragment_15": {
       "source_object": "粗线段_03",
       "source": {
@@ -1753,8 +1770,9 @@
       "runtime_sample_min_z": 0.007982362191780723
     }
   },
-  "source_triangles": 6885,
-  "optimized_triangles": 4898,
+  "reference_source_triangles_all_18_parts": 6885,
+  "source_triangles": 6069,
+  "optimized_triangles": 4082,
   "legacy_triangles": 8788,
   "clips": {
     "break": {
@@ -1764,5 +1782,21 @@
         34
       ]
     }
+  },
+  "retained_master_curve_sha256_from_v001": {
+    "Fragment_01": "856b2cae9f1b1c27ae220fe20a09d9130697e7ac3507f34c46ec86aaef1ab921",
+    "Fragment_02": "60899c5206014acfd10653037c43378fea2a6430553be2a8469f13392607c85b",
+    "Fragment_03": "38e8eb79550a4a3e8b562585e5891e8a2787a3c758e4f558ef99def81ecac8e1",
+    "Fragment_04": "d3ba8e89af3257b6bf02067a77e3cb50cd25aa1b8783d0f22d75ed9fb6eeda59",
+    "Fragment_05": "5cec144ba51958589f427e92a0b61c7723f59e01ab65acf782b2aa8cd708878a",
+    "Fragment_06": "54af023d229af6f890242fc536a9b5dc26e8a8e9cfb0379084b7d10dd6d9259f",
+    "Fragment_07": "c2420177bbac7ec22997ffbdd167629fc347bc8a47bee28c0274ab3e27d17031",
+    "Fragment_08": "0a3311f726b31d69f4a747b4a04cca6fb3b8674bdb7ad9fb7d8b038bb18aaf30",
+    "Fragment_09": "22d52ea2e10214514204590f7fa9daed39791bafdf46b4fc17714eee22e30f34",
+    "Fragment_10": "fc1e95a72ef8eb59fc6f84d7cfed647bfb6ad188b34a17869727dfd903f8a5f0",
+    "Fragment_11": "339c47b55dcd2ae801939561829b8bd99c011d43098a7e993401aa3571d3bc19",
+    "Fragment_12": "4125e03b8c3152a0867cce904ffa031f267794183aeed685d8851e8e0ce560ee",
+    "Fragment_13": "6ffc4a860619fd2e9bd2ae9912050b47ec35abc44f2ff9ec9dad6c991e1d85d8",
+    "Fragment_14": "ed2bbf99351f88c507d3b21d7960bb3f3499957e6f325c055dc0d62f733e3a21"
   }
 }

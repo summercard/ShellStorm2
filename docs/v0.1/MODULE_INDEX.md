@@ -44,7 +44,7 @@
 
 - ENEMY-AI / ASSET-PIPELINE · [CRT 系列断电与唤醒](design/怪物设计.md#crt-系列断电与唤醒)：甩线怪、黄眼射手、滚屏球怪和干扰者 A／B／C 使用同模型的断电、启动、待机、移动和出手姿态。`Enemy3D` 结算战斗，`EnemyAvatar3D` 采样；两只近战按单位方向算扇面；[小黄](design/怪物设计.md#黄眼射手单屏远程变种)用黄色正圆弹，11 m 内按三次单发、一次三发散射循环。专项入口 `verify_crt_wake` 与 `verify_interferer_support_flow`。[开发记录](development/CHANGELOG.md#2026-12-01--crt-系列断电与唤醒)
 
-- ENEMY-AI / ASSET-PIPELINE · 远征 00 六个 CRT 活体 LOD0 均低于 2,000 三角。[滚屏球怪](design/滚屏球怪设计.md)运行 v006（1,960 三角），[干扰者 A／B／C](design/干扰者设计.md)运行 v005（各 1,832 三角）；保留蒙皮、八段骨骼动作、屏幕图集和死亡交接。滚屏球前翻碾压与灰屏近拍不变，朝向选屏及黄／橙屏技能仍未实装。[低模交付记录](development/CHANGELOG.md#2026-12-05--远征-00-六只电视怪低于-2000-三角)｜[读条提前加载](development/CHANGELOG.md#2026-12-04--远征-crt-提前加载与首绘)
+- ENEMY-AI / ASSET-PIPELINE · 远征 00 六个 CRT 活体 LOD0 均低于 2,000 三角。[滚屏球怪](design/滚屏球怪设计.md)运行 v007（1,648 三角）：无粗触手，体型、碰撞与命中距离旧值 ×1.20；灰屏近战 3.12 m，滚动仍读真实碰撞体，朝向选屏及黄／橙技能未实装。[干扰者 A／B／C](design/干扰者设计.md)保持 v005（各 1,832 三角）。[滚屏球交付记录](development/CHANGELOG.md#2026-12-05--滚屏球去触手与范围放大)｜[CRT 加载与首绘](development/CHANGELOG.md#2026-12-04--远征-crt-提前加载与首绘)
 
 - ENEMY-AI / ASSET-PIPELINE · [甩线怪](design/甩线怪设计.md)优化 v009、[黄眼射手](design/怪物设计.md#黄眼射手单屏远程变种)优化 v005：同一几何，各 998 三角、32 骨，屏幕图集各为 256×256。双怪原路径、七段共用动作、各自攻击剪辑和四大两小的碎裂不变；暗态死亡不碎裂。[减面与满编实渲](development/CHANGELOG.md#2026-12-05--甩线怪与黄眼射手千面以下)。
 

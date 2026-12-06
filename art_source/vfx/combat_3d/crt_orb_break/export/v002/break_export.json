@@ -1,0 +1,963 @@
+{
+  "optimized_blend": "vfx_crt_orb_break_optimized_v002.blend",
+  "optimized_blend_sha256": "ab66f1603685d6b7e76300c94f1ee500a4b5ae2b2c5dfb90b073c44bc099b335",
+  "sampling_hz": 96,
+  "inputs_sha256": {
+    "art_source/vfx/combat_3d/crt_orb_break/source/vfx_crt_orb_break_v001.blend": "589f89dc9bc7bb9e01ff4b00a6279d26700ccbcbcc396b051f465969305865cf",
+    "assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png": "a6b1838fb80ad3ce7764e998bb1dfb70edf2b9315a4282da0fb2ae35ed266ce3",
+    "art_source/vfx/combat_3d/crt_orb_break/export/v001/vfx_crt_orb_break_optimized_v001.blend": "aff3481fa32956e9284f4791aa4ac9ee61d2c4e2377bbe69cbb2a67b36789178",
+    "assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_death.glb": "2c51ea8785e25f2d59c90dd675dda9063a660135f872faf203d1e875686f56f2",
+    "art_source/vfx/combat_3d/crt_orb_break/export/v001/break_prepare.json": "4be71ce52eadfd6d873047f5ca9a869863dabe0e26ca4e98877076bdd1dec4d6",
+    "art_source/vfx/combat_3d/crt_orb_break/export/v001/break_export.json": "8c81d518a85eb9e2fefc2287137de829a765fa7cd940dbfd1c8ca80dd9b2f0de"
+  },
+  "exported": {
+    "break": {
+      "glb": "enm_crt_orb_death.glb",
+      "glb_sha256": "35f08054eb5ecc82d77b6fead3d87da08200a5a0033e82dab06454e39f267ea3",
+      "glb_bytes": 398520,
+      "triangles": 4082,
+      "meshes": 14,
+      "surfaces": 28,
+      "duration_s": {
+        "break": 1.375
+      },
+      "animation_tracks": {
+        "break": 28
+      },
+      "embedded_images": [
+        {
+          "name": "设施低亮多巴胺色盘_10x10_512",
+          "image_size": [
+            512,
+            512
+          ],
+          "embedded_bytes": 2398,
+          "embedded_sha256": "a6b1838fb80ad3ce7764e998bb1dfb70edf2b9315a4282da0fb2ae35ed266ce3"
+        }
+      ]
+    }
+  },
+  "comparison_to_formal_v001": {
+    "glb_sha256": "2c51ea8785e25f2d59c90dd675dda9063a660135f872faf203d1e875686f56f2",
+    "glb_bytes": 475100,
+    "triangles": 4898,
+    "meshes": 18,
+    "surfaces": 32,
+    "animation_tracks": 36,
+    "method": "按节点名解引用 GLB；逐表面对比索引、全顶点属性、材料与贴图、节点及网格名和静态变换；逐轨道逐字节比对时间和值，不比较 GLB 容器中的索引编号或偏移。",
+    "retained_parts_all_exact": true,
+    "removed_parts": [
+      "Fragment_15",
+      "Fragment_16",
+      "Fragment_17",
+      "Fragment_18"
+    ],
+    "retained_parts": {
+      "Fragment_01": {
+        "source_object": "CRT01_碎片_壳体_05",
+        "mesh_name": "碎片_壳体_05.008",
+        "node_transform_sha256": "0d5cbdf5f3162eebf4a6a2d562266940b86b62cafc38b82d80a4d40b583308dc",
+        "triangles": 519,
+        "surfaces": 3,
+        "geometry_sha256": "37f53e71480117099c4812ce55defaae17cd682c8ddaffe1a294ea6445d64bdb",
+        "surface_material_sha256": "d04127ca165181d3dd5be459ebe8d571018b05476bc5e95bbeaa2288b840c276",
+        "tracks": {
+          "translation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC3"
+              },
+              "value_bytes_sha256": "cee57f2faca1290f9f1ab9ea9925447003a7a5cd919f9ed134e7d9584503ac1f"
+            }
+          },
+          "rotation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC4"
+              },
+              "value_bytes_sha256": "97600bf4ad19519a9bc2325741c06047ae80c3ea87c1e1401187419e3922062f"
+            }
+          }
+        },
+        "role": "housing"
+      },
+      "Fragment_02": {
+        "source_object": "CRT01_碎片_屏玻璃_10",
+        "mesh_name": "碎片_屏玻璃_10.008",
+        "node_transform_sha256": "85c0a50266df1f52484ebffd26a33ff35183f6bc99fd90f65b8a9688ce64ec12",
+        "triangles": 64,
+        "surfaces": 1,
+        "geometry_sha256": "3af8be9f43c5681270a1af80d1f5caf35a0835b121ac2dc877019c6329b49b30",
+        "surface_material_sha256": "c08a8c0b8050d063fd5eb20335d1bd2bb6d69706f5f94df7d18e4672bbd2ef8f",
+        "tracks": {
+          "translation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC3"
+              },
+              "value_bytes_sha256": "4ec36bc2d042ca315fa40beb9f54b8b2e9ea4becad0ab31fadd6779cf94234e6"
+            }
+          },
+          "rotation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC4"
+              },
+              "value_bytes_sha256": "a5283b51edff19a69b4a4659e0b1ca5f6e38e491e906a81cab5cf2a48dd7f6f0"
+            }
+          }
+        },
+        "role": "glass"
+      },
+      "Fragment_03": {
+        "source_object": "CRT02_碎片_壳体_05",
+        "mesh_name": "碎片_壳体_05.009",
+        "node_transform_sha256": "40e7f6631501d559a66f48adbe0aef9f83a70eddfda139b19d45fc31ae0d148a",
+        "triangles": 519,
+        "surfaces": 3,
+        "geometry_sha256": "6226c9d32638084dbb2647ad43e61918408de5b40029e345b5c3d40413d1eaec",
+        "surface_material_sha256": "d04127ca165181d3dd5be459ebe8d571018b05476bc5e95bbeaa2288b840c276",
+        "tracks": {
+          "translation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC3"
+              },
+              "value_bytes_sha256": "e6254eb273b2c5573a402037f806e8e8857b7d37e4e3acee7cb1d6ef2ac18e56"
+            }
+          },
+          "rotation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC4"
+              },
+              "value_bytes_sha256": "b270c2b73b8929d3d63046e8f73a010e8b5f762043e839601cbf05a55c2a3df5"
+            }
+          }
+        },
+        "role": "housing"
+      },
+      "Fragment_04": {
+        "source_object": "CRT02_碎片_屏玻璃_10",
+        "mesh_name": "碎片_屏玻璃_10.009",
+        "node_transform_sha256": "887da4ec9859219e9cea9e26b8314465a5f47f739304ec3dab6fe762edfcfd29",
+        "triangles": 64,
+        "surfaces": 1,
+        "geometry_sha256": "ee98d6b92a2e27bfe2d1e226892df9ca91df3aa155474780cff4fb17632c946e",
+        "surface_material_sha256": "c08a8c0b8050d063fd5eb20335d1bd2bb6d69706f5f94df7d18e4672bbd2ef8f",
+        "tracks": {
+          "translation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC3"
+              },
+              "value_bytes_sha256": "9eba74b6e735e745ad3a570da9aff9b6dfbcc58c4e205d7bf3bf66a8df57bc3d"
+            }
+          },
+          "rotation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC4"
+              },
+              "value_bytes_sha256": "2ea052e596f5d89efd8a7fe6c307b37fef2efd8df61edb131a613314569120d3"
+            }
+          }
+        },
+        "role": "glass"
+      },
+      "Fragment_05": {
+        "source_object": "CRT03_碎片_壳体_05",
+        "mesh_name": "碎片_壳体_05.010",
+        "node_transform_sha256": "45b2c1723274b12a2194c121553a10a84c9c8b7c9079221063d8b45203c9367a",
+        "triangles": 519,
+        "surfaces": 3,
+        "geometry_sha256": "62ea95e742f3149fe4a52cbe98128aec602c23e3ccf985c654ba9296667cbc4e",
+        "surface_material_sha256": "d04127ca165181d3dd5be459ebe8d571018b05476bc5e95bbeaa2288b840c276",
+        "tracks": {
+          "translation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC3"
+              },
+              "value_bytes_sha256": "872e60ed0d4038ca5b6ac9f7b40fb7df6d50da0f279641961ee224d29d73ab80"
+            }
+          },
+          "rotation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC4"
+              },
+              "value_bytes_sha256": "9b12db1c22a7360d38e6d48c579160dacfe6e4ccf2afde5121df138a5015786a"
+            }
+          }
+        },
+        "role": "housing"
+      },
+      "Fragment_06": {
+        "source_object": "CRT03_碎片_屏玻璃_10",
+        "mesh_name": "碎片_屏玻璃_10.010",
+        "node_transform_sha256": "c2196dabefdf7bac0c9914d050876ea29f441a17f061c73a762a018b74033923",
+        "triangles": 64,
+        "surfaces": 1,
+        "geometry_sha256": "ee7c962304d9c02561620710c577d64afbfc564dcec8ed5ce5ce712b74d27ce2",
+        "surface_material_sha256": "c08a8c0b8050d063fd5eb20335d1bd2bb6d69706f5f94df7d18e4672bbd2ef8f",
+        "tracks": {
+          "translation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC3"
+              },
+              "value_bytes_sha256": "0a5062fda7d52b3c0c5fbf3062dd27cbdc28e42dce9834c121f13e74008c419b"
+            }
+          },
+          "rotation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC4"
+              },
+              "value_bytes_sha256": "d00eb413de8a37062b30794c2f0c58b305e34d357e9af0731632b0416365d8b0"
+            }
+          }
+        },
+        "role": "glass"
+      },
+      "Fragment_07": {
+        "source_object": "CRT04_碎片_壳体_05",
+        "mesh_name": "碎片_壳体_05.011",
+        "node_transform_sha256": "1b26bad2237109b3954e28554ad28dc798f98f70ec1475b6d9afd6adbccad5f0",
+        "triangles": 519,
+        "surfaces": 3,
+        "geometry_sha256": "6b921731c23a00ce5f0f829e9845485cf710487a73a25ece9f098198ea45752c",
+        "surface_material_sha256": "d04127ca165181d3dd5be459ebe8d571018b05476bc5e95bbeaa2288b840c276",
+        "tracks": {
+          "translation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC3"
+              },
+              "value_bytes_sha256": "5964e70fcdcb70b27df3c6a76c555b186eba83b197fceb1dcbb383e28bf3dc10"
+            }
+          },
+          "rotation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC4"
+              },
+              "value_bytes_sha256": "bde881753e3a0ca9474cffe8c97f1c0ee7a38df640038c9f21cb6af28e706dcd"
+            }
+          }
+        },
+        "role": "housing"
+      },
+      "Fragment_08": {
+        "source_object": "CRT04_碎片_屏玻璃_10",
+        "mesh_name": "碎片_屏玻璃_10.011",
+        "node_transform_sha256": "16daa5162a3cb04b2ee6902489a1b869eae2ad4ac744d3f9dcd4e5d182b98ae1",
+        "triangles": 64,
+        "surfaces": 1,
+        "geometry_sha256": "f66f5beb3103ccee599dca720f203268869339d896e552d34fb2dcc4e6972dc6",
+        "surface_material_sha256": "c08a8c0b8050d063fd5eb20335d1bd2bb6d69706f5f94df7d18e4672bbd2ef8f",
+        "tracks": {
+          "translation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC3"
+              },
+              "value_bytes_sha256": "c6884224186e464a1080b1864648a812df6aa84baa6be2c584bca29eca8a35b2"
+            }
+          },
+          "rotation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC4"
+              },
+              "value_bytes_sha256": "f0966c54d36df0bb9ac327a533a3570cd9b87bd7170881396af8931797df2d2e"
+            }
+          }
+        },
+        "role": "glass"
+      },
+      "Fragment_09": {
+        "source_object": "CRT05_碎片_壳体_05",
+        "mesh_name": "碎片_壳体_05.012",
+        "node_transform_sha256": "60bfee9c2693334ccc470542ff1b39c4c0fcab134e16004a59c13436a2977dff",
+        "triangles": 519,
+        "surfaces": 3,
+        "geometry_sha256": "2afb790d64a1f4c042a1ae4eac3d5c9050cd54898dd17e5857d57c93e5fef5e3",
+        "surface_material_sha256": "d04127ca165181d3dd5be459ebe8d571018b05476bc5e95bbeaa2288b840c276",
+        "tracks": {
+          "translation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC3"
+              },
+              "value_bytes_sha256": "4e405436f020582363524a8ac2dc609e93fdb4b220432b366141c3877268ed09"
+            }
+          },
+          "rotation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC4"
+              },
+              "value_bytes_sha256": "defb7f705b0e1611c20b501400a011a4c5177272b8b0895b10d8cd77ffe21d04"
+            }
+          }
+        },
+        "role": "housing"
+      },
+      "Fragment_10": {
+        "source_object": "CRT05_碎片_屏玻璃_10",
+        "mesh_name": "碎片_屏玻璃_10.012",
+        "node_transform_sha256": "e5cdef1b16eedf04bc26e64106cbb39554bbd63c9608f7a50bf586b4e58531ef",
+        "triangles": 64,
+        "surfaces": 1,
+        "geometry_sha256": "355c5e5495abc9966ad0179745290a34b539083e2c95015a1919cc28770413bb",
+        "surface_material_sha256": "c08a8c0b8050d063fd5eb20335d1bd2bb6d69706f5f94df7d18e4672bbd2ef8f",
+        "tracks": {
+          "translation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC3"
+              },
+              "value_bytes_sha256": "a3e4d28ce74af5f2ecde27f188e4b1737d0ee963a5042c304af7bb57702b2e78"
+            }
+          },
+          "rotation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC4"
+              },
+              "value_bytes_sha256": "6bd533fc1c5315cd94cdbdc4bc4d4b78223f1e9a8ea87d2456cd6490856853ec"
+            }
+          }
+        },
+        "role": "glass"
+      },
+      "Fragment_11": {
+        "source_object": "CRT06_碎片_壳体_05",
+        "mesh_name": "碎片_壳体_05.013",
+        "node_transform_sha256": "0602914f72ad2b867983f16f85b2a902b30271e9850b1aea5a96f9e1731dee69",
+        "triangles": 519,
+        "surfaces": 3,
+        "geometry_sha256": "40c8b01c1d6bd7af1105880115502849cb4b5f235701459cf72684cc677c1159",
+        "surface_material_sha256": "d04127ca165181d3dd5be459ebe8d571018b05476bc5e95bbeaa2288b840c276",
+        "tracks": {
+          "translation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC3"
+              },
+              "value_bytes_sha256": "6851d2d8e5a3f5708c2513032b7cdccc6207a232b475b7f82646faab3be99d3d"
+            }
+          },
+          "rotation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC4"
+              },
+              "value_bytes_sha256": "59c07c59c3778a0ddb1ed9941a7c090c46c4c1b11eecf23e42616322834ba841"
+            }
+          }
+        },
+        "role": "housing"
+      },
+      "Fragment_12": {
+        "source_object": "CRT06_碎片_屏玻璃_10",
+        "mesh_name": "碎片_屏玻璃_10.013",
+        "node_transform_sha256": "ab514f565a27fec3afc6cf15746cb8340c7d848c2899d2a6760c6e9c438bb397",
+        "triangles": 64,
+        "surfaces": 1,
+        "geometry_sha256": "83aa1bcc6e6c5e921abe774facd20085bb70e275cb8ac4bdbc21f1521ed74646",
+        "surface_material_sha256": "c08a8c0b8050d063fd5eb20335d1bd2bb6d69706f5f94df7d18e4672bbd2ef8f",
+        "tracks": {
+          "translation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC3"
+              },
+              "value_bytes_sha256": "dd8490a2760b875e19354dec8b7fbc353a132e4ba64f13cac7d13fd44ce5ac59"
+            }
+          },
+          "rotation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC4"
+              },
+              "value_bytes_sha256": "785c77bf01455c42d5b4c2c00131e2d7cd4069737dcd84a2f8644215245b6ff5"
+            }
+          }
+        },
+        "role": "glass"
+      },
+      "Fragment_13": {
+        "source_object": "CRT07_glass",
+        "mesh_name": "碎片_屏玻璃_10.014",
+        "node_transform_sha256": "d1a7630b27e62946d6e89bb7c22f5335fac98128fbbdb961c2dc293abe4e99ef",
+        "triangles": 64,
+        "surfaces": 1,
+        "geometry_sha256": "ba6915868cb94f6e75186defd870f2989b82bd6e373543420abfa729f7df51d9",
+        "surface_material_sha256": "c08a8c0b8050d063fd5eb20335d1bd2bb6d69706f5f94df7d18e4672bbd2ef8f",
+        "tracks": {
+          "translation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC3"
+              },
+              "value_bytes_sha256": "6e41e72cc40ffecc05b93006be762eae91f139e5f15447c308c527e19c99278a"
+            }
+          },
+          "rotation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC4"
+              },
+              "value_bytes_sha256": "d9553cd00b2301cb65870da4ce6ef20a3bb511890e67809e87487a1405101c52"
+            }
+          }
+        },
+        "role": "glass"
+      },
+      "Fragment_14": {
+        "source_object": "CRT07_housing",
+        "mesh_name": "碎片_壳体_05.014",
+        "node_transform_sha256": "ea253beaa123a627e953ad53bd83ba16705458ded9465653857377521d2f05d5",
+        "triangles": 520,
+        "surfaces": 3,
+        "geometry_sha256": "c0c30e36c92d74f65579c8bd6fb381517c708191892ebd2da32d5884cc2dbd62",
+        "surface_material_sha256": "d04127ca165181d3dd5be459ebe8d571018b05476bc5e95bbeaa2288b840c276",
+        "tracks": {
+          "translation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC3"
+              },
+              "value_bytes_sha256": "de7110ac8d4621b477ba8c47dde4574f5089446ccf3e0bcf3e52425ea959e2e9"
+            }
+          },
+          "rotation": {
+            "interpolation": "LINEAR",
+            "times": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "max": [
+                  1.375
+                ],
+                "min": [
+                  0
+                ],
+                "type": "SCALAR"
+              },
+              "value_bytes_sha256": "9391275cf3ed06f13a9f5e8749fd1200932074e20d3511878aef503fd530d01d"
+            },
+            "values": {
+              "metadata": {
+                "componentType": 5126,
+                "count": 133,
+                "type": "VEC4"
+              },
+              "value_bytes_sha256": "49e084946aa949dc198d835597b39d2c8b7a178991367be98ecb0a4ef07276c6"
+            }
+          }
+        },
+        "role": "housing"
+      }
+    }
+  },
+  "isolated_godot_import_and_playback": {
+    "kept_transforms_all_exact": true,
+    "metrics": {
+      "v001": {
+        "duration_s": 1.375,
+        "meshes": 18,
+        "surfaces": 32,
+        "tracks": 36,
+        "triangles": 4898
+      },
+      "v002": {
+        "duration_s": 1.375,
+        "meshes": 14,
+        "surfaces": 28,
+        "tracks": 28,
+        "triangles": 4082
+      }
+    },
+    "root_scale": 1.0,
+    "samples_per_piece": 133,
+    "backend": "Godot 4.7.2 无头独占空工程，两版使用正式 .import 的 [params]；未启动正式工程。"
+  },
+  "from_reopened_permanent_master": true,
+  "targeted_godot_import": {
+    "runtime": "assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_death.glb",
+    "uid": "uid://cox8m5jf1p5mt",
+    "triangles": 4082,
+    "cached": [
+      ".godot/imported/enm_crt_orb_death.glb-5ab53fea0dd28a0a85bde138691156b9.scn",
+      ".godot/imported/enm_crt_orb_death.glb-5ab53fea0dd28a0a85bde138691156b9.md5"
+    ],
+    "sha256": "35f08054eb5ecc82d77b6fead3d87da08200a5a0033e82dab06454e39f267ea3",
+    "textures": {
+      "enm_crt_orb_death_设施低亮多巴胺色盘_10x10_512.png": "a6b1838fb80ad3ce7764e998bb1dfb70edf2b9315a4282da0fb2ae35ed266ce3",
+      "enm_crt_orb_death_设施低亮多巴胺色盘_10x10_512.png.import": "9e9c1b2a4df282d9c9b43349ce0d9d7830ff7ff7e416f03c5583ab8fb0514839"
+    }
+  }
+}
