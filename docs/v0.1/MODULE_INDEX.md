@@ -44,8 +44,7 @@
 
 - ENEMY-AI / ASSET-PIPELINE · 远征 00 六个 CRT 活体 LOD0 均低于 2,000 三角。[滚屏球怪](design/滚屏球怪设计.md)运行 v006（1,960 三角），[干扰者 A／B／C](design/干扰者设计.md)运行 v005（各 1,832 三角）；保留蒙皮、八段骨骼动作、屏幕图集和死亡交接。滚屏球前翻碾压与灰屏近拍不变，朝向选屏及黄／橙屏技能仍未实装。[低模交付记录](development/CHANGELOG.md#2026-12-05--远征-00-六只电视怪低于-2000-三角)｜[读条提前加载](development/CHANGELOG.md#2026-12-04--远征-crt-提前加载与首绘)
 
-- ENEMY-AI / ASSET-PIPELINE · [甩线怪](design/甩线怪设计.md)：优化 v008（1,966 三角），模型／动作母版仍为 v005／v007；八段骨骼剪辑和共用的四大两小碎裂在远征 00 原位保留，暗态死亡不碎裂。
-- ENEMY-AI / ASSET-PIPELINE · [小黄](design/怪物设计.md#黄眼射手单屏远程变种)：优化 v004（1,966 三角），复用七段动作和六块碎裂，专属动作从瞳孔发射原圆弹。两怪均保留原刷怪位置与战斗数值；见[正式游戏接入与验收](development/CHANGELOG.md#2026-12-03--甩线怪与小黄正式接入远征-00)。
+- ENEMY-AI / ASSET-PIPELINE · [甩线怪](design/甩线怪设计.md)优化 v009、[黄眼射手](design/怪物设计.md#黄眼射手单屏远程变种)优化 v005：同一几何，各 998 三角、32 骨，屏幕图集各为 256×256。双怪原路径、七段共用动作、各自攻击剪辑和四大两小的碎裂不变；暗态死亡不碎裂。[减面与满编实渲](development/CHANGELOG.md#2026-12-05--甩线怪与黄眼射手千面以下)。
 
 - ENEMY-AI / ASSET-PIPELINE · [干扰者 A／B／C](design/干扰者设计.md)：r2 明确 10 米辅助（四项 ×1.20／召唤两种 CRT 小怪／死亡后 5 秒复活）及共用近身电流环（3 秒持续、10 秒冷却）。AI、状态机和玩法由 Enemy3D／MonsterInjector／Dungeon3D 负责。运行 Buff 使用脚下三色地贴，近身电流边界和复活钟面使用同图集的独立地贴；玩法和存档不变。专项入口 `verify_interferer_support_flow`。[运行接入记录](development/2026-11-30_interferer_runtime_support.md)｜[轻量提示开发记录](development/CHANGELOG.md#2026-12-02--干扰者增益提示减负)
 

@@ -1,0 +1,294 @@
+{
+  "optimized_triangles": 998,
+  "source_triangles": 1966,
+  "mesh_metrics": {
+    "CableSockets": {
+      "before_triangles": 152,
+      "after_triangles": 62,
+      "before_vertices": 88,
+      "after_vertices": 43,
+      "operations": {
+        "islands_source_min_vertex_before_after": {
+          "0": [
+            24,
+            10
+          ],
+          "14": [
+            32,
+            12
+          ],
+          "32": [
+            24,
+            10
+          ],
+          "46": [
+            22,
+            10
+          ],
+          "59": [
+            22,
+            10
+          ],
+          "72": [
+            28,
+            10
+          ]
+        }
+      }
+    },
+    "Cable_01": {
+      "before_triangles": 156,
+      "after_triangles": 88,
+      "before_vertices": 80,
+      "after_vertices": 46,
+      "operations": {
+        "ring_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          9
+        ],
+        "sides": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          8,
+          8
+        ],
+        "phase_octant": 2,
+        "bone_weights": "exact from each corresponding octagon ring"
+      }
+    },
+    "Cable_02": {
+      "before_triangles": 156,
+      "after_triangles": 94,
+      "before_vertices": 80,
+      "after_vertices": 49,
+      "operations": {
+        "ring_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          9
+        ],
+        "sides": [
+          3,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          8,
+          8
+        ],
+        "phase_octant": 2,
+        "bone_weights": "exact from each corresponding octagon ring"
+      }
+    },
+    "Cable_03": {
+      "before_triangles": 156,
+      "after_triangles": 88,
+      "before_vertices": 80,
+      "after_vertices": 46,
+      "operations": {
+        "ring_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          9
+        ],
+        "sides": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          8,
+          8
+        ],
+        "phase_octant": 2,
+        "bone_weights": "exact from each corresponding octagon ring"
+      }
+    },
+    "Cable_04": {
+      "before_triangles": 156,
+      "after_triangles": 88,
+      "before_vertices": 80,
+      "after_vertices": 46,
+      "operations": {
+        "ring_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          9
+        ],
+        "sides": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          8,
+          8
+        ],
+        "phase_octant": 2,
+        "bone_weights": "exact from each corresponding octagon ring"
+      }
+    },
+    "Cable_05": {
+      "before_triangles": 156,
+      "after_triangles": 88,
+      "before_vertices": 80,
+      "after_vertices": 46,
+      "operations": {
+        "ring_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          9
+        ],
+        "sides": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          8,
+          8
+        ],
+        "phase_octant": 2,
+        "bone_weights": "exact from each corresponding octagon ring"
+      }
+    },
+    "Cable_06": {
+      "before_triangles": 156,
+      "after_triangles": 94,
+      "before_vertices": 80,
+      "after_vertices": 49,
+      "operations": {
+        "ring_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          9
+        ],
+        "sides": [
+          3,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          8,
+          8
+        ],
+        "phase_octant": 2,
+        "bone_weights": "exact from each corresponding octagon ring"
+      }
+    },
+    "Eye": {
+      "before_triangles": 126,
+      "after_triangles": 126,
+      "before_vertices": 84,
+      "after_vertices": 84,
+      "operations": {
+        "original_curved_glass_and_uv_unchanged": true
+      }
+    },
+    "Housing": {
+      "before_triangles": 660,
+      "after_triangles": 218,
+      "before_vertices": 508,
+      "after_vertices": 160,
+      "operations": {
+        "continuous_casing_and_lens_trim": 154,
+        "surface_fitted_side_vents": 12,
+        "knobs": 12,
+        "two_antennae_and_mounts": 40
+      }
+    },
+    "LED": {
+      "before_triangles": 40,
+      "after_triangles": 18,
+      "before_vertices": 26,
+      "after_vertices": 15,
+      "operations": {
+        "islands_source_min_vertex_before_after": {
+          "0": [
+            14,
+            6
+          ],
+          "9": [
+            12,
+            6
+          ],
+          "17": [
+            14,
+            6
+          ]
+        }
+      }
+    },
+    "RearLead": {
+      "before_triangles": 52,
+      "after_triangles": 34,
+      "before_vertices": 28,
+      "after_vertices": 19,
+      "operations": {
+        "islands_source_min_vertex_before_after": {
+          "0": [
+            52,
+            34
+          ]
+        }
+      }
+    }
+  },
+  "source": "art_source/enemies/normal_enemy_3d/crt_shooter/source/animation/enm_crt_shooter_variant_v003.blend",
+  "source_sha": "1efb7dc9569db866f226e85d4a1e1c75b04d4d2ce2035f7471a37a6fce7864b1",
+  "atlas": {
+    "name": "CRT_Shooter_Eye_Atlas",
+    "source_file": "i:\\工作项目\\shellstrom2\\ShellStorm2-work\\sessions\\2026-12-05_crt_pair_sub1k\\textures\\crt_shooter_yellow.png",
+    "sha256": "f857989551eb2da847352a05047a6cef62d5cb9b5d0b73a40cf545bf012ee67d",
+    "previous_packed_sha256": "446f4e981e19eeb0190885fff762fff97580da6c16b48c09702d09d643e4317a",
+    "relative_for_formal_master": "//../../../../../../assets/art/enemies/normal_enemy_3d/crt_shooter/components/enm_crt_shooter_wake_crt_shooter_yellow.png",
+    "formal_resolves_to": "i:\\工作项目\\shellstrom2\\ShellStorm2\\assets\\art\\enemies\\normal_enemy_3d\\crt_shooter\\components\\enm_crt_shooter_wake_crt_shooter_yellow.png"
+  },
+  "baseline_blend_sha256": "37a3fe93b70bfff3de666d3c63b5422982e9984f886b7b5a449a5b319e3f560e",
+  "optimized_blend_sha256": "cbf764774677373d6c3267f1dbb484aedd988ff04374068c01e0e1a2cbcde77a",
+  "palette_sha256": "a6b1838fb80ad3ce7764e998bb1dfb70edf2b9315a4282da0fb2ae35ed266ce3"
+}

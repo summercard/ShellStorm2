@@ -1,0 +1,15 @@
+{
+  "role": "optimized",
+  "kind": "lasher",
+  "blend_sha256": "007f23f24a827cea5f1b0814e61402ca21688a3c90c8537b5d8c4c36e0e6492e",
+  "glb": "enm_crt_lasher_wake.glb",
+  "glb_sha256": "c97737c13ba57b2142a600fd2d518e863ba5cced026162202fe43925045e9a14",
+  "glb_bytes": 706376,
+  "triangles": 998,
+  "bones": 32,
+  "meshes": 11,
+  "surfaces": 23,
+  "sampling_hz": 96,
+  "from_reopened_permanent_master": true,
+  "atlas_sha256": "36a050c55969524f2606b95fd80e5a68327a9e494d36c8032e99ceacdaa57687"
+}

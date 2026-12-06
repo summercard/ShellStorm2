@@ -4,12 +4,12 @@
   "logical_id": "crt_shooter",
   "display_name": "黄眼射手",
   "category": "敌人",
-  "version": "v004",
+  "version": "v005",
   "production_status": "已优化并正式接入",
   "design_doc": "docs/v0.1/design/怪物设计.md#黄眼射手单屏远程变种",
   "source": {"path": "source/animation/enm_crt_shooter_variant_v003.blend", "sha256": "1efb7dc9569db866f226e85d4a1e1c75b04d4d2ce2035f7471a37a6fce7864b1"},
   "legacy_source": {"path": "enm_crt_shooter_model_actions_v002.blend", "sha256": "5a3cee3a89dc0931823a956b42d9928eb8cd349f441f279e70516261d278d016", "role": "visual reference; not the current runtime source"},
-  "optimized": {"role": "optimized", "version": "v004", "path": "export/v004/enm_crt_shooter_optimized_v004.blend", "sha256": "37a3fe93b70bfff3de666d3c63b5422982e9984f886b7b5a449a5b319e3f560e", "prepare_report": "export/v004/shooter_prepare.json", "export_report": "export/v004/shooter_export.json", "pose_bounds_report": "export/v004/crt_shooter_pose_bounds.json"},
+  "optimized": {"role": "optimized", "version": "v005", "path": "export/v005/enm_crt_shooter_optimized_v005.blend", "sha256": "cbf764774677373d6c3267f1dbb484aedd988ff04374068c01e0e1a2cbcde77a", "prepare_report": "export/v005/shooter_prepare.json", "export_report": "export/v005/shooter_export.json", "pose_bounds_report": "export/v005/shooter_per_foot_and_key_pose.json"},
   "blender_variant": {
     "version": "v003",
     "status": "linked_texture_variant_and_eye_shot_validated_and_integrated",
@@ -25,19 +25,20 @@
   "wake": {
     "scene": "CRT_Shooter_Runtime", "fps": 24, "runtime_sampling_fps": 96, "crt_off": [177, 189], "crt_boot": [192, 228],
     "runtime_glb": "res://assets/art/enemies/normal_enemy_3d/crt_shooter/components/enm_crt_shooter_wake.glb",
-    "sha256": "f70b1a54bf1293b8279a8f4c9960a62f1d8d8f96185e7138f8aaa7b3281011a6",
-    "triangles_before": 8112, "triangles_after": 1966, "previous_runtime_triangles": 2022, "live_triangle_limit_exclusive": 2000, "geometry_revision": "sub2k_v004",
-    "skins": 1, "skinned_meshes": 11, "bones": 32, "forward_godot": "-Z",
+    "sha256": "ff8af13a1ad4dc731c5d360e1436ad83276c718a456dee3285d26737ae41c56f",
+    "triangles_before": 8112, "triangles_after": 998, "previous_runtime_triangles": 1966, "live_triangle_limit_exclusive": 1000, "geometry_revision": "sub1k_continuous_v005",
+    "shared_geometry_sha256": "701e9a601d7a4269efe8e5c48994c3be4c4cd58b3d5ed3ad2133ef426d5b940b",
+    "skins": 1, "skinned_meshes": 11, "surfaces": 23, "bones": 32, "forward_godot": "-Z",
     "combat_clips_imported": ["crt_idle", "crt_move", "crt_attack", "crt_hurt", "crt_death", "crt_death_unpowered"], "death_clip_imported": true
   },
   "derived_from": {"asset_id": "ENM-CRT-LASHER", "version": "v007", "sha256": "9b94f142fd280f984efeee845dfb5c074ba75b1cee0fbf7b069f0602088d8790"},
   "runtime_screen": "res://assets/shaders/crt_pair_screen.gdshader",
   "runtime_death": {"asset_id": "VFX-CRT-LASHER-BREAK-3D", "body_clips": ["crt_death", "crt_death_unpowered"], "clip": "break", "prefab": "res://assets/art/vfx/combat_3d/vfx_crt_lasher_break_root_top3d.tscn", "path": "res://assets/art/enemies/normal_enemy_3d/crt_lasher/components/enm_crt_lasher_death.glb", "sha256": "e99358a942e9333f5a8cb36f26144b0d2e6d46773532b98e890463c0309d9048", "fragments": 6, "break_frame": 138, "only_when_powered": true, "palette_override": "res://assets/shaders/crt_pair_break_palette.gdshader"},
-  "screen_atlas": {"path": "crt_shooter_yellow.png", "sha256": "1e3e65a53ebbe4738e284ef9ff08491bc5bbf67fa96b56da88e025743f127123", "packed": true, "uv": "ScreenUV", "runtime_uv": "UV2", "runtime_size": [960, 540], "grid": [4,3], "slots": {"idle": 0, "blink": 1, "signal_loss": 2, "off": 3, "charge": 4, "fire": 5}},
+  "screen_atlas": {"path": "crt_shooter_yellow.png", "sha256": "1e3e65a53ebbe4738e284ef9ff08491bc5bbf67fa96b56da88e025743f127123", "source_size": [1920, 1080], "packed": true, "uv": "ScreenUV", "runtime_uv": "UV2", "runtime_path": "res://assets/art/enemies/normal_enemy_3d/crt_shooter/components/enm_crt_shooter_wake_crt_shooter_yellow.png", "runtime_sha256": "f857989551eb2da847352a05047a6cef62d5cb9b5d0b73a40cf545bf012ee67d", "runtime_bytes": 17823, "runtime_size": [256, 256], "cell_size": [64, 85], "pad_bottom_px": 1, "grid": [4,3], "slots": {"idle": 0, "blink": 1, "signal_loss": 2, "off": 3, "charge": 4, "fire": 5}},
   "palette": {"path": "assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png", "packed": false, "uv": "PaletteUV"},
   "layout": {"root_bone": "Root", "screens": 1, "forward_blender": "-Y", "cables": 6, "cable_radius_scale": 1.0},
   "runtime_muzzle": {"node": "CRT_Shooter_Pupil", "bone": "Body", "consumer": "Enemy3D._fire_crt_shooter_round", "fallback": "previous computed origin", "changes_existing_projectile_asset": false},
   "death_debris": {"asset_id": "VFX-CRT-LASHER-BREAK-3D", "large": 4, "small": 2, "mesh_count": 6, "visibility_switch_frame": 138, "physics": false},
   "runtime": {"godot_prefab": null, "presentation_owner": "src/enemy3d/EnemyAvatar3D.gd", "wake_integrated": true, "spawn_enabled": true, "spawn_routes": ["expedition_00", "interferer_b_recruit"], "random_spawn_pool": false, "damage_logic": true, "verification": ["verify_crt_wake", "verify_expedition_level00_flow"]},
-  "ledger_registration": {"domain": "enemies", "row": 72, "ledger_revision": "v0.1.67", "workbook_asset_version": "v003", "pending_asset_version": "v004", "status": "runtime_version_update_pending", "pending_reason": "workbook_edit_not_verified_lossless"}
+  "ledger_registration": {"domain": "enemies", "row": 72, "ledger_revision": "v0.1.67", "workbook_asset_version": "v003", "pending_asset_version": "v005", "status": "runtime_version_update_pending", "pending_reason": "workbook_edit_not_verified_lossless"}
 }

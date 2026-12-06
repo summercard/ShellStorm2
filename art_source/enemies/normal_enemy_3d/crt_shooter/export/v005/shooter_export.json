@@ -1,0 +1,15 @@
+{
+  "role": "optimized",
+  "kind": "shooter",
+  "blend_sha256": "cbf764774677373d6c3267f1dbb484aedd988ff04374068c01e0e1a2cbcde77a",
+  "glb": "enm_crt_shooter_wake.glb",
+  "glb_sha256": "ff8af13a1ad4dc731c5d360e1436ad83276c718a456dee3285d26737ae41c56f",
+  "glb_bytes": 712848,
+  "triangles": 998,
+  "bones": 32,
+  "meshes": 11,
+  "surfaces": 23,
+  "sampling_hz": 96,
+  "from_reopened_permanent_master": true,
+  "atlas_sha256": "f857989551eb2da847352a05047a6cef62d5cb9b5d0b73a40cf545bf012ee67d"
+}
