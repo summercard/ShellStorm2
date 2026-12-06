@@ -4,6 +4,8 @@
 
 - ENCOUNTER-EVENT / WORLD-PLAN · [踩点触发新增矩形盒 `shape:"box"`](development/2026-12-04_encounter_trigger_box_shape.md)：原三种形状各缺一角（`door_entries` 被门绑死、`circle` 贴墙可绕、`band` 只能横贯整房），新增 `center_m`（房间局部米）+ `size_m`（每边 1—60 m）的矩形触发区，位置任意且不可绕过。中心只认 `center_m`，`offset_m` 在 box 上改判报错键（两套中心并存会让「哪个生效」说不清），反向亦拦 `center_m`/`size_m` 写错形状。`opposite_entry` 放宽到 box 但**强制**显式 `spawn_origin_port_id`（矩形不含门信息，缺它时远端域为空、一只怪不出且不报错）。`verify_encounter_trigger_box` 退出 0、20 条断言，判定与入口口径均直调运行时真身。远征01 五个限时房仍是 `door_entries`，本次不改；无编辑器摆框工具。
 
+- WEAPON-COMBAT / VFX-POOL · [豌豆手枪子弹与命中同步放大](development/CHANGELOG.md#2026-12-06--豌豆手枪子弹与命中同步放大)：弹体和判定球线性尺寸 +30%，标准弹半径 `0.216 → 0.2808 m`，圆形面片、其他枪和战斗数值不变。专项入口 `verify_bullet_vfx_profiles`、`verify_bullet_aim_alignment`、`verify_crosshair_billboard`；模块仍为 `partial`。
+
 - WEAPON-COMBAT / WORLD-LOOT · [出厂枪维持豌豆手枪 + 射速 ×2 / 弹匣 20](development/2026-12-03_starting_weapon_pistol_rate_mag.md)：当日先换初始步枪、随即按业主要求换回，`DEFAULT_STARTING_GUN_ID` 与开场剧本 `scene.spawn_item` 两处同改回 `bp_pistol`；同时 `fire_rate` 2.3 → **4.6**、`magazine_size` 10 → **20**（打空时长与单匣周期逐值不变，带标准弹 DPS 75.9 → **151.8**）。出场枪契约、新档交接、开场剧情、命运移速、弹药两套共 7 个验收同步，并顺带修掉一条因函数重构而假红的门策略源码守卫与「命运槽 8 vs 4」的长期假红。
 
 - ASSET-PIPELINE / ENEMY-AI · [NPC 与怪物骨骼蒙皮硬规则](16.1_角色美术制作与动作导入流程.md#npc-与怪物骨骼蒙皮硬规则)：双母版，Godot 本体只走骨骼与蒙皮。

@@ -12,7 +12,7 @@ extends Node
 ##   B. 弹道方向由「枪口 → 准星点」解算，射线穿过准星（世界误差 < 1mm）；
 ##   C. 同一发在相机屏幕上穿准星（< 1px @1920×1080）；内建反向对照证明旧口径会偏 40px 以上；
 ##   D. `Projectile3D` 碰撞半径 = 0.12 × 视觉倍率，覆盖枪身档位 / 气球弹 / 命运缩放 / 敌弹倍率；
-##   E. 防假绿哨兵（样本数下限）。
+##   E. 真枪发射：新增加的擦边距离内命中，界外不命中。
 ##
 ## 判据：`BULLET_AIM_ALIGNMENT_OK` 行 + ERROR 计数（不看裸退出码）。
 ## 只做几何与数学，不读 viewport 纹理 ⇒ 可安全 headless 运行。
@@ -77,6 +77,7 @@ func _ready() -> void:
 	_check_legacy_off_axis_reference(player, weapon, camera)
 	_check_collision_follows_visual()
 	await _check_enemy_graze(stage)
+	await _check_pistol_hit_boundary(stage, player, weapon)
 
 	_report()
 
@@ -180,7 +181,7 @@ func _check_legacy_off_axis_reference(
 func _check_collision_follows_visual() -> void:
 	var cases := [
 		{"label": "中性档", "config": {}, "expected": 0.12},
-		{"label": "手枪 ×1.8", "config": {"gun_bullet_geometry": {"scale": 1.8}}, "expected": 0.216},
+		{"label": "豌豆手枪 ×2.34", "config": {"gun_bullet_geometry": {"scale": 2.34}}, "expected": 0.2808},
 		{"label": "霰弹 ×2.0", "config": {"gun_bullet_geometry": {"scale": 2.0}}, "expected": 0.24},
 		{"label": "榴弹 ×1.55", "config": {"gun_bullet_geometry": {"scale": 1.55}}, "expected": 0.186},
 		{"label": "气球弹 ×1.55", "config": {"tags": ["balloon"]}, "expected": 0.186},
@@ -247,17 +248,55 @@ func _check_enemy_graze(stage: Node3D) -> void:
 		_samples += 1
 
 
+## 局部目标半径 0.50 m；计入原有 0.08 m 对敌擦边，旧/新边界分别为 0.796/0.8608 m。
+func _check_pistol_hit_boundary(stage: Node3D, player: Player3D, weapon: WeaponModel3D) -> void:
+	stage.add_child(ProjectilePool3D.new())
+	var spawned: Array[Projectile3D] = []
+	var capture := func(shot: Projectile3D) -> void: spawned.append(shot)
+	weapon.projectile_spawned.connect(capture)
+	for sample in [{"offset_m": 0.825, "hit": true}, {"offset_m": 0.89, "hit": false}]:
+		var offset_m := float(sample["offset_m"])
+		spawned.clear()
+		var fired := weapon.try_fire(Vector3.FORWARD, player)
+		_expect(fired and spawned.size() == 1, "豌豆手枪边界检查需要真实发射一枚标准弹")
+		if not fired or spawned.size() != 1:
+			break
+		var shot := spawned[0]
+		var shot_damage := shot.damage
+		var enemy := GrazeTarget.new()
+		enemy.collision_layer = 4
+		var volume := CollisionShape3D.new()
+		var sphere := SphereShape3D.new()
+		sphere.radius = 0.5
+		volume.shape = sphere
+		enemy.add_child(volume)
+		# 相对这发真实弹道布靶，避免手枪的原有散布把靶推入或推离边界。
+		var side := shot.direction.cross(Vector3.UP).normalized()
+		enemy.position = stage.to_local(shot.global_position + shot.direction * 4.0 + side * offset_m)
+		stage.add_child(enemy)
+		for frame in range(32):
+			await get_tree().physics_frame
+		var expected_hp := 100 - shot_damage if bool(sample["hit"]) else 100
+		_expect(enemy.current_hp == expected_hp,
+			"豌豆手枪弹道侧距 %.3f m：目标 HP 期望 %d，实测 %d" % [offset_m, expected_hp, enemy.current_hp])
+		_samples += 1
+		enemy.free()
+		if is_instance_valid(shot):
+			shot.cancel()
+	weapon.projectile_spawned.disconnect(capture)
+
+
 func _expect(condition: bool, message: String) -> void:
 	if not condition:
 		_failures.append(message)
 
 
 func _report() -> void:
-	# 防假绿：2 个高度断言 + 1 个枪口高度 + 3 组 × 3 条对齐 + 1 反向对照 + 7 碰撞用例 = 20。
-	if _samples < 18:
-		_failures.append("防假绿哨兵：样本数只有 %d，期望 >= 18" % _samples)
+	# 对齐、碰撞半径、四条擦边通道与两条手枪实弹边界均须跑完。
+	if _samples < 26:
+		_failures.append("防假绿哨兵：样本数只有 %d，期望 >= 26" % _samples)
 	if _failures.is_empty():
-		print("BULLET_AIM_ALIGNMENT_OK: crosshair-height / ballistic-through-crosshair / screen-projection / collision-follows-visual pass (samples=%d)" % _samples)
+		print("BULLET_AIM_ALIGNMENT_OK: crosshair-height / ballistic-through-crosshair / screen-projection / collision-follows-visual / pistol-hit-boundary pass (samples=%d)" % _samples)
 	else:
 		for failure in _failures:
 			push_error(failure)
