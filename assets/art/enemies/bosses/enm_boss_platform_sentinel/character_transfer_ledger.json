@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "asset_id": "ENM-BOSS-PLATFORM-SENTINEL-3D",
-  "version": "v001",
-  "classification": "replacement",
+  "version": "v002",
+  "classification": "version_increment",
   "fps": 30,
   "frame_origin": 1,
   "components": [
     {
       "asset_id": "ENM-BOSS-PLATFORM-SENTINEL-DISPLAY-TILE-5M",
       "slug": "display_tile_5m",
-      "source_blend": "art_source/enemies/bosses/enm_boss_platform_sentinel/source/v001/component_packages/display_tile_5m/enm_platform_sentinel_display_tile_5m_source_v001.blend",
-      "source_sha256": "e80bf8b9f09b2ffaa6005d309d3def2e7492b1da19b3e2679b74f1d9d0668c93",
+      "source_blend": "art_source/enemies/bosses/enm_boss_platform_sentinel/source/v002/component_packages/display_tile_5m/enm_platform_sentinel_display_tile_5m_source_v002.blend",
+      "source_sha256": "377795820c3e0d4ded4d2a46f2071b6c21bf273067a00282847e76df348b848e",
       "glb": "assets/art/enemies/bosses/enm_boss_platform_sentinel/components/display_tile_5m/display_tile_5m_visual_top3d.glb",
-      "sha256": "3d41034699aa8d14af6bfe5dd72ab564db6a4df280cb84676545af017e09c550",
+      "sha256": "51670f518dcb7c9ac41445733c8bb18122f4dcd3e0ead0601f735ecb78718003",
       "clips": [],
       "bone_count": 0,
       "skeleton_signature": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -22,15 +22,19 @@
         "display_tile_5m__Screen_Emissive",
         "ROOT_display_tile_5m"
       ],
-      "prefab": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/display_tile_5m/display_tile_5m_root_top3d.tscn"
+      "prefab": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/display_tile_5m/display_tile_5m_root_top3d.tscn",
+      "version": "v002",
+      "triangles": 618,
+      "previous_triangles": 1342,
+      "runtime_instances": 24
     },
     {
       "asset_id": "ENM-BOSS-PLATFORM-SENTINEL-DISPLAY-COMMAND-5M",
       "slug": "display_command_5m",
-      "source_blend": "art_source/enemies/bosses/enm_boss_platform_sentinel/source/v001/component_packages/display_command_5m/enm_platform_sentinel_display_command_5m_source_v001.blend",
-      "source_sha256": "ca2289f80403f67ff5d3dba521481a43e1a2a21670c08384d2c167fd1dd44420",
+      "source_blend": "art_source/enemies/bosses/enm_boss_platform_sentinel/source/v002/component_packages/display_command_5m/enm_platform_sentinel_display_command_5m_source_v002.blend",
+      "source_sha256": "76fa59cbee5f6699cd2a181024b0577dd4f983dc40171a92f51e0b8d2ac95642",
       "glb": "assets/art/enemies/bosses/enm_boss_platform_sentinel/components/display_command_5m/display_command_5m_visual_top3d.glb",
-      "sha256": "3099f1ab0871cdfee92784934544210642f3552d014bcfc02aa1942d412d8ce0",
+      "sha256": "b54fccf783274cd7209d40935348985731da27a9a48dae585f2b9694eecfc9cb",
       "clips": [],
       "bone_count": 0,
       "skeleton_signature": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -40,15 +44,19 @@
         "display_command_5m__Screen_Emissive",
         "ROOT_display_command_5m"
       ],
-      "prefab": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/display_command_5m/display_command_5m_root_top3d.tscn"
+      "prefab": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/display_command_5m/display_command_5m_root_top3d.tscn",
+      "version": "v002",
+      "triangles": 794,
+      "previous_triangles": 1694,
+      "runtime_instances": 1
     },
     {
       "asset_id": "ENM-BOSS-PLATFORM-SENTINEL-REACTOR-FASCIA-5M",
       "slug": "reactor_fascia_5m",
-      "source_blend": "art_source/enemies/bosses/enm_boss_platform_sentinel/source/v001/component_packages/reactor_fascia_5m/enm_platform_sentinel_reactor_fascia_5m_source_v001.blend",
-      "source_sha256": "7ce3ea23369bc96601785150b34d89aa6baa629cd61e76e7f4e47630d629d5bc",
+      "source_blend": "art_source/enemies/bosses/enm_boss_platform_sentinel/source/v002/component_packages/reactor_fascia_5m/enm_platform_sentinel_reactor_fascia_5m_source_v002.blend",
+      "source_sha256": "3d3798ee27421420c64887e61bb1aeb86ab31245b137ffcff03416a0b8dd0b22",
       "glb": "assets/art/enemies/bosses/enm_boss_platform_sentinel/components/reactor_fascia_5m/reactor_fascia_5m_visual_top3d.glb",
-      "sha256": "a34718ef9839e06f23e8e8890edf064f0fa375a193a32688c9970f2667d363b9",
+      "sha256": "7b71994df316a33b6d1552a22a2e3a8b334369f2c7527c74ff2448550d3cbf94",
       "clips": [],
       "bone_count": 0,
       "skeleton_signature": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -58,7 +66,11 @@
         "reactor_fascia_5m__Steel structure",
         "ROOT_reactor_fascia_5m"
       ],
-      "prefab": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/reactor_fascia_5m/reactor_fascia_5m_root_top3d.tscn"
+      "prefab": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/reactor_fascia_5m/reactor_fascia_5m_root_top3d.tscn",
+      "version": "v002",
+      "triangles": 5336,
+      "previous_triangles": 19448,
+      "runtime_instances": 20
     },
     {
       "asset_id": "ENM-BOSS-PLATFORM-SENTINEL-GUARDRAIL-5M",
@@ -75,15 +87,16 @@
         "guardrail_5m__Post indicators_Emissive",
         "ROOT_guardrail_5m"
       ],
-      "prefab": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/guardrail_5m/guardrail_5m_root_top3d.tscn"
+      "prefab": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/guardrail_5m/guardrail_5m_root_top3d.tscn",
+      "version": "v001"
     },
     {
       "asset_id": "ENM-BOSS-PLATFORM-SENTINEL-CORNER-BEACON",
       "slug": "corner_beacon",
-      "source_blend": "art_source/enemies/bosses/enm_boss_platform_sentinel/source/v001/component_packages/corner_beacon/enm_platform_sentinel_corner_beacon_source_v001.blend",
-      "source_sha256": "da110cf10ac9f8bb0b032b4d95727f48dba451891259e14855b815faa12fd064",
+      "source_blend": "art_source/enemies/bosses/enm_boss_platform_sentinel/source/v002/component_packages/corner_beacon/enm_platform_sentinel_corner_beacon_source_v002.blend",
+      "source_sha256": "1825d8c9dfe1b4c8afbb61bff5d4d3f71eea1b573a00eddbabd0c270d5772775",
       "glb": "assets/art/enemies/bosses/enm_boss_platform_sentinel/components/corner_beacon/corner_beacon_visual_top3d.glb",
-      "sha256": "ae7c84edadcf456b3ff5652d4fe58bb0a3c7dcbd9dfd7b107a13398a5e185e2e",
+      "sha256": "640e75de7c64cb830aedec385fdfb1b68b04b4d4ce8fdc1a8cd4b7cc2722fdba",
       "clips": [],
       "bone_count": 0,
       "skeleton_signature": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -92,15 +105,19 @@
         "corner_beacon__Tower lamp_Emissive",
         "ROOT_corner_beacon"
       ],
-      "prefab": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/corner_beacon/corner_beacon_root_top3d.tscn"
+      "prefab": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/corner_beacon/corner_beacon_root_top3d.tscn",
+      "version": "v002",
+      "triangles": 952,
+      "previous_triangles": 2096,
+      "runtime_instances": 4
     },
     {
       "asset_id": "ENM-BOSS-PLATFORM-SENTINEL-DECK-GIRDER-5M",
       "slug": "deck_girder_5m",
-      "source_blend": "art_source/enemies/bosses/enm_boss_platform_sentinel/source/v001/component_packages/deck_girder_5m/enm_platform_sentinel_deck_girder_5m_source_v001.blend",
-      "source_sha256": "f88b8bb00f64aaf0dd9f82ebd18029365e29214bd5ba02be8a80e98b74e1669d",
+      "source_blend": "art_source/enemies/bosses/enm_boss_platform_sentinel/source/v002/component_packages/deck_girder_5m/enm_platform_sentinel_deck_girder_5m_source_v002.blend",
+      "source_sha256": "977b90b225f968a8a44ddc1ba0bb2a8334a7cb89c1d14a4a102430123e1cee14",
       "glb": "assets/art/enemies/bosses/enm_boss_platform_sentinel/components/deck_girder_5m/deck_girder_5m_visual_top3d.glb",
-      "sha256": "25afa20ef58b6ffcd830fdf008b8dea1da8b1e59e914c3ef49186d0d43e6b20f",
+      "sha256": "18543ddc07f2ded9b13e4fd55f910d8a2b5acd36e0d4ad85739231e3926e8bb2",
       "clips": [],
       "bone_count": 0,
       "skeleton_signature": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -116,15 +133,19 @@
         "deck_girder_5m__Sector_04_cage_Emissive",
         "ROOT_deck_girder_5m"
       ],
-      "prefab": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/deck_girder_5m/deck_girder_5m_root_top3d.tscn"
+      "prefab": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/deck_girder_5m/deck_girder_5m_root_top3d.tscn",
+      "version": "v002",
+      "triangles": 3768,
+      "previous_triangles": 8596,
+      "runtime_instances": 25
     },
     {
       "asset_id": "ENM-BOSS-PLATFORM-SENTINEL-KEEL-CRADLE-5M",
       "slug": "keel_cradle_5m",
-      "source_blend": "art_source/enemies/bosses/enm_boss_platform_sentinel/source/v001/component_packages/keel_cradle_5m/enm_platform_sentinel_keel_cradle_5m_source_v001.blend",
-      "source_sha256": "0669b669dfbabfb6c4678fa50ce9a184aba8ceed00279105026a71e4d03660fd",
+      "source_blend": "art_source/enemies/bosses/enm_boss_platform_sentinel/source/v002/component_packages/keel_cradle_5m/enm_platform_sentinel_keel_cradle_5m_source_v002.blend",
+      "source_sha256": "099779f3e54577f0f86ea8138b3d9cbc323c18abdbfa7242be9fb268c47486d5",
       "glb": "assets/art/enemies/bosses/enm_boss_platform_sentinel/components/keel_cradle_5m/keel_cradle_5m_visual_top3d.glb",
-      "sha256": "239c19ea1883134cebb10b2a11970c11c96b3a06c1cdff0a364e3ed10b47c16a",
+      "sha256": "6f3410b003e7da8ac3d383a7b568e4027248275c299e1448c0a66703e8723da2",
       "clips": [],
       "bone_count": 0,
       "skeleton_signature": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -139,15 +160,19 @@
         "keel_cradle_5m__Sector_04_keel_Emissive",
         "ROOT_keel_cradle_5m"
       ],
-      "prefab": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/keel_cradle_5m/keel_cradle_5m_root_top3d.tscn"
+      "prefab": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/keel_cradle_5m/keel_cradle_5m_root_top3d.tscn",
+      "version": "v002",
+      "triangles": 1304,
+      "previous_triangles": 2720,
+      "runtime_instances": 9
     },
     {
       "asset_id": "ENM-BOSS-PLATFORM-SENTINEL-ARTICULATED-GRAPPLE",
       "slug": "articulated_grapple",
-      "source_blend": "art_source/enemies/bosses/enm_boss_platform_sentinel/source/v001/component_packages/articulated_grapple/enm_platform_sentinel_articulated_grapple_source_v001.blend",
-      "source_sha256": "e83ff4865e187cb1091fd182c36468dc02a3dd5f393906bc9cb48e8c8d8622b4",
+      "source_blend": "art_source/enemies/bosses/enm_boss_platform_sentinel/source/v002/component_packages/articulated_grapple/enm_platform_sentinel_articulated_grapple_source_v002.blend",
+      "source_sha256": "ce5e43c9b37420e2325655432890f08df63b2739029a660087c613bdbe6b3da6",
       "glb": "assets/art/enemies/bosses/enm_boss_platform_sentinel/components/articulated_grapple/articulated_grapple_visual_top3d.glb",
-      "sha256": "e800b3d499fd1b5c0d4475e9d0a13b9531df26a001fe48fd748305a41a619ce7",
+      "sha256": "7e0a95e84d5643f8b7eeed1719569bd943d199f1f3ef484d5ab83ee89796895b",
       "clips": [
         {
           "clip_id": "activate_grapple",
@@ -302,15 +327,22 @@
         "RIG_articulated_grapple",
         "ROOT_articulated_grapple"
       ],
-      "prefab": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/articulated_grapple/articulated_grapple_root_top3d.tscn"
+      "prefab": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/articulated_grapple/articulated_grapple_root_top3d.tscn",
+      "version": "v002",
+      "action_source_blend": "art_source/enemies/bosses/enm_boss_platform_sentinel/source/v001/enm_boss_platform_sentinel_animation_v001.blend",
+      "action_source_sha256": "c0a286975637a07253e99bd647f296fbd04fefa73b48e6d92535eaa3048a7de1",
+      "animation_origin": "v001 clips, bones and inverse bind data preserved byte for byte",
+      "triangles": 22380,
+      "previous_triangles": 70460,
+      "runtime_instances": 4
     },
     {
       "asset_id": "ENM-BOSS-PLATFORM-SENTINEL-PERIMETER-SENTRY",
       "slug": "perimeter_sentry",
-      "source_blend": "art_source/enemies/bosses/enm_boss_platform_sentinel/source/v001/component_packages/perimeter_sentry/enm_platform_sentinel_perimeter_sentry_source_v001.blend",
-      "source_sha256": "ceaf561b812210107b8343cc01f3378e1a7dfb544ed9dcf33aa59022a67de115",
+      "source_blend": "art_source/enemies/bosses/enm_boss_platform_sentinel/source/v002/component_packages/perimeter_sentry/enm_platform_sentinel_perimeter_sentry_source_v002.blend",
+      "source_sha256": "dde99050cd34d8422f2d4814b7d0f31067d3c72d5becab607dfe555c57e8b403",
       "glb": "assets/art/enemies/bosses/enm_boss_platform_sentinel/components/perimeter_sentry/perimeter_sentry_visual_top3d.glb",
-      "sha256": "a377774b3d1e03b408f6aa472b649c23bbbdbdb397819dabd85430487954e80b",
+      "sha256": "d1540e3ef480882a3d98205dbbaa286cc6b0a0943dd5d0608ee65ad4324e728b",
       "clips": [
         {
           "clip_id": "activate_sentry",
@@ -435,7 +467,14 @@
         "RIG_perimeter_sentry",
         "ROOT_perimeter_sentry"
       ],
-      "prefab": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/perimeter_sentry/perimeter_sentry_root_top3d.tscn"
+      "prefab": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/perimeter_sentry/perimeter_sentry_root_top3d.tscn",
+      "version": "v002",
+      "action_source_blend": "art_source/enemies/bosses/enm_boss_platform_sentinel/source/v001/enm_boss_platform_sentinel_animation_v001.blend",
+      "action_source_sha256": "c0a286975637a07253e99bd647f296fbd04fefa73b48e6d92535eaa3048a7de1",
+      "animation_origin": "v001 clips, bones and inverse bind data preserved byte for byte",
+      "triangles": 14531,
+      "previous_triangles": 39404,
+      "runtime_instances": 16
     }
   ],
   "source_sha256": {
@@ -445,27 +484,27 @@
   "files": [
     {
       "path": "assets/art/enemies/bosses/enm_boss_platform_sentinel/components/display_tile_5m/display_tile_5m_visual_top3d.glb",
-      "sha256": "3d41034699aa8d14af6bfe5dd72ab564db6a4df280cb84676545af017e09c550"
+      "sha256": "51670f518dcb7c9ac41445733c8bb18122f4dcd3e0ead0601f735ecb78718003"
     },
     {
       "path": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/display_tile_5m/display_tile_5m_root_top3d.tscn",
-      "sha256": "b20d5b6f125d8ef75bf9e72ffd7bc13f3bd64328bbe5ebd91ed20fe58546d7a5"
+      "sha256": "477b6ddd9e09458cc826ad7f4cddb03f7da2a4c5c568263e2577fcfcf8b303ce"
     },
     {
       "path": "assets/art/enemies/bosses/enm_boss_platform_sentinel/components/display_command_5m/display_command_5m_visual_top3d.glb",
-      "sha256": "3099f1ab0871cdfee92784934544210642f3552d014bcfc02aa1942d412d8ce0"
+      "sha256": "b54fccf783274cd7209d40935348985731da27a9a48dae585f2b9694eecfc9cb"
     },
     {
       "path": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/display_command_5m/display_command_5m_root_top3d.tscn",
-      "sha256": "2c86df7e0d7f261d9c498bc0947e4c34a769ca8645b5600f0a832ae18e1e3165"
+      "sha256": "f32d85028c2e319d601b6fb6b186e6791b60e658060658dc3f5e8786d273661c"
     },
     {
       "path": "assets/art/enemies/bosses/enm_boss_platform_sentinel/components/reactor_fascia_5m/reactor_fascia_5m_visual_top3d.glb",
-      "sha256": "a34718ef9839e06f23e8e8890edf064f0fa375a193a32688c9970f2667d363b9"
+      "sha256": "7b71994df316a33b6d1552a22a2e3a8b334369f2c7527c74ff2448550d3cbf94"
     },
     {
       "path": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/reactor_fascia_5m/reactor_fascia_5m_root_top3d.tscn",
-      "sha256": "ac023818fbf283b77f29fa41eba5fe627ccc5a77d8b8f1ea8d3f406c29f07adb"
+      "sha256": "5f33b7fd8314bd0ccb96711d8baf604f6b4792ee61e9337926c34cf533213a82"
     },
     {
       "path": "assets/art/enemies/bosses/enm_boss_platform_sentinel/components/guardrail_5m/guardrail_5m_visual_top3d.glb",
@@ -477,47 +516,47 @@
     },
     {
       "path": "assets/art/enemies/bosses/enm_boss_platform_sentinel/components/corner_beacon/corner_beacon_visual_top3d.glb",
-      "sha256": "ae7c84edadcf456b3ff5652d4fe58bb0a3c7dcbd9dfd7b107a13398a5e185e2e"
+      "sha256": "640e75de7c64cb830aedec385fdfb1b68b04b4d4ce8fdc1a8cd4b7cc2722fdba"
     },
     {
       "path": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/corner_beacon/corner_beacon_root_top3d.tscn",
-      "sha256": "d64b190fff54cf92ef489d2f3a1ab914abd630d3bc58ddbf283d94453c929bf4"
+      "sha256": "64fcb6fa4fea7aad88895732893df897be10179abdbc5c29cc490d7e86fa4ae5"
     },
     {
       "path": "assets/art/enemies/bosses/enm_boss_platform_sentinel/components/deck_girder_5m/deck_girder_5m_visual_top3d.glb",
-      "sha256": "25afa20ef58b6ffcd830fdf008b8dea1da8b1e59e914c3ef49186d0d43e6b20f"
+      "sha256": "18543ddc07f2ded9b13e4fd55f910d8a2b5acd36e0d4ad85739231e3926e8bb2"
     },
     {
       "path": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/deck_girder_5m/deck_girder_5m_root_top3d.tscn",
-      "sha256": "aaf848ef79a193044a0f754793482fc47c34eadeb257eaf6e6cab3a392417ad5"
+      "sha256": "21ea00967e93feca2c5115b61a8fdc0ad67bd949e41ddf60e7c6cfb42ac31cdd"
     },
     {
       "path": "assets/art/enemies/bosses/enm_boss_platform_sentinel/components/keel_cradle_5m/keel_cradle_5m_visual_top3d.glb",
-      "sha256": "239c19ea1883134cebb10b2a11970c11c96b3a06c1cdff0a364e3ed10b47c16a"
+      "sha256": "6f3410b003e7da8ac3d383a7b568e4027248275c299e1448c0a66703e8723da2"
     },
     {
       "path": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/keel_cradle_5m/keel_cradle_5m_root_top3d.tscn",
-      "sha256": "bdcaacaefb03c1b51bafdadd9b2fd6ee5cfb56637a504ef8bedfd8706493750d"
+      "sha256": "ff1810cbe0c04dd8a25a25296da6f74e3ebfb7ac8d509e074ca17434b098c057"
     },
     {
       "path": "assets/art/enemies/bosses/enm_boss_platform_sentinel/components/articulated_grapple/articulated_grapple_visual_top3d.glb",
-      "sha256": "e800b3d499fd1b5c0d4475e9d0a13b9531df26a001fe48fd748305a41a619ce7"
+      "sha256": "7e0a95e84d5643f8b7eeed1719569bd943d199f1f3ef484d5ab83ee89796895b"
     },
     {
       "path": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/articulated_grapple/articulated_grapple_root_top3d.tscn",
-      "sha256": "462524feaaa7394689d6046b3a0eafc058f182cdfe37fa61a60a78857e35518d"
+      "sha256": "c1d541b0c2f3ba1d3f62c9fb7e8071334dc892acf47fe422fe23a07b63e0674f"
     },
     {
       "path": "assets/art/enemies/bosses/enm_boss_platform_sentinel/components/perimeter_sentry/perimeter_sentry_visual_top3d.glb",
-      "sha256": "a377774b3d1e03b408f6aa472b649c23bbbdbdb397819dabd85430487954e80b"
+      "sha256": "d1540e3ef480882a3d98205dbbaa286cc6b0a0943dd5d0608ee65ad4324e728b"
     },
     {
       "path": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/perimeter_sentry/perimeter_sentry_root_top3d.tscn",
-      "sha256": "0f55609b91291a2fb76affa7d430979c13dc9f138360d42912616f670bd4d0e5"
+      "sha256": "52a624bbcdceab90500c7a25b00b93ca926e1338ec45a23e150448a1c879f95a"
     },
     {
       "path": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/enm_boss_platform_sentinel_root_top3d.tscn",
-      "sha256": "44030968b6ba7ee925fa03d7ecca4ac146fae087baca7976cf3d3715f4aa455a"
+      "sha256": "2ea1f4772c7b711b5bb2b6b785726a5c35762de71268171cfba14e6290696e23"
     },
     {
       "path": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/screen_atlas.png",
@@ -529,7 +568,7 @@
     },
     {
       "path": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/room_alloy.gdshader",
-      "sha256": "f3577d904425c9380519a266dc1c5851072b8e44bedfdefff7f3838ab849155b"
+      "sha256": "5dc9a8b1ff6af5f44855609a8c63589c6e1ece79a0e0dc298a75d7e1fd2d7d05"
     },
     {
       "path": "assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/screen.gdshader",
@@ -602,9 +641,9 @@
   },
   "embedded_texture_count": 0,
   "duplicate_gate": {
-    "classification": "replacement",
+    "classification": "version_increment",
     "passed": true,
-    "report": "I:\\工作项目\\shellstrom2\\ShellStorm2-work\\sessions\\asset_guard\\ENM-BOSS-PLATFORM-SENTINEL-3D_enm_boss_platform_sentinel.json",
+    "report": "/Users/zyq/work/ShellStorm2-work/sessions/asset_guard/ENM-BOSS-PLATFORM-SENTINEL-3D_enm_boss_platform_sentinel.json",
     "same_asset_id_count": 0,
     "identical_registered_file_count": 0
   }

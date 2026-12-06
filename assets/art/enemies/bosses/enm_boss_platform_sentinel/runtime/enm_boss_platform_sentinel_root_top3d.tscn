@@ -9,7 +9,7 @@
 
 [node name="PlatformSentinel" type="Node3D"]
 metadata/asset_id = "ENM-BOSS-PLATFORM-SENTINEL-3D"
-metadata/asset_version = "v001"
+metadata/asset_version = "v002"
 
 [node name="Tile_01_01" type="Node3D" parent="."]
 position = Vector3(-10, 0, 10)

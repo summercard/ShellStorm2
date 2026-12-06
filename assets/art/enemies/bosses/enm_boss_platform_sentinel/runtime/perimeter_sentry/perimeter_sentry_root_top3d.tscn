@@ -7,6 +7,6 @@
 [node name="perimeter_sentry" type="Node3D"]
 script = ExtResource("2_unit")
 metadata/asset_id = "ENM-BOSS-PLATFORM-SENTINEL-PERIMETER-SENTRY"
-metadata/asset_version = "v001"
+metadata/asset_version = "v002"
 
 [node name="Visual" parent="." instance=ExtResource("1_visual")]

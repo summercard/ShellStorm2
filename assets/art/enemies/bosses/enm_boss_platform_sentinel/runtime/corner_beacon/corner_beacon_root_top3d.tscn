@@ -4,6 +4,6 @@
 
 [node name="corner_beacon" type="Node3D"]
 metadata/asset_id = "ENM-BOSS-PLATFORM-SENTINEL-CORNER-BEACON"
-metadata/asset_version = "v001"
+metadata/asset_version = "v002"
 
 [node name="Visual" parent="." instance=ExtResource("1_visual")]

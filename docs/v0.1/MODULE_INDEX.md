@@ -96,6 +96,8 @@
 
 - ENEMY-AI / NARRATIVE-TRIGGER / VFX-POOL：[僵尸表现、炸弹果与剧情停战](development/2026-11-20_enemy_narrative_hold.md)。胖子移除外挂红点，小僵尸抬头，绿滩受光；炸弹果速度与步频翻倍，强化生命 ×4。验证结果与边界见开发记录。
 
+- BOSS-STAGES / ASSET-PIPELINE · [武装平台八组件减面正式接入](development/CHANGELOG.md#2026-12-05--武装平台八组件减面正式接入)。01／99 共用 v002 视觉资源，场景与战斗契约不变；几何接入已验证，完整流程及帧耗仍按各自门禁追踪。
+
 - BOSS-STAGES / WORLD-PLAN · [武装平台枪架屈伸与掌拍冲击](development/2026-11-20_platform_sentinel_live_motion.md)。01／99 共享表现修复，验收在动画帧完成后读枪口、连杆和镜头位移。
 - BOSS-STAGES / WORLD-PLAN · [武装平台错峰待机与分区掌拍](development/2026-11-20_platform_sentinel_quadrants.md)。四臂分区及锁定攻势、整台索敌和更宽的机械臂受击体。
 - BOSS-STAGES / WORLD-PLAN / ASSET-PIPELINE · [武装平台独立武装与回程装配](development/2026-11-20_platform_sentinel_units.md)。01、99 共用四个独立大臂、十六个独立枪架、完整回程格栅节段以及齐射联动屏幕。
