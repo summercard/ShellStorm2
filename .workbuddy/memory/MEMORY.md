@@ -3,9 +3,10 @@
 > 跨会话硬结论；开发明细见 `.workbuddy/memory/<日期>.md` 与 `docs/v0.1/development/`。
 
 ## Git / 工作区
-- 当前开发分支是 `0.2`（跟踪 `origin/0.2`）；`0.1.2` 是旧发布分支，`main` 不用。先确认 `git branch --show-current`，再按 `git -c core.quotePath=false status --porcelain -uall` 看改动；完成以提交为准。
+- 当前开发分支是 `0.3`（2026-12-07 从 `0.2` 的最前端 `836197c3c` 切出并推送，跟踪 `origin/0.3`）；`0.2` 转为上一条开发线，`0.1.2` 是旧发布分支，`main` 不用。先确认 `git branch --show-current`，再按 `git -c core.quotePath=false status --porcelain -uall` 看改动；完成以提交为准。
 - 远端已有提交时通常按「提交 → fetch → rebase origin/<分支> → push」；但用户明确要求不合并时，不 fetch/rebase，直接从当前 HEAD 建分支并推送。
 - `*.import` 是 Godot 重导入产物，不入库；提交用 `git add -A -- . ':(exclude)**/*.import'`，不要用 checkout 洗掉。
+- **本机（macOS）没有安装 git-lfs**（无 `git lfs` 命令、无 `filter.lfs.*` 配置），而 `.gitattributes` 要求 `art_source/**/*.blend filter=lfs`。仓库里 `.blend` 存的是 132 字节 LFS 指针；本地工作区却是真实二进制，于是 status 长期显示 11 个 v001 `.blend`「已修改」且无法 checkout 恢复。**不要 `git add` 这些 `.blend`**：没有过滤器时 git 会把 2–5 MB 原始二进制直接写进历史，破坏 LFS 契约。要入库新 `.blend` 源必须在装了 git-lfs 的机器（Windows）上 `git lfs install` 后提交。
 - 只 pull 时：先 `git fetch --prune` 比对 `git rev-list --left-right --count HEAD...origin/<分支>`；本地 0 ahead 且远端改动与脏文件无交集就直接 `git merge --ff-only`，`.import` 脏文件保持原样。若被「untracked file would be overwritten」挡住（如 `.gd.uid`），先比对内容：一致就把本地副本挪到 `/tmp` 再合并。
 - `.workbuddy/` 除 `tmp/`、`backup/` 外入库；三处技能镜像需逐字一致。修改前备份到 `.workbuddy/backup/<日期>_<主题>/`，备份不入库。
 - Windows 推送前动态扫描本机代理端口，用 curl 验证 GitHub 返回 200；不要使用失效的固定代理端口。
