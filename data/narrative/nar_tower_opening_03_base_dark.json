@@ -3,18 +3,15 @@
   "schema_version": 1,
   "priority": 10,
   "trigger": {
-    "kind": "point",
-    "point_room": "facility",
-    "point_offset": [
-      10.0,
-      0.0,
-      -2.5
-    ],
-    "radius": 2.5,
-    "once": "run"
+    "kind": "manual"
   },
   "duration": 8.4,
-  "presentation": { "dialogue": { "mode": "A" }, "guidance_highlight": true },
+  "presentation": {
+    "dialogue": {
+      "mode": "A"
+    },
+    "guidance_highlight": true
+  },
   "cues": [
     {
       "at": 0.0,
@@ -59,5 +56,7 @@
       "at": 8.4,
       "do": "flow.end"
     }
-  ]
+  ],
+  "deprecated_by": "nar_main_000_mask_wake",
+  "deprecated_note": "开场已重制，本段不再自动播放；保留文件与目录登记只为旧档 narrative_history 解析。"
 }

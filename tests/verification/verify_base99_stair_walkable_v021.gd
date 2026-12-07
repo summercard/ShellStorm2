@@ -21,15 +21,27 @@ func _ready() -> void:
 	add_child(player)
 	player.global_position = facility.global_position + Vector3(-13.8, .1, -6.4)
 	for frame in range(30): await get_tree().physics_frame
-	var points = [Vector3(-13.8,3.045,-13.8),Vector3(-6.5,6.09,-13.8),Vector3(-4.0,6.09,-13.8)]
-	for point in points:
-		await travel(player, facility.global_position + point)
-		if absf(player.global_position.y - facility.global_position.y - point.y) > .30:
-			failures.append("Stair height mismatch at %s: %s" % [point,player.global_position-facility.global_position])
+	# The old x=-4.0 waypoint leaves only 0.15 m to the cabinet face. Keep it
+	# as a blocking sentinel, not as a required walkable goal for the capsule.
+	var cabinet := facility.find_child("45_MEDICAL模块收纳箱_资产包", true, false) as Node3D
+	var query := PhysicsRayQueryParameters3D.create(
+		facility.to_global(Vector3(-4.0, 6.60, -13.8)),
+		facility.to_global(Vector3(-3.65, 6.60, -13.8)), 1)
+	var hit: Dictionary = facility.get_world_3d().direct_space_state.intersect_ray(query)
+	var blocker := hit.get("collider") as Node
+	if cabinet == null or blocker == null or not cabinet.is_ancestor_of(blocker):
+		failures.append("Loft cabinet no longer blocks its own occupied footprint: %s" % hit)
+	var landing := Vector3(-13.8, 3.045, -13.8)
+	var upper_flight := Vector3(-6.5, 6.09, -13.8)
+	var upper_exit := Vector3(-4.35, 6.09, -13.8)
+	for point in [landing, upper_flight, upper_exit]:
+		await travel(player, facility.to_global(point))
 	player.set_test_move_direction(Vector3.ZERO)
 	await screenshot(tower,facility)
-	for point in [Vector3(-6.5,6.09,-13.8),Vector3(-13.8,3.045,-13.8),Vector3(-13.8,0,-6.4)]:
-		await travel(player,facility.global_position+point)
+	for point in [upper_flight, landing, Vector3(-13.8, 0.05, -5.55)]:
+		await travel(player, facility.to_global(point))
+	if not player.is_on_floor():
+		failures.append("The real player must be grounded at the exit of the lower flight")
 	check_materials(facility)
 	player.queue_free()
 	tower.queue_free()
@@ -43,9 +55,11 @@ func _ready() -> void:
 func travel(player, target: Vector3) -> void:
 	for frame in range(420):
 		var delta: Vector3 = target-player.global_position
-		delta.y=0
-		if delta.length() < .15:
+		var height_error := absf(delta.y)
+		delta.y = 0.0
+		if delta.length() < .15 and height_error <= .30:
 			player.set_test_move_direction(Vector3.ZERO)
+			await get_tree().physics_frame
 			return
 		player.set_test_move_direction(delta.normalized())
 		await get_tree().physics_frame

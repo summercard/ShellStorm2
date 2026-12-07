@@ -13014,6 +13014,15 @@
         5
       ],
       "sha256": "538fd30427ed0bfff6392acd885a52010be27c40a5488453fa254cb67e998a06"
+    },
+    {
+      "path": "art_source/weapons/weapon_3d/pea_fate/pea_fate_modules.blend",
+      "bytes": 125908,
+      "family": "art_source/weapons/weapon_3d/pea_fate/pea_fate_modules.blend",
+      "version": [
+        2
+      ],
+      "sha256": "a1562c174b4321e8d1c2617d1b4e72fe22ab24fd0501f0a936b9347e2cc4ec6b"
     }
   ],
   "authoring_root": "art_source",

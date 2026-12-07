@@ -1,0 +1,23 @@
+{
+  "schema": "shellstorm2.battle.spawn_box",
+  "schema_version": 1,
+  "box_id": "box_prologue_bomber_quad",
+  "note": "四只炸弹果（2×2 m 小盒）。97F 右侧房间铺满用：一个房间摆三个盒就是 12 只，密度靠盒数堆、不靠单盒超量。",
+  "shape": "box",
+  "size_m": [
+    2.0,
+    3.0,
+    2.0
+  ],
+  "spawns": [
+    {
+      "type": "exploder",
+      "count": 4,
+      "delay_sec": 0.0
+    }
+  ],
+  "placement_policy": {
+    "min_spacing_m": 1.4,
+    "wall_recess_tiles": 0
+  }
+}

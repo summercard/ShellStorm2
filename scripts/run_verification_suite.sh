@@ -220,6 +220,10 @@ core_scenes=(
   verify_base99_swivel_chairs
   verify_environment_bird_flocks
   verify_expedition01_spawn_ramp
+  # 2026-12-07 面罩玻璃反光层：叠层结构 / 与表情材质解耦 / 通道写入。
+  verify_mask_glass_reflection
+  # 2026-12-07 97F 可达性：98F 北破口 → 井道 → 97F 附楼。防「误判为打不到」重演。
+  verify_floor97_access
   verify_expedition_resume_entry
   verify_player3d_melee_motion
   verify_player3d_melee_styles
@@ -256,8 +260,12 @@ core_scenes=(
   verify_main_story_progress
   verify_main_story_navigation
   verify_main_story_boss_gate
-  verify_narrative_opening_02_05
-  verify_opening_script_runtime
+  # 2026-12-07 主线开场重制：旧开场专项 `verify_narrative_opening_02_05` /
+  # `verify_opening_script_runtime` 绑定的是「98F 躺着醒来 → 会议室怪群 → 摸黑开灯」
+  # 那条已经作废的动线，继续挂在套件里只会稳定红。它们不作为设计先例，
+  # 由 `verify_main_story_prologue`（剧本/登记/布怪数据契约）接替；
+  # 镜头与面罩影片的真机验收仍需另建专项，本套件不代签。
+  verify_main_story_prologue
   verify_new_save_handoff
   verify_opening_movie_entry_flow
   verify_fate_resume_completion
@@ -341,6 +349,8 @@ core_scenes=(
   verify_3d_inventory_weapon_flow
   verify_weapon_instance_contract_matrix
   verify_starting_weapon_contract
+  verify_weapon_talent_tree
+  verify_weapon_talent_terminals
   verify_equipment_transaction_service
   verify_weapon_attachment_inventory_flow
   verify_bullet_module_equipment_flow
@@ -549,6 +559,10 @@ visual_scenes=(
 
 # 必须由人工操控/观察才能得出可靠结论；登记但不进入自动套件。
 manual_scenes=(
+  # Isolate APPDATA/LOCALAPPDATA before Autoload and set SHELLSTORM_WEAPON_TALENT_ISOLATED=1.
+  verify_weapon_talent_return
+  verify_weapon_talent_encounters
+  verify_progression_gameplay_integration
   # Only via run_expedition_layout_qa.py; isolates user:// before Autoload.
   verify_exp01_99_safe_room_clutter
   verify_enemy_narrative_hold
@@ -601,6 +615,13 @@ manual_scenes=(
 
 # 退役入口保留显式清单，避免“未注册”与“已退役”混为一谈。
 retired_scenes=(
+  # 2026-12-07 主线开场重制：两段旧开场专项绑定的是「98F 躺着醒来 → 会议室怪群 →
+  # 摸黑找开关 → 手电等待」这条已经作废的动线。文件保留作历史证据，但**不进任何套件**：
+  # 它们的断言对象（剧本 01 的台词与枪位、会议室触发点、开灯/手电时序）已不存在，
+  # 继续跑只会稳定红。接替者是 `verify_main_story_prologue`（剧本/登记/布怪数据契约），
+  # 镜头与面罩影片的真机验收另建专项，不由本套件代签。
+  verify_narrative_opening_02_05
+  verify_opening_script_runtime
 )
 
 renderer_scenes=(

@@ -27,7 +27,6 @@
 [ext_resource type="PackedScene" path="res://assets/art/environments/base_facility_3d/runtime/env_base99_remaining_facilities/loft_lounge_sofa/loft_lounge_sofa_facility_top3d.tscn" id="26_loft_lounge_sofa"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/base_facility_3d/runtime/env_base99_remaining_facilities/loft_medical_cabinet/loft_medical_cabinet_root_top3d.tscn" id="27_loft_medical_cabinet"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/base_facility_3d/runtime/env_base99_remaining_facilities/loft_nightstand/loft_nightstand_root_top3d.tscn" id="28_loft_nightstand"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/base_facility_3d/runtime/env_base99_remaining_facilities/loft_office_chair/loft_office_chair_root_top3d.tscn" id="29_loft_office_chair"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/base_facility_3d/runtime/env_base99_remaining_facilities/loft_pouf_01/loft_pouf_01_root_top3d.tscn" id="30_loft_pouf_01"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/base_facility_3d/runtime/env_base99_remaining_facilities/loft_pouf_02/loft_pouf_02_root_top3d.tscn" id="31_loft_pouf_02"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/base_facility_3d/runtime/env_base99_remaining_facilities/loft_side_table/loft_side_table_root_top3d.tscn" id="32_loft_side_table"]
@@ -166,8 +165,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.25, 7.005823, -12.08931)
 transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, 7.62, 0, -10.435)
 metadata/layout_revision = "v021_loft_layout_adjustment_001"
 metadata/layout_note = "Counter-clockwise 90 degrees about original package center; drawers face the south railing."
-
-[node name="43_带扶手办公椅_资产包" parent="." unique_id=252210050 instance=ExtResource("29_loft_office_chair")]
 
 [node name="39_青绿圆形坐墩01_资产包" parent="." unique_id=2112828412 instance=ExtResource("30_loft_pouf_01")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.7593393)

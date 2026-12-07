@@ -1,193 +1,207 @@
 extends Node
-## 开场影片入口分流验收（headless 安全）。
-##
-## ⚠️ 本文件**绝不允许** `load()` 那个 `.ogv`：实测 Godot 4.6 headless 下加载
-## `.ogv` 会让整个进程挂死（不报错、不返回，只能被超时杀掉）。所以这里只验证
-## 三件在无视频驱动时仍然成立的事：
-##   1. 影片运行资产存在且非空；
-##   2. 入口分流判定（新档→影片层 / 老档→主页菜单）在 headless 下可判、可断言；
-##   3. 覆盖层在 headless 下**自我交接**，不遗留半接管状态。
-## 真实播放与画面无缝性属于真实渲染验收，不在本用例范围内。
-##
-## ⚠️ 存档隔离（与 `verify_new_save_handoff` 同一口径）：本用例要构造「教程已完成」
-## 的存档形态，绝不能落在开发者真实档上。所以全程把 `BaseManager.save_path` 指向
-## 探针路径、`data` 换成全新 `BaseData`，结束时原样归还并删掉探针文件。
+## 新档直接进入 99F 二楼 P1；旧档仍走主页分流，旧影片页保留无头自交接护栏。
+## 不直接加载 .ogv；Godot headless 可能因影片解码挂死。真实播放与画面转场另验。
+## Windows 直跑须在启动 Godot 前设置独立的 APPDATA / LOCALAPPDATA（见下方护栏）。
 
+const P1_ID := "nar_main_000_mask_wake"
 const MOVIE_PATH := "res://assets/movie/opening_mv.ogv"
 const MOVIE_SCENE_PATH := "res://scenes/ui/OpeningMovieScreen3D.tscn"
 const MAIN_ENTRY_SCENE_PATH := "res://scenes/ui/MainEntryScreen3D.tscn"
-const PROBE_SAVE_PATH := "user://opening_movie_entry_probe.json"
+const TOWER_SCENE := preload("res://scenes/TowerDescent3D.tscn")
 
 var _failures: Array[String] = []
-var _original_save_path := ""
-var _original_data: BaseData = null
+var _p1_starts := 0
+var _p1_results: Array[String] = []
 
 
 func _ready() -> void:
-	_begin_isolated_profile()
+	if DisplayServer.get_name() != "headless" or not _has_isolated_profile():
+		push_error("须在启动 Godot 前隔离用户目录，并以 --headless 运行开场回归。")
+		get_tree().quit(2)
+		return
+	if FileAccess.file_exists(BaseManager.save_path) or BaseManager.is_tutorial_completed() \
+			or not BaseManager.get_active_run_checkpoint().is_empty() or BaseManager.has_narrative_completed(P1_ID):
+		push_error("开场回归需要全新隔离档，不复位既有探针档。")
+		get_tree().quit(2)
+		return
 	_verify_movie_asset()
-	await _verify_overlay_self_aborts_in_headless()
+	await _verify_legacy_overlay_self_aborts_in_headless()
 	_verify_entry_routing()
-	_verify_headless_install_early_return()
-	_end_isolated_profile()
+	await _verify_p1_cold_start()
 	_report()
 
 
-func _begin_isolated_profile() -> void:
-	_original_save_path = BaseManager.save_path
-	_original_data = BaseManager.data
-	_cleanup_probe_files()
-	BaseManager.save_path = PROBE_SAVE_PATH
-	BaseManager.data = BaseData.new()
+func _has_isolated_profile() -> bool:
+	var user := OS.get_user_data_dir().replace("\\", "/").simplify_path().to_lower()
+	var suite_dir := OS.get_environment("SHELLSTORM_VERIFICATION_USER_DIR_NAME").to_lower()
+	if OS.get_name() != "Windows":
+		return suite_dir.begins_with("shellstorm2verification_") and user.get_file() == suite_dir
+	var app := OS.get_environment("APPDATA").replace("\\", "/").simplify_path().to_lower()
+	var local := OS.get_environment("LOCALAPPDATA").replace("\\", "/").simplify_path().to_lower()
+	var root := app.get_base_dir()
+	return app.is_absolute_path() and app.get_file() == "appdata" and local == root.path_join("localappdata") \
+		and (root.get_file().begins_with("shellstorm-verification.") or "/shellstorm2-work/probes/" in root + "/") \
+		and user.begins_with(app + "/")
 
 
-func _end_isolated_profile() -> void:
-	BaseManager.save_path = _original_save_path
-	BaseManager.data = _original_data
-	_cleanup_probe_files()
-
-
-func _cleanup_probe_files() -> void:
-	for path in [PROBE_SAVE_PATH, PROBE_SAVE_PATH + ".tmp", PROBE_SAVE_PATH + ".bak"]:
-		if FileAccess.file_exists(path):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
-
-
-func _check(condition: bool, message: String) -> void:
-	if not condition:
-		_failures.append(message)
-
-
-## 1. 运行资产存在且非空。只做存在性与体积检查 —— 不触发解码。
 func _verify_movie_asset() -> void:
-	if not ResourceLoader.exists(MOVIE_PATH):
-		_failures.append("开场影片运行资产不存在：%s" % MOVIE_PATH)
-		return
+	_check(ResourceLoader.exists(MOVIE_PATH), "开场影片未注册为可用运行资产")
 	var file := FileAccess.open(MOVIE_PATH, FileAccess.READ)
-	if file == null:
-		_failures.append("开场影片运行资产打不开：%s" % MOVIE_PATH)
-		return
-	if file.get_length() <= 0:
-		_failures.append("开场影片运行资产为空文件：%s" % MOVIE_PATH)
-	file.close()
+	_check(file != null and file.get_length() > 0, "开场影片不存在、打不开或为空")
+	if file != null:
+		file.close()
 
 
-## 2. 入口分流判定。用裸脚本实例（`TowerDescent3D.new()`）避免启动整个主场景。
 func _verify_entry_routing() -> void:
-	_check(
-		BaseManager.save_path == PROBE_SAVE_PATH,
-		"存档隔离未生效，本用例会写到开发者真实档上",
-	)
 	var tower := TowerDescent3D.new()
 	tower.return_scene_path = GameDesignConfig.MAIN_SCENE
-
-	# 新档冷启动：教程未完成、无运行时快照 → 走开场影片。
-	BaseManager.data.tutorial_completed = false
-	tower.force_new_game_opening_for_test = true
 	tower.set("_entry_context", _main_entry_context())
-	_check(
-		bool(tower.call("_should_play_opening_movie")),
-		"全新存档的冷启动判定没有选择开场影片",
-	)
-	_check(
-		_overlay_path(tower) == MOVIE_SCENE_PATH,
-		"全新存档安装的不是开场影片层，而是：%s" % _overlay_path(tower),
-	)
+	_check(bool(tower.call("_should_open_new_game_in_master_office")), "新档冷启动没有选择 P1 出生分支")
+	_check(not bool(tower.call("_should_play_opening_movie")), "新档不应再选择独立影片页")
+	tower.call("_install_main_entry_screen")
+	_check(tower.get("_main_entry_screen") == null and not tower.is_opening_movie_active(),
+		"headless 新档不应安装独立影片页或主页")
 
-	# 已有存档（教程已完成）：照旧进主页菜单。
-	# 先把强制新档的验收钩子关掉，让判定真的落到存档进度上。
-	tower.force_new_game_opening_for_test = false
-	BaseManager.data.tutorial_completed = false
-	_check(
-		bool(tower.call("_should_play_opening_movie")),
-		"教程未完成且无快照时应判为新档，实测没走开场影片",
-	)
+	# 只用内存标记模拟无 P1 历史的旧档；恢复后再启动正式塔楼。
 	BaseManager.data.tutorial_completed = true
-	_check(
-		not bool(tower.call("_should_play_opening_movie")),
-		"已有存档仍被判定为需要播放开场影片",
-	)
-	_check(
-		_overlay_path(tower) == MAIN_ENTRY_SCENE_PATH,
-		"已有存档没有回到主页菜单，而是：%s" % _overlay_path(tower),
-	)
+	_check(not bool(tower.call("_should_open_new_game_in_master_office")), "旧档没有 P1 历史也不可重走新档分支")
+	_check(bool(tower.call("_entry_context_requests_main_entry")), "旧档冷启动仍应请求主页")
+	var overlay := tower.call("_main_entry_overlay_scene") as PackedScene
+	_check(overlay != null and overlay.resource_path == MAIN_ENTRY_SCENE_PATH, "旧档冷启动未选中原主菜单场景")
+	_check(not bool(tower.call("_should_play_opening_movie")), "旧档不应选择独立影片页")
+	tower.call("_install_main_entry_screen")
+	_check(tower.get("_main_entry_screen") == null and not tower.is_opening_movie_active(),
+		"headless 守卫必须拦住旧档原本会安装的主菜单")
 
-	# 死亡返城：入口是 main_entry 但显式承诺落 99F，不得播开场影片。
-	tower.force_new_game_opening_for_test = true
-	var death := _main_entry_context()
-	death["spawn_target"] = GameEntryFlow.SPAWN_BASE_99F
-	tower.set("_entry_context", death)
-	_check(
-		not bool(tower.call("_should_play_opening_movie")),
-		"死亡返城（显式落 99F）被错误判成播开场影片",
-	)
-
-	# 局内重入：入口 kind 不是 main_entry，任何覆盖层都不该出现。
 	var gameplay := _main_entry_context()
 	gameplay["kind"] = GameEntryFlow.KIND_GAMEPLAY
 	gameplay["show_main_entry"] = false
 	gameplay["reason"] = GameEntryFlow.REASON_SCENE_REENTRY
 	tower.set("_entry_context", gameplay)
-	_check(
-		not bool(tower.call("_should_play_opening_movie")),
-		"局内重入被错误判成播开场影片",
-	)
+	_check(not bool(tower.call("_entry_context_requests_main_entry")) \
+		and not bool(tower.call("_should_play_opening_movie")), "旧档局内重入不应安装任何入口层")
+	BaseManager.data.tutorial_completed = false
 
-	# 远征关卡：没有 98F 主人办公室，永远不播开场影片。
+	var death := _main_entry_context()
+	death["spawn_target"] = GameEntryFlow.SPAWN_BASE_99F
+	death["reason"] = GameEntryFlow.REASON_DEATH_RETURN_99F
+	tower.set("_entry_context", death)
+	_check(not bool(tower.call("_should_open_new_game_in_master_office")) \
+		and not bool(tower.call("_should_play_opening_movie")), "显式落 99F 的死亡返城不能触发 P1 或独立影片")
 	tower.expedition_mode = true
 	tower.set("_entry_context", _main_entry_context())
-	_check(
-		not bool(tower.call("_should_play_opening_movie")),
-		"远征关卡被错误判成播开场影片",
-	)
+	_check(not bool(tower.call("_should_open_new_game_in_master_office")) \
+		and not bool(tower.call("_should_play_opening_movie")), "远征不能触发塔楼 P1 或独立影片")
 	tower.free()
 
 
-## 3. headless 下 `_install_main_entry_screen()` 必须整体早退，
-##    一个覆盖层都不装 —— 否则视频层会在无驱动环境里被创建。
-func _verify_headless_install_early_return() -> void:
-	var tower := TowerDescent3D.new()
-	tower.force_new_game_opening_for_test = true
-	tower.set("_entry_context", _main_entry_context())
-	tower.call("_install_main_entry_screen")
-	_check(
-		tower.get("_main_entry_screen") == null,
-		"headless 下塔楼仍安装了入口覆盖层",
-	)
-	_check(
-		not bool(tower.call("is_opening_movie_active")),
-		"headless 下被判定为正在放开场影片",
-	)
-	tower.free()
+func _verify_p1_cold_start() -> void:
+	NarrativeDirector.narrative_started.connect(_on_narrative_started)
+	NarrativeDirector.narrative_finished.connect(_on_narrative_finished)
+	var tower := TOWER_SCENE.instantiate() as TowerDescent3D
+	add_child(tower)
+	var start_deadline := Time.get_ticks_msec() + 30_000
+	var prologue: MainStoryPrologue3D
+	while Time.get_ticks_msec() < start_deadline:
+		await get_tree().process_frame
+		var chapter := tower.get_main_story_controller()
+		if chapter != null:
+			prologue = chapter.get_node_or_null("MainStoryPrologue3D") as MainStoryPrologue3D
+		if (prologue != null and bool(prologue.get("_mask_movie_started"))) or not _p1_results.is_empty():
+			break
+	_check(_p1_starts == 1 and NarrativeDirector.active_id() == P1_ID,
+		"真实新档应开始一次 P1，且没有提前结束：%s" % str(NarrativeDirector.dispatch_log()))
+	if prologue == null or NarrativeDirector.active_id() != P1_ID:
+		return
+	_check(tower.is_new_game_opening_run() and tower.get_current_room_id() == "facility",
+		"正式 P1 必须从 99F 基地开启")
+	var room := tower.get_main_story_room("facility")
+	var chair := tower.player.get("_narrative_chair") as PushableSeat3D
+	_check(room != null and chair != null and room.is_ancestor_of(chair) and chair.rider == tower.player \
+		and tower.player.global_position.y > room.global_position.y + 1.5 and tower.player.input_locked,
+		"P1 应让玩家在基地二楼的剧情椅上落座并锁定输入")
+	_check(tower.player.get_equipped_weapon_item_for_slot(0).is_empty(), "P1 开场主枪槽应为空")
+	_check(tower.get("_main_entry_screen") == null and not tower.is_opening_movie_active(), "P1 不应叠装独立入口页")
+	_check(not BaseManager.is_tutorial_completed() and not BaseManager.has_narrative_completed(P1_ID) \
+		and not bool(tower.get("_runtime_persistence_active")) and BaseManager.get_active_run_checkpoint().is_empty() \
+		and not BaseManager.flush_runtime_checkpoint("verify_p1_before_completion"),
+		"P1 完成前不可消费新档资格、挂接存档提供者或写入运行时检查点")
+
+	var decoded_in_headless := false
+	var finish_deadline := Time.get_ticks_msec() + 55_000
+	while Time.get_ticks_msec() < finish_deadline:
+		decoded_in_headless = decoded_in_headless or prologue.get("_mask_movie_player") != null \
+			or prologue.get("_mask_movie_layer") != null
+		if not _p1_results.is_empty():
+			break
+		await get_tree().process_frame
+	_check(not decoded_in_headless and str(prologue.get("_mask_movie_diagnostic")).begins_with("headless"),
+		"P1 在 headless 中应报告跳过解码，全程不建播放器或影片层")
+	_check(_p1_results == ["flow.end"], "P1 应走完正式时间轴，而非跳过/中止：%s" % str(_p1_results))
+	var log := NarrativeDirector.dispatch_log()
+	var movie_cues := 0
+	for entry in log:
+		if entry.ends_with(" story.prologue.mask_movie"):
+			movie_cues += 1
+	_check(movie_cues == 2, "P1 时间轴应该恰好派发一次影片打开与一次关闭")
+	_check(not tower.player.input_locked and tower.player.get("_narrative_chair") == null \
+		and (chair == null or chair.rider == null), "P1 结束必须放开玩家和椅子")
+	_check(not prologue.should_play_intro() and _p1_starts == 1, "同一新档进场不能重播 P1")
+	_check(int(BaseManager.get_narrative_history(P1_ID).get("completed_count", 0)) == 1 \
+		and BaseManager.is_tutorial_completed() and bool(tower.get("_runtime_persistence_active")),
+		"P1 完成后应只写一次历史、完成教程并注册正式存档提供者")
+	_check(BaseManager.flush_runtime_checkpoint("verify_p1_completed"), "正式 P1 后可保存运行时检查点")
+	tower.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	BaseManager.data = BaseData.new()
+	BaseManager.load_base()
+	_check(int(BaseManager.get_narrative_history(P1_ID).get("completed_count", 0)) == 1 \
+		and BaseManager.is_tutorial_completed() and not BaseManager.get_active_run_checkpoint().is_empty(),
+		"P1 完成历史、教程资格和检查点须可从磁盘恢复")
+	GameEntryFlow.request_main_entry(GameEntryFlow.REASON_COLD_START)
+	var resumed := TOWER_SCENE.instantiate() as TowerDescent3D
+	add_child(resumed)
+	for _frame in 30:
+		await get_tree().process_frame
+	_check(resumed.is_main_story_gameplay_started() and not resumed.is_new_game_opening_run() and _p1_starts == 1,
+		"旧档冷启动模拟重登后不能补播 P1")
+	resumed.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
 
 
-## 4. 覆盖层自身的 headless 守卫：立即交接、不启动视频、不留输入锁。
-func _verify_overlay_self_aborts_in_headless() -> void:
+func _verify_legacy_overlay_self_aborts_in_headless() -> void:
 	var scene := load(MOVIE_SCENE_PATH) as PackedScene
 	if scene == null:
-		_failures.append("开场影片层场景加载失败：%s" % MOVIE_SCENE_PATH)
+		_failures.append("旧开场影片层场景加载失败：%s" % MOVIE_SCENE_PATH)
 		return
 	var screen := scene.instantiate() as OpeningMovieScreen3D
 	if screen == null:
-		_failures.append("开场影片层不是 OpeningMovieScreen3D")
+		_failures.append("旧开场影片层不是 OpeningMovieScreen3D")
 		return
 	var finished_count := [0]
 	screen.transition_finished.connect(func() -> void: finished_count[0] += 1)
 	add_child(screen)
-	# `_ready()` 是同步的：headless 下 `_abort_in_headless()` 在 add_child 期间
-	# 就走完交接并 queue_free，所以快照必须**立刻**取 —— 等一帧对象已经释放了。
+	# _ready 同步发出交接并 queue_free，所以立即取快照，不等帧。
 	var snapshot := screen.get_entry_snapshot()
-	_check(finished_count[0] == 1, "headless 下开场影片层没有（或重复）发出交接信号")
-	_check(bool(snapshot.get("finished", false)), "headless 下开场影片层没有结束")
-	_check(not bool(snapshot.get("started", false)), "headless 下开场影片层竟然启动了视频播放")
-	_check(not bool(snapshot.get("player_input_locked", false)), "headless 交接后仍锁着玩家输入")
-	_check(
-		not bool(snapshot.get("skip_hint_visible", false)),
-		"headless 交接后仍显示跳过提示",
-	)
-	# 再等一帧让 queue_free 真正落地，确认层没有留在树里。
+	_check(finished_count[0] == 1, "旧影片页未恰好发出一次无头交接")
+	_check(bool(snapshot.get("finished", false)), "旧影片页未结束")
+	_check(not bool(snapshot.get("started", false)), "旧影片页在 headless 启动了视频")
+	_check(not bool(snapshot.get("player_input_locked", false)), "旧影片页交接后仍锁输入")
+	_check(not bool(snapshot.get("skip_hint_visible", false)), "旧影片页交接后仍显示跳过提示")
 	await get_tree().process_frame
-	_check(not is_instance_valid(screen) or not screen.is_inside_tree(), "headless 交接后开场影片层没有移除自己")
+	_check(not is_instance_valid(screen) or not screen.is_inside_tree(), "旧影片页交接后没有自移除")
+
+
+func _on_narrative_started(id: String) -> void:
+	if id == P1_ID:
+		_p1_starts += 1
+
+
+func _on_narrative_finished(id: String, reason: String) -> void:
+	if id == P1_ID:
+		_p1_results.append(reason)
 
 
 func _main_entry_context() -> Dictionary:
@@ -200,14 +214,14 @@ func _main_entry_context() -> Dictionary:
 	}
 
 
-func _overlay_path(tower: TowerDescent3D) -> String:
-	var scene := tower.call("_main_entry_overlay_scene") as PackedScene
-	return "" if scene == null else scene.resource_path
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		_failures.append(message)
 
 
 func _report() -> void:
 	if _failures.is_empty():
-		print("OPENING_MOVIE_ENTRY_OK: new save plays the opening movie and lands in gameplay; existing saves keep the main menu")
+		print("OPENING_MOVIE_ENTRY_OK: P1 at the 99F loft, old-save menu routing and legacy headless guard")
 		get_tree().quit(0)
 		return
 	for failure in _failures:

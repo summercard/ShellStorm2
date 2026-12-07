@@ -140,6 +140,14 @@ continuous_cd = true
 metadata/placement_role = "远征情报终端配套独立座椅"
 metadata/interactive = false
 
+[node name="99FLoftOpeningChair" parent="场景装饰_可自由增删" instance=ExtResource("8_chair")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10.45, 6.02, -11.25)
+freeze = true
+metadata/placement_role = "99F 二楼双屏工位前的独立战术指挥椅；椅面实际前轴 -X 转向工位 -Z"
+
+[node name="99FLoftOpeningExit" type="Marker3D" parent="场景装饰_可自由增删"]
+position = Vector3(10.45, 6.0, -9.68)
+
 [node name="基地美术灯光_可编辑" type="Node3D" parent="." unique_id=290828852]
 metadata/usage = "可调整颜色、能量、范围、阴影；不要改塔楼全局环境。本节点下手工摆放的原生 OmniLight3D 由东西墙那对开关统一控制：各自的 visible 表示是否参与，开关只决定此刻亮不亮（BaseFixtureGlow3D._collect_authored_art_lights）"
 
@@ -173,6 +181,18 @@ omni_range = 10.0
 [node name="99层电梯锚点" type="Marker3D" parent="玩法锚点_只移动不删除" unique_id=892650796]
 transform = Transform3D(-1, 0, -3.2584137e-07, 0, 1, 0, 3.2584137e-07, 0, -1, 9, 0, 11.6)
 metadata/bridge_id = "elevator_99f"
+
+[node name="99FPrologueLoftWindow" type="Marker3D" parent="玩法锚点_只移动不删除"]
+position = Vector3(3.2, 6.02, -13.8)
+
+[node name="99FPrologueStairLanding" type="Marker3D" parent="玩法锚点_只移动不删除"]
+position = Vector3(-13.8, 0.05, -5.55)
+
+[node name="99FPrologueStairLight" type="Marker3D" parent="玩法锚点_只移动不删除"]
+position = Vector3(-13.3, 2.9, -7.0)
+
+[node name="99FPrologueStarterPickup" type="Marker3D" parent="玩法锚点_只移动不删除"]
+position = Vector3(2.45, 0.05, -1.735)
 
 [node name="99层基地NPC起点锚点" type="Marker3D" parent="玩法锚点_只移动不删除" unique_id=771204153]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -2)

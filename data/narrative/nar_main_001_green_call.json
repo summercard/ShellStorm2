@@ -1,0 +1,31 @@
+{
+  "narrative_id": "nar_main_001_green_call",
+  "schema_version": 1,
+  "priority": 30,
+  "trigger": {
+    "kind": "point",
+    "point_anchor": "prologue_loft_window",
+    "radius": 1.0,
+    "height_tolerance": 0.35,
+    "once": "run"
+  },
+  "duration": 10.4,
+  "presentation": { "dialogue": { "mode": "A" } },
+  "cues": [
+    { "at": 0.0, "do": "player.lock_input", "locked": true },
+    { "at": 0.0, "do": "story.prologue.light", "target": "bedside", "on": true },
+    { "at": 0.6, "do": "actor.say", "who": "npc_base99_green", "text": "你怎么才醒过来，快过来！", "hold": 1.6 },
+    { "at": 2.4, "do": "actor.face", "yaw_deg": 34.0, "relative": true, "duration": 0.4 },
+    { "at": 2.9, "do": "actor.face", "yaw_deg": -68.0, "relative": true, "duration": 0.5 },
+    { "at": 3.5, "do": "actor.face", "yaw_deg": 34.0, "relative": true, "duration": 0.4 },
+    { "at": 4.0, "do": "actor.say", "text": "人呢？", "hold": 1.2 },
+    { "at": 5.4, "do": "story.prologue.light", "target": "purple", "on": true },
+    { "at": 5.4, "do": "story.prologue.green_standby" },
+    { "at": 5.8, "do": "actor.say", "who": "npc_base99_green", "text": "我在这里，快过来", "hold": 1.4 },
+    { "at": 7.4, "do": "story.prologue.light", "target": "stair", "on": true },
+    { "at": 7.6, "do": "camera.focus", "pivot_anchor": "prologue_stair_look", "distance": 8.0, "elevation_deg": 42.0, "duration": 0.9 },
+    { "at": 8.8, "do": "camera.restore", "duration": 0.6 },
+    { "at": 9.6, "do": "player.lock_input", "locked": false },
+    { "at": 10.4, "do": "flow.end" }
+  ]
+}

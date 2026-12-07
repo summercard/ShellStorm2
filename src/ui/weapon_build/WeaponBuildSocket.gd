@@ -1,24 +1,6 @@
 extends Control
 
-const CARD_VIEW := preload("res://src/weapons/FateCardView.gd")
-# 仅构建板空巢使用暗色卡背；不改全局卡背贴图或已刻印卡面。
-const INACTIVE_BACK_INK := Color(0.24, 0.28, 0.34, 1.0)
-const INACTIVE_BACK_BASE := Color(0.022, 0.030, 0.043, 1.0)
-const INACTIVE_BACK_SHADER := """
-shader_type canvas_item;
-uniform vec4 ink_color : source_color;
-uniform vec4 base_color : source_color;
-varying vec4 canvas_tint;
-void vertex() {
-    canvas_tint = COLOR;
-}
-void fragment() {
-    vec4 source = texture(TEXTURE, UV);
-    float ink = clamp(dot(source.rgb, vec3(0.2126, 0.7152, 0.0722)) / 0.72, 0.0, 1.0);
-    COLOR = vec4(mix(base_color.rgb, ink_color.rgb, ink), source.a) * canvas_tint;
-}
-"""
-static var _inactive_material: ShaderMaterial
+const TOTEM := preload("res://src/special_items/ui/SpecialSkillTotem.gd")
 signal inspected(slot_index: int)
 var slot_index := 0
 var record: Dictionary = {}
@@ -27,7 +9,7 @@ var occupied := false
 var next_slot := false
 var compact_display := false
 var _art: Control
-var _face: TextureRect
+var _totem: Control
 var _number: Label
 var _effect_brief: Label
 var _branch: Label
@@ -71,32 +53,18 @@ func configure(index: int, entry: Dictionary, card: FateCard, is_pending: bool, 
 	_number.add_theme_font_size_override("font_size", 11)
 	_number.add_theme_color_override("font_color", UIPalette.PRISM_ACCENT if next_slot else UIPalette.PRISM_LABEL)
 	add_child(_number)
-	_face = null
 	_art = Control.new()
 	_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_art)
-	if occupied and card != null:
-		var texture := CARD_VIEW.art_for(card)
-		var face := CARD_VIEW.build_art_layer(_art, texture, card.is_reversed(), "SocketFace")
-		face.material = null
-		_face = face
-		CARD_VIEW.build_scope_badge(_art, card.scope, face)
-		if texture == null:
-			var fallback := Label.new()
-			fallback.text = "%s\n%s\n牌面缺图" % [card.card_name, "逆位" if card.is_reversed() else "正位"]
-			fallback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			fallback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			fallback.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			fallback.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			fallback.add_theme_font_size_override("font_size", 11)
-			fallback.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			_art.add_child(fallback)
-	else:
-		var back := CARD_VIEW.build_back_layer(_art)
-		if back != null:
-			back.material = _get_inactive_back_material()
-	# 压暗来自去色后的灰蓝墨色，而非只把亮绿卡背变透明。
-	_art.modulate.a = 0.66 if compact_display and not occupied else (1.0 if occupied or pending or next_slot else 0.72)
+	_totem = TOTEM.new()
+	_totem.name = "FateSocketTotem"
+	_art.add_child(_totem)
+	_totem.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var stat := str(card.effect.get("weapon_talent_stat", "")) if card != null else ""
+	var mark := str(WeaponTalentTree.STAT_GLYPHS.get(stat, card.orientation_symbol())) if occupied and card != null else ("+" if next_slot else "·")
+	var ink := Color("ff6159")
+	_totem.call("set_mark", mark, ink, not occupied, occupied)
+	_totem.call("set_accent", ink)
 	_effect_brief = Label.new()
 	_effect_brief.name = "EffectBrief"
 	_effect_brief.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -108,7 +76,9 @@ func configure(index: int, entry: Dictionary, card: FateCard, is_pending: bool, 
 	_effect_brief.add_theme_font_size_override("font_size", 11 if compact_display else 13)
 	_effect_brief.add_theme_color_override("font_color", Color(0.95, 0.97, 0.99))
 	if occupied:
-		var brief := GameText.fate_effect_brief(card.get_stable_card_id(), card.is_reversed()) if card != null else ""
+		var brief := ""
+		if card != null:
+			brief = card.short_description if not stat.is_empty() else GameText.fate_effect_brief(card.get_stable_card_id(), card.is_reversed())
 		_effect_brief.text = compact_brief if not compact_brief.is_empty() else brief
 	_effect_brief.visible = not _effect_brief.text.is_empty()
 	add_child(_effect_brief)
@@ -130,16 +100,6 @@ func configure(index: int, entry: Dictionary, card: FateCard, is_pending: bool, 
 	_layout()
 	queue_redraw()
 
-static func _get_inactive_back_material() -> ShaderMaterial:
-	if _inactive_material == null:
-		var shader := Shader.new()
-		shader.code = INACTIVE_BACK_SHADER
-		_inactive_material = ShaderMaterial.new()
-		_inactive_material.shader = shader
-		_inactive_material.set_shader_parameter("ink_color", INACTIVE_BACK_INK)
-		_inactive_material.set_shader_parameter("base_color", INACTIVE_BACK_BASE)
-	return _inactive_material
-
 func _layout() -> void:
 	if _art == null:
 		return
@@ -155,7 +115,7 @@ func _layout() -> void:
 	var module_space := 22.0 if _branch != null and not _branch.text.is_empty() else 0.0
 	# 20px 独立页脚留给作用短句，暖色分支计数再接在下面。
 	_art.size = Vector2(maxf(1, size.x - 12), maxf(1, size.y - 22 - 20 - module_space - 6))
-	var actual := CARD_VIEW.contained_texture_rect(_art.size, _face.texture if _face != null else CARD_VIEW.back_texture())
+	var actual := Rect2(Vector2.ZERO, _art.size)
 	_effect_brief.position = Vector2(0, _art.position.y + actual.end.y + 2)
 	_effect_brief.size = Vector2(size.x, 20)
 	_branch.position = Vector2(0, _effect_brief.position.y + 20)
@@ -164,7 +124,14 @@ func _layout() -> void:
 	_branch.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 func get_art_global_rect() -> Rect2:
-	return _art.get_global_rect() if _art != null else get_global_rect()
+	if _totem == null:
+		return get_global_rect()
+	var points := _totem.call("get_hexagon") as PackedVector2Array
+	var transform := _totem.get_global_transform()
+	var bounds := Rect2(transform * points[0], Vector2.ZERO)
+	for point in points:
+		bounds = bounds.expand(transform * point)
+	return bounds
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -177,19 +144,6 @@ func _gui_input(event: InputEvent) -> void:
 func _draw() -> void:
 	if _art == null:
 		return
-	var box := Rect2(_art.position - Vector2(3, 3), _art.size + Vector2(6, 6))
-	var color := UIPalette.PRISM_LINE_SOFT
-	if _hover or has_focus():
-		color = UIPalette.PRISM_LINE
-	elif next_slot or pending:
-		color = UIPalette.PRISM_ACCENT
-	# 仅当前焦点使用完整四角；其余槽以短焊盘线界定。
-	var arm := 10.0 if _hover or has_focus() else 5.0
-	for corner in [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]:
-		var sx := 1.0 if corner.x == box.position.x else -1.0
-		var sy := 1.0 if corner.y == box.position.y else -1.0
-		draw_line(corner, corner + Vector2(arm * sx, 0), color, 1.5)
-		draw_line(corner, corner + Vector2(0, arm * sy), color, 1.5)
 	if not _branch.text.is_empty():
 		var y := _branch.position.y
 		var module_color := Color(0.91, 0.76, 0.47, 0.70)

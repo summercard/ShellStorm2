@@ -43,6 +43,9 @@ func _ready() -> void:
 func _run() -> void:
 	var tree := get_tree()
 	tree.current_scene = null
+	if "--room-preparation-only" in OS.get_cmdline_user_args():
+		await _run_preparation_probe()
+		return
 	GameEntryFlow.request_gameplay_entry(GameEntryFlow.REASON_MISSION_OPERATIONS_TELEPORT)
 	if not GameDesignConfig.select_expedition_level(LEVEL_ID):
 		print("PLAYABLE_FAIL: select_expedition_level 被拒绝")
@@ -86,6 +89,79 @@ func _run() -> void:
 	# 像素级漏光测量放在最后：它会瞬移玩家，不能和上面的时序用例抢位置。
 	await _verify_wall_leak(rooms)
 	_finish()
+
+
+func _run_preparation_probe() -> void:
+	var isolation := OS.get_environment("PROFILE_ROOT").replace("\\", "/").to_lower()
+	if isolation.is_empty() or not OS.get_user_data_dir().replace("\\", "/").to_lower().begins_with(isolation + "/"):
+		_failures.append("nearby preparation probe requires isolated user data")
+		_finish()
+		return
+	var scene := load(GameDesignConfig.expedition_level_scene(LEVEL_ID)) as PackedScene
+	_tower = scene.instantiate() as TowerDescent3D
+	_tower.test_mode = true
+	_tower.run_seed_override = 41021
+	add_child(_tower)
+	for index in range(6):
+		await get_tree().physics_frame
+	var rooms := _tower._room_by_id
+	_verify_closed_room_preparation(rooms)
+	await _verify_seal_cycle(rooms)
+	_finish()
+
+
+func _verify_closed_room_preparation(rooms: Dictionary) -> void:
+	var target := rooms.get("hub_01") as DungeonRoom3D
+	if target == null:
+		_failures.append("closed-room preparation fixture lost hub_01")
+		return
+	var paths := _tower._box_enemy_resource_plan([target], true)
+	var retained: Array[PackedScene] = []
+	for path: String in paths:
+		var scene := load(path) as PackedScene
+		if scene != null:
+			retained.append(scene)
+	var queue := _tower.get_node("WorldPresentationQueue3D")
+	_tower._index_nearby_room_presentation([target])
+	var tried := false
+	for neighbor_id: String in _tower._room_neighbors.get(target.room_id, []):
+		var neighbor := rooms.get(neighbor_id) as DungeonRoom3D
+		var edge := _tower._edge_key(neighbor_id, target.room_id)
+		var door := neighbor.get_door_node_towards(target.room_id)
+		if door == null:
+			door = target.get_door_node_towards(neighbor_id)
+		if door == null:
+			continue
+		var original_door := door.is_open
+		door.set_open(false, true)
+		# Flow connectors can be available in the graph with a closed leaf.
+		# Exercise a closed logical edge too, then restore the original state.
+		var original_edge := bool(_tower._open_edges.get(edge, false))
+		_tower._open_edges[edge] = false
+		_tower._room_graph_runtime.sync_edge_states(_tower._open_edges)
+		var before := _tower._spawned_rooms.duplicate()
+		var active := int(MonsterAIManager.get_manager_snapshot().get("registered_enemy_count", 0))
+		var reserved := int(queue.get_snapshot().reserved_models)
+		var stream_state := target.get_stream_state()
+		var detail_built := target._detail_built
+		var portal := neighbor.get_connection_port_towards(target.room_id)
+		var local: Variant = portal.get("position")
+		var position := neighbor.to_global(local as Vector3) if local is Vector3 else door.global_position
+		var prepared := _tower._prepare_neighbor_presentation_step(neighbor, position)
+		var bookkeeping_unchanged: bool = _tower._spawned_rooms == before and int(MonsterAIManager.get_manager_snapshot().get("registered_enemy_count", 0)) == active
+		var closed := not bool(_tower._open_edges.get(edge, false)) and not door.is_open
+		_tower._open_edges[edge] = original_edge
+		_tower._room_graph_runtime.sync_edge_states(_tower._open_edges)
+		door.set_open(original_door, true)
+		bookkeeping_unchanged = bookkeeping_unchanged and target.get_stream_state() == stream_state and target._detail_built == detail_built
+		if not prepared or not closed or not bookkeeping_unchanged or int(queue.get_snapshot().reserved_models) != reserved + 1:
+			_failures.append("preparation must reserve a visual through a closed edge without spawning")
+		print("PLAYABLE_PREPARATION room=%s prepared=%s closed=%s combat_unchanged=%s cached=%d" %
+			[target.room_id, prepared, closed, bookkeeping_unchanged, retained.size()])
+		tried = true
+		break
+	if not tried:
+		_failures.append("no closed edge found for nearby preparation")
 
 
 # ── A 几何 ────────────────────────────────────────────────────────────────

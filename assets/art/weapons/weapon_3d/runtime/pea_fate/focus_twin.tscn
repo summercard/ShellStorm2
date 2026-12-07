@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/art/weapons/weapon_3d/components/pea_fate/focus_twin.glb" id="1"]
+
+[node name="FocusTwin" type="Node3D"]
+metadata/asset_version = "v001"
+
+[node name="Visual" parent="." instance=ExtResource("1")]
+
+[node name="LeftMuzzleSocket" type="Marker3D" parent="."]
+position = Vector3(-0.12600, 0.00000, -0.18400)
+
+[node name="RightMuzzleSocket" type="Marker3D" parent="."]
+position = Vector3(0.12600, 0.00000, -0.18400)

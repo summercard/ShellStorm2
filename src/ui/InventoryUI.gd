@@ -1426,13 +1426,19 @@ func _refresh_equipment_ui() -> void:
 			_refresh_weapon_bullet_display(weapon_slot_index, {})
 			continue
 		_update_slot_with_item(slot, {"item": item, "count": 1, "slot": weapon_slot_index})
-		# Player3D 从对应的 WeaponInstance 导出这两个永久槽字段，不从当前持枪推导副枪。
-		var capacity := maxi(0, int(item.get("fate_slot_capacity", 0)))
 		var upgrades := item.get("fate_upgrades", []) as Array
-		_refresh_weapon_fate_cards(weapon_slot_index, capacity, upgrades)
-		equipment_weapon_labels[weapon_slot_index].text = "%s%s\n命运 %d/%d" % [
+		var talent: Variant = item.get("fate_talent")
+		var progress: String
+		if talent is Dictionary:
+			_refresh_weapon_fate_cards(weapon_slot_index, upgrades.size(), upgrades, true)
+			progress = "天赋 %d/8 · %d 张卡" % [talent.get("nodes", []).size(), int(talent.get("card_count", 0))]
+		else:
+			var capacity := maxi(0, int(item.get("fate_slot_capacity", 0)))
+			_refresh_weapon_fate_cards(weapon_slot_index, capacity, upgrades)
+			progress = "命运 %d/%d" % [upgrades.size(), capacity]
+		equipment_weapon_labels[weapon_slot_index].text = "%s%s\n%s" % [
 			"▶ " if weapon_slot_index == active_slot else "",
-			item.get("name", "武器"), upgrades.size(), capacity,
+			item.get("name", "武器"), progress,
 		]
 		var layout: Array[Dictionary] = []
 		if _weapon_owner.has_method("get_weapon_attachment_layout_for_slot"):
@@ -1445,9 +1451,9 @@ func _refresh_equipment_ui() -> void:
 	_refresh_quick_item_ui()
 
 
-func _refresh_weapon_fate_cards(weapon_slot_index: int, capacity: int, upgrades: Array) -> void:
+func _refresh_weapon_fate_cards(weapon_slot_index: int, capacity: int, upgrades: Array, learned_only := false) -> void:
 	var scroll := equipment_fate_rows[weapon_slot_index]
-	var track_state := [capacity, upgrades]
+	var track_state := [capacity, upgrades, learned_only]
 	if scroll.get_meta("track_state", []) == track_state:
 		return
 	scroll.set_meta("track_state", track_state.duplicate(true))
@@ -1459,7 +1465,8 @@ func _refresh_weapon_fate_cards(weapon_slot_index: int, capacity: int, upgrades:
 	var canvas := Control.new()
 	canvas.name = "FateTrackCanvas"
 	canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	canvas.custom_minimum_size = Vector2(12 + capacity * 88, 118)
+	var pitch := 62 if learned_only else 88
+	canvas.custom_minimum_size = Vector2(12 + capacity * pitch, 118)
 	scroll.add_child(canvas)
 	var track := FATE_TRACK.new()
 	track.name = "WeaponFateTrack"
@@ -1470,13 +1477,11 @@ func _refresh_weapon_fate_cards(weapon_slot_index: int, capacity: int, upgrades:
 	for index in range(1, capacity + 1):
 		var entry := records.get(index, {}) as Dictionary
 		var card := _read_weapon_fate_card(entry)
-		var socket := _add_compact_fate_socket(canvas, index, entry, card, index == records.size() + 1)
-		socket.position = Vector2(10 + (index - 1) * 88, 2 + (index - 1) % 2 * 12)
-		socket.size = Vector2(66, 103)
-		var art := socket.get("_art") as Control
-		var texture := FateCardView.art_for(card) if card != null else FateCardView.back_texture()
-		var face_rect := FateCardView.contained_texture_rect(art.size, texture)
-		face_rect.position += socket.position + art.position
+		var socket := _add_compact_fate_socket(canvas, index, entry, card, not learned_only and index == records.size() + 1)
+		socket.position = Vector2(10 + (index - 1) * pitch, 2 + (index - 1) % 2 * 12)
+		socket.size = Vector2(56, 81) if learned_only else Vector2(66, 103)
+		var face_rect := socket.call("get_art_global_rect") as Rect2
+		face_rect.position -= canvas.global_position
 		var end := Vector2(face_rect.position.x, face_rect.get_center().y)
 		if index == 1:
 			previous_end.y = end.y
@@ -1497,6 +1502,8 @@ func _read_weapon_fate_card(entry: Dictionary) -> FateCard:
 		card = FateCard.new(str(entry.get("display_name", "未识别刻印")))
 		card.description = "当前牌库无此刻印；永久槽已占用。"
 	card.set_orientation(FateCard.Orientation.REVERSED if str(entry.get("orientation", "")) == "REVERSED" else FateCard.Orientation.UPRIGHT)
+	if (entry.get("effect_params_snapshot", {}) as Dictionary).has("weapon_talent_stat"):
+		return WeaponTalentTree.project_card(card)
 	return card
 
 

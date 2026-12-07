@@ -27,6 +27,22 @@ var _runtime_active := true
 var _runtime_flicker := true
 var _runtime_shadow_allowed := true
 var _quality_shadow_allowed := true
+var _presentation_suppressed := false
+
+
+## 把灯的显示临时压暗，不改开关持有的 light_enabled。
+func set_presentation_suppressed(suppressed: bool) -> void:
+	if _presentation_suppressed == suppressed:
+		return
+	_presentation_suppressed = suppressed
+	if _built:
+		_apply_configuration()
+		_refresh_process_state()
+		_notify_illumination_sensors()
+
+
+func _is_emitting() -> bool:
+	return _runtime_active and light_enabled and not _presentation_suppressed
 
 
 func configure(
@@ -67,13 +83,13 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not _runtime_active or not _runtime_flicker or not failing:
 		if _light != null:
-			_light.light_energy = _get_render_energy() if _runtime_active and light_enabled else 0.0
+			_light.light_energy = _get_render_energy() if _is_emitting() else 0.0
 		_refresh_process_state()
 		return
 	_elapsed += delta
 	if _light == null:
 		return
-	if not light_enabled:
+	if not _is_emitting():
 		# Compatibility后端把动态Light3D设为不可见后，重新显示时可能只恢复
 		# 属性而没有重新进入实际光照集群。房间仍在运行时保留渲染实例，
 		# 只把能量归零；房间流送停用时才真正隐藏整个灯具。
@@ -99,9 +115,9 @@ func set_runtime_active(active: bool, allow_shadow := false, allow_flicker := tr
 	visible = active
 	if _light != null:
 		_light.visible = active
-		_light.light_energy = _get_render_energy() if active and light_enabled else 0.0
+		_light.light_energy = _get_render_energy() if _is_emitting() else 0.0
 		_light.shadow_enabled = (
-			active and light_enabled and allow_shadow and _quality_shadow_allowed and cast_shadow
+			_is_emitting() and allow_shadow and _quality_shadow_allowed and cast_shadow
 		)
 	_update_lens_state()
 	_notify_illumination_sensors()
@@ -113,10 +129,9 @@ func set_light_enabled(enabled: bool) -> void:
 	if _light != null:
 		# 用户开关不移除渲染实例，保证关后重开仍会真实照亮地板。
 		_light.visible = _runtime_active
-		_light.light_energy = _get_render_energy() if _runtime_active and light_enabled else 0.0
+		_light.light_energy = _get_render_energy() if _is_emitting() else 0.0
 		_light.shadow_enabled = (
-			_runtime_active
-			and light_enabled
+			_is_emitting()
 			and _runtime_shadow_allowed
 			and _quality_shadow_allowed
 			and cast_shadow
@@ -143,7 +158,7 @@ func get_snapshot() -> Dictionary:
 		"has_light_pool": get_node_or_null("LightPool") != null,
 		"fixture_style": fixture_style,
 		"light_enabled": light_enabled,
-		"illumination_active": _runtime_active and light_enabled,
+		"illumination_active": _is_emitting(),
 		"runtime_active": _runtime_active,
 		"runtime_flicker": _runtime_flicker,
 		"brightness_modulating": is_processing() and failing,
@@ -164,8 +179,7 @@ func apply_performance_quality(profile: String) -> void:
 	_quality_shadow_allowed = true
 	if _light != null:
 		_light.shadow_enabled = (
-			_runtime_active
-			and light_enabled
+			_is_emitting()
 			and _runtime_shadow_allowed
 			and _quality_shadow_allowed
 			and cast_shadow
@@ -176,7 +190,7 @@ func apply_performance_quality(profile: String) -> void:
 func _refresh_process_state() -> void:
 	# failing=false 表示生产环境中的稳定灯，不允许进入任何慢波/微波调制。
 	# 这样初始开灯与墙面开关重开都严格回到资产配置能量，而不是不同相位。
-	set_process(_runtime_active and _runtime_flicker and light_enabled and failing)
+	set_process(_is_emitting() and _runtime_flicker and failing)
 
 
 func _build_fixture() -> void:
@@ -229,11 +243,10 @@ func _apply_configuration() -> void:
 	if _light != null:
 		_light.light_color = light_color
 		_light.visible = _runtime_active
-		_light.light_energy = _get_render_energy() if _runtime_active and light_enabled else 0.0
+		_light.light_energy = _get_render_energy() if _is_emitting() else 0.0
 		_light.omni_range = light_range
 		_light.shadow_enabled = (
-			_runtime_active
-			and light_enabled
+			_is_emitting()
 			and _runtime_shadow_allowed
 			and _quality_shadow_allowed
 			and cast_shadow
@@ -269,8 +282,8 @@ func _update_lens_state() -> void:
 	# 时会被逐灯调用（`DungeonRoom3D._set_room_light_runtime_state`）——
 	# 走一间有 8 盏灯的房间就是 8 次翻转。
 	# 能量 0 与「自发光关闭」的出图逐像素等价，所以视觉零变化。
-	_lens_material.emission_energy_multiplier = LENS_EMISSION_ENERGY if light_enabled and _runtime_active else 0.0
-	_lens_material.albedo_color = light_color if light_enabled and _runtime_active else Color(0.10, 0.12, 0.12)
+	_lens_material.emission_energy_multiplier = LENS_EMISSION_ENERGY if _is_emitting() else 0.0
+	_lens_material.albedo_color = light_color if _is_emitting() else Color(0.10, 0.12, 0.12)
 
 
 func _notify_illumination_sensors() -> void:

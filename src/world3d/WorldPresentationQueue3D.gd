@@ -8,11 +8,17 @@ const FALLBACK_SCREEN_RADIUS_M := 12.0
 const MAX_SCREEN_RADIUS_M := 40.0
 const SOFT_JOBS_PER_FRAME := 2
 const SOFT_BUDGET_USEC := 2000
+const RESERVE_MODEL_LIMIT := 8
 const OUTSIDE := -1
 const PREFETCH := 0
 const REQUIRED := 1
 
 var enabled := true
+var room_preparation_enabled := true
+var _normal_model_reserve: Dictionary[String, Array] = {}
+var _reserved_model_count := 0
+var _borrowed_model_count := 0
+var _optional_visuals_submitted := 0
 var _focus_id := 0
 var _pending: Dictionary = {}
 var _last_required := 0
@@ -32,6 +38,7 @@ static func install(host: Node, focus: Node3D = null) -> void:
 		queue = load("res://src/world3d/WorldPresentationQueue3D.gd").new()
 		queue.name = NODE_NAME
 		queue.set("enabled", not OS.get_cmdline_user_args().has("--no-presentation-stream"))
+		queue.set("room_preparation_enabled", bool(queue.get("enabled")) and not OS.get_cmdline_user_args().has("--no-room-preparation"))
 		host.add_child(queue)
 	if is_instance_valid(focus):
 		queue.set_focus(focus)
@@ -51,12 +58,15 @@ static func find_for(node: Node) -> Node:
 	return null
 
 
-func submit(anchor: Node3D, slot: StringName, local_bounds: AABB, attach: Callable, available := Callable()) -> void:
+func submit(anchor: Node3D, slot: StringName, local_bounds: AABB, attach: Callable, available := Callable(), required_in_view := true) -> void:
 	if not enabled or not is_inside_tree() or get_viewport().get_camera_3d() == null:
 		attach.call()
 		return
 	var key := _key(anchor, slot)
-	_pending[key] = {"id": anchor.get_instance_id(), "bounds": local_bounds, "attach": attach, "available": available}
+	if not required_in_view and not _pending.has(key):
+		_optional_visuals_submitted += 1
+	_pending[key] = {"id": anchor.get_instance_id(), "bounds": local_bounds, "attach": attach,
+		"available": available, "required_in_view": required_in_view}
 	set_process(true)
 
 
@@ -64,8 +74,50 @@ func cancel(anchor: Node3D, slot: StringName) -> void:
 	_pending.erase(_key(anchor, slot))
 
 
+## A reserve contains pristine visual nodes outside the SceneTree. The real
+## avatar runs its normal initialization and owns the node after checkout.
+func prepare_normal_model(path: String) -> bool:
+	if not room_preparation_enabled or _reserved_model_count >= RESERVE_MODEL_LIMIT:
+		return false
+	var scene := ResourceLoader.get_cached_ref(path) as PackedScene
+	if scene == null:
+		return false
+	var model := scene.instantiate()
+	if not model is Node3D:
+		if is_instance_valid(model):
+			model.free()
+		return false
+	if not _normal_model_reserve.has(path):
+		_normal_model_reserve[path] = []
+	_normal_model_reserve[path].append(model)
+	_reserved_model_count += 1
+	return true
+
+
+func take_normal_model(path: String) -> Node3D:
+	if not _normal_model_reserve.has(path):
+		return null
+	var model := _normal_model_reserve[path].pop_back() as Node3D
+	if _normal_model_reserve[path].is_empty():
+		_normal_model_reserve.erase(path)
+	_reserved_model_count -= 1
+	_borrowed_model_count += 1
+	return model
+
+
+func _exit_tree() -> void:
+	for models: Array in _normal_model_reserve.values():
+		for model: Node3D in models:
+			model.free()
+	_normal_model_reserve.clear()
+	_reserved_model_count = 0
+	_pending.clear()
+
+
 func get_snapshot() -> Dictionary:
-	return {"pending": _pending.size(), "required": _last_required, "prefetched": _last_prefetched, "usec": _last_usec}
+	return {"pending": _pending.size(), "required": _last_required, "prefetched": _last_prefetched,
+		"usec": _last_usec, "reserved_models": _reserved_model_count, "borrowed_models": _borrowed_model_count,
+		"optional_visuals_submitted": _optional_visuals_submitted}
 
 
 func _process(_delta: float) -> void:
@@ -90,12 +142,15 @@ func _process(_delta: float) -> void:
 			continue
 		var bounds: AABB = anchor.global_transform * (job.bounds as AABB)
 		var priority := classify_bounds(planes, bounds) if enabled else REQUIRED
-		if priority == REQUIRED:
+		if priority == REQUIRED and bool(job.required_in_view):
 			if _commit(key):
 				_last_required += 1
-		elif (has_focus and focus_distance_squared(bounds, origin) <= radius * radius) or (not has_focus and priority == PREFETCH):
-			candidates.append({"key": key, "distance": origin.distance_squared_to(bounds.get_center())})
-	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.distance < b.distance)
+		elif priority == REQUIRED or (has_focus and focus_distance_squared(bounds, origin) <= radius * radius) or (not has_focus and priority == PREFETCH):
+			candidates.append({"key": key, "on_screen": priority == REQUIRED,
+				"distance": origin.distance_squared_to(bounds.get_center())})
+	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return a.distance < b.distance if a.on_screen == b.on_screen else a.on_screen
+	)
 	for candidate in candidates:
 		if _last_prefetched >= SOFT_JOBS_PER_FRAME or Time.get_ticks_usec() - start >= SOFT_BUDGET_USEC:
 			break

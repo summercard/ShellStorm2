@@ -889,9 +889,12 @@ func _find_formal_normal_skeleton() -> Skeleton3D:
 
 
 func _load_formal_normal_model(scene_path: String) -> void:
-	var scene := _cached_scene(scene_path)
-	assert(scene != null, "Formal normal scene missing for %s" % enemy_kind)
-	_formal_normal_root = scene.instantiate() as Node3D
+	var queue := preload("res://src/world3d/WorldPresentationQueue3D.gd").find_for(self)
+	_formal_normal_root = queue.take_normal_model(scene_path) if queue != null else null
+	if _formal_normal_root == null:
+		var scene := _cached_scene(scene_path)
+		assert(scene != null, "Formal normal scene missing for %s" % enemy_kind)
+		_formal_normal_root = scene.instantiate() as Node3D
 	_formal_normal_root.name = "FormalNormal_%s" % enemy_kind
 	if enemy_kind in ["melee_chaser", "melee_chaser_strong"]:
 		_formal_normal_root.set("use_small_zombie_head_lift", true)

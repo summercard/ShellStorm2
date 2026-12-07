@@ -337,16 +337,7 @@ func _check_sampling(failures: Array[String]) -> void:
 		await _free_node(base_tower)
 
 
-## R16：救援箱里的武器必须是**死亡那一刻手上那个实例**。
-##
-## 业主 2026-11-09 口径：回收物品里如果是武器，应该是原来那把 ——
-## 带进来的步枪刻了 2 张星命运，开出来的必须还是那 2 张，不是一把同型号的新枪。
-##
-## 断言三样一起走完 `抽签 → 落档 → 转成箱内 grants`：
-##   `weapon_instance_id`（是不是同一把）、`fate_upgrades`（刻印）、`assembly_snapshot`（配件/弹种）。
-##
-## 额外钉一条**权威顺序**：背包里放一份同实例、无卡的陈旧副本，
-## 抽签仍必须给装备槽那份带卡的。旧实现按"先到先得"去重，正好会被这份副本顶掉。
+## R16：持枪直接返航。救援抽签须排除该实例和背包中的陈旧副本。
 func _check_rescued_weapon_payload(failures: Array[String], tower: TowerDescent3D) -> void:
 	var inventory := tower.get("_inventory") as InventoryModule
 	var player := tower.player
@@ -380,57 +371,26 @@ func _check_rescued_weapon_payload(failures: Array[String], tower: TowerDescent3
 		failures.append("R16 无法把同实例的陈旧副本放进背包（这条断言会失效）")
 
 	var grants: Array = tower.call("_plan_rescue_items", inventory.get_slots_snapshot())
-	var picked: Dictionary = {}
-	for value in grants:
-		var grant := value as Dictionary
-		var item := grant.get("item", {}) as Dictionary
-		if str(grant.get("rescue_source", "")) == "run" \
-				and str(item.get("weapon_instance_id", "")) == live_id:
-			picked = grant
-			break
-	if picked.is_empty():
-		failures.append("R16 抽签没有抽出装备中的枪，无法验证实例完整性")
-		_clear_rescue_probe(inventory, tower)
-		return
-	_check_weapon_payload(failures, "抽签", picked.get("item", {}) as Dictionary, live, live_id, live_cards)
-
-	# 落档：`commit_run_settlement` 是救援暂存的唯一写入口。
-	var request := {
-		"transaction_id": "verify_rescue_payload:%d" % Time.get_ticks_usec(),
-		"success": false,
-		"kills": 0,
-		"extraction_points": 0,
-		"extraction_loot": [],
-		"insurance_saved": [],
-		"return_checkpoint": {},
-		"rescue_items": [picked],
-	}
-	var commit: Dictionary = BaseManager.commit_run_settlement(request)
-	if not bool(commit.get("success", false)):
-		failures.append("R16 救援暂存落档失败：%s" % str(commit.get("reason", commit)))
-		_clear_rescue_probe(inventory, tower)
-		return
-	var cache: Array = BaseManager.get_rescue_cache()
-	if cache.is_empty():
-		failures.append("R16 落档后救援暂存为空")
-		_clear_rescue_probe(inventory, tower)
-		return
-	var cached_item := ((cache[0] as Dictionary).get("item", {}) as Dictionary)
-	_check_weapon_payload(failures, "落档", cached_item, live, live_id, live_cards)
-
-	# 转成箱内 grants：`RewardSink.materialize_ground_items` 只认 item/item_id 同值。
-	var chest_grants: Array = Dungeon3D.build_rescue_chest_grants(cache)
-	var chest_item: Dictionary = {}
-	for value in chest_grants:
-		var grant := value as Dictionary
+	for grant: Dictionary in grants:
 		var item := grant.get("item", {}) as Dictionary
 		if str(item.get("weapon_instance_id", "")) == live_id:
-			chest_item = item
-			break
-	if chest_item.is_empty():
-		failures.append("R16 箱内 grants 里找不到那把枪（实例被换掉了）")
+			failures.append("R16 已保留的枪械重复进入救援箱")
+	var checkpoint := tower._build_settlement_return_checkpoint()
+	var request := {
+		"transaction_id": "verify_retained_firearm:%d" % Time.get_ticks_usec(),
+		"success": false,
+		"return_checkpoint": checkpoint,
+		"rescue_items": grants,
+	}
+	var commit := BaseManager.commit_run_settlement(request)
+	if not bool(commit.get("success", false)):
+		failures.append("R16 装备枪械返航落档失败")
 	else:
-		_check_weapon_payload(failures, "箱内清单", chest_item, live, live_id, live_cards)
+		var carried := BaseManager.get_active_run_checkpoint().get("equipped_weapon_items", []) as Array
+		if carried.is_empty():
+			failures.append("R16 结算交接缺少装备枪械")
+		else:
+			_check_weapon_payload(failures, "返航落档", carried[0] as Dictionary, live, live_id, live_cards)
 	_clear_rescue_probe(inventory, tower)
 
 

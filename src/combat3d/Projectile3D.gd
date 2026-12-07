@@ -123,6 +123,10 @@ var _lifetime := 0.0
 var _traveled := 0.0
 var _bounces_left := 0
 var _pierces_left := 0
+var _talent_attack: WeaponTalentAttack
+var _talent_generation := 0
+var _talent_hit_ids: Dictionary = {}
+var _talent_hit_confirmed := false
 var _built := false
 var _active := true
 var _collision_shape: CollisionShape3D
@@ -168,6 +172,10 @@ func configure(config: Dictionary) -> void:
 	var shooter_value: Variant = config.get("shooter", shooter)
 	shooter = shooter_value as Node3D if is_instance_valid(shooter_value) else null
 	fate_behavior = (config.get("behavior", {}) as Dictionary).duplicate(true)
+	_talent_attack = fate_behavior.get("weapon_talent_attack") as WeaponTalentAttack
+	_talent_generation = int(fate_behavior.get("generation", 0))
+	_talent_hit_ids.clear()
+	_talent_hit_confirmed = false
 	_enchant_attributes = PROJECTILE_ENCHANT_VISUALS.selected_attributes(fate_behavior)
 	# 每次 configure 一律重取（缺省空字典 ⇒ 中性档），池化复借不得残留上一发的枪身档位。
 	_gun_bullet_geometry = (config.get("gun_bullet_geometry", {}) as Dictionary).duplicate(true)
@@ -580,7 +588,24 @@ func _hit_target(collider: Node, hit_context: Dictionary = {}) -> void:
 		var shock_target := collider as Player3D
 		var root_seconds := float(fate_behavior.get("electric_root_seconds", 0.0))
 		var previous_hp := shock_target.current_hp if shock_target != null and root_seconds > 0.0 else 0
-		_apply_direct_damage(collider, damage, direction, hit_knockback)
+		var enemy := collider as Enemy3D if _talent_attack != null else null
+		var hp_before := enemy.current_hp if enemy != null else 0
+		var actual_knockback := hit_knockback
+		if enemy != null:
+			if _talent_hit_ids.has(enemy.get_instance_id()):
+				return
+			_talent_hit_ids[enemy.get_instance_id()] = true
+			var resolver := _talent_attack.resolver.get_ref() as WeaponTalentCombat3D
+			if is_instance_valid(resolver):
+				actual_knockback = resolver.knockback(_talent_attack, enemy, hit_knockback, bool(fate_behavior.get("talent_shock_front", false)))
+			if bool(fate_behavior.get("talent_close_pierce", false)) and _traveled > 7.0:
+				_pierces_left = 0
+		_apply_direct_damage(collider, damage, direction, actual_knockback)
+		if is_instance_valid(enemy) and enemy.current_hp < hp_before:
+			_talent_hit_confirmed = true
+			_talent_attack.dispatch("hit", self, enemy, _talent_generation)
+			if hp_before > 0 and enemy.current_hp <= 0:
+				_talent_attack.dispatch("kill", self, enemy, _talent_generation)
 		if previous_hp > 0 and is_instance_valid(shock_target) and shock_target.current_hp < previous_hp:
 			shock_target.apply_electric_root(root_seconds)
 		_apply_secondary_effect(collider)
@@ -606,6 +631,8 @@ func _hit_target(collider: Node, hit_context: Dictionary = {}) -> void:
 			return
 		if _pierces_left > 0:
 			_pierces_left -= 1
+			if _talent_attack != null:
+				_talent_attack.dispatch("pierce", self, enemy, _talent_generation)
 			if collider is PhysicsBody3D:
 				_add_tracked_collision_exception(collider as PhysicsBody3D)
 			global_position += direction * 0.28
@@ -1518,7 +1545,13 @@ func get_orientation_snapshot() -> Dictionary:
 
 
 ## Keep the pooled node reserved until already-contacted targets finish their hits.
+func did_talent_hit() -> bool:
+	return _talent_hit_confirmed
+
+
 func _finish_flight() -> void:
+	if _talent_attack != null:
+		_talent_attack.dispatch("end", self, null, _talent_generation)
 	if not _is_crushing_rock() or _rock_pending_hits.is_empty():
 		_retire()
 		return
@@ -1550,6 +1583,8 @@ func _stop_flight_presentation() -> void:
 func _retire() -> void:
 	if not _active:
 		return
+	_talent_attack = null
+	fate_behavior.erase("weapon_talent_attack")
 	if not _rock_waiting:
 		_stop_flight_presentation()
 	_rock_pending_hits.clear()

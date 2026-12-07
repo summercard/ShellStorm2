@@ -165,28 +165,21 @@ func _check_root_layouts(board: Control) -> void:
 	scroll.scroll_horizontal = old_scroll
 	await get_tree().process_frame
 
-func _check_inactive_back_palette(board: Control, label: String) -> void:
+func _check_hex_socket_palette(board: Control, label: String) -> void:
 	var empty_count := 0
-	var dark_palette_ok := true
-	var occupied_unchanged := true
 	for socket: Control in board.get("_sockets") as Array:
-		if bool(socket.get("occupied")):
-			var face := socket.find_child("SocketFace", true, false) as TextureRect
-			occupied_unchanged = occupied_unchanged and face != null and face.material == null and face.modulate == Color.WHITE
-			continue
-		empty_count += 1
-		var back := socket.find_child("TarotCardBack", true, false) as TextureRect
-		if back == null or not back.material is ShaderMaterial:
-			dark_palette_ok = false
-			continue
-		var material := back.material as ShaderMaterial
-		var ink: Color = material.get_shader_parameter("ink_color")
-		var base: Color = material.get_shader_parameter("base_color")
-		var luma := ink.r * 0.2126 + ink.g * 0.7152 + ink.b * 0.0722
-		dark_palette_ok = dark_palette_ok and luma <= 0.30 and ink.b >= ink.g and ink.g >= ink.r and ink.b - ink.r <= 0.12
-		dark_palette_ok = dark_palette_ok and maxf(base.r, maxf(base.g, base.b)) <= 0.05 and is_equal_approx(ink.a, 1.0)
-	_check(empty_count > 0 and dark_palette_ok, label + "空巢含下一槽使用低亮度灰蓝卡背")
-	_check(occupied_unchanged, label + "已刻印卡面不附加压暗材质")
+		var occupied := bool(socket.get("occupied"))
+		empty_count += int(not occupied)
+		var hexagon := _socket_hex_snapshot(socket)
+		_check(hexagon.get("vertices", PackedVector2Array()).size() == 6, label + "六边形图腾")
+		_check(bool(hexagon.get("locked", false)) == not occupied and hexagon.get("ink") == (Color("ff6159") if occupied else Color("a5a5a5")), label + "已购红色、未点亮灰色")
+	_check(empty_count > 0, label + "仍展示未点亮格")
+
+
+func _socket_hex_snapshot(socket: Node) -> Dictionary:
+	var totem := socket.find_child("FateSocketTotem", true, false) as Control
+	return totem.call("get_icon_snapshot") as Dictionary if totem != null else {}
+
 
 func _hud_rects() -> Dictionary:
 	var result := {}
@@ -360,11 +353,9 @@ func _check_board_and_k() -> void:
 	var preview := snapshot.preview as Dictionary
 	_check(int(preview.get("mesh_count", 0)) > 0 and bool(preview.get("uses_world_model_factory", false)), "真实3D原枪模型工厂")
 	var sockets := board.get("_sockets") as Array
-	var reversed_face := (sockets[1] as Node).find_child("SocketFace", true, false) as TextureRect
-	_check(reversed_face != null and reversed_face.texture != null and is_equal_approx(reversed_face.rotation, PI), "逆位真实贴图旋转180度")
-	var empty_back := (sockets[11] as Node).find_child("TarotCardBack", true, false) as TextureRect
-	_check(empty_back != null and empty_back.texture != null, "第12空巢真实卡背纹理")
-	_check_inactive_back_palette(board, "K页")
+	_check(_socket_hex_snapshot(sockets[1]).get("mark") == "▽", "逆位刻印使用反向图腾")
+	_check(bool(_socket_hex_snapshot(sockets[11]).get("locked", false)), "第12空巢呈灰色")
+	_check_hex_socket_palette(board, "K页")
 	_check_socket_captions(board, "K页")
 	var global_back_host := Control.new()
 	add_child(global_back_host)
@@ -462,13 +453,11 @@ func _check_socket_captions(board: Control, label: String) -> void:
 			continue
 		var record: Dictionary = socket.get("record")
 		_check(brief.text == GameText.fate_effect_brief(str(record.get("stable_card_id", "")), str(record.get("orientation", "UPRIGHT")) == "REVERSED"), label + "已装摘要与记录方位一致")
-		var art := socket.get("_art") as Control
-		var face := socket.find_child("SocketFace", true, false) as TextureRect
-		var actual := FateCardView.contained_texture_rect(art.size, face.texture if face != null else null)
-		_check(brief.position.y >= art.position.y + actual.end.y and brief.position.y + brief.size.y <= socket.size.y + 0.1, label + "footer位于实际卡面下且不溢出")
+		var glyph := socket.call("get_art_global_rect") as Rect2
+		_check(brief.get_global_rect().position.y >= glyph.end.y and brief.position.y + brief.size.y <= socket.size.y + 0.1, label + "footer位于图腾下且不溢出")
 		var branch := socket.get("_branch") as Label
 		_check(branch.text.is_empty() or branch.position.y >= brief.position.y + brief.size.y, label + "footer不与挂枪来源重叠")
-		_check_scope_badge(face, socket.find_child("FateScopeBadge", true, false) as Control, label)
+
 
 func _check_candidate_captions() -> void:
 	var buttons: Array = _dungeon.get("_fate_choice_buttons")
@@ -545,7 +534,7 @@ func _check_purchases() -> void:
 	_check(board.get_script().resource_path == "res://src/ui/weapon_build/WeaponBuildBoard.gd", "上三卡与下board正式共享实现")
 	_check((_dungeon.get("_fate_presentation") as Node).get("row").get_child_count() == 3, "上方恰好三张正式候选")
 	_check(int(_board_snapshot(board).used) == 4, "购卡board同源显示原枪四槽")
-	_check_inactive_back_palette(board, "购卡构建板")
+	_check_hex_socket_palette(board, "购卡构建板")
 	var loot := _dungeon.find_child("RunLootReadout", true, false) as Label
 	_check(loot != null and loot.is_visible_in_tree() and loot.get_theme_font_size("font_size") >= 30, "唯一金币读数放大可见")
 	_check(overlay.find_child("FateCurrencyBalance", true, false) == null, "无第二金币余额")
@@ -794,7 +783,9 @@ func _check_compatibility_panels() -> void:
 			closed_states.append(current != null and not bool(current.get("_opening")) and not (current.get("_board") as Control).visible))
 		add_child(bench)
 		var grid := bench.get("_grid") as GridContainer
-		_check(grid.get_child_count() == 48 and grid.get_child_count() == FateCardPresets.playable_presets().size(), "训练保留48张全量卡池")
+		var expected := FateCardPresets.playable_presets().map(func(card: FateCard) -> String: return card.card_name)
+		var displayed := grid.get_children().map(func(column: Node) -> String: return (column.get_child(1) as Label).text)
+		_check(displayed == expected and not displayed.has(FateCardPresets.get_by_card_id("fate_sun_key").card_name), "训练按顺序展示全部正式卡并排除已退役牌")
 		_check(not grid.visible and get_tree().paused and _player.input_locked, "训练入场隐藏全量列表并保持暂停输入锁")
 		await _wait(func() -> bool:
 			var current := instance_from_id(bench_id)

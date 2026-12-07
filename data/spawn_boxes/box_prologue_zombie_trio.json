@@ -1,0 +1,23 @@
+{
+  "schema": "shellstorm2.battle.spawn_box",
+  "schema_version": 1,
+  "box_id": "box_prologue_zombie_trio",
+  "note": "开场三只背对门的小僵尸（2×2 m 小盒）。99F 下楼后第一间房的「他们没看见我」节拍，盒子只负责出怪，朝向与转身由剧情给。",
+  "shape": "box",
+  "size_m": [
+    2.0,
+    3.0,
+    2.0
+  ],
+  "spawns": [
+    {
+      "type": "melee_chaser",
+      "count": 3,
+      "delay_sec": 0.0
+    }
+  ],
+  "placement_policy": {
+    "min_spacing_m": 1.5,
+    "wall_recess_tiles": 0
+  }
+}

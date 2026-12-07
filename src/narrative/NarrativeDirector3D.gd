@@ -86,6 +86,8 @@ func _ready() -> void:
 
 ## 登记一条触发。触发脚本在 _ready 里调用即可，本身不新增任何节点。
 func arm(narrative_id: String, params: Dictionary = {}) -> bool:
+	if NarrativeCatalog.is_retired(narrative_id):
+		return false
 	var script := _script_for(narrative_id)
 	if script == null:
 		return false
@@ -391,6 +393,8 @@ func play(narrative_id: String, context: Dictionary = {}) -> bool:
 
 
 func _play_internal(narrative_id: String, context: Dictionary) -> bool:
+	if NarrativeCatalog.is_retired(narrative_id) or not _adapter.can_start_narrative(narrative_id):
+		return false
 	var entry_ceremony := narrative_id.begins_with("nar_expedition_entry_hologram_")
 	if entry_ceremony and (str(_pending_entry.get("id", "")) != narrative_id or str(_pending_entry.get("departure", "")) != _expedition_departure_id()):
 		_cancel_pending_entry()
@@ -699,6 +703,14 @@ func restore_main_story_camera(seconds: float) -> void:
 func release_main_story_control() -> void:
 	_adapter.release_main_story_control()
 	_release_enemy_combat()
+
+
+## A story encounter can begin moving while the director still owns player input.
+func resume_enemy_combat(narrative_id: String) -> bool:
+	if active_id() != narrative_id or narrative_id.is_empty():
+		return false
+	_release_enemy_combat()
+	return true
 
 
 func holds_enemy_combat() -> bool:

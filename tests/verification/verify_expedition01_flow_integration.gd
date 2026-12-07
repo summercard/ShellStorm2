@@ -2,6 +2,7 @@ extends Node
 ## 生产场景无头逻辑集成验证；不代表视听或新人体验实测。
 
 const SCENE = preload("res://scenes/ExpeditionLevel01_3D.tscn")
+const ENCOUNTER_TRIGGER_SPEC := preload("res://src/map/EncounterTriggerSpec.gd")
 var tower: TowerDescent3D
 var failures: Array[String] = []
 var checks := 0
@@ -63,6 +64,8 @@ func _ready() -> void:
 		check(config["duration_sec"] == 40.0 and config["completion"] == "clear" and config.get("deadline_behavior") == "close_dispatch_and_clear" and config.get("repeat_last_stage") == true, "%s 未接40秒循环clear" % room_id)
 		check(config["preparation_sec"] == 0.0 and config["freeze_player_sec"] == 1.0 and config["stages"][0]["at_sec"] == 2.0, "%s 首批必须第2秒且无准备、独立冻结1秒" % room_id)
 		check(config["max_alive"] == room.encounter["max_alive"], "%s 容量未透传" % room_id)
+		if room_id == "room_09":
+			check(not tower._event_requires_resolution_for_clear(room), "09 频道管理者事件错误成为清房门禁")
 		check(config["intermission_sec"] == room.encounter["intermission_sec"], "%s 间歇未透传" % room_id)
 		check(config["min_player_distance_m"] == 6.0, "%s 安全距离未透传" % room_id)
 	var room03 := tower._room_by_id["room_03"] as DungeonRoom3D
@@ -76,6 +79,17 @@ func _ready() -> void:
 		if spec.get("type") == "fat_zombie03":
 			second_fat_distance = float(spec.get("min_player_distance_m", 0.0))
 	check(second_fat_distance == 8.0, "03第二批胖子8m字段丢失")
+	if "--event-handler-only" in OS.get_cmdline_user_args():
+		await verify_event_handler_orders()
+		finish()
+		return
+	if "--room09-clear-only" in OS.get_cmdline_user_args():
+		# 保留门扇的 Tween；遭遇计时仍由本用例手动推进。
+		await verify_countdown_room("room_09", COUNTDOWN_EXPECT["room_09"])
+		if failures.is_empty():
+			await verify_room09_legacy_seal_and_exit()
+		finish()
+		return
 	# 仅冻结自动处理；仍使用真实场景、Host、实体、存档、门与清房奖励链。
 	tower.process_mode = Node.PROCESS_MODE_DISABLED
 	await enter(room03)
@@ -83,13 +97,9 @@ func _ready() -> void:
 	var entry_leaf := room03.get_door_node_towards("room_02")
 	check(entry_leaf != null and entry_leaf.is_open, "03封门前真实入口门必须已开")
 	check(enemies(room03).is_empty() and not room03.cleared and not tower._room_is_sealed(room03.room_id), "03踩入口前不应刷怪/清房/封门")
-	var port := room03.get_connection_port_by_id("A")
-	var point: Array = port.get("position_m", [0.0, 0.0])
-	var outward: Array = port.get("outward", [0.0, 0.0])
-	var trigger := room03.encounter["trigger"] as Dictionary
-	var inset := float(trigger["inset_m"]) + float(trigger["depth_m"]) * 0.5
-	tower.player.global_position = room03.to_global(Vector3(float(point[0]) - float(outward[0]) * inset, 0.5, float(point[1]) - float(outward[1]) * inset))
-	check(room03.match_door_entry_trigger(trigger, tower.player.global_position).get("port_id") == "A", "03真实入口A几何未命中")
+	_move_player_to_encounter_trigger(room03, "A")
+	var trigger_hit := tower._encounter_trigger_hit(room03, tower.player.global_position)
+	check(bool(trigger_hit.get("hit", false)) and str(trigger_hit.get("origin_port_id", "")) == "A", "03真实入口A几何未命中")
 	tower._tick_room_encounter_triggers(0.0)
 	var id := str(tower._room_encounter_active.get(room03.room_id, ""))
 	check(not id.is_empty() and tower._room_is_sealed(room03.room_id), "03入口触发未启动或封门")
@@ -239,8 +249,8 @@ func _ready() -> void:
 
 ## 五个倒计时房里的另外四间（03 已在上面逐条详验）。
 ## 覆盖同一条链：真实门位触发 → 独立冻结 → 首批 → 清批推进（含 cap 节流余量）→
-## 截止关派发并保留残怪 → 残怪清零收口 → 自动落箱 → 存档恢复。
-## 09 是「事件 + 战斗」双职房，终端未结算时必须仍然不解封、不出箱。
+## 截止关派发并保留残怪 → 残怪清零收口；另验点位箱的唯一实例和读档恢复。
+## 09 只需清完实体/休眠残怪即可解封，频道管理者交互为可选内容。
 const COUNTDOWN_EXPECT := {
 	"room_04": {"cap": 6, "stages": [6, 6, 9, 6]},
 	"room_06": {"cap": 13, "stages": [10, 11, 16, 15]},
@@ -278,8 +288,7 @@ func verify_countdown_room(room_id: String, expect: Dictionary) -> void:
 	room.cleared = false
 	tower.set_room_seal(room.room_id, false)
 	await enter(room)
-	# `enter()` 会从 segment_runtime_state 恢复房间快照（带上一次的 cleared/sealed），
-	# 重置必须放在进房**之后**，否则会被覆盖回去 —— 表现就是「已清房却还没结算终端」。
+	# `enter()` 会恢复房间快照；进房后再清除上一个用例的 cleared/sealed。
 	room.cleared = false
 	tower.set_room_seal(room.room_id, false)
 	var port := room.get_connection_port_by_id("A")
@@ -287,11 +296,7 @@ func verify_countdown_room(room_id: String, expect: Dictionary) -> void:
 	if not port_target.is_empty():
 		tower.force_open_edge_for_test(port_target, room.room_id)
 	check(enemies(room).is_empty() and not room.cleared and not tower._room_is_sealed(room.room_id), "%s 踩入口前不应刷怪/清房/封门" % room_id)
-	var point: Array = port.get("position_m", [0.0, 0.0])
-	var outward: Array = port.get("outward", [0.0, 0.0])
-	var trigger := room.encounter["trigger"] as Dictionary
-	var inset := float(trigger["inset_m"]) + float(trigger["depth_m"]) * 0.5
-	tower.player.global_position = room.to_global(Vector3(float(point[0]) - float(outward[0]) * inset, 0.5, float(point[1]) - float(outward[1]) * inset))
+	_move_player_to_encounter_trigger(room, "A")
 	tower._tick_room_encounter_triggers(0.0)
 	var id := str(tower._room_encounter_active.get(room.room_id, ""))
 	check(not id.is_empty() and tower._room_is_sealed(room.room_id), "%s 入口触发未启动或未封门" % room_id)
@@ -340,17 +345,11 @@ func verify_countdown_room(room_id: String, expect: Dictionary) -> void:
 		actor.free()
 	check(tower.get_encounter_event_snapshot(id).get("status") == "completed", "%s 残怪清零后事件未 completed" % room_id)
 	check(int(tower._alive_by_room.get(room.room_id, -1)) == 0 and enemies(room).is_empty(), "%s 清房实体/存活账未归零" % room_id)
-	var is_event_room := room.room_type == "EVENT"
-	if is_event_room:
-		# 双职房：终端未结算 ⇒ 不许清房、不许解封。
-		# 箱子不再与终端/清房绑定（2026-12-02 进房点位制），这里只查状态，不查箱。
-		check(not room.cleared and tower._room_is_sealed(room.room_id), "%s 终端未结算就清房解封" % room_id)
-		var station := room.ensure_required_service_station()
-		check(station != null, "%s 正式终端缺失" % room_id)
-		if station != null:
-			station._player_in_range = true
-			check(station.perform_interaction(tower.player, {}), "%s 正式终端交互拒绝" % room_id)
-			check(tower._resolved_event_rooms.has(room.room_id), "%s 终端未登记事件结算" % room_id)
+	if room_id == "room_09":
+		var channel_manager := room.get_node_or_null("ChannelManagerEncounter") as ChannelManagerEncounter
+		check(channel_manager != null and not bool(channel_manager.get_snapshot().get("started", false)), "09 清怪后应保留从未交谈的频道管理者")
+		check(not tower._resolved_event_rooms.has(room_id), "09 没有交谈或支付，不能记作 NPC 已结算")
+		check(room.cleared and not tower._room_is_sealed(room_id), "09 不交互频道管理者，清怪也须立即清房解封")
 	await get_tree().process_frame
 	await get_tree().process_frame
 	check(room.cleared and not tower._room_is_sealed(room.room_id), "%s 收口后未清房或仍封门" % room_id)
@@ -374,42 +373,78 @@ func verify_countdown_room(room_id: String, expect: Dictionary) -> void:
 		if room.is_ancestor_of(candidate) and not candidate.is_queued_for_deletion():
 			restored_chests += 1
 	check(restored_chests == 1 and room.find_chest_by_id("drop_%s" % room_id) != null, "%s 恢复后丢箱或双箱：%d" % [room_id, restored_chests])
-	print("FLOW_INTEGRATION_COUNTDOWN room=%s stages=%s cap=%d batches=%s survivors=%d spawned=%d cleared=true chest=1" % [room_id, str(stages), cap, str(batches), survivors, spawned_at_deadline])
+	print("FLOW_INTEGRATION_COUNTDOWN room=%s stages=%s cap=%d batches=%s survivors=%d spawned=%d cleared=%s chest=%d" % [room_id, str(stages), cap, str(batches), survivors, spawned_at_deadline, room.cleared, restored_chests])
+
+
+func verify_room09_legacy_seal_and_exit() -> void:
+	var room := tower._room_by_id["room_09"] as DungeonRoom3D
+	# 模拟旧版卡关快照：遭遇已完成、没有残怪，但原 NPC 门禁未解除封锁。
+	var snapshot := tower.build_runtime_save_snapshot()
+	var world: Dictionary = snapshot["world_state"]
+	world["room_progress"][room.room_id]["cleared"] = false
+	world["segment_runtime_state"][room.room_id]["cleared"] = false
+	world["room_encounter_flow"]["sealed"][room.room_id] = "encounter"
+	var restored := tower._restore_runtime_world_save_snapshot(disk_round_trip(snapshot))
+	check(restored, "09 旧版封门快照恢复失败")
+	if not restored:
+		return
+	await enter(room)
+	check(room.cleared and not tower._room_is_sealed(room.room_id), "09 旧档重进后须补清房解封")
+	check(enemies(room).is_empty() and not tower._resolved_event_rooms.has(room.room_id), "09 旧档解封不得重刷或伪造 NPC 结算")
+	var exit := room.get_door_node_towards("room_10")
+	check(exit != null and not exit.is_open, "09 解封不能替玩家自动开启通往 10 号房的门板")
+	if exit == null:
+		return
+	var inside := room.global_position - exit.global_position
+	inside.y = 0.0
+	tower.player.global_position = exit.global_position + inside.normalized() + Vector3.UP * 0.5
+	var candidate := tower.get_interaction_candidate(tower.player)
+	var accepted := str(candidate.get("target_room_id", "")) == "room_10" and tower.perform_interaction(tower.player, candidate)
+	check(accepted, "09 未做 NPC 事件时也应能交互去路门")
+	if not accepted:
+		return
+	var edge := tower._edge_key(room.room_id, "room_10")
+	var deadline := Time.get_ticks_msec() + 5000
+	while not bool(tower._open_edges.get(edge, false)) and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	check(exit.is_open and not exit.is_in_motion() and bool(tower._open_edges.get(edge, false)), "09 → 10 门扇未完成开启事务")
+	print("FLOW_INTEGRATION_ROOM09_EXIT cleared=%s sealed=%s npc_resolved=%s edge_open=%s" % [room.cleared, tower._room_is_sealed(room.room_id), tower._resolved_event_rooms.has(room.room_id), tower._open_edges.get(edge, false)])
+
 
 func verify_event_handler_orders() -> void:
 	var room := tower._room_by_id["room_09"] as DungeonRoom3D
 	var outcomes := ["CURSE", "BLESSING", "TRADE", "GAMBLE", "REVEAL", "SUMMON"]
-	# 2026-11-17 起 09 是「40 秒限时战斗 + 事件终端」双职房，不再是固定 48 只的纯事件房。
-	# 本段验证的是**新契约**：六结果不得改写倒计时编排（派发序列一致），
-	# 终端先结算不得提前清房/解封，终端后结算必须等残怪清零才收口，重复交互幂等。
+	# 本用例人工挂旧终端，覆盖通用事件处理器的六种历史结果，不当作频道管理者交互验收。
+	# 首批前或战斗中结算都不得改写编排或提前解封；09 不做任何交互的路径由倒计时用例覆盖。
 	var baseline_batches: Array = []
-	for terminal_first in [false, true]:
+	for event_first in [false, true]:
 		for outcome in outcomes.size():
 			var id: String = await prepare_countdown_room(room)
-			check(not id.is_empty(), "09 踩点遭遇启动失败：%s terminal_first=%s" % [outcomes[outcome], terminal_first])
+			check(not id.is_empty(), "09 踩点遭遇启动失败：%s event_first=%s" % [outcomes[outcome], event_first])
 			if id.is_empty():
 				continue
 			var event_seed := _seed_for_outcome(outcome)
-			if terminal_first:
+			if event_first:
 				interact_event(room, event_seed)
 				if outcome == 0:
 					check(is_equal_approx(float(tower._room_enemy_damage_multipliers.get(room.room_id, 1.0)), 1.15), "CURSE 未保留后续波次 15% 伤害效果")
-				check(not room.cleared and tower._room_has_pending_combat(room), "先结算终端就提前清房：%s" % outcomes[outcome])
-				check(tower._room_is_sealed(room.room_id), "先结算终端就解封：%s" % outcomes[outcome])
+				check(not room.cleared and tower._room_has_pending_combat(room), "可选事件交互不应绕过未完成战斗：%s" % outcomes[outcome])
+				check(tower._room_is_sealed(room.room_id), "战斗未完成时可选事件交互错误解封：%s" % outcomes[outcome])
 			var batches := run_countdown_batches(room, 2)
 			if baseline_batches.is_empty():
 				baseline_batches = batches.duplicate()
 			check(batches == baseline_batches, "六结果改变派发编排：%s %s ≠ %s" % [outcomes[outcome], str(batches), str(baseline_batches)])
-			if not terminal_first:
-				check(not room.cleared and tower._room_is_sealed(room.room_id), "未结算终端就放行：%s cleared=%s sealed=%s resolved=%s alive=%d status=%s" % [outcomes[outcome], str(room.cleared), str(tower._room_is_sealed(room.room_id)), str(tower._resolved_event_rooms.has(room.room_id)), enemies(room).size(), str(tower.get_encounter_event_snapshot(id).get("status", ""))])
+			if not event_first:
+				check(not room.cleared and tower._room_is_sealed(room.room_id), "战斗未完成时错误放行：%s cleared=%s sealed=%s resolved=%s alive=%d status=%s" % [outcomes[outcome], str(room.cleared), str(tower._room_is_sealed(room.room_id)), str(tower._resolved_event_rooms.has(room.room_id)), enemies(room).size(), str(tower.get_encounter_event_snapshot(id).get("status", ""))])
 				interact_event(room, event_seed)
-			check(finish_countdown_room(room, id), "09 残怪清零后未 completed：%s terminal_first=%s" % [outcomes[outcome], terminal_first])
-			check(room.cleared and not tower._room_is_sealed(room.room_id), "六结果未收口：%s terminal_first=%s" % [outcomes[outcome], terminal_first])
-			check(enemies(room).is_empty(), "终端重刷已完成遭遇：%s" % outcomes[outcome])
+			check(finish_countdown_room(room, id), "09 残怪清零后未 completed：%s event_first=%s" % [outcomes[outcome], event_first])
+			check(room.cleared and not tower._room_is_sealed(room.room_id), "清怪后未收口：%s event_first=%s" % [outcomes[outcome], event_first])
+			check(enemies(room).is_empty(), "可选事件交互重刷已完成遭遇：%s" % outcomes[outcome])
 			var spawned := int(tower.get_encounter_event_snapshot(id).get("spawned", 0))
-			interact_event(room, event_seed)
-			check(int(tower.get_encounter_event_snapshot(id).get("spawned", 0)) == spawned and room.cleared, "重复交互重刷或撤销清房：%s" % outcomes[outcome])
-			print("FLOW_INTEGRATION_EVENT_HANDLER result=%s terminal_first=%s batches=%s" % [outcomes[outcome], terminal_first, str(batches)])
+			if event_first:
+				interact_event(room, event_seed)
+				check(int(tower.get_encounter_event_snapshot(id).get("spawned", 0)) == spawned and room.cleared, "重复交互重刷或撤销清房：%s" % outcomes[outcome])
+			print("FLOW_INTEGRATION_EVENT_HANDLER result=%s event_first=%s batches=%s" % [outcomes[outcome], event_first, str(batches)])
 			await get_tree().process_frame
 
 
@@ -432,11 +467,7 @@ func prepare_countdown_room(room: DungeonRoom3D) -> String:
 	var port_target := str(port.get("target", ""))
 	if not port_target.is_empty():
 		tower.force_open_edge_for_test(port_target, room.room_id)
-	var point: Array = port.get("position_m", [0.0, 0.0])
-	var outward: Array = port.get("outward", [0.0, 0.0])
-	var trigger := room.encounter["trigger"] as Dictionary
-	var inset := float(trigger["inset_m"]) + float(trigger["depth_m"]) * 0.5
-	tower.player.global_position = room.to_global(Vector3(float(point[0]) - float(outward[0]) * inset, 0.5, float(point[1]) - float(outward[1]) * inset))
+	_move_player_to_encounter_trigger(room, "A")
 	tower._tick_room_encounter_triggers(0.0)
 	var id := str(tower._room_encounter_active.get(room.room_id, ""))
 	if id.is_empty():
@@ -494,6 +525,50 @@ func interact_event(room: DungeonRoom3D, event_seed: int) -> void:
 	check(station.perform_interaction(tower.player, {}), "正式终端交互拒绝")
 	check(tower._resolved_event_rooms.has(room.room_id), "正式handler未登记事件结算")
 
+
+func interact_channel_manager_for_test(room: DungeonRoom3D) -> void:
+	var encounter := tower.get_node_or_null("ChannelManagerEncounter")
+	if encounter == null:
+		encounter = room.get_node_or_null("ChannelManagerEncounter")
+	check(encounter != null, "频道管理者实例缺失")
+	if encounter == null:
+		return
+	# The channel manager's interaction is intentionally asynchronous and UI-bound.
+	# This test invokes the same provider protocol, then drives DialogueUI like a player
+	# pressing E/advance, and grants the already-earned run currency only in the fixture.
+	GameManager.currency = 2000
+	GameManager.currency_changed.emit(GameManager.currency)
+	var actor := encounter.get_node_or_null("ChannelManagerNPC") as Node3D
+	if actor != null:
+		tower.player.global_position = actor.global_position + Vector3(0.0, 0.5, 2.0)
+	var candidate := encounter.call("get_interaction_candidate", tower.player) as Dictionary
+	check(not candidate.is_empty(), "频道管理者没有交互候选")
+	if candidate.is_empty():
+		return
+	check(bool(encounter.call("perform_interaction", tower.player, candidate)), "频道管理者首次交互拒绝")
+	var dialogue := get_node_or_null("/root/DialogueUI")
+	var deadline := Time.get_ticks_msec() + 12000
+	while Time.get_ticks_msec() < deadline and not bool(encounter.call("has_dialogue_choices")):
+		if dialogue != null and bool(dialogue.call("is_active")):
+			dialogue.call("advance")
+		await get_tree().process_frame
+	check(bool(encounter.call("has_dialogue_choices")), "频道管理者未到达支付选项")
+	if not bool(encounter.call("has_dialogue_choices")):
+		return
+	var pay_button := encounter.get("_pay_button") as Button
+	check(pay_button != null, "频道管理者支付按钮缺失")
+	if pay_button == null:
+		return
+	pay_button.pressed.emit()
+	deadline = Time.get_ticks_msec() + 12000
+	while Time.get_ticks_msec() < deadline and not bool(encounter.call("get_snapshot").get("paid", false)):
+		if dialogue != null and bool(dialogue.call("is_active")):
+			dialogue.call("advance")
+		await get_tree().process_frame
+	check(bool(encounter.call("get_snapshot").get("paid", false)), "频道管理者支付后未完成事件")
+	check(int(GameManager.currency) == 1000, "频道管理者支付未扣1000局内金币")
+	check(tower._resolved_event_rooms.has(room.room_id), "频道管理者事件未登记结算")
+
 func verify_partial_delivery() -> void:
 	var host := DeliveryProbe.new()
 	host.run_seed = 77001199
@@ -520,6 +595,27 @@ func verify_partial_delivery() -> void:
 	host.free()
 	restored.free()
 	room.free()
+
+func _move_player_to_encounter_trigger(room: DungeonRoom3D, port_id: String) -> void:
+	var triggers := ENCOUNTER_TRIGGER_SPEC.normalize(room.encounter.get("trigger", null))
+	for entry: Dictionary in triggers:
+		var shape := str(entry.get("shape", ""))
+		if shape == "box" and str(entry.get("origin_port_id", "")) == port_id:
+			var center: Array = entry.get("center_m", [0.0, 0.0]) as Array
+			tower.player.global_position = room.to_global(Vector3(float(center[0]), 0.5, float(center[1])))
+			return
+		if shape == "door_entries":
+			var port := room.get_connection_port_by_id(port_id)
+			if port.is_empty():
+				continue
+			var point: Array = port.get("position_m", [0.0, 0.0]) as Array
+			var outward: Array = port.get("outward", [0.0, 0.0]) as Array
+			var inset := float(entry.get("inset_m", 0.0)) + float(entry.get("depth_m", 1.0)) * 0.5
+			tower.player.global_position = room.to_global(Vector3(float(point[0]) - float(outward[0]) * inset, 0.5, float(point[1]) - float(outward[1]) * inset))
+			return
+	# Deliberate failure guard: a declared trigger must have a testable route.
+	push_error("FLOW_INTEGRATION_TRIGGER_MOVE_FAILED room=%s port=%s" % [room.room_id, port_id])
+
 
 func enter(room: DungeonRoom3D) -> void:
 	tower.player.current_hp = tower.player.max_hp
@@ -662,7 +758,7 @@ func verify_rewards() -> void:
 		if room.is_ancestor_of(pickup) and not pickup.is_queued_for_deletion():
 			after_restore += 1
 	check(after_restore == pickups.size() and room.get_persistent_detail_state("treasure_chests").size() == 1, "07读档后双箱/双枪/双小包")
-	print("FLOW_INTEGRATION_ROOM07 ammo=%d potions=%d guns=%d pickups=%d" % [ammo, potions, guns, after_restore])
+	print("FLOW_INTEGRATION_ROOM07 batteries=%d potions=%d guns=%d pickups=%d" % [batteries, potions, guns, after_restore])
 	check(tower._fate_economy.price_index_for_room("room_02") == 2, "02来源报价序号不正确")
 	check(not tower._show_door_fate_choices("pickup", "flow_integration:unknown", {"source_room_id": "unknown"}), "未知来源没有拒绝offer")
 

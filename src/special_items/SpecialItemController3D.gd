@@ -49,10 +49,13 @@ func get_skill_choices() -> Array[Dictionary]:
 	var choices: Array[Dictionary] = []
 	for definition: Dictionary in SpecialItemCatalog.definitions():
 		var skill := str(definition.id)
+		var unlocked := SpecialItemCatalog.is_unlocked(skill, _unlocked_by_talent)
+		if str(definition.unlock) == "weapon_talent" and not unlocked:
+			continue
 		choices.append({
 			"skill_id": skill, "name": definition.name, "description": definition.description,
 			"max_uses": int(definition.max_uses), "equipped": skill == _skill_id,
-			"unlocked": SpecialItemCatalog.is_unlocked(skill, _unlocked_by_talent),
+			"unlocked": unlocked,
 		})
 	return choices
 
@@ -91,7 +94,11 @@ func sync_base_presence(present: bool) -> void:
 ## If the profile was reloaded after a conflict, a reopened base picker sees the
 ## authoritative choice. This is not a retry of the failed equip command.
 func refresh_base_selection() -> void:
-	if can_equip() and _get_profile_selection() != _observed_profile_skill:
+	if not can_equip():
+		return
+	var selection := _get_profile_selection()
+	var effective := selection if SpecialItemCatalog.is_unlocked(selection, _unlocked_by_talent) else SpecialItemCatalog.DEFAULT_SKILL
+	if selection != _observed_profile_skill or effective != _skill_id:
 		_refill_from_profile()
 
 func _refill_from_profile() -> void:

@@ -99,12 +99,39 @@ func _run() -> void:
 	camera.rotation_degrees.x = -90
 	queue._process(0.0)
 	_check(room.find_child("FloorInset", true, false) != null, "room decoration attached on camera arrival")
+	camera.position = Vector3.ZERO
+	camera.rotation_degrees.x = 0.0
+	var art := Node3D.new()
+	art.name = "AuthoredLayoutArtRoot"
+	room.add_child(art)
+	var rug := Node3D.new()
+	rug.set_meta("component_family", "rug")
+	rug.set_meta("collision_policy", "visual_only")
+	rug.set_meta("room_owned_geometry", false)
+	rug.set_meta("bounds_size_m", Vector3(2, 0.06, 3))
+	art.add_child(rug)
+	var decoration := MeshInstance3D.new()
+	decoration.mesh = BoxMesh.new()
+	decoration.name = "Visual"
+	rug.add_child(decoration)
+	room.index_authored_decorations()
+	room.queue_authored_decorations()
+	queue._process(0.0)
+	_check(not decoration.visible and rug.visible, "decorative mesh waits while its authored anchor stays visible")
+	camera.position = Vector3(120, 10, -15)
+	camera.rotation_degrees.x = -90
+	queue._process(0.0)
+	_check(decoration.visible and decoration.get_parent() == rug, "view restores decoration at the original anchor")
 	room.free()
 	queue._process(0.0)
 	_check(queue.get_snapshot().pending == 0, "room teardown drops its pending decorations")
 	camera.position = Vector3(0, 0, 0)
 	camera.rotation_degrees.x = 0
 
+	var model_path := EnemyAvatar3D.formal_normal_scene_path_for("melee_chaser")
+	_check(queue.prepare_normal_model(model_path), "cached ordinary scene yields a ready model")
+	_check(queue.get_snapshot().reserved_models == 1 and queue.get_snapshot().borrowed_models == 0,
+		"detached model is held without being attached")
 	var enemy := _spawn("melee_chaser", Vector3(50, -0.6, -10))
 	var hp := enemy.current_hp
 	var pre_state := enemy.export_runtime_state()
@@ -114,6 +141,8 @@ func _run() -> void:
 	camera.position.x = enemy.position.x
 	queue._process(0.0)
 	_check(enemy.avatar.has_formal_normal(), "original skeletal model attaches in view")
+	_check(queue.get_snapshot().reserved_models == 0 and queue.get_snapshot().borrowed_models == 1,
+		"ordinary monster borrows exactly one same-path model")
 	_check(enemy.current_hp == hp and enemy.export_runtime_state() == pre_state, "attaching changes no saved gameplay state")
 	var mesh := enemy.avatar.find_children("*", "MeshInstance3D", true, false)
 	_check(not mesh.is_empty(), "formal model contains real mesh")

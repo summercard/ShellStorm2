@@ -144,6 +144,8 @@ def main():
     parser.add_argument("--gate", action="store_true", help="Use a BaseWorld3D dungeon entrance ID")
     parser.add_argument("--seed", type=int, default=41021)
     parser.add_argument("--rooms", type=int, default=4, help="Maximum distinct rooms to visit after the start")
+    parser.add_argument("--no-room-preparation", action="store_true",
+                        help="Measure the same route with nearby room preparation disabled")
     parser.add_argument("--check-budget", action="store_true",
                         help="Exit 7 for baseline environment, coverage, frame-budget, or shutdown violations")
     args = parser.parse_args()
@@ -172,7 +174,8 @@ def main():
                       "src/world3d/RoomFurnishingNavigation.gd", "src/core/GameplaySpatialRegistry3D.gd",
                       "src/enemy3d/EnemyIllumination3D.gd", "src/vfx/VfxMonsterRoarIcon3D.gd",
                       "src/enemy3d/EliteRosterService.gd", "src/enemy3d/RoamingEliteRunDirector.gd",
-                      "src/enemy3d/EnemyWarmup.gd", "src/world3d/LoadingResourceWarmup.gd"]
+                      "src/enemy3d/EnemyWarmup.gd", "src/world3d/LoadingResourceWarmup.gd",
+                      "src/world3d/WorldPresentationQueue3D.gd"]
     plan_dir = PROJECT_ROOT / "data" / "level_plans" / args.level
     tracked_inputs.extend(p.relative_to(PROJECT_ROOT).as_posix() for p in sorted(plan_dir.rglob("*.json")))
     def source_fingerprints():
@@ -181,7 +184,7 @@ def main():
     revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=PROJECT_ROOT,
                               capture_output=True, text=True)
     metadata = {"git_head": revision.stdout.strip() if revision.returncode == 0 else None,
-                "before": source_fingerprints()}
+                "room_preparation": not args.no_room_preparation, "before": source_fingerprints()}
     metadata_path = folder / "run.json"
     metadata_path.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
     env = dict(os.environ, APPDATA=str(user_root), LOCALAPPDATA=str(user_root),
@@ -195,7 +198,8 @@ def main():
         process = subprocess.Popen(
             [args.godot, "--path", str(PROJECT_ROOT), "--rendering-method", "forward_plus",
              "--resolution", "1280x720", "--windowed", "--disable-vsync", "--log-file",
-             str(folder / "engine.log"), "res://tools/expedition_event_profile.tscn"],
+             str(folder / "engine.log"), "res://tools/expedition_event_profile.tscn",
+             *(["--", "--no-room-preparation"] if args.no_room_preparation else [])],
             env=env, stdout=log, stderr=subprocess.STDOUT)
         try:
             code = process.wait(timeout=args.timeout)

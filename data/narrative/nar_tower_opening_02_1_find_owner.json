@@ -3,11 +3,8 @@
   "schema_version": 1,
   "priority": 10,
   "trigger": {
-    "kind": "point",
-    "point_anchor": "stair_b_entry",
-    "radius": 1.2,
-    "height_tolerance": 1.2,
-    "once": "run"
+    "kind": "manual",
+    "once": "never"
   },
   "duration": 10.5,
   "presentation": { "dialogue": { "mode": "A" }, "guidance_highlight": true },

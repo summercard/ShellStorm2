@@ -1509,6 +1509,7 @@
         "alert_beep_interval_sec": 0.5,
         "alert_pulse": true,
         "completion": "clear",
+        "requires_event_resolution": false,
         "stage_advance": "clear",
         "intermission_sec": 0.0,
         "max_alive": 21,

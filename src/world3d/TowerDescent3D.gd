@@ -326,6 +326,8 @@ var _open_passage_edges: Dictionary = {}
 var _edge_kind_by_key: Dictionary = {}
 var _room_floor_index: Dictionary = {}
 var _floor_room_ids: Dictionary = {}
+# Branch footprints participate in physical ownership, not ordinary FloorBundle or floor-stage construction.
+var _office_route_room_ids: Dictionary = {}
 var _floor_layout_templates: Dictionary = {}
 var _floor_plan_snapshots: Dictionary = {}
 var _floor_seed_gate_edges: Dictionary = {}
@@ -568,10 +570,8 @@ const BATTLE_LEVEL_ID := "battle_level01"
 ## 在「纯净生成器」下验收；98F 被区块00 接管后的装配另由 verify_block00_floor98_assembly 验收。
 ## 默认 false = 运行时行为完全不变。
 @export var force_standard_floor_plan_for_test: bool = false
-## 测试接缝：在 test_mode 下强制走「新游戏开场」分支（开局站在 98F 主人的办公室）。
-## 存在意义 —— `test_mode` 的既有契约是「固定从天台开始、不碰开发者真实存档」，
-## 而开场分支只在真机（非 test_mode）才触发；没有这个钩子就无法在 headless 下
-## 断言这条路径真的装配成功。默认 false = 所有既有探针的出生点逐字不变。
+## 测试接缝：在 test_mode 下选择正式 99F 阁楼开场；同时开启 force_main_story_for_test
+## 才会装配主线控制器（正式落点与椅子均由它解析）。默认 false 保留天台对照入口。
 @export var force_new_game_opening_for_test: bool = false
 ## 测试接缝：在 test_mode 下仍执行独立副本成功撤离的「结算提交 + 所有权交接写盘」。
 ## 存在意义 —— 那两步在真机由 `if not test_mode:` 守护，headless 下拿不到交接快照，
@@ -582,6 +582,8 @@ const BATTLE_LEVEL_ID := "battle_level01"
 @export var force_main_story_for_test := false
 
 const MAIN_STORY_SCRIPT = preload("res://src/narrative/MainStoryChapter3D.gd")
+## 97F 手摆敌群注入（主线开场 §9.2）。用 preload 而不是全局类名：
+## 新脚本第一次进工程时全局类缓存尚未刷新，按类名引用会在冷启动直接解析失败。
 ## 主线四孔嵌件在 99F 美术布置层里的台面点（主门下方低矮设备柜台面，y=1.38）。
 const MAIN_STORY_INSERT_LOCAL := Vector3(5.0, 1.38, -3.77)
 const MAIN_STORY_EXTRACTION_KEY := "main_story_auto_extraction"
@@ -599,7 +601,6 @@ var _main_story_extraction_retry := 0.0
 var _main_story_extraction_committing := false
 var _main_story_return_to_base := false
 var _main_story_extraction_label: Label
-var _main_story_success_committed := false
 
 
 ## 地图差异只在装配器这一处归一；其余远征绝不装主线控制器。
@@ -661,6 +662,10 @@ func _sync_main_story_processing() -> void:
 
 func get_main_story_controller() -> MainStoryChapter3D:
 	return _main_story_controller if is_instance_valid(_main_story_controller) else null
+
+
+func is_main_story_gameplay_started() -> bool:
+	return _main_story_gameplay_started
 
 
 func get_current_room_id() -> String:
@@ -1429,9 +1434,8 @@ func _ready() -> void:
 		_fail_expedition_bootstrap("远征规划无效，拒绝启动")
 		return
 	_report_expedition_loading(0.75, "远征资源与规划已完成")
-	# 新游戏开场要在 98F 最里面的房间落位，而那间房由 FloorBundle 创建 —— 现在就得提交。
+	# Only decide once, before entering the base can change tutorial/checkpoint state.
 	var new_game_opening := _should_open_new_game_in_master_office()
-	var opening_ready := false
 	# 远征关卡没有 99F 到达门负责提交整层；进入场景时必须一次性提交唯一层，
 	# 否则玩家虽然出生在安全房门口，前门后方却只有尚未实例化的目标房。
 	if is_expedition():
@@ -1444,11 +1448,6 @@ func _ready() -> void:
 		if not committed:
 			_fail_expedition_bootstrap("远征楼层提交失败，拒绝启动")
 			return
-	elif new_game_opening:
-		# 与到达门事务同一条路（`_commit_floor_bundle(2, "arrival_gate")`），只是触发时机
-		# 提前到开局：98F 四房 + 97F 到达壳 + 下行竖直边一次落地。失败则 opening_ready
-		# 保持 false，落位退回天台 —— 绝不半层落位。
-		opening_ready = _commit_floor_bundle(NEW_GAME_OPENING_FLOOR_INDEX, "new_game_opening")
 	_organize_existing_rooms_by_block()
 	_ensure_floor_generated(
 		EXPEDITION_LAYER_INDEX if is_expedition() else 0,
@@ -1507,7 +1506,7 @@ func _ready() -> void:
 			player.velocity = Vector3.ZERO
 			_current_room_id = "start"
 			starts_on_rooftop = true
-		elif opening_ready and _place_player_at_new_game_opening():
+		elif new_game_opening and _place_player_at_new_game_opening():
 			starts_on_rooftop = false
 		elif starts_on_rooftop:
 			player.global_position = ROOFTOP_LOGOUT_SPAWN
@@ -1525,8 +1524,8 @@ func _ready() -> void:
 	else:
 		title_label.text = "弹壳风暴2 · 向下爬楼行动"
 		seed_label.text = "塔楼种子 %d" % run_seed
-		if opening_ready and not starts_on_rooftop:
-			status_label.text = "你在主人的办公室里醒来。这里没有活物 —— 东门通往来路，西侧楼梯继续向下。"
+		if is_new_game_opening_run():
+			status_label.text = "你在基地二楼醒来。东门外是楼梯，往下是 98F 办公区。"
 		else:
 			status_label.text = (
 				"风还在吹。沿西侧楼梯下去，寻找塔内的落脚点。"
@@ -1624,6 +1623,10 @@ func _activate_runtime_persistence() -> void:
 		_loading_persistence_waiting = true
 		return
 	if _expedition_bootstrap_failed:
+		return
+	if is_new_game_opening_run() and not test_mode and not BaseManager.has_narrative_completed(MAIN_STORY_SCRIPT.INTRO_ID):
+		# Loading can finish before P1; the initial gameplay checkpoint must not consume the intro.
+		_finish_loading_after_persistence("基地场景已就绪")
 		return
 	# 续局（塔楼 98F 以下）也是正式行动，备弹必须保持打剩多少就多少。
 	var resuming_combat_run := not _runtime_restore_snapshot.is_empty()
@@ -1792,7 +1795,7 @@ func _organize_existing_rooms_by_block() -> void:
 	for room_id_value in _room_by_id.keys():
 		var room_id := str(room_id_value)
 		var room := _room_by_id.get(room_id) as DungeonRoom3D
-		if room == null:
+		if room == null or room.external_geometry:
 			continue
 		var floor_index := int(_room_floor_index.get(room_id, 0))
 		var target := _room_block_for_floor(floor_index)
@@ -1874,19 +1877,8 @@ func _should_start_on_rooftop_for_entry() -> bool:
 	return test_mode or BaseManager == null or BaseManager.should_start_on_rooftop()
 
 
-## 本局是否走「新游戏开场」分支：开局直接站在 98F 主人的办公室里（见
-## NEW_GAME_OPENING_ROOM_ID 的契约注释）。
-##
-## ⚠️ 2026-09-23 修正（真机 bug）：旧实现直接 `return _should_start_on_rooftop_for_entry()`，
-## 而后者在「基地快照 scope=="base" 且 current_room_id=="start"」（= 上次在 100F 天台）
-## 时也为真 ⇒ **每一次「在天台边缘下线」都被当成全新存档**：上线落 98F 办公室，
-## 并被 `_clear_new_game_opening_loadout()` 收走身上的枪。headless 隔离实测复现：
-## 快照 scope=base / room=start ⇒ 落 (−32.5, −23.97, 5.0)、weapon0/1 均为空。
-##
-## 正确的「全新存档」判据 = **教程未完成（新手期）且本档还没有任何运行时快照**。
-## 之所以用「没有快照」而不是新增一个「开过场」标记：零新增存档字段，且复位存档会
-## 清空快照 ⇒ 复位后重新开始仍然看得到开场（与 1848 的归零需求一致）。
-## 从此这两个函数**不再互为反面**：教程未完成但已有快照时，两者可以同时为假。
+## 新档或复位从 99F 阁楼开始；旧函数名保留供入口回归用例查询。
+## 必须在进入任何房间前检查；落点、主页和剧情随后只读取已作出的入口决定。
 func _should_open_new_game_in_master_office() -> bool:
 	if _returning_to_tower03:
 		return false
@@ -1910,25 +1902,61 @@ func _should_open_new_game_in_master_office() -> bool:
 	)
 
 
-## 把玩家放进 98F 主人的办公室，并走一次完整的「进入房间」事务
-## 落位后按开场口径**只收回身上的枪**（见 `_clear_new_game_opening_loadout`）——
-## 地上那把由剧本 `nar_tower_opening_01_wake` 的 `scene.spawn_item` 刷出。
-## （与远征出生点同一套写法：置位 → 清零速度 → 清当前房 → `_on_room_entered`）。
-## 返回 false = 房间拿不到（bundle 提交失败或摆位源回退成生成器房表），
-## 调用方按原路退回天台出生点，绝不把玩家留在半空中。
+## 先放到正式阁楼落脚点；P1 的第一拍通过同一个控制器完成碰撞安全的落座。
 func _place_player_at_new_game_opening() -> bool:
-	var room := _room_by_id.get(NEW_GAME_OPENING_ROOM_ID) as DungeonRoom3D
-	if room == null:
-		push_warning(
-			"[TowerDescent3D] 新游戏开场房 %s 不存在，回退天台出生点" % NEW_GAME_OPENING_ROOM_ID
-		)
+	var facility := _room_by_id.get("facility") as DungeonRoom3D
+	if facility == null or not is_instance_valid(_main_story_controller):
 		return false
-	player.global_position = room.global_position + NEW_GAME_OPENING_SPAWN_OFFSET
+	set_meta("new_game_opening_run", true)
+	var point: Variant = _new_game_opening_seat_point()
+	player.global_position = point as Vector3 if point is Vector3 else FACILITY_LOGOUT_SPAWN
 	player.velocity = Vector3.ZERO
 	_current_room_id = ""
-	_on_room_entered(room)
+	_on_room_entered(facility)
 	_clear_new_game_opening_loadout()
 	return true
+
+
+func _new_game_opening_seat_point() -> Variant:
+	return _main_story_controller.get_opening_spawn_point() if is_instance_valid(_main_story_controller) else null
+
+
+## 新开场没有完成前不消费首次进场资格，也不提交会把下一次出生送回楼下的检查点。
+func complete_new_game_opening() -> void:
+	if test_mode or not is_new_game_opening_run() or not BaseManager.has_narrative_completed(MAIN_STORY_SCRIPT.INTRO_ID):
+		return
+	BaseManager.mark_tutorial_completed()
+	if not _runtime_persistence_active:
+		_activate_runtime_persistence()
+
+
+## 本次进场是否走了「全新档开场」分支。开场剧情（`nar_main_000_mask_wake`）只在
+## 这里为真时才播 —— 旧档也会发 `gameplay_started`，挂在那上面会给老玩家重播开场。
+func is_new_game_opening_run() -> bool:
+	return bool(get_meta("new_game_opening_run", false))
+
+
+## 开场表现层拿玩家引用的唯一入口（`MainStoryPrologue3D` 用）。
+func get_narrative_player() -> Node3D:
+	return player
+
+
+## 开场表现层用的具名锚点。目前只有基地迎宾位，其余锚点由美术层自己的
+## `玩法锚点_只移动不删除` 容器持有，见 `assets/art/environments/tower_zones/base/runtime/zone_base.tscn`。
+func get_main_story_anchor(anchor_id: String) -> Variant:
+	if _facility_art_layout == null:
+		return null
+	var anchor_root := _facility_art_layout.get_node_or_null("玩法锚点_只移动不删除") as Node3D
+	if anchor_root == null:
+		return null
+	match anchor_id:
+		"base_npc_standby":
+			var standby := anchor_root.get_node_or_null(BASE_NPC_ANCHOR_STANDBY) as Node3D
+			return standby.global_position if standby != null else null
+		"base_npc_start":
+			var start := anchor_root.get_node_or_null(BASE_NPC_ANCHOR_START) as Node3D
+			return start.global_position if start != null else null
+	return null
 
 
 ## 新游戏开场的武装口径（2026-09-23 起）：**只收回玩家身上的枪**。
@@ -2046,14 +2074,15 @@ func _finish_run(success: bool) -> void:
 	)
 	if not test_mode:
 		var transaction_id := _get_run_settlement_transaction_id(true)
-		var commit := BaseManager.commit_run_settlement({
+		var commit := _commit_settlement_with_progression({
 			"transaction_id": transaction_id,
 			"success": true,
 			"kills": _kills,
 			"extraction_points": _run_value,
 			# 塔楼成功返航保留同一运行时物品实例，不复制到待领取栏。
 			"extraction_loot": [],
-		}) as Dictionary
+			"return_checkpoint": _build_successful_extraction_carry_snapshot(),
+		}, "extraction")
 		if _absorb_duplicate_settlement(commit):
 			return
 		if not bool(commit.get("success", false)):
@@ -2069,12 +2098,14 @@ func _finish_run(success: bool) -> void:
 		"seed": run_seed,
 		"theme_id": gameplay_theme.theme_id,
 		"settlement": {"retained": true, "extracted_count": extracted_count},
+		"character_xp": _settled_character_xp,
 		"inventory_capacity": _inventory.get_capacity(),
 		"insurance_capacity": _insurance.get_max_slots(),
 		"return_room_id": "start" if _expedition_entry_source == ExpeditionEntryContext.TOWER03 else "facility",
 	}
 	_hold_player_after_settlement()
 	status_label.text = "撤离成功 · %d件物资完整保留 · 正在返航%s" % [_run_loot.size(), _expedition_return_label()]
+	status_label.text += _character_settlement_suffix()
 	run_completed.emit(true, summary)
 	if not test_mode:
 		await get_tree().create_timer(0.8).timeout
@@ -2098,19 +2129,15 @@ func _finish_expedition_successful_extraction() -> void:
 		_inventory, _insurance, _quick_inventory
 	)
 	if not test_mode or force_extraction_settlement_for_test:
-		# 主线返航重试时若统计已提交，只补写携带物交接，不再走第二次结算。
-		var commit := {"success": true}
-		if not _main_story_success_committed:
-			commit = BaseManager.commit_run_settlement({
-				"transaction_id": _get_run_settlement_transaction_id(true),
-				"expedition_level_id": get_expedition_level_id(),
-				"success": true,
-				"kills": _kills,
-				"extraction_points": _run_value,
-				# 主线返航把携带物与成功统计同批落盘，消除两次保存之间的丢物窗口。
-				"return_checkpoint": _build_successful_extraction_carry_snapshot() if _main_story_return_to_base else {},
-				"extraction_loot": [],
-			}) as Dictionary
+		var commit := _commit_settlement_with_progression({
+			"transaction_id": _get_run_settlement_transaction_id(true),
+			"expedition_level_id": get_expedition_level_id(),
+			"success": true,
+			"kills": _kills,
+			"extraction_points": _run_value,
+			"return_checkpoint": _build_successful_extraction_carry_snapshot(),
+			"extraction_loot": [],
+		}, "extraction")
 		if _absorb_duplicate_settlement(commit):
 			return
 		if not bool(commit.get("success", false)):
@@ -2120,18 +2147,7 @@ func _finish_expedition_successful_extraction() -> void:
 				_sync_player_input_lock()
 			push_error("[TowerDescent3D] Expedition extraction settlement failed: %s" % commit)
 			return
-		# 顺序是契约：先摘掉运行时提供者，防止场景卸载把关卡内的旧状态刷回
-		# 检查点；再写交接快照，保证它就是存档里最后一份所有权。
-		BaseManager.unregister_runtime_checkpoint_provider(self, false)
-		_runtime_persistence_active = false
-		if not _main_story_success_committed and _main_story_return_to_base:
-			_main_story_success_committed = true
-			_hold_player_after_settlement()
-		if not _write_successful_extraction_carry_checkpoint():
-			_completed = false
-			status_label.text = "撤离交接保存失败 · 请重试撤离"
-			push_error("[TowerDescent3D] Expedition extraction carry handoff failed")
-			return
+		_unregister_runtime_persistence(false)
 	var summary := {
 		"success": true,
 		"kills": _kills,
@@ -2140,12 +2156,14 @@ func _finish_expedition_successful_extraction() -> void:
 		"seed": run_seed,
 		"theme_id": gameplay_theme.theme_id,
 		"settlement": {"retained": true, "extracted_count": extracted_count},
+		"character_xp": _settled_character_xp,
 		"inventory_capacity": _inventory.get_capacity(),
 		"insurance_capacity": _insurance.get_max_slots(),
 		"return_room_id": "start" if _expedition_entry_source == ExpeditionEntryContext.TOWER03 else "facility",
 	}
 	_hold_player_after_settlement()
 	status_label.text = "撤离成功 · %d件物资完整保留 · 正在返航%s" % [_run_loot.size(), _expedition_return_label()]
+	status_label.text += _character_settlement_suffix()
 	run_completed.emit(true, summary)
 	if test_mode:
 		return
@@ -2200,6 +2218,7 @@ func _build_successful_extraction_carry_snapshot() -> Dictionary:
 	snapshot["edge_states"] = {}
 	# 返航只带永久装备；已结算局的角色/世界/枪树临时命运不进入下一局。
 	snapshot.erase("fate_run_state")
+	snapshot.erase("progression_run")
 	if _expedition_entry_source != ExpeditionEntryContext.TOWER03:
 		snapshot.erase("special_items") # 99F refills; the remote rooftop does not.
 	snapshot.erase(MAIN_STORY_EXTRACTION_KEY)
@@ -2209,6 +2228,7 @@ func _build_successful_extraction_carry_snapshot() -> Dictionary:
 
 func _return_successful_extraction_to_facility() -> void:
 	var retained_loot_count := _run_loot.size()
+	_close_character_run()
 	# 只复用世界复位部分；与98F撤退不同，这里绝不清背包、武器、背包装备、
 	# 快捷栏或保险格，也不写入extraction_loot，避免同一实例同时存在两份。
 	_reset_initial_loop_world_after_retreat()
@@ -2244,6 +2264,7 @@ func _return_successful_extraction_to_facility() -> void:
 	if not test_mode and BaseManager != null:
 		BaseManager.flush_runtime_checkpoint("successful_extraction_base_state")
 	status_label.text = "已成功返航99F基地 · %d件战利品、装备与保险物全部保留" % retained_loot_count
+	status_label.text += _character_settlement_suffix()
 
 
 func _build_floor_stages() -> void:
@@ -2381,6 +2402,7 @@ func _bind_office_north_route(stage: Node3D, layout: Dictionary) -> void:
 		var interface_point := Vector3(anchor.x, stage.global_position.y, anchor.y)
 		if route.global_position.distance_to(interface_point) > 0.01:
 			route.set_route_active(false)
+			_clear_office_route_rooms()
 			_register_office_cloud_keepouts()
 			push_error("[TowerDescent3D] 98–97F route fitting no longer matches the 98F stair cutout")
 			return
@@ -2392,7 +2414,48 @@ func _bind_office_north_route(stage: Node3D, layout: Dictionary) -> void:
 					and not _stair_camera_guard_shapes.has(shape):
 				_stair_camera_guard_shapes.append(shape)
 	route.set_route_active(not layout.is_empty())
+	if layout.is_empty():
+		_clear_office_route_rooms()
+	else:
+		_register_office_route_rooms(route, layout)
 	_register_office_cloud_keepouts()
+
+
+func _register_office_route_rooms(route: OfficeNorthRoute3D, layout: Dictionary) -> void:
+	for spec in route.get_encounter_room_specs(layout):
+		var room := register_external_geometry_room(spec)
+		if room == null:
+			push_error("[TowerDescent3D] Cannot register office passage room: %s" % str(spec.get("id", "")))
+			continue
+		var depth := int(spec["floor_index"])
+		_office_route_room_ids[room.room_id] = depth
+		_room_floor_index[room.room_id] = depth
+		room.set_meta("floor_number", 100 - depth)
+		room.set_meta("block_id", "stairs")
+		if room.get_parent() != route:
+			room.reparent(route, true)
+	# No _floor_room_ids entry: that collection is the ordinary FloorBundle inventory.
+	minimap.configure(_records, _open_edges)
+
+
+func _clear_office_route_rooms() -> void:
+	if _office_route_room_ids.is_empty():
+		return
+	for id: String in _office_route_room_ids:
+		var room := _room_by_id.get(id) as DungeonRoom3D
+		if is_instance_valid(room):
+			_hibernate_room_entities(id)
+			_rooms.erase(room)
+			room.queue_free()
+		_room_by_id.erase(id)
+		_room_neighbors.erase(id)
+		_room_floor_index.erase(id)
+		_clear_room_runtime_caches(id)
+	for index in range(_records.size() - 1, -1, -1):
+		if _office_route_room_ids.has(str(_records[index].get("id", ""))):
+			_records.remove_at(index)
+	_office_route_room_ids.clear()
+	minimap.configure(_records, _open_edges)
 
 
 func _install_office_upper_elevator(route: OfficeNorthRoute3D) -> void:
@@ -2628,6 +2691,9 @@ func _update_floor_visibility_state() -> void:
 		stage.call("set_render_state", true, true)
 
 	for room in _rooms:
+		# The existing route controls its own geometry. RoomGraphRuntime owns the branch's gameplay details.
+		if room.external_geometry:
+			continue
 		var room_floor := int(_room_floor_index.get(room.room_id, current_floor))
 		var streamed := room.is_streamed()
 		var loaded := room_floor in _loaded_floor_indices
@@ -6348,7 +6414,7 @@ func _show_initial_loop_retreat_warning() -> void:
 	var spec := UIStyleFactory.make_prism_confirm_modal(
 		"放弃 98–95F Boss 大循环？",
 		"RETREAT WARNING",
-		"确认撤退后，背包内全部物品以及主武器、副武器都会永久丢失。\n保险格物资按保险规则安全保留；此操作不可撤销。",
+		"确认撤退后，背包内物品与装备的近战武器会丢失，主、副枪械随你返回。\n保险格物资按保险规则安全保留；此操作不可撤销。",
 		[
 			UIStyleFactory.prism_button_spec("CancelButton", "取消 · 留在98F", "primary", 250.0, 54.0),
 			UIStyleFactory.prism_button_spec("ConfirmButton", "确认撤退 · 全部丢失", "danger", 270.0, 54.0),
@@ -6384,6 +6450,10 @@ func _cancel_initial_loop_retreat() -> void:
 
 
 func _confirm_initial_loop_retreat() -> void:
+	if not test_mode and not _commit_abandon_return(
+			_build_settlement_return_checkpoint(true), "initial_loop_retreat"):
+		status_label.text = "撤退交接保存失败，请重试"
+		return
 	var discarded := _discard_run_carry_for_retreat()
 	_cancel_initial_loop_retreat()
 	var facility_room := _room_by_id.get("facility") as DungeonRoom3D
@@ -6392,13 +6462,10 @@ func _confirm_initial_loop_retreat() -> void:
 		player.velocity = Vector3.ZERO
 		_on_room_entered(facility_room)
 	_reset_initial_loop_world_after_retreat()
-	if not test_mode and BaseManager != null:
-		# 放弃战利品也是行动结算边界，不能让旧的深层战局检查点在
-		# 下一次进入主场景时被当作可恢复行动重新加载。
-		BaseManager.clear_active_run_checkpoint("initial_loop_retreat")
-	status_label.text = "已撤退至99F基地 · 丢失物品%d格、装备武器%d把、背包%d个" % [
+	_close_character_run()
+	_queue_runtime_autosave("initial_loop_retreat")
+	status_label.text = "已撤退至99F基地 · 枪械已保留 · 丢失物品%d格、背包%d个" % [
 		int(discarded.get("inventory_slots", 0)),
-		int(discarded.get("weapons", 0)),
 		int(discarded.get("backpack", 0)),
 	]
 
@@ -6406,17 +6473,16 @@ func _confirm_initial_loop_retreat() -> void:
 func _discard_run_carry_for_retreat() -> Dictionary:
 	if player != null:
 		player.get_special_item_controller().clear_world()
-	# 98F 首门反向撤退的物品契约：背包、装备枪、装备背包全部丢失；保险格按
-	# 保险规则保留。独立副本退出战局沿用同一契约，差异只在落点，因此两条
-	# 路径共用这一份清空实现，避免两份契约漂移。
 	var discarded_inventory := _inventory.get_occupied_slots().size() if _inventory != null else 0
 	var discarded_backpack := player.get_equipped_backpack_item() if player != null and player.has_method("get_equipped_backpack_item") else {}
 	if _inventory != null:
 		_inventory.clear_all()
 		_inventory.resize_capacity_collect_overflow(BASE_INVENTORY_CAPACITY)
-	var discarded_weapons: Array[Dictionary] = []
-	if player != null and player.has_method("clear_all_equipped_weapons"):
-		discarded_weapons = player.call("clear_all_equipped_weapons") as Array[Dictionary]
+	if player != null:
+		for slot_index in range(2):
+			var equipped := player.get_equipped_weapon_item_for_slot(slot_index)
+			if not equipped.is_empty() and not _is_retained_firearm(equipped):
+				player.unequip_weapon_item_from_slot(slot_index)
 	if player != null and player.has_method("clear_equipped_backpack"):
 		player.call("clear_equipped_backpack")
 	_emit_backpack_equipment_changed()
@@ -6429,7 +6495,6 @@ func _discard_run_carry_for_retreat() -> Dictionary:
 	reset_world_fate_state()
 	return {
 		"inventory_slots": discarded_inventory,
-		"weapons": discarded_weapons.size(),
 		"backpack": 0 if discarded_backpack.is_empty() else 1,
 	}
 
@@ -6444,11 +6509,11 @@ func _show_expedition_exit_warning() -> void:
 	var spec := UIStyleFactory.make_prism_confirm_modal(
 		"退出本次独立副本行动？",
 		"EXPEDITION ABORT",
-		"确认后，背包内全部物品以及主武器、副武器都会永久丢失。\n"
+		"确认后，背包内物品与装备的近战武器会丢失，主、副枪械随你返回。\n"
 		+ "保险格按保险规则安全保留；你将立即返回%s，本次行动结束且不可撤销。" % _expedition_return_label(),
 		[
 			UIStyleFactory.prism_button_spec("CancelButton", "取消 · 留在副本", "primary", 250.0, 54.0),
-			UIStyleFactory.prism_button_spec("ConfirmButton", "确认退出 · 全部丢失", "danger", 270.0, 54.0),
+			UIStyleFactory.prism_button_spec("ConfirmButton", "确认退出", "danger", 270.0, 54.0),
 		],
 		UIPalette.PRISM_DANGER,
 		Vector2(780, 404),
@@ -6484,35 +6549,24 @@ func _confirm_expedition_exit() -> void:
 	if _completed:
 		return
 	_cancel_main_story_extraction()
-	var carry_before := build_runtime_save_snapshot()
+	if not test_mode and not _commit_abandon_return(
+			_build_settlement_return_checkpoint(true), "expedition_retreat"):
+		status_label.text = "退出交接保存失败，请重试"
+		return
 	_completed = true
 	_close_inventory_for_modal()
 	_sync_player_input_lock()
+	_unregister_runtime_persistence(false)
 	var discarded := _discard_run_carry_for_retreat()
-	if not test_mode and BaseManager != null:
-		# 退出战局同样是行动事务边界：先摘掉运行时提供者，避免场景卸载把已放弃
-		# 的战局再写回检查点，再清掉行动档，防止下次进图恢复一个已放弃的战局。
-		BaseManager.unregister_runtime_checkpoint_provider(self, false)
-		_runtime_persistence_active = false
-		var return_marker := _build_settlement_return_checkpoint()
-		var saved := BaseManager.clear_active_run_checkpoint("expedition_retreat") if return_marker.is_empty() else BaseManager.set_active_run_checkpoint(return_marker, "expedition_retreat")
-		if not saved:
-			_completed = false
-			_restore_carried_ownership(carry_before, false)
-			_runtime_persistence_active = true
-			BaseManager.register_runtime_checkpoint_provider(self)
-			status_label.text = "退出交接保存失败，请重试"
-			_sync_player_input_lock()
-			return
-	status_label.text = "已退出独立副本 · 丢失物品%d格、装备武器%d把、背包%d个 · 正在返回%s" % [
+	status_label.text = "已退出独立副本 · 枪械已保留 · 丢失物品%d格、背包%d个 · 正在返回%s" % [
 		int(discarded.get("inventory_slots", 0)),
-		int(discarded.get("weapons", 0)),
 		int(discarded.get("backpack", 0)),
 		_expedition_return_label(),
 	]
 	run_completed.emit(false, {
 		"success": false,
 		"aborted": true,
+		"character_xp": _settled_character_xp,
 		"kills": _kills,
 		"value": _run_value,
 		"loot": [],
@@ -7000,11 +7054,7 @@ func _stage_flow_room_entry(room: DungeonRoom3D) -> void:
 ## 这是**覆盖**基类的同名方法：`Dungeon3D._on_room_entered()` 里对
 ## `HOSTILE_ROOM_TYPES` 的调用会动态派发到这里。
 func _spawn_room_enemies(room: DungeonRoom3D) -> bool:
-	if room != null and room.authored_layout_peaceful:
-		_alive_by_room[room.room_id] = 0
-		_room_wave_queues[room.room_id] = []
-		_mark_room_cleared(room, false)
-		return true
+	# The base encounter service owns the peaceful-room decision and allows explicitly placed boxes.
 	var sentinel := _bind_platform_sentinel(room)
 	if sentinel != null and sentinel.is_pending():
 		return true
@@ -7100,6 +7150,11 @@ func _on_room_entered(room: DungeonRoom3D) -> void:
 	if room == null or _is_duplicate_room_entry(room):
 		return
 	super(room)
+	# Existing saves, completed prologues and runs without P4 must retain a playable room.
+	if room.room_id == MAIN_STORY_SCRIPT.PROLOGUE_SCRIPT.LOBBY_ROOM_ID \
+			and (not test_mode or force_main_story_for_test) \
+			and (not is_instance_valid(_main_story_controller) or not _main_story_controller.can_stage_prologue_ambush()):
+		set_room_staged_ambush_released(room.room_id, true)
 	# Keep the channel manager as an optional interaction in a combat-free room.
 	if is_expedition() and not expedition_non_boss_combat_enabled and room.room_type == "EVENT":
 		_mark_room_cleared(room, false)
@@ -7116,7 +7171,7 @@ func _on_room_entered(room: DungeonRoom3D) -> void:
 		room_label.text = "100F · 天台避风港"
 	elif room.room_id == "facility":
 		room_label.text = "99F · 归航基地 · 安全区"
-		if not test_mode and BaseManager != null:
+		if not test_mode and BaseManager != null and not is_new_game_opening_run():
 			BaseManager.mark_tutorial_completed()
 		# 回到基地时重新求值 NPC 的一次性迎宾节拍：同一次塔楼运行里"出去打完再回来"
 		# 不会重建 NPC，只在 `_ready` 判一次就会漏掉这条提醒。
@@ -7632,6 +7687,12 @@ func _can_equip_special_skill() -> bool:
 	return (_is_special_skill_base() and not _has_exclusive_modal() and not _is_player_dead()
 		and not _expedition_loading_active and not bool(get_meta("loading_bootstrap_pending", false))
 		and not is_main_entry_input_locked() and not _narrative_holds_player_input() and not get_tree().paused)
+
+
+func _can_allocate_character_talent() -> bool:
+	return (_is_special_skill_base() and _character_run_id.is_empty() and not _is_player_dead()
+		and not _expedition_loading_active and not bool(get_meta("loading_bootstrap_pending", false))
+		and not is_main_entry_input_locked() and not _narrative_holds_player_input() and not _completed)
 
 
 func _update_facility_combat_lock() -> void:
@@ -8689,6 +8750,7 @@ func _unload_completed_segment(lower_floor_index: int) -> void:
 			var route := _office_north_route()
 			if route != null:
 				route.set_route_active(false)
+				_clear_office_route_rooms()
 				_register_office_cloud_keepouts()
 		var elevator := _elevator_facilities_by_floor.get(_floor_number_from_index(floor_index)) as BaseFacility3D
 		if elevator != null and is_instance_valid(elevator):
@@ -9262,6 +9324,21 @@ func _install_main_entry_screen() -> void:
 		return
 	if test_mode or DisplayServer.get_name() == "headless" or _main_entry_screen != null:
 		return
+	# 2026-12-07 开场重制：全新存档**不再装全屏开场影片**，也不进主页菜单 ——
+	# 影片改在 P1（`nar_main_000_mask_wake`）里映射到主角的面罩屏幕上播放
+	# （`MainStoryPrologue3D.set_mask_movie`）。全屏层再播一遍等于让玩家连看两次同一部片。
+	# 已有存档照旧进主页菜单（`_main_entry_overlay_scene()` 走 MAIN_ENTRY 分支）。
+	#
+	# ⚠️ 这里必须读 `new_game_opening_run` 这个**已经落定的结果**，
+	# 不能重新调 `_should_open_new_game_in_master_office()`：本函数在 `_ready()` 末尾
+	# （约 1543 行）执行，而玩家落位（约 1490 行）已经把玩家放进 `facility` 房、
+	# 顺带 `mark_tutorial_completed()` ⇒ 此刻再问「是不是新档」会得到 false，
+	# 于是菜单被装上、盖在已经坐在二楼的角色身上。实测（2026-12-07 真机复现）：
+	# 复位存档 → 进游戏 ⇒ 屏幕上同时有「开始游戏」按钮和已落座的角色。
+	if is_new_game_opening_run():
+		return
+	if _should_open_new_game_in_master_office():
+		return
 	# 全新存档播开场影片（播完直接落 98F 主人办公室，不进主页菜单）；
 	# 已有存档照旧进主页菜单。二者互斥，共用同一个 `_main_entry_screen` 槽位。
 	# ⚠️ headless/test_mode 的早退在上一行 —— 判据函数刻意保持纯逻辑，
@@ -9294,9 +9371,10 @@ func _main_entry_overlay_scene() -> PackedScene:
 ## 另外「有 runtime 快照」也必然否决 —— 这与 `REASON_RUNTIME_RESTORE` 入口互斥，
 ## 所以续档重进永远只走主页菜单，不会重播开场影片。
 func _should_play_opening_movie() -> bool:
-	if not _entry_context_requests_main_entry():
-		return false
-	return _should_open_new_game_in_master_office()
+	# 2026-12-07 起恒为 false：新档的影片改在面罩上播（见 `_install_main_entry_screen`
+	# 顶部那段说明）。方法保留是为了 `is_opening_movie_active()` 与历史验收仍能问这句，
+	# 答案是「本次不放开场全屏影片」—— 这是设计结论，不是兜底。
+	return false
 
 
 ## 本次是否真的在放开场影片（而非主页菜单）。约定：没装覆盖层时恒为 false。
@@ -9727,6 +9805,12 @@ func _find_containing_room_on_floor(floor_index: int) -> DungeonRoom3D:
 		var room := _room_by_id.get(str(room_id_value)) as DungeonRoom3D
 		if _room_contains_player_on_floor(room, floor_index):
 			return room
+	for id: String in _office_route_room_ids:
+		if int(_office_route_room_ids[id]) != floor_index:
+			continue
+		var room := _room_by_id.get(id) as DungeonRoom3D
+		if _room_contains_player_on_floor(room, floor_index):
+			return room
 	return null
 
 
@@ -9862,6 +9946,10 @@ func _sorted_unlocked_elevator_floors() -> Array:
 	var floors: Array = _unlocked_elevator_floors.keys()
 	floors.sort_custom(func(a, b): return int(a) > int(b))
 	return floors
+
+
+func _should_defer_weapon_talent_choice() -> bool:
+	return is_instance_valid(_main_story_controller) and _main_story_controller.is_opening_combat_handoff_pending()
 
 
 func _has_exclusive_modal() -> bool:
@@ -10469,10 +10557,10 @@ func _request_return_entry_context(success: bool) -> int:
 	return _request_expedition_return(GameEntryFlow.REASON_SUCCESSFUL_RETURN_99F if success else GameEntryFlow.REASON_DEATH_RETURN_99F)
 
 
-func _build_settlement_return_checkpoint() -> Dictionary:
-	var marker := ExpeditionEntryContext.return_marker(_expedition_entry_source) if is_expedition() else {}
-	if not marker.is_empty() and is_instance_valid(player):
-		# A remote return marker carries just the skill allowance, not combat state.
+func _build_settlement_return_checkpoint(include_insurance := false) -> Dictionary:
+	var marker := super(include_insurance)
+	if is_expedition() and _expedition_entry_source == ExpeditionEntryContext.TOWER03:
+		marker.merge(ExpeditionEntryContext.return_marker(_expedition_entry_source), true)
 		marker["special_items"] = player.get_special_item_controller().export_state()
 	return marker
 

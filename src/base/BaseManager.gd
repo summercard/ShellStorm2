@@ -13,6 +13,9 @@ const SaveService = preload("res://src/base/ProfileSaveService.gd")
 const ShopService = preload("res://src/base/BaseShopService.gd")
 const BlueprintService = preload("res://src/base/BlueprintUpgradeService.gd")
 const MainStoryProgress = preload("res://src/narrative/MainStoryProgress.gd")
+const CHARACTER_CATALOG := preload("res://src/progression/integration/CharacterProgressionCatalog.gd")
+const GROWTH_PROFILE := preload("res://src/progression/domain/ProgressionProfile.gd")
+const GROWTH_TALENTS := preload("res://src/progression/domain/TalentRules.gd")
 const BASE_LOADOUT_CAPACITY := 40
 const BASE_VAULT_CAPACITY := 20
 const RUNTIME_SAVE_DEBOUNCE_SECONDS := 0.45
@@ -245,6 +248,48 @@ func get_character_progression_snapshot() -> Dictionary:
 	record["ok"] = true
 	record["present"] = record.has("value")
 	return record
+
+
+func _read_character_progression_for_write(catalog: RefCounted) -> Dictionary:
+	if catalog == null:
+		return {"ok": false, "code": "runtime_disabled"}
+	var record := data.get_character_progression_record()
+	if not record.has("value"):
+		return {"ok": true, "profile": GROWTH_PROFILE.default_state(catalog.get_curve_id())}
+	var loaded := GROWTH_PROFILE.validate(record.value)
+	if not loaded.ok:
+		return loaded
+	if loaded.profile.xp_curve_id != catalog.get_curve_id():
+		return {"ok": false, "code": "unsupported_xp_curve"}
+	var state: Dictionary = catalog.get_curve_state(int(loaded.profile.total_xp))
+	var code := GROWTH_TALENTS.check_allocations(loaded.profile, catalog, int(state.earned_points))
+	return loaded if code.is_empty() else {"ok": false, "code": code}
+
+
+func commit_character_talent(candidate: Dictionary) -> Dictionary:
+	_ensure_data()
+	if candidate.get("kind") != "talent_unlock":
+		return {"ok": false, "code": "invalid_candidate"}
+	var catalog := CHARACTER_CATALOG.read()
+	var loaded := _read_character_progression_for_write(catalog)
+	if not loaded.ok:
+		return loaded
+	var staged := GROWTH_PROFILE.apply_candidate(loaded.profile, candidate)
+	if not staged.ok or staged.duplicate:
+		return staged
+	var talent := catalog.get_talent(str(candidate.get("talent_id", "")))
+	var points := int(catalog.get_curve_state(int(loaded.profile.total_xp)).earned_points)
+	var code := GROWTH_TALENTS.unlock_code(loaded.profile, talent, points - GROWTH_TALENTS.points_spent(loaded.profile))
+	if not code.is_empty() or int(candidate.paid_points) != int(talent.cost):
+		return {"ok": false, "code": code if not code.is_empty() else "invalid_point_cost"}
+	var owner := data
+	var previous := data.get_character_progression_record()
+	data.replace_character_progression_record({"value": staged.profile})
+	if save_base("character_talent:%s" % candidate.talent_id):
+		return {"ok": true, "duplicate": false}
+	if data == owner:
+		data.replace_character_progression_record(previous)
+	return {"ok": false, "code": "save_failed"}
 
 
 func get_avatar_customization_snapshot() -> Dictionary:
@@ -1028,7 +1073,7 @@ func recover_player_state_at_facility(player: Node) -> Dictionary:
 		return {"success": false, "reason": "存档失败，基地电量未扣除", "plan": plan}
 	player.call("heal", int(plan.get("missing_hp", 0)))
 	if flashlight.has_method("restore_charge"):
-		flashlight.call("restore_charge", float(plan.get("missing_flashlight_ratio", 0.0)))
+		flashlight.call("restore_charge", float(plan.get("missing_flashlight_ratio", 0.0)), true)
 	return {
 		"success": true,
 		"energy_spent": int(cost),
@@ -1068,9 +1113,26 @@ func commit_run_settlement(request: Dictionary) -> Dictionary:
 	var transaction_id := str(request.get("transaction_id", ""))
 	if transaction_id.is_empty():
 		return {"success": false, "reason": "行动结算缺少事务ID"}
-	if ShopService.has_completed(data.completed_transaction_ids, transaction_id):
+	if not request.has("progression_candidate") and ShopService.has_completed(data.completed_transaction_ids, transaction_id):
 		return {"success": true, "duplicate": true, "transaction_id": transaction_id}
 	var success := bool(request.get("success", false))
+	var outcome := str(request.get("outcome", "extraction" if success else "death"))
+	if outcome not in GROWTH_PROFILE.OUTCOMES or success != (outcome == "extraction"):
+		return {"success": false, "reason": "行动结算结果无效"}
+	var growth_candidate: Dictionary = request.get("progression_candidate", {})
+	var previous_growth := data.get_character_progression_record()
+	var staged_growth := {}
+	if not growth_candidate.is_empty():
+		if growth_candidate.get("kind") != "settlement" or growth_candidate.get("outcome") != outcome or growth_candidate.get("transaction_id") != transaction_id:
+			return {"success": false, "reason": "角色经验事务身份不一致"}
+		var growth := _read_character_progression_for_write(CHARACTER_CATALOG.read())
+		if not growth.ok:
+			return {"success": false, "reason": growth.code}
+		staged_growth = GROWTH_PROFILE.apply_candidate(growth.profile, growth_candidate)
+		if not staged_growth.ok:
+			return {"success": false, "reason": staged_growth.code}
+		if staged_growth.duplicate:
+			return {"success": true, "duplicate": true, "transaction_id": transaction_id}
 	var kills := maxi(0, int(request.get("kills", 0)))
 	var extraction_points := maxi(0, int(request.get("extraction_points", 0))) if success else 0
 	var extraction_loot := ItemRegistry.without_retired_items(request.get("extraction_loot", []) as Array)
@@ -1099,7 +1161,8 @@ func commit_run_settlement(request: Dictionary) -> Dictionary:
 		for unlocked_id in GameDesignConfig.expedition_levels_unlocked_by_clearing(
 				str(request.get("expedition_level_id", ""))):
 			_unlock_expedition_level_data(unlocked_id)
-	data.record_run(success, kills)
+	if outcome != "abandon":
+		data.record_run(success, kills)
 	data.extraction_points += extraction_points
 	if success:
 		for raw_item in extraction_loot:
@@ -1158,13 +1221,16 @@ func commit_run_settlement(request: Dictionary) -> Dictionary:
 	elif request.has("rescue_items"):
 		data.rescue_defeat_streak = maxi(0, data.rescue_defeat_streak) + 1
 	ShopService.append_completed(data.completed_transaction_ids, transaction_id)
-	if save_base("run_settlement:%s" % ("success" if success else "death")):
+	if not staged_growth.is_empty():
+		data.replace_character_progression_record({"value": staged_growth.profile})
+	if save_base("run_settlement:%s" % outcome):
 		return {
 			"success": true,
 			"duplicate": false,
 			"transaction_id": transaction_id,
 			"extraction_points": extraction_points,
 			"insurance_return_count": insurance_saved.size() if not success else 0,
+			"character_xp": int(growth_candidate.get("xp_delta", 0)),
 		}
 	# 并发冲突会让 save_base 重载权威档；只回滚仍是本次旧对象的情况。
 	if data == transaction_data:
@@ -1180,6 +1246,7 @@ func commit_run_settlement(request: Dictionary) -> Dictionary:
 		data.rescue_defeat_streak = old_streak
 		data.active_run_snapshot = old_checkpoint
 		data.completed_transaction_ids.assign(old_transactions)
+		data.replace_character_progression_record(previous_growth)
 	return {"success": false, "reason": "存档失败，行动结算已整体回滚", "transaction_id": transaction_id}
 
 

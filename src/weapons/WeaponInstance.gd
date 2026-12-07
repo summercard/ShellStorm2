@@ -25,12 +25,14 @@ var drop_grade: String = WeaponDropGrade.GRADE_BLUE
 var bullet_module_locked: bool = false
 var fate_slot_capacity: int = DEFAULT_FATE_SLOT_CAPACITY
 var fate_upgrades: Array[Dictionary] = []
+var fate_talent: Variant = null
 var assembly_snapshot: Dictionary = {}
 var current_ammo: int = -1
 ## 备弹（2026-12-03 新口径）：**跟枪绑定，不进背包**，单位与弹匣一致
 ## （单发枪 1 = 1 发；散射类 1 = 1 轮）。`-1` = 尚未水合 ⇒ 建树时按内容上限装满。
 ## 只在回到 99F 主基地时补满；局内没有通用弹药可捡。
 var reserve_ammo: int = -1
+var talent_standby_ammo := 0
 var created_transaction_id: String = ""
 var _base_item: Dictionary = {}
 
@@ -79,6 +81,11 @@ static func from_item(item: Dictionary, runtime_tree: WeaponAssemblyTree = null)
 	instance.bullet_module_locked = bool(item.get(
 		"bullet_module_locked", nested.get("bullet_module_locked", false)
 	))
+	var talent: Variant = item.get("fate_talent", nested.get("fate_talent"))
+	instance.fate_talent = talent.duplicate(true) if talent is Dictionary or talent is Array else talent
+	if instance.fate_talent is Dictionary and WeaponTalentTree.is_valid(instance.fate_talent):
+		instance.fate_talent["schema"] = 1
+		instance.fate_talent["card_count"] = int(instance.fate_talent["card_count"])
 	var stored_upgrades: Variant = item.get("fate_upgrades", nested.get("fate_upgrades", []))
 	if stored_upgrades is Array:
 		for upgrade in stored_upgrades:
@@ -106,6 +113,7 @@ static func from_item(item: Dictionary, runtime_tree: WeaponAssemblyTree = null)
 		instance.assembly_snapshot = _normalize_assembly_snapshot(stored_snapshot as Dictionary)
 	instance.current_ammo = int(item.get("current_ammo", nested.get("current_ammo", -1)))
 	instance.reserve_ammo = int(item.get("reserve_ammo", nested.get("reserve_ammo", -1)))
+	instance.talent_standby_ammo = clampi(int(item.get("talent_standby_ammo", nested.get("talent_standby_ammo", 0))), 0, 120)
 	instance.created_transaction_id = str(item.get(
 		"created_transaction_id", nested.get("created_transaction_id", "")
 	))
@@ -226,7 +234,17 @@ static func _free_assembly_subtree(node: AssemblyNode) -> void:
 	node.free()
 
 
+func uses_fate_talents() -> bool:
+	return fate_talent != null and WeaponTalentTree.supports(weapon_content_id)
+
+
+func get_fate_talent() -> Dictionary:
+	return fate_talent.duplicate(true) if fate_talent is Dictionary else {}
+
+
 func has_free_fate_slot() -> bool:
+	if uses_fate_talents():
+		return not WeaponTalentTree.add_card(get_fate_talent()).is_empty()
 	return fate_upgrades.size() < fate_slot_capacity
 
 
@@ -283,6 +301,8 @@ func append_fate_upgrade(card: FateCard, transaction_id: String = "") -> Diction
 		"applied_transaction_id": transaction_id if not transaction_id.is_empty()
 			else "fate:%s:%02d" % [weapon_instance_id, next_fate_slot_index()],
 	}
+	if uses_fate_talents():
+		fate_talent = WeaponTalentTree.add_card(get_fate_talent())
 	fate_upgrades.append(record)
 	return {"success": true, "record": record.duplicate(true)}
 
@@ -319,6 +339,15 @@ func to_item_dictionary() -> Dictionary:
 		"reserve_ammo": reserve_ammo,
 		"created_transaction_id": created_transaction_id,
 	}
+	if fate_talent != null:
+		var payload: Variant = fate_talent.duplicate(true) if fate_talent is Dictionary or fate_talent is Array else fate_talent
+		item["fate_talent"] = payload
+		if talent_standby_ammo > 0:
+			item["talent_standby_ammo"] = talent_standby_ammo
+			item["weapon_instance"]["talent_standby_ammo"] = talent_standby_ammo
+		else:
+			item.erase("talent_standby_ammo")
+		item["weapon_instance"]["fate_talent"] = payload
 	return item
 
 
@@ -359,6 +388,8 @@ func get_presentation_snapshot(tree: WeaponAssemblyTree = null, owner_location: 
 		"attachment_slots": _attachment_layout_to_dictionary(attachment_layout),
 		"attachment_layout": attachment_layout,
 		"bullet_module": bullet_module,
+		"fate_talent_enabled": uses_fate_talents(),
+		"fate_talent": get_fate_talent(),
 		"computed_stats": stats.duplicate(true),
 		"current_ammo": current_ammo,
 		"reserve_ammo": reserve_ammo,

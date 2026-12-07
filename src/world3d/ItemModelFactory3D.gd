@@ -100,6 +100,9 @@ static func create_model(item: Dictionary, _tint := Color(0.38, 0.88, 0.72), mod
 	var kind := get_model_kind(item)
 	root.set_meta("model_role", model_role)
 	var item_id := str(item.get("id", ""))
+	if str(item.get("type", "")) == "special_skill":
+		var skill := SpecialItemCatalog.get_item(item_id)
+		item_id = str(skill.get("base_action", item_id))
 	if is_fate_card_drop_data(item):
 		_build_fate_card_drop(root)
 		root.set_meta("model_kind", "fate_pickup")

@@ -1,0 +1,28 @@
+{
+  "schema": "shellstorm2.battle.spawn_box",
+  "schema_version": 1,
+  "box_id": "box_prologue_heavy_pair",
+  "note": "两只胖子僵尸 + 一只强化小僵尸（4×4 m）。97F 左侧房间的重装小队，强化小僵尸是「同一间房里唯一一只长得更大的」，不靠换色区分。",
+  "shape": "box",
+  "size_m": [
+    4.0,
+    3.0,
+    4.0
+  ],
+  "spawns": [
+    {
+      "type": "fat_zombie03",
+      "count": 2,
+      "delay_sec": 0.0
+    },
+    {
+      "type": "melee_chaser_strong",
+      "count": 1,
+      "delay_sec": 0.8
+    }
+  ],
+  "placement_policy": {
+    "min_spacing_m": 2.0,
+    "wall_recess_tiles": 0
+  }
+}

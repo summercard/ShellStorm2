@@ -11,6 +11,16 @@ const KEY_RARE_EARTH := "mq_key_rare_earth"
 const KEY_SCENE_PATH := "res://assets/art/props/main_story/runtime/rare_earth_key.tscn"
 
 const NPC_ID := "npc_base99_green"
+## 开场（99F 二楼醒来 → 98F 门厅）的表现控制器。只在 `setup()` 里建一次；
+## 它与 3.1—3.3 共用同一个 `story.*` 指令入口，互不持有对方状态。
+const PROLOGUE_SCRIPT = preload("res://src/narrative/MainStoryPrologue3D.gd")
+const INTRO_ID := PROLOGUE_SCRIPT.INTRO_ID
+const CALL_ID := PROLOGUE_SCRIPT.CALL_ID
+const TALK_ID := PROLOGUE_SCRIPT.TALK_ID
+const FAREWELL_ID := PROLOGUE_SCRIPT.FAREWELL_ID
+const TRAP_ID := PROLOGUE_SCRIPT.TRAP_ID
+const PROLOGUE_IDS := [INTRO_ID, CALL_ID, TALK_ID, FAREWELL_ID, TRAP_ID]
+const BOOM_IDS := ["nar_tower_opening_02_3_aftershock", "nar_tower_opening_02_2_outside_boom"]
 const BOSS_ROOM_ID := "boss"
 const FACILITY_ROOM_ID := "facility"
 const FACILITY_ID := "mission_operations"
@@ -47,6 +57,13 @@ var _player_meet_anchor: Variant = null
 
 
 var _boss_test_only := false
+## 类型写成 `Node` 而不是 `MainStoryPrologue3D`：本类在 `preload` 时就解析类型，
+## 而全局类缓存在某些冷启动顺序下尚未注册（实测单脚本检查会报 "Could not find
+## type MainStoryPrologue3D"）。它只需要 Node 接口（`setup` / `call_instruction` /
+## `resolve_anchor` / `should_play_intro` / `play_intro`），用基类型不会丢能力。
+var _prologue: Node = null
+var _prologue_retry_at_msec := 0
+var _prologue_light_stage := -1
 
 
 func setup(host: Node, boss_test_only := false) -> void:
@@ -57,13 +74,82 @@ func setup(host: Node, boss_test_only := false) -> void:
 	if director != null:
 		if _boss_test_only:
 			return
-		director.call("arm", BRIEFING_ID)
+		# 开场控制器必须在 arm 之前建好：它要按 host 的「新档开场」标记决定播不播，
+		# 而那个标记由 `TowerDescent3D` 在出生落位时写。
+		_install_prologue(host)
 		director.call("arm", BOSS_ID)
 		director.call("arm", KEY_RETURN_CALL_ID)
 		director.call("arm", DEPOSIT_ID)
 		var finished := Callable(self, "_on_narrative_finished")
 		if director.has_signal("narrative_finished") and not director.is_connected("narrative_finished", finished):
 			director.connect("narrative_finished", finished)
+
+
+func _install_prologue(host: Node) -> void:
+	if _prologue != null and is_instance_valid(_prologue):
+		return
+	_prologue = PROLOGUE_SCRIPT.new()
+	if _prologue == null:
+		push_error("[MainStoryChapter3D] 开场控制器实例化失败")
+		return
+	_prologue.name = "MainStoryPrologue3D"
+	add_child(_prologue)
+	_prologue.setup(host)
+
+
+func get_opening_spawn_point() -> Variant:
+	return _prologue.get_opening_spawn_point() if is_instance_valid(_prologue) else null
+
+
+func can_stage_prologue_ambush() -> bool:
+	return is_instance_valid(_prologue) and _completed(FAREWELL_ID) and not _completed(TRAP_ID) and _prologue.has_lobby_cast()
+
+
+## 首把枪的强制择才不得卡在东门至门厅之间。旧档、无演员的降级房不受影响。
+func is_opening_combat_handoff_pending() -> bool:
+	if not is_instance_valid(_prologue) or not _completed(FAREWELL_ID) or _completed(TRAP_ID):
+		return false
+	var room_id := _current_room_id()
+	return room_id == FACILITY_ROOM_ID or (room_id == PROLOGUE_SCRIPT.LOBBY_ROOM_ID and _prologue.has_lobby_cast())
+
+
+func can_start_prologue(id: String) -> bool:
+	if id not in PROLOGUE_IDS and id not in BOOM_IDS:
+		return true
+	if _boss_test_only or not is_instance_valid(_prologue) or not is_instance_valid(_host):
+		return false
+	if _host.has_method("is_main_story_gameplay_started") and not bool(_host.call("is_main_story_gameplay_started")):
+		return false
+	if id in BOOM_IDS:
+		return _completed(FAREWELL_ID)
+	if _completed(id) or _is_modal_or_unavailable():
+		return false
+	var index := PROLOGUE_IDS.find(id)
+	if index == 0:
+		return _host.has_method("is_new_game_opening_run") and bool(_host.call("is_new_game_opening_run")) \
+			and _is_player_in_facility()
+	if not _completed(PROLOGUE_IDS[index - 1]):
+		return false
+	if id == TRAP_ID:
+		var room := _main_story_room(PROLOGUE_SCRIPT.LOBBY_ROOM_ID) as DungeonRoom3D
+		var player := _player()
+		return _current_room_id() == PROLOGUE_SCRIPT.LOBBY_ROOM_ID and room != null and player != null \
+			and room.contains_world_position(player.global_position) and _prologue.has_lobby_cast()
+	return _is_player_in_facility() and _current_room_id() == FACILITY_ROOM_ID
+
+
+func _sync_prologue_lighting() -> void:
+	var in_base := _is_player_in_facility()
+	var new_opening := _host.has_method("is_new_game_opening_run") and bool(_host.call("is_new_game_opening_run"))
+	var stage := -1
+	if in_base and not _completed(TALK_ID):
+		if _completed(CALL_ID):
+			stage = 2
+		elif new_opening or _completed(INTRO_ID):
+			stage = 1
+	if stage != _prologue_light_stage:
+		_prologue_light_stage = stage
+		_prologue.apply_opening_light_stage(stage)
 
 
 func _process(_delta: float) -> void:
@@ -76,7 +162,11 @@ func _process(_delta: float) -> void:
 			director.call("abort", "main_story_boss_lost")
 		return
 	var director := _director()
-	if director == null or bool(director.call("is_playing")):
+	if director == null:
+		return
+	if bool(director.call("is_playing")):
+		if str(director.call("active_id")) == TRAP_ID and is_instance_valid(_prologue):
+			_prologue.tick_ambush(_delta)
 		return
 	if _is_modal_or_unavailable():
 		return
@@ -84,11 +174,18 @@ func _process(_delta: float) -> void:
 		if _is_boss_ready():
 			director.call("play", BOSS_ID, {"priority": 30})
 		return
-	var branch := _briefing_branch()
-	if not branch.is_empty():
-		_briefing_succeeded = false
-		director.call("play", BRIEFING_ID, {"priority": 30, "branch": branch})
-		return
+	if is_instance_valid(_prologue):
+		_sync_prologue_lighting()
+		if Time.get_ticks_msec() >= _prologue_retry_at_msec:
+			if _prologue.should_play_intro() and can_start_prologue(INTRO_ID):
+				_prologue_retry_at_msec = Time.get_ticks_msec() + 1200
+				_prologue.play_intro()
+				return
+			# A room event may be refused while a boom is still playing. Only retry inside the room.
+			if not _completed(TRAP_ID) and can_start_prologue(TRAP_ID):
+				_prologue_retry_at_msec = Time.get_ticks_msec() + 1200
+				if bool(director.call("play", TRAP_ID, {"priority": 34})):
+					return
 	if _is_boss_ready():
 		director.call("play", BOSS_ID, {"priority": 30})
 		return
@@ -118,6 +215,12 @@ func resolve_actor(actor_id: String) -> Node3D:
 func resolve_anchor(anchor_id: String) -> Variant:
 	if _host == null or not is_instance_valid(_host):
 		return null
+	# 开场锚点（面罩机位、开场枪位、98F 门厅机位）由开场控制器算 ——
+	# 它们依赖二楼美术层的实时变换，写在本类里会让 3.1—3.3 也跟着背这套坐标。
+	if _prologue != null and is_instance_valid(_prologue):
+		var prologue_anchor: Variant = _prologue.resolve_anchor(anchor_id)
+		if prologue_anchor != null:
+			return prologue_anchor
 	if anchor_id == "platform_takeover" and _host.has_method("get_platform_takeover_anchor"):
 		return _host.call("get_platform_takeover_anchor")
 	if anchor_id in ["boss_frame", "boss_room_frame", "player_frame"]:
@@ -226,6 +329,13 @@ func on_key_claimed() -> void:
 
 
 func _on_narrative_finished(narrative_id: String, reason: String) -> void:
+	if narrative_id in PROLOGUE_IDS and is_instance_valid(_prologue):
+		var committed := _completed(narrative_id)
+		_prologue.finish_stage(narrative_id, committed)
+		_prologue_light_stage = -2
+		if narrative_id == INTRO_ID and committed and is_instance_valid(_host) and _host.has_method("complete_new_game_opening"):
+			_host.call("complete_new_game_opening")
+		return
 	if narrative_id != KEY_RETURN_CALL_ID or reason not in ["duration", "flow.end"]:
 		return
 	if BaseManager == null or not BaseManager.has_narrative_completed(KEY_RETURN_CALL_ID):
@@ -267,6 +377,12 @@ func claim_main_story_key(source: Dictionary, checkpoint: Dictionary = {}) -> Di
 func call_instruction(action: String, params: Dictionary) -> Dictionary:
 	if _boss_test_only and not (action.begins_with("boss.") or action.begins_with("platform.")):
 		return _failed("测试关卡仅允许首领演出指令。")
+	# 开场指令独立成域：`prologue.*` 全部转给开场控制器，
+	# 3.1—3.3 的 `briefing./boss./key.` 一个都不经过它。
+	if action.begins_with("prologue."):
+		if _prologue == null or not is_instance_valid(_prologue):
+			return _degraded("story.prologue：开场控制器不可用。")
+		return _prologue.call_instruction(action.trim_prefix("prologue."), params)
 	if action.begins_with("platform.") and _host != null and _host.has_method("play_platform_takeover_cue"):
 		if bool(_host.call("play_platform_takeover_cue", action.trim_prefix("platform."), params)):
 			return _ok()
@@ -414,6 +530,8 @@ func get_snapshot() -> Dictionary:
 
 
 func should_end_narrative(narrative_id: String) -> bool:
+	if narrative_id in PROLOGUE_IDS:
+		return is_instance_valid(_prologue) and _prologue.can_finish_stage(narrative_id)
 	match narrative_id:
 		BRIEFING_ID:
 			return _briefing_succeeded
@@ -426,9 +544,11 @@ func should_end_narrative(narrative_id: String) -> bool:
 	return true
 
 
-func can_commit_narrative(narrative_id: String, _reason: String) -> bool:
+func can_commit_narrative(narrative_id: String, reason: String) -> bool:
 	if _boss_test_only:
 		return false
+	if narrative_id in PROLOGUE_IDS:
+		return reason in ["flow.end", "duration"] and should_end_narrative(narrative_id)
 	match narrative_id:
 		BRIEFING_ID:
 			return _briefing_succeeded
@@ -698,6 +818,8 @@ func _npc_at_anchor(anchor_id: String) -> bool:
 ## 这里只判定；移动、手部动画、钥匙轨迹由各实体表现脚本负责。
 func should_advance_narrative() -> bool:
 	var director := _director()
+	if director != null and is_instance_valid(_prologue) and str(director.call("active_id")) in PROLOGUE_IDS:
+		return _prologue.can_advance_stage()
 	if director != null and str(director.call("active_id")) == PlatformSentinelEncounter3D.TAKEOVER and is_instance_valid(_host) and _host.has_method("can_advance_platform_takeover"):
 		return bool(_host.call("can_advance_platform_takeover"))
 	if director != null and str(director.call("active_id")) == BRIEFING_ID:

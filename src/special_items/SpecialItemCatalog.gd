@@ -29,7 +29,7 @@ static func is_unlocked(skill_id: String, unlocked_by_talent: Callable = Callabl
 	match str(definition.get("unlock", "")):
 		"base":
 			return true
-		"talent":
+		"talent", "weapon_talent":
 			return unlocked_by_talent.is_valid() and bool(unlocked_by_talent.call(skill_id))
 	return false
 

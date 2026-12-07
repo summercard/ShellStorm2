@@ -1,0 +1,556 @@
+{
+  "schema": 1,
+  "weapon_content_id": "weapon_pistol",
+  "cards_per_tier": 5,
+  "tiers": 8,
+  "forms": {
+    "S": {
+      "name": "散弹化",
+      "description": "每轮发射 5 发扇形散弹，共用伤害预算。",
+      "ink": "ffc478"
+    },
+    "F": {
+      "name": "聚焦射击",
+      "description": "将豌豆手枪的弹道收束为窄直线。",
+      "ink": "8dcfff"
+    },
+    "W": {
+      "name": "单体僚机",
+      "description": "一架跟随僚机从主枪一侧协同射击。",
+      "ink": "70e1c8"
+    }
+  },
+  "ordinary_cards": {
+    "fate_overclock": "rate",
+    "fate_armor_pierce": "damage",
+    "fate_gun_on_gun": "magazine",
+    "fate_bullet_carry_gun": "reserve",
+    "fate_attachment_parasite": "magazine",
+    "fate_scale_node": "damage",
+    "fate_living_bullet": "range",
+    "fate_turret_on_land": "reserve",
+    "fate_home_on_land": "reserve",
+    "fate_bullet_return": "reserve",
+    "fate_chain_lightning": "critical",
+    "fate_bounce_bullet": "range",
+    "fate_barrage_copy": "rate",
+    "fate_fuse_fire": "damage",
+    "fate_fuse_frost": "range",
+    "fate_fuse_poison": "damage",
+    "fate_out_of_control": "rate",
+    "fate_gluttony": "magazine",
+    "fate_explode_reload": "magazine",
+    "fate_every_seventh": "critical",
+    "fate_crit_kill": "critical",
+    "fate_huge_scale": "damage"
+  },
+  "nodes": [
+    {
+      "id": "S1A",
+      "name": "冲击散弹",
+      "description": "近身命中推开普通敌人；同一敌人每轮最多一次击退。",
+      "feedback": "贴脸射击打开安全空间",
+      "preview": "push"
+    },
+    {
+      "id": "S1M",
+      "name": "擦碰裂片",
+      "description": "每轮第一颗命中主弹向两侧溅出短程裂片。",
+      "feedback": "首次碰撞喷出侧向碎片",
+      "preview": "split"
+    },
+    {
+      "id": "S1B",
+      "name": "末端爆弹",
+      "description": "每颗主散弹到达终点产生小爆炸；提前命中则在停止处引爆。",
+      "feedback": "散弹落点有清晰爆点",
+      "preview": "blast"
+    },
+    {
+      "id": "S2A",
+      "name": "破甲散弹",
+      "description": "近身主弹额外贯穿2个目标；击退按每目标每轮结算。",
+      "feedback": "前后排同时受击",
+      "preview": "pierce"
+    },
+    {
+      "id": "S2M",
+      "name": "命中爆破",
+      "description": "主弹首次命中触发小爆；命中后不再重复触发同一爆点。",
+      "feedback": "命中即炸开",
+      "preview": "blast"
+    },
+    {
+      "id": "S2B",
+      "name": "延时爆弹",
+      "description": "主弹停止处留下0.8秒后引爆的弹核；替代同一弹的末端即爆。",
+      "feedback": "落点形成可见延迟危险区",
+      "preview": "pods"
+    },
+    {
+      "id": "S3A",
+      "name": "双层散弹",
+      "description": "每轮发出内侧窄扇与外侧宽扇；两组共用主弹伤害预算。",
+      "feedback": "内外双层弹道",
+      "preview": "fan"
+    },
+    {
+      "id": "S3M",
+      "name": "子母弹",
+      "description": "主弹首次爆炸释放3枚次级弹；没有爆破模块时自带一次小爆。",
+      "feedback": "命中后向外扩散",
+      "preview": "split"
+    },
+    {
+      "id": "S3B",
+      "name": "扇区布雷",
+      "description": "每轮在扇区内落下3枚延时弹核；未获得延时爆弹时自带0.8秒引信。",
+      "feedback": "前方出现三个爆点",
+      "preview": "pods"
+    },
+    {
+      "id": "S4A",
+      "name": "碰撞冲击",
+      "description": "主弹自带近身击退；敌人被推开撞到其他敌人时产生一次碰撞攻击。",
+      "feedback": "敌群被推成连锁冲撞",
+      "preview": "push"
+    },
+    {
+      "id": "S4M",
+      "name": "内外双爆",
+      "description": "主弹首次爆炸后0.25秒产生外圈爆炸；没有爆破时自带首次爆炸。",
+      "feedback": "小圈后出现大圈",
+      "skill_id": "special_talent_blast",
+      "preview": "blast"
+    },
+    {
+      "id": "S4B",
+      "name": "环形爆破",
+      "description": "主弹爆点产生外扩环；没有爆点时以主弹停止处为中心。",
+      "feedback": "伤害波从中心扫向边缘",
+      "preview": "blast"
+    },
+    {
+      "id": "S5A",
+      "name": "贯穿溅射",
+      "description": "主弹近身自带一次额外贯穿；穿出敌人时向两侧各生成1枚次级弹。",
+      "feedback": "从敌人两侧喷出弹药",
+      "preview": "split"
+    },
+    {
+      "id": "S5M",
+      "name": "爆点接力",
+      "description": "爆点半径内存在未引爆弹核时提前引爆；无弹核时生成1个延时弹核。",
+      "feedback": "一处爆炸引发另一处",
+      "preview": "pods"
+    },
+    {
+      "id": "S5B",
+      "name": "重叠爆区",
+      "description": "相邻两爆区首次重叠时在交集中心追加一次爆炸；缺爆区则自带双落点。",
+      "feedback": "交集出现额外打击",
+      "preview": "blast"
+    },
+    {
+      "id": "S6A",
+      "name": "锥形冲击波",
+      "description": "每轮追加一道短距锥形贯穿波，独立于主散弹；普通敌人受推。",
+      "feedback": "枪口推出完整冲击面",
+      "preview": "push"
+    },
+    {
+      "id": "S6M",
+      "name": "双重引信",
+      "description": "主弹命中与终点各触发一次爆破；若命中停止则第二爆延迟0.3秒。",
+      "feedback": "两次明确爆破节奏",
+      "preview": "blast"
+    },
+    {
+      "id": "S6B",
+      "name": "集中引爆",
+      "description": "每3轮射击后引爆当前所有未爆弹核；无弹核时每轮留1枚。",
+      "feedback": "积累爆点后统一爆发",
+      "preview": "pods"
+    },
+    {
+      "id": "S7A",
+      "name": "破阵连射",
+      "description": "内聚散弹与宽幅锥形冲击波交替出现；自动提供两种基本形态。",
+      "feedback": "窄打与推墙交替",
+      "preview": "push"
+    },
+    {
+      "id": "S7M",
+      "name": "多级裂变",
+      "description": "初次爆炸发射次级弹，次级弹可再裂变一次；总深度上限2。",
+      "feedback": "明显两级分裂",
+      "preview": "split"
+    },
+    {
+      "id": "S7B",
+      "name": "扩散震荡",
+      "description": "每次主爆产生向邻近爆区传播的震荡波；无爆区时按扇区生成。",
+      "feedback": "一片区域连续推进",
+      "preview": "blast"
+    },
+    {
+      "id": "S8A",
+      "name": "破阵巨炮",
+      "description": "终极模块：每轮宽幅散弹与贯穿冲击面同步；普通敌人受推并可碰撞一次。",
+      "feedback": "近身推开整排敌群",
+      "preview": "push"
+    },
+    {
+      "id": "S8M",
+      "name": "无限裂爆炮",
+      "description": "终极模块：主散弹爆炸产生次级散弹，次级弹再爆裂一次；限制递归。",
+      "feedback": "两级连锁爆破",
+      "preview": "split"
+    },
+    {
+      "id": "S8B",
+      "name": "地毯轰炸炮",
+      "description": "终极模块：每轮布置扇区延时弹，周期集中引爆并向外传播。",
+      "feedback": "成片区域接力爆炸",
+      "preview": "pods"
+    },
+    {
+      "id": "F1A",
+      "name": "高速三连发",
+      "description": "一次射击事件改为3次间隔发射；沿同一瞄准线，弹药按实际发射结算。",
+      "feedback": "三声连发、窄弹道",
+      "preview": "charge"
+    },
+    {
+      "id": "F1M",
+      "name": "间隔脉冲",
+      "description": "每 4 次主攻击叠加一枚细长贯穿弹。",
+      "feedback": "连射中出现独立贯穿攻击",
+      "preview": "rail"
+    },
+    {
+      "id": "F1B",
+      "name": "聚焦重弹",
+      "description": "普通射击改成单枚重弹；使用独立较慢的基础攻击周期。",
+      "feedback": "低频重击节奏",
+      "preview": "charge"
+    },
+    {
+      "id": "F2A",
+      "name": "双弹夹",
+      "description": "增加备用弹夹；一个弹夹耗尽后切到另一个，空夹独立换弹。",
+      "feedback": "换弹期间仍能射击",
+      "preview": "feed"
+    },
+    {
+      "id": "F2M",
+      "name": "直线穿透",
+      "description": "主弹额外贯穿2个敌人；每个敌人每颗弹只结算一次。",
+      "feedback": "成排目标同时受击",
+      "preview": "pierce"
+    },
+    {
+      "id": "F2B",
+      "name": "蓄力狙击",
+      "description": "增加蓄力射击模式；按住0.8秒进入满蓄力，松开释放。自动射击模式按周期释放。",
+      "feedback": "蓄力停顿与单次重击",
+      "preview": "charge"
+    },
+    {
+      "id": "F3A",
+      "name": "命中回弹",
+      "description": "每连续命中5次为备用弹夹补入1发；无备用夹则解锁基础备用夹。",
+      "feedback": "弹药循环可见",
+      "preview": "feed"
+    },
+    {
+      "id": "F3M",
+      "name": "末发重弹",
+      "description": "每个弹夹最后一次射击替换为贯穿重弹；无弹夹的模式每5次触发。",
+      "feedback": "每轮末尾出现重击",
+      "preview": "pierce"
+    },
+    {
+      "id": "F3B",
+      "name": "弱点锁定",
+      "description": "对同一精英持续瞄准0.8秒生成弱点；普通怪默认中心为弱点。",
+      "feedback": "锁定提示引导瞄准",
+      "preview": "charge"
+    },
+    {
+      "id": "F4A",
+      "name": "双枪管",
+      "description": "增加独立出弹口，两管按射击事件交替，不重复消耗主弹。",
+      "feedback": "双枪口交替开火",
+      "preview": "twin"
+    },
+    {
+      "id": "F4M",
+      "name": "压缩脉冲",
+      "description": "每5次主攻击后额外发射一次直线贯穿脉冲；不改变普通射击形态。",
+      "feedback": "连发中周期出现重弹",
+      "skill_id": "special_talent_pulse",
+      "preview": "rail"
+    },
+    {
+      "id": "F4B",
+      "name": "贯穿狙击",
+      "description": "解锁基础蓄力模式（如未有）；满蓄力弹可贯穿整条有效射程。",
+      "feedback": "蓄力后贯穿敌列",
+      "preview": "pierce"
+    },
+    {
+      "id": "F5A",
+      "name": "换弹追射",
+      "description": "切换或重装弹夹时独立备用枪口追加一次短连射；无备用夹仍可触发。",
+      "feedback": "换弹不再完全停火",
+      "preview": "feed"
+    },
+    {
+      "id": "F5M",
+      "name": "射击蓄能",
+      "description": "每次主攻击为重型模块充能；累计10次后允许下一次射击释放脉冲。",
+      "feedback": "独立充能条满后重击",
+      "preview": "rail"
+    },
+    {
+      "id": "F5B",
+      "name": "弱点贯通",
+      "description": "命中弱点后沿命中方向追加一次贯穿；无锁定模块时自带基础锁定。",
+      "feedback": "命中点后方继续受击",
+      "preview": "pierce"
+    },
+    {
+      "id": "F6A",
+      "name": "旋转机炮",
+      "description": "持续射击1.5秒后切换旋转连发；停止射击后退出；枪口按序交替。",
+      "feedback": "枪管展开与连续压制",
+      "preview": "twin"
+    },
+    {
+      "id": "F6M",
+      "name": "双段轨道",
+      "description": "每次重型贯穿攻击结束0.25秒后沿原方向复射；无重型模块则每5轮触发。",
+      "feedback": "同一射击线两次打击",
+      "preview": "rail"
+    },
+    {
+      "id": "F6B",
+      "name": "延迟复射",
+      "description": "每次满蓄力射击后0.35秒沿原方向追加一发；未有蓄力则自带基础蓄力。",
+      "feedback": "瞄准一次，连续两击",
+      "preview": "charge"
+    },
+    {
+      "id": "F7A",
+      "name": "独立供弹组",
+      "description": "两个武器组各自持有弹夹和换弹计时，交替接管；补齐基础双弹夹。",
+      "feedback": "枪组交接不断火",
+      "preview": "feed"
+    },
+    {
+      "id": "F7M",
+      "name": "轨道炮插槽",
+      "description": "增加独立轨道炮，每10次主攻击充满一次，朝当前瞄准方向释放。",
+      "feedback": "普通枪口与重炮并行",
+      "preview": "rail"
+    },
+    {
+      "id": "F7B",
+      "name": "预存狙击弹",
+      "description": "蓄力完成后可存储1发，最多2发，分次释放；自动模式按锁定条件释放。",
+      "feedback": "储存后连续狙击",
+      "preview": "charge"
+    },
+    {
+      "id": "F8A",
+      "name": "永动火神炮",
+      "description": "终极模块：双独立供弹组与旋转多管交替，至少一组可用时保持射击。",
+      "feedback": "稳定持续的集中火力",
+      "preview": "feed"
+    },
+    {
+      "id": "F8M",
+      "name": "贯星轨道炮",
+      "description": "终极模块：主枪供能，轨道炮周期发射超宽贯穿攻击并沿原线复射。",
+      "feedback": "整条攻击线两段清扫",
+      "preview": "rail"
+    },
+    {
+      "id": "F8B",
+      "name": "猎星狙击炮",
+      "description": "终极模块：锁定弱点、蓄力储弹、精准重击并延时复射。",
+      "feedback": "低频高价值的精准打击",
+      "preview": "charge"
+    },
+    {
+      "id": "W1A",
+      "name": "双枪口僚机",
+      "description": "初始僚机增加第二枪口，两条平行弹道同时发射。",
+      "feedback": "立即出现双火线",
+      "preview": "twin"
+    },
+    {
+      "id": "W1M",
+      "name": "落点布哨",
+      "description": "每 6 次主攻击在射线终点部署一座临时炮塔。",
+      "feedback": "未击杀时也能部署炮塔",
+      "preview": "turret"
+    },
+    {
+      "id": "W1B",
+      "name": "追击僚机",
+      "description": "僚机离开跟随点，向目标接近至攻击距离后射击。",
+      "feedback": "僚机主动移动",
+      "preview": "homing"
+    },
+    {
+      "id": "W2A",
+      "name": "双僚机插槽",
+      "description": "增加第二架僚机，左右分布；独立攻击计时。",
+      "feedback": "两侧形成攻击点",
+      "preview": "wing"
+    },
+    {
+      "id": "W2M",
+      "name": "击杀部署",
+      "description": "击杀敌人时在其死亡位置部署临时炮塔；初始上限2座，持续8秒。",
+      "feedback": "敌人死亡生成武装",
+      "preview": "turret"
+    },
+    {
+      "id": "W2B",
+      "name": "追踪弹",
+      "description": "僚机发射可转向有效目标的弹药，失去目标时重选一次。",
+      "feedback": "弹道弯曲追敌",
+      "preview": "homing"
+    },
+    {
+      "id": "W3A",
+      "name": "交叉阵型",
+      "description": "僚机从两侧向同一目标射击；只有一架时从另一侧生成临时同步投影。",
+      "feedback": "两条交叉火线",
+      "preview": "wing"
+    },
+    {
+      "id": "W3M",
+      "name": "独立炮塔",
+      "description": "炮塔自动索敌、独立攻击，不依赖玩家射击；没有炮塔时补齐基础击杀部署。",
+      "feedback": "玩家停火，炮塔仍攻击",
+      "preview": "turret"
+    },
+    {
+      "id": "W3B",
+      "name": "独立索敌",
+      "description": "僚机自主选择最近有效目标，主枪可以攻击不同敌人。",
+      "feedback": "僚机主动分配目标",
+      "preview": "homing"
+    },
+    {
+      "id": "W4A",
+      "name": "环绕射击",
+      "description": "僚机围绕角色转移位置，保持朝有效攻击目标射击。",
+      "feedback": "角色周围攻击源移动",
+      "preview": "wing"
+    },
+    {
+      "id": "W4M",
+      "name": "炮塔武器槽",
+      "description": "炮塔解锁机枪／散弹／光束模块三选一（局内固定默认机枪，可界面切换）。",
+      "feedback": "炮塔攻击形态变化",
+      "skill_id": "special_talent_sentry",
+      "preview": "turret"
+    },
+    {
+      "id": "W4B",
+      "name": "目标接管",
+      "description": "目标死亡后立即选取下一个有效敌人；无有效目标则回归跟随。",
+      "feedback": "攻击不会停在死亡目标",
+      "preview": "homing"
+    },
+    {
+      "id": "W5A",
+      "name": "轮转弹幕",
+      "description": "僚机依次发射扇形弹幕；只有一架时按左右两枪口轮转。",
+      "feedback": "多组弹幕有序铺开",
+      "preview": "wing"
+    },
+    {
+      "id": "W5M",
+      "name": "炮塔接力",
+      "description": "僚机累计12次有效命中后在目标附近部署炮塔（间隔至少2秒）；与击杀部署共享上限。",
+      "feedback": "僚机将火力带到前线",
+      "preview": "turret"
+    },
+    {
+      "id": "W5B",
+      "name": "分离子机",
+      "description": "每6秒生成小型追踪子机，最多2架，持续6秒并自动攻击。",
+      "feedback": "出现独立移动子机",
+      "preview": "homing"
+    },
+    {
+      "id": "W6A",
+      "name": "四翼阵列",
+      "description": "扩展至4个僚机位置；保留已取得僚机武器模块，空位使用默认模块。",
+      "feedback": "四处发射弹药",
+      "preview": "wing"
+    },
+    {
+      "id": "W6M",
+      "name": "炮塔迁移",
+      "description": "超出角色有效作战距离的炮塔回收并在有效位置再部署；补齐基础炮塔。",
+      "feedback": "移动战场不丢失火力",
+      "preview": "turret"
+    },
+    {
+      "id": "W6B",
+      "name": "夹击追踪",
+      "description": "僚机／子机从目标两侧接近；仅一架时按左右位置交替攻击。",
+      "feedback": "多角度追击",
+      "preview": "homing"
+    },
+    {
+      "id": "W7A",
+      "name": "编队齐射",
+      "description": "每4秒全部僚机同步发射扇形弹幕；普通攻击周期仍保留。",
+      "feedback": "周期性同步爆发",
+      "preview": "wing"
+    },
+    {
+      "id": "W7M",
+      "name": "炮塔网络",
+      "description": "炮塔共享目标信息，优先分配未覆盖目标；重叠区可同步集火。",
+      "feedback": "阵地火力自动协调",
+      "preview": "turret"
+    },
+    {
+      "id": "W7B",
+      "name": "蜂群母机",
+      "description": "新增母机槽，周期生成追踪子机；替代旧子机生成器，保留其攻击模块。",
+      "feedback": "母机不断派出小机",
+      "preview": "homing"
+    },
+    {
+      "id": "W8A",
+      "name": "四翼弹幕阵列",
+      "description": "终极模块：四架多枪口僚机形成平行、交叉与扇形齐射循环。",
+      "feedback": "移动式整片弹幕",
+      "preview": "wing"
+    },
+    {
+      "id": "W8M",
+      "name": "自律炮塔军团",
+      "description": "终极模块：击杀及有效命中部署自动炮塔，自动分配目标、回收和迁移。",
+      "feedback": "战场逐渐被炮塔覆盖",
+      "preview": "turret"
+    },
+    {
+      "id": "W8B",
+      "name": "自律猎杀蜂群",
+      "description": "终极模块：母机生成并调度追踪子机，子机独立索敌并持续转移目标。",
+      "feedback": "多个自主追击单位",
+      "preview": "homing"
+    }
+  ]
+}

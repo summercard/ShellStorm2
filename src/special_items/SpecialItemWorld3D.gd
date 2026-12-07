@@ -33,12 +33,12 @@ func _physics_process(delta: float) -> void:
 	advance(delta)
 
 func launch(definition: Dictionary, attacker: Node3D, forward: Vector3) -> bool:
-	var content_id := str(definition.id)
+	var content_id := str(definition.get("base_action", definition.id))
 	if not MODEL_SCENES.has(content_id):
 		return false
 	var reserved_fire := 0
 	for projectile: Dictionary in projectiles:
-		if str(projectile.definition.id) == SpecialItemCatalog.MOLOTOV:
+		if str(projectile.definition.get("base_action", projectile.definition.id)) == SpecialItemCatalog.MOLOTOV:
 			reserved_fire += 1
 	if projectiles.size() >= MAX_PROJECTILES or (content_id == SpecialItemCatalog.MOLOTOV and fires.size() + pending_fires.size() + reserved_fire >= MAX_FIRE):
 		return false
@@ -162,7 +162,7 @@ func _step_projectiles(delta: float) -> void:
 func _detonate(projectile: Dictionary, at: Vector3) -> void:
 	var definition := projectile.definition as Dictionary
 	var attacker := projectile.attacker as Node3D if is_instance_valid(projectile.attacker) else null
-	if str(definition.id) == SpecialItemCatalog.GRENADE:
+	if str(definition.get("base_action", definition.id)) == SpecialItemCatalog.GRENADE:
 		_cue("special.blast", at, -3.0)
 		_effect(VfxPool3D.FX01_SPECIAL_BLAST, at, float(definition.radius), 0.65)
 		for candidate: Node in _damage_targets(false):

@@ -215,11 +215,13 @@ func _run() -> void:
 	for definition: Dictionary in SpecialItemCatalog.definitions():
 		var skill := str(definition.id)
 		var item := ItemRegistry.get_instance().get_item(skill)
-		_check(not bool(item.get("base_shop_enabled", true)) and int(item.get("base_buy_price", -1)) == 0, "legacy entity cannot be bought " + skill)
+		if definition.has("legacy_sell_price"):
+			_check(not bool(item.get("base_shop_enabled", true)) and int(item.get("base_buy_price", -1)) == 0, "legacy entity cannot be bought " + skill)
+			_check(BaseShopService.get_sell_price(item) == int(definition.legacy_sell_price), "legacy resale unchanged " + skill)
+		else:
+			_check(item.is_empty() and not SpecialItemCatalog.is_unlocked(skill), "weapon skill stays out of inventory and requires the node " + skill)
 		var purchase: Dictionary = manager.purchase_base_shop_item_to_inventory(skill, legacy_inventory, "verify_special:" + skill)
 		_check(not bool(purchase.get("success", false)) and legacy_inventory.get_item_count(skill) == 0 and manager.data.extraction_points == 1000, "purchase refusal changes neither inventory nor currency " + skill)
-		var expected_price: int = {SpecialItemCatalog.GRENADE: 30, SpecialItemCatalog.MOLOTOV: 25, SpecialItemCatalog.GASOLINE: 22}[skill]
-		_check(BaseShopService.get_sell_price(item) == expected_price, "legacy resale unchanged " + skill)
 		for role: StringName in [ItemModelFactory3D.MODEL_ROLE_PREVIEW, ItemModelFactory3D.MODEL_ROLE_GROUND]:
 			var model := ItemModelFactory3D.create_model(definition, Color.WHITE, role)
 			_check(str(model.get_meta("asset_id", "")) == str(definition.asset_id) and ItemModelFactory3D.count_mesh_instances(model) > 0, "stable model role " + skill + " " + str(role))

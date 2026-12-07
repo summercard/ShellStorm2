@@ -198,11 +198,26 @@ func _process(delta: float) -> void:
 		return
 	var enabled := true
 	var starting := false
+	var opening := false
+	var workstation := false
 	var glow := _find_glow_owner()
 	if glow != null:
 		var snapshot: Dictionary = glow.get_presentation_snapshot()
 		enabled = bool(snapshot.get("presentation_lighting_enabled", true))
 		starting = bool(snapshot.get("presentation_starting", false))
+		opening = bool(snapshot.get("opening_lighting", false))
+		workstation = bool((snapshot.get("opening_channels", {}) as Dictionary).get("workstation", false))
+	if opening:
+		# 开场受控材质完全归 BaseFixtureGlow3D；屏幕自持，只在工位通道亮时恒亮。
+		_needs_resync = true
+		_was_active = false
+		_set_self_owned_emission(workstation)
+		var pc := _channels.get("loft_pc") as Channel
+		if pc != null and workstation:
+			for slot in pc.slots:
+				if slot.self_owned and is_instance_valid(slot.material):
+					slot.material.emission_energy_multiplier = slot.base_energy
+		return
 	var active := enabled and not starting
 	if not active:
 		# 关灯 / 启动序列期间一律不写，交还给 BaseFixtureGlow3D 独占。

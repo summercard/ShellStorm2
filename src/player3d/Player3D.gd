@@ -224,6 +224,11 @@ var equipped_flashlight_module: Dictionary = {}
 var _special_items: SpecialItemController3D
 var interaction_controller: PlayerInteractionController3D
 var _mounted_chair: PushableSeat3D = null
+var _narrative_chair: PushableSeat3D = null
+var _narrative_seat_active := false
+var _narrative_seat_fallback := Vector3.ZERO
+var _narrative_seat_layer := 0
+var _narrative_seat_mask := 0
 var _seat_saved_collision_layer := 0
 var _seat_saved_collision_mask := 0
 var _seat_saved_camera_position := Vector3.ZERO
@@ -326,6 +331,17 @@ var _debug_camera_pan_offset := Vector3.ZERO
 var _scripted_camera_tween: Tween
 var _fate_damage_source: WeakRef
 var _fate_damage_source_frame := -1
+var _character_talents := {}
+var _talent_clock := 0.0
+var _talent_last_hit := -10.0
+var _talent_entry_until := 0.0
+var _talent_dash_at := -10.0
+var _talent_landing_at := -10.0
+var _talent_last_ground_direction := Vector3.ZERO
+var _talent_turn_until := 0.0
+var _talent_turn_bonus := 0.0
+var _talent_side_dash := false
+var _talent_max_hp_bonus := 0
 var _fate_weapon_trees: Dictionary = {}
 var _fate_weapon_model_states: Dictionary = {}
 const CHARACTER_FATE_DEFAULTS := {
@@ -743,6 +759,7 @@ func is_melee_hit_stopped() -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	_talent_clock += delta
 	_seat_exit_push_suppression = maxf(0.0, _seat_exit_push_suppression - delta)
 	_update_invincibility(delta)
 	if _tick_mimic_capture(delta):
@@ -777,6 +794,57 @@ func _physics_process(delta: float) -> void:
 
 func is_seated_on_chair(chair: PushableSeat3D = null) -> bool:
 	return _mounted_chair != null and is_instance_valid(_mounted_chair) and (chair == null or _mounted_chair == chair)
+
+
+## 开场椅固定在工位前：由剧情锁定输入，不进入可驾驶座椅状态。
+func begin_narrative_seat(chair: PushableSeat3D, yaw: float, exit_point: Vector3) -> bool:
+	if not input_locked or current_hp <= 0 or _narrative_seat_active or is_seated_on_chair() or chair.rider != null:
+		return false
+	_narrative_chair = chair
+	_narrative_seat_active = true
+	_narrative_seat_fallback = exit_point
+	_narrative_seat_layer = collision_layer
+	_narrative_seat_mask = collision_mask
+	chair.rider = self
+	collision_layer = 0
+	collision_mask = 0
+	avatar.set_narrative_pose("seated", 0.0, true)
+	set_narrative_seat_yaw(yaw)
+	return tick_narrative_seat()
+
+
+func set_narrative_seat_yaw(yaw: float) -> void:
+	if not is_instance_valid(_narrative_chair):
+		return
+	aim_yaw = yaw
+	avatar.visual_root.rotation.y = yaw
+	_narrative_chair.set_narrative_swivel(yaw)
+
+
+func tick_narrative_seat() -> bool:
+	if not _narrative_seat_active:
+		return false
+	if not is_instance_valid(_narrative_chair):
+		end_narrative_seat(_narrative_seat_fallback)
+		return false
+	global_position = _narrative_chair.get_seat_position()
+	velocity = Vector3.ZERO
+	return true
+
+
+func end_narrative_seat(exit_point: Vector3) -> void:
+	if not _narrative_seat_active:
+		return
+	_narrative_seat_active = false
+	if is_instance_valid(_narrative_chair):
+		_narrative_chair.finish_ride()
+		_narrative_chair.release_narrative_swivel()
+	_narrative_chair = null
+	global_position = exit_point
+	velocity = Vector3.ZERO
+	avatar.clear_narrative_pose()
+	collision_layer = _narrative_seat_layer
+	collision_mask = _narrative_seat_mask
 
 
 func try_start_ladder_climb(ladder: Base99TelescopicLadder3D, upward: bool) -> bool:
@@ -1337,8 +1405,94 @@ func get_weapon_move_penalty() -> float:
 
 
 func get_move_speed() -> float:
-	var base := maxf(MIN_MOVE_SPEED_MPS, SPEED - get_weapon_move_penalty())
+	var base := maxf(MIN_MOVE_SPEED_MPS, SPEED - get_weapon_move_penalty() * (1.0 - character_talent("load_relief")))
 	return base * float(_character_fate.get("move_speed_multiplier", 1.0)) * (melee_combat.movement_multiplier() if melee_combat != null else 1.0)
+
+
+func apply_character_talent_amounts(amounts: Dictionary) -> void:
+	if _character_talents == amounts:
+		return
+	_character_talents = amounts.duplicate()
+	var bonus := roundi(character_talent("max_hp"))
+	max_hp += bonus - _talent_max_hp_bonus
+	_talent_max_hp_bonus = bonus
+	current_hp = mini(max_hp, current_hp)
+	hp_changed.emit(current_hp, max_hp)
+
+
+func character_talent(id: String) -> float:
+	return float(_character_talents.get(id, 0.0))
+
+
+func begin_character_combat_entry() -> void:
+	_talent_entry_until = _talent_clock + 3.0
+
+
+func complete_character_dash() -> void:
+	_talent_dash_at = _talent_clock
+	_talent_side_dash = absf(aim_direction.dot(dash_direction)) < 0.55
+	dash_cooldown_timer = maxf(0.0, dash_cooldown_timer - get_dash_cooldown_duration() * character_talent("dash_cycle"))
+
+
+func complete_character_landing() -> void:
+	_talent_landing_at = _talent_clock
+
+
+func export_character_triggers() -> Dictionary:
+	return {
+		"entry": clampf(_talent_entry_until - _talent_clock, 0.0, 3.0),
+		"dash": clampf(_talent_clock - _talent_dash_at, 0.0, 1.0),
+		"landing": clampf(_talent_clock - _talent_landing_at, 0.0, 1.0),
+		"last_hit": clampf(_talent_clock - _talent_last_hit, 0.0, 1.0),
+		"side_dash": _talent_side_dash,
+	}
+
+
+func restore_character_triggers(raw: Dictionary = {}) -> void:
+	_talent_entry_until = _talent_clock + clampf(float(raw.get("entry", 0.0)), 0.0, 3.0)
+	_talent_dash_at = _talent_clock - clampf(float(raw.get("dash", 1.0)), 0.0, 1.0)
+	_talent_landing_at = _talent_clock - clampf(float(raw.get("landing", 1.0)), 0.0, 1.0)
+	_talent_last_hit = _talent_clock - clampf(float(raw.get("last_hit", 1.0)), 0.0, 1.0)
+	_talent_side_dash = bool(raw.get("side_dash", false))
+	_talent_last_ground_direction = Vector3.ZERO
+	_talent_turn_until = 0.0
+
+
+func _character_light_active() -> bool:
+	var light := get_node_or_null("PlayerFlashlight3D")
+	return light != null and light.is_light_enabled() and not light.is_depleted()
+
+
+func _character_ground_velocity(planar: Vector3) -> Vector3:
+	if _character_talents.is_empty() or is_dashing or not is_on_floor() or planar.length_squared() < 0.01 or get_state_machine_state() not in ["idle", "moving"]:
+		return planar
+	var direction := planar.normalized()
+	var old_direction := _talent_last_ground_direction
+	_talent_last_ground_direction = direction
+	var since_dash := _talent_clock - _talent_dash_at
+	if old_direction != Vector3.ZERO and old_direction.dot(direction) < 0.65:
+		_talent_turn_bonus = character_talent("turn_move")
+		if old_direction.dot(direction) < -0.6:
+			_talent_turn_bonus += character_talent("reverse_move")
+		if absf(old_direction.dot(aim_direction)) < 0.5 and direction.dot(aim_direction) < -0.7:
+			_talent_turn_bonus += character_talent("retreat_move")
+		if since_dash < 0.4:
+			_talent_turn_bonus += character_talent("dash_turn")
+		_talent_turn_until = _talent_clock + 0.22
+	var bonus := character_talent("move")
+	if _talent_clock < _talent_turn_until:
+		bonus += _talent_turn_bonus
+	if current_hp <= max_hp * 0.35:
+		bonus += character_talent("low_hp_move")
+	if character_talent("lit_move") > 0.0 and _character_light_active():
+		bonus += character_talent("lit_move")
+	if since_dash < 0.4:
+		bonus += character_talent("dash_exit_move")
+		if _talent_side_dash:
+			bonus += character_talent("dash_lateral")
+	if minf(since_dash, _talent_clock - _talent_landing_at) < 0.4:
+		bonus += character_talent("recovery_move")
+	return planar * (1.0 + bonus)
 
 
 func get_dash_cooldown_duration() -> float:
@@ -1352,7 +1506,7 @@ func get_grounded_velocity(planar_velocity: Vector3) -> Vector3:
 
 
 func move_grounded(planar_velocity: Vector3, delta: float, allow_fall_transition := true) -> bool:
-	var next_velocity := Vector3.ZERO if _electric_root_remaining > 0.0 else planar_velocity
+	var next_velocity := Vector3.ZERO if _electric_root_remaining > 0.0 else _character_ground_velocity(planar_velocity)
 	if is_on_floor():
 		# 极小负值让 floor snap 保持接触，但不会把无输入角色沿斜坡推下。
 		next_velocity.y = -0.01
@@ -1437,7 +1591,7 @@ func _push_collided_furniture(requested_velocity: Vector3) -> void:
 
 
 func get_landing_duration() -> float:
-	return _landing_duration
+	return _landing_duration * (1.0 - character_talent("landing"))
 
 
 func get_landing_impact_speed() -> float:
@@ -1558,6 +1712,27 @@ func take_damage(amount: int, _critical := false, hit_direction := Vector3.ZERO,
 		return
 	var overheat_multiplier := weapon_tree.get_overheat_penalty() if weapon_tree != null else 1.0
 	var fate_multiplier := float(_character_fate.get("damage_taken_multiplier", 1.0))
+	var hostile := not fate_health_loss and not wall_crushed and is_instance_valid(damage_source) and damage_source.has_method("get_enemy_data")
+	var repeated := hostile and _talent_clock - _talent_last_hit <= 0.9
+	if hostile:
+		var guard_bonus := character_talent("incoming_guard")
+		var approach := -Vector3(hit_direction.x, 0.0, hit_direction.z)
+		if approach.is_zero_approx():
+			approach = damage_source.global_position - global_position
+			approach.y = 0.0
+		if approach.normalized().dot(aim_direction) >= 0.5:
+			guard_bonus += character_talent("front_guard")
+		if current_hp <= max_hp * 0.35:
+			guard_bonus += character_talent("low_hp_guard")
+			if character_talent("emergency_guard") > 0.0 and _character_light_active():
+				guard_bonus += character_talent("emergency_guard")
+		if repeated:
+			guard_bonus += character_talent("repeat_guard")
+		if _talent_clock < _talent_entry_until:
+			guard_bonus += character_talent("entry_guard")
+		if _talent_clock - _talent_dash_at < 0.8:
+			guard_bonus += character_talent("dash_guard")
+		fate_multiplier *= maxf(0.0, 1.0 - guard_bonus)
 	if not fate_health_loss and bool(_character_fate.get("first_hit_ready", false)):
 		fate_multiplier *= float(_character_fate.get("first_hit_multiplier", 1.0))
 		_character_fate["first_hit_ready"] = false
@@ -1572,6 +1747,8 @@ func take_damage(amount: int, _critical := false, hit_direction := Vector3.ZERO,
 	_character_fate["shield"] = int(_character_fate["shield"]) - absorbed
 	_last_damage_amount -= absorbed
 	var actual_damage := mini(current_hp, _last_damage_amount)
+	if hostile and actual_damage > 0:
+		_talent_last_hit = _talent_clock
 	if hit_direction.length_squared() > 0.001:
 		_last_hit_direction = Vector3(hit_direction.x, 0.0, hit_direction.z).normalized()
 	var next_hp := current_hp - _last_damage_amount
@@ -1607,6 +1784,8 @@ func take_damage(amount: int, _critical := false, hit_direction := Vector3.ZERO,
 		if recoil_direction.length_squared() <= 0.001:
 			recoil_direction = -aim_direction
 		var strength := knockback_strength if knockback_strength > 0.0 else clampf(3.2 + float(_last_damage_amount) * 0.11, 3.2, 7.4)
+		if repeated:
+			strength *= 1.0 - character_talent("repeat_recoil")
 		var duration := clampf(0.16 + float(_last_damage_amount) * 0.004, KNOCKBACK_MIN_DURATION, KNOCKBACK_MAX_DURATION)
 		apply_knockback(recoil_direction, strength, duration, false)
 	is_invincible = true
@@ -1668,7 +1847,7 @@ func heal(amount: int) -> void:
 	if current_hp <= 0 or amount <= 0:
 		return
 	var previous_hp := current_hp
-	current_hp = mini(max_hp, current_hp + amount)
+	current_hp = mini(max_hp, current_hp + roundi(amount * (1.0 + character_talent("healing"))))
 	var actual_heal := current_hp - previous_hp
 	if actual_heal <= 0:
 		return
@@ -2185,7 +2364,13 @@ func _sync_weapon_from_tree() -> void:
 			equipped_weapon_instance.fate_upgrades.size()
 			if equipped_weapon_instance != null else 0,
 		)
+		_enable_weapon_talents(equipped_weapon_instance)
 		weapon.configure_from_tree(weapon_tree)
+		weapon.configure_weapon_talents(
+			equipped_weapon_instance.get_fate_talent() if equipped_weapon_instance != null and equipped_weapon_instance.uses_fate_talents() else {},
+			equipped_weapon_instance.weapon_instance_id if equipped_weapon_instance != null else "",
+			equipped_weapon_instance
+		)
 		_apply_named_damage_multipliers()
 	_sync_equipped_weapon_instance()
 
@@ -2219,9 +2404,51 @@ func get_weapon_tree() -> WeaponAssemblyTree:
 	return weapon_tree
 
 
+var weapon_talents_enabled := false
+
+
+func _enable_weapon_talents(instance: WeaponInstance) -> void:
+	if weapon_talents_enabled and instance != null and instance.fate_talent == null and WeaponTalentTree.supports(instance.weapon_content_id):
+		instance.fate_talent = WeaponTalentTree.fresh()
+
+
+func get_weapon_talent_skill_unlocked(skill_id: String) -> bool:
+	for slot_index in range(2):
+		var instance := get_equipped_weapon_instance_for_slot(slot_index)
+		if instance != null and instance.uses_fate_talents() and WeaponTalentTree.unlocks_skill(instance.get_fate_talent(), skill_id):
+			return true
+	return false
+
+
+func has_pending_weapon_talent() -> bool:
+	var instance := equipped_weapon_instance
+	_enable_weapon_talents(instance)
+	return instance != null and instance.uses_fate_talents() and not WeaponTalentTree.choices(instance.get_fate_talent()).is_empty()
+
+
+func choose_weapon_talent(slot_index: int, expected_instance_id: String, node_id: String, save_choice := Callable()) -> bool:
+	var instance := get_equipped_weapon_instance_for_slot(slot_index)
+	if instance == null or instance.weapon_instance_id != expected_instance_id or not instance.uses_fate_talents():
+		return false
+	var before := instance.get_fate_talent()
+	var next := WeaponTalentTree.choose(before, node_id)
+	if next.is_empty():
+		return false
+	instance.fate_talent = next
+	if save_choice.is_valid() and not bool(save_choice.call()):
+		instance.fate_talent = before
+		return false
+	if slot_index == active_weapon_slot and is_instance_valid(weapon):
+		weapon.configure_weapon_talents(next, instance.weapon_instance_id, instance)
+	weapon_instance_changed.emit(get_weapon_presentation_snapshot())
+	weapon_loadout_changed.emit(get_weapon_loadout_snapshot())
+	return true
+
+
 func get_equipped_weapon_instance() -> WeaponInstance:
 	_ensure_weapon_tree()
 	_sync_equipped_weapon_instance()
+	_enable_weapon_talents(equipped_weapon_instance)
 	return equipped_weapon_instance
 
 
@@ -2244,7 +2471,9 @@ func get_equipped_weapon_instance_for_slot(slot_index: int) -> WeaponInstance:
 		return null
 	if slot_index == active_weapon_slot:
 		_sync_equipped_weapon_instance()
-	return equipped_weapon_slots[slot_index] as WeaponInstance
+	var instance := equipped_weapon_slots[slot_index] as WeaponInstance
+	_enable_weapon_talents(instance)
+	return instance
 
 
 func get_equipped_weapon_item_for_slot(slot_index: int) -> Dictionary:
@@ -2995,6 +3224,7 @@ func commit_fate_weapon_upgrade(card: FateCard, staged_tree: WeaponAssemblyTree,
 	if instance == null or staged_tree == null or staged_tree.root == null:
 		return {"success": false, "reason": "枪械事务目标无效"}
 	var before := instance.assembly_snapshot.duplicate(true)
+	var talent_before := instance.get_fate_talent()
 	var result := instance.append_fate_upgrade(card, transaction_id)
 	if not bool(result.get("success", false)):
 		return result
@@ -3002,6 +3232,8 @@ func commit_fate_weapon_upgrade(card: FateCard, staged_tree: WeaponAssemblyTree,
 	if not _refresh_weapon_slot_after_instance_change(active_weapon_slot, instance):
 		instance.fate_upgrades.pop_back()
 		instance.assembly_snapshot = before
+		if instance.uses_fate_talents():
+			instance.fate_talent = talent_before
 		return {"success": false, "reason": "枪械事务投影失败"}
 	return result
 
@@ -3274,7 +3506,7 @@ func _update_combat_input() -> void:
 			# 弹道指向选中的那只敌人（水平），但**不改** aim_direction / 面朝向 /
 			# 准星 —— 自动射击只管开火，不许替玩家转视角。
 			var shot_direction := _auto_fire_shot_direction(auto_target)
-			if weapon.charge_time > 0.0 and _is_charge_full():
+			if weapon.charge_time > 0.0 and (_is_charge_full() or weapon.has_stored_talent_round()) and weapon.can_auto_release_talent_charge(auto_target):
 				# 蓄满就松手击发；冷却结束后下一帧会重新起蓄。
 				# 判满读武器自己的 charge_ratio，**不用本地计时器**：计时器依赖
 				# 每帧传入的 delta，一旦有调用方按默认参数（0）进来就永远释放不了。

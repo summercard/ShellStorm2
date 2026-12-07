@@ -23,4 +23,5 @@ func physics_update(delta: float) -> void:
 		return
 	_remaining -= delta
 	if _remaining <= 0.0:
+		player.call("complete_character_landing")
 		player.call("_transition_to_locomotion")

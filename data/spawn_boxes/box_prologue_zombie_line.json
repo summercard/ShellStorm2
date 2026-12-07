@@ -1,0 +1,23 @@
+{
+  "schema": "shellstorm2.battle.spawn_box",
+  "schema_version": 1,
+  "box_id": "box_prologue_zombie_line",
+  "note": "五只小僵尸散在一条长廊里（2×12 m 长条小盒）。98F 办公室回楼梯的长通道专用，间隔由盒内散点保证 ≥1.6 m。",
+  "shape": "box",
+  "size_m": [
+    2.0,
+    3.0,
+    12.0
+  ],
+  "spawns": [
+    {
+      "type": "melee_chaser",
+      "count": 5,
+      "delay_sec": 0.0
+    }
+  ],
+  "placement_policy": {
+    "min_spacing_m": 1.6,
+    "wall_recess_tiles": 0
+  }
+}

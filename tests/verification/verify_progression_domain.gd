@@ -11,7 +11,7 @@ const TALENTS := preload("res://src/progression/domain/TalentRules.gd")
 const DESIGN_PATH := "res://docs/v0.1/design/talent_hex_mesh.json"
 const ABILITIES := {
 	"fixture_hp": {"kind": "modifier", "scopes": ["character"], "params": {"amount": {"min": 1, "max": 20, "integer": true}}},
-	"fixture_trigger": {"kind": "trigger", "scopes": ["gun"], "params": {"seconds": {"min": 0.1, "max": 3.0}}},
+	"fixture_trigger": {"kind": "trigger", "scopes": ["character"], "params": {"seconds": {"min": 0.1, "max": 3.0}}},
 	"fixture_skill": {"kind": "skill", "scopes": ["character"], "params": {"skill_id": {"ids": ["fixture_screen"]}}},
 }
 
@@ -68,7 +68,7 @@ func _fixture() -> Dictionary:
 	var b := _node("beta", 1, "entry", "A", [], [], [_effect(7)])
 	var join := _node("bridge", 2, "bridge", "", ["alpha", "beta"], [], [
 		{"effect_type": "fixture_skill", "scope": "character", "params": {"skill_id": "fixture_screen"}},
-		{"effect_type": "fixture_trigger", "scope": "gun", "params": {"seconds": 1.1}}])
+		{"effect_type": "fixture_trigger", "scope": "character", "params": {"seconds": 1.1}}])
 	join["branches"] = ["C", "A"]
 	var fork := _node("fork", 3, "ordinary", "A", ["beta"], ["bridge", "alpha"], [_effect()])
 	var draft := _node("draft", 4, "ordinary", "C", ["alpha"], [], [])
@@ -80,7 +80,7 @@ func _fixture() -> Dictionary:
 		"xp_curve": {"id": "fixture_curve", "max_level": 8, "points_per_level": 1, "xp_to_next": [10, 20, 10, 10, 10, 10, 10]},
 		"xp_sources": {"kill": {"default": 10, "rare": 20}, "a|b": {"default": 1}, "a": {"default": 1}},
 		"settlement_outcomes": {"extraction": 100, "death": 50, "abandon": 0},
-		"gun_family_map": {"pistol": ["fixture_gun"]}, "talents": [a, b, join, fork, draft, expensive]}
+		"talents": [a, b, join, fork, draft, expensive]}
 
 static func _fact(run_id: String, event_id: String, content := "basic", kind := "kill") -> Dictionary:
 	return {"run_id": run_id, "source_kind": kind, "source_event_id": event_id, "content_id": content, "xp_delta": 9000}
@@ -149,8 +149,11 @@ func _verify_catalog(raw: Dictionary, catalog: CATALOG) -> void:
 	bad.talents[0].status = "design_only"
 	_check(CATALOG.build(bad, ABILITIES).code == "inactive_prerequisite", "cannot charge points behind an unimplemented capability")
 	bad = raw.duplicate(true)
-	bad.gun_family_map["other"] = ["fixture_gun"]
-	_check(CATALOG.build(bad, ABILITIES).code == "duplicate_or_invalid_gun", "a gun ID cannot belong to two families")
+	bad["gun_family_map"] = {"pistol": ["fixture_gun"]}
+	_check(CATALOG.build(bad, ABILITIES).code == "weapon_progression_not_supported", "character progression rejects a gun family")
+	var effect := _effect()
+	effect.scope = "gun"
+	_check(not (CATALOG.build(raw, ABILITIES).catalog as CATALOG).validate_effect(effect), "character catalog rejects a firearm effect")
 	_check(EXPERIENCE.settle_xp(11, 50) == 5 and EXPERIENCE.settle_xp(11, 0) == 0, "settlement policy applies deterministic integer rounding")
 
 func _verify_action(catalog: CATALOG) -> void:
@@ -300,7 +303,7 @@ func _verify_frozen_effects(catalog: CATALOG) -> void:
 
 func _verify_prototype_topology() -> void:
 	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(DESIGN_PATH))
-	_check(raw is Dictionary and raw.get("status") == "design_only" and raw.get("budget") == 99, "frozen design data stays a draft and carries exactly 99 points")
+	_check(raw is Dictionary and raw.get("status") == "design_only" and raw.get("budget") == 39, "character design stays a draft with 39 points")
 	if not raw is Dictionary:
 		return
 	var preview := _fixture()
@@ -308,28 +311,25 @@ func _verify_prototype_topology() -> void:
 	preview.points_budget = raw.budget
 	preview.talents = raw.nodes
 	var result := CATALOG.build(preview)
-	_check(result.ok and not result.catalog.is_runtime_enabled(), "design graph can be validated but cannot supply production XP")
+	_check(result.ok and not result.catalog.is_runtime_enabled(), "character design validates without enabling XP")
 	if not result.ok:
 		return
 	var catalog := result.catalog as CATALOG
-	var counts := {"C": 0, "A": 0, "G": 0, "bridge": 0, "entry": 0}
 	var edges := 0
-	var costs_valid := true
+	var entries := 0
+	var character_only := true
 	for talent: Dictionary in catalog.get_talents():
-		var branch: String = "bridge" if talent.kind == "bridge" else talent.branch
-		counts[branch] = int(counts.get(branch, 0)) + 1
-		if talent.kind == "entry":
-			counts.entry += 1
+		character_only = character_only and talent.branch == "C" and talent.cost == 1 and talent.max_rank == 1
 		edges += talent.requires_all.size() + talent.requires_any.size()
-		costs_valid = costs_valid and talent.cost == 1 and talent.max_rank == 1
-	_check(catalog.get_talents().size() == 120 and counts == {"C": 39, "A": 39, "G": 39, "bridge": 3, "entry": 3} and edges == 207 and costs_valid, "120 single-rank cells, 207 edges and three two-branch bridges")
+		entries += int(talent.kind == "entry")
+	_check(catalog.get_talents().size() == 39 and entries == 1 and edges == 67 and character_only, "39 character cells at one point each, with their original internal edges")
 	var memory := MemoryPort.new()
 	var service := SERVICE.new()
 	service.configure(catalog, memory.read, memory.can_allocate, memory.commit)
 	var view: Dictionary = service.get_progression_view().snapshot
-	_check(view.level == 1 and view.earned_points == 0 and view.nodes.size() == 120 and not view.can_allocate and view.unlocked_special_skill_ids.is_empty(), "draft projection is read-only and grants nothing")
+	_check(view.level == 1 and view.earned_points == 0 and view.nodes.size() == 39 and not view.can_allocate and view.unlocked_special_skill_ids.is_empty(), "draft projection cannot grant a skill or XP")
 	_check(service.begin_run("draft_run").code == "runtime_disabled" and service.request_talent_unlock("talent_hex_c_13", 0, 0, "draft_intent").code == "runtime_disabled" and memory.attempts == 0, "disabled catalog cannot record XP or spend")
-	# Promote a deep copy ONLY in this test, with synthetic effects and thresholds.
+	# Exercise every retained prerequisite with synthetic effect and XP records.
 	var fixture := _fixture()
 	fixture.talents = raw.nodes.duplicate(true)
 	fixture.points_budget = raw.budget
@@ -341,48 +341,29 @@ func _verify_prototype_topology() -> void:
 		talent.status = "active"
 		talent["effects"] = [_effect()]
 	var built := CATALOG.build(fixture, ABILITIES)
-	_check(built.ok, "the full draft graph is exercisable with entirely synthetic content")
+	_check(built.ok, "character draft can be exercised using synthetic XP")
 	if not built.ok:
 		return
 	catalog = built.catalog as CATALOG
-	_check(catalog.get_curve_state(999).earned_points == 99, "catalog caps derived points at 99 even with a superseding test level")
-	for bridge_id: String in raw.computed.shortest_bridges:
-		var route: Dictionary = raw.computed.shortest_bridges[bridge_id]
-		var paid := _exercise_route(route.steps, catalog)
-		_check(paid == 15 and route.steps[-1] == bridge_id, "single bridge witness spends exactly 15: " + bridge_id)
-	_check(_exercise_route(raw.computed.shortest_all_bridges.steps, catalog) == 30, "three-bridge witness spends exactly 30 unique points")
+	_check(catalog.get_curve_state(999).earned_points == 39, "catalog caps earned points at 39")
 	var profile := PROFILE.default_state("fixture_curve")
 	profile.total_xp = 100
-	var spend := 0
-	while spend < 99:
-		var next_id := ""
+	var spent := 0
+	while spent < 39:
+		var available := ""
 		for talent: Dictionary in catalog.get_talents():
-			if TALENTS.unlock_code(profile, talent, 99 - spend).is_empty():
-				next_id = talent.id
+			if TALENTS.unlock_code(profile, talent, 39 - spent).is_empty():
+				available = talent.id
 				break
-		if next_id.is_empty():
+		if available.is_empty():
 			break
-		var result_at_rank := PROFILE.apply_candidate(profile, _unlock_fixture(profile, next_id))
-		if not result_at_rank.ok:
+		var applied := PROFILE.apply_candidate(profile, _unlock_fixture(profile, available))
+		if not applied.ok:
 			break
-		profile = result_at_rank.profile
-		spend += 1
-	_check(spend == 99 and profile.allocations.size() == 99 and catalog.get_talents().size() - spend == 21, "budget leaves 21 of the 120 cells unbought")
+		profile = applied.profile
+		spent += 1
+	_check(spent == 39 and profile.allocations.size() == 39, "all 39 nodes remain reachable within budget")
 
 static func _unlock_fixture(profile: Dictionary, talent_id: String) -> Dictionary:
 	return {"kind": "talent_unlock", "schema_version": 1, "transaction_id": "fixture:" + talent_id,
 		"talent_id": talent_id, "expected_rank": 0, "expected_progression_revision": profile.progression_revision, "paid_points": 1}
-
-static func _exercise_route(steps: Array, catalog: CATALOG) -> int:
-	var profile := PROFILE.default_state("fixture_curve")
-	profile.total_xp = 100
-	var spent := 0
-	for id: String in steps:
-		if not TALENTS.unlock_code(profile, catalog.get_talent(id), 99 - spent).is_empty():
-			return -1
-		var applied := PROFILE.apply_candidate(profile, _unlock_fixture(profile, id))
-		if not applied.ok:
-			return -1
-		profile = applied.profile
-		spent += 1
-	return spent

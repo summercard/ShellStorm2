@@ -85,6 +85,13 @@ var _energy_multiplier := 1.0
 var _in_facility := false
 var _tier := 0
 var _drain_accumulator := 0.0
+var _talent_on_time := 10.0
+var _talent_off_time := 10.0
+var _talent_patrol_time := 0.0
+var _talent_still_time := 0.0
+var _talent_restarted := false
+var _talent_focused := false
+var _talent_low_beam := false
 # 关灯时除了 visible=false 还要把 light_energy 临时归零，
 # 否则 DirectionalLight3D 太阳 / Ambient / 房间灯的 cull_mask 全开仍会照亮角色层，
 # 视觉上会觉得"还有一盏"；开启时用 _beam_energy_active 恢复，保证 +30% 调参不丢。
@@ -161,6 +168,12 @@ func set_light_enabled(enabled: bool) -> void:
 		return
 	if _enabled == enabled:
 		return
+	if enabled:
+		_talent_on_time = 0.0
+		_talent_restarted = _talent_off_time <= 2.0
+	else:
+		_talent_off_time = 0.0
+		_talent_restarted = false
 	_enabled = enabled
 	# 普通开关必须保留尚未累计到 2% 一格的实际耗电。
 	# 否则用户只要在每次扣格前关灯再开，就会把这段耗电退回，
@@ -210,15 +223,67 @@ func toggle_light() -> bool:
 ## 基地外:每秒累计实际耗电量,
 ## 每达到 2% 提交一次；低于一个步长的尾段在实际归零时提交。
 func _physics_process(delta: float) -> void:
+	_tick_talent_light(delta)
 	if _in_facility or not _enabled or _charge_ratio <= 0.0:
 		return
-	_drain_accumulator += FLASHLIGHT_CHARGE_DRAIN_PER_SECOND * _drain_multiplier * delta
+	_drain_accumulator += _get_character_drain_per_second(get_effective_charge_ratio()) * delta
 	while _charge_ratio > 0.0:
 		var step := minf(FLASHLIGHT_DRAIN_STEP, _charge_ratio)
 		if _drain_accumulator + CHARGE_EPSILON < step:
 			break
 		_drain_accumulator = maxf(_drain_accumulator - step, 0.0)
 		consume_charge(step)
+
+
+func _talent(id: String) -> float:
+	return _player.character_talent(id) if is_instance_valid(_player) else 0.0
+
+
+func _tick_talent_light(delta: float) -> void:
+	var moving := is_instance_valid(_player) and _player.is_on_floor() and Vector2(_player.velocity.x, _player.velocity.z).length_squared() > 0.16
+	_talent_still_time = 0.0 if moving else _talent_still_time + delta
+	if not _enabled:
+		_talent_off_time += delta
+		_talent_patrol_time = 0.0
+		return
+	_talent_on_time += delta
+	_talent_patrol_time = _talent_patrol_time + delta if moving else 0.0
+	var focused := _talent_patrol_time >= 1.2 and _talent("patrol_drain") > 0.0
+	var low_beam := _charge_ratio <= 0.3 and _talent("dim_stabilizer") > 0.0
+	if (_talent_focused != focused or _talent_low_beam != low_beam) and _beam != null:
+		_talent_focused = focused
+		_talent_low_beam = low_beam
+		_beam.spot_angle = beam_angle_degrees * (0.82 if focused else 1.0)
+		_beam.light_energy = beam_energy * _energy_multiplier * (1.0 + _talent("dim_stabilizer") if low_beam else 1.0)
+		_notify_illumination_sensors()
+
+
+func _get_character_drain_per_second(ratio: float, include_start := true) -> float:
+	var savings := _talent("light_drain")
+	if include_start and _talent_on_time < 1.0:
+		savings += _talent("light_start")
+		if _talent_restarted:
+			savings += _talent("light_restart")
+	if _talent_still_time > 0.0:
+		savings += _talent("stationary_drain")
+	if _talent_focused:
+		savings += _talent("patrol_drain")
+	if ratio <= 0.30:
+		savings += _talent("low_light_drain")
+	if ratio <= 0.12:
+		savings += _talent("critical_drain")
+	return FLASHLIGHT_CHARGE_DRAIN_PER_SECOND * _drain_multiplier * maxf(0.1, 1.0 - savings) / (1.0 + _talent("light_capacity"))
+
+
+func get_talent_battery_readout() -> String:
+	if _talent("battery_inspect") > 0.0 and _talent_still_time >= 1.5:
+		var drain := _get_character_drain_per_second(get_effective_charge_ratio()) if _enabled and not _in_facility else 0.0
+		return " · %s %.2f%%/秒" % [["高", "中", "低", "临界", "耗尽"][_tier], drain * 100.0]
+	if _enabled and _talent("battery_forecast") > 0.0:
+		return " · 分段预测"
+	if _enabled and _talent("light_eta") > 0.0:
+		return " · 照明"
+	return ""
 
 
 ## 递减电量。跨 0 时自动关闭灯具并发 depleted。
@@ -270,18 +335,19 @@ func set_charge_ratio(ratio: float) -> void:
 
 
 ## 加值返回 true。已满返回 false(quick-slot 据此决定是否消耗道具)。
-func restore_charge(amount: float) -> bool:
+func restore_charge(amount: float, absolute_ratio := false) -> bool:
 	if amount <= 0.0:
 		return false
 	if _charge_ratio >= 1.0:
 		return false
-	var new_ratio := clampf(_charge_ratio + amount, 0.0, 1.0)
-	var old_tier := _tier
+	var before := _charge_ratio if absolute_ratio else get_effective_charge_ratio()
+	var restored_ratio := amount if absolute_ratio else amount / (1.0 + _talent("light_capacity"))
+	var new_ratio := clampf(before + restored_ratio, 0.0, 1.0)
 	_charge_ratio = new_ratio
 	_tier = _compute_tier(_charge_ratio)
 	_drain_accumulator = 0.0  # 补电后清零,避免补到 100% 立刻又被扣一格
 	charge_changed.emit(_charge_ratio, _tier)
-	state_changed.emit("restored", {"amount": amount})
+	state_changed.emit("restored", {"amount": amount, "actual_amount": new_ratio - before})
 	return true
 
 
@@ -372,10 +438,19 @@ func get_estimated_remaining_seconds() -> float:
 		return 0.0
 	if not _enabled:
 		return 0.0
-	var per_second := FLASHLIGHT_CHARGE_DRAIN_PER_SECOND * _drain_multiplier
+	var ratio := get_effective_charge_ratio()
+	var per_second := _get_character_drain_per_second(ratio)
 	if per_second <= 0.0:
 		return INF
-	return get_effective_charge_ratio() / per_second
+	if _talent("battery_forecast") <= 0.0:
+		return ratio / per_second
+	var seconds := minf(maxf(0.0, 1.0 - _talent_on_time), ratio / per_second)
+	ratio -= seconds * per_second
+	for boundary: float in [0.30, 0.12, 0.0]:
+		if ratio > boundary:
+			seconds += (ratio - boundary) / _get_character_drain_per_second(ratio, false)
+			ratio = boundary
+	return seconds
 
 
 ## 0=高、1=中、2=低、3=临界、4=耗尽。
@@ -554,9 +629,9 @@ func _apply_configuration() -> void:
 		_beam.light_color = beam_color
 		# 关灯时实际能量为 0，开灯时回到 export 值：避免 _apply_configuration
 		# 在灯具处于关闭状态时仍然把 export 值写回去，造成"按 F 后又有残留光"。
-		_beam.light_energy = beam_energy * _energy_multiplier if _enabled else 0.0
+		_beam.light_energy = beam_energy * _energy_multiplier * (1.0 + _talent("dim_stabilizer") if _talent_low_beam else 1.0) if _enabled else 0.0
 		_beam.spot_range = beam_range * _range_multiplier
-		_beam.spot_angle = beam_angle_degrees
+		_beam.spot_angle = beam_angle_degrees * (0.82 if _talent_focused else 1.0)
 		_beam.spot_attenuation = beam_attenuation
 		_beam.spot_angle_attenuation = beam_edge_attenuation
 		# 主聚光只影响环境层，因此可以投射墙体/怪物阴影，且不会让

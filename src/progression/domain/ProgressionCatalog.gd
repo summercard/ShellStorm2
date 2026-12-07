@@ -16,7 +16,6 @@ var _curve: Dictionary = {}
 var _sources: Dictionary = {}
 var _outcomes: Dictionary = {}
 var _talents: Dictionary = {}
-var _families: Dictionary = {}
 var _capabilities: Dictionary = {}
 
 static func build(raw: Variant, capabilities: Dictionary = {}) -> Dictionary:
@@ -29,8 +28,10 @@ func _initialize(raw: Variant, capabilities: Dictionary) -> Dictionary:
 		return _failure("invalid_catalog_schema")
 	if not VALUE.is_id(raw.get("rules_revision")) or not VALUE.is_integer(raw.get("points_budget"), 0, EXPERIENCE.POINT_BUDGET_CAP) or not raw.get("runtime_enabled") is bool:
 		return _failure("invalid_catalog_header")
-	if not raw.get("talents") is Array or not raw.get("gun_family_map", {}) is Dictionary or not VALUE.is_json_value(capabilities):
+	if not raw.get("talents") is Array or not VALUE.is_json_value(capabilities):
 		return _failure("invalid_catalog_content")
+	if raw.get("gun_family_map", {}) != {}:
+		return _failure("weapon_progression_not_supported")
 	# Validate authored fields first so malformed input retains actionable error codes.
 	var result := _validate_content(raw, capabilities)
 	if result.ok and not VALUE.is_json_value(raw):
@@ -64,14 +65,6 @@ func _validate_content(raw: Dictionary, capabilities: Dictionary) -> Dictionary:
 				return _failure("invalid_settlement_policy", outcome)
 		_sources = sources.duplicate(true)
 		_outcomes = outcomes.duplicate(true)
-	var families: Dictionary = raw.get("gun_family_map", {})
-	for family: Variant in families:
-		if not VALUE.is_id(family) or not families[family] is Array:
-			return _failure("invalid_gun_family")
-		for gun: Variant in families[family]:
-			if not VALUE.is_id(gun) or _families.has(gun):
-				return _failure("duplicate_or_invalid_gun", str(gun))
-			_families[gun] = family
 	var occupied := {}
 	for node: Variant in raw.talents:
 		if not node is Dictionary or not VALUE.is_id(node.get("id")):
@@ -157,7 +150,7 @@ func _validate_graph() -> Dictionary:
 ## The host registers executable abilities, their owning scopes and parameter specs.
 ## Neither the catalog nor an imported effect can register its own behavior.
 func validate_effect(raw: Variant) -> bool:
-	if not raw is Dictionary or not VALUE.is_id(raw.get("effect_type")) or not VALUE.is_id(raw.get("scope")) or not raw.get("params") is Dictionary:
+	if not raw is Dictionary or not VALUE.is_id(raw.get("effect_type")) or raw.get("scope") != "character" or not raw.get("params") is Dictionary:
 		return false
 	var spec: Variant = _capabilities.get(raw.effect_type)
 	if not spec is Dictionary or spec.get("kind") not in ["modifier", "trigger", "skill"] or not spec.get("scopes") is Array or raw.scope not in spec.scopes or not spec.get("params") is Dictionary:

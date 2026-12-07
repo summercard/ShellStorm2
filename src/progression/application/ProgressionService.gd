@@ -73,6 +73,8 @@ func finish_run_handoff(run_id: String) -> bool:
 	if not _ledger.is_active() or _ledger.get_run_id() != run_id or _accepted_settlement.is_empty():
 		return false
 	_ledger.close()
+	_ledger = LEDGER.new()
+	_accepted_settlement = ""
 	return true
 
 func get_progression_view() -> Dictionary:
@@ -105,7 +107,7 @@ func plan_progression_for_settlement(outcome: String, transaction_id: String) ->
 	if not applied.ok:
 		return applied
 	if applied.duplicate:
-		return {"ok": true, "duplicate": true, "transaction_id": transaction_id, "candidate": {}}
+		return {"ok": true, "duplicate": true, "transaction_id": transaction_id, "candidate": candidate}
 	var before := _catalog.get_curve_state(int(profile.total_xp))
 	var after := _catalog.get_curve_state(int(applied.profile.total_xp))
 	return {"ok": true, "duplicate": false, "transaction_id": transaction_id, "candidate": candidate,

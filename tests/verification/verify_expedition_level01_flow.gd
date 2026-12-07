@@ -1515,6 +1515,10 @@ func _verify_expedition_exit_contract(failures: Array[String]) -> void:
 		return
 	if tower.get_node_or_null("HUD/InitialLoopRetreatWarning") != null:
 		failures.append("远征关卡退出误用了塔楼反向撤退弹窗")
+	var carried_before: Array[Dictionary] = []
+	for slot in range(2):
+		var weapon := tower.player.get_equipped_weapon_item_for_slot(slot)
+		carried_before.append(weapon if tower._is_retained_firearm(weapon) else {})
 	var rooms_before := tower._room_by_id.size()
 	if tower._inventory != null:
 		tower._inventory.add_item({"id": "verify_expedition_loot", "name": "验收物资", "count": 1})
@@ -1540,12 +1544,10 @@ func _verify_expedition_exit_contract(failures: Array[String]) -> void:
 		failures.append("确认退出后出现不应存在的 99F 基地房")
 	if tower._inventory != null and tower._inventory.get_occupied_slots().size() != 0:
 		failures.append("确认退出后背包未被清空")
-	var weapons_after := 0
-	for slot_index in range(2):
-		if not tower.player.get_equipped_weapon_item_for_slot(slot_index).is_empty():
-			weapons_after += 1
-	if weapons_after != 0:
-		failures.append("确认退出后装备武器未被清空：%d 把" % weapons_after)
+	for slot in range(2):
+		var weapon := tower.player.get_equipped_weapon_item_for_slot(slot)
+		if weapon.get("weapon_instance_id", "") != carried_before[slot].get("weapon_instance_id", ""):
+			failures.append("退出战局后槽位 %d 未保留原装备枪械实例" % slot)
 	var pending := GameEntryFlow.peek_pending_entry()
 	if str(pending.get("reason", "")) != GameEntryFlow.REASON_ABORT_RETURN_99F:
 		failures.append("确认退出未登记返回基地契约：%s" % pending)

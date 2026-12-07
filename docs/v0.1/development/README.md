@@ -1,3 +1,8 @@
+- 2026-12-07 · FATE-RULES / WEAPON-OWNERSHIP / TALENT-PROGRESSION / UI-HUD · [枪械返航与豌豆手枪命运天赋树](2026-12-07_weapon_fate_talent_tree.md)。八层卡牌路径、三选一、枪械保留与角色目录拆分。
+- 2026-12-07 · PRESENTATION-CHARACTER / TOOLING / NARRATIVE-TRIGGER · [面罩玻璃反光层 + 98F/97F 刷怪示意页](2026-12-07_mask_glass_and_floor98_atlas.md)。面罩加独立叠加反光罩（换表情与播影片都不会把它冲掉）；98F 换成真美术正交俯拍加标注的图集；97F 可达性一度被我判错（漏了北向井道），现已实测更正为「路通、缺内容层」，25 项断言盯着。反光观感未真机确认，状态 `development`。
+- 2026-12-07 · NARRATIVE-TRIGGER / WORLD-ENTRY / WORLD-PLAN / ENEMY-AI / SAVE-PROFILE · [主线开场重制：99F 基地二楼 → 98F 门厅](2026-12-07_main_story_prologue_rebuild.md#7-r2-续作与最终证据)。开场五段、两声轰鸣、新档和地面枪恢复、98F 裂口伏兵及 97F 附楼实体编成已专项复验；P1 另有真实渲染证据。未签人工整线或全量套件。
+- 2026-12-07 · WORLD-ENTRY / PERFORMANCE-RUNTIME · [远征邻房准备与门禁解耦](2026-12-07_room_nearby_preparation.md)。共享逻辑按端口准备邻房，从远征 03 验证关门预备、原刷怪节奏和帧预算。
+- 2026-12-07 · TOOLING · [Windows 本地可玩包导出](CHANGELOG.md#2026-12-07--windows-本地可玩包导出)。`ShellStorm2.exe` 477.3 MiB，导出边界与运行时引用门禁通过；隔离 headless/GUI 启动通过；未公开发布、签名、全量套件和目标设备长测。
 - 2026-12-05 · TALENT-PROGRESSION · [角色等级与天赋首期施工](CHANGELOG.md#2026-12-05--角色等级与天赋首期施工)。独立规则、行动账和档案只读边界已验；未开放正式经验、加点写入或键位。
 - 2026-12-05 · ENEMY-AI / ASSET-PIPELINE · [甩线怪与黄眼射手千面以下](CHANGELOG.md#2026-12-05--甩线怪与黄眼射手千面以下)。同一活体网格，各 998 三角、32 骨，屏幕图集各 256×256；各自出手与碰撞不变，正式接入并完成 03 房固定满编实拍。
 - 2026-12-05 · ENEMY-AI / ASSET-PIPELINE · [滚屏球去触手与范围放大](CHANGELOG.md#2026-12-05--滚屏球去触手与范围放大)。活体 v007 去六根粗触手，保留七屏；体型、碰撞与近战距离乘 1.20，伤害值不变。
@@ -18,6 +23,11 @@
 - 2026-12-03 · ENEMY-AI / ASSET-PIPELINE · [小黄 v003 换皮与瞳孔射击](CHANGELOG.md#2026-12-03--小黄-v003-换皮与瞳孔射击)。仅换现有黄色贴图，沿用共享骨架、七段动作和六块碎裂，只新增一段瞳孔射击；正式包不变。
 - 2026-12-03 · ENEMY-AI / ASSET-PIPELINE · [甩线怪 v007 状态动作与六块碎裂](CHANGELOG.md#2026-12-03--甩线怪-v007-状态动作与六块碎裂)。补全断电、唤醒、受击和亮／暗态死亡，独立制作四大两小的落地特效；未切换正式运行资源。
 - 2026-12-03 · ENEMY-AI / ASSET-PIPELINE · [甩线怪 v006 走路与甩线攻击](CHANGELOG.md#2026-12-03--甩线怪-v006-走路与甩线攻击)。参考旧版步相及第 105 帧，沿用 v005 模型、骨架与待机，新增 `move / attack` 骨骼动作；未替换正式表现。
+
+- 2026-12-07 [枪械 GDD 逐项继续开发](2026-12-07_weapon_gdd_followup.md)。归档 Word 原稿，推进炮塔保底、混搭、攻击预览、武器轮廓及压力专项。
+- 2026-12-07 [枪械命运天赋界面 r5](2026-12-07_weapon_talent_interface.md)。调整横向布局、锁定状态、鼠标预览和分歧焦点。
+
+- 2026-12-07 [豌豆手枪终极与角色经验天赋落地](2026-12-07_progression_completion.md)。角色经验结算、M／Y 键、六件武器部件与九个终极验收。
 
 - 2026-12-03 · WEAPON-COMBAT / WORLD-LOOT · [出厂枪维持豌豆手枪 + 射速 ×2 / 弹匣 20](2026-12-03_starting_weapon_pistol_rate_mag.md)。当日先换初始步枪、随即按业主要求换回；`fire_rate` 2.3 → 4.6、`magazine_size` 10 → 20（打空时长与单匣周期逐值不变，DPS 翻倍）；顺手修掉门策略源码守卫的假红与「命运槽 8 vs 4」的长期假红；内容库 G22/N22 与武器账本域变更日志 v0.1.115 已同步。
 

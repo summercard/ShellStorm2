@@ -18,11 +18,10 @@ extends Node
 ##      · 有下层（DEEPEST_PLANNED_FLOOR < 98）：竖直边 side=west 且 seed gate 指向 97F；
 ##      · 98F 即塔底（== 98）：断言**一条下行竖边都没有**、无层种子门、`_floor_room_ids`
 ##        不含 97F，而 98↔99 上行竖边仍在（哨兵）。见 EXPECTED_ROOM_DOORS_AT_DEEPEST。
-##   J. **和平区**（2026-09-20 主人要求）：四房门只做普通开关（无清房/钥匙/命运卡）、
-##      不刷怪、门扇沿用 99F 基地滑升门 —— 真驱动进房后按运行时状态断言
-##   K. **新游戏开场**（2026-09-20 主人要求）：全新存档第一次进场落进最里面那间
-##      （主人的办公室 floor_01_exit），落点在房内、站在本层楼面、静止不下坠；
-##      反向对照：同一 test_mode 下不强制开场分支时仍落 100F 天台出生点
+##   J. **授权编成与普通门**：四房门不要求清房/钥匙/命运卡，沿用基地滑升门；
+##      进房只生成各自手摆敌群，无随机追加，连接走廊没有敌群。
+##   K. **新游戏开场**（2026-12-07 r2）：强制开场分支落 99F 阁楼，P1 在正式椅上接管玩家；
+##      反向对照：不强制开场时仍落 100F 天台，基地或战局旧档不重播 P1。
 ##   L. **门一律普通门**（2026-09-21 主人要求）：四房水平门 + 98↔99 楼梯间门都挂
 ##      99F 基地那套普通交通门组件（E 开 / 走远自动关 / 不带任何条件）；楼梯间门
 ##      原「98F 大循环首门」封印整体停用，即使封印标志被强行置成「已封印」，
@@ -41,10 +40,10 @@ extends Node
 ##   · 把 TowerDescent3D.DEEPEST_PLANNED_FLOOR 改回 85 → `_has_lower_floor` 翻真，
 ##     C 段自动回到「四房各两门」、I 段回到「竖边 side=west 且指 97F」——
 ##     即这条常量是**双向**受检的，两个方向都有断言盯着。
-##   · 把 PEACEFUL_ZONE 改成 false → J 全红（门策略退回清房/钥匙/命运卡、
-##     门扇退回塔楼 A 套、进房后按 COMBAT 公式刷出敌人）。
-##   · 把 TowerFloorStage3D 的 support_keep_out_rects 消费（_stair_hole_grid_pieces）
-##     去掉 → K 红（98F 西侧楼梯井洞口压进办公室，玩家在房内摔穿到 97F）。
+##   · 把 PEACEFUL_ZONE 改成 false → J 的门策略和门扇断言变红；漏掉手摆盒或混入
+##     随机敌群 → J 的局部编成断言变红。
+##   · 丢失 98F 办公室与下行井道交界的原有楼板支承 → H 的承重射线变红；
+##     把新档移回 98F 或遗漏 P1 起点接线 → K 变红。
 
 const FLOOR_INDEX := 2
 const FLOOR_NUMBER := 98
@@ -146,15 +145,16 @@ const EXPECTED_ROOM_DOORS_AT_DEEPEST := {
 	"floor_01_exit": ["east"],
 }
 
-## 新游戏开场（2026-09-20 主人要求）：全新存档第一次进场落进 98F 四房链**最里面**
-## 那间 —— 主人的办公室（运行时 id floor_01_exit），不再落 100F 天台。
-const NEW_GAME_OPENING_ROOM_ID := "floor_01_exit"
-## 反向对照：同一 test_mode 下不走开场分支时，必须仍是原天台出生点。
+# 只验区块00四房；办公室北侧通道自己的五只不算进原连接走廊或办公室。
+const EXPECTED_FIXED_ROSTERS := {
+	"floor_01_entry": {"melee_chaser": 3, "crt_lasher": 1},
+	"floor_01_hub": {},
+	"floor_01_main_02": {"crt_lasher": 3, "melee_chaser": 4},
+	"floor_01_exit": {"melee_chaser": 3},
+}
+const NEW_GAME_OPENING_ROOM_ID := "facility"
 const ROOFTOP_SPAWN_WORLD := Vector3(-17.5, 0.05, 2.5)
-## 「站在本层楼面」的判定容差。下层（97F）楼面在 −36，相差 12m，所以 0.5 足够区分
-## 「站在 98F」与「摔穿楼板掉下去」，又不会被玩家胶囊的落点微差（≈0.03）误伤。
-## ⚠️ 砍层模式下 97F 已不存在，摔穿就掉进虚空（仍由本容差判出）。
-const FLOOR_STAND_TOL := 0.5
+const ROOFTOP_SPAWN_TOL := 0.5
 
 ## L 段：普通门（2026-09-21 主人要求）
 ## 98↔99 楼梯间门 = 门厅东门 ↔ 99F 基地东门（竖直边）。
@@ -259,10 +259,10 @@ func _ready() -> void:
 	_check_lane_conservation(rooms)
 	_check_floor_tile_collision(rooms)
 	_check_south_opening(tower, rooms)
-	_check_stage_holes(tower)
+	_check_stage_holes(tower, rooms)
 	_check_north_passage(tower)
 	_check_descent_side(tower)
-	await _check_peaceful_zone(rooms, snapshots, tower)
+	await _check_fixed_encounters_and_doors(rooms, snapshots, tower)
 	await _check_plain_doors(tower)
 	await _check_new_game_opening(tower)
 
@@ -771,7 +771,7 @@ func _check_floor_tile_collision(rooms: Dictionary) -> void:
 	print("   样本数 tile=%d 内嵌 StaticBody=%d" % [tiles, bodies])
 
 
-func _check_stage_holes(tower: Node) -> void:
+func _check_stage_holes(tower: TowerDescent3D, rooms: Dictionary) -> void:
 	print("\n---- H. 楼层台座按四房真实足迹挖洞 ----")
 	var stages := tower.get("_floor_stages") as Dictionary
 	var stage := stages.get(FLOOR_INDEX) as Node3D
@@ -813,11 +813,15 @@ func _check_stage_holes(tower: Node) -> void:
 				matched = true
 				break
 		_check(matched, "台座缺 %s 的挖洞" % str(expected_rect))
-	# 承重不能跟着被挖空：楼板碰撞矩形必须仍然铺着。
-	_check(
-		int(stage.get("_support_rect_count")) > 0,
-		"台座 _support_rect_count=0（挖洞把承重也挖没了）"
-	)
+	# 保留原 K 段对办公室中央的物理承重保障，不把它随旧出生点一起删掉。
+	var office := rooms.get("floor_01_exit") as DungeonRoom3D
+	var support := stage.get_node_or_null("FloorSupport") as StaticBody3D
+	if _check(office != null and support != null, "缺办公室或 98F 承重体"):
+		var old_spawn_floor := office.global_position
+		var query := PhysicsRayQueryParameters3D.create(old_spawn_floor + Vector3.UP * 0.12, old_spawn_floor - Vector3.UP * 0.18, 1)
+		var hit := office.get_world_3d().direct_space_state.intersect_ray(query)
+		_check(hit.get("collider") == support and absf((hit.get("position", Vector3.INF) as Vector3).y - old_spawn_floor.y) <= TOL,
+			"办公室原落脚区必须仍由 98F 同层承重，不能被下行井道挖穿：%s" % str(hit))
 
 
 func _check_north_passage(tower: Node) -> void:
@@ -2236,13 +2240,9 @@ func _check_deepest_floor_descent(tower: Node, declared: Array, exit_id: String)
 	)
 
 
-## J. 和平区：门只做普通开关、区域不刷怪、门扇走 99F 基地滑升门。
-##
-## 「不刷怪」必须**真驱动进房**才算证据 —— `_alive_by_room` 与状态栏都是进房那一刻
-## 在 `_spawn_room_enemies()` 里写的；只读 plan 数据什么都证明不了
-## （改坏成刷怪时 plan 依然带 peaceful 标记）。
-func _check_peaceful_zone(rooms: Dictionary, snapshots: Dictionary, tower: Node) -> void:
-	print("\n---- J. 和平区：门普通开关 / 不刷怪 / 基地门扇 ----")
+## J. 保留和平区普通门规则；实体必须只由逐房手摆编成生成。
+func _check_fixed_encounters_and_doors(rooms: Dictionary, snapshots: Dictionary, tower: TowerDescent3D) -> void:
+	print("\n---- J. 固定编成 / 普通门 / 基地门扇 ----")
 	var plan := snapshots.get(FLOOR_INDEX, {}) as Dictionary
 	_check(
 		bool(plan.get("authored_layout_peaceful", false)),
@@ -2293,32 +2293,35 @@ func _check_peaceful_zone(rooms: Dictionary, snapshots: Dictionary, tower: Node)
 	)
 	_check(door_samples > 0, "哨兵：门样本数为 0（门策略断言全是空跑）")
 
-	var alive_by_room := tower.get("_alive_by_room") as Dictionary
 	var spawned_rooms := tower.get("_spawned_rooms") as Dictionary
-	var enemy_nodes_by_room := tower.get("_enemy_nodes_by_room") as Dictionary
-	if not _check(alive_by_room != null, "取不到 _alive_by_room（不刷怪断言无法成立）"):
-		return
-	if not _check(enemy_nodes_by_room != null, "取不到 _enemy_nodes_by_room"):
-		return
-	for room_id_value in rooms.keys():
-		var room_id := str(room_id_value)
-		var room := rooms[room_id] as DungeonRoom3D
-		# 首访标记要在进房**之前**读：进房会把它写掉，之后读不出来。
-		# 拆门后相邻房会预载；先核实没有刷怪，再清首访缓存以实际覆盖首次进房分支。
-		_check(int(alive_by_room.get(room_id, 0)) == 0, "和平区预载不能刷怪: %s" % room_id)
-		spawned_rooms.erase(room_id)
-		var first_visit := not spawned_rooms.has(room_id)
-		tower.call("force_enter_room_for_test", room_id)
-		# 波次是延迟生成的（首波经 `_spawn_next_room_wave` 落到 `$ActiveEnemies`），
-		# 只等一帧会读到「登记有敌人、节点还没入树」的中间态 —— 那样断言在
-		# 改动前也照样绿，等于空跑。必须等够帧数。
+	var wave_queues := tower.get("_room_wave_queues") as Dictionary
+	var blocked_rooms := tower.get("_room_spawn_blocked") as Dictionary
+	for room_id: String in EXPECTED_FIXED_ROSTERS:
+		_check(not spawned_rooms.has(room_id) and tower.get_room_encounter_enemies(room_id).is_empty(),
+			"98F 仅装配时不能提前触发本房编成：%s" % room_id)
+	for room_id: String in EXPECTED_FIXED_ROSTERS:
+		var room := rooms.get(room_id) as DungeonRoom3D
+		if not _check(room != null, "无固定编成采样房：%s" % room_id):
+			continue
+		# 走物理位置裁决，不伪造首访标记；只有实体留在本房才不会被流送回收。
+		tower.player.global_position = room.global_position + Vector3.UP * 0.10
+		tower.player.velocity = Vector3.ZERO
+		tower.call("_refresh_physical_location_authority", true)
 		await _settle()
+		_check(tower.get_current_room_id() == room_id and spawned_rooms.has(room_id),
+			"玩家位置未实际触发房间首访：%s" % room_id)
+		var roster := {}
+		for enemy: Enemy3D in tower.get_room_encounter_enemies(room_id):
+			roster[enemy.enemy_kind] = int(roster.get(enemy.enemy_kind, 0)) + 1
+		_check(roster == EXPECTED_FIXED_ROSTERS[room_id], "%s 实体编成 %s ≠ %s" % [room_id, roster, EXPECTED_FIXED_ROSTERS[room_id]])
+		_check(not blocked_rooms.has(room_id) and (wave_queues.get(room_id, []) as Array).is_empty(),
+			"固定房不得刷怪失败或排入追加波次：%s" % room_id)
+		if room_id == "floor_01_hub":
+			_check(room.cleared, "无布怪的旧连接走廊未直接放行")
 		var searchable_count := 0
-		var furniture_count := 0
 		for prop_value in get_tree().get_nodes_in_group("room_prop_3d"):
 			if not room.is_ancestor_of(prop_value):
 				continue
-			furniture_count += 1
 			if prop_value.is_in_group("searchable_prop_3d"):
 				searchable_count += 1
 		_check(searchable_count == 0, "和平区房间 %s 搜索设施=%d 期望 0" % [room_id, searchable_count])
@@ -2337,27 +2340,7 @@ func _check_peaceful_zone(rooms: Dictionary, snapshots: Dictionary, tower: Node)
 			if room.is_ancestor_of(key_value) and not key_value.is_queued_for_deletion():
 				room_key_count += 1
 		_check(room_key_count == 0, "和平区房间 %s 房间钥匙=%d 期望 0" % [room_id, room_key_count])
-		# ⚠️ 不要数敌人节点：敌人挂 `$ActiveEnemies`，其存活由**流送**裁决
-		# （`_update_room_streaming` 按玩家实际位置算，非 ACTIVE 即回收）。本探针
-		# 不挪玩家（玩家人还在塔楼入口），98F 房恒非 ACTIVE ⇒ 节点数恒 0，
-		# 那个断言在改动前后都绿，是假绿。
-		# 有区分力的判据是**刷怪登记**（`_spawn_enemy_batch` 里写）与清房状态：
-		# 改动前 `alive=3 / cleared=false`，改动后 `alive=0 / cleared=true`。
-		var wave_queues := tower.get("_room_wave_queues") as Dictionary
-		var pending := (wave_queues.get(room_id, []) as Array).size()
-		print(
-			"  [证据] %s type=%s 首访=%s 刷怪登记=%d 待刷波次=%d cleared=%s"
-			% [room_id, room.room_type, str(first_visit), int(alive_by_room.get(room_id, 0)), pending, str(room.cleared)]
-		)
-		if room.room_type in ["COMBAT", "ELITE", "BOSS", "TRAP", "BASEMENT", "STORAGE"]:
-			_check(first_visit, "敌意房 %s 进房前已非首访（不刷怪断言会空跑）" % room_id)
-		_check(
-			int(alive_by_room.get(room_id, 0)) == 0,
-			"和平区房间 %s 刷怪登记=%d 期望 0（改动前为敌意房数量）"
-			% [room_id, int(alive_by_room.get(room_id, 0))]
-		)
-		_check(pending == 0, "和平区房间 %s 仍有 %d 个待刷波次" % [room_id, pending])
-		_check(room.cleared, "和平区房间 %s 进房后未放行（cleared=false，会锁住后续门）" % room_id)
+		print("  [证据] %s 实体编成=%s" % [room_id, roster])
 
 
 ## L. 区块00 的门一律普通门（2026-09-21 主人要求）。
@@ -2529,17 +2512,10 @@ func _stand_near_door(tower: Node, room: DungeonRoom3D, door: RoomDoor3D) -> voi
 	await _settle()
 
 
-## K. 新游戏开场：全新存档第一次进场的落点。
-## 判据全部是**运行时行为**，不读设计自述：
-##   · 落点房 id == floor_01_exit（98F 四房链最里面那间 = 主人的办公室）；
-##   · 玩家在房内（房间局部坐标落在足迹内）；
-##   · 玩家站在**本层**楼面（世界 y ≈ 房间 y；楼下 97F 在 −36，相差 12m）；
-##   · 再等 60 个物理帧仍不下坠 —— 这条同时兜住「房间楼板被楼梯井洞口打穿」
-##     这类静默退化（见文件头反向对照）。
-## 反向对照：同一 test_mode、不强制开场分支 ⇒ 必须仍落 100F 天台出生点，
-## 证明本分支没有把常规进场路径一起改掉。
+## K. 99F 阁楼起点、有真实乘员的椅子、异常结束后可站稳；98F 仍由到达门提交。
+## 不等 P1 正常结束，避免本装配探针写剧情历史；正常完成由主线专项验证。
 func _check_new_game_opening(previous: Node) -> void:
-	print("\n---- K. 新游戏开场落进 98F 最里面的办公室 ----")
+	print("\n---- K. 新游戏从 99F 阁楼工位开场 ----")
 	# 先清掉主塔楼再开新的：两套玩家/房间注册会互相污染，时序也没法独立算。
 	if previous != null and is_instance_valid(previous):
 		remove_child(previous)
@@ -2555,42 +2531,44 @@ func _check_new_game_opening(previous: Node) -> void:
 	opening.test_mode = true
 	opening.run_seed_override = SEED
 	opening.force_new_game_opening_for_test = true
+	opening.force_main_story_for_test = true
 	add_child(opening)
 	await _settle()
 
-	var player := opening.player
-	if not _check(player != null, "开场塔楼没有 player"):
-		return
-	var room := (opening.get("_room_by_id") as Dictionary).get(NEW_GAME_OPENING_ROOM_ID) as DungeonRoom3D
-	if not _check(room != null, "开场塔楼缺房间 %s（98F 未提交或区块00 未接管）" % NEW_GAME_OPENING_ROOM_ID):
-		return
-	_check(
-		str(opening.get("_current_room_id")) == NEW_GAME_OPENING_ROOM_ID,
-		"开场落点房 id=%s 期望 %s" % [str(opening.get("_current_room_id")), NEW_GAME_OPENING_ROOM_ID]
-	)
-	_check(
-		room.authored_layout_room_id == "master_office",
-		"%s 不是主人的办公室（authored=%s）" % [NEW_GAME_OPENING_ROOM_ID, room.authored_layout_room_id]
-	)
-	var dimensions := room.get_dimensions()
-	var local := room.to_local(player.global_position)
-	_check(
-		absf(local.x) <= dimensions.x * 0.5 + TOL and absf(local.z) <= dimensions.y * 0.5 + TOL,
-		"开场玩家不在房内：local=%s dims=%s" % [str(local), str(dimensions)]
-	)
-	_check(
-		absf(player.global_position.y - room.global_position.y) <= FLOOR_STAND_TOL,
-		"开场玩家没站在 98F 楼面：y=%.3f 房 y=%.3f（差 > %.1f 说明摔穿了）"
-		% [player.global_position.y, room.global_position.y, FLOOR_STAND_TOL]
-	)
-	# 静止判定：站着不动 60 物理帧，y 不许再掉。
-	var y_before := player.global_position.y
-	for index in range(60):
-		await get_tree().physics_frame
-	_check(
-		absf(player.global_position.y - y_before) <= TOL,
-		"开场玩家在房内持续下坠：%.3f → %.3f" % [y_before, player.global_position.y]
-	)
+	var actor := opening.player
+	var room := opening.get_main_story_room(NEW_GAME_OPENING_ROOM_ID) as DungeonRoom3D
+	var p1 := MainStoryPrologue3D.INTRO_ID
+	_check(opening.is_new_game_opening_run() and opening.get_current_room_id() == NEW_GAME_OPENING_ROOM_ID,
+		"强制开场必须从 99F facility 开始，实际 %s" % opening.get_current_room_id())
+	_check(FLOOR_INDEX not in (opening.get_tower_snapshot().get("generated_floor_indices", []) as Array),
+		"P1 出生时不得提前提交 98F 正式楼层")
+	if _check(actor != null and room != null, "开场塔楼缺 99F 基地或主角"):
+		_check(opening.get_physical_location_snapshot().get("floor_number", -1) == 99 and opening.is_player_inside_facility(),
+			"开场必须在 99F 基地实体归属体积内")
+		var chair := room.find_child(MainStoryPrologue3D.CHAIR_NODE_NAME, true, false) as PushableSeat3D
+		var exit := room.find_child(MainStoryPrologue3D.EXIT_NODE_NAME, true, false) as Marker3D
+		_check(NarrativeDirector.active_id() == p1 and actor.input_locked and actor.get_equipped_weapon_item_for_slot(0).is_empty(),
+			"新开场应由 P1 接管操作，开场无赠枪")
+		if _check(chair != null and exit != null, "99F 阁楼缺正式座椅或安全出口"):
+			_check(chair.rider == actor and actor.global_position.distance_to(chair.get_seat_position()) <= TOL,
+				"P1 必须坐进正式椅，而不是留在默认楼层落点")
+			_check(absf(room.to_local(exit.global_position).y - 6.02) < 0.15, "开场离座点不在 99F 阁楼地面")
+			var hud := opening.get_node_or_null("HUD") as CanvasLayer
+			_check(hud != null and not hud.visible, "P1 黑玻璃影片期间不得露出玩法 HUD")
+			# 正常玩法会重新武装中止的 P1；探针暂停入口请求，单验中止后的归还。
+			opening.set("_main_story_gameplay_started", false)
+			if NarrativeDirector.active_id() == p1:
+				NarrativeDirector.abort("block00_opening_probe_releases_seat")
+			await _settle()
+			var first_standing := actor.global_position
+			_check(not actor.input_locked and chair.rider == null and actor.is_on_floor()
+				and first_standing.distance_to(exit.global_position) < 0.12 and hud != null and hud.visible,
+				"中止 P1 应恢复输入、HUD，并在正式阁楼离座点站稳")
+			for _frame in range(60):
+				await get_tree().physics_frame
+			_check_vec3(actor.global_position, first_standing, "P1 离座后 60 帧不坠落")
+	if NarrativeDirector.active_id() == p1:
+		NarrativeDirector.abort("block00_opening_probe_cleanup")
 
 	remove_child(opening)
 	opening.queue_free()
@@ -2603,13 +2581,13 @@ func _check_new_game_opening(previous: Node) -> void:
 	add_child(rooftop)
 	await _settle()
 	_check(
-		str(rooftop.get("_current_room_id")) == "start",
-		"test_mode 反向对照：落点房 id=%s 期望 start（天台）" % str(rooftop.get("_current_room_id"))
+		rooftop.get_current_room_id() == "start" and not rooftop.is_new_game_opening_run() and NarrativeDirector.active_id() != p1,
+		"test_mode 反向对照：应仍落天台并不播 P1，实际 %s" % rooftop.get_current_room_id()
 	)
 	var rooftop_player := rooftop.player
 	if _check(rooftop_player != null, "反向对照塔楼没有 player"):
 		_check(
-			rooftop_player.global_position.distance_to(ROOFTOP_SPAWN_WORLD) <= FLOOR_STAND_TOL,
+			rooftop_player.global_position.distance_to(ROOFTOP_SPAWN_WORLD) <= ROOFTOP_SPAWN_TOL,
 			"test_mode 反向对照：未落天台出生点 actual=%s expected=%s"
 			% [str(rooftop_player.global_position), str(ROOFTOP_SPAWN_WORLD)]
 		)
@@ -2650,7 +2628,7 @@ func _runtime_snapshot_fixture(scope: String, room_id: String, floor_index: int)
 ##   ① 上次在 100F 天台 + 教程已完成 ⇒ **不走开场** 且 **不回天台**（= 回 99F 基地）；
 ##   ② 上次在 99F 基地 + 教程已完成 ⇒ 同样回 99F 基地、不走开场；
 ##   ③ 上次在塔内（scope=combat）⇒ 不走开场（续局恢复接走）；
-##   ④ 全新存档（教程未完成 + 无快照）⇒ **仍必须走 98F 办公室开场**（原设计不得回归）；
+##   ④ 全新存档（教程未完成 + 无快照）⇒ 选 99F 阁楼 P1，而不是直接回基地或天台；
 ##   ⑤ 教程未完成但已有快照（已经开过场）⇒ 不再重演开场、不再收一次武器。
 func _check_logout_entry_gate(tower: TowerDescent3D) -> void:
 	print("\n---- K2. 非战局下线落点判据（天台下线 bug） ----")
@@ -2664,7 +2642,7 @@ func _check_logout_entry_gate(tower: TowerDescent3D) -> void:
 	BaseManager.data.active_run_snapshot = _runtime_snapshot_fixture("base", "start", 0)
 	_check(
 		not bool(tower.call("_should_open_new_game_in_master_office")),
-		"天台上线被判成「新游戏开场」——会落 98F 办公室并把玩家的枪收走"
+		"天台旧档不得进入会清空开局武装的 99F 阁楼流程"
 	)
 	_check(
 		not bool(tower.call("_should_start_on_rooftop_for_entry")),
@@ -2689,12 +2667,12 @@ func _check_logout_entry_gate(tower: TowerDescent3D) -> void:
 		"塔内续局被判成「新游戏开场」"
 	)
 
-	# ④ 全新存档：教程未完成 + 没有任何运行时快照 ⇒ 必须仍走 98F 办公室开场
+	# ④ 全新存档：教程未完成 + 无运行时快照 ⇒ 选 99F 阁楼 P1。
 	BaseManager.data.tutorial_completed = false
 	BaseManager.data.active_run_snapshot = {}
 	_check(
 		bool(tower.call("_should_open_new_game_in_master_office")),
-		"全新存档不再走 98F 办公室开场 —— 原设计被破坏了"
+		"全新存档没有选择 99F 阁楼开场分支"
 	)
 
 	# ⑤ 教程未完成但已经开过场（有快照）⇒ 不得重演开场

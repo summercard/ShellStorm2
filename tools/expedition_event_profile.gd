@@ -208,6 +208,7 @@ func _run() -> void:
 	report["events"] = events
 	report["samples"] = rows
 	report["memory_after_route"] = _memory_sample()
+	report["presentation_after_route"] = tower.get_node("WorldPresentationQueue3D").get_snapshot()
 	var file := FileAccess.open(OS.get_environment("PROFILE_OUTPUT"), FileAccess.WRITE)
 	if file == null:
 		tree.quit(4)

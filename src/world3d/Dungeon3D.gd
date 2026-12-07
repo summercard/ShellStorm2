@@ -387,6 +387,8 @@ var run_seed := 1
 var _run_id := ""
 var _rng := RandomNumberGenerator.new()
 const PRESENTATION_QUEUE := preload("res://src/world3d/WorldPresentationQueue3D.gd")
+const NEARBY_PREPARATION_DISTANCE_M := 10.0
+const NEARBY_PREPARATION_INTERVAL_S := 0.08
 var _rooms: Array[DungeonRoom3D] = []
 var _room_by_id: Dictionary = {}
 var _records: Array[Dictionary] = []
@@ -507,6 +509,21 @@ var _death_settlement: DeathSettlementModule
 var _player_killer_elite_settled := false
 var _inventory_ui: InventoryUI
 var _weapon_panel: WeaponAssemblyTreePanel
+const CHARACTER_CATALOG := preload("res://src/progression/integration/CharacterProgressionCatalog.gd")
+const CHARACTER_SERVICE := preload("res://src/progression/application/ProgressionService.gd")
+const CHARACTER_BRIDGE := preload("res://src/progression/integration/ProgressionRuntimeBridge3D.gd")
+const CHARACTER_PROFILE := preload("res://src/progression/domain/ProgressionProfile.gd")
+const CHARACTER_PANEL := preload("res://src/ui/CharacterTalentPanel.gd")
+var _character_panel: CHARACTER_PANEL
+var _character_progression: CHARACTER_SERVICE
+var _character_run: CHARACTER_BRIDGE
+var _character_run_id := ""
+var _character_run_incompatible := false
+var _preserved_character_run: Variant
+var _settled_character_xp := 0
+var _settled_character_points := 0
+var _weapon_talent_poll := 0.0
+var _weapon_talent_pause := false
 var _workbench_panel: WorkbenchPanel
 var _merchant_ui: MerchantUI
 var _merchant_service: RunMerchantService
@@ -706,6 +723,8 @@ const LOADING_RESOURCE_WARMUP := preload("res://src/world3d/LoadingResourceWarmu
 const DEFAULT_VISUAL_THEME_PATH := "res://assets/art/environments/dungeon_3d/env_iron_frontier_kit_top3d_v001.tres"
 
 var _loading_scene_resources: Array[Resource] = []
+var _nearby_presentation_jobs: Dictionary[int, Array] = {}
+var _nearby_presentation_elapsed := 0.0
 
 
 var _expedition_bootstrap_failed: bool = false
@@ -854,6 +873,11 @@ func release_loading_scene() -> void:
 	if process_mode != previous_process_mode:
 		process_mode = previous_process_mode
 	visible = _expedition_loading_previous_visible
+	var queue := get_node(PRESENTATION_QUEUE.NODE_NAME)
+	if bool(queue.get("room_preparation_enabled")):
+		for room: DungeonRoom3D in _rooms:
+			if room.room_id != _current_room_id:
+				room.queue_authored_decorations()
 	if _expedition_loading_player_state_saved and player != null and is_instance_valid(player):
 		player.set_input_locked(_expedition_loading_player_input_locked)
 		player.set_combat_enabled(_expedition_loading_player_combat_enabled)
@@ -877,8 +901,10 @@ func _ready() -> void:
 			_accepts_pending_insurance_return_at_spawn()
 			and not BaseManager.get_pending_insurance_slots().is_empty()
 		)
-		if not has_death_insurance_return:
-			var candidate := BaseManager.get_active_run_checkpoint()
+		var candidate := BaseManager.get_active_run_checkpoint()
+		if _is_equipped_firearm_carry_snapshot(candidate) and _snapshot_matches_runtime_map(candidate):
+			_runtime_carry_restore_snapshot = candidate
+		elif not has_death_insurance_return:
 			if _is_combat_runtime_snapshot(candidate) and _snapshot_matches_runtime_map(candidate):
 				_runtime_restore_snapshot = candidate
 				run_seed_override = int(candidate.get("run_seed", run_seed_override))
@@ -998,6 +1024,10 @@ func _can_finish_layout_bootstrap() -> bool:
 
 
 func _exit_tree() -> void:
+	if is_instance_valid(_character_panel) and _character_panel.visible:
+		Global.release_pause("character_talents")
+	if _weapon_talent_pause:
+		get_tree().paused = false
 	if _encounter_event_director != null:
 		_encounter_event_director.cancel_all("scene_unloaded")
 	for room_id in _wave_spawn_pending.keys():
@@ -1059,8 +1089,15 @@ func _finish_loading_after_persistence(status: String) -> void:
 func _restore_and_register_runtime_persistence() -> void:
 	if test_mode or BaseManager == null or not is_inside_tree():
 		return
+	_configure_character_progression()
+	if not _runtime_restore_snapshot.is_empty():
+		_begin_character_run(_runtime_restore_snapshot)
 	if not _runtime_restore_snapshot.is_empty():
 		_restore_runtime_save_snapshot(_runtime_restore_snapshot)
+		if not _character_run_id.is_empty():
+			var growth: Dictionary = _runtime_restore_snapshot.get("progression_run", {})
+			if growth.get("trigger_state") is Dictionary:
+				player.restore_character_triggers(growth.trigger_state)
 	if not _runtime_base_restore_snapshot.is_empty():
 		_restore_base_runtime_save_snapshot(_runtime_base_restore_snapshot)
 	if not _runtime_carry_restore_snapshot.is_empty():
@@ -1084,6 +1121,7 @@ func _restore_and_register_runtime_persistence() -> void:
 			_insurance.clear_all()
 			push_error("[Dungeon3D] Failed to commit death-insurance return to the 99F runtime checkpoint")
 	_runtime_persistence_active = true
+	_try_begin_character_run()
 	if _door_fate_active:
 		call_deferred("_restore_pending_door_fate_overlay")
 	BaseManager.register_runtime_checkpoint_provider(self)
@@ -1139,6 +1177,158 @@ func _queue_runtime_autosave(reason: String) -> void:
 func get_runtime_map_id() -> String:
 	return ""
 
+func _configure_character_progression() -> void:
+	var catalog := CHARACTER_CATALOG.read()
+	if catalog == null or _character_progression != null:
+		return
+	_character_progression = CHARACTER_SERVICE.new()
+	_character_progression.configure(catalog, BaseManager.get_character_progression_snapshot,
+		_can_allocate_character_talent, BaseManager.commit_character_talent)
+	_character_progression.progression_committed.connect(_on_character_progression_committed)
+	_character_run = CHARACTER_BRIDGE.new()
+	_character_run.configure(catalog, _character_progression)
+	_refresh_character_effects()
+
+
+func _can_allocate_character_talent() -> bool:
+	return false
+
+
+func _open_character_talent_panel() -> void:
+	if (_character_progression == null or get_tree().paused or _is_player_dead() or is_main_entry_input_locked()
+		or _narrative_holds_player_input() or bool(get_meta("loading_bootstrap_pending", false)) or not _can_switch_weapon_slot()):
+		return
+	var view := _character_progression.get_progression_view()
+	if not view.ok:
+		status_label.text = "角色天赋暂不可用"
+		return
+	if not is_instance_valid(_character_panel):
+		_character_panel = CHARACTER_PANEL.new()
+		_character_panel.name = "CharacterTalentPanel"
+		_character_panel.z_index = 420
+		$HUD.add_child(_character_panel)
+		_character_panel.closed.connect(_close_character_talent_panel)
+		_character_panel.unlock_requested.connect(_unlock_character_talent)
+	_character_panel.set_view(view.snapshot)
+	_character_panel.show()
+	Global.acquire_pause("character_talents")
+	_sync_player_input_lock()
+	_character_panel.focus_close()
+
+
+func _close_character_talent_panel() -> void:
+	_character_panel.hide()
+	Global.release_pause("character_talents")
+	_sync_player_input_lock()
+
+
+func _unlock_character_talent(id: String, rank: int, revision: int) -> void:
+	var request := BaseShopService.generate_transaction_id("talent")
+	var result := _character_progression.request_talent_unlock(id, rank, revision, request)
+	if result.ok:
+		_refresh_character_effects()
+		_character_panel.set_view(result.snapshot)
+		return
+	var latest := _character_progression.get_progression_view()
+	if latest.ok:
+		_character_panel.set_view(latest.snapshot)
+	_character_panel.show_message("存档失败，天赋点已保留" if result.code == "save_failed" else "当前无法点亮，请重新选择")
+
+
+func _on_character_progression_committed(result: Dictionary) -> void:
+	if result.cause == "settlement":
+		_settled_character_points = int(result.points_delta)
+
+
+func _character_settlement_suffix() -> String:
+	var earned := " · 角色经验 +%d" % _settled_character_xp if _settled_character_xp > 0 else ""
+	if _settled_character_points > 0:
+		earned += " · 天赋点 +%d" % _settled_character_points
+	return earned
+
+
+func _refresh_character_effects() -> void:
+	if _character_progression == null or not is_instance_valid(player):
+		return
+	var effects := _character_run.get_active_effects()
+	if _character_run_id.is_empty():
+		var planned := _character_progression.get_planned_effects()
+		effects = planned.get("snapshot", {})
+	player.apply_character_talent_amounts(CHARACTER_CATALOG.amounts(effects))
+
+
+func _try_begin_character_run() -> void:
+	if not _runtime_persistence_active or _current_room_id.is_empty() or _completed:
+		return
+	if _runtime_scope_for_save(_runtime_current_floor_index(), _runtime_current_room_id_for_save()) == "combat":
+		_begin_character_run()
+
+
+func _begin_character_run(checkpoint: Dictionary = {}) -> void:
+	if _character_run == null or not _character_run_id.is_empty() or _character_run_incompatible:
+		return
+	var result: Dictionary
+	if checkpoint.has("progression_run"):
+		result = _character_run.restore_run(_run_id, get_runtime_map_id(), checkpoint.progression_run)
+	else:
+		result = _character_run.begin_run(_run_id, get_runtime_map_id())
+	if not result.ok:
+		_character_run_incompatible = true
+		_preserved_character_run = checkpoint.get("progression_run")
+		push_warning("角色成长状态无法进入本次行动 · %s" % result.code)
+		return
+	_character_run_id = _run_id
+	_settled_character_xp = 0
+	_settled_character_points = 0
+	_refresh_character_effects()
+
+
+func _record_character_experience(source_kind: String, event_id: String, content_id: String) -> void:
+	if _character_run_id.is_empty() or _completed:
+		return
+	var result := _character_progression.record_experience_fact({
+		"run_id": _character_run_id, "source_kind": source_kind,
+		"source_event_id": event_id, "content_id": content_id,
+	})
+	if result.ok and not result.duplicate:
+		_queue_runtime_autosave("character_xp")
+
+
+func _commit_settlement_with_progression(request: Dictionary, outcome: String) -> Dictionary:
+	request["outcome"] = outcome
+	if _character_run_id.is_empty():
+		return BaseManager.commit_run_settlement(request)
+	var transaction_id := str(request.transaction_id)
+	var plan := _character_progression.plan_progression_for_settlement(outcome, transaction_id)
+	if not plan.ok:
+		return {"success": false, "reason": plan.code}
+	request["progression_candidate"] = plan.candidate
+	var committed := BaseManager.commit_run_settlement(request)
+	if committed.success:
+		_character_progression.accept_settlement_commit(outcome, transaction_id, not committed.duplicate)
+		_settled_character_xp = int(plan.candidate.xp_delta)
+	return committed
+
+
+func _close_character_run() -> void:
+	_character_run_incompatible = false
+	_preserved_character_run = null
+	if not _character_run_id.is_empty() and _character_run.finish_run_handoff(_character_run_id):
+		_character_run_id = ""
+		player.restore_character_triggers()
+		_refresh_character_effects()
+
+
+func _commit_abandon_return(checkpoint: Dictionary, legacy_reason: String) -> bool:
+	if _character_run_id.is_empty():
+		return BaseManager.set_active_run_checkpoint(checkpoint, legacy_reason)
+	var committed := _commit_settlement_with_progression({
+		"transaction_id": _get_run_settlement_transaction_id(false), "success": false,
+		"return_checkpoint": checkpoint,
+	}, "abandon")
+	return bool(committed.get("success", false))
+
+
 func build_runtime_save_snapshot() -> Dictionary:
 	if player == null or _inventory == null or _insurance == null:
 		return {}
@@ -1193,6 +1383,11 @@ func build_runtime_save_snapshot() -> Dictionary:
 		"runtime_map_id": get_runtime_map_id(),
 	}
 	snapshot["world_state"] = _build_runtime_world_save_snapshot()
+	if snapshot.scope == "combat" and not _character_run_id.is_empty():
+		snapshot["progression_run"] = _character_run.export_run_state()
+		snapshot.progression_run["trigger_state"] = player.export_character_triggers()
+	elif snapshot.scope == "combat" and _preserved_character_run != null:
+		snapshot["progression_run"] = _preserved_character_run
 	snapshot["fate_run_state"] = {
 		"version": 1,
 		"player": player.export_fate_snapshot(),
@@ -1235,6 +1430,7 @@ func _is_combat_runtime_snapshot(snapshot: Dictionary) -> bool:
 
 
 const SUCCESSFUL_EXTRACTION_CARRY_KEY := "successful_extraction_carry"
+const EQUIPPED_FIREARM_CARRY_KEY := "equipped_firearm_return"
 
 ## 基地 → 新行动地图（远征情报室传送）的出发交接标记。
 ##
@@ -1258,6 +1454,10 @@ func _is_successful_extraction_carry_snapshot(snapshot: Dictionary) -> bool:
 	if not RUN_PERSISTENCE_SERVICE.supports_runtime_snapshot(snapshot):
 		return false
 	return bool(snapshot.get(SUCCESSFUL_EXTRACTION_CARRY_KEY, false))
+
+
+func _is_equipped_firearm_carry_snapshot(snapshot: Dictionary) -> bool:
+	return RUN_PERSISTENCE_SERVICE.supports_runtime_snapshot(snapshot) and bool(snapshot.get(EQUIPPED_FIREARM_CARRY_KEY, false))
 
 
 ## 基地 → 新行动地图的出发交接快照（见 `MISSION_OPERATIONS_DEPARTURE_CARRY_KEY`）。
@@ -1332,17 +1532,23 @@ func _restore_active_special_skill(snapshot: Dictionary) -> void:
 
 func _restore_base_runtime_save_snapshot(snapshot: Dictionary) -> void:
 	var restored := snapshot.duplicate(true)
-	if not _restore_runtime_world_save_snapshot(snapshot):
+	var world_restored := _restore_runtime_world_save_snapshot(snapshot)
+	if not world_restored:
 		restored["world_restore_failed"] = true
 	var base_room_id := "facility" if _room_by_id.has("facility") else "start"
 	var base_room := _room_by_id.get(base_room_id) as DungeonRoom3D
 	if base_room == null:
 		push_error("[Dungeon3D] Base snapshot has no safe spawn room")
 		return
+	var already_active := base_room.get_stream_state() == DungeonRoom3D.STREAM_ACTIVE
 	restored["current_room_id"] = base_room_id
 	var safe_position := _base_runtime_restore_position(base_room)
 	restored["player_position"] = [safe_position.x, safe_position.y, safe_position.z]
 	_restore_carried_ownership(restored)
+	# 出生装配可先激活基地，晚到的磁盘档不会再触发 DATA_ONLY → ACTIVE。
+	# 只在这个入口补一次回灌，不能靠每次开门重放旧快照。
+	if world_restored and already_active:
+		_restore_room_runtime_state(base_room_id)
 	_restore_merchant_stock_from_snapshot(snapshot)
 
 
@@ -1468,6 +1674,10 @@ func _restore_pending_door_fate_overlay() -> void:
 		# 旧档只有门目标但没有冻结候选时，只完成流送，不补抽新卡。
 		_commit_pending_fate_door_streaming()
 		return
+	var instance := player.get_equipped_weapon_instance()
+	if instance != null and instance.uses_fate_talents():
+		for index in _door_fate_choices.size():
+			_door_fate_choices[index] = WeaponTalentTree.project_card(_door_fate_choices[index])
 	_build_door_fate_overlay()
 	for index in range(_door_fate_purchased.size()):
 		if not _door_fate_purchased[index]:
@@ -1506,7 +1716,7 @@ func _restore_carried_ownership(snapshot: Dictionary, restore_location := true) 
 		_inventory.restore_slots_snapshot(inventory_slots as Array)
 	_insurance.set_max_slots(maxi(16, int(snapshot.get("insurance_capacity", _insurance.get_max_slots()))))
 	var insurance_slots: Variant = snapshot.get("insurance_slots", [])
-	if insurance_slots is Array:
+	if insurance_slots is Array and not (_pending_insurance_return_restore and _is_equipped_firearm_carry_snapshot(snapshot)):
 		_insurance.restore_slots_snapshot(insurance_slots as Array)
 	player.clear_all_equipped_weapons()
 	player.clear_fate_weapon_cache_for_restore()
@@ -1836,9 +2046,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	# 万一段演出卡住，玩家仍能呼出菜单退出。
 	if _scripted_input_hold:
 		return
+	if event.is_action_pressed("toggle_character_talents"):
+		_open_character_talent_panel()
+		get_viewport().set_input_as_handled()
+		return
 	# 这一组走 InputMap action 而不是硬比 keycode：project.godot 里
 	# toggle_floor_map / select_primary_weapon / select_secondary_weapon /
-	# use_quick_item_1 / use_quick_item_2 已经绑好 M 与 1/2/3/4；手柄侧由
+	# use_quick_item_1 / use_quick_item_2 已经绑好 Y 与 1/2/3/4；手柄侧由
 	# GamepadInput 在运行时补上左摇杆按下 / LB / RB / 十字键左右，
 	# 因此键盘与手柄共用同一条通路，键位重绑也自动跟随。
 	if event.is_action_pressed("toggle_floor_map"):
@@ -2160,6 +2374,10 @@ func _synchronize_room_clear_live_count(room_id: String) -> int:
 
 
 func _process(delta: float) -> void:
+	_weapon_talent_poll -= delta
+	if _weapon_talent_poll <= 0.0:
+		_weapon_talent_poll = 0.25
+		_maybe_open_weapon_talent_choice()
 	if _encounter_event_director != null:
 		_encounter_event_director.tick(delta)
 	_tick_room_encounter_triggers(delta)
@@ -2176,6 +2394,7 @@ func _process(delta: float) -> void:
 	_tick_enemy_preactivation(delta)
 	_tick_pending_clear_chest(delta)
 	_tick_pending_clear_fate_offer(delta)
+	_tick_nearby_room_preparation(delta)
 	_hud_run_elapsed += delta
 	var elapsed_seconds := int(_hud_run_elapsed)
 	if _hud_timer_label != null and elapsed_seconds != _hud_last_elapsed_second:
@@ -2436,8 +2655,12 @@ func _tick_enemy_preactivation(delta: float) -> void:
 	)
 	for value in candidates:
 		var enemy := value as Enemy3D
-		if enemy != null and is_instance_valid(enemy) and is_ancestor_of(enemy):
-			enemy.activate_from_player_proximity(player, preactivation_range)
+		if enemy == null or not is_instance_valid(enemy) or not is_ancestor_of(enemy):
+			continue
+		var room := _room_by_id.get(enemy.room_id) as DungeonRoom3D
+		if room != null and bool(room.encounter.get("spawn_on_entry", false)) and enemy.room_id != _current_room_id:
+			continue
+		enemy.activate_from_player_proximity(player, preactivation_range)
 
 
 func _setup_run_modules() -> void:
@@ -2503,7 +2726,8 @@ func _setup_run_modules() -> void:
 	if not test_mode and BaseManager != null:
 		read_skill = BaseManager.get_special_skill_selection
 		commit_skill = BaseManager.commit_special_skill_selection
-	player.get_special_item_controller().configure(player, _can_use_special_item, _can_equip_special_skill, read_skill, commit_skill)
+	player.weapon_talents_enabled = not test_mode
+	player.get_special_item_controller().configure(player, _can_use_special_item, _can_equip_special_skill, read_skill, commit_skill, player.get_weapon_talent_skill_unlocked)
 	_inventory_ui = InventoryUI.new()
 	_inventory_ui.name = "InventoryUI3D"
 	_inventory_ui.accept_tab_shortcut = true
@@ -2569,10 +2793,56 @@ func _ensure_weapon_presentation_panel() -> WeaponAssemblyTreePanel:
 			get_viewport().size_changed.connect(_layout_weapon_presentation_panel)
 		_weapon_panel.panel_shown.connect(_sync_player_input_lock)
 		_weapon_panel.panel_hidden.connect(_sync_player_input_lock)
+		_weapon_panel.talent_selected.connect(_on_weapon_talent_selected)
 		_weapon_panel.z_index = 420
 		_weapon_panel.set_weapon_tree(player.get_weapon_tree())
 		_weapon_panel.set_weapon_owner(player)
 	return _weapon_panel
+
+
+func _maybe_open_weapon_talent_choice() -> void:
+	if not is_instance_valid(player) or not player.weapon_talents_enabled or _weapon_talent_pause or not _cursor_world_ready:
+		return
+	if _completed or _is_player_dead() or is_main_entry_input_locked() or _narrative_holds_player_input() or _expedition_loading_active:
+		return
+	# 演出发出 started 到第一条 lock_input 之间仍是一笔在途事务；不能被强制择才暂停。
+	if (NarrativeDirector != null and NarrativeDirector.is_playing()) or _should_defer_weapon_talent_choice():
+		return
+	if _fate_tutorial_locked or _fate_purchase_busy or _fate_overlay_closing or get_tree().paused:
+		return
+	if (_has_exclusive_modal() and not _door_fate_active) or (is_instance_valid(_inventory_ui) and _inventory_ui.is_inventory_open()):
+		return
+	if not _door_fate_active and _runtime_scope_for_save(_runtime_current_floor_index(), _runtime_current_room_id_for_save()) != "combat":
+		return
+	if not player.has_pending_weapon_talent():
+		return
+	var panel := _ensure_weapon_presentation_panel()
+	_weapon_talent_pause = true
+	panel.z_index = 950
+	panel.set_required_choice(true)
+	panel.show_panel()
+	get_tree().paused = true
+
+
+## 场景可让不可推迟的入场演出先完成；通用战局默认不持有这段约束。
+func _should_defer_weapon_talent_choice() -> bool:
+	return false
+
+
+func _on_weapon_talent_selected(slot: int, instance_id: String, node_id: String) -> void:
+	var save_choice := BaseManager.flush_runtime_checkpoint.bind("weapon_talent_selected") if _runtime_persistence_active else Callable()
+	if not player.choose_weapon_talent(slot, instance_id, node_id, save_choice):
+		_weapon_panel.show_talent_message("未保存选择，请重试")
+		return
+	_weapon_panel.refresh_from_owner()
+	if _weapon_talent_pause:
+		_weapon_panel.set_required_choice(false)
+		_weapon_panel.hide_panel()
+		_weapon_talent_pause = false
+		get_tree().paused = false
+		if _door_fate_active:
+			_refresh_door_fate_prices()
+	_weapon_panel.z_index = 420 if not _door_fate_active else 950
 
 
 func _layout_weapon_presentation_panel() -> void:
@@ -3507,6 +3777,7 @@ func _has_exclusive_modal() -> bool:
 		_completed
 		or _door_fate_active
 		or (is_instance_valid(_weapon_panel) and _weapon_panel.visible)
+		or (is_instance_valid(_character_panel) and _character_panel.visible)
 		or (_full_map_overlay != null and is_instance_valid(_full_map_overlay))
 		or (_workbench_panel != null and is_instance_valid(_workbench_panel))
 		or (_merchant_ui != null and is_instance_valid(_merchant_ui) and _merchant_ui.visible)
@@ -3698,6 +3969,9 @@ func try_close_modal_for_pause() -> bool:
 		return true
 	if _fate_purchase_busy:
 		return true
+	if is_instance_valid(_character_panel) and _character_panel.visible:
+		_close_character_talent_panel()
+		return true
 	if is_instance_valid(_weapon_panel) and _weapon_panel.visible:
 		_weapon_panel.hide_panel()
 		return true
@@ -3747,7 +4021,7 @@ func _toggle_full_map() -> void:
 	_full_map_control.set_full_map_mode(true)
 	_full_map_control.copy_state_from(minimap)
 	_full_map_overlay.add_child(_full_map_control)
-	var hint := _make_hud_label("M / ESC 关闭 · 仅显示本层已探索房间与当前位置", 14, UIPalette.PRISM_LABEL)
+	var hint := _make_hud_label("Y / ESC 关闭 · 仅显示本层已探索房间与当前位置", 14, UIPalette.PRISM_LABEL)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_anchor_control(hint, 0.5, 1.0, 0.5, 1.0, -360, -44, 360, -16)
 	_full_map_overlay.add_child(hint)
@@ -3912,10 +4186,11 @@ func get_room_warmup_targets() -> Array[DungeonRoom3D]:
 
 
 ## 只读本局会经过盒编排的内容声明，不编排波次、不抽随机数、不预约身份。
-func _box_enemy_resource_plan(rooms: Array[DungeonRoom3D]) -> Dictionary:
+func _box_enemy_resource_plan(rooms: Array[DungeonRoom3D], include_common := false) -> Dictionary:
 	var common := {}
-	for kind in EnemyAvatar3D.common_warmup_kinds():
-		common[EnemyAvatar3D.formal_normal_scene_path_for(kind)] = true
+	if not include_common:
+		for kind in EnemyAvatar3D.common_warmup_kinds():
+			common[EnemyAvatar3D.formal_normal_scene_path_for(kind)] = true
 	var paths := {}
 	for room in rooms:
 		if room.authored_layout_peaceful:
@@ -4000,6 +4275,72 @@ func _warm_box_enemy_resources(rooms: Array[DungeonRoom3D]) -> Dictionary:
 ## 取景：房间中心抬高 2.6 m、俯 12°、偏 35°，一帧里同时看到两面墙与角落陈设。
 ## 相机走独立 `SubViewport`（继承根视口的 `World3D`）⇒ 不动玩家、不触发房间切换、
 ## 不建 `RuntimeDetail`、不刷怪，玩法时序一个字节都没改。
+## Prepare clean visual instances independently of room streaming and encounters.
+func _index_nearby_room_presentation(rooms: Array[DungeonRoom3D]) -> void:
+	_nearby_presentation_jobs.clear()
+	for room in rooms:
+		var paths := _box_enemy_resource_plan([room], true)
+		var normal_paths: Array[String] = []
+		for path: String in paths:
+			for kind: String in paths[path]:
+				if path == EnemyAvatar3D.formal_normal_scene_path_for(kind) and not CRT_RULES.PROFILES.has(kind):
+					normal_paths.append(path)
+					break
+		if not normal_paths.is_empty():
+			_nearby_presentation_jobs[room.get_instance_id()] = normal_paths + normal_paths
+
+
+func _next_nearby_room_to_prepare(current: DungeonRoom3D, position: Vector3) -> DungeonRoom3D:
+	var best_distance := NEARBY_PREPARATION_DISTANCE_M * NEARBY_PREPARATION_DISTANCE_M
+	var best: DungeonRoom3D
+	for value in _room_neighbors.get(current.room_id, []):
+		var target := _room_by_id.get(str(value)) as DungeonRoom3D
+		if not is_instance_valid(target) or target.is_queued_for_deletion() or target.cleared:
+			continue
+		if not _nearby_presentation_jobs.has(target.get_instance_id()):
+			continue
+		var local_point: Variant = current.get_connection_port_towards(target.room_id).get("position")
+		var point := target.global_position
+		if local_point is Vector3:
+			point = current.to_global(local_point as Vector3)
+		else:
+			var door := current.get_door_node_towards(target.room_id)
+			if is_instance_valid(door):
+				point = door.global_position
+		var distance := position.distance_squared_to(point)
+		if distance <= best_distance:
+			best_distance = distance
+			best = target
+	return best
+
+
+func _prepare_neighbor_presentation_step(current: DungeonRoom3D, position: Vector3) -> bool:
+	var target := _next_nearby_room_to_prepare(current, position)
+	if target == null:
+		return false
+	var id := target.get_instance_id()
+	var jobs: Array = _nearby_presentation_jobs[id]
+	var path := str(jobs.pop_front())
+	if jobs.is_empty():
+		_nearby_presentation_jobs.erase(id)
+	return get_node(PRESENTATION_QUEUE.NODE_NAME).prepare_normal_model(path)
+
+
+func _tick_nearby_room_preparation(delta: float) -> void:
+	if _nearby_presentation_jobs.is_empty() or _expedition_loading_active or _completed:
+		return
+	_nearby_presentation_elapsed += delta
+	if _nearby_presentation_elapsed < NEARBY_PREPARATION_INTERVAL_S:
+		return
+	_nearby_presentation_elapsed = 0.0
+	if player == null or player.input_locked or delta > 0.020:
+		return
+	var current := _room_by_id.get(_current_room_id) as DungeonRoom3D
+	if current == null or _room_is_sealed(current.room_id) or int(_alive_by_room.get(current.room_id, 0)) > 0:
+		return
+	_prepare_neighbor_presentation_step(current, player.global_position)
+
+
 func warm_room_materials(parent: Node, view_size: Vector2i, frames_per_room: int, budget_ms: int) -> Dictionary:
 	var report := {"skipped": false, "rooms": 0, "total": 0, "elapsed_ms": 0, "truncated": "",
 		"roar_icon": {"completed": false, "reason": "not_started", "rendered_frames": 0, "alpha_states": [], "retained": false},
@@ -4014,7 +4355,14 @@ func warm_room_materials(parent: Node, view_size: Vector2i, frames_per_room: int
 	var boxes := 0
 	var navigation_meshes := 0
 	var clutter_paths := {}
+	var service_paths := {}
+	var queue := get_node(PRESENTATION_QUEUE.NODE_NAME)
+	var prepare_neighbors := bool(queue.get("room_preparation_enabled"))
 	for room in targets:
+		if prepare_neighbors:
+			room.index_authored_decorations()
+			for path in room.get_authored_service_visual_paths():
+				service_paths[path] = true
 		for path in room.get_clutter_warmup_paths():
 			clutter_paths[path] = true
 		if room.prepare_authored_navigation_mesh() != null:
@@ -4040,8 +4388,20 @@ func warm_room_materials(parent: Node, view_size: Vector2i, frames_per_room: int
 		if await _load_bootstrap_resource(path, "PackedScene") != null:
 			clutter_scenes += 1
 	report["clutter_scenes"] = clutter_scenes
+	var service_scenes := 0
+	for path: String in service_paths:
+		if await _load_bootstrap_resource(path, "PackedScene", false) != null:
+			service_scenes += 1
+	report["authored_service_scenes"] = service_scenes
 	var box_resources := await _warm_box_enemy_resources(targets)
 	report["box_enemy_resources"] = box_resources
+	if prepare_neighbors:
+		_index_nearby_room_presentation(targets)
+		var current := _room_by_id.get(_current_room_id) as DungeonRoom3D
+		if current != null and player != null:
+			for _sample in range(2):
+				_prepare_neighbor_presentation_step(current, player.global_position)
+				await get_tree().process_frame
 	if not is_instance_valid(parent) or not parent.is_inside_tree():
 		report["truncated"] = "interrupted"
 		return report
@@ -4357,6 +4717,41 @@ func _prepare_layout_rooms() -> void:
 			room.clutter_broken.connect(_on_clutter_broken)
 
 
+## 装配器提供真实场景的足迹和变换；这里仅登记既有房间生命周期，不建第二套壳或门。
+func register_external_geometry_room(spec: Dictionary) -> DungeonRoom3D:
+	var id := str(spec["id"])
+	var existing := _room_by_id.get(id) as DungeonRoom3D
+	if is_instance_valid(existing):
+		return existing if existing.external_geometry else null
+	var pose: Transform3D = spec["transform"]
+	var dimensions: Vector2 = spec["dimensions"]
+	var size := DungeonRoom3D.size_class_for_dimensions(dimensions)
+	var type_id := str(spec.get("type", "COMBAT"))
+	var floor_index := int(spec["floor_index"])
+	var record := _record(id, type_id, size, pose.origin, [], true, "", _records.size(), -floor_index)
+	record.merge({"custom_dimensions": dimensions, "floor_index": floor_index,
+		"tower_role": str(spec.get("role", "room")), "external_geometry": true}, true)
+	var room := ROOM_SCENE.instantiate() as DungeonRoom3D
+	room.configure({"room_id": id, "room_type": type_id, "size_class": size,
+		"theme": visual_theme, "seed": run_seed + id.hash(), "is_main_path": true,
+		"custom_dimensions": dimensions, "external_geometry": true,
+		"search_facilities_enabled": false, "spawn_boxes_only": true,
+		"authored_layout_peaceful": true, "spawn_placements": spec.get("spawn_placements", []),
+		"encounter": spec.get("encounter", {}), "chest_placements": spec.get("chest_placements", [])})
+	var host := $GeneratedRooms as Node3D
+	room.transform = host.global_transform.affine_inverse() * pose
+	room.name = id
+	host.add_child(room)
+	_rooms.append(room)
+	_room_by_id[id] = room
+	_records.append(record)
+	_room_neighbors[id] = []
+	room.player_entered.connect(_on_room_entered)
+	room.chest_open_requested.connect(_on_chest_open_requested)
+	room.ensure_shell_built()
+	return room
+
+
 func _finish_layout_connections() -> void:
 	_bind_shared_edge_doors()
 	for record in _records:
@@ -4626,7 +5021,7 @@ const NON_CONTENT_ROOM_TYPES := [
 
 
 func _is_content_room(room: DungeonRoom3D) -> bool:
-	if room == null or not is_instance_valid(room):
+	if room == null or not is_instance_valid(room) or room.external_geometry:
 		return false
 	return not (str(room.room_type) in NON_CONTENT_ROOM_TYPES)
 
@@ -5181,10 +5576,21 @@ func _on_room_entered(room: DungeonRoom3D) -> void:
 		_capture_room_runtime_state(previous_runtime_room_id)
 	_current_room_id = room.room_id
 	_last_main_room_id = room.room_id
+	_try_begin_character_run()
 	if room.require_entry_reachable_spawn:
 		room.set_spawn_entry(player.global_position, previous_runtime_room_id)
 	_observe_roaming_elite_room(room)
 	call_deferred("_retry_pending_character_fate_pickups", room.room_id)
+	# 叙事订阅者在进入信号中就会取演员，先同步提交入场编成。
+	var staged_ambush := bool(room.encounter.get("staged_ambush", false))
+	if staged_ambush:
+		# 读档/流送休眠的演员也要在剧情监听者查询之前恢复。
+		_update_room_streaming(room.room_id)
+		if not _spawned_rooms.has(room.room_id):
+			_spawned_rooms[room.room_id] = true
+			_spawn_room_enemies(room)
+	if room.external_geometry:
+		room.visited = true
 	room_entered.emit(room)
 	if _runtime_persistence_active and BaseManager != null:
 		BaseManager.queue_room_transition_checkpoint()
@@ -5216,7 +5622,7 @@ func _on_room_entered(room: DungeonRoom3D) -> void:
 	_spawned_rooms[room.room_id] = true
 	if _room_grants_starter_supply(room):
 		call_deferred("_spawn_starter_weapon_pickup", room)
-	if room.room_type in HOSTILE_ROOM_TYPES:
+	if room.room_type in HOSTILE_ROOM_TYPES or bool(room.encounter.get("staged_ambush", false)):
 		_spawn_room_enemies(room)
 	elif room.room_type == "EVENT":
 		room.cleared = false
@@ -5715,6 +6121,50 @@ func _is_current_room(room_id: String) -> bool:
 ## 让 `monster_rules.strong_variant.suppressed_rooms` 能按房间禁用强化升级。
 ## 本房所有波次的配置（盒子 / 设计源 / 公式 / 增援补差）都在 `_spawn_room_enemies_impl`
 ## 内同步生成完毕，所以出口处还原即可，不会漏掉后续波次。
+func get_room_encounter_enemies(room_id: String) -> Array[Enemy3D]:
+	var result: Array[Enemy3D] = []
+	for value in _enemy_nodes_by_room.get(room_id, []):
+		if is_instance_valid(value) and value is Enemy3D and not value.is_queued_for_deletion() and value.current_hp > 0:
+			result.append(value)
+	return result
+
+
+## 只有声明了剧情伏击的房间可以使用此入口。沿用 CRT 自己的开机状态机。
+func wake_staged_ambush_crt(room_id: String) -> bool:
+	var room := _room_by_id.get(room_id) as DungeonRoom3D
+	if room == null or not bool(room.encounter.get("staged_ambush", false)) or room_id != _current_room_id:
+		return false
+	for actor in get_room_encounter_enemies(room_id):
+		if actor.enemy_kind != "crt_lasher":
+			continue
+		actor.set_runtime_active(true)
+		if not bool(actor.enemy_data.get("narrative_stationary", false)):
+			return not actor.is_concealed_in_world() or str((actor.export_runtime_state().get("crt_power", {}) as Dictionary).get("phase", "")) == "boot"
+		actor.enemy_data.erase("narrative_stationary")
+		if actor.request_crt_wake():
+			_queue_runtime_autosave("staged_ambush_crt_wake")
+			return true
+		actor.enemy_data["narrative_stationary"] = true
+		return false
+	return false
+
+
+## 剧情解除自己的表演门闩；敌人数据随现有敌人快照存档，不增加世界状态字段。
+func set_room_staged_ambush_released(room_id: String, released: bool) -> bool:
+	var room := _room_by_id.get(room_id) as DungeonRoom3D
+	if room == null or not bool(room.encounter.get("staged_ambush", false)) or not released:
+		return false
+	if room_id == _current_room_id:
+		wake_staged_ambush_crt(room_id)
+	room.set_meta("staged_ambush_released", true)
+	for actor in get_room_encounter_enemies(room_id):
+		actor.enemy_data.erase("narrative_stationary")
+		if room_id == _current_room_id and is_instance_valid(player) and MonsterAIManager != null:
+			MonsterAIManager.set_hunt_target(actor, player, 5000)
+	_queue_runtime_autosave("staged_ambush_released")
+	return true
+
+
 func _spawn_room_enemies(room: DungeonRoom3D) -> bool:
 	if room == null:
 		return false
@@ -5755,7 +6205,12 @@ func _spawn_room_enemies_impl(room: DungeonRoom3D) -> bool:
 	#   · `cleared = true` 同时挡住 `_repair_hostile_room_progress` 的补刷路径
 	#     （它头一行就是 `room.cleared` 早退），所以这里不需要在那边再加分支。
 	#   · 不给钥匙奖励（spawn_key=false）：门策略已全放行，区域不产生战斗收益。
-	if room.authored_layout_peaceful:
+	#
+	# ⚠ 2026-12-07 起多一个例外：**本房显式摆了刷怪盒**。主线开场要把「三只背对门的
+	# 小僵尸 + 壁画下一台伪装电视」这种手摆敌人放进叙事固定关卡，那不是随机编成，
+	# 也不该被"和平区"整条挡掉。判据只认 `spawn_placements` 非空 —— 没摆盒子的和平区
+	# 房间（走廊、撤离房、商店）行为逐字不变。
+	if room.authored_layout_peaceful and room.spawn_placements.is_empty():
 		_alive_by_room[room.room_id] = 0
 		_room_wave_queues[room.room_id] = []
 		_mark_room_cleared(room, false)
@@ -5992,6 +6447,14 @@ func _collect_box_stage_entries(
 	geometry_prepared := false
 ) -> bool:
 	var placement := _box_placement_at(placements, instance_index)
+	if not placement.is_empty() and placement.has("anchor_node"):
+		var anchor := room.find_child(str(placement["anchor_node"]), true, false) as Node3D
+		if anchor == null:
+			push_error("[Dungeon3D] 找不到刷怪盒的场景锚点：%s:%s" % [room.room_id, placement["anchor_node"]])
+			placement = {}
+		else:
+			var local := room.to_local(anchor.global_position)
+			placement["box_center"] += Vector2(local.x, local.z)
 	if placement.is_empty():
 		if room.encounter.get("spawn_mode", "") == "preplaced":
 			_room_spawn_blocked[room.room_id] = true
@@ -6057,11 +6520,13 @@ func _collect_box_stage_entries(
 	var preplaced: bool = room.encounter.get("spawn_mode", "") == "preplaced"
 	if min_distance > 0.0 or preplaced:
 		# 授权域只解析一次；重试仅在冻结盒域内重新选位置，不重掷敌群。
-		var center := room.resolve_spawn_box_center_local(
-			placement["box_center"], placement["box_size"], total,
-			float(placement["box_rotation"]), float(box.get("min_spacing_m", 0.0)),
-			int(box.get("wall_recess_tiles", SpawnBoxCatalog.DEFAULT_WALL_RECESS_TILES)), geometry_prepared
-		)
+		var center: Vector2 = placement["box_center"]
+		if not bool(room.encounter.get("exact_roster", false)):
+			center = room.resolve_spawn_box_center_local(
+				center, placement["box_size"], total,
+				float(placement["box_rotation"]), float(box.get("min_spacing_m", 0.0)),
+				int(box.get("wall_recess_tiles", SpawnBoxCatalog.DEFAULT_WALL_RECESS_TILES)), geometry_prepared
+			)
 		var angle := deg_to_rad(float(placement["box_rotation"]))
 		for local_point in room._box_sample_points(center, (placement["box_size"] as Vector2) * 0.5, cos(angle), sin(angle), room._spawn_clearance()):
 			safe_candidates.append(room.to_global(local_point))
@@ -6098,7 +6563,8 @@ func _collect_box_stage_entries(
 			# 身份工厂可能预约精英并同步通知外部。下一普通盒不能跨过此边界复用。
 			if type_id == "elite" or type_id == "boss":
 				geometry_prepared = false
-			var config := _make_box_enemy(type_id, floor, floor_level, room)
+			var config := _monster_injector.generate_explicit_enemy(type_id, floor, floor_level) \
+				if bool(room.encounter.get("exact_roster", false)) else _make_box_enemy(type_id, floor, floor_level, room)
 			if config.is_empty():
 				if preplaced:
 					_room_spawn_blocked[room.room_id] = true
@@ -6108,6 +6574,13 @@ func _collect_box_stage_entries(
 			# `spawn_delay_sec` 是延迟键，非 0 的条目会被摘进 `_pending_delayed_spawns`。
 			config["spawn_position"] = point
 			config["spawn_index"] = cursor - 1
+			if placement.has("facing_deg"):
+				config["authored_facing_deg"] = float(placement["facing_deg"])
+			if bool(room.encounter.get("staged_ambush", false)):
+				if not bool(room.get_meta("staged_ambush_released", false)):
+					config["narrative_stationary"] = true
+				elif type_id == "crt_lasher":
+					config["crt_start_powered"] = true
 			if bool(item.get("crt_start_powered", false)):
 				config["crt_start_powered"] = true
 			if not config.has("persistent_id"):
@@ -6369,10 +6842,16 @@ func _uses_room_bound_spawn(config: Dictionary) -> bool:
 	return not bool(config.get("narrative_spawned", false)) or str(config.get("narrative_placement", "")) == "room_floor"
 
 
+func _configure_authored_enemy_entry(enemy: Enemy3D, room: DungeonRoom3D) -> void:
+	var guide := room.encounter.get("spawn_entry_guide", []) as Array
+	if guide.size() == 3:
+		enemy.set_authored_entry_guide(Vector3(float(guide[0]), float(guide[1]), float(guide[2])))
+
+
 func _repair_restored_enemy_room_position(enemy: Enemy3D, room: DungeonRoom3D) -> bool:
 	if not _uses_room_bound_spawn(enemy.enemy_data):
 		return false
-	if room.contains_world_position(enemy.global_position):
+	if room.contains_world_position(enemy.global_position) or room.is_in_authored_spawn_extension(enemy.global_position):
 		return false
 	var repaired := room.resolve_enemy_spawn_position(enemy.global_position)
 	if not repaired.is_finite():
@@ -6503,7 +6982,7 @@ func _apply_expedition_surplus(room: DungeonRoom3D, alive: int) -> int:
 func _commit_room_waves(room: DungeonRoom3D, waves: Array, geometry_prepared := false) -> bool:
 	if waves.is_empty():
 		return false
-	if not _room_enemy_hp_multipliers.has(room.room_id):
+	if not bool(room.encounter.get("exact_roster", false)) and not _room_enemy_hp_multipliers.has(room.room_id):
 		var extra: Array[Dictionary] = []
 		if _next_room_enemy_count > 0:
 			extra.assign(_monster_injector.generate_enemies({
@@ -6966,6 +7445,7 @@ func _prepare_revealed_hostile_room(room: DungeonRoom3D) -> bool:
 		room == null
 		or room.room_type not in HOSTILE_ROOM_TYPES
 		or room.require_entry_reachable_spawn
+		or bool(room.encounter.get("spawn_on_entry", false))
 		or _spawned_rooms.has(room.room_id)
 	):
 		return false
@@ -7357,12 +7837,15 @@ func _spawn_enemy_batch(room: DungeonRoom3D, enemy_configs: Array[Dictionary], a
 		# 这里只注入几何，不改任何 AI 决策：没声明 `blink`/`wander` 的怪一个字节都不变。
 		var room_half := room.get_dimensions() * 0.5
 		enemy.set_room_bounds(room.global_transform, room_half)
+		_configure_authored_enemy_entry(enemy, room)
 		if launch_target is Vector3 and launch_speed > 0.0 and launch_duration > 0.0:
 			enemy.apply_melee_knockback(
 				(launch_target as Vector3) - enemy.global_position,
 				launch_speed,
 				launch_duration
 			)
+		if spawn_data.has("authored_facing_deg"):
+			enemy.global_rotation.y = room.global_rotation.y + deg_to_rad(float(spawn_data["authored_facing_deg"]))
 		if str(spawn_data.get("boss_content_id", "")) == "boss_monitor002":
 			# Characters face local -Z; PI points toward world south (+Z).
 			enemy.global_rotation.y = PI
@@ -7380,6 +7863,9 @@ func _spawn_enemy_batch(room: DungeonRoom3D, enemy_configs: Array[Dictionary], a
 			spawned_combat += 1
 		var room_visible := room.is_streamed()
 		enemy.set_runtime_active(room.room_id == _current_room_id, room_visible)
+		if bool(room.encounter.get("lock_on_spawn", false)) and room.room_id == _current_room_id \
+				and is_instance_valid(player) and MonsterAIManager != null:
+			MonsterAIManager.set_hunt_target(enemy, player, 5000)
 		_configure_story_enemy(enemy)
 		if enemy.enemy_kind == "boss":
 			_show_boss_hud(enemy)
@@ -7406,6 +7892,8 @@ func _spawn_enemy_batch(room: DungeonRoom3D, enemy_configs: Array[Dictionary], a
 	# 真出了算清房的怪才算「本房打过仗」。延迟出怪的条目在到点那次重入本函数时
 	# 才真正上场，届时同样走这里记账 —— 所以这里只看**本次实到**的条数。
 	if spawned_combat > 0:
+		if not _room_combat_engaged.has(room.room_id) and room.room_id == _current_room_id and not _character_run_id.is_empty():
+			player.begin_character_combat_entry()
 		_room_combat_engaged[room.room_id] = true
 	return spawned_count + queued_total
 
@@ -7940,6 +8428,7 @@ func _on_split_requested(source: Enemy3D, child_kind: String, count: int) -> voi
 		spawn_data["persistent_id"] = "%s:split_%d:%d:%d" % [
 			room_id, Time.get_ticks_usec(), source.get_instance_id(), index
 		]
+		spawn_data["no_character_xp"] = true
 		configs.append(spawn_data)
 		# 子代落在死者的两侧而不是正中心：中心会被玩家的下一发子弹立刻清掉。
 		var angle := TAU * float(index) / float(maxi(1, spawn_count)) + PI * 0.5
@@ -8063,6 +8552,7 @@ func _on_summon_requested(source: Enemy3D, count: int) -> void:
 		var spawn_data := minion_data[index % minion_data.size()].duplicate(true)
 		spawn_data["spawn_index"] = index
 		spawn_data["persistent_id"] = "%s:summon_%d:%d:%d" % [source.room_id, Time.get_ticks_usec(), source.get_instance_id(), index]
+		spawn_data["no_character_xp"] = true
 		configs.append(spawn_data)
 		positions.append(source.global_position + Vector3(cos(index * TAU / reserved_count) * 1.8, 0, sin(index * TAU / reserved_count) * 1.8))
 	_reserve_room_spawn(source.room_id, configs, positions)
@@ -8137,6 +8627,10 @@ func _on_enemy_killed(enemy: Enemy3D, enemy_data: Dictionary) -> void:
 		_mark_room_boss_defeated(enemy.room_id)
 	if not _claim_enemy_departure(enemy):
 		return
+	var is_elite := bool(enemy_data.get("is_elite", false))
+	if (_counts_for_room_clear(enemy_data) or is_elite) and not bool(enemy_data.get("no_character_xp", false)) and not bool(enemy_data.get("boss_reinforcement_spawned", false)):
+		var rank := "boss" if enemy.enemy_kind == "boss" else ("elite" if is_elite else "normal")
+		_record_character_experience("kill", "%s:%s" % [enemy.room_id, enemy.get_persistent_id()], rank)
 	_kills += 1
 	last_killed_enemy_data = enemy_data.duplicate(true)
 	kill_recorded.emit()
@@ -9397,6 +9891,9 @@ func _create_ground_pickup(item: Dictionary) -> GroundLootPickup3D:
 		pickup = GROUND_LOOT_SCRIPT.new() as GroundLootPickup3D
 		pickup.pickup_requested.connect(_on_ground_loot_requested)
 	pickup.configure(item, ItemModelFactory3D.get_item_color(item))
+	# 武器规范化会删宿主字段；所有创建入口（含读档）都必须保留地面拾取策略。
+	if bool(item.get("narrative_auto_equip", false)) and str(item.get("type", "")) == "weapon":
+		pickup.item_data["narrative_auto_equip"] = true
 	return pickup
 
 
@@ -9488,11 +9985,6 @@ func _spawn_loot_items(
 		if pickup == null:
 			# Sink以成功前缀记账；失败就停，不能跳过中间项而误记后续成功。
 			break
-		var narrative_auto_equip := bool(item.get("narrative_auto_equip", false))
-		# `GroundLootPickup3D.configure()` 会规范化武器实例；剧情标记必须显式
-		# 回写到规范化字典，确保它随地面实体和运行时快照继续存在。
-		if narrative_auto_equip and str(item.get("type", "")) == "weapon":
-			pickup.item_data["narrative_auto_equip"] = true
 		pickup.set_pickup_grace_seconds(pickup_grace_seconds)
 		var landing_position := world_position
 		if chest_arc:
@@ -10524,6 +11016,8 @@ func _mark_room_cleared(room: DungeonRoom3D, _spawn_key: bool) -> void:
 	_cancel_room_wave_intermission(room.room_id)
 	_update_wave_hud(room.room_id)
 	if not was_cleared:
+		if _room_had_combat(room.room_id):
+			_record_character_experience("clear", room.room_id, "combat")
 		player.on_fate_room_cleared(room.room_id)
 		room_cleared.emit(room)
 		_emit_flow_bark(room.room_id, "clear")
@@ -11095,6 +11589,10 @@ func _show_door_fate_choices(source := "", pickup_id := "", metadata: Dictionary
 		offer = FATE_ECONOMY_SERVICE_SCRIPT.ensure_common_offer(offer, allowed, run_seed, pickup_id)
 	if offer.is_empty():
 		return false
+	var instance := player.get_equipped_weapon_instance()
+	if instance != null and instance.uses_fate_talents():
+		for index in offer.size():
+			offer[index] = WeaponTalentTree.project_card(offer[index])
 	_fate_offer_source = source
 	_fate_offer_pickup_id = pickup_id
 	_door_fate_choices.clear()
@@ -11662,6 +12160,11 @@ func _get_fate_target_preview(card: FateCard) -> String:
 	if card.scope != FateCard.Scope.WEAPON:
 		return FateCard.scope_target_text(card.scope)
 	var target := FateCardGameBridge.get_target_summary(card)
+	if bool(target.get("fate_talent_enabled", false)):
+		var state := target.get("fate_talent", {}) as Dictionary
+		return "%s #%s\n已购 %d 张 · 每 5 张解锁路线" % [
+			target.get("display_name", "枪械"), target.get("instance_suffix", ""), int(state.get("card_count", 0)),
+		]
 	var used := int(target.get("fate_slot_used", 0))
 	var capacity := int(target.get("fate_slot_capacity", 0))
 	if capacity > 0 and used >= capacity:
@@ -11840,9 +12343,12 @@ func _get_fate_choice_text(card: FateCard) -> String:
 		var instance_tail := str(target.get("weapon_instance_id", "")).right(6).to_upper()
 		var used := int(target.get("fate_slot_used", 0))
 		var capacity := int(target.get("fate_slot_capacity", 0))
-		target_text = "当前枪 #%s · 下一槽 %d/%d\n永久刻印，不可逆" % [
-			instance_tail, mini(used + 1, capacity), capacity,
-		]
+		if bool(target.get("fate_talent_enabled", false)):
+			target_text = _get_fate_target_preview(card)
+		else:
+			target_text = "当前枪 #%s · 下一槽 %d/%d\n永久刻印，不可逆" % [
+				instance_tail, mini(used + 1, capacity), capacity,
+			]
 	return "%s\n[%s · %s] %s\n%s\n\n%s" % [
 		FateCard.scope_display_name(card.scope),
 		FateCard.rarity_name(card.card_rarity), FateCard.type_name(card.card_type),
@@ -11885,8 +12391,10 @@ func _purchase_fate_card(choice_index: int) -> void:
 	var tutorial_offer_id := _fate_door_offer_id
 	var tutorial_generation := int((_fate_tutorial.call("get_snapshot") as Dictionary).get("generation", -1)) if is_instance_valid(_fate_tutorial) else -1
 	var card := _door_fate_choices[choice_index]
-	var target_id := str(FateCardGameBridge.get_target_summary(card).get("weapon_instance_id", ""))
-	if card.scope == FateCard.Scope.WEAPON:
+	var target := FateCardGameBridge.get_target_summary(card)
+	var target_id := str(target.get("weapon_instance_id", ""))
+	var is_talent_card := bool(target.get("fate_talent_enabled", false))
+	if card.scope == FateCard.Scope.WEAPON and not is_talent_card:
 		var confirm: Control = load("res://src/ui/weapon_build/FateIrreversibleConfirm.gd").new()
 		confirm.set("weapon_instance_id", target_id)
 		_fate_confirm = confirm
@@ -11912,9 +12420,8 @@ func _purchase_fate_card(choice_index: int) -> void:
 		return
 	var button := _fate_choice_button(choice_index)
 	var from_rect := button.get_global_rect() if is_instance_valid(button) else Rect2()
-	if card.occupies_weapon_slot() and is_instance_valid(board):
+	if card.occupies_weapon_slot() and not is_talent_card and is_instance_valid(board):
 		board.call("refresh_from_owner")
-		var target := FateCardGameBridge.get_target_summary(card)
 		board.call("set_pending_install", int(target.get("fate_slot_used", 0)) + 1)
 	var result := await FateCardGameBridge.apply_card_with_source_selection(card, overlay)
 	# 退款不依赖视图仍存在：来源取消和异常退场都必须先归还金币。
@@ -11945,11 +12452,15 @@ func _purchase_fate_card(choice_index: int) -> void:
 	_refresh_door_fate_prices()
 	_play_fate_balance_spend_feedback(price)
 	if is_instance_valid(board):
-		if card.occupies_weapon_slot():
+		if is_talent_card:
+			board.call("refresh_from_owner")
+		elif card.occupies_weapon_slot():
 			await board.call("play_card_install", card, int(result.get("slot_index", 0)), from_rect)
 		else:
 			await board.call("play_scope_feedback", card)
 	_finish_fate_purchase_ui(overlay)
+	if bool(result.get("talent_pending", false)):
+		call_deferred("_maybe_open_weapon_talent_choice")
 
 
 func _finish_fate_purchase_ui(overlay: Control) -> void:
@@ -11967,6 +12478,8 @@ func _is_weapon_fate_target_full(card: FateCard) -> bool:
 	if card == null or card.scope != FateCard.Scope.WEAPON:
 		return false
 	var target := FateCardGameBridge.get_target_summary(card)
+	if bool(target.get("fate_talent_enabled", false)):
+		return WeaponTalentTree.add_card(target.get("fate_talent", {}) as Dictionary).is_empty()
 	var capacity := int(target.get("fate_slot_capacity", 0))
 	return capacity > 0 and int(target.get("fate_slot_used", 0)) >= capacity
 
@@ -11975,6 +12488,10 @@ func _is_weapon_fate_target_full(card: FateCard) -> bool:
 ##
 ## 2026-11-20 定价口径：同稀有度同价，不因来源房、参考收益、门序号、种子、
 ## 卡片特判封顶或当前余额而变化。正/逆位同价（售价只看稀有度，不看方位）。
+func _fate_target_block_text(card: FateCard) -> String:
+	return "请先确认天赋" if bool(FateCardGameBridge.get_target_summary(card).get("fate_talent_enabled", false)) else "命运槽已满"
+
+
 func _fate_fixed_price(card: FateCard) -> int:
 	if card == null:
 		return 0
@@ -12083,7 +12600,7 @@ func _report_fate_block(choice_index: int, block_reason: String) -> void:
 		"purchased":
 			status_label.text = "%s 已购买 · 同一次门后不能重复购买" % card_name
 		"slot_full":
-			status_label.text = "%s：目标枪命运槽已满，无法购买" % card_name
+			status_label.text = "%s · %s" % [card_name, _fate_target_block_text(card)]
 		"insufficient":
 			status_label.text = "%s 需要 %d 金币，当前只有 %d 金币" % [
 				card_name, _fate_price(card), GameManager.currency,
@@ -12293,7 +12810,7 @@ func _refresh_door_fate_prices() -> void:
 					label.text = "已购买"
 					label.add_theme_color_override("font_color", FATE_PURCHASED_TEXT_COLOR)
 				"slot_full":
-					label.text = "命运槽已满"
+					label.text = _fate_target_block_text(card)
 					label.add_theme_color_override("font_color", Color(1.0, 0.44, 0.34))
 				"insufficient":
 					# 主人 2026-10-19：卡下只写价格，不写「还差 M」。
@@ -12306,7 +12823,7 @@ func _refresh_door_fate_prices() -> void:
 					label.text = "◈ %d 金币" % _fate_price(card)
 					label.add_theme_color_override("font_color", _rarity_color(card.card_rarity))
 		if is_instance_valid(label):
-			label.text = "已购买" if purchased else ("命运槽已满" if block_reason == "slot_full" else "购买  %d" % _fate_price(card))
+			label.text = "已购买" if purchased else (_fate_target_block_text(card) if block_reason == "slot_full" else "购买  %d" % _fate_price(card))
 			label.add_theme_color_override("font_color", UIPalette.PRISM_INK)
 		var purchase := button.get_meta("tarot_purchase_button") as Button if button.has_meta("tarot_purchase_button") else null
 		if is_instance_valid(purchase):
@@ -12897,6 +13414,7 @@ func _restore_room_runtime_state(room_id: String) -> void:
 			# 这正是"只有读档之后才会再次出现"的那类间歇性 bug。
 			var restore_half := room.get_dimensions() * 0.5
 			enemy.set_room_bounds(room.global_transform, restore_half)
+			_configure_authored_enemy_entry(enemy, room)
 			enemy.configure_from_enemy_data(enemy_data)
 			if bool(enemy_data.get("chest_mimic", false)):
 				enemy.set_meta("chest_mimic", true)
@@ -14709,20 +15227,29 @@ func _finish_run(success: bool) -> void:
 		_run_loot = _collect_extracted_items(false)
 	if not test_mode:
 		var transaction_id := _get_run_settlement_transaction_id(success)
+		var return_checkpoint := _build_settlement_return_checkpoint()
+		var extracted := _run_loot.duplicate(true) if success else []
+		if success:
+			var equipped_ids: Array[String] = []
+			for item: Dictionary in return_checkpoint["equipped_weapon_items"]:
+				if not item.is_empty():
+					equipped_ids.append(str(item.get("weapon_instance_id", "")))
+			extracted = extracted.filter(func(item: Dictionary) -> bool:
+				return str(item.get("weapon_instance_id", "")) not in equipped_ids)
 		var settlement_request := {
 			"transaction_id": transaction_id,
 			"success": success,
 			"kills": _kills,
 			"extraction_points": _run_value if success else 0,
-			"extraction_loot": _run_loot if success else [],
+			"extraction_loot": extracted,
 			"insurance_saved": settlement.get("insurance_saved", []) if not success else [],
-			"return_checkpoint": _build_settlement_return_checkpoint(),
+			"return_checkpoint": return_checkpoint,
 		}
 		# 塔楼死亡不带这个键：`commit_run_settlement` 只有在键存在时才替换救援暂存，
 		# 这样一次还没开箱的远征救援不会被塔楼死亡顺手清空。
 		if not success and has_method("is_expedition") and bool(call("is_expedition")):
 			settlement_request["rescue_items"] = rescue_items
-		var commit := BaseManager.commit_run_settlement(settlement_request) as Dictionary
+		var commit := _commit_settlement_with_progression(settlement_request, "extraction" if success else "death")
 		if _absorb_duplicate_settlement(commit):
 			# 本次行动已经结算过：内存里刚做的那套改动必须整体撤销，
 			# 否则玩家会看到「行动失败」而档案其实是上一套结果。
@@ -14750,6 +15277,7 @@ func _finish_run(success: bool) -> void:
 		"loot": _run_loot.duplicate(true), "seed": run_seed,
 		"theme_id": gameplay_theme.theme_id, "settlement": settlement,
 		"inventory_capacity": _inventory.get_capacity(), "insurance_capacity": _insurance.get_max_slots(),
+		"character_xp": _settled_character_xp,
 	}
 	# 终局已提交：返航窗口内玩家输入被锁、站着挨打，残留拦截怪能把他拖死，
 	# 从而在已写盘的结果之上再叠一次死亡结算（或作废后以 hp=0 卡住）。
@@ -14759,6 +15287,7 @@ func _finish_run(success: bool) -> void:
 		status_label.text = "撤离成功 · %d 击杀 · %d件物资" % [_kills, _run_loot.size()]
 	else:
 		status_label.text = "行动失败 · 按原规则结算未保险物资"
+	status_label.text += _character_settlement_suffix()
 	run_completed.emit(success, summary)
 	if not test_mode:
 		await get_tree().create_timer(0.18 if not success else 1.6).timeout
@@ -14776,6 +15305,8 @@ func _return_to_scene_after_settlement(entry_request_id: int) -> void:
 
 
 func _get_run_settlement_transaction_id(_success: bool) -> String:
+	if not _character_run_id.is_empty():
+		return CHARACTER_PROFILE.settlement_id(_character_run_id)
 	# 一次行动共用一个结算事务 ID —— 成功与死亡必须撞同一个 ID，幂等才成立。
 	# 原先按 run_success / run_death 生成两个 ID，`commit_run_settlement` 的
 	# completed_transaction_ids 去重就形同虚设，同一次行动能被真写盘两次。
@@ -14804,8 +15335,32 @@ func _hold_player_after_settlement() -> void:
 		player.hold_post_settlement_invulnerability()
 
 
-func _build_settlement_return_checkpoint() -> Dictionary:
-	return {}
+func _build_settlement_return_checkpoint(include_insurance := false) -> Dictionary:
+	var weapon_items: Array[Dictionary] = []
+	for slot_index in range(2):
+		var item := player.get_equipped_weapon_item_for_slot(slot_index)
+		weapon_items.append(item if _is_retained_firearm(item) else {})
+	var snapshot := {
+		EQUIPPED_FIREARM_CARRY_KEY: true,
+		"scope": "base",
+		"runtime_map_id": "",
+		"current_room_id": "facility" if _room_by_id.has("facility") or not get_runtime_map_id().is_empty() else "start",
+		"current_floor_index": 1,
+		"equipped_weapon_items": weapon_items,
+		"active_weapon_slot": player.get_active_weapon_slot(),
+		"weapon_holstered": player.weapon_holstered,
+	}
+	if include_insurance:
+		snapshot["insurance_slots"] = _insurance.get_slots_snapshot()
+		snapshot["insurance_capacity"] = _insurance.get_max_slots()
+	return RUN_PERSISTENCE_SERVICE.finalize_runtime_snapshot(snapshot)
+
+
+func _is_retained_firearm(item: Dictionary) -> bool:
+	if str(item.get("type", "")) != "weapon":
+		return false
+	var definition := ItemRegistry.get_instance().get_item(str(item.get("weapon_content_id", item.get("id", ""))))
+	return str(definition.get("subtype", item.get("subtype", ""))) == "gun_body"
 
 
 # —— 战败归航救援暂存（BASE-RESCUE，2026-11-08 业主设计）——
@@ -14846,31 +15401,16 @@ func _plan_rescue_items(inventory_snapshot: Array) -> Array:
 	var insured := _insured_item_keys()
 	var candidates: Array = []
 	var seen := {}
-	# —— 装备槽是运行态的第一权威，先收集 ——
-	#
-	# 业主口径（2026-11-09）：「回收物品里如果是武器，应该是原来那把」。
-	# 一把枪的"原来那把"= 死亡那一刻**手上那个实例**：`weapon_instance_id`、
-	# `fate_upgrades`（星命运刻印）、`assembly_snapshot`（配件/弹种）都在它的物品字典里。
-	#
-	# 为什么必须先装备槽、再背包：背包里可能留着一份同实例的**旧字典**
-	# （读档/回滚/交易事务在别处失败后还原过快照，槽位字典与运行实例会短暂不同步）。
-	# 按"先到先得"去重的话，那份旧字典会把装备槽的权威版本顶掉 ——
-	# 表现成"箱子里是同一把枪，但命运卡没了"。先收装备槽，旧副本自然被去重挡掉。
-	var live_weapons := {}
-	var equipped_items: Array = []
-	if player != null and is_instance_valid(player) and player.has_method("get_equipped_weapon_item_for_slot"):
-		for slot_index in range(2):
-			var weapon: Dictionary = player.call("get_equipped_weapon_item_for_slot", slot_index) as Dictionary
-			if weapon.is_empty() or _is_insured_item(weapon, insured):
-				continue
-			var weapon_identity := _rescue_item_identity(weapon)
-			if not weapon_identity.is_empty():
-				live_weapons[weapon_identity] = weapon
-				if seen.has(weapon_identity):
-					continue
-				seen[weapon_identity] = true
-			equipped_items.append({"item": weapon, "count": 1})
-	candidates.append_array(equipped_items)
+	# 主副枪已直接返还。预先登记实例身份，背包中的陈旧副本也不能进救援箱。
+	for slot_index in range(2):
+		var weapon := player.get_equipped_weapon_item_for_slot(slot_index)
+		var identity := _rescue_item_identity(weapon)
+		if weapon.is_empty() or _is_insured_item(weapon, insured) or seen.has(identity):
+			continue
+		if not identity.is_empty():
+			seen[identity] = true
+		if not _is_retained_firearm(weapon):
+			candidates.append({"item": weapon, "count": 1})
 	for slot_value in inventory_snapshot:
 		if not slot_value is Dictionary:
 			continue
@@ -14883,9 +15423,6 @@ func _plan_rescue_items(inventory_snapshot: Array) -> Array:
 			if seen.has(identity):
 				continue
 			seen[identity] = true
-			# 背包里的字典如果是已装备实例的陈旧副本，换成装备槽那份。
-			if live_weapons.has(identity):
-				item = (live_weapons[identity] as Dictionary).duplicate(true)
 		candidates.append({"item": item, "count": maxi(1, int(slot.get("count", 1)))})
 	if player != null and is_instance_valid(player):
 		if player.has_method("get_equipped_backpack_item"):
@@ -15228,7 +15765,7 @@ func _refresh_battery_time_label(flashlight: Node) -> void:
 	var total := maxi(1, int(ceil(secs - 1.0e-7)))
 	var mm := total / 60
 	var ss := total % 60
-	_hud_battery_time_label.text = "%02d:%02d" % [mm, ss]
+	_hud_battery_time_label.text = ("%02d:%02d" % [mm, ss]) + flashlight.get_talent_battery_readout()
 
 
 func _apply_battery_fill_color(tier: int, ratio: float) -> void:
@@ -15246,9 +15783,11 @@ func _apply_battery_fill_color(tier: int, ratio: float) -> void:
 			color = Color(0.96, 0.30, 0.18)
 		_:
 			color = Color(0.86, 0.20, 0.18)
+	if ratio <= 0.30 and ratio > 0.0 and player.character_talent("battery_warning") > 0.0:
+		color = Color("#ffeb8a").lerp(Color("#ff6d31"), (sin(Time.get_ticks_msec() * 0.009) + 1.0) * 0.5)
 	# 实时余量按三等分决定格数，不等待内部 2% 电量步长。
 	var active_cells := maxi(1, int(ceil(ratio * _hud_battery_cells.size() - 1.0e-9))) if ratio > 0.0 else 0
-	if tier == _last_battery_tier and _hud_battery_cell_prev_filled.size() == _hud_battery_cells.size() and _hud_battery_cell_prev_filled.count(true) == active_cells:
+	if player.character_talent("battery_warning") <= 0.0 and tier == _last_battery_tier and _hud_battery_cell_prev_filled.size() == _hud_battery_cells.size() and _hud_battery_cell_prev_filled.count(true) == active_cells:
 		return
 	while _hud_battery_cell_prev_filled.size() < _hud_battery_cells.size():
 		_hud_battery_cell_prev_filled.append(false)
@@ -15311,7 +15850,8 @@ func _on_flashlight_state_changed(state_id: String, context: Dictionary) -> void
 				AudioManager.play_sfx("flashlight_depleted")
 		"restored":
 			if status_label != null:
-				var pct := int(round(float(context.get("amount", 0.0)) * 100.0))
+				var amount_field := "actual_amount" if player.character_talent("battery_receipt") > 0.0 else "amount"
+				var pct := int(round(float(context.get(amount_field, 0.0)) * 100.0))
 				status_label.text = "电量 +%d%%" % pct
 			if AudioManager != null:
 				AudioManager.play_sfx("flashlight_charge_up")

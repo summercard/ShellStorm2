@@ -141,6 +141,10 @@ func get_character_progression_record() -> Dictionary:
 	return _character_progression_record.duplicate(true)
 
 
+func replace_character_progression_record(record: Dictionary) -> void:
+	_character_progression_record = record.duplicate(true)
+
+
 func _to_dict() -> Dictionary:
 	var payload := {
 		"save_version": SAVE_VERSION,

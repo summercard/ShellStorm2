@@ -97,10 +97,13 @@
       "feature_id": "WEAPON-COMBAT",
       "owner": "Combat3D",
       "design_docs": [
+        "docs/v0.1/design/枪械命运天赋树设计.md",
         "docs/v0.1/design/战斗奖励与物品流转设计.md",
         "docs/v0.1/04_技术施工_战斗与局内成长.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-07_weapon_gdd_followup.md",
+        "docs/v0.1/development/2026-12-07_weapon_fate_talent_tree.md",
         "docs/v0.1/development/history/04_战斗与局内成长_历史记录.md",
         "docs/v0.1/development/2026-09-24_design_contract_backfill.md",
         "docs/v0.1/development/2026-10-19_bullet_module_manual_swap_lock.md",
@@ -112,6 +115,9 @@
         "docs/v0.1/development/2026-11-17_weapon_link_aftercare.md"
       ],
       "verification": [
+        {"kind": "scene", "id": "verify_weapon_talent_tree", "suite": "core"},
+        {"kind": "scene", "id": "verify_weapon_talent_terminals", "suite": "core"},
+        {"kind": "scene", "id": "verify_weapon_talent_encounters", "suite": "manual"},
         {
           "kind": "scene",
           "id": "verify_pistol_fate_capacity",
@@ -188,15 +194,18 @@
       "feature_id": "WEAPON-OWNERSHIP",
       "owner": "EquipmentTransactionService",
       "design_docs": [
+        "docs/v0.1/design/枪械命运天赋树设计.md",
         "docs/v0.1/design/战斗奖励与物品流转设计.md",
         "docs/v0.1/04_技术施工_战斗与局内成长.md",
         "docs/v0.1/09_技术施工_存档结算与复活.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-07_weapon_fate_talent_tree.md",
         "docs/v0.1/development/2026-09-23_p1_architecture_and_transaction_repair.md",
         "docs/v0.1/development/2026-09-24_combat_economy_handoff.md"
       ],
       "verification": [
+        {"kind": "scene", "id": "verify_weapon_talent_return", "suite": "manual"},
         {
           "kind": "scene",
           "id": "verify_equipment_transaction_service"
@@ -240,11 +249,14 @@
       "feature_id": "FATE-RULES",
       "owner": "FateCardEngine",
       "design_docs": [
+        "docs/v0.1/design/枪械命运天赋树设计.md",
         "docs/v0.1/design/命运卡六关投放设计.md",
         "docs/v0.1/14_技术施工_命运塔罗牌组.md",
         "docs/v0.1/04_技术施工_战斗与局内成长.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-07_weapon_gdd_followup.md",
+        "docs/v0.1/development/2026-12-07_weapon_fate_talent_tree.md",
         "docs/v0.1/development/history/04_战斗与局内成长_历史记录.md",
         "docs/v0.1/development/2026-10-08_fate_runtime_completion.md",
         "docs/v0.1/development/2026-10-08_fate_persistence_completion.md",
@@ -260,6 +272,7 @@
         "docs/v0.1/development/2026-11-20_expedition_purchase_layout.md"
       ],
       "verification": [
+        {"kind": "scene", "id": "verify_weapon_talent_tree", "suite": "core"},
         {
           "kind": "command",
           "path": "scripts/run_expedition_layout_qa.py",
@@ -386,9 +399,11 @@
     },
     {
       "feature_id": "WORLD-PLAN",
-      "owner": "FloorPlanGenerator",
+      "owner": "FloorPlanGenerator 持有生成层，TowerDescent3D 装配手作区域，Dungeon3D 持有房间运行态",
       "design_docs": [
         "docs/v0.1/design/远征关卡01设计.md",
+        "docs/v0.1/design/主线开场重制_99F至98F.md",
+        "docs/v0.1/design/97F北向电缆支路手摆布怪设计.md",
         "docs/v0.1/design/远征关卡00设计.md",
         "docs/v0.1/05_技术施工_关卡生成与爬楼.md",
         "docs/v0.1/05.1_关卡区块设计.md",
@@ -398,6 +413,7 @@
         "docs/v0.1/design/远征墙高与场景资产路由规范.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-07_main_story_prologue_rebuild.md",
         "docs/v0.1/development/2026-11-30_expedition_doorway_camera.md",
         "docs/v0.1/development/2026-11-30_expedition00.md",
         "docs/v0.1/development/2026-12-01_expedition00_crt_enemies.md",
@@ -420,6 +436,12 @@
         "docs/v0.1/development/2026-11-26_expedition_wall_height_contract.md"
       ],
       "verification": [
+        {
+          "kind": "scene",
+          "id": "verify_floor97_access",
+          "suite": "core",
+          "requires": "Autoload 前隔离；使用真实手作附楼与原房间状态，分开核对实体编成、裂口穿越与内存续档。"
+        },
         {
           "kind": "scene",
           "id": "verify_expedition_fixed_opening",
@@ -1456,6 +1478,7 @@
         "docs/v0.1/09_技术施工_存档结算与复活.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-07_weapon_fate_talent_tree.md",
         "docs/v0.1/development/2026-11-26_cyber_void_fatal_design.md",
         "docs/v0.1/development/2026-09-12_e05_e06_run_settlement_transaction.md",
         "docs/v0.1/development/2026-09-23_p1_architecture_and_transaction_repair.md",
@@ -1463,6 +1486,7 @@
         "docs/v0.1/development/2026-11-02_feedback_revision.md"
       ],
       "verification": [
+        {"kind": "scene", "id": "verify_weapon_talent_return", "suite": "manual"},
         {
           "kind": "scene",
           "id": "verify_run_settlement_transaction"
@@ -1497,8 +1521,9 @@
     },
     {
       "feature_id": "NARRATIVE-TRIGGER",
-      "owner": "NarrativeDirector3D；MainStoryChapter3D只判条件与接线，永久事实BaseManager",
+      "owner": "NarrativeDirector3D 编排和收口；MainStoryChapter3D/MainStoryPrologue3D 判条件并协调实体；BaseManager 持有永久事实",
       "design_docs": [
+        "docs/v0.1/design/主线开场重制_99F至98F.md",
         "docs/v0.1/design/主线剧情3.1至3.3与四钥匙设计.md",
         "docs/v0.1/design/主线剧情节点表.md",
         "docs/v0.1/design/主线剧情剧本.md",
@@ -1506,6 +1531,7 @@
         "docs/v0.1/design/关卡进入与冷启动预热设计.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-07_main_story_prologue_rebuild.md",
         "docs/v0.1/development/2026-11-20_enemy_narrative_hold.md",
         "docs/v0.1/development/CHANGELOG.md",
         "docs/v0.1/development/2026-10-12_main_story_documentation.md",
@@ -1520,6 +1546,12 @@
         "docs/v0.1/development/2026-11-17_weapon_link_aftercare.md"
       ],
       "verification": [
+        {
+          "kind": "scene",
+          "id": "verify_main_story_prologue",
+          "suite": "core",
+          "requires": "Autoload 前隔离；正式复位、真实导演与实体；无头不解码 OGV，不代签镜头。"
+        },
         {
           "kind": "scene",
           "id": "verify_enemy_narrative_hold",
@@ -1798,12 +1830,16 @@
       "feature_id": "UI-HUD",
       "owner": "HUDPresenter3D",
       "design_docs": [
+        "docs/v0.1/design/枪械命运天赋树设计.md",
         "docs/v0.1/design/对话与战斗信息呈现设计.md",
         "docs/v0.1/04_技术施工_战斗与局内成长.md",
         "docs/v0.1/design/UI与UX全局设计及全界面清单.md",
         "docs/v0.1/design/UI风格规范_棱镜线框.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-07_weapon_talent_interface.md",
+        "docs/v0.1/development/2026-12-07_weapon_gdd_followup.md",
+        "docs/v0.1/development/2026-12-07_weapon_fate_talent_tree.md",
         "docs/v0.1/development/2026-11-22_cursor_crosshair_handoff.md",
         "docs/v0.1/development/history/04_战斗与局内成长_历史记录.md",
         "docs/v0.1/development/2026-09-23_p2_media_and_traceability_repair.md",
@@ -1811,6 +1847,7 @@
         "docs/v0.1/development/2026-11-16_weapon_hologram_ui.md"
       ],
       "verification": [
+        {"kind": "scene", "id": "verify_weapon_talent_tree", "suite": "core"},
         {
           "kind": "scene",
           "id": "verify_cursor_crosshair_flow",
@@ -2465,28 +2502,33 @@
         "docs/v0.1/design/经验与天赋系统设计.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-07_progression_completion.md",
         "docs/v0.1/development/CHANGELOG.md"
       ],
       "verification": [
         {"kind": "scene", "id": "verify_progression_domain", "suite": "core"},
         {"kind": "scene", "id": "verify_progression_save_transactions", "suite": "core"},
+        {"kind": "scene", "id": "verify_progression_gameplay_integration", "suite": "manual"},
         {"kind": "command", "path": "scripts/run_progression_domain_qa.py", "args": []},
         {"kind": "command", "path": "scripts/check_domain_boundaries.py", "args": ["--self-test"]}
       ],
-      "status": "development"
+      "status": "partial"
     },
     {
       "feature_id": "SPECIAL-ITEMS",
       "owner": "SpecialItemController3D (action uses) / SpecialItemWorld3D (effects) / BaseManager (loadout)",
       "design_docs": [
+        "docs/v0.1/design/枪械命运天赋树设计.md",
         "docs/v0.1/design/特殊道具系统设计.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-07_weapon_fate_talent_tree.md",
         "docs/v0.1/development/CHANGELOG.md",
         "docs/v0.1/development/2026-12-03_special_skill_loadout.md",
         "docs/v0.1/development/2026-11-03_special_items.md"
       ],
       "verification": [
+        {"kind": "scene", "id": "verify_weapon_talent_tree", "suite": "core"},
         {
           "kind": "scene",
           "id": "verify_special_items_system"

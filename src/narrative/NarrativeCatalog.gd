@@ -11,6 +11,17 @@ extends RefCounted
 ## asset_manifest.json）。规则见 docs/v0.1/08_技术施工_剧情触发.md §3.2。
 
 const ROOT := "res://data/narrative/"
+const RETIRED := [
+	"nar_tower_opening_01_wake", "nar_tower_opening_02_zombies",
+	"nar_tower_opening_02_lobby", "nar_tower_opening_02_1_find_owner",
+	"nar_tower_opening_02_5_stairwell_blackout", "nar_tower_opening_03_base_dark",
+	"nar_main_031_green_briefing",
+]
+const TOWER_PROLOGUE := [
+	"nar_main_000_mask_wake", "nar_main_001_green_call", "nar_main_002_green_talk",
+	"nar_main_003_east_gate", "nar_main_004_lobby_trap",
+	"nar_tower_opening_02_3_aftershock", "nar_tower_opening_02_2_outside_boom",
+]
 
 ## id → 相对 res:// 的剧本路径。新增剧本必须同时登记在本表，
 ## 否则 `has_id()` 为假、加载器直接拒绝（不静默兜底）。
@@ -19,6 +30,21 @@ const ENTRIES := {
 	"nar_tutorial_fate_open_01": ROOT + "nar_tutorial_fate_open_01.json",
 	"nar_tutorial_fate_assembled_01": ROOT + "nar_tutorial_fate_assembled_01.json",
 	"nar_tutorial_run_vending_01": ROOT + "nar_tutorial_run_vending_01.json",
+	# —— 主线开场（2026-12-07 重制）：从 99F 基地二楼醒来 → 98F 门厅 ——
+	# P1 面罩唤醒。manual：由 `MainStoryPrologue3D` 在「全新档第一次进场」时 play，
+	# 不挂在 `gameplay_started` 上 —— 旧档也会发那个事件，挂了就会给老玩家重播开场。
+	"nar_main_000_mask_wake": ROOT + "nar_main_000_mask_wake.json",
+	# P2 二楼窗前：床头灯亮 + 绿苔从一楼喊人（位置触发，只认走到窗前）。
+	"nar_main_001_green_call": ROOT + "nar_main_001_green_call.json",
+	# P3 一楼对话 + 主人留下的豌豆手枪落地与拾取。
+	"nar_main_002_green_talk": ROOT + "nar_main_002_green_talk.json",
+	# P4 东门告别：绿苔把「找主人」这件事正式交出去。
+	"nar_main_003_east_gate": ROOT + "nar_main_003_east_gate.json",
+	# P5 98F 门厅：三只背对门的小僵尸 + 壁画下伪装成电视的甩线怪，说完「你好」四只一起翻脸。
+	"nar_main_004_lobby_trap": ROOT + "nar_main_004_lobby_trap.json",
+	# —— 以下六段为**已作废**的旧开场（2026-12-07 由 P1—P5 取代）——
+	# 文件与登记都保留：旧档 `narrative_history` 里存着这些 id，删登记会让读档解析失败。
+	# 它们的 trigger 已统一改成 manual 且没有任何调用方 arm ⇒ 永不自动播放。
 	# 开场第一段：新游戏在 98F 主人的办公室（区块00 最深房间）醒来。
 	"nar_tower_opening_01_wake": ROOT + "nar_tower_opening_01_wake.json",
 	# 开场第二段：走进会议室（区块00 的下一间）时触发。
@@ -55,6 +81,14 @@ const ENTRIES := {
 	# 远征入场仪式 B：环场碎片向内收束，最后一拍凝实角色。
 	"nar_expedition_entry_hologram_materialize": ROOT + "nar_expedition_entry_hologram_materialize.json",
 }
+
+
+static func is_retired(narrative_id: String) -> bool:
+	return narrative_id in RETIRED
+
+
+static func is_tower_prologue(narrative_id: String) -> bool:
+	return narrative_id in TOWER_PROLOGUE
 
 
 static func has_id(narrative_id: String) -> bool:

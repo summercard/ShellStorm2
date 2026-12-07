@@ -1,0 +1,24 @@
+{
+  "schema": "shellstorm2.battle.spawn_box",
+  "schema_version": 1,
+  "box_id": "box_prologue_crt_single",
+  "note": "单台伪装电视（2×2 m 小盒）。`crt_start_powered=false` ⇒ 出生就是关机形态，玩家靠近 5 m 由 CRT 自身 off→boot 开机；剧情也可显式 `request_crt_wake()`。",
+  "shape": "box",
+  "size_m": [
+    2.0,
+    3.0,
+    2.0
+  ],
+  "spawns": [
+    {
+      "type": "crt_lasher",
+      "count": 1,
+      "delay_sec": 0.0,
+      "crt_start_powered": false
+    }
+  ],
+  "placement_policy": {
+    "min_spacing_m": 1.6,
+    "wall_recess_tiles": 0
+  }
+}

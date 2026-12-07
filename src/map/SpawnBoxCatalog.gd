@@ -94,6 +94,30 @@ const ENTRIES := {
 	# 桥心压制：10×14 m（大盒②，桥房专属），小僵尸×8 → 1s 胖子僵尸×4 → 2s 警察×4（共 16 只）。
 	"box_bridge_center": ROOT + "box_bridge_center.json",
 	# =========================================================================
+	# 主线开场（2026-12-07）· 98F/97F 手作敌群盒
+	#
+	# 这七个盒子只服务「主线开场重制」那一条线：98F 区块00 四房与 97F 长廊。
+	# 与塔楼通用盒的区别是**数量与形态被业主点名钉死**（3 只小僵尸、1 台伪装电视、
+	# 12 只炸弹果……），所以不参数化 —— 参数化会把「这一间就是这样」变成一句空话。
+	# 依据见 `docs/v0.1/design/主线开场重制_99F至98F.md` §9。
+	# =========================================================================
+	# 三只背对门的小僵尸（门厅 / 办公室裂缝 / 长廊小段）
+	"box_prologue_zombie_trio": ROOT + "box_prologue_zombie_trio.json",
+	# 四只交错的小僵尸（会议室雕像列中间）
+	"box_prologue_zombie_quad": ROOT + "box_prologue_zombie_quad.json",
+	# 单台伪装电视（壁画下 / 雕像一侧）
+	"box_prologue_crt_single": ROOT + "box_prologue_crt_single.json",
+	# 两台伪装电视（会议室长廊两头）
+	"box_prologue_crt_pair": ROOT + "box_prologue_crt_pair.json",
+	# 两台黄眼射手（97F 长廊远程点）
+	"box_prologue_shooter_pair": ROOT + "box_prologue_shooter_pair.json",
+	# 四只炸弹果（97F 右侧房间 ×3 = 12 只）
+	"box_prologue_bomber_quad": ROOT + "box_prologue_bomber_quad.json",
+	# 两胖 + 一强化小僵尸（97F 左侧房间）
+	"box_prologue_heavy_pair": ROOT + "box_prologue_heavy_pair.json",
+	# 五只散在长廊的小僵尸（98F 办公室回楼梯）
+	"box_prologue_zombie_line": ROOT + "box_prologue_zombie_line.json",
+	# =========================================================================
 	# 远征03 · EGT 敌群盒（2026-10-29）
 	#
 	# 与上面 7 个「塔楼通用盒」的区别：这 8 个盒子是**照《挺进地牢》第一层的

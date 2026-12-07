@@ -18,6 +18,7 @@ var _base_power_available := true
 var _resume_after_power := true
 var _sequence_generation := 0
 var _transitioning := false
+var _presentation_held := false
 var _player_in_range := false
 var _prompt: Label3D
 var _indicator_material: StandardMaterial3D
@@ -91,8 +92,15 @@ func _ready() -> void:
 	_update_state_visual()
 
 
+func set_opening_presentation_held(held: bool) -> void:
+	_presentation_held = held
+	_prune_invalid_lights()
+	for light in _controlled_lights:
+		light.set_presentation_suppressed(held)
+
+
 func get_interaction_candidate(_player: Player3D) -> Dictionary:
-	if not _player_in_range or _controlled_lights.is_empty():
+	if _presentation_held or not _player_in_range or _controlled_lights.is_empty():
 		return {}
 	return {
 		"available": true,
@@ -113,7 +121,7 @@ func perform_interaction(_player: Player3D, _candidate: Dictionary) -> bool:
 
 func toggle_light() -> bool:
 	_prune_invalid_lights()
-	if not _base_power_available or _controlled_lights.is_empty() or _is_busy():
+	if _presentation_held or not _base_power_available or _controlled_lights.is_empty() or _is_busy():
 		return false
 	var next_state := not is_light_on()
 	_remember_light_intent(next_state)
@@ -179,7 +187,7 @@ func get_interaction_dot_anchor() -> Vector3:
 
 ## 没有任何受控灯时开关不可交互，圆点淡出。
 func is_interaction_dot_visible() -> bool:
-	return not _controlled_lights.is_empty()
+	return not _presentation_held and not _controlled_lights.is_empty()
 
 
 

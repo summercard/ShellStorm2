@@ -1,5 +1,5 @@
 {
- "asset_count": 1521,
+ "asset_count": 1530,
  "assets": {
   "ART-PALETTE-FACILITY-LOWLIGHT-DOPAMINE": {
    "c": "场景",
@@ -6879,7 +6879,7 @@
   "UI-SCREEN-INVENTORY-3D": {
    "c": "UI",
    "d": "ui",
-   "v": "60bdd08848da1eea1a457c49afb86568b3fac76746f37b9cce6ce39ce9cc1ff8"
+   "v": "a3da52fb8fd455db0ccf562e63a4082937069a6a7cdabae2881b69f50025d5a6"
   },
   "UI-SCREEN-LEVEL-SELECT": {
    "c": "UI",
@@ -6912,9 +6912,9 @@
    "v": "ba900c4cab498ee3a39f723e22d2d68105413127896bed87a11ce251b3eae8f2"
   },
   "UI-SCREEN-WEAPON-TREE": {
+   "v": "e6a724c721f1826def7b8a8e326156795fa4e2668db390a9420ee3aabe5803c4",
    "c": "UI",
-   "d": "ui",
-   "v": "c25b076e00c1e80996128336b3f3000213f4a6974c6c2b30dc30dc9dd39d1a53"
+   "d": "ui"
   },
   "UI-SCREEN-WORKBENCH": {
    "c": "UI",
@@ -7605,6 +7605,51 @@
    "v": "8c17850ae6be665c926fb2df07e4c02fe95b4a457fd6f199af2a4917e83338ef",
    "c": "场景",
    "d": "scenes"
+  },
+  "WPN-ATT-PEA-FATE-CLUSTER-POD": {
+   "c": "武器",
+   "d": "weapons",
+   "v": "0854a1ed6a9b05b3e7972435d654668464fa971065625db2af55c29965cdbeb7"
+  },
+  "WPN-ATT-PEA-FATE-FIELD-TURRET": {
+   "c": "武器",
+   "d": "weapons",
+   "v": "6f9369b37294b8cb15a0c8e7ac24bd07816c786e07d652bd1525f77535f6fdce"
+  },
+  "WPN-ATT-PEA-FATE-FOCUS-RAIL": {
+   "c": "武器",
+   "d": "weapons",
+   "v": "436897b02467f0cb88536268d25f3054df524d69cf839fec24b6bab68bc96921"
+  },
+  "WPN-ATT-PEA-FATE-FOCUS-ROTARY": {
+   "c": "武器",
+   "d": "weapons",
+   "v": "37631507508d79fb2ff47cd63a8a5c64dd1003a7dc63ad4bb53fc58c7248bed2"
+  },
+  "WPN-ATT-PEA-FATE-FOCUS-TWIN": {
+   "c": "武器",
+   "d": "weapons",
+   "v": "b7b8b61e86c7d58345d592b03485b3eccfca5fd873c98c34a14054d8448bfd82"
+  },
+  "WPN-ATT-PEA-FATE-WING-DRONE": {
+   "c": "武器",
+   "d": "weapons",
+   "v": "51c596629d41841e1dab6dbd8e90250350fad41e8b10f775cd9d40973d7a065c"
+  },
+  "WPN-ATT-PEA-FATE-SCATTER-FLARE": {
+   "v": "d0dc2d10f471a9c4dfee0abe653402573e2d6f72b30d7285be7e2b4af295971b",
+   "c": "武器",
+   "d": "weapons"
+  },
+  "WPN-ATT-PEA-FATE-FOCUS-SIGHT": {
+   "v": "a7384039a933d6d113f3453d145f0b1c865f18b2ca7827074f89fa87c9965b24",
+   "c": "武器",
+   "d": "weapons"
+  },
+  "WPN-ATT-PEA-FATE-STANDBY-FEED": {
+   "v": "fa7c6b7304c36e5e8bfc792be5ba23c16ed287def3ba5dbb0351fbe0857497ab",
+   "c": "武器",
+   "d": "weapons"
   }
  },
  "captured_at": "2026-11-24",
@@ -7620,7 +7665,7 @@
   "基地资产包": 114,
   "子弹特效": 11,
   "敌人": 68,
-  "武器": 36,
+  "武器": 45,
   "特效": 75,
   "角色": 26,
   "道具": 45,
@@ -7628,29 +7673,29 @@
   "音效": 185
  },
  "column_digests": {
-  "1": "fb6323b37a28123b446877e8458d95c0f5e0fb2e5f8a84649a1b9a19e43257a3",
-  "2": "1e2139dfb7857cf93965af9797ef5854e41175538947fecdf6074e4efb9affa7",
-  "3": "8089b68c71544dcbb5f77645b2ee918e8cd2e4b0f6748199ebba321f344f77ab",
-  "4": "7ccb0feb5c92b93a27f91f057ad8376a202652817973168b68b4df1e6a0f7e7b",
-  "5": "fb8e18f5d49b7da54ec6e670142d7c060e9b763814642ce377d599040dbee46f",
-  "6": "665b075fdf7929503516ce9fa0b584358389e8749081aa3b1b8b44545cf99fca",
-  "7": "fb50f7d7d02444ed924b7d8852e69a696839ac4180ff6b6d495a337582592571",
-  "8": "00ad56d61358c094dfd929acf23a0d5bce9b8ffdd06d9e342b2f0410875467ac",
-  "9": "3f4736113d0088c8abca39e0be9f7250e3fffce938a4730e17471b3c160eda39",
-  "10": "aa9b930db416b4c8060c7345a07e26030afca8cec2a83c654d04350de5365d5d",
-  "11": "45218e2154e29634993c139ace4dab1660e86065cd5e7e7cca5a652d41da9f02",
-  "12": "3f08024e18f024e1abdf38a0108184e60435cb0b3f00b58ac6bc0cb9dddfe4ca",
-  "13": "32eecdf1a7e1c4aef7f001faa75b72785fd03df157f1be7de36d6ca1a107ffcc",
-  "14": "2dee4c96e043464e9257758c33c2295a2c6d824f1fbf9da7438ca120061e0b4d",
-  "15": "c5ef62deb306394f1608c8fdf3b91314050b9c1d30ecb00ec03d2edc7e0a1182",
-  "16": "be4ece22223f9e3a8b226143508a1a2f77aa37ade5e68b642e961ab918d3ad29",
-  "17": "fcc0c3c0302e352079cd6006db8972241cb1d61761b788cd4921bb0e753d9da8",
-  "20": "43e6d8b240380e1025472e4dff34da07b3dda6e25560ca6f56c65f595c27bf49",
-  "21": "386c93bdf73a1931139adb20616d675097b55cf84600349a2af0e44e3db1dada",
-  "22": "aed11ca223579a77aa3c026953054504bd56a2ddc300c25a91049d8d189ebe01",
-  "23": "c285c165511401ada56c3c825bc2dc82c56403b33f89f9a3098133d66fab4184",
-  "24": "5f04b791b066c41f1b821678d703fb6d8e38350532610d51d6da654e94418822",
-  "25": "782320e601ed22085c3f5a81d7c8e3c49b55ebd83fce2bc4d14248fe65a14100"
+  "1": "691cf8c5432990bf99f8d1c5e911da0e365b53a0dd7a38839a2fd9fc0e3d1a1f",
+  "2": "b991ab12434065cd95b72a35c822dcf3e11b51305b876c665f98f2a16aba56b3",
+  "3": "f782a088c0e879d482ed0f93cc20f99429751039c6f717aa5a893b0b9a2eac49",
+  "4": "e69edd8d56a86a203a575e59df2e1df0e86f58935d55b6df5a707071caa0ff64",
+  "5": "f0ec9833e8072ee870dec60696bbccbef7fff2c1baa6bbfbeb13955ece1d08cf",
+  "6": "9d1d89676b62981c6154d68edbd12a98905e2cae0e9bf528b42308c11170ec5f",
+  "7": "2cdba71f572c1c552eb3db31aca40f0f11c3a600ded66a4e4072055b9b0ddba3",
+  "8": "c5ecb554569837f99973fb7531afbcfaa0e2ba07de602ac20da8da67a360829a",
+  "9": "35d484467cb91dec8d4c2233c7bd14bca16dcb1eeb05d060fdb94f734354a121",
+  "10": "beff1124a6c1277566a45cda68db3dcbbd038433102b57e74653d248b9f0d3ce",
+  "11": "2c4e43f76ae8dca146362b753b5ffe7f111fff375e311e9a0c0f16885a1d1631",
+  "12": "ed7a0912c81a03c8d68e4aab6ff14ffd6b3982a9ff58ca5cf661af3620096820",
+  "13": "224dfa9fb0d0413e19a3d891e65296b0467d2e615b63f1195635d2a372075efa",
+  "14": "8c6d893c4540ac234b0f8ce8325ad900671b90c4d70a82af3bddb03b8d729c14",
+  "15": "1c8e03df5dfc82f3c9c4efe8851006df4a287b9ea74364c36073e771dd8566d3",
+  "16": "1cc57310d145a1ef94e10be1cb5b8eb335f2dc840a1e6f28280679d25fef3c61",
+  "17": "2a1a343006819ef0163756e40029030da0ed4be78154abe9f33112f1ff30c651",
+  "20": "eed27e6fbb4ae8ddec2cd665e1d542669d1a600073e344ce5ec824ebc86216b5",
+  "21": "b9232340e8330f63e029ce538915cacc89ddc3bc830cd366533d16df60062d16",
+  "22": "40c4683288611becd5148832ee9c1e2282ef0ba33d910a3de62116f59d326b5f",
+  "23": "77206b1d779238fee517db27b312617605a6023a71d55de4f66f8dc0a153eee0",
+  "24": "15afc5de244bd0b2c6d024c8c70996098cb094639ee899eedb7fb5cd1eb23483",
+  "25": "c53e9e2d0a09d6c52e5234b7788d1547af58e80b6680ef65e8f9b08e7135e1ab"
  },
  "columns": [
   "AssetID",
@@ -7742,6 +7787,28 @@
    "previous_recorded_sheet_digest": "0c48d910167d7f2158dba387dcd7a62d11fa9e3c0b67aa38853db486f0049420",
    "record": "docs/v0.1/development/2026-11-06_expedition03_workshop_layouts.md",
    "sheet": "房间运行登记"
+  },
+  {
+   "asset_ids": [
+    "WPN-ATT-PEA-FATE-CLUSTER-POD",
+    "WPN-ATT-PEA-FATE-FIELD-TURRET",
+    "WPN-ATT-PEA-FATE-WING-DRONE",
+    "WPN-ATT-PEA-FATE-FOCUS-TWIN",
+    "WPN-ATT-PEA-FATE-FOCUS-ROTARY",
+    "WPN-ATT-PEA-FATE-FOCUS-RAIL"
+   ],
+   "date": "2026-12-07",
+   "operation": "新增豌豆手枪命运天赋独立部件"
+  },
+  {
+   "date": "2026-12-07",
+   "operation": "豌豆武器母版与 K 页攻击对比",
+   "asset_ids": [
+    "WPN-ATT-PEA-FATE-SCATTER-FLARE",
+    "WPN-ATT-PEA-FATE-FOCUS-SIGHT",
+    "WPN-ATT-PEA-FATE-STANDBY-FEED",
+    "UI-SCREEN-WEAPON-TREE"
+   ]
   }
  ],
  "derived_columns": [
@@ -7825,7 +7892,7 @@
   "3D-其他": "dcfaaf667850374ed3c56a3cce0fc337734c84a50b9e8502a9170ce020e07743",
   "3D-场景通用": "6d652e8ce483090f31289e28aff401d152188b49fab77bf880b8ca2ab316fdd4",
   "3D-敌人": "88fedfcd0603cd92aca2574df6e88ca7a7243ac03df105e42dd678a939dd1814",
-  "3D-武器": "507f387042335d14fc4782386a2c083e509e0f530ba4997293cebf0b925c19f2",
+  "3D-武器": "b184acb6f2d0dcbefa7e4f3861f4e22744f859b143c0cf5ebed3712bd563f6f9",
   "3D-物品": "9fc161a00357ebe1d3d2054de92ddcb04f16e1d8a7ba797e2da2183175a2845f",
   "3D-特效": "f064967f4622573cda1e58377cb2964bc9555277e71161f05493acaea725d796",
   "3D-角色": "3f2ee8eb49eab5f4986a636dce574020c47599ec49bd6e5525a914f334cb9411",

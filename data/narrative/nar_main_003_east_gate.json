@@ -1,0 +1,24 @@
+{
+  "narrative_id": "nar_main_003_east_gate",
+  "schema_version": 1,
+  "priority": 26,
+  "trigger": {
+    "kind": "point",
+    "point_room": "facility",
+    "point_offset": [12.6, 0.05, 0.0],
+    "radius": 2.4,
+    "height_tolerance": 1.5,
+    "once": "run"
+  },
+  "duration": 6.4,
+  "presentation": { "dialogue": { "mode": "A" } },
+  "cues": [
+    { "at": 0.0, "do": "player.lock_input", "locked": true },
+    { "at": 0.2, "do": "story.prologue.green_wave" },
+    { "at": 0.5, "do": "actor.say", "who": "npc_base99_green", "text": "寻找主人的任务就交给你了。", "hold": 2.4 },
+    { "at": 3.1, "do": "actor.face", "yaw_deg": 48.0, "relative": true, "duration": 0.5 },
+    { "at": 3.8, "do": "actor.face", "yaw_deg": -48.0, "relative": true, "duration": 0.6 },
+    { "at": 6.4, "do": "story.prologue.accept_task" },
+    { "at": 6.4, "do": "flow.end" }
+  ]
+}

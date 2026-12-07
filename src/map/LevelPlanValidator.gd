@@ -57,7 +57,7 @@ const SPAWN_BOX_MAX_STAGES := 6
 ## 而不是"配置了但没生效"。后者最坏的形态是 `hunt_player: ture` 拼错了，
 ## 关卡照常能跑、只是那一房的怪全部站原地不动，得靠人肉发现。
 const TRIGGER_ENCOUNTER_KEYS := [
-	"trigger", "duration_sec", "start_delay_sec", "stage_advance", "completion", "progress_mode",
+	"trigger", "duration_sec", "start_delay_sec", "stage_advance", "completion", "requires_event_resolution", "progress_mode",
 	"intermission_sec", "max_alive", "min_player_distance_m",
 	"seal_room", "light_on_finish", "hunt_player", "hud_countdown",
 	"stages", "monster_ai", "leave_policy", "preparation_sec", "freeze_player_sec",
@@ -1351,7 +1351,8 @@ static func _validate_encounter(
 	# 踩点触发式遭遇与盒子式共用 `encounter` 这一层，但 `stages` 的语义完全不同：
 	# 那边写盒子下标（`boxes`），这边写显式编成（`monsters`）。两条校验互不走对方的分支。
 	if not ENCOUNTER_TRIGGER_SPEC.is_empty(encounter.get("trigger", null)):
-		return _validate_triggered_encounter(encounter, key, room)
+		errors.append_array(_validate_triggered_encounter(encounter, key, room))
+		return errors
 	if placement_count <= 0:
 		errors.append("encounter_without_placements:%s" % key)
 		return errors

@@ -173,6 +173,39 @@ static func is_removed_door_pair(a: String, b: String) -> bool:
 	return (a == "floor_01_entry" and b == "floor_01_hub") or (a == "floor_01_hub" and b == "floor_01_entry")
 
 
+## —— 主线开场手摆敌人（2026-12-07，`docs/v0.1/design/主线开场重制_99F至98F.md` §9.1）——
+##
+## 区块00 仍是叙事固定关卡：门全放行、不弹命运卡、不产清房奖励。这里只补一件事 ——
+## **手摆的敌人**。它们不是随机编成（`enemy_spawn_plan` / 房型公式都不参与），
+## 走的是房间级刷怪盒 `spawn_placements`；`Dungeon3D` 对和平区的早退也加了
+## 「本房摆了盒子就不早退」这一条例外。
+##
+## `center_m` 为房间局部 [x,z]；声明 `anchor_node` 时改读实物局部偏移。
+## 窄连接走廊没有敌群；五只小僵尸由 OfficeNorthRoute3D 放在真实北向通道。
+const PROLOGUE_ENCOUNTERS := {
+	"lobby": [
+		# 靠西侧实际连通口，留开门槛；从东门入场只能看到小僵尸的背面。
+		{"box": "box_prologue_zombie_trio", "center_m": [-5.7, -1.0], "size_m": [0.4, 4.1], "facing_deg": 90.0},
+		# 原点在倾倒壁画上；落到朝门厅内侧的地面，避开壁画及墙面的实体碰撞。
+		{"box": "box_prologue_crt_single", "anchor_node": "constructivist_mural_014", "center_m": [0.0, 2.2], "size_m": [0.4, 0.4], "facing_deg": 180.0},
+	],
+	"meeting_room": [
+		{"box": "box_prologue_crt_single", "anchor_node": "sculpture_turbine_001", "center_m": [0.0, -1.8]},
+		{"box": "box_prologue_crt_single", "anchor_node": "sculpture_pylon_002", "center_m": [0.0, -1.8]},
+		{"box": "box_prologue_crt_single", "anchor_node": "sculpture_turbine_009", "center_m": [0.0, 1.8]},
+		{"box": "box_prologue_zombie_quad", "center_m": [-8.0, 1.4], "size_m": [0.4, 0.4], "spawn_overrides": [{"type": "melee_chaser", "count": 1}]},
+		{"box": "box_prologue_zombie_quad", "center_m": [-3.0, -1.4], "size_m": [0.4, 0.4], "spawn_overrides": [{"type": "melee_chaser", "count": 1}]},
+		{"box": "box_prologue_zombie_quad", "center_m": [2.0, 1.4], "size_m": [0.4, 0.4], "spawn_overrides": [{"type": "melee_chaser", "count": 1}]},
+		{"box": "box_prologue_zombie_quad", "center_m": [7.0, -1.4], "size_m": [0.4, 0.4], "spawn_overrides": [{"type": "melee_chaser", "count": 1}]},
+	],
+	"master_office": [
+		{"box": "box_prologue_zombie_trio", "center_m": [-3.9, OFFICE_NORTH_WALL_Z_M - NORTH_PASSAGE_WIDTH_M * 0.5], "size_m": [0.4, 0.4], "spawn_overrides": [{"type": "melee_chaser", "count": 1}]},
+		{"box": "box_prologue_zombie_trio", "center_m": [-2.15, OFFICE_NORTH_WALL_Z_M - NORTH_PASSAGE_WIDTH_M * 0.5], "size_m": [0.4, 0.4], "spawn_overrides": [{"type": "melee_chaser", "count": 1}]},
+		{"box": "box_prologue_zombie_trio", "center_m": [-0.4, OFFICE_NORTH_WALL_Z_M - NORTH_PASSAGE_WIDTH_M * 0.5], "size_m": [0.4, 0.4], "spawn_overrides": [{"type": "melee_chaser", "count": 1}]},
+	],
+}
+
+
 static func facility_scene_path(authored_room: String) -> String:
 	for binding in ROOM_BINDINGS:
 		if str(binding["authored_room_id"]) == authored_room:
@@ -330,6 +363,19 @@ static func build_plan_override(base_plan: Dictionary) -> Dictionary:
 			"authored_room_light_on": str(binding["key"]) == "exit",
 			"authored_layout_instances": room_shell_instances(manifest, room_id, planar_position),
 		}
+		# 手摆敌人（见 PROLOGUE_ENCOUNTERS）。只写进声明了盒子的房间；
+		# 其余房间保持 `spawn_placements` 缺省 ⇒ 和平区的「立刻清房」路径逐字不变。
+		if PROLOGUE_ENCOUNTERS.has(room_id):
+			spec["spawn_placements"] = (PROLOGUE_ENCOUNTERS[room_id] as Array).duplicate(true)
+			var encounter := {"spawn_mode": "preplaced", "exact_roster": true,
+				"spawn_on_entry": room_id == "master_office", "lock_on_spawn": room_id == "master_office",
+				"staged_ambush": room_id == "lobby"}
+			if room_id == "master_office":
+				# 只给该批怪合法裂口外起步域。坐标与北向通道、原开口同源。
+				encounter["spawn_extension_rect"] = Rect2(-5.3, OFFICE_NORTH_WALL_Z_M - NORTH_PASSAGE_WIDTH_M + 0.35,
+					7.3, NORTH_PASSAGE_WIDTH_M - 0.7)
+				encounter["spawn_entry_guide"] = [0.0, OFFICE_NORTH_WALL_Z_M, OFFICE_NORTH_WALL_Z_M - NORTH_PASSAGE_WIDTH_M * 0.5]
+			spec["encounter"] = encounter
 		if binding.has("fixed_lobby_clutter_enabled"):
 			spec["fixed_lobby_clutter_enabled"] = binding["fixed_lobby_clutter_enabled"]
 		rooms.append(spec)

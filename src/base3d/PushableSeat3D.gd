@@ -13,6 +13,7 @@ const TIP_ANGLE_RADIANS := PI / 4.0
 var rider: Player3D = null
 var _drive_input := Vector3.ZERO
 var _target_swivel_yaw := 0.0
+var _narrative_swivel := false
 var _dismount_brake_timer := 0.0
 var _registered_player_ids: Dictionary = {}
 @onready var swivel_pivot: Node3D = $SwivelPivot
@@ -75,6 +76,17 @@ func set_swivel_yaw(world_yaw: float) -> void:
 	_target_swivel_yaw = wrapf(world_yaw - global_rotation.y, -PI, PI)
 
 
+## 只用于二楼开场实例。原资产靠 +X 方向的靠背，角色正前方是 -X。
+func set_narrative_swivel(world_yaw: float) -> void:
+	_narrative_swivel = true
+	_target_swivel_yaw = world_yaw - global_rotation.y - PI * 0.5
+	swivel_pivot.rotation.y = _target_swivel_yaw
+
+
+func release_narrative_swivel() -> void:
+	_narrative_swivel = false
+
+
 func finish_ride() -> void:
 	rider = null
 	_drive_input = Vector3.ZERO
@@ -91,7 +103,7 @@ func finish_ride() -> void:
 func get_interaction_candidate(player: Player3D) -> Dictionary:
 	if rider == player:
 		return {"available": true, "interaction_id": "leave_seat", "prompt": "E 离开座椅", "priority": 120, "position": get_seat_position()}
-	if rider != null or player.get_state_machine_state() not in ["idle", "moving"]:
+	if freeze or rider != null or player.get_state_machine_state() not in ["idle", "moving"]:
 		return {}
 	var delta := player.global_position - global_position
 	delta.y = 0.0
@@ -149,5 +161,6 @@ func _physics_process(delta: float) -> void:
 		planar = planar.normalized() * speed_cap
 		linear_velocity.x = planar.x
 		linear_velocity.z = planar.y
-	var current_yaw := swivel_pivot.rotation.y
-	swivel_pivot.rotation.y = lerp_angle(current_yaw, _target_swivel_yaw, minf(1.0, delta * 16.0))
+	if not _narrative_swivel:
+		var current_yaw := swivel_pivot.rotation.y
+		swivel_pivot.rotation.y = lerp_angle(current_yaw, _target_swivel_yaw, minf(1.0, delta * 16.0))

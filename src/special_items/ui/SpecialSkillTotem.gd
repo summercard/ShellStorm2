@@ -9,7 +9,10 @@ const BRANCH_INK := {
 	"special_molotov": Color("ff947b"),
 	"special_gasoline": Color("70e1c8"),
 }
-const GLYPHS := {"special_grenade": 0, "special_molotov": 1, "special_gasoline": 2}
+const GLYPHS := {
+	"special_grenade": 0, "special_molotov": 1, "special_gasoline": 2,
+	"special_talent_blast": 0, "special_talent_pulse": 0, "special_talent_sentry": 1,
+}
 const LOCK_INK := Color("a5a5a5")
 const SPENT_INK := Color("747474")
 const COOLDOWN_SHADER_CODE := """
@@ -53,6 +56,9 @@ var _skill_id := ""
 var _locked := false
 var _equipped := false
 var _has_caption := false
+var _mark := ""
+var _mark_ink := Color.WHITE
+var _accent := Color.TRANSPARENT
 var _target: BaseButton
 var _action_state := ActionState.READY
 var _cooldown_fill := 0.0
@@ -76,6 +82,19 @@ func set_skill(skill_id: String, locked := false, equipped := false, has_caption
 	_locked = locked
 	_equipped = equipped and not locked
 	_has_caption = has_caption
+	_mark = ""
+	_accent = Color.TRANSPARENT
+	queue_redraw()
+
+
+func set_mark(mark: String, ink: Color, locked := false, equipped := false) -> void:
+	set_skill("talent_mark", locked, equipped)
+	_mark = mark
+	_mark_ink = ink
+
+
+func set_accent(ink: Color) -> void:
+	_accent = ink
 	queue_redraw()
 
 func set_action_state(state: ActionState, cooldown_fill := 0.0) -> void:
@@ -115,13 +134,17 @@ func get_hexagon() -> PackedVector2Array:
 
 func get_icon_snapshot() -> Dictionary:
 	return {"skill_id": _skill_id, "glyph_index": int(GLYPHS.get(_skill_id, -1)), "locked": _locked,
-		"ink": _get_ink(), "vertices": get_hexagon(), "action_state": _action_state, "cooldown_fill": _cooldown_fill}
+		"ink": _get_ink(), "mark": _mark, "vertices": get_hexagon(), "action_state": _action_state, "cooldown_fill": _cooldown_fill}
 
 func _get_ink() -> Color:
 	if _locked:
 		return LOCK_INK
 	if _action_state == ActionState.SPENT:
 		return SPENT_INK
+	if _accent.a > 0.0:
+		return _accent
+	if _skill_id == "talent_mark":
+		return _mark_ink
 	return BRANCH_INK.get(_skill_id, UIPalette.PRISM_TEXT)
 
 func _get_radius() -> float:
@@ -148,7 +171,7 @@ func _draw() -> void:
 	var hovered := _target != null and _target.is_hovered()
 	var focused := _target != null and _target.has_focus()
 	var ink := _get_ink()
-	var edge := UIPalette.TEXT_GOLD if _equipped else ink
+	var edge := UIPalette.TEXT_GOLD if _equipped and _accent.a == 0.0 else ink
 	var muted := _locked or _action_state == ActionState.SPENT
 	var surface := Color("151515") if muted else Color("111a26").lerp(ink, 0.13 if hovered or focused else 0.055)
 	if _target != null and _target.is_pressed() and not muted:
@@ -159,6 +182,12 @@ func _draw() -> void:
 		_draw_ring(radius - 4.5, Color(edge, 0.20), 1.0)
 	if focused:
 		_draw_ring(radius + 2.8, LOCK_INK if _locked else UIPalette.PRISM_TEXT, 1.4)
+	if not _mark.is_empty():
+		var font := get_theme_default_font()
+		var font_size := maxi(10, int(radius * 0.72))
+		var width := font.get_string_size(_mark, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		draw_string(font, size * 0.5 + Vector2(-width * 0.5, (font.get_ascent(font_size) - font.get_descent(font_size)) * 0.5), _mark, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, ink)
+		return
 	var glyph := int(GLYPHS.get(_skill_id, -1))
 	if glyph < 0:
 		return

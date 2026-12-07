@@ -278,6 +278,10 @@ func refresh_from_owner() -> void:
 		snapshot["fate_upgrades"] = _item.get("fate_upgrades", nested.get("fate_upgrades", []))
 	if not snapshot.has("fate_slot_capacity"):
 		snapshot["fate_slot_capacity"] = _item.get("fate_slot_capacity", nested.get("fate_slot_capacity", 0))
+	var fate_talent: Variant = _item.get("fate_talent", nested.get("fate_talent"))
+	if fate_talent is Dictionary:
+		snapshot["fate_talent_enabled"] = true
+		snapshot["fate_talent"] = fate_talent
 	var identity := str(snapshot.get("weapon_instance_id", _item.get("weapon_instance_id", "")))
 	if _pending_slot > 0 and identity != _pending_identity:
 		_cancel_install()
@@ -299,6 +303,8 @@ func refresh_from_owner() -> void:
 			card.card_name = str(entry.get("tarot_name", "既有刻印"))
 			card.description = "此刻印未在当前牌库中，保留原槽与冻结参数。"
 		card.set_orientation(FateCard.Orientation.REVERSED if str(entry.get("orientation", "UPRIGHT")) == "REVERSED" else FateCard.Orientation.UPRIGHT)
+		if (entry.get("effect_params_snapshot", {}) as Dictionary).has("weapon_talent_stat"):
+			card = WeaponTalentTree.project_card(card)
 		_cards[index] = card
 	_branches.clear()
 	if is_instance_valid(_weapon_tree) and _weapon_tree.get_root() != null:
@@ -309,7 +315,8 @@ func refresh_from_owner() -> void:
 	_identity.tooltip_text = identity
 	_identity.mouse_filter = Control.MOUSE_FILTER_PASS
 	_identity.add_theme_color_override("font_color", snapshot.get("drop_grade_color", UIPalette.PRISM_LABEL))
-	_counter.text = "%d / %d" % [_visible_used(), _capacity()]
+	var talent := snapshot.get("fate_talent", {}) as Dictionary
+	_counter.text = "已购 %d 张" % int(talent.get("card_count", 0)) if bool(snapshot.get("fate_talent_enabled", false)) else "%d / %d" % [_visible_used(), _capacity()]
 	_update_modules()
 	_rebuild_sockets()
 	var preview_key := var_to_str([identity, _item.get("assembly_snapshot", nested.get("assembly_snapshot", {})), _item.get("assembly_id", ""), _item.get("drop_grade", ""), _item.get("fate_upgrades", []), _branches])
@@ -329,6 +336,8 @@ func _property(object: Object, key: String) -> Variant:
 	return null
 
 func _capacity() -> int:
+	if bool(_snapshot.get("fate_talent_enabled", false)):
+		return _records.size()
 	return maxi(0, int(_snapshot.get("fate_slot_capacity", 0)))
 
 func _visible_used() -> int:
@@ -497,13 +506,10 @@ func _local_point(source: Control, point: Vector2, target: Control) -> Vector2:
 	return target.get_global_transform_with_canvas().affine_inverse() * source.get_global_transform_with_canvas() * point
 
 func _socket_art_rect(socket: Control, target: Control) -> Rect2:
-	var art := socket.get("_art") as Control
-	if art == null:
-		return Rect2(_local_point(socket, Vector2.ZERO, target), socket.size)
-	var face := socket.get("_face") as TextureRect
-	var actual := CARD_VIEW.contained_texture_rect(art.size, face.texture if face != null else CARD_VIEW.back_texture())
-	var start := _local_point(art, actual.position, target)
-	return Rect2(start, _local_point(art, actual.end, target) - start)
+	var rect := socket.call("get_art_global_rect") as Rect2
+	var transform := target.get_global_transform().affine_inverse()
+	var start := transform * rect.position
+	return Rect2(start, transform * rect.end - start)
 
 func _weapon_connection_anchor(target: Control) -> Vector2:
 	var rendered := _preview.get_node_or_null("ProjectedTexture") as Control

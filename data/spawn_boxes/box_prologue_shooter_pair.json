@@ -1,0 +1,24 @@
+{
+  "schema": "shellstorm2.battle.spawn_box",
+  "schema_version": 1,
+  "box_id": "box_prologue_shooter_pair",
+  "note": "两台黄眼射手（2×2 m 小盒）。97F 长廊拥堵人群里的远程火力点，站在小僵尸后面打。",
+  "shape": "box",
+  "size_m": [
+    2.0,
+    3.0,
+    2.0
+  ],
+  "spawns": [
+    {
+      "type": "crt_shooter",
+      "count": 2,
+      "delay_sec": 0.0,
+      "crt_start_powered": false
+    }
+  ],
+  "placement_policy": {
+    "min_spacing_m": 1.8,
+    "wall_recess_tiles": 0
+  }
+}

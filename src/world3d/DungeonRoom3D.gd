@@ -88,6 +88,10 @@ const TOWER_FLOOR_TILE_PREFAB: PackedScene = preload(
 const BASE99_WALL_PLAIN_PREFAB: PackedScene = preload(
 	"res://assets/art/environments/base_facility_3d/runtime/env_base99_wall_plain_5x12/env_base99_wall_plain_5x12_root_top3d.tscn"
 )
+const BASE99_WALL_WINDOW_PREFAB: PackedScene = preload(
+	"res://assets/art/environments/base_facility_3d/runtime/env_base99_wall_window_5x12/env_base99_wall_window_5x12_root_top3d.tscn"
+)
+const BASE99_LOFT_WINDOW_X_M := 2.5
 const BASE99_FLOOR_PLAIN_PREFAB: PackedScene = preload(
 	"res://assets/art/environments/base_facility_3d/runtime/env_base99_floor_plain_5m/env_base99_floor_plain_5m_root_top3d.tscn"
 )
@@ -641,6 +645,8 @@ var reward_plan: Dictionary = {}
 ## 开箱后的奖励结算全部由 `Dungeon3D._on_chest_open_requested()` 处理。
 ## （2026-11-05 起 `requires_key` 已从放置层退役，宝箱一律直接开启。）
 var chest_placements: Array = []
+# 壳体、碰撞和门已经由场景装配，此节点只承担普通房间的运行生命周期。
+var external_geometry := false
 ## 入口安全房四角是否补 L 型墙角（默认关：塔楼安全房保持 12 段直墙口径）。
 ## 只由「远征关卡」的房间记录置真，见 TowerDescent3D._build_expedition_records()。
 var safe_room_corner_l := false
@@ -796,6 +802,7 @@ func configure(config: Dictionary) -> void:
 	spawn_boxes_only = bool(config.get("spawn_boxes_only", spawn_boxes_only))
 	reward_plan = (config.get("reward_plan", reward_plan) as Dictionary).duplicate(true)
 	chest_placements = (config.get("chest_placements", chest_placements) as Array).duplicate(true)
+	external_geometry = bool(config.get("external_geometry", false))
 	safe_room_corner_l = bool(config.get("safe_room_corner_l", safe_room_corner_l))
 	authored_layout_shell = bool(config.get("authored_layout_shell", authored_layout_shell))
 	authored_layout_instances = (config.get("authored_layout_instances", []) as Array).duplicate(true)
@@ -1260,6 +1267,10 @@ func ensure_shell_built() -> void:
 	if _shell_built:
 		return
 	_shell_built = true
+	if external_geometry:
+		# 房间外壳和门留在原场景；位置权威仍用同一套房间触发/边界。
+		_build_trigger()
+		return
 	_build_shell()
 	if room_ceiling_light_only:
 		var art := _authored_static_layout_root()
@@ -1800,6 +1811,17 @@ func _place_facility_light_switch(
 	light_switch.rotation.y = -PI * 0.5
 	light_switch.set_meta("facility_entry_switch_clearance_m", half_unit)
 	light_switch.set_meta("facility_entry_direction", "west_entry_north_first_wall")
+
+
+## 99F 开场只占用表现。存档和两面开关仍然读原有的意图，不写临时暗场。
+func set_facility_opening_lighting(active: bool, channels: Dictionary) -> void:
+	if room_type != "FACILITY":
+		return
+	for light_switch in _all_room_light_switches():
+		light_switch.set_opening_presentation_held(active)
+	var art_layout := get_node_or_null("Art")
+	if is_instance_valid(art_layout) and art_layout.has_method("set_opening_lighting"):
+		art_layout.call("set_opening_lighting", active, channels)
 
 
 func bind_base_power_presentation() -> void:
@@ -5156,8 +5178,8 @@ func _build_base_facility_shell(dimensions: Vector2) -> void:
 	# V021完整地板表现由基地美术布局直接实例化。不能再生成旧普通/铆钉
 	# MultiMesh视觉砖，否则会与Blender完整地板发生双重绘制；FloorSupport仍
 	# 保持原30×30m承重与6×6×5m规格，碰撞坐标不变。
-	# 99层外圈只使用普通墙和独立门墙；窗墙属于100层，不得混入本层。
-	_build_tower_wall_v2(dimensions)
+	# 北边阁楼的一个 5 m 槽换视觉件。带窗件不改变连续碰撞、门和楼板。
+	_build_tower_wall_v2(dimensions, true)
 
 
 func _add_base_floor_grid(
@@ -5484,7 +5506,7 @@ func _set_geometry_shadow_casting(root: Node, enabled: bool) -> void:
 ##   1. 4 拐角 L 形各布于房间四角原点，2.5m 双向覆盖
 ##   2. 4 边墙剔除两端 2.5m 后用 5m 单元填：门洞取距 door world pos 最近的 5m 段
 ##   3. 门洞剩余部分仍走 _build_door 独立挂门
-func _build_tower_wall_v2(dimensions: Vector2) -> void:
+func _build_tower_wall_v2(dimensions: Vector2, loft_window := false) -> void:
 	var wall_directions: Array[String] = ["north", "south", "west", "east"]
 	if size_class == "rooftop":
 		var access_direction := doors[0] if not doors.is_empty() else "west"
@@ -5508,7 +5530,7 @@ func _build_tower_wall_v2(dimensions: Vector2) -> void:
 	# 不再生成65m核心区连续实墙。
 	var include_solid_runs := size_class != "rooftop"
 	for direction in wall_directions:
-		_build_corner_aware_wall_run(direction, dimensions, include_solid_runs)
+		_build_corner_aware_wall_run(direction, dimensions, include_solid_runs, loft_window)
 	# 3. 门洞仍走原 _build_door
 	for direction in doors:
 		_build_door(direction, str(door_targets.get(direction, "")), dimensions)
@@ -5538,7 +5560,7 @@ func _local_along_from_door_world(direction: String, door_world: Vector3, dimens
 ## 拼接一条边墙：剔除两端 5m（跨过拐角覆盖区）后用 5m 单元填
 ## 边墙与地砖严格对齐同 5m 网格：地砖 6×6 的房间，边墙 6 段总数中 2 端被拐角覆盖，中间 4 段拼接。
 func _build_corner_aware_wall_run(
-	direction: String, dimensions: Vector2, include_solid_runs := true
+	direction: String, dimensions: Vector2, include_solid_runs := true, loft_window := false
 ) -> void:
 	var horizontal := direction in ["north", "south"]
 	var length := dimensions.x if horizontal else dimensions.y
@@ -5619,11 +5641,18 @@ func _build_corner_aware_wall_run(
 				module_index
 			)
 		elif include_solid_runs:
-			solid_transforms.append(Transform3D(
-				Basis(Vector3.UP, rotation_y),
-				module_position
-			))
-			solid_segment_indices.append(module_index)
+			if loft_window and direction == "north" and is_equal_approx(along, BASE99_LOFT_WINDOW_X_M):
+				var window := BASE99_WALL_WINDOW_PREFAB.instantiate() as Node3D
+				window.name = "Base99PrologueLoftWindowWall"
+				window.position = module_position
+				window.set_meta("floor_index", 99)
+				window.set_meta("segment_count", 1)
+				window.set_meta("tower_wall_direction", direction)
+				_set_geometry_shadow_casting(window, true)
+				add_child(window)
+			else:
+				solid_transforms.append(Transform3D(Basis(Vector3.UP, rotation_y), module_position))
+				solid_segment_indices.append(module_index)
 	if not include_solid_runs:
 		return
 	_spawn_solid_wall_visual_instances(
@@ -6446,6 +6475,10 @@ func _world_basis_of(node: Node3D) -> Basis:
 
 
 func _build_content() -> void:
+	if external_geometry:
+		_build_treasure_chests()
+		_request_furnishing_navigation_refresh()
+		return
 	# 内容生成使用独立稳定种子，卸载再载入后家具类型与搜索点不漂移。
 	_rng.seed = room_seed ^ 0x51A77E
 	var dimensions := get_dimensions()
@@ -7316,6 +7349,16 @@ func _uses_random_interactive_clutter() -> bool:
 
 static func _interactive_clutter_path(slug: String) -> String:
 	return "%s%s/%s_root_top3d.tscn" % [INTERACTIVE_CLUTTER_ROOT, slug, slug]
+
+
+func get_authored_service_visual_paths() -> Array[String]:
+	var paths: Array[String] = []
+	for spec in _authored_service_station_specs:
+		var config := spec.get("config", {}) as Dictionary
+		var path := str(config.get("visual_scene", ""))
+		if not path.is_empty() and not paths.has(path):
+			paths.append(path)
+	return paths
 
 
 func get_clutter_warmup_paths() -> Array[String]:
@@ -8516,17 +8559,28 @@ func _spawn_reach_largest_component(walkable: Dictionary) -> Dictionary:
 func _spawn_floor_contains(point: Vector3, radius: float) -> bool:
 	# 可达性收口：三条刷怪路径（索引落点 / 盒内采样 / 剧情落点）都从这道闸过，
 	# 所以判定只写这一处。闸门未启用时逐字返回旧行为。
-	_ensure_spawn_reach()
-	if not _spawn_reach_contains(point):
-		return false
-
 	var footprint := Rect2(Vector2(point.x - radius, point.z - radius), Vector2.ONE * radius * 2.0)
 	var dimensions := get_dimensions()
 	if not Rect2(-dimensions * 0.5, dimensions).encloses(footprint):
+		# 房内的玩家可达网格不包含外侧。外侧以显式范围与实际承重为门槛。
+		return _authored_spawn_extension().encloses(footprint) and _narrative_floor_supported(to_global(point))
+	_ensure_spawn_reach()
+	if not _spawn_reach_contains(point):
 		return false
 	if not _spawn_support_triangles.is_empty():
 		return _spawn_surface_contains(point, radius)
 	return _tile_footprint_covered(footprint)
+
+
+## 额外刷物足迹只给预置编成使用，不参与玩家进房、导航或门策略。
+func _authored_spawn_extension() -> Rect2:
+	var declared: Variant = encounter.get("spawn_extension_rect")
+	return declared as Rect2 if declared is Rect2 else Rect2()
+
+
+func is_in_authored_spawn_extension(world_point: Vector3) -> bool:
+	var local := to_local(world_point)
+	return absf(local.y) <= 0.35 and _authored_spawn_extension().has_point(Vector2(local.x, local.z))
 
 
 func _tile_footprint_covered(footprint: Rect2) -> bool:
@@ -8562,6 +8616,12 @@ func _collect_spawn_blockers() -> void:
 	var dimensions := get_dimensions()
 	var room_bounds := Rect2(-dimensions * 0.5, dimensions).grow(_spawn_clearance())
 	var root: Node = get_parent() if get_parent() != null else self
+	var extension := _authored_spawn_extension()
+	if extension.has_area():
+		room_bounds = room_bounds.merge(extension)
+		# 扩展可由邻区的场景持有；此时检查共同父级的真实碰撞。
+		if root.get_parent() != null:
+			root = root.get_parent()
 	var world_to_room := global_transform.affine_inverse()
 	for value in preload("res://src/world3d/RuntimeCollisionIndex.gd").get_sources(root):
 		if not is_instance_valid(value):
@@ -9197,10 +9257,14 @@ func _box_sample_points(
 	var pool: Array[Vector3] = []
 	var use_tiles := _spawn_support_triangles.is_empty()
 	var check_custom_radius := not use_tiles and not is_equal_approx(clearance, _spawn_clearance())
+	var extension := _authored_spawn_extension()
 	for point in static_box_candidates(box_center_local, half, cos_r, sin_r, clearance, use_tiles):
-		if check_custom_radius and not _spawn_surface_contains(point, clearance):
+		if extension.has_point(Vector2(point.x, point.z)):
+			if not _narrative_floor_supported(to_global(point)):
+				continue
+		elif not _spawn_reach_contains(point) or (check_custom_radius and not _spawn_surface_contains(point, clearance)):
 			continue
-		if _spawn_reach_contains(point) and _spawn_obstacle_free(point):
+		if _spawn_obstacle_free(point):
 			pool.append(point)
 	return pool
 
@@ -9211,7 +9275,8 @@ func static_box_candidates(
 	box_center_local: Vector2, half: Vector2, cos_r: float, sin_r: float, clearance: float, use_tiles: bool
 ) -> Array[Vector3]:
 	var dimensions := get_dimensions()
-	var key := [box_center_local, half, cos_r, sin_r, clearance, dimensions, use_tiles]
+	var extension := _authored_spawn_extension()
+	var key := [box_center_local, half, cos_r, sin_r, clearance, dimensions, use_tiles, extension]
 	if _box_floor_samples.has(key):
 		return _box_floor_samples[key]
 	var pool: Array[Vector3] = []
@@ -9228,7 +9293,7 @@ func static_box_candidates(
 			var rel := Vector2(local.x * cos_r - local.y * sin_r, local.x * sin_r + local.y * cos_r)
 			var point := Vector3(box_center_local.x + rel.x, 0.0, box_center_local.y + rel.y)
 			var footprint := Rect2(Vector2(point.x - clearance, point.z - clearance), Vector2.ONE * clearance * 2.0)
-			if bounds.encloses(footprint) and (not use_tiles or _tile_footprint_covered(footprint)):
+			if extension.encloses(footprint) or (bounds.encloses(footprint) and (not use_tiles or _tile_footprint_covered(footprint))):
 				pool.append(point)
 	if _box_floor_samples.size() < 64:
 		_box_floor_samples[key] = pool
@@ -9407,6 +9472,43 @@ func _on_service_activated(station: ServiceStation3D) -> void:
 # —— prefab 通用入口：实例化 + 设位置/缩放/材质
 # 预制体内部 mesh/collision 已经是 1×1×1 或真实参考尺寸，scale 整体传递到子节点。
 const ROOM_PRESENTATION_QUEUE := preload("res://src/world3d/WorldPresentationQueue3D.gd")
+
+
+var _authored_decorations: Dictionary[Node3D, AABB] = {}
+
+
+## Authored gameplay owners and transforms stay in place. Only the mesh
+## child of a declared non-structural asset is gated by the view.
+func index_authored_decorations() -> void:
+	_authored_decorations.clear()
+	var art := _authored_static_layout_root()
+	if art == null:
+		return
+	for node in art.find_children("Visual", "Node3D", true, false):
+		var visual := node as Node3D
+		var component := visual.get_parent() as Node3D
+		if component == null or not visual.visible:
+			continue
+		if str(component.get_meta("component_family", "")) not in ["rug", "painting"]:
+			continue
+		if str(component.get_meta("collision_policy", "")) != "visual_only" or bool(component.get_meta("room_owned_geometry", true)):
+			continue
+		var size: Vector3 = component.get_meta("bounds_size_m", Vector3.ZERO)
+		if size.x <= 0.0 or size.y <= 0.0 or size.z <= 0.0:
+			continue
+		var bounds := AABB(Vector3(-size.x * 0.5, 0.0, -size.z * 0.5), size)
+		_authored_decorations[visual] = visual.transform.affine_inverse() * bounds
+
+
+func queue_authored_decorations() -> void:
+	var queue := ROOM_PRESENTATION_QUEUE.find_for(self)
+	if queue == null:
+		return
+	for visual: Node3D in _authored_decorations:
+		if is_instance_valid(visual) and visual.is_visible_in_tree():
+			visual.hide()
+			queue.submit(visual, &"authored_decoration", _authored_decorations[visual], visual.show, Callable(), false)
+	_authored_decorations.clear()
 
 
 func _spawn_floor_decoration(node_name: String, prefab: PackedScene, point: Vector3, size: Vector3, material: StandardMaterial3D) -> void:

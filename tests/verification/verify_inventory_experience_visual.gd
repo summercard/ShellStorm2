@@ -314,10 +314,12 @@ func verify_equipment_focused(ui: InventoryUI, inventory: InventoryModule) -> bo
 	return true
 
 func verify_card_socket(socket: Control, reversed: bool) -> void:
-	var face := socket.find_child("SocketFace", true, false) as TextureRect
+	var totem := socket.find_child("FateSocketTotem", true, false) as Control
 	var brief := socket.get_node("EffectBrief") as Label
-	check(face != null and face.texture != null and is_equal_approx(absf(face.rotation), PI if reversed else 0.0), "真实牌图与正逆位确切对应")
-	check(brief.visible and brief.text.length() >= 1 and brief.text.length() <= 5 and is_zero_approx(brief.rotation), "效果摘要不超过五字，且不随牌图旋转")
+	var hexagon := totem.call("get_icon_snapshot") as Dictionary if totem != null else {}
+	check(hexagon.get("vertices", PackedVector2Array()).size() == 6 and hexagon.get("mark") == ("▽" if reversed else "△"), "六边形图腾与正逆位对应")
+	check(brief.visible and brief.text.length() >= 1 and brief.text.length() <= 5 and is_zero_approx(brief.rotation), "效果摘要不超过五字并保持正向")
+
 
 func finish(result_name: String) -> void:
 	for failure in failures:

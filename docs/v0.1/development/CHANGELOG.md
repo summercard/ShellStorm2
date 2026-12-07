@@ -1,3 +1,46 @@
+### 2026-12-07 · 枪械返航与豌豆手枪命运天赋树
+
+- [枪械命运天赋界面 r5](2026-12-07_weapon_talent_interface.md)。固定左侧枪械、工整三岔及悬停缓动，保留 K 页输入契约。
+- 2026-12-07 [枪械 GDD 逐项继续开发](2026-12-07_weapon_gdd_followup.md)。归档 Word 原稿，推进炮塔保底、混搭、攻击预览、武器轮廓及压力专项。
+
+- 2026-12-07 [豌豆手枪终极与角色经验天赋落地](2026-12-07_progression_completion.md)。角色经验结算、M／Y 键、六件武器部件与九个终极验收。
+
+- `FATE-RULES / WEAPON-COMBAT / WEAPON-OWNERSHIP / RUN-SETTLE / TALENT-PROGRESSION / SPECIAL-ITEMS / UI-HUD`。已有命运购卡与实例交接接入豌豆手枪三种形态、八层三选一和可解锁技能。K 页用红卡、绿枝和灰色未点亮节点串起每组五张卡。角色长期目录保留 39 格自身成长。验收与未执行项见[独立记录](2026-12-07_weapon_fate_talent_tree.md)。
+
+### 2026-12-07 · 远征01第9房清怪即解封
+
+- `WORLD-PLAN / ENCOUNTER-EVENT`，工程 `0.1.0`，工作区基线 `d4420965`。[远征01设计](../design/远征关卡01设计.md)。09号房在倒计时结束、残怪清零后仍会被事件结算门禁拦住。设计源与运行房表仅新增 `encounter.requires_event_resolution=false`；校验器接受该布尔键，其他房间的默认规则不变。保留40秒战斗、封门、冻结、波次、点位箱、NPC 对话和付费演出；不改布局或存档格式。
+- Godot 4.6.3、隔离用户目录：09清怪/旧档开门专项78项、五个倒计时房261项、旧终端六结果兼容专项179项，均退出 `0`、0失败、0脚本/引擎错误。模拟旧档中“战斗已完成、NPC未结算、房间仍封门”，重进09后清房解封、未伪造事件结算，玩家可手动开启09→10的门。日志位于工程外 `shellstorm-verification.room09-final-rjnkmsp3`、`shellstorm-verification.countdown-rooms-only-b0ofzfoq` 和 `shellstorm-verification.room09-legacy-events-rgv63npt`。
+- 完整集成退出 `1`：501项中2项失败（01号房临时刷怪预约、07号房补给计数），另有01号房预约表的1条脚本错误；09及倒计时部分通过。远征99频道管理者支线复跑未通过（该次另有并行 UI 解析错误、缺北墙裂隙节点），不作为09的验收结果。关卡解耦0违规；全库投影和文档门禁仍有历史数据漂移、断链或并行用例未登记。本次保留运行中原有的盒触发，不以全量覆写消除漂移；未做人工整关或打包验收。
+
+### 2026-12-07 · 面罩玻璃反光层 + 98F/97F 刷怪示意页
+
+- `PRESENTATION-CHARACTER / TOOLING / NARRATIVE-TRIGGER`，分支 `0.3`。[开发记录](2026-12-07_mask_glass_and_floor98_atlas.md)。
+- 面罩新增**独立反光罩层**（`assets/shaders/mask_glass_reflection.gdshader` + `ElectronicMaskExpression3D` 的 `glass_reflection_strength` 通道）：叠加混合、不写深度、全程序化，挂在 `ExpressionPixels` 的最后一个兄弟位。之所以不改进表情材质 —— 换表情和播开场影片都会整份替换 `material_override`，写进材质里的反光会跟着消失。`story.prologue.mask_glass` 在大特写期间把强度提到 0.55、拉远后回落 0.32。
+- 新页面 `docs/v0.1/design/refs/tower98_97/塔楼98-97层平面与刷怪示意.html`：98F 用**真美术正交俯拍**打底加标注（照远征01 刷怪图鉴的做法，抓图器 `tools/capture_floor98_topdown.tscn`），97F 用手作附楼实测的四区域（楼梯间 10×5 / 走廊 5×40 / 西 15×15 / 东 15×15，尺寸读自场景 `Footprints/*` 的 `size_xz_m`）。生成器 `scripts/build_tower98_97_atlas.py` 内置版式自检（标签/房间/徽标两两判相交，有问题退出 1）。
+- **更正：97F 是通的，上一版「打不到」是误判。** 判据只看了 `_room_by_id` 的 4 个塔楼房间，漏了北向井道这条独立手作通道。实际路径：爸爸办公室北墙裂口 → 西向 20 m 走廊 → 井道下落 11.9 m → `Blocks/Stairs/OfficeNorthPassage/Floor97`（`ENV-TOWER-F97-CABLE-ANNEX`），落点 −35.9 对 97F 层高 −36，走廊地面有碰撞。`DEEPEST_PLANNED_FLOOR` 只决定塔楼程序化房间生不生成，与这条井道无关。井道在 `_ready()` 里先关、等 98F stage 建好并校验位置（≤1 cm）后才激活，所以必须先跑 98F 装配再测。
+- 97F 真实缺的是**内容层**而非通路：`_room_floor_index` 里 97F 房间数 = 0、`_floor_stages` 只有 `[0,1,2]`、层内怪物 = 0 ⇒ 无房间进入检测/清房锁门/HUD 房名，`spawn_placements` 这套房间驱动刷怪也挂不上。图上布怪（走廊 18 小僵尸 + 2 黄眼、西 2 胖 + 1 强化、东 12 炸弹果 + 1 普通宝箱）是**设计值**，未写进运行数据。`Floor97Encounter3D.gd` 按生成器写好、与附楼无关，已视为待重写的错代码，不再被调用。
+- 已验证：`verify_mask_glass_reflection` 23 项 0 失败、`verify_floor97_access` 25 项 0 失败（均登记 core）、关卡解耦 0 违例、文档契约 11 条既有断链本轮新增 0、图集自检 0 问题、项目冷启动无解析错误。**未做**：反光观感真机确认（headless dummy 渲染器不真编译 shader）、俯拍徽标与盒内散点的对位、97F 落地施工（房间登记 + 楼板挖洞 + 布怪）。状态 `development`。
+
+### 2026-12-07 · 主线开场重制 r2：99F 基地二楼 → 98F 门厅
+
+- `NARRATIVE-TRIGGER / WORLD-ENTRY / WORLD-PLAN / ENEMY-AI / SAVE-PROFILE`，分支 `0.3`，基线 `836197c3`。[设计主源](../design/主线开场重制_99F至98F.md)。
+- 新档正式从 **99F 基地二楼电脑工位前的独立椅**开始：面罩影片映射到黑色玻璃曲面，P1 期间 HUD 隐藏；影片、上电、表情、转椅、下椅后恢复玩法。P2 使用北窗锚点，P3 沿真实西北 L 梯下楼、走到绿苔并拾取同一把 `weapon_pistol`，P4 复用 `BaseManager.accept_main_story()`；主线顺序冻结为 `P1 → P2 → P3 → P4 → 2.3 → 2.2 → P5`。
+- 旧 01、02 两房、2.1、2.5、03、3.1 保留稳定 ID 与目录登记但退出正式自动触发；仅保留两声轰鸣。P5 门厅使用 3 只背对门小僵尸 + 1 台伪装 CRT，真实迈步屏障收口；强制武器择才不得阻塞 P4→P5。
+- 固定布怪已接入现有房间/存档框架：98F 门厅 3+1、窄连接走廊 0、会议室 3 CRT+4 小僵尸、办公室裂口外授权生成后实体走入 3 小僵尸、北向通道 5 小僵尸；97F 附楼为 18+2、2+1、12 炸弹果+1 普通箱。
+- r2 证据：`verify_main_story_prologue` 64/0、`verify_floor97_access` 180、`verify_new_save_handoff`、`verify_opening_movie_entry_flow`、`verify_mask_glass_reflection` 23/0、P1 Forward+ `P1_CAPTURE_FAILURES=0`、`verify_block00_floor98_assembly` 276 项通过；`verify_base99_wall_visual_replacement` 与 `verify_base99_stair_walkable_v021` 最新专项均通过。未签人工整线或全量套件；历史楼梯柜碰撞已与 P3 正式路线分离到现行契约。状态仍记 `development`，完整边界与未签收项见[独立记录](2026-12-07_main_story_prologue_rebuild.md)。
+
+### 2026-12-07 · 远征邻房准备与门禁解耦
+
+- `WORLD-ENTRY / PERFORMANCE-RUNTIME / ENEMY-AI`，`0.3` 分支基线 `836197c3`。读取页持有本局设施资源，普通怪视觉按相邻端口在预算内预备并按缓存路径接手，纯视觉地毯和挂画近屏分帧显示。门状态及战斗时序由原入口控制。验收结果见[独立开发记录](2026-12-07_room_nearby_preparation.md)，帧预算状态保持 `partial`。
+
+### 2026-12-07 · Windows 本地可玩包导出
+
+- `TOOLING`，工程 `0.1.0`，基线 `836197c3cde85f522399ea578dfe51713d460920`。使用现有 `Windows Desktop` 预设和 `scripts/daily_release.py --skip-publish` 导出工程外本地包；未修改玩法、场景、资产、`project.godot` 或存档 schema，未公开发布。
+- `ShellStorm2.exe` 已生成于工程外 `ShellStorm2-work/outputs/daily_release/`：`500,495,008` bytes（`477.3 MiB`），SHA-256 `ab3ba894c17aa31585bf940ff63c4cf9ef695918e5d282eca08c27c7ff16e84a`。Windows 预设嵌入 PCK，不需另带 `.pck`。
+- 导出边界、运行时引用、灯具兜底、运行资产命名、关卡解耦均通过；隔离 `APPDATA` 的 headless 冒烟和 25 秒 GUI 存活检查均通过：`SMOKE_OK`、headless 退出码 0、`ERROR`/加载失败字样 0、首次档 `revision=4`。未执行公开发布、签名、安装器、全量套件、整关回归、目标设备 GPU 长测和热浸泡。
+- 文档合同门禁仍有 11 条既有断链，工作区卫生门禁仍有既有工程内产物目录与远征投影漂移；本轮未扩大或掩盖这些问题。完整记录见[Windows 本地可玩包导出](2026-12-07_windows_local_package.md)。
+
 ### 2026-12-06 · 豌豆手枪子弹与命中同步放大
 
 - `WEAPON-COMBAT / VFX-POOL`，工程 `0.1.0`，工作区基线 `a4907da04`。[战斗设计 r11](../design/战斗奖励与物品流转设计.md#豌豆手枪子弹尺寸)。只将 `WeaponModel3D` 的 `pistol` 弹体档从 `1.80` 调到 `2.34`，圆形面片与原球形判定一起按线性尺寸放大 30%；面片附加倍率仍是 `0.40425`，不再乘一次。标准弹判定半径 `0.216 → 0.2808 m`，对敌额外 `0.08 m` 擦边容差保持原值。未改其他枪、敌弹、准星、伤害、弹速、射程、弹药、存档或资产。

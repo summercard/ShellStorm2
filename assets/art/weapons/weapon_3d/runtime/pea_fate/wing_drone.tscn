@@ -1,0 +1,17 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/art/weapons/weapon_3d/components/pea_fate/wing_drone.glb" id="1"]
+
+[node name="WingDrone" type="Node3D"]
+metadata/asset_version = "v001"
+
+[node name="Visual" parent="." instance=ExtResource("1")]
+
+[node name="MuzzleSocket" type="Marker3D" parent="."]
+position = Vector3(0.00000, -0.01000, -0.21600)
+
+[node name="LeftMuzzleSocket" type="Marker3D" parent="."]
+position = Vector3(-0.08100, -0.01000, -0.21600)
+
+[node name="RightMuzzleSocket" type="Marker3D" parent="."]
+position = Vector3(0.08100, -0.01000, -0.21600)

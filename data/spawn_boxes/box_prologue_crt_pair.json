@@ -1,0 +1,24 @@
+{
+  "schema": "shellstorm2.battle.spawn_box",
+  "schema_version": 1,
+  "box_id": "box_prologue_crt_pair",
+  "note": "两台伪装电视（2×4 m 小盒）。会议室长廊「雕像前后各一台」的两头包夹；两台各自独立开机，先亮的那台先把玩家拉住。",
+  "shape": "box",
+  "size_m": [
+    2.0,
+    3.0,
+    4.0
+  ],
+  "spawns": [
+    {
+      "type": "crt_lasher",
+      "count": 2,
+      "delay_sec": 0.0,
+      "crt_start_powered": false
+    }
+  ],
+  "placement_policy": {
+    "min_spacing_m": 2.0,
+    "wall_recess_tiles": 0
+  }
+}

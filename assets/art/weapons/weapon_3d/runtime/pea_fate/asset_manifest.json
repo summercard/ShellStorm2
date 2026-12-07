@@ -1,0 +1,89 @@
+{
+  "version": "v002",
+  "weapon_content_id": "weapon_pistol",
+  "source": "art_source/weapons/weapon_3d/pea_fate/pea_fate_modules.blend",
+  "source_sha256": "a1562c174b4321e8d1c2617d1b4e72fe22ab24fd0501f0a936b9347e2cc4ec6b",
+  "modules": {
+    "cluster_pod": {
+      "asset_id": "WPN-ATT-PEA-FATE-CLUSTER-POD",
+      "scene": "assets/art/weapons/weapon_3d/runtime/pea_fate/cluster_pod.tscn",
+      "scene_sha256": "bee3a5beaec1292b03a0d9b1490c3e9f2fb8a2090f53dd1fb38bc598e397b82d",
+      "model": "assets/art/weapons/weapon_3d/components/pea_fate/cluster_pod.glb",
+      "model_sha256": "a31d9991736f9d386471729dea260052cf77aff4026d9c9c8b73945a630abc8a",
+      "anchors": "贴地底座",
+      "consumers": "S2B S3B S5B S6B S7B S8B"
+    },
+    "field_turret": {
+      "asset_id": "WPN-ATT-PEA-FATE-FIELD-TURRET",
+      "scene": "assets/art/weapons/weapon_3d/runtime/pea_fate/field_turret.tscn",
+      "scene_sha256": "1a7b4d95646386aaab724f9715c1dc72bf146cb5f847935fbaca29d760f01ee5",
+      "model": "assets/art/weapons/weapon_3d/components/pea_fate/field_turret.glb",
+      "model_sha256": "05b4ea7435e742ab58ec708811b9de351ea46627bf1e809babde17fb4f59986e",
+      "anchors": "MuzzleSocket",
+      "consumers": "W1M–W8M"
+    },
+    "wing_drone": {
+      "asset_id": "WPN-ATT-PEA-FATE-WING-DRONE",
+      "scene": "assets/art/weapons/weapon_3d/runtime/pea_fate/wing_drone.tscn",
+      "scene_sha256": "c991a68fcc2e1e81640b162182ac4fbcae68f44024960db5ae1816120b928fea",
+      "model": "assets/art/weapons/weapon_3d/components/pea_fate/wing_drone.glb",
+      "model_sha256": "4b290a1a01a87f727346874a6e26f722d501f892db6d85f784721ea21c5cede1",
+      "anchors": "MuzzleSocket、两侧并行枪口",
+      "consumers": "W W8A W8B，子机和母机共用机体"
+    },
+    "focus_twin": {
+      "asset_id": "WPN-ATT-PEA-FATE-FOCUS-TWIN",
+      "scene": "assets/art/weapons/weapon_3d/runtime/pea_fate/focus_twin.tscn",
+      "scene_sha256": "d251a909fe3d8db8b9e31d76fc89615c309a4a6b7b5d054bdaae59ab31c3c18d",
+      "model": "assets/art/weapons/weapon_3d/components/pea_fate/focus_twin.glb",
+      "model_sha256": "51541bffbc1bee9eba75c4f5d351c10f8fd9ffbdc506a5bebaaab935c02bda27",
+      "anchors": "LeftMuzzleSocket / RightMuzzleSocket",
+      "consumers": "F4A F6A F7A F8A"
+    },
+    "focus_rotary": {
+      "asset_id": "WPN-ATT-PEA-FATE-FOCUS-ROTARY",
+      "scene": "assets/art/weapons/weapon_3d/runtime/pea_fate/focus_rotary.tscn",
+      "scene_sha256": "f00d0fb7afc462f56573f78b8eb7f9ef67a2f0433804f0df1fa52062b31072e4",
+      "model": "assets/art/weapons/weapon_3d/components/pea_fate/focus_rotary.glb",
+      "model_sha256": "f1212c44adc807484caa3ee571d652cd4321ca9561358ce83507ac8d60cd3c36",
+      "anchors": "6 个 MuzzleSocket",
+      "consumers": "F6A F8A"
+    },
+    "focus_rail": {
+      "asset_id": "WPN-ATT-PEA-FATE-FOCUS-RAIL",
+      "scene": "assets/art/weapons/weapon_3d/runtime/pea_fate/focus_rail.tscn",
+      "scene_sha256": "60a003967a72257e9503f62afa82eddd0daf732d2731060f2366841bec574b80",
+      "model": "assets/art/weapons/weapon_3d/components/pea_fate/focus_rail.glb",
+      "model_sha256": "6c7ff9f0c2c5c4987bd7e9cbd6d57c3595eecaf660a103f29b93e183d3cf9698",
+      "anchors": "MuzzleSocket",
+      "consumers": "F7M F8M"
+    },
+    "scatter_flare": {
+      "asset_id": "WPN-ATT-PEA-FATE-SCATTER-FLARE",
+      "scene": "assets/art/weapons/weapon_3d/runtime/pea_fate/scatter_flare.tscn",
+      "scene_sha256": "c825ea88ea5311a932177695061adb4fb17798e1bb10c313e329e5ef5187d373",
+      "model": "assets/art/weapons/weapon_3d/components/pea_fate/scatter_flare.glb",
+      "model_sha256": "8c4dff58cb6d8d3ed92b3fc29012947d4f07f5f4724d93de50ccca29e5097b6e",
+      "anchors": "MuzzleSocket",
+      "consumers": "散弹形态及各层轮廓"
+    },
+    "focus_sight": {
+      "asset_id": "WPN-ATT-PEA-FATE-FOCUS-SIGHT",
+      "scene": "assets/art/weapons/weapon_3d/runtime/pea_fate/focus_sight.tscn",
+      "scene_sha256": "20cd8d04b1c9ac66000b6abe47e2589ad0e0ebf702317cdbcab50b3d9d86535a",
+      "model": "assets/art/weapons/weapon_3d/components/pea_fate/focus_sight.glb",
+      "model_sha256": "28cac59f8921902006a5c2e6dc6e10a362d90b614c031e71da0a99a7617dbb14",
+      "anchors": "ScopeSocket",
+      "consumers": "聚焦形态及各层轮廓"
+    },
+    "standby_feed": {
+      "asset_id": "WPN-ATT-PEA-FATE-STANDBY-FEED",
+      "scene": "assets/art/weapons/weapon_3d/runtime/pea_fate/standby_feed.tscn",
+      "scene_sha256": "455caf30a2e4142e23c3818cfffa9b3e7d2a1881895af4f665c004ec02a9f7fa",
+      "model": "assets/art/weapons/weapon_3d/components/pea_fate/standby_feed.glb",
+      "model_sha256": "d32219ad865a41d3873e666a0092bd90424b7c044e8304c384ab6e978a268d75",
+      "anchors": "MagazineSocket",
+      "consumers": "F2A F3A F7A F8A"
+    }
+  }
+}

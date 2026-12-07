@@ -140,7 +140,11 @@ def main():
             check(e.get(field) == value, f'{key}:{field}冻结规则不符')
         # room_03 的 cap 属 2026-11-17 授权项，单列核对；其余四房仍按冻结值逐字比对。
         frozen_keys = ('duration_sec', 'stages') + (('max_alive',) if key in MAX_ALIVE_OVERRIDE else ())
+        if key == 'room_09':
+            frozen_keys += ('requires_event_resolution',)
         check({k:v for k,v in e.items() if k not in frozen_keys} == {k:v for k,v in old.items() if k not in frozen_keys}, f'{key}非授权事件字段变化')
+        if key == 'room_09':
+            check(e.get('requires_event_resolution') is False, 'room_09频道管理者事件必须是可选交互')
         if key in MAX_ALIVE_OVERRIDE:
             check(e['max_alive'] == MAX_ALIVE_OVERRIDE[key], f'{key}授权cap不符:{e["max_alive"]}')
         check(e['stages'][:2] == old['stages'][:2], f'{key}前两波变化')

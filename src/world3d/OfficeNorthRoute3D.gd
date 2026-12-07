@@ -420,6 +420,29 @@ func bind_traffic_doors(actor: Node3D) -> void:
 	refresh_local_dressing(actor.global_position)
 
 
+const APPROACH_ROOM_ID := "floor_98_office_north_approach"
+
+
+func get_encounter_room_specs(layout: Dictionary) -> Array[Dictionary]:
+	if not _active or layout.is_empty():
+		return []
+	var passage: Rect2 = layout["passage"]
+	var center := passage.get_center()
+	var placements: Array = []
+	var breach_x := (layout["east"] as Vector2).x - center.x
+	for i in 5:
+		var x := lerpf(-passage.size.x * 0.5 + 2.0, breach_x - 6.5, float(i) / 4.0)
+		placements.append({"box": "box_prologue_zombie_trio", "center_m": [x, [-0.75, 0.78, -0.48, 0.62, -0.8][i]],
+			"spawn_overrides": [{"type": "melee_chaser", "count": 1}]})
+	var result: Array[Dictionary] = [{"id": APPROACH_ROOM_ID,
+		"transform": Transform3D(Basis.IDENTITY, Vector3(center.x, global_position.y, center.y)),
+		"dimensions": passage.size, "floor_index": Block00MasterOfficeLayout3D.FLOOR_INDEX,
+		"spawn_placements": placements,
+		"encounter": {"spawn_mode": "preplaced", "exact_roster": true, "spawn_on_entry": true}}]
+	result.append_array(Floor97Encounter3D.room_specs($Floor97, FLOOR_INDEX))
+	return result
+
+
 func get_door(key: StringName) -> RoomDoor3D:
 	return _doors.get(key) as RoomDoor3D
 

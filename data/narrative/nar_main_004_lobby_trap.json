@@ -1,0 +1,30 @@
+{
+  "narrative_id": "nar_main_004_lobby_trap",
+  "schema_version": 1,
+  "priority": 34,
+  "trigger": {
+    "kind": "event",
+    "on": "room_entered",
+    "filter": { "room_id": "floor_01_entry" },
+    "once": "run"
+  },
+  "duration": 5.2,
+  "presentation": { "dialogue": { "mode": "A" } },
+  "cues": [
+    { "at": 0.0, "do": "player.lock_input", "locked": true },
+    { "at": 0.0, "do": "camera.shot",
+      "position_anchor": "lobby_zombie_view", "position_offset": [0.0, 0.0, 0.0],
+      "target_anchor": "lobby_zombies", "target_offset": [0.0, 0.0, 0.0],
+      "duration": 1.2 },
+    { "at": 1.4, "do": "camera.shot",
+      "position_anchor": "lobby_player_view", "position_offset": [0.0, 0.0, 0.0],
+      "target_anchor": "player", "target_offset": [0.0, 0.0, 0.0],
+      "duration": 1.0 },
+    { "at": 2.6, "do": "actor.say", "text": "你好，有看到……", "hold": 1.6 },
+    { "at": 4.4, "do": "story.prologue.crt_wake" },
+    { "at": 4.8, "do": "story.prologue.zombies_turn" },
+    { "at": 5.2, "do": "story.prologue.horde_advance" },
+    { "at": 5.2, "do": "camera.restore", "duration": 0.0 },
+    { "at": 5.2, "do": "flow.end" }
+  ]
+}

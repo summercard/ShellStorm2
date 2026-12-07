@@ -938,6 +938,8 @@ var _home_initialized := false
 var _room_bounds_transform := Transform3D.IDENTITY
 var _room_bounds_half := Vector2.ZERO
 var _has_room_bounds := false
+# 可选的外侧进场路线（房间局部 X、通口 Z、接近线 Z）。普通怪未声明时行为不变。
+var _authored_entry_guide := Vector3.INF
 var _runtime_ai_active := true
 var _patrol_target := Vector3.ZERO
 var elite_modifier_id := ""
@@ -986,6 +988,7 @@ var _fate_freeze_remaining := 0.0
 var _fate_visuals: Dictionary = {}
 var _fate_ice_slow_active := false
 var _damage_element := ""
+var _pending_talent_damage_numbers := {}
 const DamageStyle := preload("res://src/vfx/DamageNumberStyle.gd")
 var _source_hp_scale := 1.0
 var _source_damage_scale := 1.0
@@ -1456,6 +1459,7 @@ func _reset_egt_state() -> void:
 
 
 func configure_from_enemy_data(data: Dictionary, prepared_elite_visual: Node3D = null, skipconfirm: bool = false) -> void:
+	_pending_talent_damage_numbers.clear()
 	if monitor_combat != null:monitor_combat.cancel()
 	monitor_combat = null
 	if arms_taker_combat != null:
@@ -2405,6 +2409,28 @@ func _sync_crt_power_presentation() -> void:
 		_overhead_health_root.visible = _crt_power_phase == "active" and current_hp > 0
 
 
+## 剧情唤醒：伪装电视（`off`）→ 开机（`boot`）。
+##
+## 与 `_start_crt_boot()` 的唯一差别是**不判 `_narrative_holds_combat()`**：
+## 玩家靠近 5m 自动唤醒用的是前者（剧情锁战斗时不该自己开机），
+## 而「剧情里让这台电视当场睁眼」必须能在锁战斗期间发生（98F 门厅 P5）。
+## 其余前置（运行时 AI 生效、未死、非静止道具）照旧 —— 那些不是剧情能绕过的。
+func request_crt_wake() -> bool:
+	if _crt_power_phase != "off":
+		return false
+	if not _runtime_ai_active or current_hp <= 0:
+		return false
+	if bool(enemy_data.get("narrative_stationary", false)):
+		return false
+	_crt_power_phase = "boot"
+	_crt_boot_elapsed = 0.0
+	velocity = Vector3.ZERO
+	_external_velocity = Vector3.ZERO
+	_external_timer = 0.0
+	_sync_crt_power_presentation()
+	return true
+
+
 func _start_crt_boot() -> void:
 	if _crt_power_phase != "off" or not _runtime_ai_active or current_hp <= 0 or _narrative_holds_combat() or bool(enemy_data.get("narrative_stationary", false)):
 		return
@@ -2455,6 +2481,11 @@ func _physics_process(delta: float) -> void:
 			monitor_combat.tick_activation(delta)
 			if monitor_combat.activation_completed:
 				boss_activation_completed.emit(self)
+		# 剧情要求「这台电视当场开机」时（`request_crt_wake`），开机表现必须能在
+		# 锁战斗期间推进 —— 否则它只会亮一帧就卡在 boot 中段，玩家看到的是
+		# 「屏幕闪了一下又灭了」。这里只推进电源阶段，不跑感知、决策与移动。
+		if _crt_power_phase == "boot":
+			_tick_crt_power(delta)
 		return
 	if ai_state in ["dead", "death_warning", "defeated"]:
 		return
@@ -3030,6 +3061,8 @@ func _crt_release_cast() -> void:
 
 
 func _tick_chase(to_target: Vector3, distance: float, delta: float) -> void:
+	if _tick_authored_entry(delta):
+		return
 	if _active_profile.has("crt_support"):
 		var skill := _crt_choose_cast(_target)
 		if not skill.is_empty():
@@ -4533,6 +4566,33 @@ func set_room_bounds(center_transform: Transform3D, half_extent: Vector2) -> voi
 	_has_room_bounds = true
 
 
+func set_authored_entry_guide(guide: Vector3) -> void:
+	_authored_entry_guide = guide
+
+
+## 仍走角色碰撞和追击步态。先对齐开口，再跨过墙厚，不沿着墙斜撞玩家。
+func _tick_authored_entry(delta: float) -> bool:
+	if not _has_room_bounds or not _authored_entry_guide.is_finite():
+		return false
+	var local := _room_bounds_transform.affine_inverse() * global_position
+	var crossing_x := _authored_entry_guide.x
+	var crossing_z := _authored_entry_guide.y
+	if local.z >= crossing_z + 0.85:
+		_authored_entry_guide = Vector3.INF
+		return false
+	var next := Vector3(crossing_x, local.y, crossing_z + 1.1)
+	if local.z < crossing_z - 0.9 and absf(local.x - crossing_x) > 0.26:
+		next.z = _authored_entry_guide.z
+	var direction := _room_bounds_transform.basis * (next - local)
+	direction.y = 0.0
+	if direction.length_squared() <= 0.0001:
+		return false
+	var desired := direction.normalized() * get_effective_move_speed() * _slow_factor
+	_steer_planar(desired, minf(1.0, delta * 9.0))
+	_commit_motion(delta)
+	return true
+
+
 ## 逃跑（钥匙小子 / 运气小子）：朝**远离玩家**的方向跑，超时直接消失。
 ## 消失不是死亡 —— 但房间的清怪计数必须跟着减，否则门永远打不开，
 ## 所以走 `_die()`，只是把掉落与死亡特效关上（见 `_vanish`）。
@@ -5089,7 +5149,7 @@ func _spawn_ground_blast_zone(radius: float) -> void:
 	})
 
 
-func take_damage(amount: int, critical := false, hit_direction := Vector3.ZERO, hit_knockback := 0.0, interrupt_movement := true, wall_crushed := false) -> void:
+func take_damage(amount: int, critical := false, hit_direction := Vector3.ZERO, hit_knockback := 0.0, interrupt_movement := true, wall_crushed := false, batch_number := false) -> void:
 	if ai_state in ["dead", "death_warning"] or _elite_defeat_active or (arms_taker_combat != null and arms_taker_combat.phase_intangible):
 		return
 	if monitor_combat != null and monitor_combat.is_story_damage_protected():
@@ -5131,7 +5191,10 @@ func take_damage(amount: int, critical := false, hit_direction := Vector3.ZERO, 
 	_flash_body_hit(true, previous_hp > current_hp)
 	# 只留一处飘字。历史上这里还有一行 `_spawn_effect("VFX-DAMAGE-NUMBER-3D", 0.72)`
 	# 与下一行双发：它不带 context.text_value ⇒ 飘出一个 "0"（2026-09-21 审计 P0-1）。
-	_spawn_damage_number(applied, critical, _damage_element)
+	if batch_number:
+		_queue_talent_damage_number(applied, critical, _damage_element)
+	else:
+		_spawn_damage_number(applied, critical, _damage_element)
 	if arms_taker_combat != null and not _elite_defeat_active and float(current_hp) / float(maxi(1, max_hp)) <= float(_elite_growth_profile.get("defeat_health_ratio", 0.20)):
 		current_hp = maxi(1, current_hp)
 		_begin_elite_defeat()
@@ -5188,7 +5251,8 @@ func take_projectile_damage(
 			if elements.has(element):
 				_damage_element = element
 				break
-	take_damage(amount, critical, hit_direction, hit_knockback, hit_knockback > 0.0)
+	var batch_number := behavior.has("weapon_talent_attack") or bool(behavior.get("weapon_talent_damage_batch", false))
+	take_damage(amount, critical, hit_direction, hit_knockback, hit_knockback > 0.0, false, batch_number)
 	_damage_element = ""
 	_bypass_shield_once = false
 	var source: Variant = behavior.get("source_weapon_tree")
@@ -7303,6 +7367,25 @@ const DMG_NUM_HORIZONTAL_DRIFT := Vector2(0.22, 0.22)
 const DMG_NUM_POP_SCALE := Vector2(1.28, 1.48)
 const DMG_NUM_DURATION_SCALE := Vector2(0.90, 1.18)
 const HEAL_NUMBER_PREFIX := "+"
+
+
+func _queue_talent_damage_number(amount: int, critical: bool, element: String) -> void:
+	if _pending_talent_damage_numbers.is_empty():
+		call_deferred("_flush_talent_damage_numbers")
+	var pending: Dictionary = _pending_talent_damage_numbers.get(element, {"amount": 0, "critical": false})
+	pending.amount = int(pending.amount) + amount
+	pending.critical = bool(pending.critical) or critical
+	_pending_talent_damage_numbers[element] = pending
+
+
+func _flush_talent_damage_numbers() -> void:
+	var pending := _pending_talent_damage_numbers
+	_pending_talent_damage_numbers = {}
+	if not is_inside_tree():
+		return
+	for element: String in pending:
+		var hit: Dictionary = pending[element]
+		_spawn_damage_number(int(hit.amount), bool(hit.critical), element)
 
 
 func _spawn_damage_number(amount: int, critical: bool, element := "") -> void:

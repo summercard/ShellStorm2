@@ -1,0 +1,23 @@
+{
+  "schema": "shellstorm2.battle.spawn_box",
+  "schema_version": 1,
+  "box_id": "box_prologue_zombie_quad",
+  "note": "四只交错的小僵尸（3×3 m 小盒）。98F 会议室雕像列的中间那批，摆成两前两后、不在同一条直线上，读作一队没排好队的人。",
+  "shape": "box",
+  "size_m": [
+    3.0,
+    3.0,
+    3.0
+  ],
+  "spawns": [
+    {
+      "type": "melee_chaser",
+      "count": 4,
+      "delay_sec": 0.0
+    }
+  ],
+  "placement_policy": {
+    "min_spacing_m": 1.7,
+    "wall_recess_tiles": 0
+  }
+}

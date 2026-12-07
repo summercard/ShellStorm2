@@ -3,15 +3,15 @@
   "schema_version": 1,
   "priority": 10,
   "trigger": {
-    "kind": "event",
-    "on": "gameplay_started",
-    "filter": {
-      "room_id": "floor_01_exit"
-    },
-    "once": "run"
+    "kind": "manual"
   },
   "duration": 18.0,
-  "presentation": { "dialogue": { "mode": "A" }, "guidance_highlight": true },
+  "presentation": {
+    "dialogue": {
+      "mode": "A"
+    },
+    "guidance_highlight": true
+  },
   "cues": [
     {
       "at": 0.0,
@@ -122,5 +122,7 @@
       "at": 18.0,
       "do": "flow.end"
     }
-  ]
+  ],
+  "deprecated_by": "nar_main_000_mask_wake",
+  "deprecated_note": "开场已重制，本段不再自动播放；保留文件与目录登记只为旧档 narrative_history 解析。"
 }

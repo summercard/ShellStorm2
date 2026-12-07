@@ -42,6 +42,15 @@ var _startup_generation := 0
 var _authored_art_light_visible := {}
 var _presentation_lighting_enabled := true
 var _presentation_starting := false
+## 叙事可临时筛选展示内容；墙面开关继续持有正常亮灭意图。
+const OPENING_FIXTURE_CHANNELS := {
+	"42_双屏电脑完整工位_资产包": "workstation",
+	"33_暖橙床头灯_资产包": "bedside",
+	"西北紫色轮廓灯": "purple",
+}
+var _opening_lighting := false
+var _opening_channels := {}
+var _opening_emission_channels := {}
 
 
 func _ready() -> void:
@@ -105,6 +114,8 @@ func get_presentation_snapshot() -> Dictionary:
 		"controlled_emission_materials": _controlled_emission_materials.size(),
 		"presentation_lighting_enabled": _presentation_lighting_enabled,
 		"presentation_starting": _presentation_starting,
+		"opening_lighting": _opening_lighting,
+		"opening_channels": _opening_channels.duplicate(),
 	}
 
 
@@ -117,24 +128,54 @@ func set_presentation_lighting_enabled(enabled: bool) -> void:
 		_startup_generation += 1
 	_presentation_starting = false
 	_presentation_lighting_enabled = enabled
+	_apply_steady_lighting()
+
+
+## 成组覆盖仅作用于表现；结束时立即按当前墙面开关和作者默认值同步。
+func set_opening_lighting(active: bool, channels: Dictionary) -> void:
+	if not _opening_lighting and not active:
+		return
+	if _opening_lighting != active:
+		_startup_generation += 1
+		_presentation_starting = false
+	_opening_lighting = active
+	_opening_channels = channels.duplicate()
+	_apply_steady_lighting()
+
+
+func _opening_channel_for(node: Node) -> String:
+	var cursor := node
+	while cursor != null and cursor != self:
+		var channel := str(OPENING_FIXTURE_CHANNELS.get(str(cursor.name), ""))
+		if not channel.is_empty():
+			return channel
+		cursor = cursor.get_parent()
+	return ""
+
+
+func _apply_steady_lighting() -> void:
 	for material in _controlled_emission_materials:
-		if material == null or not is_instance_valid(material):
+		if not is_instance_valid(material):
 			continue
-		var restored_energy := float(
-			_emission_energy_by_material.get(
-				material.get_instance_id(), material.emission_energy_multiplier
-			)
-		)
-		material.emission_energy_multiplier = restored_energy if enabled else 0.0
+		var instance_id := material.get_instance_id()
+		var enabled := _presentation_lighting_enabled
+		if _opening_lighting:
+			enabled = bool(_opening_channels.get(_opening_emission_channels.get(instance_id, ""), false))
+		material.emission_energy_multiplier = float(_emission_energy_by_material[instance_id]) if enabled else 0.0
 	for spill_light in _controlled_spill_lights:
-		_apply_spill_visibility(spill_light, enabled)
+		if not is_instance_valid(spill_light):
+			continue
+		if _opening_lighting:
+			spill_light.visible = bool(_opening_channels.get(_opening_channel_for(spill_light), false))
+		else:
+			_apply_spill_visibility(spill_light, _presentation_lighting_enabled)
 
 
 ## 约五秒的基地美术灯启动：按稳定批次依次恢复灯具，三个批次会短暂
 ## 闪烁。RoomLightSwitch3D 会在第4.5秒并行点亮中央玩法顶灯。
 ## 手摆美术灯不参与分批，统一延后 AUTHORED_ART_LIGHT_DELAY_SECONDS 亮相。
 func play_turn_on_sequence(duration_seconds := 4.2) -> void:
-	if not BaseManager.is_base_power_on():
+	if _opening_lighting or not BaseManager.is_base_power_on():
 		return
 	set_presentation_lighting_enabled(false)
 	if _controlled_emission_materials.is_empty():
@@ -327,6 +368,9 @@ func _enhance_mesh(
 		else:
 			visual.set_surface_override_material(surface, material)
 		_register_controlled_emission_material(material)
+		var opening_channel := _opening_channel_for(visual)
+		if not opening_channel.is_empty():
+			_opening_emission_channels[material.get_instance_id()] = opening_channel
 		_processed_surfaces[key] = true
 		_enhanced_surfaces += 1
 	return result

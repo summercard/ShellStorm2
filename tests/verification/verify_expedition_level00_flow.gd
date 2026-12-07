@@ -72,7 +72,7 @@ func _run() -> void:
 		var base_event := GENERATOR.generate_from_level_plan(BASE, 0, SEED).get("rooms", []) as Array
 		for row: Dictionary in base_event:
 			if row.get("id") == "room_09":
-				check(bool((row.get("encounter", {}) as Dictionary).get("requires_event_resolution", true)), "01 event still requires resolution")
+				check(not bool((row.get("encounter", {}) as Dictionary).get("requires_event_resolution", true)), "01 room_09 event resolution must be optional")
 	if tower._room_by_id.size() == 13:
 		var base := load("res://scenes/ExpeditionLevel01_3D.tscn").instantiate() as TowerDescent3D
 		check(not base.room_ceiling_light_only and not base.require_entry_reachable_spawns and base.run_seed_override < 0, "01 keeps its original room and seed policies")

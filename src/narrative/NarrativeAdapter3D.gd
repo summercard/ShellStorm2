@@ -1572,6 +1572,13 @@ static func is_fate_tutorial(narrative_id: String) -> bool:
 	return narrative_id in ["nar_tutorial_fate_drop_01", "nar_tutorial_fate_open_01", "nar_tutorial_fate_assembled_01"]
 
 
+func can_start_narrative(narrative_id: String) -> bool:
+	var controller := _main_story_controller()
+	if controller != null and controller.has_method("can_start_prologue"):
+		return bool(controller.call("can_start_prologue", narrative_id))
+	return not NarrativeCatalog.is_tower_prologue(narrative_id)
+
+
 func can_commit_narrative(narrative_id: String, reason: String) -> bool:
 	if is_fate_tutorial(narrative_id) or (narrative_id == _dialogue_narrative_id and _dialogue_requires_completed):
 		if narrative_id != _dialogue_narrative_id or reason not in ["duration", "flow.end"] or dialogue_wait_state() != "completed":

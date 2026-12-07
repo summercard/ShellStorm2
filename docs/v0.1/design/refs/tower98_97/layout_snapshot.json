@@ -1,0 +1,918 @@
+{
+  "schema": "shellstorm2.design.layout_snapshot",
+  "schema_version": 1,
+  "note": "由 tests/verification/probe_floor_98_97_layout.tscn（98F 运行时真值）、probe_floor97_annex_layout.tscn（97F 手作附楼实测）导出。97F 是手作 annex（env_tower_f97_cable_annex_root_top3d.tscn），不依赖塔楼程序化 plan；floor_97_generator_wrong 是 2026-12-07 上一轮误用的生成器拓扑，仅留作对照。",
+  "seed": 990199,
+  "generated_at": "2026-12-07",
+  "floor_98": {
+    "entry_side": "east",
+    "exit_side": "west",
+    "floor97_encounter_applied": [],
+    "floor_index": 2,
+    "floor_number": 98,
+    "generated": true,
+    "layout_id": "floor_98_4270999869",
+    "main_path_keys": [
+      "hub",
+      "main_02"
+    ],
+    "plan_rooms": [
+      {
+        "dimensions": [
+          15.0,
+          15.0
+        ],
+        "id": "floor_01_entry",
+        "key": "entry",
+        "position": [
+          27.5,
+          2.5
+        ],
+        "role": "stair_entry",
+        "spawn_placements": [
+          {
+            "box": "box_prologue_zombie_trio",
+            "center_m": [
+              -4.6,
+              0.0
+            ]
+          },
+          {
+            "box": "box_prologue_crt_single",
+            "center_m": [
+              0.0,
+              -5.0
+            ]
+          }
+        ]
+      },
+      {
+        "dimensions": [
+          5.0,
+          20.0
+        ],
+        "id": "floor_01_hub",
+        "key": "hub",
+        "position": [
+          17.5,
+          5.0
+        ],
+        "role": "hub",
+        "spawn_placements": [
+          {
+            "box": "box_prologue_zombie_line",
+            "center_m": [
+              0.0,
+              0.0
+            ]
+          }
+        ]
+      },
+      {
+        "dimensions": [
+          40.0,
+          15.0
+        ],
+        "id": "floor_01_main_02",
+        "key": "main_02",
+        "position": [
+          -5.0,
+          2.5
+        ],
+        "role": "main",
+        "spawn_placements": [
+          {
+            "box": "box_prologue_crt_pair",
+            "center_m": [
+              -10.0,
+              3.6
+            ]
+          },
+          {
+            "box": "box_prologue_crt_single",
+            "center_m": [
+              -4.0,
+              3.6
+            ]
+          },
+          {
+            "box": "box_prologue_zombie_quad",
+            "center_m": [
+              2.0,
+              0.0
+            ]
+          }
+        ]
+      },
+      {
+        "dimensions": [
+          15.0,
+          20.0
+        ],
+        "id": "floor_01_exit",
+        "key": "exit",
+        "position": [
+          -32.5,
+          5.0
+        ],
+        "role": "stair_exit",
+        "spawn_placements": [
+          {
+            "box": "box_prologue_zombie_trio",
+            "center_m": [
+              2.5,
+              -7.5
+            ]
+          }
+        ]
+      }
+    ],
+    "runtime_rooms": [
+      {
+        "authored": "lobby",
+        "doors": [
+          {
+            "to": "facility",
+            "world": [
+              35.0,
+              2.5
+            ]
+          }
+        ],
+        "peaceful": true,
+        "room_id": "floor_01_entry",
+        "room_type": "STAIR_LOBBY",
+        "size": [
+          15.0,
+          15.0
+        ],
+        "world_center": [
+          27.5,
+          2.5
+        ]
+      },
+      {
+        "authored": "corridor",
+        "doors": [
+          {
+            "to": "floor_01_main_02",
+            "world": [
+              15.0,
+              2.5
+            ]
+          }
+        ],
+        "peaceful": true,
+        "room_id": "floor_01_hub",
+        "room_type": "COMBAT",
+        "size": [
+          5.0,
+          20.0
+        ],
+        "world_center": [
+          17.5,
+          5.0
+        ]
+      },
+      {
+        "authored": "meeting_room",
+        "doors": [
+          {
+            "to": "floor_01_exit",
+            "world": [
+              -25.0,
+              2.5
+            ]
+          }
+        ],
+        "peaceful": true,
+        "room_id": "floor_01_main_02",
+        "room_type": "COMBAT",
+        "size": [
+          40.0,
+          15.0
+        ],
+        "world_center": [
+          -5.0,
+          2.5
+        ]
+      },
+      {
+        "authored": "master_office",
+        "doors": [],
+        "peaceful": true,
+        "room_id": "floor_01_exit",
+        "room_type": "COMBAT",
+        "size": [
+          15.0,
+          20.0
+        ],
+        "world_center": [
+          -32.5,
+          5.0
+        ]
+      }
+    ]
+  },
+  "floor_97_generator_wrong": {
+    "applied": [
+      "floor_02_main_02",
+      "floor_02_branch_01",
+      "floor_02_branch_02",
+      "floor_02_branch_03",
+      "floor_02_branch_04"
+    ],
+    "entry_side": "west",
+    "floor_number": 97,
+    "layout_id": "floor_97_599834482",
+    "main_path_keys": [
+      "hub",
+      "main_02",
+      "main_03",
+      "main_04",
+      "main_05",
+      "main_06",
+      "main_07",
+      "main_08",
+      "main_09",
+      "main_10"
+    ],
+    "rooms": [
+      {
+        "dimensions": [
+          15.0,
+          15.0
+        ],
+        "id": "floor_02_entry",
+        "key": "entry",
+        "parent_key": "",
+        "position": [
+          -22.5,
+          2.5
+        ],
+        "role": "stair_entry"
+      },
+      {
+        "dimensions": [
+          30.0,
+          25.0
+        ],
+        "id": "floor_02_hub",
+        "key": "hub",
+        "parent_key": "entry",
+        "position": [
+          -25.0,
+          47.5
+        ],
+        "role": "hub"
+      },
+      {
+        "dimensions": [
+          30.0,
+          25.0
+        ],
+        "id": "floor_02_main_02",
+        "key": "main_02",
+        "parent_key": "hub",
+        "position": [
+          -60.0,
+          47.5
+        ],
+        "role": "main"
+      },
+      {
+        "dimensions": [
+          30.0,
+          25.0
+        ],
+        "id": "floor_02_main_03",
+        "key": "main_03",
+        "parent_key": "main_02",
+        "position": [
+          -95.0,
+          47.5
+        ],
+        "role": "main"
+      },
+      {
+        "dimensions": [
+          30.0,
+          25.0
+        ],
+        "id": "floor_02_main_04",
+        "key": "main_04",
+        "parent_key": "main_03",
+        "position": [
+          -95.0,
+          17.5
+        ],
+        "role": "main"
+      },
+      {
+        "dimensions": [
+          30.0,
+          40.0
+        ],
+        "id": "floor_02_main_05",
+        "key": "main_05",
+        "parent_key": "main_04",
+        "position": [
+          -95.0,
+          -32.5
+        ],
+        "role": "main"
+      },
+      {
+        "dimensions": [
+          30.0,
+          25.0
+        ],
+        "id": "floor_02_main_06",
+        "key": "main_06",
+        "parent_key": "main_05",
+        "position": [
+          -95.0,
+          -82.5
+        ],
+        "role": "main"
+      },
+      {
+        "dimensions": [
+          30.0,
+          25.0
+        ],
+        "id": "floor_02_main_07",
+        "key": "main_07",
+        "parent_key": "main_06",
+        "position": [
+          -60.0,
+          -82.5
+        ],
+        "role": "main"
+      },
+      {
+        "dimensions": [
+          35.0,
+          30.0
+        ],
+        "id": "floor_02_main_08",
+        "key": "main_08",
+        "parent_key": "main_07",
+        "position": [
+          -22.5,
+          -82.5
+        ],
+        "role": "main"
+      },
+      {
+        "dimensions": [
+          40.0,
+          25.0
+        ],
+        "id": "floor_02_main_09",
+        "key": "main_09",
+        "parent_key": "main_08",
+        "position": [
+          25.0,
+          -82.5
+        ],
+        "role": "main"
+      },
+      {
+        "dimensions": [
+          30.0,
+          25.0
+        ],
+        "id": "floor_02_main_10",
+        "key": "main_10",
+        "parent_key": "main_09",
+        "position": [
+          25.0,
+          -42.5
+        ],
+        "role": "main"
+      },
+      {
+        "dimensions": [
+          15.0,
+          15.0
+        ],
+        "id": "floor_02_exit",
+        "key": "exit",
+        "parent_key": "main_10",
+        "position": [
+          27.5,
+          2.5
+        ],
+        "role": "stair_exit"
+      },
+      {
+        "dimensions": [
+          30.0,
+          25.0
+        ],
+        "id": "floor_02_branch_01",
+        "key": "branch_01",
+        "parent_key": "main_03",
+        "position": [
+          -95.0,
+          82.5
+        ],
+        "role": "branch"
+      },
+      {
+        "dimensions": [
+          30.0,
+          25.0
+        ],
+        "id": "floor_02_branch_02",
+        "key": "branch_02",
+        "parent_key": "branch_01",
+        "position": [
+          -60.0,
+          82.5
+        ],
+        "role": "branch"
+      },
+      {
+        "dimensions": [
+          40.0,
+          35.0
+        ],
+        "id": "floor_02_branch_03",
+        "key": "branch_03",
+        "parent_key": "main_09",
+        "position": [
+          70.0,
+          -82.5
+        ],
+        "role": "branch"
+      },
+      {
+        "dimensions": [
+          30.0,
+          25.0
+        ],
+        "id": "floor_02_branch_04",
+        "key": "branch_04",
+        "parent_key": "branch_03",
+        "position": [
+          110.0,
+          -82.5
+        ],
+        "role": "branch"
+      }
+    ],
+    "rooms_after": [
+      {
+        "dimensions": [
+          15.0,
+          15.0
+        ],
+        "id": "floor_02_entry",
+        "key": "entry",
+        "parent_key": "",
+        "position": [
+          -22.5,
+          2.5
+        ],
+        "role": "stair_entry"
+      },
+      {
+        "dimensions": [
+          30.0,
+          25.0
+        ],
+        "id": "floor_02_hub",
+        "key": "hub",
+        "parent_key": "entry",
+        "position": [
+          -25.0,
+          47.5
+        ],
+        "role": "hub"
+      },
+      {
+        "dimensions": [
+          30.0,
+          25.0
+        ],
+        "id": "floor_02_main_02",
+        "key": "main_02",
+        "parent_key": "hub",
+        "position": [
+          -60.0,
+          47.5
+        ],
+        "role": "main",
+        "spawn_placements": [
+          {
+            "box": "box_prologue_zombie_trio",
+            "center_m": [
+              -7.0,
+              2.5
+            ]
+          },
+          {
+            "box": "box_prologue_zombie_trio",
+            "center_m": [
+              -4.2,
+              -2.5
+            ]
+          },
+          {
+            "box": "box_prologue_zombie_trio",
+            "center_m": [
+              -1.4,
+              2.5
+            ]
+          },
+          {
+            "box": "box_prologue_zombie_trio",
+            "center_m": [
+              1.4,
+              -2.5
+            ]
+          },
+          {
+            "box": "box_prologue_zombie_trio",
+            "center_m": [
+              4.2,
+              2.5
+            ]
+          },
+          {
+            "box": "box_prologue_zombie_trio",
+            "center_m": [
+              7.0,
+              -2.5
+            ]
+          },
+          {
+            "box": "box_prologue_shooter_pair",
+            "center_m": [
+              0.0,
+              0.0
+            ]
+          }
+        ]
+      },
+      {
+        "dimensions": [
+          30.0,
+          25.0
+        ],
+        "id": "floor_02_main_03",
+        "key": "main_03",
+        "parent_key": "main_02",
+        "position": [
+          -95.0,
+          47.5
+        ],
+        "role": "main"
+      },
+      {
+        "dimensions": [
+          30.0,
+          25.0
+        ],
+        "id": "floor_02_main_04",
+        "key": "main_04",
+        "parent_key": "main_03",
+        "position": [
+          -95.0,
+          17.5
+        ],
+        "role": "main"
+      },
+      {
+        "dimensions": [
+          30.0,
+          40.0
+        ],
+        "id": "floor_02_main_05",
+        "key": "main_05",
+        "parent_key": "main_04",
+        "position": [
+          -95.0,
+          -32.5
+        ],
+        "role": "main"
+      },
+      {
+        "dimensions": [
+          30.0,
+          25.0
+        ],
+        "id": "floor_02_main_06",
+        "key": "main_06",
+        "parent_key": "main_05",
+        "position": [
+          -95.0,
+          -82.5
+        ],
+        "role": "main"
+      },
+      {
+        "dimensions": [
+          30.0,
+          25.0
+        ],
+        "id": "floor_02_main_07",
+        "key": "main_07",
+        "parent_key": "main_06",
+        "position": [
+          -60.0,
+          -82.5
+        ],
+        "role": "main"
+      },
+      {
+        "dimensions": [
+          35.0,
+          30.0
+        ],
+        "id": "floor_02_main_08",
+        "key": "main_08",
+        "parent_key": "main_07",
+        "position": [
+          -22.5,
+          -82.5
+        ],
+        "role": "main"
+      },
+      {
+        "dimensions": [
+          40.0,
+          25.0
+        ],
+        "id": "floor_02_main_09",
+        "key": "main_09",
+        "parent_key": "main_08",
+        "position": [
+          25.0,
+          -82.5
+        ],
+        "role": "main"
+      },
+      {
+        "dimensions": [
+          30.0,
+          25.0
+        ],
+        "id": "floor_02_main_10",
+        "key": "main_10",
+        "parent_key": "main_09",
+        "position": [
+          25.0,
+          -42.5
+        ],
+        "role": "main"
+      },
+      {
+        "dimensions": [
+          15.0,
+          15.0
+        ],
+        "id": "floor_02_exit",
+        "key": "exit",
+        "parent_key": "main_10",
+        "position": [
+          27.5,
+          2.5
+        ],
+        "role": "stair_exit"
+      },
+      {
+        "dimensions": [
+          30.0,
+          25.0
+        ],
+        "id": "floor_02_branch_01",
+        "key": "branch_01",
+        "parent_key": "main_03",
+        "position": [
+          -95.0,
+          82.5
+        ],
+        "role": "branch",
+        "spawn_placements": [
+          {
+            "box": "box_prologue_heavy_pair",
+            "center_m": [
+              0.0,
+              0.0
+            ]
+          }
+        ]
+      },
+      {
+        "dimensions": [
+          30.0,
+          25.0
+        ],
+        "id": "floor_02_branch_02",
+        "key": "branch_02",
+        "parent_key": "branch_01",
+        "position": [
+          -60.0,
+          82.5
+        ],
+        "role": "branch",
+        "spawn_placements": [
+          {
+            "box": "box_prologue_heavy_pair",
+            "center_m": [
+              0.0,
+              0.0
+            ]
+          }
+        ]
+      },
+      {
+        "dimensions": [
+          40.0,
+          35.0
+        ],
+        "id": "floor_02_branch_03",
+        "key": "branch_03",
+        "parent_key": "main_09",
+        "position": [
+          70.0,
+          -82.5
+        ],
+        "role": "branch",
+        "spawn_placements": [
+          {
+            "box": "box_prologue_bomber_quad",
+            "center_m": [
+              3.06151588455594e-16,
+              -5.0
+            ]
+          },
+          {
+            "box": "box_prologue_bomber_quad",
+            "center_m": [
+              4.33012701892219,
+              2.5
+            ]
+          },
+          {
+            "box": "box_prologue_bomber_quad",
+            "center_m": [
+              -4.33012701892219,
+              2.5
+            ]
+          }
+        ]
+      },
+      {
+        "dimensions": [
+          30.0,
+          25.0
+        ],
+        "id": "floor_02_branch_04",
+        "key": "branch_04",
+        "parent_key": "branch_03",
+        "position": [
+          110.0,
+          -82.5
+        ],
+        "role": "branch",
+        "spawn_placements": [
+          {
+            "box": "box_prologue_bomber_quad",
+            "center_m": [
+              3.06151588455594e-16,
+              -5.0
+            ]
+          },
+          {
+            "box": "box_prologue_bomber_quad",
+            "center_m": [
+              4.33012701892219,
+              2.5
+            ]
+          },
+          {
+            "box": "box_prologue_bomber_quad",
+            "center_m": [
+              -4.33012701892219,
+              2.5
+            ]
+          }
+        ]
+      }
+    ],
+    "sequence_index": 2,
+    "valid": true
+  },
+  "floor_97": {
+    "doors": [
+      {
+        "name": "Landing",
+        "world": [
+          -52.6500015258789,
+          -8.5
+        ],
+        "yaw_deg": 89.9999820139107
+      },
+      {
+        "name": "Terminus",
+        "world": [
+          -45.0,
+          -51.0
+        ],
+        "yaw_deg": -179.9999776882
+      }
+    ],
+    "route": {
+      "active": true,
+      "floor97_global": [
+        -52.5,
+        -35.9000015258789,
+        -8.5
+      ],
+      "global": [
+        -52.5,
+        -24.0,
+        -8.5
+      ]
+    },
+    "seed": 990199,
+    "zones": [
+      {
+        "floor_y": -35.9000015258789,
+        "local_center": [
+          5.0,
+          0.0
+        ],
+        "meshes": 8,
+        "name": "Vestibule",
+        "size": [
+          10.0,
+          5.0
+        ],
+        "static_bodies": 11,
+        "world_center": [
+          -47.5,
+          -8.5
+        ]
+      },
+      {
+        "floor_y": -35.9000015258789,
+        "local_center": [
+          7.5,
+          -22.5
+        ],
+        "meshes": 30,
+        "name": "Corridor",
+        "size": [
+          5.0,
+          40.0
+        ],
+        "static_bodies": 35,
+        "world_center": [
+          -45.0,
+          -31.0
+        ]
+      },
+      {
+        "floor_y": -35.9000015258789,
+        "local_center": [
+          -2.5,
+          -15.0
+        ],
+        "meshes": 27,
+        "name": "OfficeWest",
+        "size": [
+          15.0,
+          15.0
+        ],
+        "static_bodies": 18,
+        "world_center": [
+          -55.0,
+          -23.5
+        ]
+      },
+      {
+        "floor_y": -35.9000015258789,
+        "local_center": [
+          17.5,
+          -30.0
+        ],
+        "meshes": 27,
+        "name": "OfficeEast",
+        "size": [
+          15.0,
+          15.0
+        ],
+        "static_bodies": 18,
+        "world_center": [
+          -35.0,
+          -38.5
+        ]
+      }
+    ]
+  }
+}

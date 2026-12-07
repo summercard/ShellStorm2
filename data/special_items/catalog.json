@@ -72,6 +72,73 @@
         0.13,
         0.3
       ]
+    },
+    {
+      "id": "special_talent_blast",
+      "name": "裂爆手雷",
+      "description": "落地爆炸，覆盖更大的范围。",
+      "type": "special_skill",
+      "subtype": "grenade",
+      "unlock": "weapon_talent",
+      "rarity": "uncommon",
+      "max_uses": 1,
+      "asset_id": "ITM-SPECIAL-GRENADE",
+      "cooldown": 1.2,
+      "throw_distance": 8.0,
+      "flight_time": 0.8,
+      "radius": 4.2,
+      "damage": 105,
+      "dimensions_m": [
+        0.16,
+        0.16,
+        0.24
+      ],
+      "base_action": "special_grenade"
+    },
+    {
+      "id": "special_talent_pulse",
+      "name": "贯星雷弹",
+      "description": "投掷距离更远，造成集中爆破。",
+      "type": "special_skill",
+      "subtype": "grenade",
+      "unlock": "weapon_talent",
+      "rarity": "uncommon",
+      "max_uses": 1,
+      "asset_id": "ITM-SPECIAL-GRENADE",
+      "cooldown": 1.2,
+      "throw_distance": 12.0,
+      "flight_time": 0.8,
+      "radius": 2.2,
+      "damage": 140,
+      "dimensions_m": [
+        0.16,
+        0.16,
+        0.24
+      ],
+      "base_action": "special_grenade"
+    },
+    {
+      "id": "special_talent_sentry",
+      "name": "封锁火瓶",
+      "description": "落地形成范围更大的封锁火场。",
+      "type": "special_skill",
+      "subtype": "molotov",
+      "unlock": "weapon_talent",
+      "rarity": "uncommon",
+      "max_uses": 1,
+      "asset_id": "ITM-SPECIAL-MOLOTOV",
+      "cooldown": 1.5,
+      "throw_distance": 8.0,
+      "flight_time": 0.8,
+      "radius": 2.1,
+      "damage_per_tick": 12,
+      "duration": 6.0,
+      "dimensions_m": [
+        0.15,
+        0.15,
+        0.36
+      ],
+      "base_action": "special_molotov"
     }
   ]
 }

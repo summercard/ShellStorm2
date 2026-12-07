@@ -263,6 +263,11 @@ var _fire_sequence := 0
 var _reload_first_shot := false
 var _pending_copy_waves: Array[Dictionary] = []
 var _pending_secondary_shots: Array[Dictionary] = []
+var _talent_combat: WeaponTalentCombat3D
+var _talent_requires_form := false
+var _talent_stored_rounds := 0
+var _talent_full_charge_shot := false
+var _talent_weapon_instance: WeaponInstance
 var _secondary_rate_remainder := 0.0
 
 var _cooldown := 0.0
@@ -366,6 +371,12 @@ func _process(delta: float) -> void:
 			reload_progress_changed.emit(get_reload_progress(), _reload_remaining)
 	if _charge_active:
 		_charge_elapsed = minf(charge_time, _charge_elapsed + delta)
+		if _talent_combat != null and _charge_elapsed >= charge_time:
+			var capacity := mini(_talent_combat.charge_storage_capacity(), current_ammo)
+			if _talent_stored_rounds < capacity:
+				_talent_stored_rounds += 1
+				if _talent_stored_rounds < capacity:
+					_charge_elapsed = 0.0
 	_tick_fire_feedback(delta)
 	if _visual_root != null:
 		var reload_progress := get_reload_progress()
@@ -571,6 +582,7 @@ func configure_from_tree(tree: WeaponAssemblyTree) -> bool:
 	reserve_ammo = clampi(tree.reserve_ammo, 0, reserve_ammo_max)
 	_copy_chance = clampf(float(stats.get("copy_chance", 0.0)), 0.0, 1.0)
 	_critical_chance = 0.12 if root_is_melee else (0.28 if gun_id == "bp_sniper" else 0.10)
+	_critical_chance = clampf(_critical_chance + float(stats.get("talent_critical_bonus", 0.0)), 0.0, 1.0)
 	_critical_damage_multiplier = maxf(1.0, float(stats.get("crit_damage_multiplier", 1.5)))
 	_projectile_behavior = _extract_projectile_behavior(stats)
 	_secondary_guns.clear()
@@ -679,6 +691,11 @@ func _build_melee_profile(stats: Dictionary) -> Dictionary:
 
 
 func clear_weapon() -> void:
+	_talent_requires_form = false
+	_talent_weapon_instance = null
+	_talent_stored_rounds = 0
+	if _talent_combat != null:
+		_talent_combat.configure(self, {}, "")
 	cancel_reload()
 	cancel_charge()
 	_reset_fire_feedback()
@@ -727,13 +744,103 @@ func get_muzzle_socket() -> Marker3D:
 	return _muzzle if is_instance_valid(_muzzle) else null
 
 
+func configure_weapon_talents(state: Dictionary, identity := "", instance: WeaponInstance = null) -> void:
+	if display_only:
+		return
+	_talent_weapon_instance = instance
+	_talent_requires_form = WeaponTalentTree.is_valid(state) and str(state.get("form", "")).is_empty()
+	if _talent_combat == null and str(state.get("form", "")).is_empty():
+		return
+	if _talent_combat == null:
+		_talent_combat = WeaponTalentCombat3D.new()
+		_talent_combat.name = "WeaponTalentCombat3D"
+		add_child(_talent_combat)
+	if _talent_combat.configure(self, state, identity):
+		_talent_stored_rounds = 0
+	if gun_id != "bp_charge":
+		charge_time = _talent_combat.charge_seconds()
+
+
+func spawn_talent_projectile(config: Dictionary, world_position: Vector3) -> void:
+	var world := get_tree().current_scene
+	if world != null:
+		projectile_spawned.emit(_acquire_projectile(world, config, world_position))
+
+
+func consume_talent_round() -> bool:
+	if current_ammo <= 0 or _reload_remaining > 0.0:
+		return false
+	current_ammo -= 1
+	if is_instance_valid(_source_tree):
+		_source_tree.current_ammo = current_ammo
+	ammo_changed.emit(current_ammo, magazine_size)
+	if current_ammo <= 0:
+		request_reload()
+	return true
+
+
+func refund_talent_round() -> void:
+	if _talent_weapon_instance != null:
+		_talent_weapon_instance.talent_standby_ammo = mini(magazine_size, _talent_weapon_instance.talent_standby_ammo + 1)
+		ammo_changed.emit(current_ammo, magazine_size)
+
+
+func exchange_talent_magazine() -> int:
+	if _talent_weapon_instance == null or _talent_weapon_instance.talent_standby_ammo <= 0:
+		return 0
+	var loaded := mini(magazine_size, _talent_weapon_instance.talent_standby_ammo)
+	_talent_weapon_instance.talent_standby_ammo = current_ammo
+	return loaded
+
+
+func reload_talent_standby() -> bool:
+	if _talent_weapon_instance == null:
+		return true
+	var previous := _talent_weapon_instance.talent_standby_ammo
+	var loaded := _withdraw_reload_rounds(maxi(0, magazine_size - previous))
+	_talent_weapon_instance.talent_standby_ammo = previous + loaded
+	if loaded > 0:
+		ammo_changed.emit(current_ammo, magazine_size)
+	return _talent_weapon_instance.talent_standby_ammo >= magazine_size
+
+
+func is_talent_full_charge_shot() -> bool:
+	return _talent_full_charge_shot
+
+
+func can_auto_release_talent_charge(target: Node3D) -> bool:
+	return _talent_combat == null or _talent_combat.can_auto_release(target)
+
+
+func has_stored_talent_round() -> bool:
+	return _charge_active and _talent_stored_rounds > 0
+
+
+func get_talent_aim(shooter: Player3D) -> Vector3:
+	return _charge_aim if _charge_active else shooter.aim_direction
+
+
+func build_initial_talent_context() -> Dictionary:
+	var shooter := _find_owner_player()
+	if shooter == null or not shooter.combat_enabled or shooter.current_hp <= 0:
+		return {}
+	return {
+		"shooter": shooter, "direction": shooter.aim_direction, "damage": damage,
+		"speed": bullet_speed, "range": range_m, "target_group": _firing_target_group,
+		"projectile_collision_mask": _firing_projectile_collision_mask, "color": bullet_color,
+		"visual_id": bullet_id, "gun_bullet_geometry": bullet_geometry,
+	}
+
+
 func try_fire(aim_direction: Vector3, shooter: Node3D) -> bool:
+	if _talent_requires_form:
+		return false
 	if is_melee_weapon() or display_only or gun_id.is_empty() or _cooldown > 0.0 or _reload_remaining > 0.0:
 		return false
 	if current_ammo <= 0:
 		request_reload()
 		return false
-	if gun_id == "bp_charge":
+	if charge_time > 0.0:
 		_charge_aim = aim_direction.normalized()
 		_charge_shooter = shooter
 		if not _charge_active:
@@ -749,13 +856,21 @@ func release_charge() -> bool:
 	if not _charge_active:
 		return false
 	var ratio := clampf(_charge_elapsed / maxf(0.01, charge_time), 0.0, 1.0)
+	var use_stored := _talent_stored_rounds > 0
+	if use_stored:
+		ratio = 1.0
 	_charge_active = false
 	_charge_elapsed = 0.0
 	var active_shooter := _charge_shooter
 	_charge_shooter = null
 	if ratio < 0.12 or active_shooter == null or not is_instance_valid(active_shooter):
 		return false
-	return _fire_now(_charge_aim, active_shooter, lerpf(0.72, 2.35, ratio))
+	_talent_full_charge_shot = ratio >= 0.999
+	var fired := _fire_now(_charge_aim, active_shooter, lerpf(0.72, 2.35, ratio))
+	_talent_full_charge_shot = false
+	if fired and use_stored:
+		_talent_stored_rounds = maxi(0, _talent_stored_rounds - 1)
+	return fired
 
 
 func cancel_charge() -> void:
@@ -775,7 +890,22 @@ func _fire_now(aim_direction: Vector3, shooter: Node3D, shot_damage_multiplier: 
 	var world := get_tree().current_scene
 	if world == null:
 		return false
-	_cooldown = 1.0 / fire_rate
+	var shot_socket := _muzzle
+	var muzzle_origin := shot_socket.global_position if shot_socket != null else global_position
+	var attack := _talent_combat.begin_round(shooter, muzzle_origin) if _talent_combat != null and not _firing_hostile else null
+	var count := projectile_count
+	var shot_spread := spread
+	var period_scale := 1.0
+	if attack != null:
+		var profile := _talent_combat.get_round_profile(attack, count, shot_spread)
+		count = int(profile.count)
+		shot_spread = float(profile.spread)
+		shot_damage_multiplier *= float(profile.damage_scale)
+		period_scale = float(profile.period_scale)
+		shot_socket = _talent_combat.shot_socket(shot_socket)
+		muzzle_origin = shot_socket.global_position if shot_socket != null else muzzle_origin
+		attack.origin = muzzle_origin
+	_cooldown = period_scale / fire_rate
 	current_ammo -= 1
 	_fire_sequence += 1
 	_mount_pulse = 0.14
@@ -804,12 +934,16 @@ func _fire_now(aim_direction: Vector3, shooter: Node3D, shot_damage_multiplier: 
 	var emitted_count := 0
 	var muzzle_color := bullet_color
 	var forced_critical := _consume_forced_critical()
-	for index in range(0 if alternate_secondary else projectile_count):
+	var primary_config := {}
+	for index in range(0 if alternate_secondary else count):
 		var angle := 0.0
-		if projectile_count > 1:
-			angle = lerpf(-spread * 0.5, spread * 0.5, float(index) / float(projectile_count - 1))
-		elif spread > 0.0:
-			angle = randf_range(-spread * 0.5, spread * 0.5)
+		if count > 1:
+			if attack != null:
+				angle = _talent_combat.get_shot_angle(attack, index, count, shot_spread)
+			else:
+				angle = lerpf(-shot_spread * 0.5, shot_spread * 0.5, float(index) / float(count - 1))
+		elif shot_spread > 0.0:
+			angle = randf_range(-shot_spread * 0.5, shot_spread * 0.5)
 		var shot_direction := base_direction.rotated(Vector3.UP, angle).normalized()
 		var is_critical := forced_critical or randf() < _critical_chance + _character_critical_bonus(shooter)
 		var projectile_damage := maxi(1, int(damage * shot_damage_multiplier * _debug_shot_multiplier(shooter)))
@@ -831,16 +965,18 @@ func _fire_now(aim_direction: Vector3, shooter: Node3D, shot_damage_multiplier: 
 			# 枪身弹体几何档位：同弹种在不同枪上有不同尺寸/拉伸/生长过程。
 			"gun_bullet_geometry": bullet_geometry,
 			"shooter": shooter,
-			"behavior": behavior,
+			"behavior": behavior.duplicate(true) if attack != null else behavior,
 			# 枪身声明的射程上限（米）；0 = 不启用，退回旧的按存活时间口径。
 			"range": range_m,
 			# 默认子弹不位移；霰弹枪给轻微击退（0.8 m/s × 0.16s ≈ 0.064m）。
 			# 后续若扩展其他武器的差异化击退，按 gun_id 在这里加分即可。
 			"hit_knockback": 0.8 if gun_id == "bp_shotgun" else 0.0,
 		}
-		var projectile := _acquire_projectile(
-			world, projectile_config, _muzzle.global_position if _muzzle != null else global_position
-		)
+		if attack != null:
+			_talent_combat.prepare_projectile(attack, projectile_config, current_ammo == 0)
+			if primary_config.is_empty():
+				primary_config = projectile_config
+		var projectile := _acquire_projectile(world, projectile_config, muzzle_origin)
 		if index == 0:
 			muzzle_color = projectile.get_body_presentation_color()
 		projectile_spawned.emit(projectile)
@@ -874,8 +1010,10 @@ func _fire_now(aim_direction: Vector3, shooter: Node3D, shot_damage_multiplier: 
 			float(behavior.get("second_wave_damage_scale", 0.6)),
 			behavior,
 		)
-	if not alternate_secondary and projectile_count > 0:
-		_spawn_muzzle_effect(world, muzzle_color)
+	if attack != null:
+		_talent_combat.finish_round(attack, primary_config, base_direction)
+	if not alternate_secondary and count > 0:
+		_spawn_muzzle_effect(world, muzzle_color, shot_socket)
 	_spawn_shell_casing(shooter)
 	if AudioManager != null and not alternate_secondary:
 		AudioManager.play_fire_sfx(gun_id)
@@ -1065,6 +1203,17 @@ func _acquire_projectile(world: Node, config: Dictionary, world_position: Vector
 func request_reload() -> bool:
 	if is_melee_weapon() or display_only or gun_id.is_empty() or _reload_remaining > 0.0 or current_ammo >= magazine_size:
 		return false
+	if current_ammo == 0 and _talent_combat != null:
+		var spare_rounds := _talent_combat.try_swap_magazine()
+		if spare_rounds > 0:
+			current_ammo = spare_rounds
+			cancel_charge()
+			_reload_first_shot = true
+			if is_instance_valid(_source_tree):
+				_source_tree.current_ammo = current_ammo
+			ammo_changed.emit(current_ammo, magazine_size)
+			reload_ended.emit(true)
+			return true
 	# 2026-12-03：备弹跟枪走。没有提供者时直接读这把枪自己的备弹（训练场/预览同口径）；
 	# 提供者只保留给精英「夺枪者」等外部持有者。
 	# 无限**备弹**武器不查余量（换弹照常走 1.4 s，完成时白拿满匣）。
@@ -1288,8 +1437,7 @@ func get_snapshot() -> Dictionary:
 	}
 
 
-func _finish_reload() -> void:
-	var missing := maxi(0, magazine_size - current_ammo)
+func _withdraw_reload_rounds(missing: int) -> int:
 	# 2026-12-03：备弹按轮计，1 轮 = 1 点备弹；不再按弹丸数折算。
 	var cost_per_round := get_reserve_cost_per_round()
 	var loaded := missing
@@ -1313,12 +1461,19 @@ func _finish_reload() -> void:
 				reserve_ammo_changed.emit(reserve_ammo, reserve_ammo_max)
 		# 提供者只可能少给（并发取用 / 异常），再折回整格，绝不出现「半格弹匣」。
 		loaded = mini(affordable, granted / cost_per_round)
+	return loaded
+
+
+func _finish_reload() -> void:
+	var loaded := _withdraw_reload_rounds(maxi(0, magazine_size - current_ammo))
 	current_ammo = mini(magazine_size, current_ammo + loaded)
 	_reload_remaining = 0.0
 	reload_progress_changed.emit(1.0, 0.0)
 	_active_reload_duration = 0.0
 	ammo_changed.emit(current_ammo, magazine_size)
 	if loaded > 0:
+		if _talent_combat != null:
+			_talent_combat.reload_completed()
 		_reload_first_shot = true
 		if is_instance_valid(_source_tree):
 			_source_tree.current_ammo = current_ammo
@@ -1549,16 +1704,16 @@ func _add_imported_attachment_visuals(asset: Node3D, accent_material: StandardMa
 		)
 
 
-func _spawn_muzzle_effect(world: Node, shot_color: Color) -> void:
-	if _muzzle == null:
+func _spawn_muzzle_effect(world: Node, shot_color: Color, socket: Marker3D) -> void:
+	if socket == null:
 		return
 	# 跟随实际挂点，不跟武器根：后坐力和换弹会移动挂点。
-	var muzzle_world := _muzzle.global_position
+	var muzzle_world := socket.global_position
 	var vfx_pool := _resolve_vfx_pool()
 	if vfx_pool != null:
 		vfx_pool.acquire(
 			VfxPool3D.FX01_MUZZLE_FLASH, muzzle_world, shot_color, MUZZLE_FLASH_EFFECT_SIZE,
-			{"forward": -global_basis.z, "follow": _muzzle, "use_shot_color": true}
+			{"forward": -socket.global_basis.z, "follow": socket, "use_shot_color": true}
 		)
 		return
 	# VfxPool 不可用时退回 CombatEffect3D，保持本发颜色和尺寸。

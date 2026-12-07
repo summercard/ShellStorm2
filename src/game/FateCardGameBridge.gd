@@ -86,6 +86,10 @@ func apply_card_instance(card: FateCard, source: AssemblyNode = null) -> Diction
 	if _player_weapon_tree == null:
 		return {"success": false, "message": "Player weapon tree not initialized"}
 
+	var instance: WeaponInstance = _player.call("get_equipped_weapon_instance") if is_instance_valid(_player) and _player.has_method("get_equipped_weapon_instance") else null
+	if instance != null and instance.uses_fate_talents():
+		return _apply_weapon_talent_card(card, instance)
+
 	var scope_name := FateCard.scope_name(card.scope)
 	var target_snapshot: Dictionary = {}
 	if card.scope == FateCard.Scope.WEAPON:
@@ -164,6 +168,33 @@ func apply_card_instance(card: FateCard, source: AssemblyNode = null) -> Diction
 		card_applied.emit(card, false, engine_result.message)
 
 	return result_dict
+
+
+func _apply_weapon_talent_card(original: FateCard, instance: WeaponInstance) -> Dictionary:
+	if not instance.has_free_fate_slot():
+		return {"success": false, "message": "请在 K 键界面确认枪械路线"}
+	var card := WeaponTalentTree.project_card(original)
+	var staged := instance.build_runtime_tree()
+	if staged == null:
+		return {"success": false, "message": "枪械装配不可用"}
+	var applied := WeaponTalentTree.apply_stat(card, staged)
+	var result := {}
+	if applied:
+		var transaction_id := "fate:%s:%02d:%s" % [instance.weapon_instance_id, instance.next_fate_slot_index(), card.get_stable_card_id()]
+		result = _player.call("commit_fate_weapon_upgrade", card, staged, transaction_id)
+	staged.free()
+	if not bool(result.get("success", false)):
+		return {"success": false, "message": str(result.get("reason", "强化失败"))}
+	var record := result.get("record", {}) as Dictionary
+	result.merge({
+		"scope": "weapon", "weapon_instance_id": instance.weapon_instance_id,
+		"slot_index": int(record.get("slot_index", 0)), "slot_capacity": -1,
+		"talent_pending": not WeaponTalentTree.choices(instance.get_fate_talent()).is_empty(),
+	}, true)
+	applied_cards.append(card)
+	card_applied.emit(card, true, card.description)
+	card_list_changed.emit()
+	return result
 
 
 func _apply_character_card(card: FateCard) -> Dictionary:
@@ -501,6 +532,8 @@ func select_card_source(card: FateCard, host: Node) -> Dictionary:
 func apply_card_with_source_selection(card: FateCard, host: Node) -> Dictionary:
 	if _source_selection_busy:
 		return {"success": false, "message": "请先完成当前来源选择"}
+	if bool(get_target_summary(card).get("fate_talent_enabled", false)):
+		return apply_card_instance(card)
 	var selection := await select_card_source(card, host)
 	if not bool(selection.get("success", false)):
 		return selection

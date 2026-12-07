@@ -60,7 +60,7 @@
    - 针对覆盖式菜单（选关、工坊、图鉴、售货机等），`UiMenuFocus.grab_default()` 会递归搜寻可用按钮，并**强制优先聚焦 `CloseButton` / `SkipButton` / `CancelButton`**，避免玩家在用手柄跑图交互时连按 `A` 键在菜单弹出的第一帧误触“购买”、“合成”或“传送出发”。
 3. **严密的模态互斥与 ESC 栈序**
    - `PauseMenu3D.try_consume_pause_input()` 与 `Dungeon3D._unhandled_input()` 建立了清晰的消费优先级：
-     `棋盘拖拽中按 ESC（取消拖拽还原物品）` > `星星不可逆确认/命运来源选择子弹窗（先取消最上层）` > `命运pickup全息购卡层` > `M键全屏大地图` > `电梯选层/98F撤退确认/隔离间警告/远征退出警告` > `工作台/局内商人/武器K键页/衣柜/基地设施菜单` > `I键背包` > `ESC 暂停主菜单`。
+     `棋盘拖拽中按 ESC（取消拖拽还原物品）` > `星星不可逆确认/命运来源选择子弹窗（先取消最上层）` > `命运pickup全息购卡层` > `Y键全屏大地图` > `电梯选层/98F撤退确认/隔离间警告/远征退出警告` > `工作台/局内商人/武器K键页/衣柜/基地设施菜单` > `I键背包` > `ESC 暂停主菜单`。
 4. **“幽灵穿透”防挡设计**
    - 3D 实景聊天气泡（`SpeechBubble3D`）显式设置 `mouse_filter = IGNORE`，绝不拦截玩家的鼠标瞄准射线与地面物品点击；屏幕外怪物箭头（`OffscreenEnemyIndicator3D`）严格遵循“未激活不报、隔层（|Δy|>4.5m）不报、伏击隐藏不报”的公平性原则。
 
@@ -165,14 +165,14 @@
 |---|---|---|---|
 | **0** (默认) | `HudReloadRing` / `InteractionPromptPanel` / `ExtractionProgressPanel` / `RunOutcomePanel` / `TowerElevatorOverlay` | 常驻反馈与基础面板 | 随状态显隐 |
 | **100** | `ReferenceCombatHUD` (`HUDPresenter3D`) | 主战斗 HUD | 生命、弹药、武器卡、快捷栏、状态条、世界时间、基地金币读数（`TowerBaseCurrencyHUD`） |
-| **105** | `DungeonMinimap3D` | 局部小地图（右上常驻，无背板，382×265 设计 px） | 逻辑常驻，供 M 键大地图复制已探索房间状态 |
+| **105** | `DungeonMinimap3D` | 局部小地图（右上常驻，无背板，382×265 设计 px） | 逻辑常驻，供 Y 键大地图复制已探索房间状态 |
 | **110** | `OffscreenEnemyIndicator3D` | 屏外怪物红箭头环 | 仅在激活态同层 50m 内敌人在屏幕外时绘制 |
 | **120** | `EncounterCountdownRing` | 遭遇事件倒计时圆环 | 右上角，平时隐藏，触发限时事件时显隐 |
 | **210** | `BossHUD3D` | 首领顶栏双层血条 | Boss 激活出场完成后显隐 |
 | **220** | `LowHealthVignette` | 濒死全屏红边脉冲遮罩 | HP < 30% 时激活（`mouse_filter = IGNORE`） |
 | **350** | `InventoryUI` | 棋盘式包裹与装备主界面 | 按 `I` / `Tab` / `B` 切换 |
 | **420** | `WeaponPresentationPage3D` | K 键武器表现与构建树页 | 按 `K` 键切换（含 `WeaponAssemblyTreePanel`） |
-| **850** | `ExploredFloorMapOverlay` | M 键全屏已探索战术大地图 | 含 84% 暗化遮罩与 `940×600` 矢量房间拓扑图 |
+| **850** | `ExploredFloorMapOverlay` | Y 键全屏已探索战术大地图 | 含 84% 暗化遮罩与 `940×600` 矢量房间拓扑图 |
 | **900** | `DoorFateOverlay3D`（历史节点名保留） | 命运pickup主动交互的三候选购卡全息层 | 不由开门/开箱自动弹出；三卡上、共享board下，星星确认默认否 |
 | **930** | `InitialLoopRetreatWarning` / `ExpeditionExitWarning` | 98F 撤退确认 / 远征退出确认框 | 破坏性结算操作的二次确认模态框 |
 | **950** | `DeathConfirmationDialog` | 玩家阵亡结算确认弹窗 | 死亡动画播完后弹出，确认后返回 99F 基地 |
@@ -356,9 +356,9 @@
 - **场景与脚本**：`src/ui/DungeonMinimap3D.gd`
 - **账本 ID**：`UI-WIDGET-MINIMAP`
 - **层级**：`Dungeon3D/$HUD (z_index = 105)`
-- **当前状态与职责**：右上角常驻渲染**挺进地牢式矩形拼图小地图**（固定缩放、右上贴边、房间为"填充+描边+门洞"矩形块，房型靠图标区分），节点作为**房间探索状态与迷雾记录器**常驻运行，实时记录已揭晓房间、门锁状态、撤离点、商人/工作台图标，为 M 键全屏战术地图提供数据源。
+- **当前状态与职责**：右上角常驻渲染**挺进地牢式矩形拼图小地图**（固定缩放、右上贴边、房间为"填充+描边+门洞"矩形块，房型靠图标区分），节点作为**房间探索状态与迷雾记录器**常驻运行，实时记录已揭晓房间、门锁状态、撤离点、商人/工作台图标，为 Y 键全屏战术地图提供数据源。
 - **视觉形态（2026-10-29 业主裁定）**：
-  - **无背板**。局部态**不画**任何半透明底板，房间块与图标直接浮在场景上；房间填充本身带不透明度、描边为浅灰白，实景上仍可读。全屏态（M 键大地图）**保留**背板与双层边框 —— 两者是不同形态，不可混为一谈。
+  - **无背板**。局部态**不画**任何半透明底板，房间块与图标直接浮在场景上；房间填充本身带不透明度、描边为浅灰白，实景上仍可读。全屏态（Y 键大地图）**保留**背板与双层边框 —— 两者是不同形态，不可混为一谈。
   - **尺寸 382×265 设计 px**（经 `HUD_UI_SCALE = 0.80` 落到 canvas ⇒ 305.6×212）。该尺寸由业主在实机截图上标注红框后确定，控件 canvas 矩形实测 x 961.6..1267.2、y 40..252。
 - **交互（2026-10-31 业主裁定）**：局部态**纯展示，不接管鼠标**。`mouse_filter = IGNORE`、无 tooltip、无点击回调，鼠标事件穿透回战斗；打开/关闭全层地图**只保留键 M**（`toggle_floor_map`）。此前挂在控件上的点击热区会吃掉右上角鼠标输入，贴边瞄准时误触即弹出全图。
 
@@ -406,6 +406,7 @@
 - **账本 ID**：`UI-WEAPON-BUILD-BOARD`（UI主表r27），Prefab `assets/art/ui/weapon_build/weapon_build_board.tscn`。
 - **层级与输入**：保留宿主 `Dungeon3D/$HUD (z_index = 420)`；K切换、Esc安全关闭；拖枪身旋转、滚轮缩放预览，轨道横拖/滚轮/方向键聚焦。打开默认焦点为安全收起按钮，不把旧语言/Tab工具栏当成本版必须存在的组件。
 - **现行布局**：左侧真实装配枪械3D、名字/实例身份、弹种及支持的配件，右侧依真实永久容量交错排列塔罗卡巢；超8槽可横拖，不截断、不擅加容量上限。空巢卡背、已占巢真实卡面；逆位图案180°、文字正向。已用连线才有局部流光。
+- **命运天赋页**：已接入天赋数据的枪使用 `UI-SCREEN-WEAPON-TREE`，左侧固定真实枪械模型，右侧五格直排加对称三岔。已装配为小六边形，下一格为空巢，尚未解锁显示灰锁。鼠标或方向键查看实牌及技能，浮层缓动收放。完整状态和交互见[枪械命运天赋树 r5](枪械命运天赋树设计.md)。
 - **翻页与 HUD**：左右箭头驱动旧页整页出屏、新页从另一端进入；锚点始终用当前视口布局，连点反向、关闭、重开不累计位移。开着模态时四角 HUD 外滑，最后一个模态关闭后回原锚点，受击震动独立叠加；购卡保留唯一金币读数。首根连线由枪和卡巢之间的竖分隔线接入首槽。
 - **只读与来源**：读取 `assembly_snapshot / fate_upgrades / slot_index`，不写盘、不改schema。挂枪显示同类来源区域，旧记录无逐槽关联，统一保守标 `shared_unmapped`，不把某个来源编配给某张卡。
 - **替代说明**：旧“中央3D+六配件放射环+右六维属性面”及旧树行仅为历史，被本版左枪/右卡巢替代，不作为并存目标。棱镜白线冷色方角基础保留，局部全息/流光/成功发光按[风格规范§6.1](UI风格规范_棱镜线框.md#61-枪械构建页全息表现的局部授权2026-11-16)，不改其他HUD。
@@ -473,12 +474,16 @@
 - **层级**：`Dungeon3D/$HUD` 顶层非阻断浮层（`mouse_filter = IGNORE`）
 - **动效表现**：沿棱镜单线短反馈显示【卡名 · 正/逆位】与摘要；旧霓虹紫/金双层发光横幅为历史口径。正式全息购卡成功落巢及整板脉冲/方块由UI-23独立组件负责，不把该局部许可扩展给此通用横幅或其他HUD。
 
-#### UI-26 M 键全屏已探索战术大地图（`ExploredFloorMapOverlay`）
+#### UI-26 Y 键全屏已探索战术大地图（`ExploredFloorMapOverlay`）
 - **场景与脚本**：`src/world3d/Dungeon3D.gd` (`_toggle_full_map`) + `src/ui/DungeonMinimap3D.gd` (`set_full_map_mode(true)`)
 - **账本 ID**：*待补录（建议 `UI-MODAL-FULL-MAP`）*
 - **层级**：`Dungeon3D/$HUD (z_index = 850)`
-- **快捷键**：`M` 键切换打开/关闭，右上角配独立 `关闭 · ESC` 按钮。
+- **快捷键**：`Y` 键切换打开/关闭，右上角配独立 `关闭 · ESC` 按钮。
 - **布局与视觉**：84% 深蓝黑暗化背景 + 居中 `940×600` 矢量战术海图。清晰绘制本层**所有已探索房间**的真实几何外轮廓、门连接走廊、房型色彩编码（安全屋绿、战斗房青、精英房橙、Boss 房红、撤离房金）、服务设施图标以及玩家当前精确朝向箭头；未探索房间保持战争迷雾隐藏。
+
+#### 角色天赋面板
+
+M 键暂停并打开角色六边形网。面板显示等级、经验、点数、前置和本局待结算经验。只有在 99F 基地且行动已结束时允许点亮。按 M、Esc 或关闭按钮返回。
 
 #### UI-27 塔楼电梯选层面板（`TowerElevatorOverlay`）
 - **场景与脚本**：`src/world3d/TowerDescent3D.gd` (`_open_elevator_panel`)
@@ -712,7 +717,7 @@
 | 23 | `DoorFateOverlay3D` | 命运pickup全息购卡（三卡上/board下） | `Dungeon3D.gd` + `FateHologramPresentation.gd` | `L:1 / z:900` | 棱镜基础+局部全息许可 | 星星默认否/安全退出 | `UI-FATE-HOLOGRAM-PRESENTATION` r28；既有FATE-DRAW保留 |
 | 24 | `FateSourceSelectionPanel` | 命运卡赋能目标选择框 | `src/ui/FateSourceSelectionPanel.gd` | `L:1 / z:910` | 棱镜线框+3D图标 | 数字键/焦点 | 待补录 |
 | 25 | `FateCardFeedback` | 命运卡生效顶栏横幅 | `src/ui/FateCardFeedback.gd` | `L:1 / 浮层` | 棱镜线框(单线闪) | 纯展示 | 归属命运卡 |
-| 26 | `ExploredFloorMapOverlay` | M 键全屏战术大地图 | `src/world3d/Dungeon3D.gd` | `L:1 / z:850` | 棱镜线框(矢量) | ESC/关闭钮 | 待补录 |
+| 26 | `ExploredFloorMapOverlay` | Y 键全屏战术大地图 | `src/world3d/Dungeon3D.gd` | `L:1 / z:850` | 棱镜线框(矢量) | ESC/关闭钮 | 待补录 |
 | 27 | `TowerElevatorOverlay` | 塔楼电梯选层面板 | `src/world3d/TowerDescent3D.gd` | `L:1 / z:0` | 棱镜线框 | `UiMenuFocus` | 待补录 |
 | 28 | `InitialLoopRetreatWarning` | 98F 撤退回城确认框 | `src/world3d/TowerDescent3D.gd` | `L:1 / z:930` | 棱镜线框(警告琥珀) | 已接入 | 待补录 |
 | 29 | `SegmentAirlockWarning` | 跨区段隔离间确认框 | `src/world3d/TowerDescent3D.gd` | `L:1 / z:960` | 棱镜线框 | 已接入 | 待补录 |
