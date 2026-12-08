@@ -82,6 +82,7 @@ func _ready() -> void:
 	await _check_board_and_k()
 	await _check_purchases()
 	await _check_compatibility_panels()
+	await _check_pistol_fifth_card()
 	_check(BaseManager.get_extraction_points() == extraction_before, "局外抽取点全程不变")
 	_finish()
 
@@ -661,6 +662,87 @@ func _check_purchases() -> void:
 	_check(not _player.input_locked, "购卡退场结束解锁")
 	await _wait(func() -> bool: return _hud_settled(false, false), "购卡关闭后HUD归位")
 	_check(_hud_rects() == hud_rest, "购卡多次重开并在翻页中退出，HUD四角精确复位")
+
+func _check_pistol_fifth_card() -> void:
+	_set_stage("豌豆原卡来源与第五张正式分歧")
+	_player.weapon_talents_enabled = true
+	var slot := _player.get_active_weapon_slot()
+	var registry := ItemRegistry.get_instance()
+	if not bool(_player.equip_weapon_item_to_slot(registry.get_item("weapon_pistol"), slot).get("success", false)):
+		_check(false, "正式装备全新豌豆手枪")
+		return
+	_check(bool(_player.equip_weapon_item_to_slot(registry.get_item("weapon_rifle"), 1 - slot).get("success", false)), "准备真实来源副枪")
+	var instance := _player.get_equipped_weapon_instance()
+	for _index in range(4):
+		_check(bool(FateCardGameBridge.apply_card_instance(FateCardPresets.bounce_bullet()).get("success", false)), "四张原卡在初始形态可装配")
+	_check(not _player.has_pending_weapon_talent() and int(instance.get_fate_talent().card_count) == 4, "第四张后仍不弹形态")
+	var mount := FateCardPresets.get_by_card_id("fate_gun_on_gun")
+	mount.set_orientation(FateCard.Orientation.REVERSED, 0.75)
+	_currency(9999)
+	await _open_offer([mount, FateCardPresets.bounce_bullet(), FateCardPresets.fate_extra_loot()])
+	var money := GameManager.currency
+	var before := instance.to_item_dictionary()
+	_press(0)
+	if not await _wait(_confirm_ready, "豌豆保留原不可逆确认"):
+		return
+	_answer(true)
+	var source_ready := func() -> bool: return FateCardGameBridge.get_node_or_null("FateSourceSelectionPanel") != null
+	if not await _wait(source_ready, "豌豆挂枪按原卡打开来源选择"):
+		return
+	FateCardGameBridge.get_node("FateSourceSelectionPanel").call("cancel")
+	if not await _wait(_not_busy, "豌豆取消来源后交易结束"):
+		return
+	_check(money == GameManager.currency and before == instance.to_item_dictionary() and not _player.has_pending_weapon_talent(),
+		"取消退款、不入槽、不提前解锁")
+	_press(0)
+	if not await _wait(_confirm_ready, "豌豆可以重试真实购买"):
+		return
+	_answer(true)
+	if not await _wait(source_ready, "豌豆重开来源选择"):
+		return
+	var physical_source: Button
+	for value: Node in FateCardGameBridge.get_node("FateSourceSelectionPanel").find_children("*", "Button", true, false):
+		var assembly := value.get_meta("fate_source", null) as AssemblyNode if value.has_meta("fate_source") else null
+		if assembly != null and assembly.node_name == "GunBody_Rifle":
+			physical_source = value as Button
+			break
+	_check(is_instance_valid(physical_source), "来源窗显示真实副槽步枪")
+	if not is_instance_valid(physical_source):
+		FateCardGameBridge.get_node("FateSourceSelectionPanel").call("cancel")
+		return
+	physical_source.pressed.emit()
+	if not await _wait(func() -> bool: return bool(_dungeon.get("_weapon_talent_pause")), "正式购卡在第五槽成功后自动打开 K 形态三岔"):
+		return
+	var branches := _player.get_weapon_tree().root.get_all_descendants()
+	_check(branches.any(func(n: AssemblyNode) -> bool: return "Fate.SecondaryGun" in n.tags), "原挂枪效果确实生成运行装配节点")
+	_check(GameManager.currency == money - int(_dungeon.call("_fate_fixed_price", mount)) and instance.fate_upgrades.size() == 5
+		and instance.fate_upgrades.back().orientation == "REVERSED" and int(instance.get_fate_talent().card_count) == 5,
+		"第五卡原价实扣一次，保留方位并记进度")
+	_check(str(_dungeon.call("_fate_card_block_reason", 1)) == "slot_full" and str(_dungeon.call("_fate_card_block_reason", 2)).is_empty(),
+		"待选择只暂停本枪继续装配，不禁用世界卡")
+	var panel := _dungeon.get("_weapon_panel") as WeaponAssemblyTreePanel
+	var scatter := panel.find_child("S", true, false) as Button if is_instance_valid(panel) else null
+	_check(is_instance_valid(scatter) and scatter.is_visible_in_tree() and get_tree().paused, "第五卡之后散弹是可选形态，不是默认")
+	if is_instance_valid(scatter) and await _wait(func() -> bool: return _panel_idle(panel), "强制 K 页入场结束"):
+		_dungeon.call("_cancel_door_fate_selection")
+		_check(bool(_dungeon.get("_door_fate_active")) and not bool(_dungeon.get("_fate_overlay_closing")), "必选期间不能从下面退出购卡")
+		var at := scatter.get_global_rect().get_center()
+		var motion := InputEventMouseMotion.new()
+		motion.position = at
+		motion.global_position = at
+		get_viewport().push_input(motion, true)
+		for pressed in [true, false]:
+			var click := InputEventMouseButton.new()
+			click.button_index = MOUSE_BUTTON_LEFT
+			click.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+			click.position = at
+			click.global_position = at
+			click.pressed = pressed
+			get_viewport().push_input(click, true)
+		await _wait(func() -> bool: return not get_tree().paused and not panel.visible, "鼠标点选形态后回到原购卡界面")
+		_check(str(instance.get_fate_talent().form) == "S" and str(_dungeon.call("_fate_card_block_reason", 1)).is_empty(), "选择形态后 6 号槽重新可买")
+	_dungeon.call("_close_door_fate_overlay")
+
 
 func _profile_diff(before: Variant, after: Variant, path := "") -> Array[Dictionary]:
 	var changes: Array[Dictionary] = []

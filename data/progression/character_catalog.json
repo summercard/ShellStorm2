@@ -2,53 +2,73 @@
   "schema": "shellstorm2.progression_catalog.v1",
   "catalog_schema_version": 1,
   "runtime_enabled": true,
-  "rules_revision": "character-r7",
-  "points_budget": 39,
-  "xp_curve_id": "character_r7_curve",
+  "rules_revision": "character-r10",
+  "points_budget": 59,
+  "xp_curve_id": "character_r10_curve",
   "xp_curve": {
-    "id": "character_r7_curve",
-    "max_level": 40,
+    "id": "character_r10_curve",
+    "max_level": 60,
     "points_per_level": 1,
     "xp_to_next": [
-      80,
-      92,
-      104,
-      116,
-      128,
-      140,
-      152,
-      164,
-      176,
-      188,
-      200,
-      212,
-      224,
-      236,
-      248,
-      260,
-      272,
-      284,
-      296,
-      308,
-      320,
-      332,
-      344,
-      356,
-      368,
-      380,
-      392,
-      404,
-      416,
-      428,
-      440,
-      452,
-      464,
-      476,
-      488,
-      500,
-      512,
-      524,
-      536
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      9,
+      9,
+      9,
+      9,
+      9,
+      9,
+      9,
+      9,
+      9,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      11,
+      11,
+      11,
+      11,
+      11
     ]
   },
   "xp_sources": {
@@ -68,17 +88,167 @@
   },
   "talents": [
     {
+      "id": "talent_hex_c_13",
+      "name": "自检协议",
+      "kind": "entry",
+      "branch": "survival_a",
+      "q": 1,
+      "r": 0,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "生存",
+      "requires_all": [],
+      "requires_any": [],
+      "description": "体能路线入口，最大生命 +4。",
+      "status": "active",
+      "effects": [
+        {
+          "effect_type": "max_hp",
+          "scope": "character",
+          "params": {
+            "amount": 4
+          }
+        }
+      ],
+      "glyph": "自检"
+    },
+    {
+      "id": "talent_hex_c_22",
+      "name": "缓冲壳层",
+      "kind": "entry",
+      "branch": "survival_b",
+      "q": 5,
+      "r": 0,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "生存",
+      "requires_all": [],
+      "requires_any": [],
+      "description": "敌方有效攻击伤害减少 5%。",
+      "status": "active",
+      "effects": [
+        {
+          "effect_type": "incoming_guard",
+          "scope": "character",
+          "params": {
+            "amount": 0.05
+          }
+        }
+      ],
+      "glyph": "护甲"
+    },
+    {
+      "id": "talent_hex_c_23",
+      "name": "轻步伺服",
+      "kind": "entry",
+      "branch": "mobility_a",
+      "q": 8,
+      "r": 0,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "机动",
+      "requires_all": [],
+      "requires_any": [],
+      "description": "地面移速 +4%。",
+      "status": "active",
+      "effects": [
+        {
+          "effect_type": "move",
+          "scope": "character",
+          "params": {
+            "amount": 0.04
+          }
+        }
+      ],
+      "glyph": "移速"
+    },
+    {
+      "id": "talent_hex_c_24",
+      "name": "回转驱动",
+      "kind": "entry",
+      "branch": "mobility_b",
+      "q": 12,
+      "r": 0,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "机动",
+      "requires_all": [],
+      "requires_any": [],
+      "description": "自然冲刺后返还 12% 的冷却跨度。",
+      "status": "active",
+      "effects": [
+        {
+          "effect_type": "dash_cycle",
+          "scope": "character",
+          "params": {
+            "amount": 0.12
+          }
+        }
+      ],
+      "glyph": "循环"
+    },
+    {
+      "id": "talent_hex_c_25",
+      "name": "低耗回路",
+      "kind": "entry",
+      "branch": "energy_a",
+      "q": 15,
+      "r": 0,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "照明续航",
+      "requires_all": [],
+      "requires_any": [],
+      "description": "随身灯的持续耗电减少 6%。",
+      "status": "active",
+      "effects": [
+        {
+          "effect_type": "light_drain",
+          "scope": "character",
+          "params": {
+            "amount": 0.06
+          }
+        }
+      ],
+      "glyph": "节能"
+    },
+    {
+      "id": "talent_hex_c_15",
+      "name": "灯芯校准",
+      "kind": "entry",
+      "branch": "energy_b",
+      "q": 19,
+      "r": 0,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "照明续航",
+      "requires_all": [],
+      "requires_any": [],
+      "description": "开灯后第一秒耗电减少 20%。",
+      "status": "active",
+      "effects": [
+        {
+          "effect_type": "light_start",
+          "scope": "character",
+          "params": {
+            "amount": 0.2
+          }
+        }
+      ],
+      "glyph": "启灯"
+    },
+    {
       "id": "talent_hex_c_11",
       "name": "体能基底",
       "kind": "ordinary",
-      "branch": "C",
-      "q": 2,
-      "r": -8,
+      "branch": "survival_a",
+      "q": 0,
+      "r": 2,
       "cost": 1,
       "max_rank": 1,
       "topic": "生存",
       "requires_all": [
-        "talent_hex_c_12"
+        "talent_hex_c_13"
       ],
       "requires_any": [],
       "description": "最大生命 +8。",
@@ -95,69 +265,44 @@
       "glyph": "生命"
     },
     {
-      "id": "talent_hex_c_12",
-      "name": "应急步态",
+      "id": "talent_hex_c_32",
+      "name": "定向内衬",
       "kind": "ordinary",
-      "branch": "C",
-      "q": 3,
-      "r": -8,
-      "cost": 1,
-      "max_rank": 1,
-      "topic": "机动",
-      "requires_all": [
-        "talent_hex_c_13"
-      ],
-      "requires_any": [],
-      "description": "生命不高于 35% 时，地面移速 +6%。",
-      "status": "active",
-      "effects": [
-        {
-          "effect_type": "low_hp_move",
-          "scope": "character",
-          "params": {
-            "amount": 0.06
-          }
-        }
-      ],
-      "glyph": "应急"
-    },
-    {
-      "id": "talent_hex_c_13",
-      "name": "自检协议",
-      "kind": "entry",
-      "branch": "C",
+      "branch": "survival_b",
       "q": 4,
-      "r": -8,
+      "r": 2,
       "cost": 1,
       "max_rank": 1,
       "topic": "生存",
-      "requires_all": [],
+      "requires_all": [
+        "talent_hex_c_22"
+      ],
       "requires_any": [],
-      "description": "开启角色天赋网，最大生命 +4。",
+      "description": "正面敌方攻击伤害减少 4%。",
       "status": "active",
       "effects": [
         {
-          "effect_type": "max_hp",
+          "effect_type": "front_guard",
           "scope": "character",
           "params": {
-            "amount": 4
+            "amount": 0.04
           }
         }
       ],
-      "glyph": "自检"
+      "glyph": "正面"
     },
     {
       "id": "talent_hex_c_14",
       "name": "承重校准",
       "kind": "ordinary",
-      "branch": "C",
-      "q": 5,
-      "r": -8,
+      "branch": "mobility_a",
+      "q": 7,
+      "r": 2,
       "cost": 1,
       "max_rank": 1,
       "topic": "机动",
       "requires_all": [
-        "talent_hex_c_13"
+        "talent_hex_c_23"
       ],
       "requires_any": [],
       "description": "持械行走的移速惩罚减少 25%。",
@@ -174,39 +319,93 @@
       "glyph": "负重"
     },
     {
-      "id": "talent_hex_c_15",
-      "name": "灯芯校准",
+      "id": "talent_hex_c_34",
+      "name": "贴地复位",
       "kind": "ordinary",
-      "branch": "C",
-      "q": 6,
-      "r": -8,
+      "branch": "mobility_b",
+      "q": 11,
+      "r": 2,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "机动",
+      "requires_all": [
+        "talent_hex_c_24"
+      ],
+      "requires_any": [],
+      "description": "自然结束冲刺后，0.4 秒地面移速 +5%。",
+      "status": "active",
+      "effects": [
+        {
+          "effect_type": "dash_exit_move",
+          "scope": "character",
+          "params": {
+            "amount": 0.05
+          }
+        }
+      ],
+      "glyph": "冲出"
+    },
+    {
+      "id": "talent_hex_c_26",
+      "name": "备用电容",
+      "kind": "ordinary",
+      "branch": "energy_a",
+      "q": 14,
+      "r": 2,
       "cost": 1,
       "max_rank": 1,
       "topic": "照明续航",
       "requires_all": [
-        "talent_hex_c_14"
+        "talent_hex_c_25"
       ],
       "requires_any": [],
-      "description": "开灯后第一秒耗电减少 20%。",
+      "description": "灯电容量 +15%，充电物的回复量按原电量计算。",
       "status": "active",
       "effects": [
         {
-          "effect_type": "light_start",
+          "effect_type": "light_capacity",
           "scope": "character",
           "params": {
-            "amount": 0.2
+            "amount": 0.15
           }
         }
       ],
-      "glyph": "启灯"
+      "glyph": "容量"
+    },
+    {
+      "id": "talent_hex_c_37",
+      "name": "冷却灯路",
+      "kind": "ordinary",
+      "branch": "energy_b",
+      "q": 18,
+      "r": 2,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "照明续航",
+      "requires_all": [
+        "talent_hex_c_15"
+      ],
+      "requires_any": [],
+      "description": "两秒内重新开灯时，开灯后第一秒额外节省 14%。",
+      "status": "active",
+      "effects": [
+        {
+          "effect_type": "light_restart",
+          "scope": "character",
+          "params": {
+            "amount": 0.14
+          }
+        }
+      ],
+      "glyph": "重启"
     },
     {
       "id": "talent_hex_c_21",
       "name": "加固骨架",
       "kind": "ordinary",
-      "branch": "C",
-      "q": 1,
-      "r": -7,
+      "branch": "survival_a",
+      "q": -1,
+      "r": 4,
       "cost": 1,
       "max_rank": 1,
       "topic": "生存",
@@ -228,156 +427,17 @@
       "glyph": "生命"
     },
     {
-      "id": "talent_hex_c_22",
-      "name": "缓冲壳层",
-      "kind": "ordinary",
-      "branch": "C",
-      "q": 2,
-      "r": -7,
-      "cost": 1,
-      "max_rank": 1,
-      "topic": "生存",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_11",
-        "talent_hex_c_12"
-      ],
-      "description": "敌方有效攻击伤害减少 5%。",
-      "status": "active",
-      "effects": [
-        {
-          "effect_type": "incoming_guard",
-          "scope": "character",
-          "params": {
-            "amount": 0.05
-          }
-        }
-      ],
-      "glyph": "护甲"
-    },
-    {
-      "id": "talent_hex_c_23",
-      "name": "轻步伺服",
-      "kind": "ordinary",
-      "branch": "C",
-      "q": 3,
-      "r": -7,
-      "cost": 1,
-      "max_rank": 1,
-      "topic": "机动",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_12",
-        "talent_hex_c_13"
-      ],
-      "description": "地面移速 +4%。",
-      "status": "active",
-      "effects": [
-        {
-          "effect_type": "move",
-          "scope": "character",
-          "params": {
-            "amount": 0.04
-          }
-        }
-      ],
-      "glyph": "移速"
-    },
-    {
-      "id": "talent_hex_c_24",
-      "name": "回转驱动",
-      "kind": "ordinary",
-      "branch": "C",
-      "q": 4,
-      "r": -7,
-      "cost": 1,
-      "max_rank": 1,
-      "topic": "机动",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_13",
-        "talent_hex_c_14"
-      ],
-      "description": "自然冲刺后返还 12% 的冷却跨度。",
-      "status": "active",
-      "effects": [
-        {
-          "effect_type": "dash_cycle",
-          "scope": "character",
-          "params": {
-            "amount": 0.12
-          }
-        }
-      ],
-      "glyph": "循环"
-    },
-    {
-      "id": "talent_hex_c_25",
-      "name": "低耗回路",
-      "kind": "ordinary",
-      "branch": "C",
-      "q": 5,
-      "r": -7,
-      "cost": 1,
-      "max_rank": 1,
-      "topic": "照明续航",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_14",
-        "talent_hex_c_15"
-      ],
-      "description": "随身灯的持续耗电减少 6%。",
-      "status": "active",
-      "effects": [
-        {
-          "effect_type": "light_drain",
-          "scope": "character",
-          "params": {
-            "amount": 0.06
-          }
-        }
-      ],
-      "glyph": "节能"
-    },
-    {
-      "id": "talent_hex_c_26",
-      "name": "备用电容",
-      "kind": "ordinary",
-      "branch": "C",
-      "q": 6,
-      "r": -7,
-      "cost": 1,
-      "max_rank": 1,
-      "topic": "照明续航",
-      "requires_all": [
-        "talent_hex_c_15"
-      ],
-      "requires_any": [],
-      "description": "灯电容量 +15%，充电物的回复量按原电量计算。",
-      "status": "active",
-      "effects": [
-        {
-          "effect_type": "light_capacity",
-          "scope": "character",
-          "params": {
-            "amount": 0.15
-          }
-        }
-      ],
-      "glyph": "容量"
-    },
-    {
       "id": "talent_hex_c_31",
       "name": "受击稳架",
       "kind": "ordinary",
-      "branch": "C",
-      "q": 0,
-      "r": -6,
+      "branch": "survival_b",
+      "q": 3,
+      "r": 4,
       "cost": 1,
       "max_rank": 1,
       "topic": "生存",
       "requires_all": [
-        "talent_hex_c_21"
+        "talent_hex_c_32"
       ],
       "requires_any": [],
       "description": "短时间内再次受击时，击退强度减少 14%。",
@@ -394,132 +454,73 @@
       "glyph": "抗推"
     },
     {
-      "id": "talent_hex_c_32",
-      "name": "定向内衬",
+      "id": "talent_hex_c_12",
+      "name": "应急步态",
       "kind": "ordinary",
-      "branch": "C",
-      "q": 1,
-      "r": -6,
-      "cost": 1,
-      "max_rank": 1,
-      "topic": "生存",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_21",
-        "talent_hex_c_22"
-      ],
-      "description": "正面敌方攻击伤害减少 4%。",
-      "status": "active",
-      "effects": [
-        {
-          "effect_type": "front_guard",
-          "scope": "character",
-          "params": {
-            "amount": 0.04
-          }
-        }
-      ],
-      "glyph": "正面"
-    },
-    {
-      "id": "talent_hex_c_33",
-      "name": "短距回身",
-      "kind": "ordinary",
-      "branch": "C",
-      "q": 2,
-      "r": -6,
+      "branch": "mobility_a",
+      "q": 6,
+      "r": 4,
       "cost": 1,
       "max_rank": 1,
       "topic": "机动",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_22",
-        "talent_hex_c_23"
+      "requires_all": [
+        "talent_hex_c_14"
       ],
-      "description": "地面反向起步时，0.22 秒移速 +5%。",
+      "requires_any": [],
+      "description": "生命不高于 35% 时，地面移速 +6%。",
       "status": "active",
       "effects": [
         {
-          "effect_type": "reverse_move",
+          "effect_type": "low_hp_move",
           "scope": "character",
           "params": {
-            "amount": 0.05
+            "amount": 0.06
           }
         }
       ],
-      "glyph": "折返"
+      "glyph": "应急"
     },
     {
-      "id": "talent_hex_c_34",
-      "name": "贴地复位",
+      "id": "talent_hex_c_44",
+      "name": "侧滑余量",
       "kind": "ordinary",
-      "branch": "C",
-      "q": 3,
-      "r": -6,
+      "branch": "mobility_b",
+      "q": 10,
+      "r": 4,
       "cost": 1,
       "max_rank": 1,
       "topic": "机动",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_23",
-        "talent_hex_c_24"
+      "requires_all": [
+        "talent_hex_c_34"
       ],
-      "description": "自然结束冲刺后，0.4 秒地面移速 +5%。",
+      "requires_any": [],
+      "description": "侧向冲刺自然结束后，0.4 秒地面移速 +8%。",
       "status": "active",
       "effects": [
         {
-          "effect_type": "dash_exit_move",
+          "effect_type": "dash_lateral",
           "scope": "character",
           "params": {
-            "amount": 0.05
+            "amount": 0.08
           }
         }
       ],
-      "glyph": "冲出"
-    },
-    {
-      "id": "talent_hex_c_35",
-      "name": "暗处指示",
-      "kind": "ordinary",
-      "branch": "C",
-      "q": 4,
-      "r": -6,
-      "cost": 1,
-      "max_rank": 1,
-      "topic": "照明续航",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_24",
-        "talent_hex_c_25"
-      ],
-      "description": "电芯旁显示剩余照明时间。",
-      "status": "active",
-      "effects": [
-        {
-          "effect_type": "light_eta",
-          "scope": "character",
-          "params": {
-            "amount": 1
-          }
-        }
-      ],
-      "glyph": "计时"
+      "glyph": "侧冲"
     },
     {
       "id": "talent_hex_c_36",
       "name": "余电维持",
       "kind": "ordinary",
-      "branch": "C",
-      "q": 5,
-      "r": -6,
+      "branch": "energy_a",
+      "q": 13,
+      "r": 4,
       "cost": 1,
       "max_rank": 1,
       "topic": "照明续航",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_25",
+      "requires_all": [
         "talent_hex_c_26"
       ],
+      "requires_any": [],
       "description": "电量不高于 30% 时，灯电额外节省 20%。",
       "status": "active",
       "effects": [
@@ -534,39 +535,66 @@
       "glyph": "低电"
     },
     {
-      "id": "talent_hex_c_37",
-      "name": "冷却灯路",
+      "id": "talent_hex_c_35",
+      "name": "暗处指示",
       "kind": "ordinary",
-      "branch": "C",
-      "q": 6,
-      "r": -6,
+      "branch": "energy_b",
+      "q": 17,
+      "r": 4,
       "cost": 1,
       "max_rank": 1,
       "topic": "照明续航",
       "requires_all": [
-        "talent_hex_c_26"
+        "talent_hex_c_37"
       ],
       "requires_any": [],
-      "description": "两秒内重新开灯时，开灯后第一秒额外节省 14%。",
+      "description": "电芯旁显示剩余照明时间。",
       "status": "active",
       "effects": [
         {
-          "effect_type": "light_restart",
+          "effect_type": "light_eta",
           "scope": "character",
           "params": {
-            "amount": 0.14
+            "amount": 1
           }
         }
       ],
-      "glyph": "重启"
+      "glyph": "计时"
+    },
+    {
+      "id": "talent_character_vital_reserve",
+      "name": "组织储备",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "最大生命 +3，当前生命不增加。",
+      "status": "active",
+      "glyph": "生命",
+      "effects": [
+        {
+          "effect_type": "max_hp",
+          "scope": "character",
+          "params": {
+            "amount": 3
+          }
+        }
+      ],
+      "topic": "生存",
+      "branch": "survival_a",
+      "q": -2,
+      "r": 6,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_hex_c_21"
+      ],
+      "requires_any": []
     },
     {
       "id": "talent_hex_c_41",
       "name": "扛压阈值",
       "kind": "ordinary",
-      "branch": "C",
-      "q": -1,
-      "r": -5,
+      "branch": "survival_b",
+      "q": 2,
+      "r": 6,
       "cost": 1,
       "max_rank": 1,
       "topic": "生存",
@@ -588,132 +616,100 @@
       "glyph": "低血"
     },
     {
-      "id": "talent_hex_c_42",
-      "name": "复原脉络",
+      "id": "talent_hex_c_33",
+      "name": "短距回身",
       "kind": "ordinary",
-      "branch": "C",
-      "q": 0,
-      "r": -5,
-      "cost": 1,
-      "max_rank": 1,
-      "topic": "生存",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_31",
-        "talent_hex_c_32"
-      ],
-      "description": "有效治疗量 +12%。",
-      "status": "active",
-      "effects": [
-        {
-          "effect_type": "healing",
-          "scope": "character",
-          "params": {
-            "amount": 0.12
-          }
-        }
-      ],
-      "glyph": "治疗"
-    },
-    {
-      "id": "talent_hex_c_43",
-      "name": "回撤支点",
-      "kind": "ordinary",
-      "branch": "C",
-      "q": 1,
-      "r": -5,
+      "branch": "mobility_a",
+      "q": 5,
+      "r": 6,
       "cost": 1,
       "max_rank": 1,
       "topic": "机动",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_32",
-        "talent_hex_c_33"
+      "requires_all": [
+        "talent_hex_c_12"
       ],
-      "description": "由侧移转为后撤时，0.22 秒地面移速 +5%。",
+      "requires_any": [],
+      "description": "地面反向起步时，0.22 秒移速 +5%。",
       "status": "active",
       "effects": [
         {
-          "effect_type": "retreat_move",
+          "effect_type": "reverse_move",
           "scope": "character",
           "params": {
             "amount": 0.05
           }
         }
       ],
-      "glyph": "后撤"
+      "glyph": "折返"
     },
     {
-      "id": "talent_hex_c_44",
-      "name": "侧滑余量",
+      "id": "talent_hex_c_52",
+      "name": "落脚减震",
       "kind": "ordinary",
-      "branch": "C",
-      "q": 2,
-      "r": -5,
+      "branch": "mobility_b",
+      "q": 9,
+      "r": 6,
       "cost": 1,
       "max_rank": 1,
       "topic": "机动",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_33",
-        "talent_hex_c_34"
+      "requires_all": [
+        "talent_hex_c_44"
       ],
-      "description": "侧向冲刺自然结束后，0.4 秒地面移速 +8%。",
+      "requires_any": [],
+      "description": "着地恢复时长减少 15%。",
       "status": "active",
       "effects": [
         {
-          "effect_type": "dash_lateral",
+          "effect_type": "landing",
           "scope": "character",
           "params": {
-            "amount": 0.08
+            "amount": 0.15
           }
         }
       ],
-      "glyph": "侧冲"
+      "glyph": "着地"
     },
     {
-      "id": "talent_hex_c_45",
-      "name": "步进稳流",
+      "id": "talent_hex_c_56",
+      "name": "电量保护",
       "kind": "ordinary",
-      "branch": "C",
-      "q": 3,
-      "r": -5,
+      "branch": "energy_a",
+      "q": 12,
+      "r": 6,
       "cost": 1,
       "max_rank": 1,
-      "topic": "机动",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_34",
-        "talent_hex_c_35"
+      "topic": "照明续航",
+      "requires_all": [
+        "talent_hex_c_36"
       ],
-      "description": "移动时随身灯亮且有电，地面移速 +2.5%。",
+      "requires_any": [],
+      "description": "电量不高于 12% 时，额外节省 7%。",
       "status": "active",
       "effects": [
         {
-          "effect_type": "lit_move",
+          "effect_type": "critical_drain",
           "scope": "character",
           "params": {
-            "amount": 0.025
+            "amount": 0.07
           }
         }
       ],
-      "glyph": "照明"
+      "glyph": "临界"
     },
     {
       "id": "talent_hex_c_46",
       "name": "低电短闪",
       "kind": "ordinary",
-      "branch": "C",
-      "q": 4,
-      "r": -5,
+      "branch": "energy_b",
+      "q": 16,
+      "r": 6,
       "cost": 1,
       "max_rank": 1,
       "topic": "照明续航",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_35",
-        "talent_hex_c_36"
+      "requires_all": [
+        "talent_hex_c_35"
       ],
+      "requires_any": [],
       "description": "电芯进入低电区换成高对比提示。",
       "status": "active",
       "effects": [
@@ -728,20 +724,412 @@
       "glyph": "警示"
     },
     {
-      "id": "talent_hex_c_47",
-      "name": "电芯回执",
+      "id": "talent_hex_c_42",
+      "name": "复原脉络",
       "kind": "ordinary",
-      "branch": "C",
-      "q": 5,
-      "r": -5,
+      "branch": "survival_a",
+      "q": -3,
+      "r": 8,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "生存",
+      "requires_all": [
+        "talent_character_vital_reserve"
+      ],
+      "requires_any": [],
+      "description": "有效治疗量 +12%。",
+      "status": "active",
+      "effects": [
+        {
+          "effect_type": "healing",
+          "scope": "character",
+          "params": {
+            "amount": 0.12
+          }
+        }
+      ],
+      "glyph": "治疗"
+    },
+    {
+      "id": "talent_hex_c_62",
+      "name": "护幕配线",
+      "kind": "ordinary",
+      "branch": "survival_b",
+      "q": 1,
+      "r": 8,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "生存",
+      "requires_all": [
+        "talent_hex_c_41"
+      ],
+      "requires_any": [],
+      "description": "进入新的战斗房后三秒，敌方攻击伤害减少 7%。",
+      "status": "active",
+      "effects": [
+        {
+          "effect_type": "entry_guard",
+          "scope": "character",
+          "params": {
+            "amount": 0.07
+          }
+        }
+      ],
+      "glyph": "入场"
+    },
+    {
+      "id": "talent_hex_c_43",
+      "name": "回撤支点",
+      "kind": "ordinary",
+      "branch": "mobility_a",
+      "q": 4,
+      "r": 8,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "机动",
+      "requires_all": [
+        "talent_hex_c_33"
+      ],
+      "requires_any": [],
+      "description": "由侧移转为后撤时，0.22 秒地面移速 +5%。",
+      "status": "active",
+      "effects": [
+        {
+          "effect_type": "retreat_move",
+          "scope": "character",
+          "params": {
+            "amount": 0.05
+          }
+        }
+      ],
+      "glyph": "后撤"
+    },
+    {
+      "id": "talent_hex_c_72",
+      "name": "返场缓行",
+      "kind": "ordinary",
+      "branch": "mobility_b",
+      "q": 8,
+      "r": 8,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "机动",
+      "requires_all": [
+        "talent_hex_c_52"
+      ],
+      "requires_any": [],
+      "description": "自然结束冲刺或落地恢复后，短时地面移速 +4%。",
+      "status": "active",
+      "effects": [
+        {
+          "effect_type": "recovery_move",
+          "scope": "character",
+          "params": {
+            "amount": 0.04
+          }
+        }
+      ],
+      "glyph": "恢复"
+    },
+    {
+      "id": "talent_character_cell_reserve",
+      "name": "复合电芯",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "灯电容量再提高 6%，充电按原电量计算。",
+      "status": "active",
+      "glyph": "容量",
+      "effects": [
+        {
+          "effect_type": "light_capacity",
+          "scope": "character",
+          "params": {
+            "amount": 0.06
+          }
+        }
+      ],
+      "topic": "照明续航",
+      "branch": "energy_a",
+      "q": 11,
+      "r": 8,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_hex_c_56"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_c_64",
+      "name": "巡检读数",
+      "kind": "ordinary",
+      "branch": "energy_b",
+      "q": 15,
+      "r": 8,
       "cost": 1,
       "max_rank": 1,
       "topic": "照明续航",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_36",
-        "talent_hex_c_37"
+      "requires_all": [
+        "talent_hex_c_46"
       ],
+      "requires_any": [],
+      "description": "照明时间按当前耗电段和低电收益分段预计。",
+      "status": "active",
+      "effects": [
+        {
+          "effect_type": "battery_forecast",
+          "scope": "character",
+          "params": {
+            "amount": 1
+          }
+        }
+      ],
+      "glyph": "预测"
+    },
+    {
+      "id": "talent_bridge_emergency_screen",
+      "name": "应急护幕",
+      "kind": "bridge",
+      "branches": [
+        "survival_a",
+        "survival_b"
+      ],
+      "branch": "survival_skill",
+      "topic": "生存",
+      "q": -2,
+      "r": 10,
+      "cost": 2,
+      "max_rank": 1,
+      "status": "active",
+      "glyph": "skill",
+      "requires_all": [
+        "talent_hex_c_42",
+        "talent_hex_c_62"
+      ],
+      "requires_any": [],
+      "description": "保护状态持续 4 秒。其间敌方游戏伤害再乘 0.5。每次行动可用 1 次，需在 I 页装备。",
+      "effects": [
+        {
+          "effect_type": "special_skill_unlock",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_emergency_screen"
+          }
+        }
+      ]
+    },
+    {
+      "id": "talent_bridge_cryo_pulse",
+      "name": "冷凝脉冲",
+      "kind": "bridge",
+      "branches": [
+        "mobility_a",
+        "mobility_b"
+      ],
+      "branch": "mobility_skill",
+      "topic": "机动",
+      "q": 5,
+      "r": 10,
+      "cost": 2,
+      "max_rank": 1,
+      "status": "active",
+      "glyph": "skill",
+      "requires_all": [
+        "talent_hex_c_43",
+        "talent_hex_c_72"
+      ],
+      "requires_any": [],
+      "description": "电子脉冲使房内符合条件的可见普通单位短时移速乘 0.6，持续 2.5 秒。每次行动 1 次。",
+      "effects": [
+        {
+          "effect_type": "special_skill_unlock",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_cryo_pulse"
+          }
+        }
+      ]
+    },
+    {
+      "id": "talent_bridge_scan_beacon",
+      "name": "扫描信标",
+      "kind": "bridge",
+      "branches": [
+        "energy_a",
+        "energy_b"
+      ],
+      "branch": "energy_skill",
+      "topic": "照明续航",
+      "q": 12,
+      "r": 10,
+      "cost": 2,
+      "max_rank": 1,
+      "status": "active",
+      "glyph": "skill",
+      "requires_all": [
+        "talent_character_cell_reserve",
+        "talent_hex_c_64"
+      ],
+      "requires_any": [],
+      "description": "临时提高现有视野距离 6 个游戏米，持续 8 秒，保留遮挡规则。每次行动可用 1 次。",
+      "effects": [
+        {
+          "effect_type": "special_skill_unlock",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_scan_beacon"
+          }
+        }
+      ]
+    },
+    {
+      "id": "talent_character_vital_recovery",
+      "name": "修复调谐",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "有效治疗量再提高 4%。",
+      "status": "active",
+      "glyph": "治疗",
+      "effects": [
+        {
+          "effect_type": "healing",
+          "scope": "character",
+          "params": {
+            "amount": 0.04
+          }
+        }
+      ],
+      "topic": "生存",
+      "branch": "survival_a",
+      "q": -5,
+      "r": 12,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_hex_c_42"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_c_61",
+      "name": "韧性导轨",
+      "kind": "ordinary",
+      "branch": "survival_b",
+      "q": -1,
+      "r": 12,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "生存",
+      "requires_all": [
+        "talent_hex_c_62"
+      ],
+      "requires_any": [],
+      "description": "0.9 秒内再次受到敌方有效攻击时，伤害减少 6%。",
+      "status": "active",
+      "effects": [
+        {
+          "effect_type": "repeat_guard",
+          "scope": "character",
+          "params": {
+            "amount": 0.06
+          }
+        }
+      ],
+      "glyph": "连击"
+    },
+    {
+      "id": "talent_hex_c_53",
+      "name": "双向伺服",
+      "kind": "ordinary",
+      "branch": "mobility_a",
+      "q": 2,
+      "r": 12,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "机动",
+      "requires_all": [
+        "talent_hex_c_43"
+      ],
+      "requires_any": [],
+      "description": "地面快速转向时，0.22 秒移速 +4%。",
+      "status": "active",
+      "effects": [
+        {
+          "effect_type": "turn_move",
+          "scope": "character",
+          "params": {
+            "amount": 0.04
+          }
+        }
+      ],
+      "glyph": "急转"
+    },
+    {
+      "id": "talent_hex_c_63",
+      "name": "余势踏点",
+      "kind": "ordinary",
+      "branch": "mobility_b",
+      "q": 6,
+      "r": 12,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "机动",
+      "requires_all": [
+        "talent_hex_c_72"
+      ],
+      "requires_any": [],
+      "description": "自然结束冲刺后转向时，短时地面移速 +6%。",
+      "status": "active",
+      "effects": [
+        {
+          "effect_type": "dash_turn",
+          "scope": "character",
+          "params": {
+            "amount": 0.06
+          }
+        }
+      ],
+      "glyph": "冲转"
+    },
+    {
+      "id": "talent_character_cell_economy",
+      "name": "低损回路",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "随身灯持续耗电再减少 3.5%。",
+      "status": "active",
+      "glyph": "节能",
+      "effects": [
+        {
+          "effect_type": "light_drain",
+          "scope": "character",
+          "params": {
+            "amount": 0.035
+          }
+        }
+      ],
+      "topic": "照明续航",
+      "branch": "energy_a",
+      "q": 9,
+      "r": 12,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_cell_reserve"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_c_47",
+      "name": "电芯回执",
+      "kind": "ordinary",
+      "branch": "energy_b",
+      "q": 13,
+      "r": 12,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "照明续航",
+      "requires_all": [
+        "talent_hex_c_64"
+      ],
+      "requires_any": [],
       "description": "充电时显示实际返还电量。",
       "status": "active",
       "effects": [
@@ -756,19 +1144,46 @@
       "glyph": "回执"
     },
     {
+      "id": "talent_character_vital_frame",
+      "name": "纤维骨架",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "最大生命 +4，当前生命不增加。",
+      "status": "active",
+      "glyph": "生命",
+      "effects": [
+        {
+          "effect_type": "max_hp",
+          "scope": "character",
+          "params": {
+            "amount": 4
+          }
+        }
+      ],
+      "topic": "生存",
+      "branch": "survival_a",
+      "q": -6,
+      "r": 14,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_vital_recovery"
+      ],
+      "requires_any": []
+    },
+    {
       "id": "talent_hex_c_51",
       "name": "应急配电",
       "kind": "ordinary",
-      "branch": "C",
-      "q": -1,
-      "r": -4,
+      "branch": "survival_a",
+      "q": -4,
+      "r": 14,
       "cost": 1,
       "max_rank": 1,
       "topic": "生存",
       "requires_all": [],
       "requires_any": [
-        "talent_hex_c_41",
-        "talent_hex_c_42"
+        "talent_character_vital_recovery",
+        "talent_hex_c_61"
       ],
       "description": "生命不高于 35% 且灯亮有电时，敌方伤害再减少 12%。",
       "status": "active",
@@ -784,300 +1199,183 @@
       "glyph": "应变"
     },
     {
-      "id": "talent_hex_c_52",
-      "name": "落脚减震",
+      "id": "talent_hex_c_73",
+      "name": "护幕接口",
       "kind": "ordinary",
-      "branch": "C",
-      "q": 0,
-      "r": -4,
+      "branch": "survival_b",
+      "q": -2,
+      "r": 14,
       "cost": 1,
       "max_rank": 1,
-      "topic": "机动",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_42",
-        "talent_hex_c_43"
+      "topic": "生存",
+      "requires_all": [
+        "talent_hex_c_61"
       ],
-      "description": "着地恢复时长减少 15%。",
+      "requires_any": [],
+      "description": "自然结束冲刺后 0.8 秒内，敌方伤害减少 8%。",
       "status": "active",
       "effects": [
         {
-          "effect_type": "landing",
+          "effect_type": "dash_guard",
           "scope": "character",
           "params": {
-            "amount": 0.15
+            "amount": 0.08
           }
         }
       ],
-      "glyph": "着地"
+      "glyph": "冲护"
     },
     {
-      "id": "talent_hex_c_53",
-      "name": "双向伺服",
+      "id": "talent_hex_c_45",
+      "name": "步进稳流",
       "kind": "ordinary",
-      "branch": "C",
+      "branch": "mobility_a",
       "q": 1,
-      "r": -4,
+      "r": 14,
       "cost": 1,
       "max_rank": 1,
       "topic": "机动",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_43",
-        "talent_hex_c_44"
+      "requires_all": [
+        "talent_hex_c_53"
       ],
-      "description": "地面快速转向时，0.22 秒移速 +4%。",
+      "requires_any": [],
+      "description": "移动时随身灯亮且有电，地面移速 +2.5%。",
       "status": "active",
       "effects": [
         {
-          "effect_type": "turn_move",
+          "effect_type": "lit_move",
+          "scope": "character",
+          "params": {
+            "amount": 0.025
+          }
+        }
+      ],
+      "glyph": "照明"
+    },
+    {
+      "id": "talent_character_mobility_turn",
+      "name": "后撤调谐",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "由侧移转为后撤时，0.22 秒地面移速再提高 3%。",
+      "status": "active",
+      "glyph": "后撤",
+      "effects": [
+        {
+          "effect_type": "retreat_move",
+          "scope": "character",
+          "params": {
+            "amount": 0.03
+          }
+        }
+      ],
+      "topic": "机动",
+      "branch": "mobility_a",
+      "q": 3,
+      "r": 14,
+      "kind": "ordinary",
+      "requires_all": [],
+      "requires_any": [
+        "talent_hex_c_53",
+        "talent_hex_c_63"
+      ]
+    },
+    {
+      "id": "talent_character_dash_timing",
+      "name": "节奏校准",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "自然冲刺后再返还 4% 的冷却跨度。",
+      "status": "active",
+      "glyph": "循环",
+      "effects": [
+        {
+          "effect_type": "dash_cycle",
           "scope": "character",
           "params": {
             "amount": 0.04
           }
         }
       ],
-      "glyph": "急转"
-    },
-    {
-      "id": "talent_hex_c_54",
-      "name": "静步电路",
-      "kind": "ordinary",
-      "branch": "C",
-      "q": 2,
-      "r": -4,
-      "cost": 1,
-      "max_rank": 1,
-      "topic": "照明续航",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_44",
-        "talent_hex_c_45"
-      ],
-      "description": "站定开灯时，额外节省 15%。",
-      "status": "active",
-      "effects": [
-        {
-          "effect_type": "stationary_drain",
-          "scope": "character",
-          "params": {
-            "amount": 0.15
-          }
-        }
-      ],
-      "glyph": "站定"
-    },
-    {
-      "id": "talent_hex_c_55",
-      "name": "窄束巡检",
-      "kind": "ordinary",
-      "branch": "C",
-      "q": 3,
-      "r": -4,
-      "cost": 1,
-      "max_rank": 1,
-      "topic": "照明续航",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_45",
-        "talent_hex_c_46"
-      ],
-      "description": "持续移动开灯 1.2 秒后，光束收窄 18%，耗电再减 12%。",
-      "status": "active",
-      "effects": [
-        {
-          "effect_type": "patrol_drain",
-          "scope": "character",
-          "params": {
-            "amount": 0.12
-          }
-        }
-      ],
-      "glyph": "巡航"
-    },
-    {
-      "id": "talent_hex_c_56",
-      "name": "电量保护",
-      "kind": "ordinary",
-      "branch": "C",
-      "q": 4,
-      "r": -4,
-      "cost": 1,
-      "max_rank": 1,
-      "topic": "照明续航",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_46",
-        "talent_hex_c_47"
-      ],
-      "description": "电量不高于 12% 时，额外节省 7%。",
-      "status": "active",
-      "effects": [
-        {
-          "effect_type": "critical_drain",
-          "scope": "character",
-          "params": {
-            "amount": 0.07
-          }
-        }
-      ],
-      "glyph": "临界"
-    },
-    {
-      "id": "talent_hex_c_61",
-      "name": "韧性导轨",
-      "kind": "ordinary",
-      "branch": "C",
-      "q": -1,
-      "r": -3,
-      "cost": 1,
-      "max_rank": 1,
-      "topic": "生存",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_51",
-        "talent_hex_c_52"
-      ],
-      "description": "0.9 秒内再次受到敌方有效攻击时，伤害减少 6%。",
-      "status": "active",
-      "effects": [
-        {
-          "effect_type": "repeat_guard",
-          "scope": "character",
-          "params": {
-            "amount": 0.06
-          }
-        }
-      ],
-      "glyph": "连击"
-    },
-    {
-      "id": "talent_hex_c_62",
-      "name": "护幕配线",
-      "kind": "ordinary",
-      "branch": "C",
-      "q": 0,
-      "r": -3,
-      "cost": 1,
-      "max_rank": 1,
-      "topic": "生存",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_52",
-        "talent_hex_c_53"
-      ],
-      "description": "进入新的战斗房后三秒，敌方攻击伤害减少 7%。",
-      "status": "active",
-      "effects": [
-        {
-          "effect_type": "entry_guard",
-          "scope": "character",
-          "params": {
-            "amount": 0.07
-          }
-        }
-      ],
-      "glyph": "入场"
-    },
-    {
-      "id": "talent_hex_c_63",
-      "name": "余势踏点",
-      "kind": "ordinary",
-      "branch": "C",
-      "q": 1,
-      "r": -3,
-      "cost": 1,
-      "max_rank": 1,
       "topic": "机动",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_53",
-        "talent_hex_c_54"
+      "branch": "mobility_b",
+      "q": 5,
+      "r": 14,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_hex_c_63"
       ],
-      "description": "自然结束冲刺后转向时，短时地面移速 +6%。",
-      "status": "active",
-      "effects": [
-        {
-          "effect_type": "dash_turn",
-          "scope": "character",
-          "params": {
-            "amount": 0.06
-          }
-        }
-      ],
-      "glyph": "冲转"
+      "requires_any": []
     },
     {
-      "id": "talent_hex_c_64",
-      "name": "巡检读数",
-      "kind": "ordinary",
-      "branch": "C",
-      "q": 2,
-      "r": -3,
+      "id": "talent_character_cell_capacity",
+      "name": "电容并联",
       "cost": 1,
       "max_rank": 1,
-      "topic": "照明续航",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_54",
-        "talent_hex_c_55"
-      ],
-      "description": "照明时间按当前耗电段和低电收益分段预计。",
+      "description": "灯电容量再提高 8%，充电按原电量计算。",
       "status": "active",
+      "glyph": "容量",
       "effects": [
         {
-          "effect_type": "battery_forecast",
+          "effect_type": "light_capacity",
           "scope": "character",
           "params": {
-            "amount": 1
+            "amount": 0.08
           }
         }
       ],
-      "glyph": "预测"
+      "topic": "照明续航",
+      "branch": "energy_a",
+      "q": 8,
+      "r": 14,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_cell_economy"
+      ],
+      "requires_any": []
     },
     {
-      "id": "talent_hex_c_65",
-      "name": "稳压灯阵",
-      "kind": "ordinary",
-      "branch": "C",
-      "q": 3,
-      "r": -3,
+      "id": "talent_character_lamp_restart",
+      "name": "启灯整流",
       "cost": 1,
       "max_rank": 1,
-      "topic": "照明续航",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_55",
-        "talent_hex_c_56"
-      ],
-      "description": "低电时将光强最低档提高 12 个百分点。",
+      "description": "两秒内重启照明时，首秒额外再节省 5%。",
       "status": "active",
+      "glyph": "重启",
       "effects": [
         {
-          "effect_type": "dim_stabilizer",
+          "effect_type": "light_restart",
           "scope": "character",
           "params": {
-            "amount": 0.12
+            "amount": 0.05
           }
         }
       ],
-      "glyph": "稳光"
+      "topic": "照明续航",
+      "branch": "energy_a",
+      "q": 10,
+      "r": 14,
+      "kind": "ordinary",
+      "requires_all": [],
+      "requires_any": [
+        "talent_character_cell_economy",
+        "talent_hex_c_47"
+      ]
     },
     {
       "id": "talent_hex_c_71",
       "name": "巡检接口",
       "kind": "ordinary",
-      "branch": "C",
-      "q": 0,
-      "r": -2,
+      "branch": "energy_b",
+      "q": 12,
+      "r": 14,
       "cost": 1,
       "max_rank": 1,
       "topic": "照明续航",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_62",
-        "talent_hex_c_63"
+      "requires_all": [
+        "talent_hex_c_47"
       ],
+      "requires_any": [],
       "description": "站定 1.5 秒后显示电量档位和当前耗电率。",
       "status": "active",
       "effects": [
@@ -1092,60 +1390,1007 @@
       "glyph": "检测"
     },
     {
-      "id": "talent_hex_c_72",
-      "name": "返场缓行",
-      "kind": "ordinary",
-      "branch": "C",
-      "q": 1,
-      "r": -2,
+      "id": "talent_character_vital_support",
+      "name": "稳定恢复",
       "cost": 1,
       "max_rank": 1,
-      "topic": "机动",
-      "requires_all": [],
-      "requires_any": [
-        "talent_hex_c_63",
-        "talent_hex_c_64"
-      ],
-      "description": "自然结束冲刺或落地恢复后，短时地面移速 +4%。",
+      "description": "有效治疗量再提高 4%。",
       "status": "active",
+      "glyph": "治疗",
       "effects": [
         {
-          "effect_type": "recovery_move",
+          "effect_type": "healing",
           "scope": "character",
           "params": {
             "amount": 0.04
           }
         }
       ],
-      "glyph": "恢复"
+      "topic": "生存",
+      "branch": "survival_a",
+      "q": -7,
+      "r": 16,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_vital_frame"
+      ],
+      "requires_any": []
     },
     {
-      "id": "talent_hex_c_73",
-      "name": "护幕接口",
-      "kind": "ordinary",
-      "branch": "C",
-      "q": 2,
-      "r": -2,
+      "id": "talent_character_guard_cushion",
+      "name": "柔性内衬",
       "cost": 1,
       "max_rank": 1,
+      "description": "短时再次受击的击退强度再减少 5%。",
+      "status": "active",
+      "glyph": "抗推",
+      "effects": [
+        {
+          "effect_type": "repeat_recoil",
+          "scope": "character",
+          "params": {
+            "amount": 0.05
+          }
+        }
+      ],
       "topic": "生存",
+      "branch": "survival_b",
+      "q": -3,
+      "r": 16,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_hex_c_73"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_character_stride_bearing",
+      "name": "平衡轴承",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "持械行走的移速惩罚再减少 5%。",
+      "status": "active",
+      "glyph": "负重",
+      "effects": [
+        {
+          "effect_type": "load_relief",
+          "scope": "character",
+          "params": {
+            "amount": 0.05
+          }
+        }
+      ],
+      "topic": "机动",
+      "branch": "mobility_a",
+      "q": 0,
+      "r": 16,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_hex_c_45"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_character_dash_cushion",
+      "name": "着地缓释",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "着地恢复时长再减少 5%。",
+      "status": "active",
+      "glyph": "着地",
+      "effects": [
+        {
+          "effect_type": "landing",
+          "scope": "character",
+          "params": {
+            "amount": 0.05
+          }
+        }
+      ],
+      "topic": "机动",
+      "branch": "mobility_b",
+      "q": 4,
+      "r": 16,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_dash_timing"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_character_cell_low",
+      "name": "余电调度",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "电量不高于 30% 时，额外再节省 4%。",
+      "status": "active",
+      "glyph": "低电",
+      "effects": [
+        {
+          "effect_type": "low_light_drain",
+          "scope": "character",
+          "params": {
+            "amount": 0.04
+          }
+        }
+      ],
+      "topic": "照明续航",
+      "branch": "energy_a",
+      "q": 7,
+      "r": 16,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_cell_capacity"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_c_54",
+      "name": "静步电路",
+      "kind": "ordinary",
+      "branch": "energy_b",
+      "q": 11,
+      "r": 16,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "照明续航",
+      "requires_all": [
+        "talent_hex_c_71"
+      ],
+      "requires_any": [],
+      "description": "站定开灯时，额外节省 15%。",
+      "status": "active",
+      "effects": [
+        {
+          "effect_type": "stationary_drain",
+          "scope": "character",
+          "params": {
+            "amount": 0.15
+          }
+        }
+      ],
+      "glyph": "站定"
+    },
+    {
+      "id": "talent_character_vital_shell",
+      "name": "耐受上限",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "最大生命 +5，当前生命不增加。",
+      "status": "active",
+      "glyph": "生命",
+      "effects": [
+        {
+          "effect_type": "max_hp",
+          "scope": "character",
+          "params": {
+            "amount": 5
+          }
+        }
+      ],
+      "topic": "生存",
+      "branch": "survival_a",
+      "q": -8,
+      "r": 18,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_vital_support"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_character_guard_low",
+      "name": "余力防护",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "生命不高于 35% 时，所受敌方伤害再减少 2.5%。",
+      "status": "active",
+      "glyph": "低血",
+      "effects": [
+        {
+          "effect_type": "low_hp_guard",
+          "scope": "character",
+          "params": {
+            "amount": 0.025
+          }
+        }
+      ],
+      "topic": "生存",
+      "branch": "survival_a",
+      "q": -6,
+      "r": 18,
+      "kind": "ordinary",
       "requires_all": [],
       "requires_any": [
-        "talent_hex_c_64",
-        "talent_hex_c_65"
-      ],
-      "description": "自然结束冲刺后 0.8 秒内，敌方伤害减少 8%。",
+        "talent_character_vital_support",
+        "talent_character_guard_cushion"
+      ]
+    },
+    {
+      "id": "talent_character_guard_adapt",
+      "name": "入场稳压",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "新战斗房前三秒所受敌方伤害再减少 3%。",
       "status": "active",
+      "glyph": "入场",
+      "effects": [
+        {
+          "effect_type": "entry_guard",
+          "scope": "character",
+          "params": {
+            "amount": 0.03
+          }
+        }
+      ],
+      "topic": "生存",
+      "branch": "survival_b",
+      "q": -4,
+      "r": 18,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_guard_cushion"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_character_stride_economy",
+      "name": "步态微调",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "地面移速再提高 2%。",
+      "status": "active",
+      "glyph": "移速",
+      "effects": [
+        {
+          "effect_type": "move",
+          "scope": "character",
+          "params": {
+            "amount": 0.02
+          }
+        }
+      ],
+      "topic": "机动",
+      "branch": "mobility_a",
+      "q": -1,
+      "r": 18,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_stride_bearing"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_character_mobility_recovery",
+      "name": "顺势回稳",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "冲刺或落地恢复后的短时地面移速再提高 2.5%。",
+      "status": "active",
+      "glyph": "恢复",
+      "effects": [
+        {
+          "effect_type": "recovery_move",
+          "scope": "character",
+          "params": {
+            "amount": 0.025
+          }
+        }
+      ],
+      "topic": "机动",
+      "branch": "mobility_a",
+      "q": 1,
+      "r": 18,
+      "kind": "ordinary",
+      "requires_all": [],
+      "requires_any": [
+        "talent_character_stride_bearing",
+        "talent_character_dash_cushion"
+      ]
+    },
+    {
+      "id": "talent_character_dash_relay",
+      "name": "回程驱动",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "自然结束冲刺后的 0.4 秒移速再提高 3%。",
+      "status": "active",
+      "glyph": "冲出",
+      "effects": [
+        {
+          "effect_type": "dash_exit_move",
+          "scope": "character",
+          "params": {
+            "amount": 0.03
+          }
+        }
+      ],
+      "topic": "机动",
+      "branch": "mobility_b",
+      "q": 3,
+      "r": 18,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_dash_cushion"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_character_cell_steady",
+      "name": "稳流电芯",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "随身灯持续耗电再减少 4%。",
+      "status": "active",
+      "glyph": "节能",
+      "effects": [
+        {
+          "effect_type": "light_drain",
+          "scope": "character",
+          "params": {
+            "amount": 0.04
+          }
+        }
+      ],
+      "topic": "照明续航",
+      "branch": "energy_a",
+      "q": 6,
+      "r": 18,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_cell_low"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_character_lamp_still",
+      "name": "静态配电",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "站定开灯时，额外再节省 4%。",
+      "status": "active",
+      "glyph": "站定",
+      "effects": [
+        {
+          "effect_type": "stationary_drain",
+          "scope": "character",
+          "params": {
+            "amount": 0.04
+          }
+        }
+      ],
+      "topic": "照明续航",
+      "branch": "energy_a",
+      "q": 8,
+      "r": 18,
+      "kind": "ordinary",
+      "requires_all": [],
+      "requires_any": [
+        "talent_character_cell_low",
+        "talent_hex_c_54"
+      ]
+    },
+    {
+      "id": "talent_hex_c_55",
+      "name": "窄束巡检",
+      "kind": "ordinary",
+      "branch": "energy_b",
+      "q": 10,
+      "r": 18,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "照明续航",
+      "requires_all": [
+        "talent_hex_c_54"
+      ],
+      "requires_any": [],
+      "description": "持续移动开灯 1.2 秒后，光束收窄 18%，耗电再减 12%。",
+      "status": "active",
+      "effects": [
+        {
+          "effect_type": "patrol_drain",
+          "scope": "character",
+          "params": {
+            "amount": 0.12
+          }
+        }
+      ],
+      "glyph": "巡航"
+    },
+    {
+      "id": "talent_character_vital_master",
+      "name": "生命稳态",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "有效治疗量再提高 6%。",
+      "status": "active",
+      "glyph": "治疗",
+      "effects": [
+        {
+          "effect_type": "healing",
+          "scope": "character",
+          "params": {
+            "amount": 0.06
+          }
+        }
+      ],
+      "topic": "生存",
+      "branch": "survival_a",
+      "q": -9,
+      "r": 20,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_vital_shell"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_character_guard_shell",
+      "name": "强化护层",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "所受敌方有效伤害再减少 2.5%。",
+      "status": "active",
+      "glyph": "护甲",
+      "effects": [
+        {
+          "effect_type": "incoming_guard",
+          "scope": "character",
+          "params": {
+            "amount": 0.025
+          }
+        }
+      ],
+      "topic": "生存",
+      "branch": "survival_b",
+      "q": -5,
+      "r": 20,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_guard_adapt"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_character_stride_light",
+      "name": "轻盈步态",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "地面移速再提高 2.5%。",
+      "status": "active",
+      "glyph": "移速",
+      "effects": [
+        {
+          "effect_type": "move",
+          "scope": "character",
+          "params": {
+            "amount": 0.025
+          }
+        }
+      ],
+      "topic": "机动",
+      "branch": "mobility_a",
+      "q": -2,
+      "r": 20,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_stride_economy"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_character_dash_final",
+      "name": "回路稳态",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "自然冲刺后再返还 5% 的冷却跨度。",
+      "status": "active",
+      "glyph": "循环",
+      "effects": [
+        {
+          "effect_type": "dash_cycle",
+          "scope": "character",
+          "params": {
+            "amount": 0.05
+          }
+        }
+      ],
+      "topic": "机动",
+      "branch": "mobility_b",
+      "q": 2,
+      "r": 20,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_dash_relay"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_character_cell_final",
+      "name": "长效储能",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "灯电容量再提高 10%，充电按原电量计算。",
+      "status": "active",
+      "glyph": "容量",
+      "effects": [
+        {
+          "effect_type": "light_capacity",
+          "scope": "character",
+          "params": {
+            "amount": 0.1
+          }
+        }
+      ],
+      "topic": "照明续航",
+      "branch": "energy_a",
+      "q": 5,
+      "r": 20,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_cell_steady"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_hex_c_65",
+      "name": "稳压灯阵",
+      "kind": "ordinary",
+      "branch": "energy_b",
+      "q": 9,
+      "r": 20,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "照明续航",
+      "requires_all": [
+        "talent_hex_c_55"
+      ],
+      "requires_any": [],
+      "description": "低电时将光强最低档提高 12 个百分点。",
+      "status": "active",
+      "effects": [
+        {
+          "effect_type": "dim_stabilizer",
+          "scope": "character",
+          "params": {
+            "amount": 0.12
+          }
+        }
+      ],
+      "glyph": "稳光"
+    },
+    {
+      "id": "talent_character_guard_end",
+      "name": "回稳护层",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "自然结束冲刺后 0.8 秒内，所受敌方伤害再减少 3%。",
+      "status": "active",
+      "glyph": "冲护",
       "effects": [
         {
           "effect_type": "dash_guard",
           "scope": "character",
           "params": {
-            "amount": 0.08
+            "amount": 0.03
           }
         }
       ],
-      "glyph": "冲护"
+      "topic": "生存",
+      "branch": "survival_b",
+      "q": -8,
+      "r": 22,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_guard_low"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_character_mobility_landing",
+      "name": "落点平衡",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "着地恢复时长再减少 4%。",
+      "status": "active",
+      "glyph": "着地",
+      "effects": [
+        {
+          "effect_type": "landing",
+          "scope": "character",
+          "params": {
+            "amount": 0.04
+          }
+        }
+      ],
+      "topic": "机动",
+      "branch": "mobility_b",
+      "q": -1,
+      "r": 22,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_mobility_recovery"
+      ],
+      "requires_any": []
+    },
+    {
+      "id": "talent_character_lamp_stable",
+      "name": "微光稳态",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "低电照明的光强修正再提高 5 个百分点。",
+      "status": "active",
+      "glyph": "稳光",
+      "effects": [
+        {
+          "effect_type": "dim_stabilizer",
+          "scope": "character",
+          "params": {
+            "amount": 0.05
+          }
+        }
+      ],
+      "topic": "照明续航",
+      "branch": "energy_b",
+      "q": 6,
+      "r": 22,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_lamp_still"
+      ],
+      "requires_any": []
     }
-  ]
+  ],
+  "legacy": {
+    "rules_revision": "character-r7",
+    "xp_curve": {
+      "id": "character_r7_curve",
+      "max_level": 40,
+      "points_per_level": 1,
+      "xp_to_next": [
+        80,
+        92,
+        104,
+        116,
+        128,
+        140,
+        152,
+        164,
+        176,
+        188,
+        200,
+        212,
+        224,
+        236,
+        248,
+        260,
+        272,
+        284,
+        296,
+        308,
+        320,
+        332,
+        344,
+        356,
+        368,
+        380,
+        392,
+        404,
+        416,
+        428,
+        440,
+        452,
+        464,
+        476,
+        488,
+        500,
+        512,
+        524,
+        536
+      ]
+    },
+    "points_budget": 39,
+    "talents": {
+      "talent_hex_c_11": {
+        "kind": "ordinary",
+        "requires_all": [
+          "talent_hex_c_12"
+        ],
+        "requires_any": []
+      },
+      "talent_hex_c_12": {
+        "kind": "ordinary",
+        "requires_all": [
+          "talent_hex_c_13"
+        ],
+        "requires_any": []
+      },
+      "talent_hex_c_13": {
+        "kind": "entry",
+        "requires_all": [],
+        "requires_any": []
+      },
+      "talent_hex_c_14": {
+        "kind": "ordinary",
+        "requires_all": [
+          "talent_hex_c_13"
+        ],
+        "requires_any": []
+      },
+      "talent_hex_c_15": {
+        "kind": "ordinary",
+        "requires_all": [
+          "talent_hex_c_14"
+        ],
+        "requires_any": []
+      },
+      "talent_hex_c_21": {
+        "kind": "ordinary",
+        "requires_all": [
+          "talent_hex_c_11"
+        ],
+        "requires_any": []
+      },
+      "talent_hex_c_22": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_11",
+          "talent_hex_c_12"
+        ]
+      },
+      "talent_hex_c_23": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_12",
+          "talent_hex_c_13"
+        ]
+      },
+      "talent_hex_c_24": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_13",
+          "talent_hex_c_14"
+        ]
+      },
+      "talent_hex_c_25": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_14",
+          "talent_hex_c_15"
+        ]
+      },
+      "talent_hex_c_26": {
+        "kind": "ordinary",
+        "requires_all": [
+          "talent_hex_c_15"
+        ],
+        "requires_any": []
+      },
+      "talent_hex_c_31": {
+        "kind": "ordinary",
+        "requires_all": [
+          "talent_hex_c_21"
+        ],
+        "requires_any": []
+      },
+      "talent_hex_c_32": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_21",
+          "talent_hex_c_22"
+        ]
+      },
+      "talent_hex_c_33": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_22",
+          "talent_hex_c_23"
+        ]
+      },
+      "talent_hex_c_34": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_23",
+          "talent_hex_c_24"
+        ]
+      },
+      "talent_hex_c_35": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_24",
+          "talent_hex_c_25"
+        ]
+      },
+      "talent_hex_c_36": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_25",
+          "talent_hex_c_26"
+        ]
+      },
+      "talent_hex_c_37": {
+        "kind": "ordinary",
+        "requires_all": [
+          "talent_hex_c_26"
+        ],
+        "requires_any": []
+      },
+      "talent_hex_c_41": {
+        "kind": "ordinary",
+        "requires_all": [
+          "talent_hex_c_31"
+        ],
+        "requires_any": []
+      },
+      "talent_hex_c_42": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_31",
+          "talent_hex_c_32"
+        ]
+      },
+      "talent_hex_c_43": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_32",
+          "talent_hex_c_33"
+        ]
+      },
+      "talent_hex_c_44": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_33",
+          "talent_hex_c_34"
+        ]
+      },
+      "talent_hex_c_45": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_34",
+          "talent_hex_c_35"
+        ]
+      },
+      "talent_hex_c_46": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_35",
+          "talent_hex_c_36"
+        ]
+      },
+      "talent_hex_c_47": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_36",
+          "talent_hex_c_37"
+        ]
+      },
+      "talent_hex_c_51": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_41",
+          "talent_hex_c_42"
+        ]
+      },
+      "talent_hex_c_52": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_42",
+          "talent_hex_c_43"
+        ]
+      },
+      "talent_hex_c_53": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_43",
+          "talent_hex_c_44"
+        ]
+      },
+      "talent_hex_c_54": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_44",
+          "talent_hex_c_45"
+        ]
+      },
+      "talent_hex_c_55": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_45",
+          "talent_hex_c_46"
+        ]
+      },
+      "talent_hex_c_56": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_46",
+          "talent_hex_c_47"
+        ]
+      },
+      "talent_hex_c_61": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_51",
+          "talent_hex_c_52"
+        ]
+      },
+      "talent_hex_c_62": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_52",
+          "talent_hex_c_53"
+        ]
+      },
+      "talent_hex_c_63": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_53",
+          "talent_hex_c_54"
+        ]
+      },
+      "talent_hex_c_64": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_54",
+          "talent_hex_c_55"
+        ]
+      },
+      "talent_hex_c_65": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_55",
+          "talent_hex_c_56"
+        ]
+      },
+      "talent_hex_c_71": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_62",
+          "talent_hex_c_63"
+        ]
+      },
+      "talent_hex_c_72": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_63",
+          "talent_hex_c_64"
+        ]
+      },
+      "talent_hex_c_73": {
+        "kind": "ordinary",
+        "requires_all": [],
+        "requires_any": [
+          "talent_hex_c_64",
+          "talent_hex_c_65"
+        ]
+      }
+    }
+  }
 }

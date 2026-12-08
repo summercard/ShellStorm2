@@ -28,12 +28,14 @@ func _verify() -> void:
 	expedition.player.switch_weapon_slot(0)
 	var primary_id := expedition.player.get_equipped_weapon_instance_id_for_slot(0)
 	var secondary_id := expedition.player.get_equipped_weapon_instance_id_for_slot(1)
-	_assert(expedition.player.choose_weapon_talent(0, primary_id, "S"), "select form before battle")
 	FateCardGameBridge.set_player(expedition.player)
-	for _index in range(5):
-		var accepted := FateCardGameBridge.apply_card_instance(FateCardPresets.get_by_card_id("fate_overclock"))
-		_assert(bool(accepted.get("success")), "apply purchased stat")
-	_assert(expedition.player.choose_weapon_talent(0, primary_id, "S1M"), "selected fifth-card branch")
+	for tier in range(2):
+		for _index in WeaponTalentTree.PER_TIER:
+			var card := FateCardPresets.get_by_card_id("fate_bounce_bullet")
+			card.set_orientation(FateCard.Orientation.REVERSED)
+			var accepted := FateCardGameBridge.apply_card_instance(card)
+			_assert(bool(accepted.get("success")), "apply original card")
+		_assert(expedition.player.choose_weapon_talent(0, primary_id, "S" if tier == 0 else "S1M"), "choose form at five and first node at ten")
 	var insured := ItemRegistry.get_instance().get_item("item_battery_s")
 	insured["item_instance_id"] = "weapon_talent_return_insured"
 	var insurance := expedition.get_insurance_module()
@@ -69,7 +71,11 @@ func _verify() -> void:
 	var resumed := returned.player.get_equipped_weapon_instance_for_slot(0)
 	_assert(resumed != null and resumed.weapon_instance_id == primary_id, "actual base loads original primary")
 	if resumed != null:
-		_assert(resumed.get_fate_talent().get("nodes", []) == ["S1M"] and int(resumed.get_fate_talent().get("card_count", 0)) == 5, "base loads exact branch and card progress")
+		_assert(resumed.get_fate_talent().get("nodes", []) == ["S1M"] and resumed.get_fate_talent().get("form") == "S"
+			and int(resumed.get_fate_talent().get("card_count", 0)) == 10, "base loads exact form, branch and card progress")
+		_assert(resumed.fate_upgrades.size() == 10 and resumed.fate_upgrades[0].orientation == "REVERSED"
+			and int(resumed.fate_upgrades[0].effect_params_snapshot.get("bounce_count", 0)) == 1,
+			"base preserves installed original cards and their effect parameters")
 	_assert(returned.player.get_equipped_weapon_instance_id_for_slot(1) == secondary_id, "actual base loads original secondary")
 	_assert(returned.get_insurance_module().get_used_slots() == 1 and BaseManager.get_pending_insurance_slots().is_empty(), "insurance and gun return coexist")
 	BaseManager.unregister_runtime_checkpoint_provider(returned, false)

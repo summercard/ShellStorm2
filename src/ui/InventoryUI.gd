@@ -1429,9 +1429,9 @@ func _refresh_equipment_ui() -> void:
 		var upgrades := item.get("fate_upgrades", []) as Array
 		var talent: Variant = item.get("fate_talent")
 		var progress: String
-		if talent is Dictionary:
+		if talent != null and WeaponTalentTree.supports(str(item.get("weapon_content_id", ""))):
 			_refresh_weapon_fate_cards(weapon_slot_index, upgrades.size(), upgrades, true)
-			progress = "天赋 %d/8 · %d 张卡" % [talent.get("nodes", []).size(), int(talent.get("card_count", 0))]
+			progress = "天赋 %d/%d · %d 张卡" % [WeaponTalentTree.decision_count(talent), WeaponTalentTree.TOTAL_CHOICES, int(talent.card_count)] if talent is Dictionary and WeaponTalentTree.is_valid(talent) else "成长记录需兼容"
 		else:
 			var capacity := maxi(0, int(item.get("fate_slot_capacity", 0)))
 			_refresh_weapon_fate_cards(weapon_slot_index, capacity, upgrades)
@@ -1495,16 +1495,7 @@ func _refresh_weapon_fate_cards(weapon_slot_index: int, capacity: int, upgrades:
 
 
 func _read_weapon_fate_card(entry: Dictionary) -> FateCard:
-	if entry.is_empty():
-		return null
-	var card := FateCardPresets.get_by_card_id(str(entry.get("stable_card_id", "")))
-	if card == null:
-		card = FateCard.new(str(entry.get("display_name", "未识别刻印")))
-		card.description = "当前牌库无此刻印；永久槽已占用。"
-	card.set_orientation(FateCard.Orientation.REVERSED if str(entry.get("orientation", "")) == "REVERSED" else FateCard.Orientation.UPRIGHT)
-	if (entry.get("effect_params_snapshot", {}) as Dictionary).has("weapon_talent_stat"):
-		return WeaponTalentTree.project_card(card)
-	return card
+	return WeaponTalentTree.installed_card(entry)
 
 
 func _add_compact_fate_socket(host: Control, index: int, entry: Dictionary, card: FateCard, is_next := false, brief := "") -> Control:

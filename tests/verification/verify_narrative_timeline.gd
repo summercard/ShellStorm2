@@ -4,7 +4,8 @@ extends Node3D
 ## 三层，各自独立判死：
 ##   A 静态 —— 目录登记 / JSON 校验 / radius 下限的反向对照 / 禁止节点路径字面量
 ##   B 机制 —— 同帧顺序、duration 收口、降级不停摆、失败可诊断、暂停冻结
-##   C 端到端 —— 两段真实开场剧本：触发 → 接管（输入/姿态/相机/刷怪）→ 收口归还
+##   C 机制集成 —— 独立测试剧本：触发 → 接管（输入/姿态/相机/刷怪）→ 收口归还。
+## 正式 P1—P5 端到端另见 verify_main_story_prologue；退役 01/02 必须拒绝起播。
 ##
 ## 防假绿：每层都打印实际参与数量（cue 数、刷怪次数、朝向最大偏转），
 ## 任一为 0 直接判红；「恢复原值」用**非 0 的接管前基线**做反向对照，
@@ -17,10 +18,15 @@ extends Node3D
 
 signal room_entered(room)
 
-const WAKE_ID := "nar_tower_opening_01_wake"
-const ZOMBIES_ID := "nar_tower_opening_02_zombies"
-const OPENING_ROOM_ID := "floor_01_exit"
-const NEXT_ROOM_ID := "floor_01_main_02"
+const LEGACY_WAKE_ID := "nar_tower_opening_01_wake"
+const LEGACY_ZOMBIES_ID := "nar_tower_opening_02_zombies"
+const RETIRED_IDS := [LEGACY_WAKE_ID, LEGACY_ZOMBIES_ID, "nar_tower_opening_02_lobby",
+	"nar_tower_opening_02_1_find_owner", "nar_tower_opening_02_5_stairwell_blackout",
+	"nar_tower_opening_03_base_dark", "nar_main_031_green_briefing"]
+const WAKE_ID := "test_timeline_wake"
+const ZOMBIES_ID := "test_timeline_zombies"
+const OPENING_ROOM_ID := "test_timeline_start"
+const NEXT_ROOM_ID := "test_timeline_next"
 const FINISH_TIMEOUT_MS := 30000
 const TIME_SCALE := 8.0
 ## 接管前的朝向基线。刻意取非 0：归还若写成"归零"就会露馅。
@@ -140,8 +146,9 @@ func _ready() -> void:
 	await get_tree().process_frame
 
 	_phase_a_static()
+	await _verify_retired_negative()
 	await _phase_b_mechanics()
-	await _phase_c_real_scripts()
+	await _phase_c_fixture_scripts()
 
 	if is_equal_approx(Engine.time_scale, 1.0) == false:
 		Engine.time_scale = 1.0
@@ -248,7 +255,7 @@ func narrative_grant_item(item_id: String, count: int) -> Dictionary:
 
 func _phase_a_static() -> void:
 	print("[A] 静态：目录登记 / 剧本校验 / 纪律")
-	for narrative_id in [WAKE_ID, ZOMBIES_ID]:
+	for narrative_id in RETIRED_IDS:
 		_check(NarrativeCatalog.has_id(narrative_id), "目录登记 %s" % narrative_id)
 		_check(
 			FileAccess.file_exists(NarrativeCatalog.path_for(narrative_id)),
@@ -259,25 +266,23 @@ func _phase_a_static() -> void:
 			_check(false, "剧本可加载 %s" % narrative_id)
 			continue
 		_check(script.is_valid(), "剧本校验通过 %s errors=%s" % [narrative_id, str(script.errors)])
-		_check(script.cues.size() >= 3, "cue 数 >= 3（%s = %d）" % [narrative_id, script.cues.size()])
+		var minimum_cues := 3 if narrative_id in [LEGACY_WAKE_ID, LEGACY_ZOMBIES_ID] else 1
+		_check(script.cues.size() >= minimum_cues, "历史剧本 cue 非空且保留原01/02覆盖（%s = %d）" % [narrative_id, script.cues.size()])
 		if not script.cues.is_empty():
 			var last_at := float(script.cues[script.cues.size() - 1]["at"])
 			_check(
 				script.duration >= last_at - 0.0001,
 				"%s duration %.2f >= 末条 at %.2f" % [narrative_id, script.duration, last_at],
 			)
-		# 触发形式两种都合法：开头戏用**事件**（gameplay_started），第二段用**位置**
-		# （要玩家真的走进房间、门关上之后才起跑 —— room_entered 在刚跨进门那一刻就发，太早）。
-		# 两种都必须**点名房间**，且房间相对写法不许退化成写死世界坐标。
-		var kind := str(script.trigger.get("kind", ""))
-		_check(
-			kind in [NarrativeScript3D.TRIGGER_KIND_EVENT, NarrativeScript3D.TRIGGER_KIND_POINT],
-			"%s 触发类型是 event 或 point（实际 %s）" % [narrative_id, kind],
-		)
-		var room_ref := str(script.trigger.get("point_room", ""))
-		if kind == NarrativeScript3D.TRIGGER_KIND_EVENT:
-			room_ref = str((script.trigger.get("filter", {}) as Dictionary).get("room_id", ""))
-		_check(room_ref != "", "%s 触发点名了房间（room_id / point_room）" % narrative_id)
+		_check(NarrativeCatalog.is_retired(narrative_id) and script.trigger.get("kind") == NarrativeScript3D.TRIGGER_KIND_MANUAL,
+			"历史 ID 保留但退出正式自动触发：%s" % narrative_id)
+		_check(not NarrativeDirector.is_armed(narrative_id), "%s 未挂入正式触发表" % narrative_id)
+	var event_fixture := _make_wake_fixture()
+	var point_fixture := _make_zombies_fixture()
+	_check(event_fixture.is_valid() and event_fixture.trigger.get("kind") == "event"
+		and event_fixture.trigger.get("filter", {}).get("room_id") == OPENING_ROOM_ID, "独立事件机制 fixture 校验及房间过滤")
+	_check(point_fixture.is_valid() and point_fixture.trigger.get("kind") == "point"
+		and point_fixture.trigger.get("point_room") == NEXT_ROOM_ID, "独立位置机制 fixture 校验及房间相对锚点")
 
 	# 方式A/B隔离：主线14段显式A，三段命运教学显式B；A仍必须保留合法对白会话能力。
 	var main_presentation_ids := [
@@ -331,10 +336,11 @@ func _phase_a_static() -> void:
 	_check(_dialogue_ab_contract_wired(), "DialogueUI/PortraitStage 已接入 A/B portraits_enabled 隔离")
 	_check(_camera_shot_contract_wired(), "NarrativeAdapter3D 已接入 camera.shot 明确 look_at 与FOV归还")
 
-	# 开场类剧本必须挂 gameplay_started，**不能挂 room_entered**：后者在场景 `_ready` 里就发了，
-	# 那一刻开场页还没把相机与输入接管完，剧情会在菜单背后空跑、并与开场页互相顶
-	# （输入锁被还原成"可操控"、相机被钉在近景）。这是真机缺陷，不是风格偏好。
-	var wake := NarrativeScript3D.load_from_id(WAKE_ID)
+	# 正式新开场是宿主显式启动的 manual；通用 gameplay_started 与俯角能力在独立 fixture 中验证。
+	var opening := NarrativeScript3D.load_from_id(MainStoryPrologue3D.INTRO_ID)
+	_check(opening.is_valid() and opening.trigger.get("kind") == "manual" and not NarrativeDirector.is_armed(MainStoryPrologue3D.INTRO_ID),
+		"P1 不在旧档 gameplay_started 或房间入树时自动播放")
+	var wake := event_fixture
 	if wake != null and wake.is_valid():
 		_check(
 			str(wake.trigger.get("on", "")) == "gameplay_started",
@@ -403,12 +409,18 @@ func _phase_a_static() -> void:
 ## 它若不认演出的独占，剧本写"停住"也拦不住玩家。这里做源码级守卫。
 func _dungeon_input_lock_yields() -> bool:
 	var text := FileAccess.get_file_as_string("res://src/world3d/Dungeon3D.gd")
-	var marker := "func _sync_player_input_lock() -> void:"
-	var start := text.find(marker)
+	var sync_body := _function_body(text, "func _sync_player_input_lock() -> void:")
+	var query_body := _function_body(text, "func _narrative_holds_player_input() -> bool:")
+	return sync_body.contains("player.set_input_locked(") and sync_body.contains("or _narrative_holds_player_input()") \
+		and query_body.contains("NarrativeDirector.is_player_input_locked()")
+
+
+func _function_body(text: String, header: String) -> String:
+	var start := text.find(header)
 	if start < 0:
-		return false
-	var body := text.substr(start, 900)
-	return body.contains("_narrative_holds_player_input") and body.contains("is_player_input_locked")
+		return ""
+	var end := text.find("\nfunc ", start + header.length())
+	return text.substr(start) if end < 0 else text.substr(start, end - start)
 
 
 ## 触发链的**接线面**：导演靠 _on_node_added 自动认领带 room_entered 的节点。
@@ -603,11 +615,95 @@ func _phase_b_mechanics() -> void:
 
 
 # =========================================================================
-# C 端到端：两段真实脚本
+# C 正式退役负控与独立机制剧本
 # =========================================================================
 
-func _phase_c_real_scripts() -> void:
-	print("[C] 端到端：两段真实开场剧本")
+func _verify_retired_negative() -> void:
+	NarrativeDirector.bind_dungeon_for_test(self)
+	var starts: Array[String] = []
+	var record_start := func(id: String) -> void: starts.append(id)
+	NarrativeDirector.narrative_started.connect(record_start)
+	# 保持旧事件的房间身份和旧位置命中点，不能靠缺房间或已有历史把退役测试测绿。
+	_opening_room.room_id = "floor_01_exit"
+	_probe_room.room_id = "floor_01_main_02"
+	for id: String in RETIRED_IDS:
+		_check(not BaseManager.has_narrative_completed(id), "退役负控没有预置完成历史：" + id)
+	_emit_gameplay_started("floor_01_exit")
+	NarrativeDirector.evaluate_event_for_test("room_entered", "floor_01_main_02")
+	_place_player_and_camera(TRIGGER_POINT)
+	NarrativeDirector.evaluate_point_for_test()
+	await _wait_frames(3)
+	for id: String in RETIRED_IDS:
+		_check(not NarrativeDirector.arm(id, {"kind": "event", "on": "gameplay_started"}), "正式退役拒绝重新挂触发：" + id)
+		_check(not NarrativeDirector.play(id, {"priority": 99}), "正式退役拒绝显式播放：" + id)
+	_check(starts.is_empty() and not NarrativeDirector.is_playing() and not _player.input_locked
+		and not NarrativeDirector.is_camera_override_active() and _spawn_calls.is_empty(), "旧触发路径和显式请求均不复活退役演出")
+	for id: String in RETIRED_IDS:
+		_check(not BaseManager.has_narrative_completed(id), "不伪造退役完成记录：" + id)
+	NarrativeDirector.narrative_started.disconnect(record_start)
+	NarrativeDirector.abort("retired_probe_cleanup")
+	_opening_room.room_id = OPENING_ROOM_ID
+	_probe_room.room_id = NEXT_ROOM_ID
+	_place_player_and_camera(Vector3.ZERO)
+	NarrativeDirector.bind_dungeon_for_test(self)
+	await _wait_frames(2)
+
+
+## 专门验证导演能力，不读、不改名播放旧主线文件；这些 ID 永不加入正式目录。
+func _make_wake_fixture() -> NarrativeScript3D:
+	return NarrativeScript3D.from_dictionary({
+		"narrative_id": WAKE_ID, "schema_version": 1, "priority": 10,
+		"trigger": {"kind": "event", "on": "gameplay_started", "filter": {"room_id": OPENING_ROOM_ID}, "once": "run"},
+		"duration": 18.0, "presentation": {"dialogue": {"mode": "A"}},
+		"cues": [
+			{"at": 0.0, "do": "player.lock_input", "locked": true},
+			{"at": 0.0, "do": "actor.pose", "clip": "dead", "phase": 1.0, "frozen": true},
+			{"at": 0.1, "do": "camera.focus", "distance": 6.0, "elevation_deg": 34.0, "duration": 6.0},
+			{"at": 7.0, "do": "actor.pose", "clip": "dead", "phase": 1.0, "to_phase": 0.0, "duration": 1.5},
+			{"at": 9.0, "do": "actor.face", "yaw_deg": 32.0, "relative": true, "duration": 0.45},
+			{"at": 9.6, "do": "actor.face", "yaw_deg": -32.0, "relative": true, "duration": 0.6},
+			{"at": 10.3, "do": "actor.face", "yaw_deg": 32.0, "relative": true, "duration": 0.6},
+			{"at": 11.0, "do": "actor.face", "yaw_deg": -32.0, "relative": true, "duration": 0.6},
+			{"at": 11.7, "do": "actor.face", "yaw_deg": 0.0, "relative": true, "duration": 0.45},
+			{"at": 12.0, "do": "actor.say", "text": "人呢", "hold": 1.6},
+			{"at": 13.8, "do": "camera.restore", "duration": 0.9},
+			{"at": 14.4, "do": "actor.face", "to_point_room": OPENING_ROOM_ID, "to_point_offset": [5.3, 0.05, -0.7], "duration": 0.6},
+			{"at": 15.2, "do": "actor.say", "text": "那是主人留下的礼物……", "hold": 2.4},
+			{"at": 18.0, "do": "flow.end"},
+		],
+	})
+
+
+func _make_zombies_fixture() -> NarrativeScript3D:
+	var cues: Array[Dictionary] = [
+		{"at": 0.0, "do": "player.lock_input", "locked": true},
+		{"at": 0.0, "do": "scene.spawn", "room_id": NEXT_ROOM_ID, "kind": "melee_chaser", "count": 5,
+			"point_room": NEXT_ROOM_ID, "point_offset": [6.0, 0.0, 0.0], "axis": "z", "spread": 1.6, "stagger_m": 1.4},
+	]
+	for point: Array in [[13.0, 0.0, 3.8], [15.0, 0.0, -3.8], [8.5, 0.0, -5.0]]:
+		cues.append({"at": 0.0, "do": "scene.spawn", "room_id": NEXT_ROOM_ID, "kind": "melee_chaser", "count": 1,
+			"point_room": NEXT_ROOM_ID, "point_offset": point, "camera_target": false, "stationary": false,
+			"placement": "room_floor", "max_adjustment_m": 6.0})
+	cues.append_array([
+		{"at": 0.1, "do": "camera.pan", "pivot": "last_spawn", "yaw_deg": 0.0, "duration": 1.3},
+		{"at": 2.6, "do": "camera.pan", "pivot": "player", "yaw_deg": 0.0, "duration": 1.2},
+		{"at": 4.6, "do": "actor.say", "text": "黑暗中是什么东西！", "hold": 1.8},
+		{"at": 4.6, "do": "ui.hint", "text": "打开你身上的手电，那里有危险！按F开启手电", "auto": 0.0},
+		{"at": 4.6, "do": "flow.wait_for_flashlight"},
+	])
+	return NarrativeScript3D.from_dictionary({"narrative_id": ZOMBIES_ID, "schema_version": 1, "priority": 10,
+		"trigger": {"kind": "point", "point_room": NEXT_ROOM_ID, "point_offset": [-14.0, 0.0, 0.0], "radius": 2.5, "once": "run"},
+		"duration": 20.0, "presentation": {"dialogue": {"mode": "A"}}, "cues": cues})
+
+
+func _await_fixture_camera(id: String) -> void:
+	var deadline := Time.get_ticks_msec() + 1500
+	while NarrativeDirector.active_id() == id and not NarrativeDirector.is_camera_override_active() and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+
+
+func _phase_c_fixture_scripts() -> void:
+	print("[C] 机制集成：独立事件/位置剧本，不重新启用退役剧情")
 	Engine.time_scale = TIME_SCALE
 	_player.aim_yaw = FACING_BASELINE
 	# A 阶段的绑定链探针会暂时注入 FakeDungeon；真实剧本必须切回当前最小世界，
@@ -619,13 +715,25 @@ func _phase_c_real_scripts() -> void:
 	if BaseManager != null and BaseManager.has_method("replace_narrative_history_for_test"):
 		BaseManager.replace_narrative_history_for_test({})
 	NarrativeDirector.arm_all_from_catalog()
+	var wake := _make_wake_fixture()
+	var zombies := _make_zombies_fixture()
+	_check(wake.is_valid() and zombies.is_valid(), "两份独立机制剧本均可编译")
+	if not wake.is_valid() or not zombies.is_valid():
+		return
+	NarrativeDirector.register_script_for_test(WAKE_ID, wake)
+	NarrativeDirector.register_script_for_test(ZOMBIES_ID, zombies)
+	_check(NarrativeDirector.arm(WAKE_ID) and NarrativeDirector.arm(ZOMBIES_ID), "挂载独立事件/位置触发，不使用退役 ID")
+	_emit_gameplay_started("test_timeline_wrong_room")
+	await _wait_frames(2)
+	_check(not NarrativeDirector.is_playing(), "事件房间过滤不匹配时不触发")
 
-	# ---- C1 开场：趴着 → 镜头推近 → 起身 → 左右张望 → 「人呢」
+	# ---- C1 独立事件剧本：姿态过渡、镜头俯角、张望和对白
 	_spawn_calls.clear()
 	_bark.lines.clear()
 	_finish_reasons.clear()
 	_emit_gameplay_started(OPENING_ROOM_ID)
 	await _wait_frames(2)
+	await _await_fixture_camera(WAKE_ID)
 	_check(
 		NarrativeDirector.active_id() == WAKE_ID,
 		"gameplay_started(%s) 触发 %s（实际 %s）"
@@ -641,6 +749,7 @@ func _phase_c_real_scripts() -> void:
 	_check(_player.is_invincible, "锁输入期间自动挂受击免疫（作者没写也生效）")
 
 	var track: Dictionary = await _wait_tracking_facing()
+	await _wait_frames(2)
 	_check(
 		_finish_reasons.size() == 1 and _finish_reasons[0] == "flow.end",
 		"开场剧本按 flow.end 收口（%s）" % str(_finish_reasons),
@@ -649,7 +758,7 @@ func _phase_c_real_scripts() -> void:
 	_check(track["min_phase"] < 0.2, "起身是相位过渡不是瞬移（最低相位 %.3f）" % track["min_phase"])
 	# 运镜必须真的动俯角：老实现只改距离，实测俯角降幅 0.0°，
 	# 看上去只是推近，「镜头从上往下压」完全不成立。
-	var c1_elev := _scripted_elevation_deg(NarrativeScript3D.load_from_id(WAKE_ID))
+	var c1_elev := _scripted_elevation_deg(NarrativeDirector.script_of(WAKE_ID))
 	_check(
 		float(track["elev_dev"]) > 1.0,
 		"运镜真的改动了俯角（相对接管前基线最大偏离 %.2f°）" % float(track["elev_dev"]),
@@ -675,7 +784,8 @@ func _phase_c_real_scripts() -> void:
 		"朝向归还到接管前的原值 %.3f（实际 %.4f）" % [FACING_BASELINE, _player.aim_yaw],
 	)
 
-	# ---- C2 第二段：**位置触发**（房间相对）→ 停住 → 镜头**平移过去**看僵尸 → 挪回 →「黑暗中是什么东西！」
+	# ---- C2 独立位置剧本：正常速率采样运镜驻留窗口，避免 8 倍速下的派发帧延迟混入测量。
+	Engine.time_scale = 1.0
 	# 触发已从 room_entered 改成 point：room_entered 在玩家**刚跨进门**那一刻就发，
 	# 那一刻门还没关、玩家还站在门口 —— 实机表现就是「怪刷在门口、镜头也在门口」。
 	# 现在要玩家真的走进房间（房间中心 + point_offset）才触发（2026-09-21 主人要求）。
@@ -691,6 +801,7 @@ func _phase_c_real_scripts() -> void:
 	_place_player_and_camera(TRIGGER_POINT)
 	NarrativeDirector.evaluate_point_for_test()
 	await _wait_frames(2)
+	await _await_fixture_camera(ZOMBIES_ID)
 	_check(
 		NarrativeDirector.active_id() == ZOMBIES_ID,
 		"走进房间触发点后起跑 %s（实际 %s）" % [ZOMBIES_ID, NarrativeDirector.active_id()],
@@ -758,14 +869,12 @@ func _phase_c_real_scripts() -> void:
 		% float(framing["angle_deg"]),
 	)
 	# 机位真的绕**队列**而不是绕玩家：相机到队列距离 == 接管前的相机距离。
-	if not _spawn_calls.is_empty():
-		var queue_origin: Vector3 = _spawn_calls[0].get("origin", Vector3.ZERO)
-		var queue_rest_len := _CAMERA_REST_OFFSET.length()
-		_check(
-			absf(_camera.global_position.distance_to(queue_origin) - queue_rest_len) < 0.05,
-			"机位绕的是**僵尸队列**（距队列 %.2fm，接管前相机距离 %.2fm）"
-			% [_camera.global_position.distance_to(queue_origin), queue_rest_len],
-		)
+	var queue_rest_len := _CAMERA_REST_OFFSET.length()
+	_check(
+		absf(float(framing.get("distance", -1.0)) - queue_rest_len) < 0.05,
+		"机位绕的是**僵尸队列**（驻留采样距队列 %.2fm，接管前相机距离 %.2fm）"
+		% [float(framing.get("distance", -1.0)), queue_rest_len],
+	)
 	_note(
 		"C2 构图采样：偏角=%.1f° 深度=%.2fm 峰值 t=%.2f"
 		% [float(framing["angle_deg"]), float(framing["depth"]), float(framing["peak_t"])]
@@ -778,8 +887,8 @@ func _phase_c_real_scripts() -> void:
 		"提示后剧情停在等待手电状态（不会自动结束）",
 	)
 	_check(
-		NarrativeDirector.active_time() >= 4.6,
-		"等待手电时剧情时间至少推进到提示时刻（实际 %.2fs）" % NarrativeDirector.active_time(),
+		NarrativeDirector.active_time() + 0.0001 >= 4.6,
+		"等待手电时已抵达提示时刻（按导演同一 0.0001s 派发容差，实际 %.5fs）" % NarrativeDirector.active_time(),
 	)
 	var waiting_time := NarrativeDirector.active_time()
 	await _wait_frames(6)
@@ -803,7 +912,10 @@ func _phase_c_real_scripts() -> void:
 		"台词是『黑暗中是什么东西！』（实际 %s）" % str(_bark.lines),
 	)
 
-	# ---- C3 once=run：同一局内不许重播
+	# ---- C3 once=run：先验证历史真实提交，再只清测试投影，独立验证本局 fired_count。
+	var histories := {WAKE_ID: BaseManager.get_narrative_history(WAKE_ID), ZOMBIES_ID: BaseManager.get_narrative_history(ZOMBIES_ID)}
+	_check(BaseManager.has_narrative_completed(WAKE_ID) and BaseManager.has_narrative_completed(ZOMBIES_ID), "两份机制剧本完整收口均已提交完成历史")
+	BaseManager.replace_narrative_history_for_test({})
 	_finish_reasons.clear()
 	_emit_gameplay_started(OPENING_ROOM_ID)
 	await _wait_frames(2)
@@ -815,12 +927,19 @@ func _phase_c_real_scripts() -> void:
 	# 离场：C5 复位存档会把 `once` 归零，玩家若还站在触发点上会被那一次轮询误触发。
 	_place_player_and_camera(Vector3.ZERO)
 
-	# ---- C4 中断路径：演到一半切场景前必须先把现场还回去
-	_emit_gameplay_started(OPENING_ROOM_ID)  # 已被 once 消耗，这里改用显式播放验证 abort
-	NarrativeDirector.play(WAKE_ID, {"priority": 99})
-	_check(NarrativeDirector.is_playing(), "abort 用例：高优先级可抢占式播放")
+	BaseManager.replace_narrative_history_for_test(histories)
+	# ---- C4 中断路径：真正从低优先级接管切到高优先级，再主动 abort。
+	var low := NarrativeScript3D.from_dictionary({"narrative_id": "test_timeline_interruptible", "schema_version": 1, "priority": 1,
+		"cues": [{"at": 0.0, "do": "player.lock_input", "locked": true}, {"at": 12.0, "do": "flow.end"}]})
+	NarrativeDirector.register_script_for_test(low.narrative_id, low)
+	_check(NarrativeDirector.play(low.narrative_id), "抢占前低优先级剧本起播")
 	await _wait_frames(2)
-	_check(_player.input_locked, "abort 用例：已进入接管")
+	_check(_player.input_locked and NarrativeDirector.active_id() == low.narrative_id, "低优先级实际接管输入")
+	_check(NarrativeDirector.play(WAKE_ID, {"priority": 99}), "abort 用例：高优先级可抢占式播放")
+	await _wait_frames(2)
+	await _await_fixture_camera(WAKE_ID)
+	_check(NarrativeDirector.active_id() == WAKE_ID and _finish_reasons.has("interrupted"), "低优先级被抢占并真实收口")
+	_check(_player.input_locked and NarrativeDirector.is_camera_override_active() and _avatar.pose_active, "abort 用例：已进入输入、相机与姿态接管")
 	NarrativeDirector.abort("scene_switch")
 	await _wait_frames(2)
 	_check(not NarrativeDirector.is_playing(), "abort 后演出结束")
@@ -841,6 +960,7 @@ func _phase_c_real_scripts() -> void:
 		"开场剧本完整收口后必须写入跨局历史（否则下线重开又会演一遍）",
 	)
 	NarrativeDirector.reset_run_state()
+	_check(NarrativeDirector.arm(WAKE_ID), "重开本局重新挂载测试事件，单独验证已有历史")
 	_emit_gameplay_started(OPENING_ROOM_ID)
 	await _wait_frames(2)
 	_check(
@@ -858,7 +978,10 @@ func _phase_c_real_scripts() -> void:
 	# 这里只发信号 ⇒ 必须**在同一处补上"档案也空"**，否则测的其实是"历史还在"的另一回事：
 	# 开场会被档案挡住、永不重播（本段 3 条断言会一起变红）。
 	BaseManager.replace_narrative_history_for_test({})
+	_check(NarrativeDirector.is_armed(WAKE_ID), "复位前测试触发仍已登记")
 	BaseManager.game_save_reset_completed.emit({"success": true})
+	_check(not NarrativeDirector.is_armed(WAKE_ID), "成功复位信号真实清空了旧触发表")
+	_check(NarrativeDirector.arm(WAKE_ID), "复位后重新挂载独立测试事件")
 	_check(
 		not BaseManager.has_narrative_completed(WAKE_ID),
 		"复位存档后跨局剧情历史必须为空（否则 once=run 的开场从此永远不再播）",
@@ -871,6 +994,7 @@ func _phase_c_real_scripts() -> void:
 		"复位存档后开场剧本重新触发（实际 active=%s）" % NarrativeDirector.active_id(),
 	)
 	await _wait_until_finished()
+	await _wait_frames(2)
 	_check(
 		_finish_reasons.size() == 1 and _finish_reasons[0] == "flow.end",
 		"重触发那次仍按 flow.end 正常收口（%s）" % str(_finish_reasons),
@@ -968,9 +1092,9 @@ func _phase_c_real_scripts() -> void:
 ## 返回 {"angle_deg": 画面水平偏角（>0 = 中心右侧）, "depth": 沿视线深度, "peak_t": 峰值时刻, "samples": 帧数}。
 ## 判据用**角度**而不是屏幕像素：角度与分辨率/FOV 无关，headless 下也测得准。
 func _sample_framing(from_t: float, to_t: float) -> Dictionary:
-	var best := {"angle_deg": -999.0, "depth": -1.0, "peak_t": -1.0, "samples": 0}
+	var best := {"angle_deg": -999.0, "depth": -1.0, "distance": -1.0, "peak_t": -1.0, "samples": 0}
 	var deadline := Time.get_ticks_msec() + FINISH_TIMEOUT_MS
-	while Time.get_ticks_msec() < deadline:
+	while NarrativeDirector.active_id() == ZOMBIES_ID and Time.get_ticks_msec() < deadline:
 		var t := NarrativeDirector.active_time()
 		if t >= from_t and t <= to_t and not _spawn_calls.is_empty():
 			var point: Vector3 = _spawn_calls[0].get("origin", Vector3.ZERO)
@@ -984,8 +1108,9 @@ func _sample_framing(from_t: float, to_t: float) -> Dictionary:
 				if angle > float(best["angle_deg"]):
 					best["angle_deg"] = angle
 					best["depth"] = depth
+					best["distance"] = to_point.length()
 					best["peak_t"] = t
-		elif t > to_t and int(best["samples"]) > 0:
+		elif t > to_t:
 			break
 		await get_tree().process_frame
 	return best

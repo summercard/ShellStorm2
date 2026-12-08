@@ -39,6 +39,8 @@ const PACE_SCALE := 0.85
 const MAIN_SCENE := "res://scenes/TowerDescent3D.tscn"
 const BASE_SCENE_3D := "res://scenes/BaseWorld3D.tscn"
 const TRAINING_SCENE_3D := "res://scenes/TrainingRange3D.tscn"
+## 97F 长廊直达的首战；仍不参与情报室的四关导航。
+const FIRST_EXPEDITION_LEVEL_ID := "expedition_00"
 ## 远征关卡的**唯一清单**。每一条 =「一份可以直接进的单层独立关卡」，
 ## 记录它的关卡 id（= 设计源目录名 = LevelPlanLoader 的 level_id）、
 ## 运行时标识 run_id（进存档、也是续局路由的键）、显示名与到达场景。
@@ -57,7 +59,7 @@ const TRAINING_SCENE_3D := "res://scenes/TrainingRange3D.tscn"
 ## `nav_visibility` 决定它**要不要出现在情报室里**，缺省 `"always"`：
 ## - `"always"`：恒列出。适用于"玩家随时该看到"的关卡。
 ## - `"on_unlock"`：玩家解锁后才列出（仅保留给旧式可见性策略）。
-## - `"hidden"`：保留在清单和开发接口，但不进入正式情报室导航（测试00/99）。
+## - `"hidden"`：保留在清单，允许专用入口或开发接口，但不进入正式情报室导航（首战00、测试99）。
 ## 注意这与"能不能真的出发"是两件事 —— 后者由 `unlock_policy` + 到达场景是否存在共同决定。
 ##
 ## `unlock_policy` 决定**能不能真的出发**，缺省 `"always"`：
@@ -80,6 +82,7 @@ const EXPEDITION_LEVELS: Array[Dictionary] = [
 		"objective_line": "肃清 01—10 号房，开启宝箱构筑命运，抵达终点撤离点。",
 		"scene_3d": "res://scenes/ExpeditionLevel01_3D.tscn",
 		"main_story_order": 1,
+		"unlocks_mission_operations_on_boss_victory": true,
 		"nav_order": 10,
 		"nav_badge": "01  /  EXPEDITION",
 		"nav_visibility": "always",
@@ -135,9 +138,10 @@ const EXPEDITION_LEVELS: Array[Dictionary] = [
 		"run_id": "expedition_00",
 		"display_name": "远征00 · CloseAI数据库",
 		"setting_name": "CloseAI数据库",
-		"subtitle": "单层独立行动 · 复刻远征01 · 沿途无敌群",
+		"subtitle": "单层独立行动 · 97F首战 · CloseAI数据库",
 		"objective_line": "穿过01–10号房，挑战最终首领，从撤离点返航。",
 		"scene_3d": "res://scenes/ExpeditionLevel00_3D.tscn",
+		"unlocks_mission_operations_on_boss_victory": true,
 		"nav_order": 50,
 		"nav_badge": "00  /  EXPEDITION",
 		"nav_visibility": "hidden",

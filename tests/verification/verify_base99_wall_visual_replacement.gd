@@ -152,16 +152,14 @@ func _validate_base99_loft_window(facility: DungeonRoom3D, snapshot: Dictionary,
 		failures.append("99层阁楼窗未命中北墙的正式5m槽位")
 	if not bool(window.get_meta("visual_only", false)) or not window.find_children("*", "CollisionObject3D", true, false).is_empty():
 		failures.append("阁楼窗应仅是视觉件，不得自带碰撞")
-	var stand := facility.find_child("99FPrologueLoftWindow", true, false) as Marker3D
+	# 北窗仍是正式视觉资产，但 r3 的 P2 已改到床前通道，故保留结构断言，
+	# 将独立的楼板哨兵与剧情触发锚点分开。
 	var space := facility.get_world_3d().direct_space_state
-	if stand == null or not facility.to_local(stand.global_position).is_equal_approx(Vector3(3.2, 6.02, -13.8)):
-		failures.append("P2 触发点必须落在窗前阁楼板上，不得贴进墙体")
-	else:
-		var point := stand.global_position
-		var floor_ray := PhysicsRayQueryParameters3D.create(point + Vector3.UP * 0.12, point - Vector3.UP * 0.25, 1)
-		var floor_hit := space.intersect_ray(floor_ray)
-		if floor_hit.is_empty() or (floor_hit.normal as Vector3).dot(Vector3.UP) < 0.95:
-			failures.append("P2 窗前锚点没有可站立的同层楼板")
+	var point := facility.to_global(Vector3(3.2, 6.02, -13.8))
+	var floor_ray := PhysicsRayQueryParameters3D.create(point + Vector3.UP * 0.12, point - Vector3.UP * 0.25, 1)
+	var floor_hit := space.intersect_ray(floor_ray)
+	if floor_hit.is_empty() or (floor_hit.normal as Vector3).dot(Vector3.UP) < 0.95:
+		failures.append("北窗内侧的原阁楼楼板必须仍有承重")
 	var wall := facility.get_node_or_null("TowerWallCollision_North_Run") as StaticBody3D
 	for x: float in [0.3, 2.5, 4.7]:
 		var inner := facility.to_global(Vector3(x, 7.0, -14.4))

@@ -8,6 +8,10 @@ const PROFILE := preload("res://src/progression/domain/ProgressionProfile.gd")
 const SCHEMA := "shellstorm2.progression_catalog.v1"
 const DISABLED := "design_only"
 const ACTIVE := "active"
+const LEGACY_RULES_REVISION := "character-r7"
+const LEGACY_CURVE_ID := "character_r7_curve"
+const LEGACY_POINT_BUDGET := 39
+const LEGACY_ROW_COUNTS := [5, 6, 7, 7, 6, 5, 3]
 
 var _enabled := false
 var _revision := ""
@@ -17,6 +21,7 @@ var _sources: Dictionary = {}
 var _outcomes: Dictionary = {}
 var _talents: Dictionary = {}
 var _capabilities: Dictionary = {}
+var _legacy_catalog: ProgressionCatalog
 
 static func build(raw: Variant, capabilities: Dictionary = {}) -> Dictionary:
 	var catalog := ProgressionCatalog.new()
@@ -34,9 +39,11 @@ func _initialize(raw: Variant, capabilities: Dictionary) -> Dictionary:
 		return _failure("weapon_progression_not_supported")
 	# Validate authored fields first so malformed input retains actionable error codes.
 	var result := _validate_content(raw, capabilities)
-	if result.ok and not VALUE.is_json_value(raw):
+	if not result.ok:
+		return result
+	if not VALUE.is_json_value(raw):
 		return _failure("invalid_catalog_values")
-	return result
+	return _initialize_legacy(raw.legacy) if raw.has("legacy") else result
 
 func _validate_content(raw: Dictionary, capabilities: Dictionary) -> Dictionary:
 	_enabled = raw.runtime_enabled
@@ -207,6 +214,58 @@ func get_rules_revision() -> String:
 
 func get_curve_id() -> String:
 	return str(_curve.get("id", ""))
+
+func get_legacy_catalog() -> ProgressionCatalog:
+	return _legacy_catalog
+
+func _initialize_legacy(legacy: Variant) -> Dictionary:
+	if not _enabled or _revision == LEGACY_RULES_REVISION or get_curve_id() == LEGACY_CURVE_ID:
+		return _failure("invalid_legacy_catalog")
+	if not legacy is Dictionary or legacy.size() != 4 or legacy.get("rules_revision") != LEGACY_RULES_REVISION or not VALUE.is_integer(legacy.get("points_budget"), LEGACY_POINT_BUDGET, LEGACY_POINT_BUDGET):
+		return _failure("invalid_legacy_catalog")
+	var curve: Variant = legacy.get("xp_curve")
+	if not curve is Dictionary or curve.size() != 4 or curve.get("id") != LEGACY_CURVE_ID or curve.get("max_level") != 40 or curve.get("points_per_level") != 1:
+		return _failure("invalid_legacy_curve")
+	var deltas: Variant = curve.get("xp_to_next")
+	if not deltas is Array or deltas.size() != LEGACY_POINT_BUDGET:
+		return _failure("invalid_legacy_curve")
+	for index in deltas.size():
+		var expected: int = 80 + int(index) * 12
+		if not VALUE.is_integer(deltas[index], expected, expected):
+			return _failure("invalid_legacy_curve")
+	var entries: Variant = legacy.get("talents")
+	if not entries is Dictionary or entries.size() != LEGACY_POINT_BUDGET:
+		return _failure("invalid_legacy_talents")
+	var legacy_talents: Array = []
+	for row in LEGACY_ROW_COUNTS.size():
+		for column in int(LEGACY_ROW_COUNTS[row]):
+			var id := "talent_hex_c_%d%d" % [row + 1, column + 1]
+			var old: Variant = entries.get(id)
+			var node := get_talent(id)
+			var kind := "entry" if id == "talent_hex_c_13" else "ordinary"
+			if not old is Dictionary or old.size() != 3 or old.get("kind") != kind or not old.has("requires_all") or not old.has("requires_any"):
+				return _failure("invalid_legacy_talent", id)
+			if node.is_empty() or node.status != ACTIVE or node.cost != 1 or node.max_rank != 1:
+				return _failure("invalid_legacy_talent", id)
+			for effect: Dictionary in node.effects:
+				if effect_kind(effect.effect_type) == "skill":
+					return _failure("invalid_legacy_talent", id)
+			node["branch"] = "C"
+			node["kind"] = kind
+			node["requires_all"] = old.requires_all
+			node["requires_any"] = old.requires_any
+			node.erase("branches")
+			legacy_talents.append(node)
+	# 仅重用已校验的效果、价格与经验政策；旧目录输入不含 legacy，不触发递归构建。
+	var raw := {"schema": SCHEMA, "catalog_schema_version": 1, "runtime_enabled": true,
+		"rules_revision": LEGACY_RULES_REVISION, "points_budget": LEGACY_POINT_BUDGET,
+		"xp_curve_id": LEGACY_CURVE_ID, "xp_curve": curve,
+		"xp_sources": _sources, "settlement_outcomes": _outcomes, "talents": legacy_talents}
+	var result := ProgressionCatalog.build(raw, _capabilities)
+	if not result.ok:
+		return result
+	_legacy_catalog = result.catalog
+	return {"ok": true}
 
 func get_curve_state(total_xp: int) -> Dictionary:
 	if not _enabled:

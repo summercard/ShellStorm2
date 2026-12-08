@@ -37,8 +37,11 @@ var _camera_rest_global := Transform3D.IDENTITY
 var _camera_rest_transform := Transform3D.IDENTITY
 var _camera_rest_local := Transform3D.IDENTITY
 var _camera_rest_fov := 75.0
+var _camera_sharp_original: CameraAttributes = null
+var _camera_sharp_active := false
 var _camera_channel := {}          # 距离通道 {from, to, t, duration}
 var _camera_shot_channel := {}     # 通用镜头 {position/target/fov 起终点, t, duration}
+var _camera_level_slide := false   # 固定世界高度、玩法构图的平移及回镜
 var _camera_return_channel := {}   # 精确回镜 {from/to Transform3D + FOV, t, duration}
 var _camera_yaw_channel := {}      # 方位通道（度）{from, to, t, duration}
 var _camera_elev_channel := {}     # 仰角通道（度）{from, to, t, duration}
@@ -547,6 +550,12 @@ func _player_walk_to(params: Dictionary) -> Dictionary:
 		player.call("set_input_locked", true)
 	if not bool(player.call("begin_narrative_walk", target, float(params.get("duration", 2.4)), float(params.get("speed", 2.8)))):
 		return _failed("player.walk_to 被玩家状态拒绝。")
+	# 站立对话的 actor.face 每帧持有 aim_yaw。真实行走须接管这一个写入权，
+	# 否则两套系统交替写同一朝向，角色会一直横着走。仍保留整段输入独占。
+	if _facing_actor == player:
+		_facing_active = false
+		_facing_actor = null
+		_facing_channel = {}
 	return _done(Callable(self, "_stop_player_walk"))
 
 
@@ -602,6 +611,8 @@ func _camera_instruction(action: String, params: Dictionary) -> Dictionary:
 			return _camera_pan(params)
 		"shot":
 			return _camera_shot(params)
+		"slide":
+			return _camera_slide(params)
 		"restore":
 			return _camera_restore(params)
 		"shake":
@@ -679,10 +690,12 @@ func _ensure_camera_override() -> bool:
 
 
 func _camera_focus(params: Dictionary) -> Dictionary:
+	_camera_level_slide = false
 	_camera_return_channel = {}
 	_camera_shot_channel = {}
 	if not _ensure_camera_override():
 		return _degraded("camera.focus：拿不到玩家相机，本镜头的运镜被跳过。")
+	_restore_camera_sharp()
 	var target_distance := maxf(CAMERA_MIN_DISTANCE_M, float(params.get("distance", _camera_rest_offset.length())))
 	var duration := maxf(0.0, float(params.get("duration", 0.6)))
 	_apply_camera_pivot_params(params, duration)
@@ -703,10 +716,12 @@ func _camera_focus(params: Dictionary) -> Dictionary:
 
 
 func _camera_pan(params: Dictionary) -> Dictionary:
+	_camera_level_slide = false
 	_camera_return_channel = {}
 	_camera_shot_channel = {}
 	if not _ensure_camera_override():
 		return _degraded("camera.pan：拿不到玩家相机，本镜头的运镜被跳过。")
+	_restore_camera_sharp()
 	var target_yaw := float(params.get("yaw_deg", 0.0))
 	if _expedition_entry_presentation != null:
 		target_yaw += _expedition_entry_camera_yaw
@@ -729,7 +744,48 @@ func _camera_pan(params: Dictionary) -> Dictionary:
 	return _done(Callable(self, "release_camera_override"))
 
 
+## 固定高度平移：把目标放在原俯视相机的中心射线上，只改变 XZ。
+## 不从目标向相机扫球（跨层时那会把镜头拖到楼板下）；由场景沿镜头自身移动段限位。
+func _camera_slide(params: Dictionary) -> Dictionary:
+	var target: Variant = _resolve_camera_shot_point(params, "target_anchor", "target_offset")
+	if not (target is Vector3) or not (target as Vector3).is_finite():
+		return _degraded("camera.slide：目标锚点不可用。")
+	var player := player_node()
+	var camera := player.get("camera") as Camera3D if player != null else null
+	if not is_instance_valid(camera) or not camera.is_inside_tree() or _expedition_entry_presentation != null:
+		return _degraded("camera.slide：当前没有可平移的玩法相机。")
+	var start := camera.global_transform
+	var direction := -start.basis.z.normalized()
+	var height_gap := (target as Vector3).y - start.origin.y
+	if direction.y >= -0.01 or height_gap >= -0.01:
+		return _degraded("camera.slide：目标须在俯视镜头下方。")
+	if not _ensure_camera_override():
+		return _degraded("camera.slide：无法取得相机占用。")
+	var destination: Vector3 = (target as Vector3) - direction * (height_gap / direction.y)
+	destination.y = start.origin.y
+	_restore_camera_sharp()
+	_camera_level_slide = true
+	_camera_return_channel = {}
+	_camera_channel = {}
+	_camera_yaw_channel = {}
+	_camera_elev_channel = {}
+	_camera_pivot_channel = {}
+	var duration := maxf(0.0, float(params.get("duration", 1.0)))
+	_camera_shot_channel = {"from": start, "to": Transform3D(start.basis, destination),
+		"t": 0.0, "duration": duration, "level_slide": true}
+	_apply_camera_shot(1.0 if duration <= 0.0 else 0.0)
+	return _done(Callable(self, "release_camera_override"))
+
+
+func _apply_level_camera_pose(pose: Transform3D) -> void:
+	var dungeon := dungeon_node()
+	if dungeon != null and dungeon.has_method("constrain_narrative_camera_slide"):
+		pose.origin = dungeon.call("constrain_narrative_camera_slide", _camera.global_position, pose.origin) as Vector3
+	_camera.global_transform = pose
+
+
 func _camera_shot(params: Dictionary) -> Dictionary:
+	_camera_level_slide = false
 	_camera_return_channel = {}
 	_camera_channel = {}
 	_camera_yaw_channel = {}
@@ -752,17 +808,43 @@ func _camera_shot(params: Dictionary) -> Dictionary:
 	var from_transform := _camera_shot_transform(position_from as Vector3, target_from as Vector3)
 	var to_transform := _camera_shot_transform(position_to as Vector3, target_to as Vector3)
 	var duration := maxf(0.0, float(params.get("duration", 0.0)))
+	if bool(params.get("sharp_near", false)):
+		_take_camera_sharp()
+	else:
+		_restore_camera_sharp()
 	_camera_return_channel = {}
 	_camera_shot_channel = {
 		"from": from_transform, "to": to_transform,
 		"from_target": target_from as Vector3, "to_target": target_to as Vector3,
 		"from_fov": float(params.get("fov_from", _camera.fov)), "to_fov": float(params.get("fov", _camera.fov)),
-		"arc": arc, "t": 0.0, "duration": duration,
+		"arc": arc, "precise_focus": bool(params.get("precise_focus", false)),
+		"t": 0.0, "duration": duration,
 	}
 	# 机位切换先落到起点，之后才进行镜内平移/取景；duration=0 直接到终点。
 	_camera.global_transform = from_transform
 	_apply_camera_shot(1.0 if duration <= 0.0 else 0.0)
 	return _done(Callable(self, "release_camera_override"))
+
+
+## 短时道具近景借用相机自身的属性副本，不改共享玩法景深资源。
+func _take_camera_sharp() -> void:
+	if _camera_sharp_active or not is_instance_valid(_camera) or _expedition_entry_presentation != null:
+		return
+	var original := _camera.attributes as CameraAttributesPractical
+	if original == null or not original.dof_blur_near_enabled:
+		return
+	var sharp := original.duplicate() as CameraAttributesPractical
+	sharp.dof_blur_near_enabled = false
+	_camera_sharp_original = original
+	_camera_sharp_active = true
+	_camera.attributes = sharp
+
+
+func _restore_camera_sharp() -> void:
+	if _camera_sharp_active and is_instance_valid(_camera):
+		_camera.attributes = _camera_sharp_original
+	_camera_sharp_original = null
+	_camera_sharp_active = false
 
 
 func _camera_shot_transform(position: Vector3, target: Vector3) -> Transform3D:
@@ -829,9 +911,15 @@ func _advance_camera_return(delta: float) -> void:
 			_expedition_entry_close_attributes.dof_blur_near_enabled = original.dof_blur_near_enabled
 			_expedition_entry_close_attributes.dof_blur_far_enabled = original.dof_blur_far_enabled
 			_expedition_entry_close_attributes.dof_blur_amount = original.dof_blur_amount * weight
+	elif _camera_level_slide:
+		_apply_level_camera_pose(from_transform.interpolate_with(to_transform, weight))
 	else:
 		_camera.global_transform = to_transform if weight >= 1.0 else _constrain_camera_pose(from_transform.interpolate_with(to_transform, weight), to_transform.origin)
 	_camera.fov = lerpf(float(_camera_return_channel.get("from_fov", _camera.fov)), _camera_rest_fov, weight)
+	if weight >= 1.0:
+		_restore_camera_sharp()
+		if bool(_camera_return_channel.get("release_on_finish", false)):
+			release_camera_override()
 
 
 func _apply_camera_shot(weight: float) -> void:
@@ -840,6 +928,9 @@ func _apply_camera_shot(weight: float) -> void:
 	var progress := clampf(weight, 0.0, 1.0)
 	var from_transform: Transform3D = _camera_shot_channel.get("from", _camera.global_transform)
 	var to_transform: Transform3D = _camera_shot_channel.get("to", from_transform)
+	if bool(_camera_shot_channel.get("level_slide", false)):
+		_apply_level_camera_pose(from_transform.interpolate_with(to_transform, smoothstep(0.0, 1.0, progress)))
+		return
 	var target_from: Vector3 = _camera_shot_channel.get("from_target", to_transform.origin - to_transform.basis.z * 10.0)
 	var target_to: Vector3 = _camera_shot_channel.get("to_target", target_from)
 	var target := target_from.lerp(target_to, progress)
@@ -854,7 +945,7 @@ func _apply_camera_shot(weight: float) -> void:
 			var radial := start_flat.normalized().rotated(Vector3.UP, angle * progress)
 			var radius := lerpf(start_flat.length(), end_flat.length(), progress)
 			pose = _camera_shot_transform(target + radial * radius + Vector3.UP * lerpf(start.y, end.y, progress), target)
-	_camera.global_transform = _constrain_camera_pose(pose, target)
+	_camera.global_transform = _constrain_camera_pose(pose, target, bool(_camera_shot_channel.get("precise_focus", false)))
 	_camera.fov = lerpf(float(_camera_shot_channel.get("from_fov", _camera_rest_fov)), float(_camera_shot_channel.get("to_fov", _camera_rest_fov)), progress)
 
 
@@ -874,6 +965,7 @@ func _camera_restore(params: Dictionary) -> Dictionary:
 		"to_fov": _camera_rest_fov,
 		"t": 0.0,
 		"duration": duration,
+		"release_on_finish": bool(params.get("release_on_finish", false)),
 	}
 	return _done(Callable(self, "release_camera_override"))
 
@@ -1046,9 +1138,11 @@ func _constrain_expedition_entry_camera_position(desired: Vector3) -> Vector3:
 	return desired
 
 
-func _constrain_camera_pose(desired: Transform3D, center: Vector3) -> Transform3D:
+func _constrain_camera_pose(desired: Transform3D, center: Vector3, precise_focus := false) -> Transform3D:
 	var dungeon := dungeon_node()
 	if dungeon != null and dungeon.has_method("constrain_narrative_camera_pose"):
+		if precise_focus:
+			return dungeon.call("constrain_narrative_camera_pose", desired, center, true) as Transform3D
 		return dungeon.call("constrain_narrative_camera_pose", desired, center) as Transform3D
 	return desired
 
@@ -1066,10 +1160,14 @@ func _camera_elevation_pivot() -> Basis:
 
 ## 归还相机：先还原到接管前的精确位姿，再放权给玩法镜头。
 func release_camera_override() -> void:
+	_restore_camera_sharp()
 	if is_instance_valid(_camera):
 		if _expedition_entry_presentation != null:
 			_camera.attributes = _expedition_entry_attributes
 			_camera.transform = _camera_rest_local
+		elif _camera_level_slide:
+			# 回到平移前的真实玩法位姿，不以脚点扫球重新降低机位。
+			_apply_level_camera_pose(_camera_rest_transform)
 		else:
 			var player := player_node()
 			if player != null:
@@ -1077,6 +1175,7 @@ func release_camera_override() -> void:
 			else:
 				_camera.global_transform = _camera_rest_global
 		_camera.fov = _camera_rest_fov
+	_camera_level_slide = false
 	_camera_return_channel = {}
 	_camera_override_active = false
 	_camera = null
@@ -1321,7 +1420,7 @@ func _actor_face(params: Dictionary) -> Dictionary:
 		"from": before_yaw, "to": target_yaw,
 		"t": 0.0, "duration": duration, "value": before_yaw,
 	}
-	return _done(Callable(self, "_restore_facing").bind({"actor": actor, "yaw": before_yaw, "generation": _facing_generation}))
+	return _done(Callable(self, "_restore_facing").bind({"generation": _facing_generation}))
 
 
 func _apply_facing() -> void:
@@ -1340,10 +1439,14 @@ func _apply_facing() -> void:
 func _restore_facing(argument: Dictionary) -> void:
 	if int(argument.get("generation", _facing_generation)) != _facing_generation:
 		return
+	# player.walk_to may already have consumed the previous facing ownership.
+	# Restore only the currently live stationary-facing sequence; never replay a stale yaw.
+	if not _facing_active:
+		return
 	_facing_active = false
 	_facing_channel = {}
-	_facing_yaw = float(argument.get("yaw", 0.0))
-	var actor: Variant = argument.get("actor", _facing_actor)
+	_facing_yaw = _facing_base_yaw
+	var actor := _facing_actor
 	_facing_actor = null
 	if actor is Node3D and is_instance_valid(actor):
 		if (actor as Node3D).has_method("clear_scripted_facing"):
@@ -1979,6 +2082,7 @@ func _spawn_layout(params: Dictionary) -> Dictionary:
 ## 参数：
 ##   · `item_id`（必填）—— 物品/武器的内容 id，由奖励服务解析（唯一真源）。
 ##   · `count`（默认 1）
+##   · `bullet_module_id` / `forced_grade`（可选）—— 显式固定本次刷枪的弹种／品质；缺省仍由奖励服务抽取。
 ##   · `point_room` + `point_offset`（必填房间相对锚，见 `_item_anchor`）
 ##   · `spread`（默认 false）—— false 时**精确**落在锚点上。剧本若还要用
 ##     `actor.face` 的 `to_point_offset` 指着它，必须保持 false，否则会差约 0.70m。
@@ -2007,7 +2111,8 @@ func _scene_spawn_item(params: Dictionary) -> Dictionary:
 	var spawned: Variant = dungeon.call(
 		"narrative_spawn_item", str(anchor["room_id"]), item_id, count,
 		anchor["origin"] as Vector3, bool(params.get("spread", false)),
-		str(params.get("spawn_key", "")), bool(params.get("auto_equip", false))
+		str(params.get("spawn_key", "")), bool(params.get("auto_equip", false)),
+		str(params.get("bullet_module_id", "")), str(params.get("forced_grade", ""))
 	)
 	if spawned is int and int(spawned) > 0:
 		return _ok()

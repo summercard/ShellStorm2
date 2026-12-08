@@ -36,6 +36,10 @@ var _failures: Array[String] = []
 
 
 func _ready() -> void:
+	if "--starter-only" in OS.get_cmdline_user_args():
+		_case_fixed_starter_weapon()
+		_finish("REWARD_STARTER_WEAPON_OK: 48 fixed and random reward pairs")
+		return
 	_case_registry_gate()
 	_case_retired_items()
 	_case_reproducible()
@@ -52,11 +56,15 @@ func _ready() -> void:
 	_case_monster_drop_empty_table_gold_only()
 	_case_no_ammo_drops()
 	_case_runtime_coordinator()
+	_case_fixed_starter_weapon()
 	_case_sink_delivery_confirmation()
 	_case_forced_bullet_stream()
+	_finish("REWARD_SERVICE_FLOW_OK: registry gate, reproducibility, four dispatch sources, override chain, rejection paths, weighted/independent math, no universal ammo drops, truncation and negative controls pass")
 
+
+func _finish(success_marker: String) -> void:
 	if _failures.is_empty():
-		print("REWARD_SERVICE_FLOW_OK: registry gate, reproducibility, four dispatch sources, override chain, rejection paths, weighted/independent math, no universal ammo drops, truncation and negative controls pass")
+		print(success_marker)
 		get_tree().quit(0)
 		return
 	for failure in _failures:
@@ -330,6 +338,34 @@ func _case_runtime_coordinator() -> void:
 			physical_count += 1
 	_expect(physical_count == 1, "精英击杀必须保持一个非货币地面实体")
 	_expect(currency_count == 1, "基础金币与精英悬赏必须合并为一个地面金币球")
+
+
+func _case_fixed_starter_weapon() -> void:
+	_reset()
+	var coordinator := _RUNTIME_COORDINATOR.new()
+	coordinator.configure(20260923)
+	var random_bullets := {}
+	var random_grades := {}
+	for seed_id in range(48):
+		var event_id := "starter_contract:%d" % seed_id
+		var unforced := coordinator.resolve_fixed_item("weapon_pistol", 1, event_id)
+		var starter := coordinator.resolve_fixed_item("weapon_pistol", 1, event_id, 1, "mod_bullet_standard", "blue")
+		var random_items := _SINK.materialize_ground_items(unforced.get("grants", []))
+		var starter_items := _SINK.materialize_ground_items(starter.get("grants", []))
+		if random_items.size() != 1 or starter_items.size() != 1:
+			_expect(false, "固定和随机入口都应产生一份枪实例：" + event_id)
+			continue
+		var fixed_gun := WeaponInstance.from_item(starter_items[0])
+		var fixed_tree := fixed_gun.build_runtime_tree()
+		_expect(starter_items[0].bullet_module_id == "mod_bullet_standard" and fixed_gun.drop_grade == "blue"
+			and fixed_gun.fate_upgrades.is_empty() and fixed_gun.fate_talent == null and fixed_tree != null
+			and int(fixed_tree.get_computed_stats().get("bullet_count", 0)) == 1,
+			"同种子跨事件固定剧情枪为标准单发、基础品质、无成长：" + event_id)
+		if fixed_tree != null:
+			fixed_tree.free()
+		random_bullets[random_items[0].bullet_module_id] = true
+		random_grades[random_items[0].drop_grade] = true
+	_expect(random_bullets.size() > 1 and random_grades.size() > 1, "未指定的普通掉落仍随机弹种与品质")
 
 
 func _case_sink_delivery_confirmation() -> void:

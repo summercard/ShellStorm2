@@ -20,30 +20,6 @@
       "ink": "70e1c8"
     }
   },
-  "ordinary_cards": {
-    "fate_overclock": "rate",
-    "fate_armor_pierce": "damage",
-    "fate_gun_on_gun": "magazine",
-    "fate_bullet_carry_gun": "reserve",
-    "fate_attachment_parasite": "magazine",
-    "fate_scale_node": "damage",
-    "fate_living_bullet": "range",
-    "fate_turret_on_land": "reserve",
-    "fate_home_on_land": "reserve",
-    "fate_bullet_return": "reserve",
-    "fate_chain_lightning": "critical",
-    "fate_bounce_bullet": "range",
-    "fate_barrage_copy": "rate",
-    "fate_fuse_fire": "damage",
-    "fate_fuse_frost": "range",
-    "fate_fuse_poison": "damage",
-    "fate_out_of_control": "rate",
-    "fate_gluttony": "magazine",
-    "fate_explode_reload": "magazine",
-    "fate_every_seventh": "critical",
-    "fate_crit_kill": "critical",
-    "fate_huge_scale": "damage"
-  },
   "nodes": [
     {
       "id": "S1A",

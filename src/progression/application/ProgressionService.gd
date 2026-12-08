@@ -85,6 +85,12 @@ func get_planned_effects(run_id := "") -> Dictionary:
 	var loaded := _read_authoritative_profile()
 	return {"ok": true, "snapshot": TALENTS.effect_snapshot(loaded.profile, _catalog, run_id)} if loaded.ok else loaded
 
+func is_special_skill_unlocked(skill_id: String) -> bool:
+	if not is_runtime_enabled() or not VALUE.is_id(skill_id):
+		return false
+	var loaded := _read_authoritative_profile()
+	return loaded.ok and TALENTS.has_unlocked_special_skill(loaded.profile, _catalog, skill_id)
+
 ## Only proposes a candidate for the existing settlement owner; never calls a write port.
 func plan_progression_for_settlement(outcome: String, transaction_id: String) -> Dictionary:
 	if not is_runtime_enabled():
@@ -204,15 +210,7 @@ func _read_authoritative_profile() -> Dictionary:
 		return _failure("profile_unavailable")
 	if not response.present:
 		return {"ok": true, "profile": PROFILE.default_state(_catalog.get_curve_id())}
-	var validated := PROFILE.validate(response.get("value"))
-	if not validated.ok:
-		return validated
-	var profile: Dictionary = validated.profile
-	if not is_runtime_enabled() or profile.xp_curve_id != _catalog.get_curve_id():
-		return _failure("unsupported_xp_curve")
-	var state := _catalog.get_curve_state(int(profile.total_xp))
-	var code := TALENTS.check_allocations(profile, _catalog, state.earned_points)
-	return validated if code.is_empty() else _failure(code)
+	return TALENTS.resolve_profile(response.get("value"), _catalog)
 
 func _view(profile: Dictionary) -> Dictionary:
 	var snapshot := _catalog.get_curve_state(int(profile.total_xp))

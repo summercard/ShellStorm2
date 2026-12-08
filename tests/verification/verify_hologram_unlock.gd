@@ -19,14 +19,29 @@ func _ready() -> void:
 	manager.data = BaseData.new()
 	manager._debug_unlock_overrides_loaded = true
 	manager._debug_unlock_overrides.clear()
-	_check_permissions(manager, false, false, false, "新档")
+	_check_permissions(manager, false, false, false, "新档地图权限")
+	_check_mission_operations(manager, false, "新档")
+	BaseManager.data = manager.data
+	var denied := FIXTURE.create(self)
+	var entry_before := GameEntryFlow.peek_pending_entry()
+	denied.menu._enter_level("expedition_01")
+	check(denied.menu._city == null and not denied.menu.is_camera_override_active(), "新档直接挂载菜单仍启动城市/镜头")
+	check(not denied.menu._departing and GameDesignConfig.pending_expedition_level_id.is_empty() and GameEntryFlow.peek_pending_entry() == entry_before, "新档直接菜单请求可绕过设施门禁")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(not is_instance_valid(denied.menu), "锁定的直接挂载菜单未退出")
+	denied.host.queue_free()
+	await get_tree().process_frame
+
 	var ambiguous := BaseData.from_dict({"successful_extractions": 10})
 	check(not ambiguous.expedition_02_unlocked and ambiguous.expedition_unlocked_levels.is_empty(), "历史撤离次数推导了地图权限")
 	check(STORY.installed_count(ambiguous.main_story) == 0, "历史撤离次数补发了钥匙")
+	check(not BaseFacilityService.is_mission_operations_unlocked(ambiguous), "历史撤离次数推导了情报室权限")
 	for entry in [{"id":"death", "success":false, "level":"expedition_01"}, {"id":"test99", "success":true, "level":"99"}, {"id":"tower", "success":true, "level":""}]:
 		var result: Dictionary = manager.commit_run_settlement({"transaction_id":entry.id, "success":entry.success, "expedition_level_id":entry.level})
 		check(result.success, "无关结算失败：%s" % entry.id)
 		_check_permissions(manager, false, false, false, "无关结算 " + entry.id)
+		_check_mission_operations(manager, false, "无关结算 " + entry.id)
 	var request := {"transaction_id":"clear01", "success":true, "expedition_level_id":"expedition_01"}
 	var before: Dictionary = manager.data._to_dict().duplicate(true)
 	manager.force_save_failure_for_test = true
@@ -44,23 +59,35 @@ func _ready() -> void:
 	_check_permissions(manager, false, false, false, "结算重载")
 	duplicate = manager.commit_run_settlement(request)
 	check(duplicate.success and duplicate.duplicate and manager.data.save_revision == revision, "重载后重复结算改变存档")
+	_check_mission_operations(manager, false, "成功撤离不等于首胜")
+	_verify_first_victory_checkpoint(manager)
 	BaseManager.data = manager.data
 	var locked := FIXTURE.create(self)
-	check(locked.menu.LEVEL_IDS == NAV_IDS, "新档四个入口顺序错误：%s" % [locked.menu.LEVEL_IDS])
+	check(locked.menu.LEVEL_IDS == NAV_IDS, "首胜后四个入口顺序错误：%s" % [locked.menu.LEVEL_IDS])
 	for level_id: String in ["expedition_00", "99"]:
 		check(GameDesignConfig.expedition_level(level_id).get("nav_visibility", "") == "hidden" and not locked.menu.LEVEL_IDS.has(level_id), "测试入口未隐藏：%s" % level_id)
 		locked.menu._enter_level(level_id)
 		check(GameDesignConfig.pending_expedition_level_id.is_empty(), "情报室不允许直接出发到隐藏入口：%s" % level_id)
-	check(locked.menu.entry_state("expedition_01") == locked.menu.ENTRY_OPEN, "新档01未开放")
+	check(locked.menu.entry_state("expedition_01") == locked.menu.ENTRY_OPEN, "首胜后01未开放")
 	locked.menu._progress = 1.0
 	locked.menu._process(0.0)
 	for level_id in ["expedition_03", "expedition_02", "expedition_04"]:
-		check(locked.menu.entry_state(level_id) == locked.menu.ENTRY_LOCKED, "新档入口未锁定：" + level_id)
+		check(locked.menu.entry_state(level_id) == locked.menu.ENTRY_LOCKED, "未安装钥匙时入口未锁定：" + level_id)
 		var index: int = locked.menu.LEVEL_IDS.find(level_id)
 		check(locked.menu._city.entry_hints[index].text.begins_with("尚未解锁"), "锁定入口牌面错误：" + level_id)
 		locked.menu._enter_level(level_id)
 		check(not locked.menu._departing and GameDesignConfig.pending_expedition_level_id.is_empty(), "锁定入口绕过门禁：" + level_id)
 		check(locked.menu._city.status.text.contains("尚未解锁"), "锁定入口缺拒绝反馈：" + level_id)
+	# 已打开的菜单也要复查供电，包含确认之后、正式提交之前的断电。
+	locked.menu._enter_level("expedition_01")
+	check(locked.menu._departing and GameDesignConfig.pending_expedition_level_id == "expedition_01", "可用菜单未登记01出发")
+	manager.data.base_generator_enabled = false
+	locked.menu._commit_departure()
+	check(not locked.menu._departing and locked.menu._pending_level_id.is_empty() and GameDesignConfig.pending_expedition_level_id.is_empty() and GameEntryFlow.peek_pending_entry() == entry_before, "提交时断电未清除出发状态")
+	locked.menu._enter_level("expedition_01")
+	check(not locked.menu._departing and GameDesignConfig.pending_expedition_level_id.is_empty(), "断电时从已打开菜单仍可登记出发")
+	check(locked.menu._city.status.text.contains("基地断电"), "菜单断电拒绝缺少供电提示")
+	manager.data.base_generator_enabled = true
 	locked.host.queue_free()
 	await get_tree().process_frame
 
@@ -80,7 +107,9 @@ func _ready() -> void:
 	check(duplicate.success and duplicate.duplicate and manager.data.save_revision == revision, "重复领取改变存档")
 	manager.load_base()
 	check(STORY.key_state(manager.get_main_story_snapshot(), key_id) == "acquired", "重载丢失acquired")
-	_check_permissions(manager, false, false, false, "领取重载仍锁定")
+	_check_permissions(manager, false, false, false, "领取重载仍锁定公馆")
+	var legacy_first_key := BaseData.from_dict({"main_story": manager.data.main_story.duplicate(true)})
+	check(not legacy_first_key.boss_defeated and BaseFacilityService.is_mission_operations_unlocked(legacy_first_key), "旧档仅有已领取首把钥匙未能开放情报室")
 	BaseManager.data = manager.data
 	var acquired := FIXTURE.create(self)
 	check(acquired.menu.entry_state("expedition_03") == acquired.menu.ENTRY_LOCKED, "acquired牌面错误开放公馆")
@@ -117,8 +146,12 @@ func _ready() -> void:
 
 	# 兼容明确旧档权限；单独从旧档起跑，不覆盖前段的高revision存档。
 	_cleanup()
+	manager.load_base()
 	manager.data = BaseData.from_dict({"expedition_02_unlocked": true})
 	_check_permissions(manager, false, true, false, "旧明确02权限")
+	_check_mission_operations(manager, false, "旧02地图权限不能证明首胜")
+	# 只给菜单样本补齐设施权限；02 的开放仍来自旧明确地图权限。
+	manager.data.boss_defeated = true
 	check(STORY.installed_count(manager.get_main_story_snapshot()) == 0, "旧地图权限补发钥匙")
 	check(manager.save_base("legacy_explicit_unlock"), "旧权限保存失败")
 	manager.load_base()
@@ -152,6 +185,40 @@ func _ready() -> void:
 	for failure in failures: printerr("FAIL: " + failure)
 	print("HOLOGRAM_UNLOCK_OK" if failures.is_empty() else "HOLOGRAM_UNLOCK_FAILED")
 	get_tree().quit(0 if failures.is_empty() else 1)
+
+func _verify_first_victory_checkpoint(manager: Node) -> void:
+	var phase_one := _boss_checkpoint("expedition_00", false, false)
+	check(manager.set_active_run_checkpoint(phase_one, "phase_one"), "首领第一阶段检查点未保存")
+	_check_mission_operations(manager, false, "首领第一阶段未结算最终胜利")
+	var other_map := _boss_checkpoint("99", true, true)
+	check(manager.set_active_run_checkpoint(other_map, "test99_boss"), "测试99首领检查点未保存")
+	_check_mission_operations(manager, false, "测试99首领胜利")
+	var victory := _boss_checkpoint("expedition_00", true, true)
+	var disk_before := FileAccess.get_file_as_string(manager.save_path)
+	manager.force_save_failure_for_test = true
+	check(not manager.set_active_run_checkpoint(victory, "first_boss_failure"), "首胜写盘失败仍报告成功")
+	check(not manager.data.boss_defeated and FileAccess.get_file_as_string(manager.save_path) == disk_before, "首胜写盘失败泄漏永久事实")
+	_check_mission_operations(manager, false, "首胜写盘失败")
+	manager.force_save_failure_for_test = false
+	check(manager.set_active_run_checkpoint(victory, "first_boss_retry"), "首胜检查点重试失败")
+	check(manager.data.boss_defeated, "首胜未登记永久事实")
+	_check_mission_operations(manager, true, "首胜保存成功")
+	check(manager.clear_active_run_checkpoint("first_boss_finished"), "首胜检查点未清除")
+	manager.load_base()
+	check(manager.data.boss_defeated and manager.get_active_run_checkpoint().is_empty(), "清除战局并重载后未保留首胜事实")
+	_check_mission_operations(manager, true, "首胜重载")
+
+func _boss_checkpoint(level_id: String, defeated: bool, cleared: bool) -> Dictionary:
+	return RunPersistenceService.finalize_runtime_snapshot({
+		"scope": "combat", "runtime_map_id": level_id, "current_room_id": "boss",
+		"world_state": {"segment_runtime_state": {"boss": {"boss_defeated": defeated, "cleared": cleared}}},
+	})
+
+func _check_mission_operations(manager: Node, available: bool, stage: String) -> void:
+	var snapshot: Dictionary = manager.get_facility_snapshot("mission_operations")
+	check(bool(snapshot.get("available", not available)) == available, stage + "：情报室可用状态错误")
+	if not available:
+		check(str(snapshot.get("availability_reason", "")).contains("远征情报室已锁定"), stage + "：情报室缺少锁定提示")
 
 func _check_permissions(manager: Node, manor: bool, hotel: bool, unknown: bool, stage: String) -> void:
 	check(manager.is_expedition_level_unlocked("expedition_01"), stage + "：01未开放")

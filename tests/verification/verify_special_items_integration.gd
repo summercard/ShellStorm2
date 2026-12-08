@@ -176,9 +176,117 @@ func _verify_actual_dungeon() -> void:
 	_check(player.current_hp == health_before, "fire still respects player invincibility")
 	controller.clear_world()
 	_check(controller.world.oil.is_empty() and controller.world.fires.is_empty() and controller.world.projectiles.is_empty(), "scene/floor cleanup owns all temporary fields")
+	await _verify_character_abilities(dungeon)
 	dungeon.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame
+
+func _verify_character_abilities(dungeon: Dungeon3D) -> void:
+	var player := dungeon.player
+	var controller := player.get_special_item_controller()
+	var vision := player.get_node("PlayerVision3D") as PlayerVision3D
+	var screen := SpecialItemCatalog.CHARACTER_EMERGENCY_SCREEN
+	var cryo := SpecialItemCatalog.CHARACTER_CRYO_PULSE
+	var scan := SpecialItemCatalog.CHARACTER_SCAN_BEACON
+	var room_id := dungeon._current_room_id
+	var previous_members: Array = dungeon._enemy_nodes_by_room.get(room_id, [])
+	# 独立空域保留真正的玩家、视野、物理遮挡和地牢施放接缝，不依赖随机房形。
+	player.set_physics_process(false)
+	player.set_input_locked(false)
+	player._state_machine.transition_to("idle", true)
+	player.global_position += Vector3.UP * 80.0
+	var at := player.global_position
+	var visible_enemy := _character_skill_enemy(dungeon, room_id, at + Vector3(2.0, 0.0, 0.0))
+	var other_room := _character_skill_enemy(dungeon, "outside", at + Vector3(-2.0, 0.0, 0.0))
+	var behind_wall := _character_skill_enemy(dungeon, room_id, at + Vector3(0.0, 0.0, -5.0))
+	var story := _character_skill_enemy(dungeon, room_id, at + Vector3(-2.0, 0.0, -2.0))
+	story.enemy_data["narrative_spawned"] = true
+	var boss := _character_skill_enemy(dungeon, room_id, at + Vector3(2.0, 0.0, 2.0))
+	boss.enemy_kind = "boss"
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(2.0, 3.0, 0.35)
+	shape.shape = box
+	wall.add_child(shape)
+	dungeon.add_child(wall)
+	wall.global_position = at + Vector3(0.0, 1.0, -2.5)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	vision.force_refresh()
+	_check(vision.is_enemy_currently_visible(visible_enemy) and not vision.is_enemy_currently_visible(behind_wall), "角色脉冲夹具沿用真实视野与墙体遮挡")
+
+	# test_mode 不接正式档；只注入已提交资格的内存夹具，不替换地牢动作入口。
+	controller._unlocked_by_character_talent = func(id: String) -> bool: return SpecialItemCatalog.is_character_ability(id)
+	var action := {"schema": RUN_SCHEMA, "skill_id": cryo, "remaining": 1}
+	controller.restore_state(action)
+	dungeon._enemy_nodes_by_room[room_id] = [behind_wall, story, boss, other_room]
+	var before := controller.export_state()
+	var edges := _persistent_edges
+	_check(controller.request_use().reason == "no_eligible_target" and controller.export_state() == before and _persistent_edges == edges, "本房无可见合格目标时不扣额、不进入冷却、不写行动边")
+	dungeon._enemy_nodes_by_room[room_id].append(visible_enemy)
+	visible_enemy.apply_slow(0.4, 7.0)
+	var enemy_hp := visible_enemy.current_hp
+	var enemy_state := visible_enemy.ai_state
+	await _right(true)
+	await _right(false)
+	_check(controller.get_snapshot().remaining == 0 and _persistent_edges == edges + 1, "实际右键施放冷凝脉冲只扣一次")
+	_check(is_equal_approx(visible_enemy._cryo_pulse_remaining, 2.5) and is_equal_approx(visible_enemy.get_effective_slow_factor(), 0.4), "冷凝有独立计时且与更强原减速取低")
+	_check(visible_enemy.current_hp == enemy_hp and visible_enemy.ai_state == enemy_state and controller.world.projectiles.is_empty(), "冷凝不伤害、不改 AI、不生成实体")
+	for excluded: Enemy3D in [behind_wall, story, boss, other_room]:
+		_check(excluded._cryo_pulse_remaining == 0.0, "遮挡、剧情、首领和房间外单位均不入选")
+	visible_enemy.apply_slow(0.85, 7.0)
+	var old_slow: Dictionary = visible_enemy.export_runtime_state()
+	_check(is_equal_approx(visible_enemy.get_effective_slow_factor(), 0.6) and not old_slow.has("cryo_pulse_remaining"), "冷凝强于原减速时生效，但不并入旧减速或存档字段")
+	var spent := controller.export_state()
+	controller.restore_state(spent)
+	_check(controller.export_state() == spent and is_equal_approx(visible_enemy.get_effective_slow_factor(), 0.85), "续档保持耗尽与冷却，冷凝不复活且原减速保留")
+
+	action.skill_id = scan
+	controller.restore_state(action)
+	var base_range := vision.vision_range
+	var beyond := at + Vector3.RIGHT * (base_range + 3.0)
+	_check(not vision.is_position_visible(beyond), "基线视野不能看见超距位置")
+	_check(controller.request_use().success and controller.get_snapshot().remaining == 0, "扫描被视野接受才扣额度")
+	var scanned := vision.get_snapshot()
+	_check(is_equal_approx(float(scanned.range), base_range + 6.0) and is_equal_approx(float(scanned.scan_beacon_remaining), 8.0) and vision.is_position_visible(beyond), "扫描使用八秒临时六米远距")
+	_check(not vision.is_position_visible(behind_wall.global_position) and vision.vision_range == base_range, "扫描不穿墙，不改基础视野字段")
+	var hud := dungeon.get_node("HUD/ReferenceCombatHUD/SpecialItemHUD") as SpecialItemHUD
+	var icon := hud.find_child("SkillIcon", true, false) as TOTEM
+	_check(icon != null and icon.get_icon_snapshot().character_glyph and icon.get_icon_snapshot().action_state == TOTEM.ActionState.SPENT, "角色图腾按原 HUD 耗尽规则变灰")
+	spent = controller.export_state()
+	controller.clear_world()
+	_check(controller.export_state() == spent and not vision.is_position_visible(beyond), "清场取消扫描而不返还额度")
+
+	action.skill_id = screen
+	controller.restore_state(action)
+	_check(controller.request_use().success and player._character_guard_remaining == 4.0, "护幕进入四秒角色保护状态")
+	player.is_invincible = false
+	var health := player.current_hp
+	player.notify_attacked_by(visible_enemy)
+	player.take_damage(12)
+	_check(player.current_hp == health - 6, "护幕只减半已计算的合格敌方伤害")
+	player.is_invincible = false
+	health = player.current_hp
+	player.take_damage(8)
+	_check(player.current_hp == health - 8, "无敌方来源的游戏伤害保持不变")
+	player.is_invincible = false
+	health = player.current_hp
+	player.notify_attacked_by(visible_enemy)
+	player.take_damage(8, false, Vector3.ZERO, false, 0.0, true)
+	_check(player.current_hp == health - 8, "命运生命代价不受护幕影响")
+	spent = controller.export_state()
+	controller.restore_state(spent)
+	_check(controller.export_state() == spent and player._character_guard_remaining == 0.0, "续档不重放护幕")
+	dungeon._enemy_nodes_by_room[room_id] = previous_members
+
+func _character_skill_enemy(dungeon: Dungeon3D, room_id: String, at: Vector3) -> Enemy3D:
+	var enemy := Dungeon3D.ENEMY_SCENE.instantiate() as Enemy3D
+	enemy.room_id = room_id
+	enemy.position = dungeon.to_local(at)
+	dungeon.add_child(enemy)
+	enemy.set_physics_process(false)
+	return enemy
 
 func _verify_hud_cooldown(hud: SpecialItemHUD, icon: TOTEM, controller: SpecialItemController3D) -> void:
 	if icon == null:
@@ -292,6 +400,17 @@ func _verify_base_picker_and_refill() -> void:
 	var repeat := controller.export_state()
 	tower._update_facility_combat_lock()
 	_check(controller.export_state() == repeat, "standing in the base is an idempotent check")
+	var scan := SpecialItemCatalog.CHARACTER_SCAN_BEACON
+	controller._unlocked_by_character_talent = func(id: String) -> bool: return id == scan
+	await _key(KEY_I)
+	await _click(slot)
+	picker = _picker(ui)
+	var scan_tile := picker.find_child(scan, true, false) as Button if picker != null else null
+	if scan_tile != null:
+		await _click(scan_tile)
+	_check(_picker(ui) == null and slot.has_focus() and controller.get_snapshot().skill_id == scan and controller.get_snapshot().remaining == 1, "I 槽可装配已解锁角色技能并恢复焦点")
+	_check(slot_icon != null and hud_icon != null and slot_icon.get_icon_snapshot().character_glyph and hud_icon.get_icon_snapshot().character_glyph, "同一个角色矢量图腾跟随 I 槽和 HUD")
+	await _key(KEY_I)
 
 	# Alternate route uses the same shared host but must carry, not replenish, zero uses.
 	tower.player.global_position = ExpeditionEntryContext.TOWER03_SPAWN
@@ -318,9 +437,17 @@ func _verify_grid_readout(picker: Control, controller: SpecialItemController3D) 
 	var grid := picker.find_child("SkillChoices", true, false) as GridContainer
 	var details := picker.find_child("SkillDetails", true, false) as Control
 	var close := picker.find_child("CloseButton", true, false) as Button
-	_check(grid != null and grid.get_child_count() == 3 and details != null and close != null, "three production tiles, fixed side details, and an exit")
-	if grid == null or grid.get_child_count() != 3 or details == null or close == null:
+	_check(grid != null and grid.get_child_count() == 6 and details != null and close != null, "三项基础和三项角色技能共用同一个六边网格与侧栏")
+	if grid == null or grid.get_child_count() != 6 or details == null or close == null:
 		return
+	for skill_id: String in SpecialItemCatalog.character_ability_ids():
+		var tile := grid.get_node_or_null(skill_id) as Button
+		var icon := tile.get_node_or_null("SkillIcon") as TOTEM if tile != null else null
+		_check(icon != null and icon.get_icon_snapshot().locked and icon.get_icon_snapshot().character_glyph, "角色技能显示锁定矢量图腾：" + skill_id)
+		if tile != null:
+			await _hover(tile)
+			_check(_picker_label(picker, "SkillNotice").contains("在 Y 角色天赋点亮"), "锁定说明指向角色天赋页")
+	await _move_pointer(Vector2(8, 8))
 	var grenade := grid.get_node(SpecialItemCatalog.GRENADE) as Button
 	var fire := grid.get_node(SpecialItemCatalog.MOLOTOV) as Button
 	var gas := grid.get_node(SpecialItemCatalog.GASOLINE) as Button

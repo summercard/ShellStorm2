@@ -15,7 +15,7 @@ func _ready() -> void:
 	BaseManager._debug_unlock_overrides_loaded = true
 	BaseManager._debug_unlock_overrides.clear()
 	_verify_config_and_navigation()
-	_verify_new_save_permissions_and_locks()
+	_verify_post_victory_permissions_and_locks()
 	_verify_deposited_key_unlocks()
 	_verify_unknown_area_never_starts()
 	await _verify_lock_visual_contract()
@@ -39,13 +39,15 @@ func _verify_config_and_navigation() -> void:
 	_expect(GameDesignConfig.expedition_level("expedition_03").get("scene_3d", "") == "res://scenes/ExpeditionLevel03_3D.tscn", "公馆场景路径被修改")
 	menu.free()
 
-func _verify_new_save_permissions_and_locks() -> void:
+func _verify_post_victory_permissions_and_locks() -> void:
+	BaseManager.data.boss_defeated = true
+	BaseManager.data.base_generator_enabled = true
 	var menu := MENU_SCRIPT.new() as RogueMapSelectMenu
 	menu._refresh_level_ids()
-	_expect(menu.entry_state("expedition_01") == menu.ENTRY_OPEN, "新档01未开放")
-	_expect(menu.entry_state("expedition_03") == menu.ENTRY_LOCKED, "新档公馆未锁定")
-	_expect(menu.entry_state("expedition_02") == menu.ENTRY_LOCKED, "新档旅馆未锁定")
-	_expect(menu.entry_state("expedition_04") == menu.ENTRY_LOCKED, "新档未知区域未先显示锁定")
+	_expect(menu.entry_state("expedition_01") == menu.ENTRY_OPEN, "首胜后01未开放")
+	_expect(menu.entry_state("expedition_03") == menu.ENTRY_LOCKED, "未安装钥匙时公馆未锁定")
+	_expect(menu.entry_state("expedition_02") == menu.ENTRY_LOCKED, "未安装钥匙时旅馆未锁定")
+	_expect(menu.entry_state("expedition_04") == menu.ENTRY_LOCKED, "未安装钥匙时未知区域未先显示锁定")
 	menu._state = "active"
 	menu._enter_level("expedition_03")
 	menu._enter_level("expedition_02")
@@ -115,7 +117,7 @@ func _capture_visual_states() -> void:
 		_expect(false, "居中锁头截图必须使用真实渲染器")
 		return
 	var output := OS.get_environment("HOLOGRAM_CENTERED_QA_DIR")
-	BaseManager.data = DATA_SCRIPT.new()
+	BaseManager.data = DATA_SCRIPT.from_dict({"boss_defeated": true, "base_generator_enabled": true})
 	BaseManager.save_path = "user://centered_locks_fixture.json"
 	var host := Node3D.new()
 	add_child(host)

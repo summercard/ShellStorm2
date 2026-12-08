@@ -42,15 +42,31 @@ var _startup_generation := 0
 var _authored_art_light_visible := {}
 var _presentation_lighting_enabled := true
 var _presentation_starting := false
-## 叙事可临时筛选展示内容；墙面开关继续持有正常亮灭意图。
-const OPENING_FIXTURE_CHANNELS := {
-	"42_双屏电脑完整工位_资产包": "workstation",
-	"33_暖橙床头灯_资产包": "bedside",
+## 开场的真实照明与灯具表面分别绑定。五个原生灯由正式塔楼实例内的美术摆位持有，
+## 不把 PaletteLightSpill 或临时生成的灯当成它们。墙面开关仍持有常规亮灭意图。
+const OPENING_ART_LIGHT_CHANNELS := {
+	"二楼电脑": "workstation",
+	"二楼床头灯": "bedside",
+	"二楼台灯": "bedside",
 	"西北紫色轮廓灯": "purple",
+	"东南暖色轮廓灯": "stair",
+}
+# 正式 L 梯已有 2 跑 × 16 级 × 2 组发光面。只认这两类原生踏步材质，
+# 不将同一 Prefab 的标牌、扶手节点或应急灯并入开场楼梯提示。
+const OPENING_STAIR_LOGIC_ID := "base99_stair_l_z5"
+const OPENING_STAIR_PREFIXES := [
+	"L梯V017缓坡_1_导光_", "L梯V017缓坡_1_橙色踏步灯_",
+	"L梯V017缓坡_2_导光_", "L梯V017缓坡_2_橙色踏步灯_",
+]
+const OPENING_FIXTURE_CHANNELS := {
+	# 工位的屏幕面由 BaseLampDynamics3D 自持；这里的 42 自发光面是台灯灯头。
+	"42_柔和自发光_v019_001": "bedside",
+	"33_暖橙床头灯_资产包": "bedside",
 }
 var _opening_lighting := false
 var _opening_channels := {}
 var _opening_emission_channels := {}
+var _opening_light_energies := {}
 
 
 func _ready() -> void:
@@ -138,14 +154,28 @@ func set_opening_lighting(active: bool, channels: Dictionary) -> void:
 	if _opening_lighting != active:
 		_startup_generation += 1
 		_presentation_starting = false
+		if active:
+			_opening_light_energies.clear()
+			for light in _controlled_spill_lights:
+				if is_instance_valid(light):
+					_opening_light_energies[light.get_instance_id()] = light.light_energy
+			# 仅诊断缺失的作者灯；绝不偷偷补造另一盏灯。
+			for light_name: String in OPENING_ART_LIGHT_CHANNELS:
+				if not _authored_art_lights.any(func(light: OmniLight3D) -> bool: return is_instance_valid(light) and str(light.name) == light_name):
+					push_warning("[BaseFixtureGlow3D] 开场指定灯缺失：%s" % light_name)
 	_opening_lighting = active
 	_opening_channels = channels.duplicate()
 	_apply_steady_lighting()
+	if not active:
+		_opening_light_energies.clear()
 
 
 func _opening_channel_for(node: Node) -> String:
+	var stair_step := OPENING_STAIR_PREFIXES.any(func(prefix: String) -> bool: return str(node.name).begins_with(prefix))
 	var cursor := node
 	while cursor != null and cursor != self:
+		if stair_step and str(cursor.get_meta("logic_id", "")) == OPENING_STAIR_LOGIC_ID:
+			return "stair"
 		var channel := str(OPENING_FIXTURE_CHANNELS.get(str(cursor.name), ""))
 		if not channel.is_empty():
 			return channel
@@ -165,9 +195,22 @@ func _apply_steady_lighting() -> void:
 	for spill_light in _controlled_spill_lights:
 		if not is_instance_valid(spill_light):
 			continue
+		var instance_id := spill_light.get_instance_id()
 		if _opening_lighting:
-			spill_light.visible = bool(_opening_channels.get(_opening_channel_for(spill_light), false))
+			# 精确匹配五个手摆灯，避免把东南灯2/3或灯罩补光一起打开。
+			var channel := str(OPENING_ART_LIGHT_CHANNELS.get(str(spill_light.name), "")) if _authored_art_light_visible.has(instance_id) else ""
+			if channel.is_empty():
+				spill_light.hide()
+				continue
+			var on := bool(_opening_channels.get(channel, false))
+			if not _opening_light_energies.has(instance_id):
+				_opening_light_energies[instance_id] = spill_light.light_energy
+			# 只保留五个指定灯的渲染实例，熄灯用能量0；其它灯不得占 Compatibility 的灯位预算。
+			spill_light.show()
+			spill_light.light_energy = float(_opening_light_energies[instance_id]) if on else 0.0
 		else:
+			if _opening_light_energies.has(instance_id):
+				spill_light.light_energy = float(_opening_light_energies[instance_id])
 			_apply_spill_visibility(spill_light, _presentation_lighting_enabled)
 
 

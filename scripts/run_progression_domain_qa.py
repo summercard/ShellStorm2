@@ -27,8 +27,11 @@ def main() -> int:
 
     name = "ShellStorm2Verification_progression_" + uuid.uuid4().hex[:12]
     project = work_path(f"verification/progression_domain/{name}/project/project.godot").parent
-    shutil.copytree(PROJECT_ROOT / "src/progression", project / "src/progression")
-    for relative in (f"{SCENE}.gd", f"{SCENE}.tscn", "docs/v0.1/design/talent_hex_mesh.json"):
+    for relative in ("src/progression/domain", "src/progression/application"):
+        shutil.copytree(PROJECT_ROOT / relative, project / relative)
+    bridge = "src/progression/integration/ProgressionRuntimeBridge3D.gd"
+    for relative in (f"{SCENE}.gd", f"{SCENE}.tscn", bridge, "docs/v0.1/design/talent_hex_mesh.json",
+                     "data/progression/character_catalog.json"):
         dest = project / relative
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(PROJECT_ROOT / relative, dest)
@@ -46,7 +49,11 @@ def main() -> int:
     env["SHELLSTORM_VERIFICATION_USER_DIR_NAME"] = name
     print(f"PROGRESSION_QA_DIR {project.parent}", flush=True)
 
-    for stage, extra in (("import", ["--import"]), ("scene", [f"res://{SCENE}.tscn"])):
+    # Editor import registers classes but does not necessarily compile a scene's
+    # script dependencies. Check those before starting the timed scene probe.
+    for stage, extra in (("import", ["--import"]),
+                         ("compile", ["--check-only", "--script", f"res://{SCENE}.gd"]),
+                         ("scene", [f"res://{SCENE}.tscn"])):
         log = project.parent / f"{stage}.log"
         command = [engine, "--headless", "--path", str(project), *extra]
         with log.open("wb") as stream:

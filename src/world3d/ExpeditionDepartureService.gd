@@ -1,6 +1,6 @@
 class_name ExpeditionDepartureService
 extends RefCounted
-## 基地选关与天台直达入口共用的出发事务。
+## 基地选关、天台与 97F 末门直达入口共用的出发事务。
 ##
 ## ⚠️ 2026-11-12 修：99F 基地（`BaseWorld3D`，extends Node3D）**不是** `Dungeon3D`，
 ## 既不注册运行快照提供者、也没有 `build_runtime_save_snapshot()`。
@@ -12,6 +12,10 @@ extends RefCounted
 ##     不伪造一条 schema 不完整的快照，目的地默认来源即 BASE，仪式照常播放。
 static func prepare(provider: Node, source := ExpeditionEntryContext.BASE) -> Dictionary:
 	var has_provider := BaseManager.has_runtime_checkpoint_provider()
+	if has_provider and (not is_instance_valid(provider) or not BaseManager.has_runtime_checkpoint_provider(provider)):
+		return {"success": false, "message": "当前场景不是行动快照提供者"}
+	if source == ExpeditionEntryContext.FLOOR97 and not has_provider:
+		return {"success": false, "message": "97F 行动快照未就绪，请重试"}
 	if has_provider and not BaseManager.flush_runtime_checkpoint("mission_operations_teleport_departure"):
 		return {"success": false, "message": "保存失败，请重试"}
 	var previous := BaseManager.get_active_run_checkpoint()

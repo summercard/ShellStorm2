@@ -18,7 +18,10 @@ var _input_allowed: Callable
 var _equip_allowed: Callable
 var _read_selection: Callable
 var _commit_selection: Callable
-var _unlocked_by_talent: Callable
+var _unlocked_by_weapon_talent: Callable
+var _unlocked_by_character_talent: Callable
+var _character_ability_handler: Callable
+var _clear_character_abilities: Callable
 var _base_present := false
 var _fixture_selection := ""
 var _observed_profile_skill := ""
@@ -27,13 +30,16 @@ var _has_oil_position := false
 var _require_release := false
 var _last_pour_cue := -1.0
 
-func configure(player_node: Node3D, input_allowed: Callable, equip_allowed := Callable(), read_selection := Callable(), commit_selection := Callable(), unlocked_by_talent := Callable()) -> void:
+func configure(player_node: Node3D, input_allowed: Callable, equip_allowed := Callable(), read_selection := Callable(), commit_selection := Callable(), unlocked_by_weapon_talent := Callable(), unlocked_by_character_talent := Callable(), character_ability_handler := Callable(), clear_character_abilities := Callable()) -> void:
 	_player = player_node
 	_input_allowed = input_allowed
 	_equip_allowed = equip_allowed
 	_read_selection = read_selection
 	_commit_selection = commit_selection
-	_unlocked_by_talent = unlocked_by_talent
+	_unlocked_by_weapon_talent = unlocked_by_weapon_talent
+	_unlocked_by_character_talent = unlocked_by_character_talent
+	_character_ability_handler = character_ability_handler
+	_clear_character_abilities = clear_character_abilities
 	if not is_instance_valid(world):
 		world = SpecialItemWorld3D.new()
 		world.name = "SpecialItemWorld3D"
@@ -45,11 +51,14 @@ func configure(player_node: Node3D, input_allowed: Callable, equip_allowed := Ca
 func can_equip() -> bool:
 	return _equip_allowed.is_valid() and bool(_equip_allowed.call())
 
+func _is_skill_unlocked(skill_id: String) -> bool:
+	return SpecialItemCatalog.is_unlocked(skill_id, _unlocked_by_weapon_talent, _unlocked_by_character_talent)
+
 func get_skill_choices() -> Array[Dictionary]:
 	var choices: Array[Dictionary] = []
 	for definition: Dictionary in SpecialItemCatalog.definitions():
 		var skill := str(definition.id)
-		var unlocked := SpecialItemCatalog.is_unlocked(skill, _unlocked_by_talent)
+		var unlocked := _is_skill_unlocked(skill)
 		if str(definition.unlock) == "weapon_talent" and not unlocked:
 			continue
 		choices.append({
@@ -64,7 +73,7 @@ func equip(skill_id: String) -> Dictionary:
 		return {"success": false, "reason": "base_only"}
 	if not SpecialItemCatalog.contains(skill_id):
 		return {"success": false, "reason": "invalid_skill"}
-	if not SpecialItemCatalog.is_unlocked(skill_id, _unlocked_by_talent):
+	if not _is_skill_unlocked(skill_id):
 		return {"success": false, "reason": "locked_skill"}
 	if skill_id == _skill_id:
 		return {"success": true, "reason": "", "duplicate": true}
@@ -89,6 +98,7 @@ func sync_base_presence(present: bool) -> void:
 	_base_present = present
 	if not present:
 		return
+	_clear_character_ability_states()
 	_refill_from_profile()
 
 ## If the profile was reloaded after a conflict, a reopened base picker sees the
@@ -97,7 +107,7 @@ func refresh_base_selection() -> void:
 	if not can_equip():
 		return
 	var selection := _get_profile_selection()
-	var effective := selection if SpecialItemCatalog.is_unlocked(selection, _unlocked_by_talent) else SpecialItemCatalog.DEFAULT_SKILL
+	var effective := selection if _is_skill_unlocked(selection) else SpecialItemCatalog.DEFAULT_SKILL
 	if selection != _observed_profile_skill or effective != _skill_id:
 		_refill_from_profile()
 
@@ -113,7 +123,7 @@ func _get_profile_selection() -> String:
 	return str(_read_selection.call()) if _read_selection.is_valid() else _fixture_selection
 
 func _set_fresh_loadout(selection: String) -> void:
-	var skill := selection if SpecialItemCatalog.is_unlocked(selection, _unlocked_by_talent) else SpecialItemCatalog.DEFAULT_SKILL
+	var skill := selection if _is_skill_unlocked(selection) else SpecialItemCatalog.DEFAULT_SKILL
 	var definition := SpecialItemCatalog.get_item(skill)
 	_set_state(skill, definition, int(definition.get("max_uses", 0)), 0.0)
 
@@ -160,6 +170,16 @@ func request_use() -> Dictionary:
 		return {"success": false, "reason": "no_uses"}
 	if cooldown_remaining > 0.0001:
 		return {"success": false, "reason": "cooldown"}
+	if SpecialItemCatalog.is_character_ability(_skill_id):
+		if not _is_skill_unlocked(_skill_id):
+			return {"success": false, "reason": "locked_skill"}
+		if not _character_ability_handler.is_valid():
+			return {"success": false, "reason": "ability_unavailable"}
+		var result: Variant = _character_ability_handler.call(_skill_id, _definition.duplicate(true))
+		if not result is Dictionary or not bool((result as Dictionary).get("success", false)):
+			return {"success": false, "reason": str((result as Dictionary).get("reason", "ability_rejected")) if result is Dictionary else "ability_rejected"}
+		_consume_use()
+		return {"success": true, "reason": ""}
 	if _skill_id == SpecialItemCatalog.GASOLINE:
 		var placed := _pour_step()
 		return {"success": placed, "reason": "" if placed else "world_rejected"}
@@ -239,13 +259,15 @@ func export_state() -> Dictionary:
 	return {"schema": RUN_SCHEMA, "skill_id": _skill_id, "remaining": _remaining, "cooldown_remaining": cooldown_remaining}
 
 func restore_state(value: Variant, legacy_item_count := 0) -> void:
+	_clear_character_ability_states()
 	_base_present = false
 	var snapshot: Dictionary = value if value is Dictionary else {}
 	var schema := str(snapshot.get("schema", ""))
 	var skill := str(snapshot.get("skill_id" if schema == RUN_SCHEMA else "item_id", ""))
 	if value is Dictionary and (snapshot.is_empty() or (schema == LEGACY_SCHEMA and skill.is_empty())):
 		_set_fresh_loadout(SpecialItemCatalog.DEFAULT_SKILL)
-	elif schema in [RUN_SCHEMA, LEGACY_SCHEMA] and SpecialItemCatalog.contains(skill):
+	elif (schema in [RUN_SCHEMA, LEGACY_SCHEMA] and SpecialItemCatalog.contains(skill)
+		and (not SpecialItemCatalog.is_character_ability(skill) or (schema == RUN_SCHEMA and _is_skill_unlocked(skill)))):
 		var definition := SpecialItemCatalog.get_item(skill)
 		var amount := _count_value(snapshot.get("remaining", 0))
 		if schema == LEGACY_SCHEMA:
@@ -263,7 +285,12 @@ func restore_state(value: Variant, legacy_item_count := 0) -> void:
 func _count_value(value: Variant) -> int:
 	return int(clampf(float(value), 0.0, 65535.0)) if (value is int or value is float) and is_finite(float(value)) else 0
 
+func _clear_character_ability_states() -> void:
+	if _clear_character_abilities.is_valid():
+		_clear_character_abilities.call()
+
 func clear_world() -> void:
+	_clear_character_ability_states()
 	stop_pouring()
 	if is_instance_valid(world):
 		world.clear()

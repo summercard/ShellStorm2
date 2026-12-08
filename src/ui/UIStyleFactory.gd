@@ -381,6 +381,7 @@ const _PRISM_CHECK_SIZE := 18
 const _PRISM_GRABBER_SIZE := 14
 
 static var _prism_font_cache: FontVariation = null
+static var _prism_tracking_cache: Dictionary = {}
 static var _prism_check_on_tex: ImageTexture = null
 static var _prism_check_off_tex: ImageTexture = null
 static var _prism_grabber_tex: ImageTexture = null
@@ -394,8 +395,16 @@ static var _prism_blank_tex: ImageTexture = null
 ## 中文同样受益：字距让长中文串产生"技术面板"的呼吸感。
 ## 用 ThemeDB.fallback_font 作基字，避免引入外部字体依赖。
 static func make_prism_font(spacing: int = 2) -> FontVariation:
-	if _prism_font_cache != null:
-		return _prism_font_cache
+	if _prism_font_cache == null:
+		_prism_font_cache = make_prism_tracking_font(spacing)
+	return _prism_font_cache
+
+
+## Explicit tracking tiers for new layouts. Existing screens retain the legacy
+## shared-font cache so their previously measured text widths do not change.
+static func make_prism_tracking_font(spacing: int) -> FontVariation:
+	if _prism_tracking_cache.has(spacing):
+		return _prism_tracking_cache[spacing] as FontVariation
 	var base: Font = ThemeDB.fallback_font
 	if base == null:
 		var default_theme := ThemeDB.get_default_theme()
@@ -407,7 +416,7 @@ static func make_prism_font(spacing: int = 2) -> FontVariation:
 	variation.base_font = base
 	variation.spacing_glyph = spacing
 	variation.spacing_space = maxi(0, spacing - 1)
-	_prism_font_cache = variation
+	_prism_tracking_cache[spacing] = variation
 	return variation
 
 
@@ -989,7 +998,8 @@ static func make_prism_button_style(role: String = "ghost", corner_radius: int =
 
 
 ## 把棱镜按钮样式应用到 Button。
-## bracket_role 传 "" 则不画四角括号（primary 默认不画）。
+## bracket_role 传 "none" 禁用括号；"" 使用角色默认值。
+## Fixed hit regions can opt out of scaling while keeping standard states/audio.
 static func apply_prism_button(
 	btn: Button,
 	role: String = "ghost",
@@ -998,7 +1008,9 @@ static func apply_prism_button(
 	spacing: int = 2,
 	bracket_role: String = "",
 	arm: float = 15.0,
-	thickness: float = 2.0
+	thickness: float = 2.0,
+	animate_scale: bool = true,
+	exact_tracking: bool = false
 ) -> void:
 	if btn == null:
 		return
@@ -1023,7 +1035,7 @@ static func apply_prism_button(
 		Color(UIPalette.PRISM_TEXT_FAINT.r, UIPalette.PRISM_TEXT_FAINT.g, UIPalette.PRISM_TEXT_FAINT.b, 0.80)
 	)
 	btn.add_theme_constant_override("outline_size", 0)
-	var variation := make_prism_font(spacing)
+	var variation := make_prism_tracking_font(spacing) if exact_tracking else make_prism_font(spacing)
 	if variation != null:
 		btn.add_theme_font_override("font", variation)
 	if font_size > 0:
@@ -1037,7 +1049,10 @@ static func apply_prism_button(
 		resolved_bracket = ""
 	if not resolved_bracket.is_empty():
 		attach_prism_bracket_frame(btn, resolved_bracket, arm, thickness, 0.0)
-	attach_button_feedback(btn)
+	if animate_scale:
+		attach_button_feedback(btn)
+	else:
+		_bind_button_audio(btn)
 
 
 # ---------- 菜单行：参考图左栏「贯穿细线 + 左对齐大字」列表 ----------

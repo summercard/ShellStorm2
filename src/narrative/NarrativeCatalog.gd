@@ -34,7 +34,7 @@ const ENTRIES := {
 	# P1 面罩唤醒。manual：由 `MainStoryPrologue3D` 在「全新档第一次进场」时 play，
 	# 不挂在 `gameplay_started` 上 —— 旧档也会发那个事件，挂了就会给老玩家重播开场。
 	"nar_main_000_mask_wake": ROOT + "nar_main_000_mask_wake.json",
-	# P2 二楼窗前：床头灯亮 + 绿苔从一楼喊人（位置触发，只认走到窗前）。
+	# P2 二楼床前必经通道：床头灯、台灯亮 + 一楼绿苔呼唤（P1 完成后的矩形位置触发）。
 	"nar_main_001_green_call": ROOT + "nar_main_001_green_call.json",
 	# P3 一楼对话 + 主人留下的豌豆手枪落地与拾取。
 	"nar_main_002_green_talk": ROOT + "nar_main_002_green_talk.json",

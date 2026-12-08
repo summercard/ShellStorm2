@@ -298,7 +298,7 @@ func _refresh_picker_detail() -> void:
 	if not choice.is_empty() and not bool(choice.unlocked):
 		_detail_state.add_theme_color_override("font_color", LOCK_TEXT)
 		if _notice.text.is_empty():
-			_notice.text = "点亮对应天赋后可装备。"
+			_notice.text = "在 Y 角色天赋点亮后可装备。" if SpecialItemCatalog.is_character_ability(skill_id) else "点亮对应天赋后可装备。"
 			_notice.add_theme_color_override("font_color", LOCK_TEXT)
 	else:
 		_detail_state.add_theme_color_override("font_color", UIPalette.TEXT_GOLD if bool(choice.get("equipped", false)) else UIPalette.PRISM_ACCENT)

@@ -76,6 +76,8 @@ const PROXIMITY_CLOSE_DELAY_S := 0.45
 ## 门扇动画结束（开到位或关到底）。门不是 Area3D，交互靠距离判定，
 ## 因此"门关上了"这个事实只能从这里发出，供上层订阅。
 signal motion_finished(is_open: bool)
+## 邻房从开始开门到完全关合前应保持就绪；不是门权限或碰撞的第二份状态。
+signal stream_connection_changed(is_open: bool)
 
 var direction := "east"
 var target_room_id := ""
@@ -269,6 +271,7 @@ func _motion_duration_for(opened: bool) -> float:
 func set_open(opened: bool, immediate := false) -> void:
 	if _transitioning and _target_open == opened and not immediate:
 		return
+	var stream_was_open := is_open or _transitioning
 	var changed := is_open != opened or (_transitioning and _target_open != opened)
 	is_open = opened
 	_target_open = opened
@@ -277,9 +280,11 @@ func set_open(opened: bool, immediate := false) -> void:
 			_collision.set_deferred("disabled", opened)
 		_transitioning = false
 		_refresh_prompt()
+		_emit_stream_connection_change(stream_was_open)
 		return
 	if _opening_style == OPENING_STYLE_SLIDE:
 		_set_open_slide(opened, changed, immediate)
+		_emit_stream_connection_change(stream_was_open)
 		return
 	var closed_y := _presentation_clear_height_m * 0.5
 	var lowers := _opening_style == OPENING_STYLE_LOWER
@@ -302,6 +307,7 @@ func set_open(opened: bool, immediate := false) -> void:
 				_collision.position.y = target_y
 			_collision.set_deferred("disabled", opened)
 		_refresh_prompt()
+		_emit_stream_connection_change(stream_was_open)
 		return
 	_transitioning = true
 	if lowers:
@@ -341,6 +347,13 @@ func set_open(opened: bool, immediate := false) -> void:
 			AudioManager.play_sfx("door_open", -3.0)
 		elif lowers:
 			AudioManager.play_sfx("door_close", -4.0)
+	_emit_stream_connection_change(stream_was_open)
+
+
+func _emit_stream_connection_change(previous: bool) -> void:
+	var opened := is_open or _transitioning
+	if opened != previous:
+		stream_connection_changed.emit(opened)
 
 
 ## 双扇对开：两扇各占半个门洞，向左右滑出门洞，开到位后贴到门墙内侧。
@@ -431,6 +444,7 @@ func _on_slide_finished(
 ) -> void:
 	if _target_open != opened:
 		return
+	var stream_was_open := is_open or _transitioning
 	_transitioning = false
 	motion_finished.emit(opened)
 	if _panel != null:
@@ -442,11 +456,13 @@ func _on_slide_finished(
 	if _collision != null:
 		_collision.set_deferred("disabled", opened)
 	_refresh_prompt()
+	_emit_stream_connection_change(stream_was_open)
 
 
 func _on_motion_finished(opened: bool, target_y: float) -> void:
 	if _target_open != opened:
 		return
+	var stream_was_open := is_open or _transitioning
 	_transitioning = false
 	motion_finished.emit(opened)
 	if _panel != null:
@@ -458,6 +474,7 @@ func _on_motion_finished(opened: bool, target_y: float) -> void:
 			_collision.position.y = target_y
 		_collision.set_deferred("disabled", opened)
 	_refresh_prompt()
+	_emit_stream_connection_change(stream_was_open)
 
 
 ## 文字提示牌退役为纯文案载体（`_prompt.text` 仍被候选协议与多枚探针读取）。

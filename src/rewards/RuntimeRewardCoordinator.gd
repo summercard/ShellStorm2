@@ -201,10 +201,16 @@ func _collapse_kill_ground_grants(report: Dictionary, preserve_physical := false
 	report["grants"] = collapsed
 
 
-func resolve_fixed_item(item_id: String, count: int, event_id: String, floor := 1) -> Dictionary:
+func resolve_fixed_item(item_id: String, count: int, event_id: String, floor := 1,
+	bullet_module_id := "", forced_grade := "") -> Dictionary:
+	var entry := {"kind": "item", "item_id": item_id, "count": count}
+	if not bullet_module_id.is_empty():
+		entry["bullet_module_id"] = bullet_module_id
+	if not forced_grade.is_empty():
+		entry["forced_grade"] = forced_grade
 	var resolution := SERVICE.resolve({
 		"spec_id": "fixed:%s" % event_id,
-		"entries": [{"kind": "item", "item_id": item_id, "count": count}],
+		"entries": [entry],
 	}, _context(event_id, floor))
 	return _report(resolution)
 

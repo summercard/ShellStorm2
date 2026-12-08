@@ -33,7 +33,7 @@
 ### 1.2 三条不可违反的铁律
 
 1. **不画实心卡片。** 任何区域都不得以"实色大矩形 + 四边完整边框"的形式出现。区域靠 **1px 白线** 或 **四角括号（L 形折角）** 界定，必要时叠一层 **alpha ≤ 0.50** 的极淡底衬。
-2. **零辉光、零渐变、零投影堆叠。** 所有 `StyleBoxFlat` 的 `shadow_size` 一律为 `0`；禁止 `corner_radius > 2`；禁止线性/径向渐变。§6.1另记本次用户授权的枪械构建页窄范围例外，不改变全站总则。
+2. **零辉光、零渐变、零投影堆叠。** 所有 `StyleBoxFlat` 的 `shadow_size` 一律为 `0`；禁止 `corner_radius > 2`；禁止线性/径向渐变。枪械构建的局部全息表现（§6.1）及角色天赋的中央成长网络（§6.2）为窄范围例外，不改变全站总则。
 3. **两级排印。** 同一屏内，信息只能是两类之一 —— **钢蓝小号弱标签**（大写 + 宽字距）或 **近白大字号强数值**。中间态（中灰、中等字号、无字距）视为违规。
 
 ---
@@ -115,7 +115,7 @@
 ### 4.1 字体与字距
 
 - 字体：`ThemeDB.fallback_font`（Godot 内置，**零外部字体依赖**）；
-- 字距：`FontVariation.spacing_glyph`，经 `make_prism_font(spacing)` 带静态缓存生成。
+- 字距：`FontVariation.spacing_glyph`，共用 `ThemeDB.fallback_font`。既有 `make_prism_font(spacing)` 保持历史共享缓存以兼容已验布局；新布局使用 `make_prism_tracking_font(spacing)` 按档位缓存，避免首个字体请求覆盖后续字号层级所需的字距。
 
 > 实测（Godot 4.6.3）：`HIDDEN TEMPLE`（12 字母）加 `spacing_glyph = 2` 后宽度由 `189px` → `225px`。这是还原参考图"宽字距技术排印"的关键手段。
 
@@ -362,6 +362,12 @@ ESC 暂停页的「复位游戏存档二次确认」是 `ConfirmationDialog`（`
 - **事务与输入边界**：UI只读领域事实；星星正式购买先显示原文“购买后该枪械命运卡不可更换！”，默认“否”，取消不支付。确认后仍走原费用与Bridge事务；成功才飞入永久slot并反馈，失败/取消退款，月亮太阳不占枪槽。`DivinationMenu`仍预选不付款不装配，训练全量免费。
 - **可访问性与生命周期**：支持减少动效，跳过长位移/散射但保留最终槽位与短成功反馈；关闭/切枪/重开不留旧投影，不重复提交事务。卡巢键鼠/手柄焦点可达，逆位只倒图案、说明正向；旧数据同类挂枪来源标 `shared_unmapped`，不伪造逐槽映射或改schema。
 - **资产与验收**：UI账本r27 `UI-WEAPON-BUILD-BOARD`、r28 `UI-FATE-HOLOGRAM-PRESENTATION`；特效账本r66 `VFX-WEAPON-CARD-SOCKET-IMPACT-2D` 是Control/2D例外，不记3D、不进VfxPool。专项已实现，运行结果见[独立记录](../development/2026-11-16_weapon_hologram_ui.md)，不在此签已验收；`verify_weapon_hologram_ui`仅经 `python scripts/run_weapon_hologram_qa.py --scene weapon_hologram_ui --resolution 1280x720 1920x1080` 在Autoload前隔离（`WEAPON_HOLOGRAM_VERIFY_ISOLATED=1`），manual登记且排除full裸扫。
+
+### 6.2 角色天赋页中央成长网络的局部例外（2026-12-08）
+
+- `TALENT-PROGRESSION` / `UI-HUD`：r10 按用户新要求将 Y 页中央成长网络扩为纵向滚动的三主题独立分支，普通彩色六边形、真实有向连线和原点亮动画延续；中段技能使用大双层八角轮廓及独立图腾。滚动轨道复用公共棱镜样式，外围固定。该视觉例外仍只限中央成长网络，不扩展至全页。
+- 顶栏、档案、详情及底栏统一复用主菜单的 `UIPalette.PRISM_*`、`UIStyleFactory` 字体与控件。设计坐标按 1280×720：主标题 26、关键值及节点名 22–24、分区标题 18、按钮 14–18、标签／辅助说明 12–14。正文读取目录不改数值。白底深字主行动和白方键帽、1px 分隔线、2px 焦点 L 角均不加发光阴影；不为每个数据区套框。
+- 分区色限生存／机动／照明的图标、进度及数据示意；已学状态靠文案和图例，成功／失败分别使用既有棱镜语义色。中心画布与 r8 视觉例外不被主题树批量刷写。见[角色天赋 Y 页](经验与天赋系统设计.md#11-y-页表现与交互)，验证使用 `verify_progression_gameplay_integration`。
 
 ## 7. 布局规范
 

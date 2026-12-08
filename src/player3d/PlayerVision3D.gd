@@ -67,6 +67,10 @@ var _flashlight_overlay_active := false
 var _flashlight_overlay_angle_degrees := 0.0
 var _geometry_dirty := true
 var _tracked_enemy_ids: Dictionary = {}
+# 仅为导演已明确展示的一件地面物保留表现可见性；玩法视野与拾取条件不变。
+var _narrative_pickup_reveal_id := 0
+var _scan_beacon_remaining := 0.0
+var _scan_beacon_bonus := 0.0
 
 
 func _ready() -> void:
@@ -96,6 +100,11 @@ func _on_flashlight_enabled_changed(_enabled: bool) -> void:
 
 
 func _process(delta: float) -> void:
+	if _scan_beacon_remaining > 0.0:
+		if delta >= _scan_beacon_remaining:
+			clear_scan_beacon()
+		else:
+			_scan_beacon_remaining -= delta
 	if _player == null:
 		return
 	_update_visual_transforms()
@@ -113,6 +122,24 @@ func _process(delta: float) -> void:
 	_refresh_target_visibility()
 
 
+func apply_scan_beacon(range_bonus: float, duration: float) -> Dictionary:
+	if _player == null or not is_inside_tree():
+		return {"success": false, "reason": "vision_unavailable"}
+	_scan_beacon_bonus = range_bonus
+	_scan_beacon_remaining = duration
+	_accumulator = visibility_interval
+	_geometry_sample_accumulator = GEOMETRY_SAMPLE_INTERVAL
+	return {"success": true}
+
+func clear_scan_beacon() -> void:
+	if _scan_beacon_remaining <= 0.0:
+		return
+	_scan_beacon_remaining = 0.0
+	_scan_beacon_bonus = 0.0
+	# 清场也可能处于物理回调中，下一次正常刷新即可收回显示距离。
+	_accumulator = visibility_interval
+	_geometry_sample_accumulator = GEOMETRY_SAMPLE_INTERVAL
+
 func force_refresh() -> void:
 	if _player == null or not is_inside_tree():
 		return
@@ -122,23 +149,59 @@ func force_refresh() -> void:
 	_refresh_target_visibility()
 
 
+## 剧情取景只临时显示指定地面实体；不改变玩家的距离、遮挡或拾取判据。
+func reveal_narrative_pickup(target: Node3D) -> bool:
+	if not is_instance_valid(target) or not target.is_inside_tree() or target.get_tree() != get_tree():
+		return false
+	if not (target is GroundLootPickup3D) or not target.is_in_group("ground_loot_3d"):
+		return false
+	if (target as GroundLootPickup3D).is_pickup_accepted():
+		return false
+	var id := target.get_instance_id()
+	if _narrative_pickup_reveal_id != 0 and _narrative_pickup_reveal_id != id:
+		release_narrative_pickup_reveal(_narrative_pickup_reveal_id)
+	_narrative_pickup_reveal_id = id
+	target.show()
+	return true
+
+
+## 带实例身份归还，迟到的旧演出回调不能撤销另一件物品的展示。
+func release_narrative_pickup_reveal(target_id: int) -> void:
+	if target_id == 0 or target_id != _narrative_pickup_reveal_id:
+		return
+	_narrative_pickup_reveal_id = 0
+	var target := instance_from_id(target_id) as Node3D if is_instance_id_valid(target_id) else null
+	if is_instance_valid(target) and target.is_inside_tree() and target.is_in_group("ground_loot_3d") and is_instance_valid(_player) and _player.is_inside_tree():
+		target.visible = is_position_visible(_get_target_sample_position(target), _target_collision_rids(target))
+
+
 func is_position_visible(world_position: Vector3, exclude_rids: Array[RID] = []) -> bool:
 	if _player == null:
 		return false
 	var offset := world_position - _player.global_position
 	offset.y = 0.0
 	var distance := offset.length()
-	if distance > vision_range:
+	if distance > _effective_vision_range():
 		return false
 	if distance <= 0.001:
 		return true
 	return not _is_occluded(world_position, exclude_rids)
 
 
+func is_enemy_currently_visible(enemy: Enemy3D) -> bool:
+	return (is_instance_valid(enemy) and enemy.is_visible_in_tree()
+		and (enemy.arms_taker_combat == null or not enemy.arms_taker_combat.phased_out)
+		and is_position_visible(_get_target_sample_position(enemy), _target_collision_rids(enemy)))
+
+func _effective_vision_range() -> float:
+	return vision_range + (_scan_beacon_bonus if _scan_beacon_remaining > 0.0 else 0.0)
+
 func get_snapshot() -> Dictionary:
 	var light_snapshot := _flashlight.get_snapshot() if _flashlight != null else {}
 	return {
-		"range": vision_range,
+		"range": _effective_vision_range(),
+		"base_range": vision_range,
+		"scan_beacon_remaining": _scan_beacon_remaining,
 		# 兼容旧诊断字段；新代码应显式读取 gameplay/presentation 两个角度。
 		"angle_degrees": vision_angle_degrees,
 		"gameplay_angle_degrees": GAMEPLAY_ANGLE_DEGREES,
@@ -206,7 +269,7 @@ func _refresh_vision_samples(snap: bool) -> void:
 		deg_to_rad(-vision_angle_degrees * 0.5),
 		deg_to_rad(vision_angle_degrees * 0.5),
 		cone_ray_count,
-		vision_range,
+		_effective_vision_range(),
 	)
 	# 贴身圆盘早已不绘制，玩法近距可见性也走逐目标直线遮挡；继续发29条
 	# 环形射线不会改变任何画面或判定，因此保留兼容点阵但不做物理查询。
@@ -458,6 +521,8 @@ func _update_visual_transforms() -> void:
 
 
 func _refresh_target_visibility() -> void:
+	if _narrative_pickup_reveal_id != 0 and not is_instance_id_valid(_narrative_pickup_reveal_id):
+		_narrative_pickup_reveal_id = 0
 	_visible_target_count = 0
 	_occluded_target_count = 0
 	var visited: Dictionary = {}
@@ -466,7 +531,7 @@ func _refresh_target_visibility() -> void:
 	var nearby_enemies: Array[Node3D] = (
 		GameplaySpatialRegistry3D.query_radius(
 			_player.global_position,
-			vision_range + 1.5,
+			_effective_vision_range() + 1.5,
 			[GameplaySpatialRegistry3D.KIND_ENEMY]
 		)
 		if GameplaySpatialRegistry3D != null
@@ -510,7 +575,10 @@ func _refresh_one_target_visibility(target: Node3D, visited: Dictionary) -> void
 	# 详见 `_target_collision_rids()` 的注释。
 	var visible_to_player := is_position_visible(
 		_get_target_sample_position(target), _target_collision_rids(target))
-	target.visible = visible_to_player
+	var presented_pickup := target.get_instance_id() == _narrative_pickup_reveal_id \
+		and target is GroundLootPickup3D and target.is_in_group("ground_loot_3d")
+	# 演出显示只影响该实体的绘制；统计和 is_position_visible 仍返回真实玩法视野。
+	target.visible = visible_to_player or presented_pickup
 	if visible_to_player:
 		_visible_target_count += 1
 	else:
@@ -647,7 +715,7 @@ func _count_visible_enemies() -> int:
 	var count := 0
 	var candidates: Array[Node3D] = (
 		GameplaySpatialRegistry3D.query_radius(
-			_player.global_position, vision_range + 1.5, [GameplaySpatialRegistry3D.KIND_ENEMY]
+			_player.global_position, _effective_vision_range() + 1.5, [GameplaySpatialRegistry3D.KIND_ENEMY]
 		)
 		if GameplaySpatialRegistry3D != null and _player != null
 		else []

@@ -3,7 +3,34 @@ extends RefCounted
 ## Knowledge of prerequisites/costs, not files, scene permissions or combat behavior.
 
 const CATALOG := preload("res://src/progression/domain/ProgressionCatalog.gd")
+const PROFILE := preload("res://src/progression/domain/ProgressionProfile.gd")
+const VALUE := preload("res://src/progression/domain/ProgressionValues.gd")
 const EFFECT_SCHEMA := "shellstorm2.talent_effect_snapshot.v1"
+
+static func resolve_profile(raw: Variant, catalog: CATALOG) -> Dictionary:
+	var validated := PROFILE.validate(raw)
+	if not validated.ok:
+		return validated
+	if catalog == null or not catalog.is_runtime_enabled():
+		return {"ok": false, "code": "unsupported_xp_curve"}
+	var profile: Dictionary = validated.profile
+	var legacy := catalog.get_legacy_catalog()
+	if profile.xp_curve_id != catalog.get_curve_id():
+		if legacy == null or profile.xp_curve_id != legacy.get_curve_id():
+			return {"ok": false, "code": "unsupported_xp_curve"}
+		if profile.has("legacy_migration"):
+			return {"ok": false, "code": "invalid_legacy_migration"}
+		# 校验时仍使用旧经验和前置；仅修改校验返回的副本。
+		var old_points := int(legacy.get_curve_state(int(profile.total_xp)).earned_points)
+		var old_code := check_allocations(profile, legacy, old_points)
+		if not old_code.is_empty():
+			return {"ok": false, "code": old_code}
+		profile["xp_curve_id"] = catalog.get_curve_id()
+		profile["legacy_migration"] = {"curve_id": legacy.get_curve_id(),
+			"cutoff_revision": int(profile.progression_revision), "total_xp": int(profile.total_xp)}
+	var points := int(catalog.get_curve_state(int(profile.total_xp)).earned_points)
+	var code := check_allocations(profile, catalog, points)
+	return validated if code.is_empty() else {"ok": false, "code": code}
 
 static func rank_for(profile: Dictionary, talent_id: String) -> int:
 	var ranks: Array = profile.allocations.get(talent_id, [])
@@ -17,18 +44,59 @@ static func points_spent(profile: Dictionary) -> int:
 	return total
 
 static func check_allocations(profile: Dictionary, catalog: CATALOG, earned_points: int) -> String:
+	var legacy: CATALOG
+	var cutoff := 0
+	var legacy_points := 0
+	if profile.has("legacy_migration"):
+		legacy = catalog.get_legacy_catalog()
+		var marker: Variant = profile.legacy_migration
+		if legacy == null or not marker is Dictionary or marker.size() != 3 or marker.get("curve_id") != legacy.get_curve_id() or not VALUE.is_integer(marker.get("cutoff_revision"), 0, int(profile.progression_revision)) or not VALUE.is_integer(marker.get("total_xp"), 0, int(profile.total_xp)):
+			return "invalid_legacy_migration"
+		cutoff = int(marker.cutoff_revision)
+		legacy_points = int(legacy.get_curve_state(int(marker.total_xp)).earned_points)
+	var legacy_spent := 0
+	var post_cutoff_allocations := 0
 	for talent_id: String in profile.allocations:
-		var talent := catalog.get_talent(talent_id)
-		if talent.is_empty() or talent.status != CATALOG.ACTIVE or rank_for(profile, talent_id) > int(talent.max_rank):
-			return "unsupported_allocation"
 		var ranks: Array = profile.allocations[talent_id]
-		var first_revision := int(ranks[0].expected_progression_revision)
-		if not missing_prerequisites(profile, talent, first_revision).is_empty():
-			return "invalid_allocation_order"
-		for index in range(1, ranks.size()):
-			if int(ranks[index].expected_progression_revision) <= int(ranks[index - 1].expected_progression_revision):
+		var previous_revision := -1
+		for index in ranks.size():
+			var record: Dictionary = ranks[index]
+			var revision := int(record.expected_progression_revision)
+			if revision <= previous_revision:
 				return "invalid_allocation_order"
+			previous_revision = revision
+			var is_legacy := revision < cutoff
+			var rules := legacy if is_legacy else catalog
+			var talent := rules.get_talent(talent_id)
+			if talent.is_empty() or talent.status != CATALOG.ACTIVE or index >= int(talent.max_rank):
+				return "unsupported_allocation"
+			if int(record.paid_points) != int(talent.cost):
+				return "invalid_point_cost"
+			if not missing_prerequisites(profile, talent, revision).is_empty():
+				return "invalid_allocation_order"
+			if is_legacy:
+				legacy_spent += int(record.paid_points)
+			else:
+				post_cutoff_allocations += 1
+	if legacy != null:
+		if legacy_spent > legacy_points:
+			return "invalid_point_balance"
+		var gained_xp := int(profile.total_xp) - int(profile.legacy_migration.total_xp)
+		if gained_xp > 0 and not _receipts_can_explain_xp(profile, gained_xp, int(profile.progression_revision) - cutoff - post_cutoff_allocations):
+			return "invalid_legacy_migration"
 	return "invalid_point_balance" if points_spent(profile) > earned_points else ""
+
+static func _receipts_can_explain_xp(profile: Dictionary, gained_xp: int, slots: int) -> bool:
+	# 旧收据没有修订号；用剩余事务槽与最大收据金额验证 XP 增量上界。
+	var amounts: Array[int] = []
+	for receipt: Dictionary in profile.settled_run_receipts.values():
+		amounts.append(int(receipt.xp_delta))
+	amounts.sort()
+	for index in mini(slots, amounts.size()):
+		gained_xp -= amounts[-1 - index]
+		if gained_xp <= 0:
+			return true
+	return false
 
 static func unlock_code(profile: Dictionary, talent: Dictionary, available: int) -> String:
 	if talent.is_empty():
@@ -79,6 +147,18 @@ static func effect_snapshot(profile: Dictionary, catalog: CATALOG, run_id := "")
 	return {"schema": EFFECT_SCHEMA, "schema_version": 1,
 		"run_id": run_id, "source_progression_revision": int(profile.progression_revision),
 		"rules_revision": catalog.get_rules_revision(), "modifiers": modifiers, "trigger_specs": triggers}
+
+static func has_unlocked_special_skill(profile: Dictionary, catalog: CATALOG, skill_id: String) -> bool:
+	if catalog == null or not catalog.is_runtime_enabled():
+		return false
+	for id: String in profile.allocations:
+		var talent := catalog.get_talent(id)
+		if talent.is_empty() or talent.status != CATALOG.ACTIVE:
+			continue
+		for spec: Dictionary in talent.effects:
+			if catalog.effect_kind(spec.effect_type) == "skill" and spec.params.skill_id == skill_id:
+				return true
+	return false
 
 ## Long-term eligibility is queried separately from frozen combat effects.
 static func unlocked_special_skill_ids(profile: Dictionary, catalog: CATALOG) -> Array[String]:

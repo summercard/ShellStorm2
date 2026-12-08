@@ -803,7 +803,29 @@ func _bind_platform_sentinel(room: DungeonRoom3D) -> PlatformSentinelEncounter3D
 func _on_platform_checkpoint(reason: String) -> void:
 	if reason == "platform_deploy" or reason == "platform_combat":
 		set_scripted_input_hold(reason == "platform_deploy", false, "platform_deploy")
+	if reason == "platform_victory" and _first_boss_victory_needs_commit():
+		if _commit_first_boss_victory():
+			return
 	_queue_runtime_autosave(reason)
+
+
+## 由最终停机/回桥完成后的真实房间事实驱动；第一阶段倒下、测试99和普通清房不授予。
+func _first_boss_victory_needs_commit() -> bool:
+	if test_mode or not is_expedition() or BaseManager.has_completed_first_boss():
+		return false
+	if not bool(GameDesignConfig.expedition_level(get_expedition_level_id()).get("unlocks_mission_operations_on_boss_victory", false)):
+		return false
+	var room := _room_by_id.get("boss") as DungeonRoom3D
+	return is_instance_valid(room) and room.cleared and is_room_boss_defeated(room.room_id)
+
+
+func _commit_first_boss_victory() -> bool:
+	if not _first_boss_victory_needs_commit():
+		return true
+	if BaseManager.flush_runtime_checkpoint("first_boss_victory") and BaseManager.has_completed_first_boss():
+		return true
+	status_label.text = "首领胜利尚未保存 · 正在等待重试"
+	return false
 
 
 func try_handoff_boss_death(enemy: Enemy3D) -> bool:
@@ -928,6 +950,7 @@ func _capture_room_runtime_state(room_id: String) -> void:
 	# A shell-only room has no bound switch. Its false query is not a light state.
 	var keep_saved_light := is_instance_valid(room) and not room._detail_built and (
 		room_ceiling_light_only or _uses_expedition_initial_light_roll(room.room_type, room.authored_layout_peaceful)
+		or _room_requires_entry_activation(room)
 	)
 	var saved_light: Variant = null
 	if keep_saved_light:
@@ -1364,6 +1387,7 @@ func get_runtime_resume_scene_path(snapshot: Dictionary) -> String:
 
 
 var _expedition_entry_source := ExpeditionEntryContext.BASE
+var _floor97_departing := false
 var _returning_to_tower03 := false
 var _expedition_entry_ceremony_prepared := false
 var _expedition_entry_ceremony_notified := false
@@ -1647,9 +1671,9 @@ func _activate_runtime_persistence() -> void:
 func _restore_rooftop_special_skill(checkpoint: Dictionary) -> void:
 	if not checkpoint.has("special_items") or not RUN_PERSISTENCE_SERVICE.supports_runtime_snapshot(checkpoint):
 		return
-	var rooftop_departure := is_expedition() and _expedition_entry_source == ExpeditionEntryContext.TOWER03 and _is_mission_operations_departure_carry_snapshot(checkpoint)
+	var remote_departure := is_expedition() and _expedition_entry_source in [ExpeditionEntryContext.TOWER03, ExpeditionEntryContext.FLOOR97] and _is_mission_operations_departure_carry_snapshot(checkpoint)
 	var rooftop_return := not is_expedition() and _returning_to_tower03 and str(checkpoint.get(ExpeditionEntryContext.RETURN_KEY, "")) == ExpeditionEntryContext.TOWER03
-	if rooftop_departure or rooftop_return:
+	if remote_departure or rooftop_return:
 		var state: Variant = checkpoint["special_items"]
 		# The old r7 equipment format only belongs to a true r7 action resume.
 		if state is Dictionary and str(state.get("schema", "")) == SpecialItemController3D.RUN_SCHEMA:
@@ -1985,6 +2009,16 @@ func _clear_new_game_opening_loadout() -> void:
 
 
 func _on_extraction_completed(beacon: ExtractionBeacon3D) -> void:
+	# A failed permanent-victory write must leave the original extraction interaction retryable.
+	if not _completed and not _is_player_dead() and not _commit_first_boss_victory():
+		if is_instance_valid(beacon):
+			beacon.reset_for_retry()
+		_active_extraction_beacon = null
+		_extraction_defense_active = false
+		_extraction_encounter_instance_id = ""
+		extraction_panel.hide()
+		_sync_player_input_lock()
+		return
 	if beacon == _main_story_safe_beacon:
 		_main_story_return_to_base = true
 		_expedition_entry_source = ExpeditionEntryContext.BASE
@@ -2040,6 +2074,13 @@ func _clear_active_vfx_for_scene_exit() -> void:
 
 
 func _finish_run(success: bool) -> void:
+	# Do not replace an uncommitted first-victory checkpoint with a return checkpoint.
+	if _completed:
+		return
+	if not _commit_first_boss_victory():
+		if not success:
+			_show_death_confirmation_dialog()
+		return
 	if not success:
 		_cancel_main_story_extraction()
 	# 独立图的死亡与「退出战局」走 Dungeon3D 的标准失败结算；但撤离信号塔的
@@ -2435,7 +2476,24 @@ func _register_office_route_rooms(route: OfficeNorthRoute3D, layout: Dictionary)
 		if room.get_parent() != route:
 			room.reparent(route, true)
 	# No _floor_room_ids entry: that collection is the ordinary FloorBundle inventory.
+	if not route.stream_connections_changed.is_connected(_on_office_route_stream_connections_changed):
+		route.stream_connections_changed.connect(_on_office_route_stream_connections_changed)
+	_room_graph_runtime.configure(_records, _room_neighbors, _open_edges, _get_additional_room_stream_connections())
 	minimap.configure(_records, _open_edges)
+
+
+func _get_additional_room_stream_connections() -> Array[Dictionary]:
+	var route := _office_north_route()
+	if not is_instance_valid(route) or _office_route_room_ids.is_empty():
+		return []
+	return route.get_stream_connections(NEW_GAME_OPENING_ROOM_ID)
+
+
+func _on_office_route_stream_connections_changed() -> void:
+	# Only the independent annex doors emit this signal. They do not change the
+	# normal gameplay edges or create an arrival-gate transaction.
+	if not _completed and _office_route_room_ids.has(_current_room_id):
+		_update_room_streaming(_current_room_id)
 
 
 func _clear_office_route_rooms() -> void:
@@ -2455,6 +2513,7 @@ func _clear_office_route_rooms() -> void:
 		if _office_route_room_ids.has(str(_records[index].get("id", ""))):
 			_records.remove_at(index)
 	_office_route_room_ids.clear()
+	_room_graph_runtime.configure(_records, _room_neighbors, _open_edges)
 	minimap.configure(_records, _open_edges)
 
 
@@ -3230,11 +3289,12 @@ func _has_camera_presentation_override() -> bool:
 	)
 
 
-## 剧情镜头也使用正式场景碰撞。以球形视点从焦点扫向机位，遇墙/楼板收近。
-func constrain_narrative_camera_pose(desired: Transform3D, focus: Vector3) -> Transform3D:
+## 剧情镜头使用正式场景碰撞。普通取景以脚点上方为扫球中心；
+## 已给出精确视觉焦点的近景不再抬高，否则贴近面罩时会被上方几何推离目标。
+func constrain_narrative_camera_pose(desired: Transform3D, focus: Vector3, precise_focus := false) -> Transform3D:
 	var sphere := SphereShape3D.new()
-	sphere.radius = .32
-	var start := focus + Vector3.UP * .9
+	sphere.radius = .14 if precise_focus else .32
+	var start := focus if precise_focus else focus + Vector3.UP * .9
 	var motion := desired.origin - start
 	if motion.length_squared() < .0001:
 		return desired
@@ -3253,8 +3313,29 @@ func constrain_narrative_camera_pose(desired: Transform3D, focus: Vector3) -> Tr
 	var safe := desired
 	safe.origin = start + motion * fraction
 	if safe.origin.distance_squared_to(start) > .0001:
-		safe = safe.looking_at(focus + Vector3.UP * .9, Vector3.UP)
+		safe = safe.looking_at(start, Vector3.UP)
 	return safe
+
+
+## 固定高度平移沿相机自身的水平移动段避障，不从楼下演员朝相机扫球。
+## 后者会在跨阁楼的视线上命中楼板并将机位压低，造成穿帮。
+func constrain_narrative_camera_slide(origin: Vector3, desired: Vector3) -> Vector3:
+	var motion := (desired - origin).slide(Vector3.UP)
+	if motion.length_squared() <= 0.000001:
+		return origin
+	var sphere := SphereShape3D.new()
+	sphere.radius = 0.32
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = sphere
+	query.transform = Transform3D(Basis.IDENTITY, origin)
+	query.motion = motion
+	query.collision_mask = CAMERA_WALL_COLLISION_MASK
+	query.collide_with_areas = false
+	if is_instance_valid(player):
+		query.exclude = [player.get_rid()]
+	var fractions := get_world_3d().direct_space_state.cast_motion(query)
+	var fraction := 1.0 if fractions[0] >= 1.0 else maxf(0.0, fractions[0] - 0.06 / motion.length())
+	return origin + motion * fraction
 
 
 func is_south_wall_camera_enabled() -> bool:
@@ -6546,7 +6627,7 @@ func _cancel_expedition_exit() -> void:
 
 
 func _confirm_expedition_exit() -> void:
-	if _completed:
+	if _completed or not _commit_first_boss_victory():
 		return
 	_cancel_main_story_extraction()
 	if not test_mode and not _commit_abandon_return(
@@ -7533,7 +7614,10 @@ func get_interaction_candidate(interacting_player: Player3D) -> Dictionary:
 	var office_route := _office_north_route()
 	if office_route != null and _physical_floor_index() == OfficeNorthRoute3D.FLOOR_INDEX:
 		for door in office_route.get_route_doors():
-			if _closed_door_is_in_range(door, SimpleTransitDoor3D.INTERACTION_DISTANCE_M):
+			if door == office_route.get_door(OfficeNorthRoute3D.TERMINUS_DOOR):
+				if _can_depart_from_floor97(door):
+					candidates.append(_make_door_interaction_candidate(door, "office_97_expedition", GameDesignConfig.FIRST_EXPEDITION_LEVEL_ID, 95))
+			elif _closed_door_is_in_range(door, SimpleTransitDoor3D.INTERACTION_DISTANCE_M):
 				candidates.append(_make_door_interaction_candidate(door, "office_97_transit", "", 95))
 	var ordinary := super(interacting_player)
 	if not ordinary.is_empty():
@@ -7564,14 +7648,15 @@ func perform_interaction(
 				str(candidate.get("target_room_id", "")),
 				str(candidate.get("edge_key", ""))
 			)
+		"office_97_expedition":
+			return _request_floor97_departure(candidate.get("door") as RoomDoor3D)
 		"office_97_transit":
 			var door := candidate.get("door") as RoomDoor3D
 			var route := _office_north_route()
 			if route == null or door not in route.get_route_doors() or not _closed_door_is_in_range(door, SimpleTransitDoor3D.INTERACTION_DISTANCE_M):
 				return false
-			if not door.is_openable():
-				status_label.text = "端门封闭"
-				return true
+			if door == route.get_door(OfficeNorthRoute3D.TERMINUS_DOOR) or not door.is_openable():
+				return false
 			return _request_simple_transit_door_open(door)
 		"stair_arrival":
 			return _activate_stair_arrival(
@@ -7582,6 +7667,73 @@ func perform_interaction(
 				candidate.get("stair_candidate", {}) as Dictionary
 			)
 	return super(interacting_player, candidate)
+
+
+## The authored 97F terminus is an interaction anchor, not a traversable edge.
+func _can_depart_from_floor97(door: RoomDoor3D) -> bool:
+	if _floor97_departing or _completed or is_expedition() or not is_instance_valid(player) \
+			or player.input_locked or _is_player_dead() or _physical_floor_index() != OfficeNorthRoute3D.FLOOR_INDEX:
+		return false
+	var route := _office_north_route()
+	if route == null or not is_instance_valid(door) or door != route.get_door(OfficeNorthRoute3D.TERMINUS_DOOR) \
+			or door not in route.get_route_doors() or not _closed_door_is_in_range(door, SimpleTransitDoor3D.INTERACTION_DISTANCE_M):
+		return false
+	var corridor := _room_by_id.get(Floor97Encounter3D.CORRIDOR_ID) as DungeonRoom3D
+	return is_instance_valid(corridor) and corridor.contains_world_position(player.global_position)
+
+
+func _request_floor97_departure(door: RoomDoor3D) -> bool:
+	if not _can_depart_from_floor97(door) or test_mode:
+		return false
+	var level_id := GameDesignConfig.FIRST_EXPEDITION_LEVEL_ID
+	if not BaseManager.is_expedition_level_unlocked(level_id) \
+			or not ResourceLoader.exists(GameDesignConfig.expedition_level_scene(level_id), "PackedScene") \
+			or not ResourceLoader.exists("res://scenes/ExpeditionLoadingScreen.tscn", "PackedScene"):
+		status_label.text = "远征00尚未就绪"
+		return true
+	_floor97_departing = true
+	player.set_departure_invulnerability(true)
+	set_scripted_input_hold(true, true, "floor97_departure")
+	_commit_floor97_departure.call_deferred(level_id)
+	return true
+
+
+func _commit_floor97_departure(level_id: String) -> void:
+	if DisplayServer.get_name() != "headless" and IrisTransition != null:
+		await IrisTransition.iris_close(IrisTransition.CLOSE_SECONDS)
+	if not is_inside_tree():
+		return
+	if _completed or not is_instance_valid(player) or _is_player_dead():
+		_cancel_floor97_departure("出发已中断")
+		return
+	var ticket := ExpeditionDepartureService.prepare(self, ExpeditionEntryContext.FLOOR97)
+	if not bool(ticket.get("success", false)):
+		_cancel_floor97_departure(str(ticket.get("message", "出发失败，请重试")))
+		return
+	if not GameDesignConfig.select_expedition_level(level_id):
+		var restored := ExpeditionDepartureService.rollback(ticket)
+		_cancel_floor97_departure("远征入口未登记，请重试" if restored else "出发交接恢复未保存，请重新保存后重试")
+		return
+	var request_id := GameEntryFlow.request_gameplay_entry(GameEntryFlow.REASON_MISSION_OPERATIONS_TELEPORT)
+	if IrisTransition != null:
+		IrisTransition.loading_destination_scene = ""
+		IrisTransition.loading_destination_name = ""
+	var error := get_tree().change_scene_to_file("res://scenes/ExpeditionLoadingScreen.tscn")
+	if error != OK:
+		GameEntryFlow.cancel_request(request_id)
+		var restored := ExpeditionDepartureService.rollback(ticket)
+		_cancel_floor97_departure("读取界面加载失败，请重试" if restored else "出发交接恢复未保存，请重新保存后重试")
+
+
+func _cancel_floor97_departure(message: String) -> void:
+	_floor97_departing = false
+	GameDesignConfig.pending_expedition_level_id = ""
+	if IrisTransition != null:
+		IrisTransition.clear_now()
+	if is_instance_valid(player):
+		player.set_departure_invulnerability(false)
+	set_scripted_input_hold(false, true, "floor97_departure")
+	status_label.text = message
 
 
 func _activate_stair_return_interaction(candidate: Dictionary) -> bool:
@@ -9191,6 +9343,12 @@ func _on_facility_activated(facility: BaseFacility3D) -> void:
 
 
 func _open_facility_menu(scene_path: String, facility: BaseFacility3D = null) -> void:
+	# Revalidate the domain permission at the host boundary, not just on the nearby prompt.
+	if is_instance_valid(facility):
+		var snapshot := BaseManager.get_facility_snapshot(facility.facility_id)
+		if not bool(snapshot.get("available", false)):
+			status_label.text = str(snapshot.get("availability_reason", "设施不可用"))
+			return
 	if scene_path.is_empty() or not ResourceLoader.exists(scene_path, "PackedScene"):
 		status_label.text = "该设施尚未接入功能。"
 		return
@@ -9963,6 +10121,8 @@ func _has_exclusive_modal() -> bool:
 
 
 func try_close_modal_for_pause() -> bool:
+	if _floor97_departing:
+		return true
 	if _expedition_exit_overlay != null and is_instance_valid(_expedition_exit_overlay):
 		_cancel_expedition_exit()
 		return true

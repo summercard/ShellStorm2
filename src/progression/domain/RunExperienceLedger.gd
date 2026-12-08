@@ -68,16 +68,21 @@ func restore_state(raw: Variant, expected_run_id: String, catalog: CATALOG) -> D
 		return {"ok": false, "code": "run_already_bound"}
 	if not raw is Dictionary or raw.get("schema") != SCHEMA or not VALUE.is_integer(raw.get("schema_version"), 1, 1) or not raw.get("grants") is Array:
 		return {"ok": false, "code": "invalid_run_ledger"}
-	if raw.get("run_id") != expected_run_id or catalog == null or raw.get("rules_revision") != catalog.get_rules_revision():
+	if raw.get("run_id") != expected_run_id or catalog == null:
 		return {"ok": false, "code": "run_ledger_identity_mismatch"}
+	var validation_catalog := catalog
+	if raw.get("rules_revision") != catalog.get_rules_revision():
+		validation_catalog = catalog.get_legacy_catalog()
+		if validation_catalog == null or raw.get("rules_revision") != validation_catalog.get_rules_revision():
+			return {"ok": false, "code": "run_ledger_identity_mismatch"}
 	var staged := RunExperienceLedger.new()
-	var started := staged.begin(expected_run_id, catalog)
+	var started := staged.begin(expected_run_id, validation_catalog)
 	if not started.ok:
 		return started
 	for grant: Variant in raw.grants:
 		if not grant is Dictionary:
 			return {"ok": false, "code": "invalid_experience_grant"}
-		var check := staged.record_experience_fact(grant, catalog)
+		var check := staged.record_experience_fact(grant, validation_catalog)
 		if not check.ok or check.duplicate or grant.get("grant_id") != check.grant_id or not VALUE.is_integer(grant.get("amount"), check.xp_delta, check.xp_delta):
 			return {"ok": false, "code": "invalid_experience_grant"}
 	_run_id = expected_run_id

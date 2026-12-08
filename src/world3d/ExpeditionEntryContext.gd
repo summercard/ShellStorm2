@@ -3,12 +3,14 @@ extends RefCounted
 ## 只保存白名单入口 ID，场景和固定安全落点由正式入口声明。
 const BASE := "base_99f"
 const TOWER03 := "tower03_rooftop"
+# 97F 首战从实景端门出发，返航仍使用 99F 正式基地，不播放基地传送入场仪式。
+const FLOOR97 := "tower97_annex"
 const SOURCE_KEY := "expedition_entry_source"
 const RETURN_KEY := "expedition_return_source"
 const TOWER03_SPAWN := Vector3(-22.0, 0.08, -167.3)
 
 static func normalize(source: String) -> String:
-	return TOWER03 if source == TOWER03 else BASE
+	return source if source in [TOWER03, FLOOR97] else BASE
 
 static func return_marker(source: String) -> Dictionary:
 	if normalize(source) != TOWER03:

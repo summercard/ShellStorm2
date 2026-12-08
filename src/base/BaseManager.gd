@@ -76,7 +76,11 @@ func _apply_loaded_profile(unpacked: Dictionary) -> void:
 		_migrate_owned_item_instances()
 		var insurance_return_migrated := _migrate_legacy_insurance_returns()
 		var flashlight_migrated := _migrate_flashlight_module_unlocks()
-		if bool(unpacked.get("legacy", false)) or flashlight_migrated or insurance_return_migrated:
+		# Also preserve an older, already committed final-boss checkpoint on profile load.
+		var first_boss_migrated := not data.boss_defeated and FacilityService.checkpoint_proves_first_boss(data.active_run_snapshot)
+		if first_boss_migrated:
+			data.boss_defeated = true
+		if bool(unpacked.get("legacy", false)) or flashlight_migrated or insurance_return_migrated or first_boss_migrated:
 			save_base("migrate_legacy_profile")
 		return
 	data = BaseData.new()
@@ -130,6 +134,14 @@ func _queue_snapshot_write(reason: String) -> void:
 	_runtime_checkpoint_timer.stop()
 	_runtime_checkpoint_dirty = false
 	_pending_runtime_reason = ""
+	# First Boss victory is a permanent unlock. Use the synchronous transaction only for
+	# this first promotion, so availability never precedes a confirmed profile write.
+	if not data.boss_defeated and FacilityService.checkpoint_proves_first_boss(snapshot):
+		if not set_active_run_checkpoint(snapshot, reason):
+			_runtime_checkpoint_dirty = true
+			_pending_runtime_reason = reason
+			_runtime_checkpoint_timer.start(1.0)
+		return
 	data.active_run_snapshot = snapshot
 	_queue_profile_write("active_run_checkpoint:%s" % reason)
 
@@ -251,19 +263,12 @@ func get_character_progression_snapshot() -> Dictionary:
 
 
 func _read_character_progression_for_write(catalog: RefCounted) -> Dictionary:
-	if catalog == null:
+	if catalog == null or not catalog.is_runtime_enabled():
 		return {"ok": false, "code": "runtime_disabled"}
 	var record := data.get_character_progression_record()
 	if not record.has("value"):
 		return {"ok": true, "profile": GROWTH_PROFILE.default_state(catalog.get_curve_id())}
-	var loaded := GROWTH_PROFILE.validate(record.value)
-	if not loaded.ok:
-		return loaded
-	if loaded.profile.xp_curve_id != catalog.get_curve_id():
-		return {"ok": false, "code": "unsupported_xp_curve"}
-	var state: Dictionary = catalog.get_curve_state(int(loaded.profile.total_xp))
-	var code := GROWTH_TALENTS.check_allocations(loaded.profile, catalog, int(state.earned_points))
-	return loaded if code.is_empty() else {"ok": false, "code": code}
+	return GROWTH_TALENTS.resolve_profile(record.value, catalog)
 
 
 func commit_character_talent(candidate: Dictionary) -> Dictionary:
@@ -664,11 +669,15 @@ func set_active_run_checkpoint(snapshot: Dictionary, reason: String) -> bool:
 		return false
 	var original_data := data
 	var previous := data.active_run_snapshot.duplicate(true)
+	var previous_boss_defeated := data.boss_defeated
 	data.active_run_snapshot = snapshot.duplicate(true)
+	# Persist the permanent facility unlock alongside the actual final victory checkpoint.
+	data.boss_defeated = previous_boss_defeated or FacilityService.checkpoint_proves_first_boss(snapshot)
 	if save_base("active_run_checkpoint:%s" % reason):
 		return true
 	if data == original_data:
 		data.active_run_snapshot = previous
+		data.boss_defeated = previous_boss_defeated
 	return false
 
 
@@ -702,8 +711,9 @@ func clear_active_run_checkpoint(reason: String = "run_finished") -> bool:
 ## 99F 基地（`BaseWorld3D`，extends Node3D）不是 `Dungeon3D`，没有 `build_runtime_save_snapshot`，
 ## 所以在基地里 `flush_runtime_checkpoint()` 抓不到快照是**正常态**，不是写盘失败。
 ## 出发事务必须能区分这两件事，否则基地选关会恒报「保存失败，请重试」。
-func has_runtime_checkpoint_provider() -> bool:
-	return _get_runtime_checkpoint_provider() != null
+func has_runtime_checkpoint_provider(provider: Node = null) -> bool:
+	var current := _get_runtime_checkpoint_provider()
+	return current != null and (provider == null or current == provider)
 
 
 ## 注册当前承载玩家背包和装备的场景。只保存 WeakRef，避免自动加载单例延长场景寿命。
@@ -797,6 +807,11 @@ func commit_special_skill_selection(skill_id: String, expected_id: String) -> Di
 		return {"success": false, "reason": "revision_conflict"}
 	if expected_id != data.special_skill_id:
 		return {"success": false, "reason": "revision_conflict"}
+	if SpecialItemCatalog.get_item(skill_id).get("unlock") == "talent":
+		var catalog := CHARACTER_CATALOG.read()
+		var loaded := _read_character_progression_for_write(catalog)
+		if not loaded.ok or not GROWTH_TALENTS.has_unlocked_special_skill(loaded.profile, catalog, skill_id):
+			return {"success": false, "reason": "locked_skill"}
 	if skill_id == expected_id:
 		return {"success": true, "reason": "", "duplicate": true}
 	var payload := data._to_dict().duplicate(true)
@@ -880,6 +895,11 @@ func _migrate_flashlight_module_unlocks() -> bool:
 
 func get_facility_definitions() -> Array[Dictionary]:
 	return FacilityCatalog.all_definitions()
+
+
+func has_completed_first_boss() -> bool:
+	_ensure_data()
+	return FacilityService.is_mission_operations_unlocked(data)
 
 
 func get_facility_snapshot(facility_id: String) -> Dictionary:
@@ -1364,7 +1384,11 @@ func update_long_term_progress(progress_type: String, value: float) -> void:
 	match progress_type:
 		"blueprint": data.blueprint_progress = clamp(value, 0.0, 1.0)
 		"bullet": data.bullet_variant_progress = clamp(value, 0.0, 1.0)
-		"boss": data.boss_defeated = true
+		"boss":
+			# Legacy caller may publish only an already recorded final victory, not create one.
+			if FacilityService.checkpoint_proves_first_boss(data.active_run_snapshot):
+				set_active_run_checkpoint(data.active_run_snapshot, "first_boss_victory")
+			return
 		"zero_load": data.zero_load_extraction = true
 		"five_tier": data.five_tier_weapon_made = true
 	save_base()

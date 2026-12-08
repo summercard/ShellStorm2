@@ -1,6 +1,10 @@
+- 2026-12-08 · NARRATIVE-TRIGGER / WORLD-ENTRY / BASE-FACILITY / SAVE-RUN · [主线开场 r4：固定高度运镜与97F首战入口](2026-12-07_main_story_prologue_rebuild.md#9-r4-固定高度运镜与97f首战入口)。P2/P3 保持原机位景别，两跑原踏步亮起、正面走向真实拾取、P4 贴近门洞。97F末门直达00，最终首胜后情报室永久开放。隔离逻辑、真实画面、中止、携带交接及返航专项通过；整关真人验收保留。
+- 2026-12-08 · WORLD-PLAN / WORLD-GATE / ENEMY-AI / WORLD-LOOT / SAVE-PROFILE / PERFORMANCE-RUNTIME · [98F 裂口与 97F 附楼跨房间显示修复](2026-12-08_route_streaming.md)。开放邻房实体提前就绪并保持原视野判定，侧门、折返、导航、掉落及内存续档通过；最终真实渲染 322 项、0 失败，不改变灯光和整体状态。
+- 2026-12-08 · TALENT-PROGRESSION / UI-HUD · [角色天赋 r9：外围 GUI 回归棱镜线框](2026-12-08_character_talent_prism.md)。中央网络原样保留；外围统一字体、线框、按钮及白方键帽，双分辨率各 716 项通过。
+- 2026-12-08 · TALENT-PROGRESSION / UI-HUD · [角色天赋全息界面 r8 与键位互换](2026-12-08_character_talent_ui.md)。Y 角色天赋、M 大地图；39 格和 67 边保留，新增三栏、点亮和流光反馈，双分辨率真实渲染及输入/存档回归通过。
 - 2026-12-07 · FATE-RULES / WEAPON-OWNERSHIP / TALENT-PROGRESSION / UI-HUD · [枪械返航与豌豆手枪命运天赋树](2026-12-07_weapon_fate_talent_tree.md)。八层卡牌路径、三选一、枪械保留与角色目录拆分。
 - 2026-12-07 · PRESENTATION-CHARACTER / TOOLING / NARRATIVE-TRIGGER · [面罩玻璃反光层 + 98F/97F 刷怪示意页](2026-12-07_mask_glass_and_floor98_atlas.md)。面罩加独立叠加反光罩（换表情与播影片都不会把它冲掉）；98F 换成真美术正交俯拍加标注的图集；97F 可达性一度被我判错（漏了北向井道），现已实测更正为「路通、缺内容层」，25 项断言盯着。反光观感未真机确认，状态 `development`。
-- 2026-12-07 · NARRATIVE-TRIGGER / WORLD-ENTRY / WORLD-PLAN / ENEMY-AI / SAVE-PROFILE · [主线开场重制：99F 基地二楼 → 98F 门厅](2026-12-07_main_story_prologue_rebuild.md#7-r2-续作与最终证据)。开场五段、两声轰鸣、新档和地面枪恢复、98F 裂口伏兵及 97F 附楼实体编成已专项复验；P1 另有真实渲染证据。未签人工整线或全量套件。
+- 2026-12-08 · NARRATIVE-TRIGGER / WORLD-ENTRY / WORLD-PLAN / ENEMY-AI / SAVE-PROFILE · [主线开场 r3：床前主路与面罩渐亮返修](2026-12-07_main_story_prologue_rebuild.md#8-r3-床前主路与面罩渐亮返修)。正式床前矩形、五个原生灯、P2/P3 同一紫灯站位、地面道具展示及跟随回镜已复验；固定编成保留。终版隔离专项逻辑155项、实渲161项均0失败，资产备注已同步。人工整线、全量套件和历史门禁遗留详见记录。
 - 2026-12-07 · WORLD-ENTRY / PERFORMANCE-RUNTIME · [远征邻房准备与门禁解耦](2026-12-07_room_nearby_preparation.md)。共享逻辑按端口准备邻房，从远征 03 验证关门预备、原刷怪节奏和帧预算。
 - 2026-12-07 · TOOLING · [Windows 本地可玩包导出](CHANGELOG.md#2026-12-07--windows-本地可玩包导出)。`ShellStorm2.exe` 477.3 MiB，导出边界与运行时引用门禁通过；隔离 headless/GUI 启动通过；未公开发布、签名、全量套件和目标设备长测。
 - 2026-12-05 · TALENT-PROGRESSION · [角色等级与天赋首期施工](CHANGELOG.md#2026-12-05--角色等级与天赋首期施工)。独立规则、行动账和档案只读边界已验；未开放正式经验、加点写入或键位。

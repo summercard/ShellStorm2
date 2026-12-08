@@ -273,14 +273,32 @@ func _validate_point_trigger(declared: Dictionary, source_label: String) -> Dict
 			)
 	if not point_anchor.is_empty():
 		declared.erase("point_room")
-	var radius := float(declared.get("radius", MIN_POINT_RADIUS_M))
-	if radius < MIN_POINT_RADIUS_M:
-		errors.append(
-			"%s：radius=%.2f 小于下限 %.2f —— 位置判定是轮询，半径太小会在玩家快速"
-			% [source_label, radius, MIN_POINT_RADIUS_M]
-			+ "通过时漏触发（见 08 文档 §4.2）。"
-		)
-	declared["radius"] = radius
+	# 同一 point 轮询可声明矩形足迹，不创建 Area3D，也不修改圆形默认语义。
+	if declared.has("point_size_xz"):
+		var raw_size: Variant = declared["point_size_xz"]
+		if declared.has("radius"):
+			errors.append("%s：point_size_xz 与 radius 只能选一种。" % source_label)
+		if not (raw_size is Array) or (raw_size as Array).size() != 2:
+			errors.append("%s：point_size_xz 必须为 [x宽, z深]。" % source_label)
+		else:
+			var sizes: Array = raw_size
+			if (sizes[0] is float or sizes[0] is int) and (sizes[1] is float or sizes[1] is int):
+				var size := Vector2(float(sizes[0]), float(sizes[1]))
+				if not size.is_finite() or minf(size.x, size.y) < MIN_POINT_RADIUS_M * 2.0:
+					errors.append("%s：point_size_xz 每轴至少 %.2f m。" % [source_label, MIN_POINT_RADIUS_M * 2.0])
+				else:
+					declared["point_size_xz"] = size
+			else:
+				errors.append("%s：point_size_xz 的两轴必须为数字。" % source_label)
+	else:
+		var radius := float(declared.get("radius", MIN_POINT_RADIUS_M))
+		if radius < MIN_POINT_RADIUS_M:
+			errors.append(
+				"%s：radius=%.2f 小于下限 %.2f —— 位置判定是轮询，半径太小会在玩家快速"
+				% [source_label, radius, MIN_POINT_RADIUS_M]
+				+ "通过时漏触发（见 08 文档 §4.2）。"
+			)
+		declared["radius"] = radius
 	var tolerance := float(declared.get("height_tolerance", DEFAULT_HEIGHT_TOLERANCE_M))
 	if tolerance <= 0.0:
 		errors.append("%s：height_tolerance 必须 > 0。" % source_label)

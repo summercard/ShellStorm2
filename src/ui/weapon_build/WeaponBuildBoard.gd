@@ -296,16 +296,7 @@ func refresh_from_owner() -> void:
 		if index < 1:
 			continue
 		_records[index] = entry.duplicate(true)
-		var card := FateCardPresets.get_by_card_id(str(entry.get("stable_card_id", "")))
-		if card == null:
-			card = FateCard.new()
-			card.stable_card_id = str(entry.get("stable_card_id", ""))
-			card.card_name = str(entry.get("tarot_name", "既有刻印"))
-			card.description = "此刻印未在当前牌库中，保留原槽与冻结参数。"
-		card.set_orientation(FateCard.Orientation.REVERSED if str(entry.get("orientation", "UPRIGHT")) == "REVERSED" else FateCard.Orientation.UPRIGHT)
-		if (entry.get("effect_params_snapshot", {}) as Dictionary).has("weapon_talent_stat"):
-			card = WeaponTalentTree.project_card(card)
-		_cards[index] = card
+		_cards[index] = WeaponTalentTree.installed_card(entry)
 	_branches.clear()
 	if is_instance_valid(_weapon_tree) and _weapon_tree.get_root() != null:
 		_collect_branches(_weapon_tree.get_root())
@@ -337,7 +328,10 @@ func _property(object: Object, key: String) -> Variant:
 
 func _capacity() -> int:
 	if bool(_snapshot.get("fate_talent_enabled", false)):
-		return _records.size()
+		# The purchase board still animates into the actual next socket. At a
+		# pending fork there is no following socket until the choice is made.
+		var blocked := not str(_snapshot.get("fate_talent_block_message", "")).is_empty()
+		return maxi(_pending_slot, _records.size() + (0 if blocked else 1))
 	return maxi(0, int(_snapshot.get("fate_slot_capacity", 0)))
 
 func _visible_used() -> int:
@@ -615,7 +609,10 @@ func get_presentation_snapshot() -> Dictionary:
 	for index in range(1, _capacity() + 1):
 		var record: Dictionary = _records.get(index, {})
 		var occupied := not record.is_empty() and index != _pending_slot
-		var effect_brief := GameText.fate_effect_brief(str(record.get("stable_card_id", "")), str(record.get("orientation", "UPRIGHT")) == "REVERSED") if occupied else ""
+		var card := _cards.get(index) as FateCard
+		var effect_brief := ""
+		if occupied and card != null:
+			effect_brief = card.short_description if card.effect.has("weapon_talent_stat") else GameText.fate_effect_brief(card.get_stable_card_id(), card.is_reversed())
 		cards.append({"slot_index": index, "stable_card_id": record.get("stable_card_id", ""), "orientation": record.get("orientation", "UPRIGHT"), "occupied": occupied, "pending": index == _pending_slot, "shows_back": record.is_empty() or index == _pending_slot, "effect_brief": effect_brief})
 	result.merge({"cards": cards, "slot_count": _capacity(), "used": _visible_used(), "committed_used": _records.size(), "pending_slot": _pending_slot, "branch_count": _branches.size(), "branches": _branches.duplicate(true), "branch_mapping": "shared_unmapped", "root_connection": _root_connection.duplicate(true), "flow_segments": _track.get("segments").duplicate(true) if _track != null else [], "compact": _compact, "scroll_horizontal": _scroll.scroll_horizontal if _scroll != null else 0, "preview": _preview.call("get_snapshot") if _preview != null else {}}, true)
 	return result

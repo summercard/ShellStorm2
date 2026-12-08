@@ -130,6 +130,11 @@ func can_start_prologue(id: String) -> bool:
 			and _is_player_in_facility()
 	if not _completed(PROLOGUE_IDS[index - 1]):
 		return false
+	if id == TALK_ID:
+		var player := _player() as Player3D
+		# P3 的脚点触发还需实体落地，避免下坡途中开始向绿苔转弯。
+		if player == null or not player.is_on_floor():
+			return false
 	if id == TRAP_ID:
 		var room := _main_story_room(PROLOGUE_SCRIPT.LOBBY_ROOM_ID) as DungeonRoom3D
 		var player := _player()
@@ -333,6 +338,8 @@ func _on_narrative_finished(narrative_id: String, reason: String) -> void:
 		var committed := _completed(narrative_id)
 		_prologue.finish_stage(narrative_id, committed)
 		_prologue_light_stage = -2
+		# 完成/中止一律立即按持久历史恢复灯光与等待站位，不能再等模态空闲。
+		_sync_prologue_lighting()
 		if narrative_id == INTRO_ID and committed and is_instance_valid(_host) and _host.has_method("complete_new_game_opening"):
 			_host.call("complete_new_game_opening")
 		return

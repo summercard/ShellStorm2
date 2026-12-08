@@ -29,7 +29,31 @@ static func read() -> CATALOG:
 				"kind": kind, "scopes": ["character"],
 				"params": {"amount": {"min": 0, "max": 100 if effect_type == "max_hp" else 1}},
 			}
-	var result := CATALOG.build(JSON.parse_string(FileAccess.get_file_as_string(CONTENT)), capabilities)
+	# Skill execution stays with its own catalog/controller. Register only the
+	# character abilities that actually have an installed action implementation.
+	capabilities["special_skill_unlock"] = {"kind": "skill", "scopes": ["character"],
+		"params": {"skill_id": {"ids": SpecialItemCatalog.character_ability_ids()}}}
+	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(CONTENT))
+	if raw is Dictionary and raw.get("talents") is Array:
+		for node: Variant in raw.talents:
+			if not node is Dictionary:
+				continue
+			for effect: Variant in node.get("effects", []):
+				if not effect is Dictionary or effect.get("effect_type") != "special_skill_unlock":
+					continue
+				var parameters: Variant = effect.get("params", {})
+				if not parameters is Dictionary or not parameters.get("skill_id") is String:
+					continue
+				var skill_id: String = parameters.skill_id
+				if not SpecialItemCatalog.is_character_ability(skill_id):
+					continue
+				var definition := SpecialItemCatalog.get_item(skill_id)
+				# Immutable presentation metadata is derived from the actual skill
+				# definition, never a second editable set of ability parameters.
+				node["skill_preview"] = {"skill_id": skill_id, "name": definition.name,
+					"max_uses": int(definition.max_uses), "duration": float(definition.duration),
+					"description": str(definition.description)}
+	var result := CATALOG.build(raw, capabilities)
 	if result.ok:
 		_catalog = result.catalog
 	else:

@@ -316,16 +316,27 @@ func _evaluate_point() -> void:
 		if not (origin_value is Vector3):
 			continue
 		var origin := origin_value as Vector3
-		var radius := float(entry.get("radius", NarrativeScript3D.MIN_POINT_RADIUS_M))
-		var tolerance := float(
-			entry.get("height_tolerance", NarrativeScript3D.DEFAULT_HEIGHT_TOLERANCE_M)
-		)
-		# 水平距离 + 垂直带两个条件，而不是纯球形距离 —— 否则「在楼上走过、
-		# 脚下正下方就是触发点」会误触发（08 文档 §4.2）。
-		var planar := Vector2(position.x - origin.x, position.z - origin.z).length()
-		if planar > radius:
+		var tolerance := float(entry.get("height_tolerance", NarrativeScript3D.DEFAULT_HEIGHT_TOLERANCE_M))
+		# 圆形或矩形平面足迹与同一条垂直带组合，不能在同轴的另一层误触发。
+		var offset := position - origin
+		if absf(offset.y) > tolerance:
 			continue
-		if absf(position.y - origin.y) > tolerance:
+		var planar := Vector2(offset.x, offset.z).length()
+		if entry.has("point_size_xz"):
+			var size: Variant = entry["point_size_xz"]
+			if not (size is Vector2):
+				continue
+			# 房间相对声明随房间朝向；具名点锚的矩形沿世界 XZ 轴。
+			var room_id := str(entry.get("point_room", ""))
+			if not room_id.is_empty():
+				var room := _adapter.room_node(room_id)
+				if room == null:
+					continue
+				offset = room.global_basis.orthonormalized().inverse() * offset
+			var half := (size as Vector2) * 0.5
+			if absf(offset.x) > half.x or absf(offset.z) > half.y:
+				continue
+		elif planar > float(entry.get("radius", NarrativeScript3D.MIN_POINT_RADIUS_M)):
 			continue
 		_try_fire(narrative_id, entry, {"event": "point", "distance": planar})
 

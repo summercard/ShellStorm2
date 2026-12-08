@@ -413,6 +413,7 @@
         "docs/v0.1/design/远征墙高与场景资产路由规范.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-08_route_streaming.md",
         "docs/v0.1/development/2026-12-07_main_story_prologue_rebuild.md",
         "docs/v0.1/development/2026-11-30_expedition_doorway_camera.md",
         "docs/v0.1/development/2026-11-30_expedition00.md",
@@ -440,7 +441,7 @@
           "kind": "scene",
           "id": "verify_floor97_access",
           "suite": "core",
-          "requires": "Autoload 前隔离；使用真实手作附楼与原房间状态，分开核对实体编成、裂口穿越与内存续档。"
+          "requires": "Autoload 前隔离；使用正式手作附楼，核对固定编成、裂口及拐角两侧可见实体、真实交通门、折返导航、掉落和内存续档。可另用真实渲染器及 --capture-route-visibility 参数生成两处画面，不能用无头结果代签实渲。"
         },
         {
           "kind": "scene",
@@ -456,7 +457,8 @@
         {
           "kind": "scene",
           "id": "verify_expedition_level00_flow",
-          "suite": "core"
+          "suite": "core",
+          "requires": "普通无头13房专项保持；正式97F入口专项用户参数 --floor97-entry-flow，另加 --floor97-abort-after-victory 或 --floor97-loading-failure 验退出/读图故障，每次独立进程。Autoload前设置新 shellstorm-f97-* 用户数据根（Windows APPDATA/LOCALAPPDATA相同）与实际 SS_EXP00_EXPECT_USER_DIR；禁止正式档。"
         },
         {
           "kind": "scene",
@@ -581,8 +583,9 @@
     },
     {
       "feature_id": "WORLD-ENTRY",
-      "owner": "TowerDescent3D；地图清单GameDesignConfig，永久权限BaseManager",
+      "owner": "TowerDescent3D；出发交接ExpeditionDepartureService；地图清单GameDesignConfig，永久权限BaseManager",
       "design_docs": [
+        "docs/v0.1/design/远征关卡00设计.md",
         "docs/v0.1/design/主线剧情3.1至3.3与四钥匙设计.md",
         "docs/v0.1/05_技术施工_关卡生成与爬楼.md",
         "docs/v0.1/07_技术施工_基地设施.md",
@@ -593,6 +596,7 @@
         "docs/v0.1/design/关卡进入与冷启动预热设计.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-07_main_story_prologue_rebuild.md",
         "docs/v0.1/development/2026-09-18_level_teleport_entry_and_standalone_map.md",
         "docs/v0.1/development/2026-09-19_expedition_level01_buildout.md",
         "docs/v0.1/development/2026-09-29_expedition_hologram_city.md",
@@ -642,6 +646,11 @@
         },
         {
           "kind": "scene",
+          "id": "verify_expedition_level00_flow",
+          "requires": "--floor97-entry-flow；Autoload前隔离，真实97F末门候选、出发/读取页、最终首胜及安全返航；退出和读图失败通过独立用户参数验收，见远征00设计。"
+        },
+        {
+          "kind": "scene",
           "id": "verify_central_expedition_hologram_facility"
         },
         {
@@ -671,6 +680,7 @@
         "docs/v0.1/09_技术施工_存档结算与复活.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-08_route_streaming.md",
         "docs/v0.1/development/2026-09-23_p1_architecture_and_transaction_repair.md",
         "docs/v0.1/development/2026-09-23_hidden_tower_priority_adjudication.md",
         "docs/v0.1/development/2026-11-06_expedition01_no_key_chest_drops.md",
@@ -727,6 +737,7 @@
         "docs/v0.1/08_技术施工_剧情触发.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-08_route_streaming.md",
         "docs/v0.1/development/2026-09-23_p1_architecture_and_transaction_repair.md",
         "docs/v0.1/development/2026-09-23_feature_relationship_pull_alignment.md",
         "docs/v0.1/development/2026-09-23_new_save_handoff_and_scene_isolation.md",
@@ -858,6 +869,7 @@
         "docs/v0.1/design/胖子僵尸03运行配置.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-08_route_streaming.md",
         "docs/v0.1/development/CHANGELOG.md",
         "docs/v0.1/development/2026-11-30_interferer_blender.md",
         "docs/v0.1/development/2026-11-30_small_zombie_stationary_melee.md",
@@ -1108,9 +1120,11 @@
       "feature_id": "BASE-FACILITY",
       "owner": "BaseFacilityService",
       "design_docs": [
+        "docs/v0.1/design/远征全息城市交互设计.md",
         "docs/v0.1/07_技术施工_基地设施.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-07_main_story_prologue_rebuild.md",
         "docs/v0.1/development/history/07_基地设施_历史记录.md",
         "docs/v0.1/development/2026-10-19_workbench_facility_entry.md",
         "docs/v0.1/development/2026-11-04_monster_archive_and_spawn_isolation.md"
@@ -1119,6 +1133,14 @@
         {
           "kind": "scene",
           "id": "verify_base_facility_framework"
+        },
+        {
+          "kind": "scene",
+          "id": "verify_central_expedition_hologram_facility"
+        },
+        {
+          "kind": "scene",
+          "id": "verify_hologram_unlock"
         },
         {
           "kind": "scene",
@@ -1382,6 +1404,7 @@
         "docs/v0.1/09_技术施工_存档结算与复活.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-08_route_streaming.md",
         "docs/v0.1/development/2026-09-12_e03_extraction_points_transaction.md",
         "docs/v0.1/development/2026-09-24_design_contract_backfill.md",
         "docs/v0.1/development/2026-11-10_main_story_031_033.md"
@@ -1427,6 +1450,7 @@
         "docs/v0.1/09_技术施工_存档结算与复活.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-07_main_story_prologue_rebuild.md",
         "docs/v0.1/development/2026-11-16_expedition01_combat_feel.md",
         "docs/v0.1/development/2026-09-12_save_reentry_spawn_policy.md",
         "docs/v0.1/development/2026-09-23_p1_architecture_and_transaction_repair.md",
@@ -1550,7 +1574,7 @@
           "kind": "scene",
           "id": "verify_main_story_prologue",
           "suite": "core",
-          "requires": "Autoload 前隔离；正式复位、真实导演与实体；无头不解码 OGV，不代签镜头。"
+          "requires": "Autoload 前隔离；正式复位、真实导演与实体，普通移动 action 实走床前→西北梯脚→东门；P2/P3世界高度、Basis/FOV/景深、64个原踏步发光面、实体拾取/正面步行、P4门前矩形负控；中止专项 --abort-at-p2 / --abort-at-p3 独立进程。无头不解码 OGV；真实帧以 --base-only 和隔离 SS2_PROLOGUE_CAPTURE_DIR 验收。"
         },
         {
           "kind": "scene",
@@ -1837,6 +1861,8 @@
         "docs/v0.1/design/UI风格规范_棱镜线框.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-08_character_talent_prism.md",
+        "docs/v0.1/development/2026-12-08_character_talent_ui.md",
         "docs/v0.1/development/2026-12-07_weapon_talent_interface.md",
         "docs/v0.1/development/2026-12-07_weapon_gdd_followup.md",
         "docs/v0.1/development/2026-12-07_weapon_fate_talent_tree.md",
@@ -2092,6 +2118,7 @@
         "docs/v0.1/11_测试与发布.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-08_route_streaming.md",
         "docs/v0.1/development/history/13_性能优化与热管理_历史记录.md",
         "docs/v0.1/development/2026-11-08_expedition03_frame_budget.md",
         "docs/v0.1/development/2026-11-25_performance_baseline_preflight.md",
@@ -2502,6 +2529,8 @@
         "docs/v0.1/design/经验与天赋系统设计.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-08_character_talent_prism.md",
+        "docs/v0.1/development/2026-12-08_character_talent_ui.md",
         "docs/v0.1/development/2026-12-07_progression_completion.md",
         "docs/v0.1/development/CHANGELOG.md"
       ],

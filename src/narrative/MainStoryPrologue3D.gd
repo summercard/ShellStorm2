@@ -5,7 +5,7 @@ extends Node
 ## 分工：时间轴与台词在 `data/narrative/nar_main_00*.json`，本类只做**时间轴做不到的事**：
 ##   · 把玩家放到电脑椅上、坐下、椅子转、起身（玩法状态与座位归属）；
 ##   · 面罩屏幕上的开场影片、熄屏/上电、表情；
-##   · 开场四个灯位的次序（灯光 Owner 持有短时表现覆盖，不修改墙面开关）；
+##   · 四个开场通道控制五个真实场景灯（灯光 Owner 持有短时表现覆盖，不修改墙面开关）；
 ##   · 绿苔的站定/朝向/挥手；
 ##   · 98F 门厅那台伪装电视的开机与三只小僵尸的转向。
 ##
@@ -56,16 +56,14 @@ void fragment() {
 }
 """
 
-## 床头与紫灯复用作者灯；只有工位和楼梯需要额外的临时局部补光。
+## 通道只发给现有 BaseFixtureGlow3D；具体的五个原生灯节点由它认领。
 const OPENING_LIGHTS: Array[String] = ["workstation", "bedside", "purple", "stair"]
-const FILL_LIGHTS := {
-	"workstation": {"color": Color(0.62, 0.80, 1.0), "energy": 1.1, "range": 5.5},
-	"stair": {"color": Color(0.55, 0.80, 1.0), "energy": 0.38, "range": 9.0},
-}
 const OPENING_MARKERS := {
-	"prologue_loft_window": "99FPrologueLoftWindow",
+	"prologue_bed_front": "99FPrologueBedFront",
 	"prologue_stair_landing": "99FPrologueStairLanding",
 	"prologue_stair_look": "99FPrologueStairLight",
+	"prologue_green_stand": "99FPrologueGreenStand",
+	"prologue_gun_turn": "99FPrologueGunTurn",
 	"prologue_weapon": "99FPrologueStarterPickup",
 }
 
@@ -93,7 +91,9 @@ var _intro_hud: CanvasLayer = null
 var _intro_hud_was_visible := false
 var _power_tween: Tween = null
 var _glass_tween: Tween = null
-var _spare_lights: Dictionary = {}
+var _screen_dim_layer: CanvasLayer = null
+var _screen_dim: ColorRect = null
+var _screen_dim_tween: Tween = null
 var _chair_tween: Tween = null
 var _seated := false
 var _stand_position := Vector3.INF
@@ -102,6 +102,7 @@ var _intro_complete := false
 var _green_held := false
 var _waiting_for_walk := false
 var _starter_confirmed := false
+var _starter_reveal_release := Callable()
 var _ambush_turned := false
 var _ambush_origins: Dictionary = {}
 var _ambush_elapsed := 0.0
@@ -157,6 +158,7 @@ func is_intro_complete() -> bool:
 
 
 func _exit_tree() -> void:
+	_release_starter_reveal()
 	_restore_intro()
 	apply_opening_light_stage(-1)
 	_green_release()
@@ -176,6 +178,7 @@ func finish_stage(id: String, committed: bool) -> void:
 			if not committed:
 				_green_release()
 		TALK_ID:
+			_release_starter_reveal()
 			_green_release()
 			_starter_confirmed = false
 		FAREWELL_ID:
@@ -250,6 +253,8 @@ func call_instruction(action: String, params: Dictionary) -> Dictionary:
 			return set_mask_movie(bool(params.get("on", true)))
 		"mask_reveal":
 			return reveal_mask_movie()
+		"screen_dim":
+			return set_screen_dim(float(params.get("alpha", 0.0)), float(params.get("duration", 0.0)))
 		"mask_power":
 			return set_mask_power(bool(params.get("on", true)), float(params.get("duration", 0.5)))
 		"mask_glass":
@@ -268,11 +273,15 @@ func call_instruction(action: String, params: Dictionary) -> Dictionary:
 			return green_face_player()
 		"confirm_green_meet":
 			var player := _player()
+			var green := _resolve_npc()
 			var point: Variant = resolve_anchor("prologue_green_meet")
-			if player == null or not (point is Vector3):
-				return _failed("prologue.confirm_green_meet：会面位置不可用。")
+			var stand: Variant = resolve_anchor("prologue_green_stand")
+			if player == null or green == null or not (point is Vector3) or not (stand is Vector3):
+				return _failed("prologue.confirm_green_meet：会面演员或位置不可用。")
+			if green.global_position.distance_to(stand as Vector3) > 0.15:
+				return _failed("prologue.confirm_green_meet：绿苔不在 P2 的紫灯下站位。")
 			var gap := player.global_position - (point as Vector3)
-			return _ok() if Vector2(gap.x, gap.z).length() <= 0.4 else _failed("prologue.confirm_green_meet：主角未抵达绿苔面前。")
+			return _ok() if Vector2(gap.x, gap.z).length() <= 0.4 and absf(gap.y) <= 0.35 else _failed("prologue.confirm_green_meet：主角未抵达绿苔面前。")
 		"green_wave":
 			return green_wave()
 		"green_release":
@@ -281,6 +290,8 @@ func call_instruction(action: String, params: Dictionary) -> Dictionary:
 		"wait_for_walk":
 			_waiting_for_walk = true
 			return _ok()
+		"reveal_starter_pickup":
+			return reveal_starter_pickup()
 		"confirm_starter_weapon":
 			return confirm_starter_weapon()
 		"accept_task":
@@ -311,18 +322,27 @@ func resolve_anchor(anchor_id: String) -> Variant:
 			return _mask_view_point(0.48, 0.015)
 		"mask_pullback":
 			return _mask_view_point(0.93, 0.10)
-		"prologue_loft_window", "prologue_stair_landing", "prologue_stair_look", "prologue_weapon":
+		"prologue_bed_front", "prologue_stair_landing", "prologue_stair_look", "prologue_green_stand", "prologue_gun_turn", "prologue_weapon":
 			var marker := _find_in_art(OPENING_MARKERS[anchor_id]) as Marker3D
 			return marker.global_position if is_instance_valid(marker) else null
-		"prologue_green_meet":
-			var spot: Variant = _host.call("get_main_story_anchor", "base_npc_standby") if is_instance_valid(_host) and _host.has_method("get_main_story_anchor") else null
+		"prologue_green_meet", "prologue_green_view":
+			var spot: Variant = resolve_anchor("prologue_green_stand")
 			var room := _resolve_room(FACILITY_ROOM_ID)
 			if room == null or not (spot is Vector3):
 				return null
+			if anchor_id == "prologue_green_view":
+				return (spot as Vector3) + Vector3.UP * 0.8
 			return (spot as Vector3) + room.global_basis.z.normalized() * 1.6
-		"prologue_weapon_view":
-			var marker := _find_in_art(OPENING_MARKERS["prologue_weapon"]) as Marker3D
-			return marker.to_global(Vector3(-2.2, 1.85, 2.8)) if is_instance_valid(marker) else null
+		"prologue_east_gate":
+			var room := _resolve_room(FACILITY_ROOM_ID) as DungeonRoom3D
+			if not is_instance_valid(room):
+				return null
+			var door := room.get_door_node("east")
+			if not is_instance_valid(door):
+				return null
+			var local := room.to_local(door.global_position)
+			# 门前红框只覆盖实际门洞和内侧最后两米，不再提前在中央通道触发。
+			return room.to_global(Vector3(local.x - 1.35, 0.05, local.z))
 		"lobby_zombies":
 			return _lobby_center(_lobby_zombie_nodes(), 1.0)
 		"lobby_zombie_view":
@@ -383,6 +403,7 @@ func _restore_intro() -> void:
 	stand_player()
 	_stop_mask_movie()
 	_restore_mask_state()
+	_clear_screen_dim()
 	_restore_intro_hud()
 
 
@@ -390,6 +411,42 @@ func _restore_intro_hud() -> void:
 	if is_instance_valid(_intro_hud):
 		_intro_hud.visible = _intro_hud_was_visible
 	_intro_hud = null
+
+
+## P1 专用过渡：同一段影片仍在解码，黑幕只遮住全屏与曲面的机位切换。
+## 独立于影片载体，所以 mask_reveal 隐藏影片层后仍能安全淡出。
+func set_screen_dim(alpha: float, duration: float) -> Dictionary:
+	if not is_instance_valid(_screen_dim):
+		_screen_dim_layer = CanvasLayer.new()
+		_screen_dim_layer.name = "PrologueTransition"
+		_screen_dim_layer.layer = 101
+		add_child(_screen_dim_layer)
+		_screen_dim = ColorRect.new()
+		_screen_dim.name = "BlackVeil"
+		_screen_dim.color = Color(0.0, 0.0, 0.0, 0.0)
+		_screen_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_screen_dim_layer.add_child(_screen_dim)
+		_screen_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if _screen_dim_tween != null and _screen_dim_tween.is_valid():
+		_screen_dim_tween.kill()
+	var target := clampf(alpha, 0.0, 1.0)
+	if duration <= 0.0:
+		_screen_dim.color.a = target
+	else:
+		_screen_dim_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_screen_dim_tween.tween_property(_screen_dim, "color:a", target, duration)
+	return _ok(_clear_screen_dim)
+
+
+func _clear_screen_dim() -> void:
+	if _screen_dim_tween != null and _screen_dim_tween.is_valid():
+		_screen_dim_tween.kill()
+	_screen_dim_tween = null
+	if is_instance_valid(_screen_dim_layer):
+		_screen_dim_layer.hide()
+		_screen_dim_layer.queue_free()
+	_screen_dim_layer = null
+	_screen_dim = null
 
 
 # -------------------------------------------------------------------------
@@ -617,6 +674,11 @@ func apply_opening_light_stage(stage: int) -> void:
 		for name_key in OPENING_LIGHTS:
 			_opening_light_selection[name_key] = true
 	_refresh_opening_lights()
+	# P2 与 P3 共用同一实体站位；从 P2 已完成的存档回来时同样恢复。
+	if stage == 2:
+		green_standby()
+	else:
+		_green_release()
 
 
 func set_spare_light(target: String, on: bool) -> Dictionary:
@@ -635,34 +697,6 @@ func _refresh_opening_lights() -> void:
 	var room := _room as DungeonRoom3D
 	if is_instance_valid(room):
 		room.set_facility_opening_lighting(_opening_light_held, _opening_light_selection)
-	for target: String in FILL_LIGHTS:
-		var light := _spare_lights.get(target) as OmniLight3D
-		if not _opening_light_held or not bool(_opening_light_selection.get(target, false)):
-			if is_instance_valid(light):
-				light.hide()
-				light.queue_free()
-			_spare_lights.erase(target)
-			continue
-		if is_instance_valid(light) or not is_instance_valid(_art) or not _art.is_inside_tree():
-			continue
-		var preset: Dictionary = FILL_LIGHTS[target]
-		light = OmniLight3D.new()
-		light.name = "PrologueLight_%s" % target
-		light.light_color = preset["color"]
-		light.light_energy = preset["energy"]
-		light.omni_range = preset["range"]
-		light.shadow_enabled = false
-		_art.add_child(light)
-		if target == "workstation" and is_instance_valid(_chair):
-			light.global_position = _chair.to_global(Vector3(-0.95, 1.8, 0.9))
-		elif target == "stair":
-			var marker := _find_in_art(OPENING_MARKERS["prologue_stair_look"]) as Marker3D
-			if is_instance_valid(marker):
-				light.global_position = marker.global_position
-			else:
-				light.queue_free()
-				continue
-		_spare_lights[target] = light
 
 
 # -------------------------------------------------------------------------
@@ -673,12 +707,12 @@ func green_standby() -> Dictionary:
 	var green := _resolve_npc() as NpcCharacter3D
 	if green == null:
 		return _optional("prologue.green_standby：找不到绿苔。")
-	var spot: Variant = _host.call("get_main_story_anchor", "base_npc_standby") if _host.has_method("get_main_story_anchor") else null
+	var spot: Variant = resolve_anchor("prologue_green_stand")
 	if not (spot is Vector3):
-		return _optional("prologue.green_standby：缺少迎宾锚点。")
+		return _optional("prologue.green_standby：缺少紫灯下正式站位。")
 	var player := _player()
-	if not _green_held:
-		green.begin_scripted_appearance(spot, player.global_position if player != null else _facility_center())
+	if not _green_held or not green.is_scripted_appearance() or green.global_position.distance_to(spot as Vector3) > 0.15:
+		green.begin_scripted_appearance(spot as Vector3, player.global_position if player != null else _facility_center())
 		_green_held = true
 	return _ok()
 
@@ -816,8 +850,45 @@ func has_starter_weapon() -> bool:
 	return str(player.get_equipped_weapon_item_for_slot(0).get("weapon_content_id", "")) == STARTER_ID
 
 
+## 只展示已由既有奖励事务生成或恢复的那一个剧情道具，不赋予拾取或装备权限。
+func reveal_starter_pickup() -> Dictionary:
+	_release_starter_reveal()
+	var room := _resolve_room(FACILITY_ROOM_ID)
+	var player := _player()
+	var anchor: Variant = resolve_anchor("prologue_weapon")
+	if not is_instance_valid(room) or not is_instance_valid(player) or not (anchor is Vector3):
+		return _optional("prologue.reveal_starter_pickup：场景锚点不可用。")
+	var candidates: Array[GroundLootPickup3D] = []
+	for value in get_tree().get_nodes_in_group("ground_loot_3d"):
+		var pickup := value as GroundLootPickup3D
+		if not is_instance_valid(pickup) or not room.is_ancestor_of(pickup) or pickup.is_pickup_accepted():
+			continue
+		if not bool(pickup.item_data.get("narrative_auto_equip", false)) or str(pickup.item_data.get("weapon_content_id", pickup.item_data.get("id", ""))) != STARTER_ID:
+			continue
+		var gap := pickup.global_position - (anchor as Vector3)
+		if Vector2(gap.x, gap.z).length() <= 0.5 and absf(gap.y) <= 0.35:
+			candidates.append(pickup)
+	if candidates.size() != 1:
+		if candidates.is_empty() and has_starter_weapon():
+			return _ok() # 已拾取续档不复制展示物。
+		return _optional("prologue.reveal_starter_pickup：未找到唯一的剧情地面道具。")
+	var vision := player.find_child("PlayerVision3D", false, false)
+	if not is_instance_valid(vision) or not vision.has_method("reveal_narrative_pickup") or not bool(vision.call("reveal_narrative_pickup", candidates[0])):
+		return _optional("prologue.reveal_starter_pickup：视野表现接口不可用。")
+	_starter_reveal_release = Callable(vision, "release_narrative_pickup_reveal").bind(candidates[0].get_instance_id())
+	return _ok(_release_starter_reveal)
+
+
+func _release_starter_reveal() -> void:
+	var restore := _starter_reveal_release
+	_starter_reveal_release = Callable()
+	if restore.is_valid():
+		restore.call()
+
+
 func confirm_starter_weapon() -> Dictionary:
 	_starter_confirmed = has_starter_weapon()
+	_release_starter_reveal()
 	return _ok() if _starter_confirmed else _failed("prologue.confirm_starter_weapon：主枪尚未拾取豌豆手枪。")
 
 
@@ -835,8 +906,11 @@ func _resolve_art() -> Node3D:
 
 
 func _find_in_art(node_name: String) -> Node3D:
-	if _art == null or node_name.is_empty():
+	if not is_instance_valid(_art) or node_name.is_empty():
 		return null
+	var exact := _art.find_child(node_name, true, false) as Node3D
+	if is_instance_valid(exact):
+		return exact
 	for value in _art.find_children("*%s*" % node_name, "Node3D", true, false):
 		var node := value as Node3D
 		if node != null:

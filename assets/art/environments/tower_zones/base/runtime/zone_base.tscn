@@ -182,14 +182,25 @@ omni_range = 10.0
 transform = Transform3D(-1, 0, -3.2584137e-07, 0, 1, 0, 3.2584137e-07, 0, -1, 9, 0, 11.6)
 metadata/bridge_id = "elevator_99f"
 
-[node name="99FPrologueLoftWindow" type="Marker3D" parent="玩法锚点_只移动不删除"]
-position = Vector3(3.2, 6.02, -13.8)
+[node name="99FPrologueBedFront" type="Marker3D" parent="玩法锚点_只移动不删除"]
+position = Vector3(3.15, 6.02, -8.15)
+metadata/usage = "P2 床前必经通道矩形中心；尺寸由 nar_main_001_green_call.json 的 point_size_xz 持有"
 
 [node name="99FPrologueStairLanding" type="Marker3D" parent="玩法锚点_只移动不删除"]
-position = Vector3(-13.8, 0.05, -5.55)
+position = Vector3(-13.1, 0.05, -5.65)
+metadata/usage = "P3 下完西北 L 梯的地面出口；覆盖转入一楼的两侧走向"
 
 [node name="99FPrologueStairLight" type="Marker3D" parent="玩法锚点_只移动不删除"]
 position = Vector3(-13.3, 2.9, -7.0)
+metadata/usage = "仅楼梯提示镜头锚点，不生成灯具"
+
+[node name="99FPrologueGreenStand" type="Marker3D" parent="玩法锚点_只移动不删除"]
+position = Vector3(-9.35, 0.05, -8.3)
+metadata/usage = "P2 绿苔及 P3 同一会面站位：西北紫色轮廓灯下，不替换日常 NPC 迎宾点"
+
+[node name="99FPrologueGunTurn" type="Marker3D" parent="玩法锚点_只移动不删除"]
+position = Vector3(-7.5, 0.05, -1.0)
+metadata/usage = "P3 紫灯下至情报室拾枪的净空转折点"
 
 [node name="99FPrologueStarterPickup" type="Marker3D" parent="玩法锚点_只移动不删除"]
 position = Vector3(2.45, 0.05, -1.735)

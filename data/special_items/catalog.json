@@ -74,6 +74,48 @@
       ]
     },
     {
+      "id": "special_emergency_screen",
+      "name": "应急护幕",
+      "description": "启动4秒角色保护状态，合格敌方游戏伤害减半。",
+      "type": "special_skill",
+      "subtype": "emergency_screen",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "rarity": "rare",
+      "max_uses": 1,
+      "cooldown": 1.0,
+      "duration": 4.0,
+      "guard_multiplier": 0.5
+    },
+    {
+      "id": "special_cryo_pulse",
+      "name": "冷凝脉冲",
+      "description": "使当前房内可见的合格普通单位减速2.5秒，不造成伤害。",
+      "type": "special_skill",
+      "subtype": "cryo_pulse",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "rarity": "rare",
+      "max_uses": 1,
+      "cooldown": 1.0,
+      "duration": 2.5,
+      "move_multiplier": 0.6
+    },
+    {
+      "id": "special_scan_beacon",
+      "name": "扫描信标",
+      "description": "启动8秒临时扫描状态，视野距离增加6米并保留遮挡。",
+      "type": "special_skill",
+      "subtype": "scan_beacon",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "rarity": "rare",
+      "max_uses": 1,
+      "cooldown": 1.0,
+      "duration": 8.0,
+      "range_bonus": 6.0
+    },
+    {
       "id": "special_talent_blast",
       "name": "裂爆手雷",
       "description": "落地爆炸，覆盖更大的范围。",

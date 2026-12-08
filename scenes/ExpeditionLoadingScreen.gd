@@ -898,7 +898,14 @@ func _build_legacy_readout(root: Control) -> void:
 
 	var breadcrumb := Label.new()
 	breadcrumb.name = "Breadcrumb"
-	breadcrumb.text = "%s  →  %s" % ["塔3天台" if str(BaseManager.get_active_run_checkpoint().get(ExpeditionEntryContext.SOURCE_KEY, "")) == ExpeditionEntryContext.TOWER03 else "远征情报室", _destination_display_name()]
+	var source := str(BaseManager.get_active_run_checkpoint().get(ExpeditionEntryContext.SOURCE_KEY, ""))
+	var source_name := "远征情报室"
+	match source:
+		ExpeditionEntryContext.TOWER03:
+			source_name = "塔3天台"
+		ExpeditionEntryContext.FLOOR97:
+			source_name = "97F北向长廊"
+	breadcrumb.text = "%s  →  %s" % [source_name, _destination_display_name()]
 	breadcrumb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	center.add_child(breadcrumb)
 

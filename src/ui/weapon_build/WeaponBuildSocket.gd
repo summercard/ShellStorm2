@@ -61,7 +61,7 @@ func configure(index: int, entry: Dictionary, card: FateCard, is_pending: bool, 
 	_art.add_child(_totem)
 	_totem.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var stat := str(card.effect.get("weapon_talent_stat", "")) if card != null else ""
-	var mark := str(WeaponTalentTree.STAT_GLYPHS.get(stat, card.orientation_symbol())) if occupied and card != null else ("+" if next_slot else "·")
+	var mark := str(WeaponTalentTree.LEGACY_STAT_GLYPHS.get(stat, card.orientation_symbol())) if occupied and card != null else ("+" if next_slot else "·")
 	var ink := Color("ff6159")
 	_totem.call("set_mark", mark, ink, not occupied, occupied)
 	_totem.call("set_accent", ink)

@@ -190,6 +190,8 @@ var _last_damage_amount := 0
 var _last_hit_direction := Vector3.ZERO
 var _last_damage_source_snapshot: Dictionary = {}
 var _last_damage_source_at_msec := 0
+var _character_guard_remaining := 0.0
+var _character_guard_multiplier := 1.0
 var _death_animation_progress := 0.0
 var _death_animation_finished_emitted := false
 var _invincible_remaining := 0.0
@@ -197,6 +199,10 @@ var _invincible_remaining := 0.0
 ## 此时玩家输入被锁、站着挨打，若被拖死就会在「已结算」之上再叠一次死亡，
 ## 或者被作废后以 hp=0 卡在原地。由 _update_invincibility 保活，不走倒计时。
 var _post_settlement_invulnerable := false
+# A scene departure can still fail and return control. Keep its reversible
+# protection separate from the already committed settlement hold.
+var _departure_invulnerability_held := false
+var _departure_invincible_before := false
 var _state_machine: StateMachine = null
 var expression_system: CharacterExpressionSystem
 var _expression_state_adapter: PlayerExpressionStateAdapter
@@ -760,6 +766,7 @@ func is_melee_hit_stopped() -> bool:
 
 func _physics_process(delta: float) -> void:
 	_talent_clock += delta
+	_character_guard_remaining = maxf(0.0, _character_guard_remaining - delta)
 	_seat_exit_push_suppression = maxf(0.0, _seat_exit_push_suppression - delta)
 	_update_invincibility(delta)
 	if _tick_mimic_capture(delta):
@@ -1158,7 +1165,9 @@ func begin_narrative_walk(target: Vector3, duration: float, speed: float) -> boo
 	_narrative_walk_target = target
 	_narrative_walk_remaining = maxf(0.1, duration)
 	_narrative_walk_speed = clampf(speed, 0.1, get_move_speed())
-	_set_presentation_state("moving")
+	var offset := (target - global_position).slide(Vector3.UP)
+	if offset.length() > 0.12:
+		aim_yaw = atan2(-offset.x, -offset.z)
 	return true
 
 
@@ -1182,6 +1191,17 @@ func tick_narrative_walk(delta: float) -> bool:
 	var direction := offset.normalized()
 	last_move_direction = direction
 	aim_yaw = atan2(-direction.x, -direction.z)
+	# 真实角色模型仍在平滑转身时先站定，避免八向动画在转角选择横移或倒走。
+	# 用显示前轴而非仅 aim_yaw 作为对齐事实；全程使用原来的角色动作和碰撞。
+	if is_instance_valid(avatar) and is_instance_valid(avatar.visual_root):
+		var forward := (-avatar.visual_root.global_basis.z).slide(Vector3.UP).normalized()
+		if forward.dot(direction) < cos(deg_to_rad(15.0)):
+			if _presentation_state != "locked":
+				_set_presentation_state("locked")
+			move_grounded(Vector3.ZERO, delta, false)
+			return true
+	if _presentation_state != "moving":
+		_set_presentation_state("moving")
 	move_grounded(direction * minf(_narrative_walk_speed, offset.length() / maxf(delta, 0.001)), delta, false)
 	return true
 
@@ -1746,6 +1766,8 @@ func take_damage(amount: int, _critical := false, hit_direction := Vector3.ZERO,
 	var absorbed := 0 if fate_health_loss or wall_crushed else mini(_last_damage_amount, int(_character_fate["shield"]))
 	_character_fate["shield"] = int(_character_fate["shield"]) - absorbed
 	_last_damage_amount -= absorbed
+	if hostile and _character_guard_remaining > 0.0 and _last_damage_amount > 0:
+		_last_damage_amount = roundi(float(_last_damage_amount) * _character_guard_multiplier)
 	var actual_damage := mini(current_hp, _last_damage_amount)
 	if hostile and actual_damage > 0:
 		_talent_last_hit = _talent_clock
@@ -1791,6 +1813,7 @@ func take_damage(amount: int, _critical := false, hit_direction := Vector3.ZERO,
 	is_invincible = true
 	_invincible_remaining = INVINCIBLE_DURATION
 	if current_hp <= 0:
+		clear_character_ability_states()
 		_clear_electric_root()
 		if weapon != null:
 			weapon.cancel_reload()
@@ -3224,6 +3247,8 @@ func commit_fate_weapon_upgrade(card: FateCard, staged_tree: WeaponAssemblyTree,
 	if instance == null or staged_tree == null or staged_tree.root == null:
 		return {"success": false, "reason": "枪械事务目标无效"}
 	var before := instance.assembly_snapshot.duplicate(true)
+	var previous_ammo := instance.current_ammo
+	var previous_reserve := instance.reserve_ammo
 	var talent_before := instance.get_fate_talent()
 	var result := instance.append_fate_upgrade(card, transaction_id)
 	if not bool(result.get("success", false)):
@@ -3232,6 +3257,8 @@ func commit_fate_weapon_upgrade(card: FateCard, staged_tree: WeaponAssemblyTree,
 	if not _refresh_weapon_slot_after_instance_change(active_weapon_slot, instance):
 		instance.fate_upgrades.pop_back()
 		instance.assembly_snapshot = before
+		instance.current_ammo = previous_ammo
+		instance.reserve_ammo = previous_reserve
 		if instance.uses_fate_talents():
 			instance.fate_talent = talent_before
 		return {"success": false, "reason": "枪械事务投影失败"}
@@ -3788,11 +3815,24 @@ func _update_invincibility(delta: float) -> void:
 	if not is_invincible:
 		return
 	# 结算后保护不参与倒计时：撤离/阵亡已定，返航窗口内不能再被伤害改变结局。
-	if _post_settlement_invulnerable:
+	if _post_settlement_invulnerable or _departure_invulnerability_held:
 		return
 	_invincible_remaining = maxf(0.0, _invincible_remaining - delta)
 	if _invincible_remaining <= 0.0 and not is_dashing:
 		is_invincible = false
+
+
+## 场景交接的黑幕期间冻结已有保护倒计时；失败时归还原状态，不能留下永久无敌。
+func set_departure_invulnerability(held: bool) -> void:
+	if held == _departure_invulnerability_held:
+		return
+	_departure_invulnerability_held = held
+	if held:
+		_departure_invincible_before = is_invincible
+		is_invincible = true
+	else:
+		is_invincible = _departure_invincible_before or _post_settlement_invulnerable or is_dashing or _invincible_remaining > 0.0
+		_departure_invincible_before = false
 
 
 ## 行动结算已提交、场景尚未切换或复位完成时调用：屏蔽返航窗口内的伤害。
@@ -4052,6 +4092,26 @@ func _init_melee_combat() -> void:
 	melee_combat.action_changed.connect(_on_melee_action_changed)
 	melee_combat.hit_resolved.connect(_on_melee_hit_resolved)
 
+
+func apply_character_ability(skill_id: String, definition: Dictionary) -> Dictionary:
+	match skill_id:
+		SpecialItemCatalog.CHARACTER_EMERGENCY_SCREEN:
+			_character_guard_remaining = float(definition.duration)
+			_character_guard_multiplier = float(definition.guard_multiplier)
+			return {"success": true}
+		SpecialItemCatalog.CHARACTER_SCAN_BEACON:
+			var vision := get_node_or_null("PlayerVision3D") as PlayerVision3D
+			if vision == null:
+				return {"success": false, "reason": "vision_unavailable"}
+			return vision.apply_scan_beacon(float(definition.range_bonus), float(definition.duration))
+	return {"success": false, "reason": "unsupported_character_ability"}
+
+func clear_character_ability_states() -> void:
+	_character_guard_remaining = 0.0
+	_character_guard_multiplier = 1.0
+	var vision := get_node_or_null("PlayerVision3D") as PlayerVision3D
+	if vision != null:
+		vision.clear_scan_beacon()
 
 ## SPECIAL-ITEMS owns its state in a separate child; the player supplies aim/locks.
 func get_special_item_controller() -> SpecialItemController3D:

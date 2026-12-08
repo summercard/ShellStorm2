@@ -4,6 +4,25 @@ extends RefCounted
 
 const FacilityCatalog = preload("res://src/base/BaseFacilityCatalog.gd")
 const EnergyService = preload("res://src/base/BaseEnergyService.gd")
+const StoryProgress = preload("res://src/narrative/MainStoryProgress.gd")
+
+
+## 首战永久事实来自原 boss_defeated 字段。老档已领/安装数据库首把钥匙也证明了最终胜利，
+## 不以总击杀、撤离次数、教程结束或普通地图权限推断首战已完成。
+static func is_mission_operations_unlocked(data: BaseData) -> bool:
+	return data != null and (data.boss_defeated or StoryProgress.key_state(data.main_story, StoryProgress.KEY_RARE_EARTH) != StoryProgress.STATE_NOT_ACQUIRED)
+
+
+## 00 与原数据库主线的最终首领房记录；第一阶段切换不会登记 boss_defeated。
+## 只有关卡目录明确授权的地图能产出此永久事实，测试99和普通房间清理不能开情报室。
+static func checkpoint_proves_first_boss(snapshot: Dictionary) -> bool:
+	if not RunPersistenceService.supports_runtime_snapshot(snapshot) or str(snapshot.get("scope", "")) != "combat":
+		return false
+	var level := GameDesignConfig.expedition_level(str(snapshot.get("runtime_map_id", "")))
+	if not bool(level.get("unlocks_mission_operations_on_boss_victory", false)):
+		return false
+	var boss := RunPersistenceService.read_segment_runtime_state(snapshot).get("boss", {}) as Dictionary
+	return bool(boss.get("boss_defeated", false)) and bool(boss.get("cleared", false))
 
 
 static func get_snapshot(facility_id: String, data: BaseData) -> Dictionary:
@@ -35,7 +54,12 @@ static func get_snapshot(facility_id: String, data: BaseData) -> Dictionary:
 
 	match facility_id:
 		"mission_operations":
-			snapshot["summary"] = "中央全息平台 · 1张独立肉鸽地图"
+			snapshot["summary"] = "中央全息平台 · 远征情报"
+			if not is_mission_operations_unlocked(data):
+				snapshot["available"] = false
+				snapshot["availability_reason"] = "远征情报室已锁定 · 击败首个Boss后开启"
+				snapshot["summary"] = "尚未完成首次首领挑战"
+				snapshot["attention"] = true
 		"training_range":
 			snapshot["summary"] = "全武器测试 · 不保存"
 		"weapon_workshop":

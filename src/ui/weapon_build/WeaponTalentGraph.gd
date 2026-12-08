@@ -188,61 +188,42 @@ func configure(snapshot: Dictionary, weapon_item: Dictionary) -> void:
 		_progress.text = ""
 		show_message("该枪械的成长记录需要兼容版本")
 	else:
-		var current: Array = []
-		for record: Dictionary in records:
-			if (record.get("effect_params_snapshot", {}) as Dictionary).has("weapon_talent_stat"):
-				current.append(record)
-			else:
-				_add_legacy_card(record)
-		if str(state.form).is_empty():
-			_show_form_choices()
-		else:
-			_show_route(state, current)
+		# Pre-tree imprints precede the counted sequence on the same instance.
+		var counted_start := maxi(0, records.size() - int(state.card_count))
+		for index in range(counted_start):
+			_add_legacy_card(records[index])
+		_show_route(state, records.slice(counted_start))
 	_canvas.custom_minimum_size = Vector2(maxf(0, _track_width + 32), TRACK_HEIGHT)
 	_track.size = _canvas.custom_minimum_size
 	_track.queue_redraw()
 	call_deferred("_scroll_to_progress")
 
 
-func _show_form_choices() -> void:
-	_progress.text = "选择开局形态"
-	var source := Vector2(0.0, CENTER_Y)
-	for index in WeaponTalentTree.FORM_IDS.size():
-		var id: String = WeaponTalentTree.FORM_IDS[index]
-		var info := WeaponTalentTree.form_info(id)
-		info.id = id
-		info.preview = ["split", "charge", "wing"][index]
-		var accent := Color.from_string(str(info.ink), ROOT_INK)
-		var at := Vector2(FIRST_CARD_X + 124, CENTER_Y + (index - 1) * LANE_PITCH * 1.46)
-		_link(source, at, accent, true)
-		_tile(_track, at, info, 54, accent, TILE.State.CHOICE)
-		var name_label := _label(_track, 14, accent.lerp(Color.WHITE, 0.35))
-		name_label.text = str(info.name)
-		name_label.position = at + Vector2(38, -10)
-		_track_width = maxf(_track_width, at.x + 136.0)
-
-
 func _show_route(state: Dictionary, records: Array) -> void:
 	var form := str(state.form)
 	var form_info := WeaponTalentTree.form_info(form)
-	var ink := Color.from_string(str(form_info.ink), ROOT_INK)
+	var ink := Color.from_string(str(form_info.get("ink", "")), ROOT_INK)
 	var learned: Array = state.nodes
 	var count := int(state.card_count)
 	var available := WeaponTalentTree.choices(state)
-	_progress.text = "%s    %d / %d" % [form_info.name, count, WeaponTalentTree.PER_TIER * WeaponTalentTree.TIERS] if learned.size() < WeaponTalentTree.TIERS else "%s    %d 张" % [form_info.name, count]
+	var decisions := WeaponTalentTree.decision_count(state)
+	var can_add := WeaponTalentTree.can_add_card(state)
+	var route_name := str(form_info.get("name", "初始"))
+	if form.is_empty() and not available.is_empty():
+		route_name = "选择形态"
+	var graduated := decisions == WeaponTalentTree.TOTAL_CHOICES and count >= WeaponTalentTree.TOTAL_CARDS
+	_progress.text = "%s    %d 张" % [route_name, count] if graduated else "%s    %d / %d" % [route_name, count, WeaponTalentTree.TOTAL_CARDS]
 	var previous := Vector2(0.0, CENTER_Y)
 	var first_x := FIRST_CARD_X
-	var shown_stages := mini(learned.size() + 1, WeaponTalentTree.TIERS)
-	for tier in range(1, shown_stages + 1):
-		# Keep the five sockets on one baseline. An outer exit bends back only
-		# when needed to fit the next symmetric junction inside the viewport.
+	for tier in range(mini(decisions + 1, WeaponTalentTree.TOTAL_CHOICES)):
+		# Keep every group on one baseline, including the first five sockets.
 		var y := clampf(previous.y, CENTER_Y - LANE_PITCH, CENTER_Y + LANE_PITCH)
-		var offset := (tier - 1) * WeaponTalentTree.PER_TIER
+		var offset := tier * WeaponTalentTree.PER_TIER
 		for index in WeaponTalentTree.PER_TIER:
 			var at := Vector2(first_x + index * CARD_PITCH, y)
 			var card_index := offset + index
 			var mode := TILE.State.INSTALLED if card_index < count else TILE.State.LOCKED
-			if card_index == count and available.is_empty():
+			if card_index == count and can_add:
 				mode = TILE.State.SOCKET
 			var record: Dictionary = records[card_index] if card_index < records.size() else {}
 			_link(previous, at, CARD_INK if mode == TILE.State.INSTALLED else (ink if mode == TILE.State.SOCKET else LOCK_LINE), mode != TILE.State.LOCKED)
@@ -250,35 +231,41 @@ func _show_route(state: Dictionary, records: Array) -> void:
 			previous = at
 			if mode != TILE.State.LOCKED:
 				_progress_x = at.x
-		var chosen_id := str(learned[tier - 1]) if tier <= learned.size() else ""
+		var chosen_id := form if tier == 0 else (str(learned[tier - 1]) if tier <= learned.size() else "")
 		var branch_x := first_x + BRANCH_X
 		_levels.append(branch_x)
-		var waiting := count >= tier * WeaponTalentTree.PER_TIER and chosen_id.is_empty()
+		var waiting := count >= WeaponTalentTree.cards_required(tier) and chosen_id.is_empty()
 		var exit := Vector2.ZERO
 		for lane in WeaponTalentTree.LANES.size():
 			var lane_id: String = WeaponTalentTree.LANES[lane]
-			var id := "%s%d%s" % [form, tier, lane_id]
+			var id: String = WeaponTalentTree.FORM_IDS[lane] if tier == 0 else "%s%d%s" % [form, tier, lane_id]
+			var info := WeaponTalentTree.form_info(id) if tier == 0 else WeaponTalentTree.node_info(id)
+			var branch_ink := ink
+			if tier == 0:
+				info.id = id
+				info.preview = ["split", "charge", "wing"][lane]
+				branch_ink = Color.from_string(str(info.ink), ROOT_INK)
 			var at := Vector2(branch_x, y + (lane - 1) * LANE_PITCH)
 			var mode := TILE.State.LEARNED if id == chosen_id else (TILE.State.CHOICE if id in available else TILE.State.LOCKED)
-			_link(previous, at, ink if mode != TILE.State.LOCKED else LOCK_LINE, mode != TILE.State.LOCKED)
-			_tile(_track, at, WeaponTalentTree.node_info(id), 47 if tier < WeaponTalentTree.TIERS else 56, ink, mode)
+			_link(previous, at, branch_ink if mode != TILE.State.LOCKED else LOCK_LINE, mode != TILE.State.LOCKED)
+			_tile(_track, at, info, 47 if tier < WeaponTalentTree.TIERS else 56, branch_ink, mode)
 			if mode == TILE.State.LEARNED:
 				exit = at
 			if chosen_id.is_empty() and tier < WeaponTalentTree.TIERS:
 				_show_locked_continuation(at, first_x + STAGE_WIDTH, offset + WeaponTalentTree.PER_TIER, lane_id)
-		if waiting or not chosen_id.is_empty():
+		if waiting or (not chosen_id.is_empty() and count >= WeaponTalentTree.cards_required(tier)):
 			_progress_x = branch_x
 		previous = exit
 		first_x += STAGE_WIDTH
-	if learned.size() == WeaponTalentTree.TIERS:
-		var cap := WeaponTalentTree.TIERS * WeaponTalentTree.PER_TIER
+	if decisions == WeaponTalentTree.TOTAL_CHOICES and count >= WeaponTalentTree.TOTAL_CARDS:
+		var cap := WeaponTalentTree.TOTAL_CARDS
 		for card_index in range(cap, mini(count, records.size())):
 			var at := Vector2(first_x + (card_index - cap) * CARD_PITCH, previous.y)
 			_link(previous, at, CARD_INK, true)
 			_card(at, card_index + 1, records[card_index], TILE.State.INSTALLED)
 			previous = at
 			_progress_x = at.x
-		if count <= records.size():
+		if can_add and count <= records.size():
 			var socket := Vector2(first_x + (count - cap) * CARD_PITCH, previous.y)
 			_link(previous, socket, ink, true)
 			_card(socket, count + 1, {}, TILE.State.SOCKET)
@@ -308,36 +295,37 @@ func _add_module_options(current: String) -> void:
 
 
 func _card(at: Vector2, index: int, record: Dictionary, mode: int, suffix := "") -> void:
-	var stat := str(record.get("effect_params_snapshot", {}).get("weapon_talent_stat", ""))
-	var effect := str(WeaponTalentTree.STAT_ROWS[stat][3]) if WeaponTalentTree.STAT_ROWS.has(stat) else ""
-	var reversed := str(record.get("orientation", "")) == "REVERSED"
-	var row := {
-		"id": "Card_%02d%s" % [index, suffix],
-		"name": str(record.get("tarot_name", "命运卡 %d" % index)),
-		"mark": str(WeaponTalentTree.STAT_GLYPHS.get(stat, "◇")),
-		"card_id": str(record.get("stable_card_id", "")),
-		"reversed": reversed,
-		"description": ("%s位 · %s" % ["逆" if reversed else "正", effect]) if mode == TILE.State.INSTALLED else ("待装配" if mode == TILE.State.SOCKET else "未解锁"),
-	}
+	var row := _installed_card_row(record) if mode == TILE.State.INSTALLED else {}
+	row["id"] = "Card_%02d%s" % [index, suffix]
+	if row.size() == 1:
+		row["name"] = "命运卡 %d" % index
+		match mode:
+			TILE.State.INSTALLED: row["description"] = "保留的装配进度"
+			TILE.State.SOCKET: row["description"] = "待装配"
+			_: row["description"] = "未解锁"
 	_tile(_track, at, row, 30, CARD_INK if mode != TILE.State.SOCKET else ROOT_INK, mode)
+
+
+func _installed_card_row(record: Dictionary) -> Dictionary:
+	var card := WeaponTalentTree.installed_card(record)
+	if card == null:
+		return {}
+	var stat := str(card.effect.get("weapon_talent_stat", ""))
+	return {
+		"name": str(record.get("tarot_name", card.card_name)),
+		"mark": str(WeaponTalentTree.LEGACY_STAT_GLYPHS.get(stat, card.orientation_symbol())),
+		"card_id": card.get_stable_card_id(),
+		"reversed": card.is_reversed(),
+		"description": "%s · %s" % [card.orientation_name(), card.description],
+	}
 
 
 func _add_legacy_card(record: Dictionary) -> void:
 	if not _legacy.visible:
 		_legacy.show()
 		_label(_legacy, 13, UIPalette.PRISM_LABEL).text = "旧刻印"
-	var reversed := str(record.get("orientation", "")) == "REVERSED"
-	var card_id := str(record.get("stable_card_id", ""))
-	var card := FateCardPresets.get_by_card_id(card_id)
-	if card != null:
-		card.set_orientation(FateCard.Orientation.REVERSED if reversed else FateCard.Orientation.UPRIGHT)
-	var row := {
-		"id": "Legacy_%d" % _legacy.get_child_count(),
-		"name": str(record.get("tarot_name", "旧刻印")),
-		"description": card.description if card != null else "",
-		"card_id": card_id,
-		"reversed": reversed,
-	}
+	var row := _installed_card_row(record)
+	row["id"] = "Legacy_%d" % _legacy.get_child_count()
 	_tile(_legacy, Vector2.ZERO, row, 27, CARD_INK, TILE.State.INSTALLED)
 
 
@@ -407,10 +395,13 @@ func _show_inspection(button: Button, row: Dictionary, visual: TILE) -> void:
 	var state := _shown_state
 	var id := str(row.get("id", ""))
 	if visual.state == TILE.State.LEARNED:
-		var index: int = _shown_state.nodes.find(id)
+		var tier := 0 if id in WeaponTalentTree.FORM_IDS else int(_shown_state.nodes.find(id)) + 1
 		state = _shown_state.duplicate(true)
-		state.nodes.resize(index)
-		state.card_count = (index + 1) * WeaponTalentTree.PER_TIER
+		state.nodes.resize(maxi(0, tier - 1))
+		if tier == 0:
+			state.form = ""
+		state.card_count = WeaponTalentTree.cards_required(tier)
+		state.erase("legacy_decisions")
 		state.erase("turret_mode")
 	var comparison := WeaponTalentTree.attack_preview(state, id) if visual.state != TILE.State.INSTALLED else {}
 	var anchor := get_global_transform().affine_inverse() * (button.get_global_transform() * (button.size * 0.5))
@@ -530,7 +521,7 @@ func _draw_track() -> void:
 	var font := get_theme_default_font()
 	for index in _levels.size():
 		var x := _levels[index]
-		var title := "第%d层" % (index + 1)
+		var title := "形态" if index == 0 else "第%d层" % index
 		var w := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 		_track.draw_string(font, Vector2(x - w * 0.5, 17), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#87aac5"))
 		_track.draw_line(Vector2(x - 16, 25), Vector2(x + 16, 25), Color("#407ca1"), 1.0, true)

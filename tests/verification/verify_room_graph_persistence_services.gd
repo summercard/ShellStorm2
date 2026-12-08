@@ -76,6 +76,7 @@ func _ready() -> void:
 	var hibernate := graph.commit_stream_state("a", 0, 0)
 	_expect(bool(hibernate.get("hibernate", false)), "Active-to-data transition did not request hibernation", failures)
 	_expect(graph.edge_key("b", "a") == "a|b", "Edge key is not canonical", failures)
+	_verify_external_stream_connections(graph, failures)
 
 	var raw_snapshot := {
 		"run_seed": 42,
@@ -119,6 +120,34 @@ func _ready() -> void:
 	_verify_entry_guards(failures)
 	await _verify_delayed_entry(failures)
 	_finish(failures)
+
+
+func _verify_external_stream_connections(graph: RoomGraphRuntime, failures: Array[String]) -> void:
+	var records: Array[Dictionary] = [
+		{"id": "a", "floor_index": 2},
+		{"id": "b", "floor_index": 2},
+		{"id": "c", "floor_index": 2},
+		{"id": "lower", "floor_index": 3},
+	]
+	var neighbors := {"a": [], "b": ["c"], "c": ["b"], "lower": []}
+	var edges := {"b|c": false}
+	var connections: Array[Dictionary] = [
+		{"a": "a", "b": "b", "open": true},
+		{"a": "b", "b": "c", "open": true}, # Cannot overwrite a normal closed edge.
+		{"a": "a", "b": "missing", "open": true},
+		{"a": "a", "b": "lower", "open": true},
+	]
+	graph.configure(records, neighbors, edges, connections)
+	_expect(graph.resolve_stream_state("b", "a", 0, 1, 2) == 1, "Authored opening did not retain its forward neighbor", failures)
+	_expect(graph.resolve_stream_state("a", "b", 0, 1, 2) == 1, "Authored opening is not bidirectional", failures)
+	_expect(graph.resolve_stream_state("c", "b", 0, 1, 2) == 0, "Authored stream link overrode a normal door", failures)
+	_expect("missing" not in graph.get_neighbors("a") and "lower" not in graph.get_neighbors("a"), "Invalid or cross-floor stream links were accepted", failures)
+	_expect(neighbors["a"].is_empty() and edges.size() == 1, "Streaming-only links mutated saved gameplay topology", failures)
+	connections[0]["open"] = false
+	graph.configure(records, neighbors, edges, connections)
+	_expect(graph.resolve_stream_state("b", "a", 0, 1, 2) == 0, "Closed external gate still streams a neighbor", failures)
+	graph.configure(records, neighbors, edges)
+	_expect(graph.get_neighbors("a").is_empty(), "Removed external geometry left stale links", failures)
 
 
 func _verify_entry_guards(failures: Array[String]) -> void:

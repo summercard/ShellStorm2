@@ -8,12 +8,35 @@ var _edge_states: Dictionary = {}
 var _stream_states: Dictionary = {}
 
 
-func configure(records: Array[Dictionary], neighbors: Dictionary, edge_states: Dictionary) -> void:
+func configure(records: Array[Dictionary], neighbors: Dictionary, edge_states: Dictionary, stream_connections: Array[Dictionary] = []) -> void:
 	_records.clear()
+	var room_ids := {}
 	for record in records:
 		_records.append(record.duplicate(true))
+		room_ids[str(record.get("id", ""))] = int(record.get("floor_index", 0))
 	_neighbors = neighbors.duplicate(true)
 	sync_edge_states(edge_states)
+	# 已装配的外部几何可以声明实际通洞/交通门，只参与同一流送图。
+	# 不回写调用方的玩法门、地图或存档；常规边仍拥有自己的状态。
+	for connection in stream_connections:
+		var a := str(connection.get("a", ""))
+		var b := str(connection.get("b", ""))
+		if a.is_empty() or b.is_empty() or a == b or not room_ids.has(a) or not room_ids.has(b):
+			continue
+		if room_ids[a] != room_ids[b]:
+			continue
+		var key := edge_key(a, b)
+		if _edge_states.has(key):
+			continue
+		if not _neighbors.has(a):
+			_neighbors[a] = []
+		if not _neighbors.has(b):
+			_neighbors[b] = []
+		if b not in (_neighbors[a] as Array):
+			(_neighbors[a] as Array).append(b)
+		if a not in (_neighbors[b] as Array):
+			(_neighbors[b] as Array).append(a)
+		_edge_states[key] = bool(connection.get("open", false))
 
 
 func sync_edge_states(edge_states: Dictionary) -> void:

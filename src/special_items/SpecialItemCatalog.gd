@@ -6,6 +6,9 @@ const GRENADE := "special_grenade"
 const MOLOTOV := "special_molotov"
 const GASOLINE := "special_gasoline"
 const DEFAULT_SKILL := GRENADE
+const CHARACTER_EMERGENCY_SCREEN := "special_emergency_screen"
+const CHARACTER_CRYO_PULSE := "special_cryo_pulse"
+const CHARACTER_SCAN_BEACON := "special_scan_beacon"
 static var _definitions: Dictionary = {}
 
 static func definitions() -> Array[Dictionary]:
@@ -23,14 +26,37 @@ static func contains(skill_id: String) -> bool:
 	_load()
 	return _definitions.has(skill_id)
 
-static func is_unlocked(skill_id: String, unlocked_by_talent: Callable = Callable()) -> bool:
+static func character_ability_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for skill_id: String in [CHARACTER_EMERGENCY_SCREEN, CHARACTER_CRYO_PULSE, CHARACTER_SCAN_BEACON]:
+		if is_character_ability(skill_id):
+			ids.append(skill_id)
+	return ids
+
+static func is_character_ability(skill_id: String) -> bool:
+	_load()
+	var definition := _definitions.get(skill_id, {}) as Dictionary
+	if str(definition.get("action_kind", "")) != "character_ability":
+		return false
+	match skill_id:
+		CHARACTER_EMERGENCY_SCREEN:
+			return definition.get("subtype") == "emergency_screen"
+		CHARACTER_CRYO_PULSE:
+			return definition.get("subtype") == "cryo_pulse"
+		CHARACTER_SCAN_BEACON:
+			return definition.get("subtype") == "scan_beacon"
+	return false
+
+static func is_unlocked(skill_id: String, unlocked_by_weapon_talent: Callable = Callable(), unlocked_by_character_talent: Callable = Callable()) -> bool:
 	_load()
 	var definition := _definitions.get(skill_id, {}) as Dictionary
 	match str(definition.get("unlock", "")):
 		"base":
 			return true
-		"talent", "weapon_talent":
-			return unlocked_by_talent.is_valid() and bool(unlocked_by_talent.call(skill_id))
+		"talent":
+			return is_character_ability(skill_id) and unlocked_by_character_talent.is_valid() and bool(unlocked_by_character_talent.call(skill_id))
+		"weapon_talent":
+			return unlocked_by_weapon_talent.is_valid() and bool(unlocked_by_weapon_talent.call(skill_id))
 	return false
 
 # Preserve existing owned items and the rescue grant without offering them for sale.

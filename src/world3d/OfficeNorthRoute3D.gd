@@ -3,11 +3,18 @@ extends Node3D
 ## Authored 98–97F annex. Geometry and sockets belong to the PackedScene;
 ## this adapter binds traffic doors and proximity-scoped dressing.
 
+signal stream_connections_changed
+
 const DOOR_LEAF := preload("res://assets/art/props/dungeon_3d/prp_tower_door_leaf_5m.tscn")
 const ANNEX_VISUALS := preload("res://src/world3d/F97CableAnnexVisuals3D.gd")
 const FLOOR_INDEX := 3
 const LANDING_DOOR := &"landing"
 const TERMINUS_DOOR := &"terminus"
+## 仅同层手作通路的流送关系，门扇与权限仍由原交通门持有。
+const STREAM_DOOR_CONNECTIONS := [
+	{"door": &"west_office", "room": Floor97Encounter3D.WEST_ID},
+	{"door": &"east_office", "room": Floor97Encounter3D.EAST_ID},
+]
 
 var _doors: Dictionary = {}
 var _arc_group: Node3D
@@ -401,7 +408,8 @@ func bind_traffic_doors(actor: Node3D) -> void:
 		door.set_access_policy({"requires_clear": false, "requires_key": false, "triggers_fate": false})
 		door.set_openable(key != TERMINUS_DOOR, true)
 		if key == TERMINUS_DOOR:
-			door.set_prompt_override("[E] 端门封闭")
+			# 保留原门的物理阻挡；由塔楼把这一个交互接入正式远征出发事务。
+			door.set_prompt_override("[E] 进入远征00")
 		else:
 			var transit := SimpleTransitDoor3D.new()
 			transit.name = "SimpleTransitDoor3D"
@@ -415,6 +423,10 @@ func bind_traffic_doors(actor: Node3D) -> void:
 		if preview != null:
 			preview.hide()
 		_doors[key] = door
+		for connection in STREAM_DOOR_CONNECTIONS:
+			if connection["door"] == key:
+				door.stream_connection_changed.connect(_on_stream_door_changed)
+				break
 	_arc_group = get_node_or_null("Floor97/Dressing/Sparks") as Node3D
 	_arc_group_authored_visible = _arc_group != null and _arc_group.visible
 	refresh_local_dressing(actor.global_position)
@@ -438,9 +450,30 @@ func get_encounter_room_specs(layout: Dictionary) -> Array[Dictionary]:
 		"transform": Transform3D(Basis.IDENTITY, Vector3(center.x, global_position.y, center.y)),
 		"dimensions": passage.size, "floor_index": Block00MasterOfficeLayout3D.FLOOR_INDEX,
 		"spawn_placements": placements,
-		"encounter": {"spawn_mode": "preplaced", "exact_roster": true, "spawn_on_entry": true}}]
+		"encounter": {"spawn_mode": "preplaced", "exact_roster": true, "activate_on_entry": true}}]
 	result.append_array(Floor97Encounter3D.room_specs($Floor97, FLOOR_INDEX))
 	return result
+
+
+## These connections are physical, not FloorBundle/door-authorization edges.
+func get_stream_connections(office_room_id: String) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if not _active:
+		return result
+	result.append({"a": office_room_id, "b": APPROACH_ROOM_ID, "open": true})
+	result.append({"a": Floor97Encounter3D.VESTIBULE_ID, "b": Floor97Encounter3D.CORRIDOR_ID, "open": true})
+	for connection in STREAM_DOOR_CONNECTIONS:
+		var door := get_door(connection["door"])
+		if not is_instance_valid(door):
+			continue
+		result.append({"a": Floor97Encounter3D.CORRIDOR_ID, "b": connection["room"],
+			"open": door.is_open or door.is_in_motion()})
+	return result
+
+
+func _on_stream_door_changed(_opened: bool) -> void:
+	if _active:
+		stream_connections_changed.emit()
 
 
 func get_door(key: StringName) -> RoomDoor3D:

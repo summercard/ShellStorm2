@@ -83,9 +83,10 @@ static func from_item(item: Dictionary, runtime_tree: WeaponAssemblyTree = null)
 	))
 	var talent: Variant = item.get("fate_talent", nested.get("fate_talent"))
 	instance.fate_talent = talent.duplicate(true) if talent is Dictionary or talent is Array else talent
-	if instance.fate_talent is Dictionary and WeaponTalentTree.is_valid(instance.fate_talent):
-		instance.fate_talent["schema"] = 1
-		instance.fate_talent["card_count"] = int(instance.fate_talent["card_count"])
+	if talent is Dictionary and WeaponTalentTree.supports(instance.weapon_content_id):
+		var normalized := WeaponTalentTree.normalize_saved(talent)
+		if not normalized.is_empty():
+			instance.fate_talent = normalized
 	var stored_upgrades: Variant = item.get("fate_upgrades", nested.get("fate_upgrades", []))
 	if stored_upgrades is Array:
 		for upgrade in stored_upgrades:
@@ -244,8 +245,17 @@ func get_fate_talent() -> Dictionary:
 
 func has_free_fate_slot() -> bool:
 	if uses_fate_talents():
-		return not WeaponTalentTree.add_card(get_fate_talent()).is_empty()
+		return WeaponTalentTree.can_add_card(get_fate_talent())
 	return fate_upgrades.size() < fate_slot_capacity
+
+
+func get_fate_talent_block_message() -> String:
+	var state := get_fate_talent()
+	if not WeaponTalentTree.is_valid(state):
+		return "该枪械的成长记录需要兼容版本"
+	if not WeaponTalentTree.choices(state).is_empty():
+		return "请先确认当前天赋分歧"
+	return "命运卡累计已达上限"
 
 
 ## 这把枪的备弹上限（单位与弹匣一致）。从内容枪身现算，不落盘 ——
@@ -285,8 +295,10 @@ func next_fate_slot_index() -> int:
 func append_fate_upgrade(card: FateCard, transaction_id: String = "") -> Dictionary:
 	if card == null:
 		return {"success": false, "reason": "命运卡无效"}
-	if not has_free_fate_slot():
-		return {"success": false, "reason": "枪械命运槽已满"}
+	var has_talent := uses_fate_talents()
+	var next_talent := WeaponTalentTree.add_card(get_fate_talent()) if has_talent else {}
+	if (has_talent and next_talent.is_empty()) or (not has_talent and not has_free_fate_slot()):
+		return {"success": false, "reason": get_fate_talent_block_message() if has_talent else "枪械命运槽已满"}
 	var stable_id := card.get_stable_card_id()
 	if stable_id.is_empty():
 		return {"success": false, "reason": "命运卡缺少稳定ID"}
@@ -301,8 +313,8 @@ func append_fate_upgrade(card: FateCard, transaction_id: String = "") -> Diction
 		"applied_transaction_id": transaction_id if not transaction_id.is_empty()
 			else "fate:%s:%02d" % [weapon_instance_id, next_fate_slot_index()],
 	}
-	if uses_fate_talents():
-		fate_talent = WeaponTalentTree.add_card(get_fate_talent())
+	if has_talent:
+		fate_talent = next_talent
 	fate_upgrades.append(record)
 	return {"success": true, "record": record.duplicate(true)}
 
@@ -389,6 +401,7 @@ func get_presentation_snapshot(tree: WeaponAssemblyTree = null, owner_location: 
 		"attachment_layout": attachment_layout,
 		"bullet_module": bullet_module,
 		"fate_talent_enabled": uses_fate_talents(),
+		"fate_talent_block_message": get_fate_talent_block_message() if uses_fate_talents() and not has_free_fate_slot() else "",
 		"fate_talent": get_fate_talent(),
 		"computed_stats": stats.duplicate(true),
 		"current_ammo": current_ammo,

@@ -193,6 +193,8 @@ func _verify_level_plan_rooms(failures: Array[String]) -> void:
 # —— 3) 99F 远征情报室入口按钮 ——
 
 func _verify_menu_entry(failures: Array[String]) -> void:
+	var original_data := BaseManager.data
+	BaseManager.data = BaseData.from_dict({"boss_defeated": true, "base_generator_enabled": true})
 	var fixture: Dictionary = preload("res://tests/verification/helpers/hologram_city_fixture.gd").create(self)
 	var menu: RogueMapSelectMenu = fixture.menu
 	await get_tree().process_frame
@@ -231,6 +233,7 @@ func _verify_menu_entry(failures: Array[String]) -> void:
 	await get_tree().process_frame
 	fixture.host.queue_free()
 	await get_tree().process_frame
+	BaseManager.data = original_data
 
 
 # —— 4) 读取界面按待进入态决定终点 ——

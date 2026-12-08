@@ -255,6 +255,8 @@ func _verify_catalog_and_menu(failures: Array[String]) -> void:
 	if str(def.get("action_path", "")) != MENU_SCENE:
 		failures.append("mission_operations 目标菜单不是 RogueMapSelectMenu：%s" % str(def.get("action_path", "")))
 
+	var original_data := BaseManager.data
+	BaseManager.data = BaseData.from_dict({"boss_defeated": true, "base_generator_enabled": true})
 	var fixture: Dictionary = preload("res://tests/verification/helpers/hologram_city_fixture.gd").create(self)
 	var menu: RogueMapSelectMenu = fixture.menu
 	await get_tree().process_frame
@@ -275,6 +277,7 @@ func _verify_catalog_and_menu(failures: Array[String]) -> void:
 		failures.append("关闭未完成相机返程")
 	fixture.host.queue_free()
 	await get_tree().process_frame
+	BaseManager.data = original_data
 
 func _verify_loading_screen(failures: Array[String]) -> void:
 	if not ResourceLoader.exists(LOADING_SCENE, "PackedScene"):

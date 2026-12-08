@@ -21,7 +21,7 @@
 
 | 链路 | 当前衔接 | 交接点及主要风险 |
 |---|---|---|
-| 启动与远征 | 新档98F办公室开场/已有档99F基地 → `ENTRY-AVATAR` → `BASE-FACILITY` → `WORLD-ENTRY` → `WORLD-PLAN` → `SAVE-RUN` | 新档判据为教程未完成且无运行时快照；普通基地快照恢复98F世界和携带物、玩家固定回99F；远征交接必须有显式标记，设施ID、关卡ID和`runtime_map_id`继续追踪 |
+| 启动与远征 | 新档99F二楼 P1/已有档原有基地或行动恢复 → `ENTRY-AVATAR` → `BASE-FACILITY` → `WORLD-ENTRY` → `WORLD-PLAN` → `SAVE-RUN` | 新档判据为教程未完成且无运行时快照；普通基地快照恢复98F世界和携带物、玩家固定回99F；远征交接必须有显式标记，设施ID、关卡ID和`runtime_map_id`继续追踪 |
 | 行动与战斗 | `PLAYER-STATE` / `PLAYER-INTERACT` → `WEAPON-COMBAT` / `ENEMY-AI` → `REWARD-SERVICE` → `WORLD-LOOT` → `INVENTORY-SLOTS` | 奖励报告只保留 `grants[]`；剧情/清房/搜索/击杀通过地面发放结果，旧 item 字典仅在地面实体边界转换；真渲染与逐内容核签另列 |
 | 构筑与跨局 | `WEAPON-OWNERSHIP` / `INVENTORY-SLOTS` / `FATE-RULES` → `RUN-SETTLE` → `SAVE-PROFILE` → `BASE-SHOP` / `BASE-WORKSHOP`；局内购买由 `RUN-MERCHANT` 接行动快照 | 武器实例ID、事务ID、资源余额和 Tier；商人首开及成交同步写盘，未售/已售货架跨重载保持；全局所有权账本另列 |
 | 世界与故事 | 场景事件 → `NARRATIVE-TRIGGER` → `DIALOGUE-UI`；`scene.spawn_item` → `REWARD-SERVICE` → `WORLD-LOOT`；完整收口 → `SAVE-PROFILE` | 导演将地牢绑定注入适配器；`spawn_key`使开场枪落地幂等，房间`ground_items[]`与刷物键进世界快照；`BaseManager`独占`narrative_history`写入，剧情完成历史不充当物品账本 |
@@ -46,7 +46,7 @@
 
 | 批次 | 范围 | 可交付结果 | 完成检查 |
 |---|---|---|---|
-| A：主线交接 | `ENTRY-AVATAR`、`BASE-FACILITY`、`WORLD-ENTRY`、`WORLD-PLAN`、`SAVE-RUN`、`RUN-SETTLE` | 标清新档98F办公室/已有档99F基地、设施ID→关卡ID→行动ID→结算ID；补场景切换和失败恢复交接 | 开场、天台下线、主线专项、重启恢复与结算事务按退出码记录 |
+| A：主线交接 | `ENTRY-AVATAR`、`BASE-FACILITY`、`WORLD-ENTRY`、`WORLD-PLAN`、`SAVE-RUN`、`RUN-SETTLE` | 标清新档99F二楼 P1、已有档恢复及 P3 地面枪归属；设施ID→关卡ID→行动ID→结算ID；补场景切换和失败恢复交接 | 开场、天台下线、主线专项、重启恢复与结算事务按退出码记录 |
 | B：战斗与经济 | 玩家、武器、背包、敌人、奖励、商店、工坊、命运 | 标清状态写入者、武器实例/掉落ID及交易失败路径；商人补独立验收 | 规则专项与故障注入；地面主链已切流，地面实体内部旧字典桥保留；商人同局货架r3逻辑已验，表现未验 |
 | C：剧情与表现 | 剧情、对话、时间、电力、HUD、VFX、音频、后处理 | 核对`scene.spawn_item`房间归属、剧情完整收口写档与`retry/never`待定提案；补 PostFX 主契约、对话6处差异 | 剧情/开场/存档专项加真实渲染证据；先消除批次间长期档污染，未执行项明示 |
 | D：历史与发布 | 隐藏爬塔、Boss、复活、训练、资产、性能、工具链 | 隐藏玩法保留低优先级；补复活目标规则和发布证据；维护资产与性能基线 | 账本/拆账、命名、文档门禁；真实GPU/移动端/长测另行记录 |

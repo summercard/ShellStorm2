@@ -36,7 +36,7 @@ static func room_specs(floor: Node3D, floor_index: int) -> Array[Dictionary]:
 					"quality": "common", "chest_tier": "normal", "reward_pool_id": "loot_floor_1_2",
 					"drop_count": 2, "mimic": false}]
 		if spec.has("spawn_placements"):
-			spec["encounter"] = {"spawn_mode": "preplaced", "exact_roster": true, "spawn_on_entry": true}
+			spec["encounter"] = {"spawn_mode": "preplaced", "exact_roster": true, "activate_on_entry": true}
 		result.append(spec)
 	return result
 

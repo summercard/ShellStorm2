@@ -1675,8 +1675,40 @@ func _check_f97_cable_route(tower: TowerDescent3D) -> void:
 	if not capture_dir.is_empty():
 		await _capture_f97_route(tower, floor97, capture_dir)
 		return
+	# This is the geometry/door/camera regression, not a combat-balance test.
+	# Start with a cleared-route fixture, so the fixed enemy roster cannot kill
+	# the actor during the long walk. The original roster/streaming checks in
+	# verify_floor97_access use untouched battle state.
+	if not _prepare_cleared_traffic_fixture(tower):
+		return
 	var layout := tower.call("_office_north_passage_layout", FLOOR_INDEX) as Dictionary
 	await _walk_office_north_passage(tower, layout["east"], layout["stair_origin"], route.global_position.y)
+
+
+func _prepare_cleared_traffic_fixture(tower: TowerDescent3D) -> bool:
+	if not _check(tower.test_mode, "清场通行 fixture 只用于 test_mode"):
+		return false
+	var ids: Array[String] = ["floor_01_entry", "floor_01_hub", "floor_01_main_02", "floor_01_exit",
+		OfficeNorthRoute3D.APPROACH_ROOM_ID, Floor97Encounter3D.VESTIBULE_ID,
+		Floor97Encounter3D.CORRIDOR_ID, Floor97Encounter3D.WEST_ID, Floor97Encounter3D.EAST_ID]
+	for id in ids:
+		var room := tower._room_by_id.get(id) as DungeonRoom3D
+		if not _check(is_instance_valid(room), "清场通行使用已装配的正式房间：" + id):
+			return false
+		# Populate the real completed-room state before entering any of these
+		# rooms; do not replace geometry, collision, transport or player motion.
+		if not tower.get_room_encounter_enemies(id).is_empty():
+			tower._hibernate_room_entities(id)
+		tower._spawned_rooms[id] = true
+		room.cleared = true
+		tower._alive_by_room[id] = 0
+		tower._room_wave_queues[id] = []
+		tower._room_wave_numbers[id] = 1
+		tower._room_wave_totals[id] = 1
+		tower._capture_room_runtime_state(id)
+		_check(tower.get_room_encounter_enemies(id).is_empty(), "清场通行样本不保留活动敌群：" + id)
+	print("F97_TRAFFIC_FIXTURE cleared_rooms=", ids.size(), " (geometry/doors only; combat verified separately)")
+	return true
 
 
 func _f97_footprint(floor97: Node3D, marker: Node3D) -> Rect2:
@@ -2049,20 +2081,34 @@ func _walk_f97_cable_annex(tower: TowerDescent3D, route: OfficeNorthRoute3D) -> 
 		await get_tree().process_frame
 		var door := route.get_door(key)
 		var candidate := tower.get_interaction_candidate(player)
-		if not _check(candidate.get("door") == door and candidate.get("mode") == "office_97_transit",
+		var is_terminus := key == OfficeNorthRoute3D.TERMINUS_DOOR
+		var mode := "office_97_expedition" if is_terminus else "office_97_transit"
+		if not _check(candidate.get("door") == door and candidate.get("mode") == mode,
 			"正式交互候选未命中97F门：%s → %s" % [key, candidate.get("mode")]):
 			return false
-		if not _check(tower.perform_interaction(player, candidate), "97F门未处理E交互 %s" % key):
-			return false
-		await get_tree().create_timer(0.82).timeout
-		if not _check(door.is_open == (key != OfficeNorthRoute3D.TERMINUS_DOOR), "97F门权限或门扇动画错误 %s" % key):
-			return false
-		if key == OfficeNorthRoute3D.TERMINUS_DOOR:
+		if is_terminus:
+			_check(candidate.get("target_room_id") == "expedition_00", "端门候选指向正式远征00")
+			var scene_before := get_tree().current_scene
+			var entry_before := GameEntryFlow.peek_pending_entry()
+			var selection_before := GameDesignConfig.pending_expedition_level_id
+			_check(not tower.perform_interaction(player, candidate), "test_mode 不提交真实出发")
+			await get_tree().process_frame
+			_check(get_tree().current_scene == scene_before and GameEntryFlow.peek_pending_entry() == entry_before
+				and GameDesignConfig.pending_expedition_level_id == selection_before and not tower._floor97_departing,
+				"test_mode 不切场景、不留入口意图或出发锁")
+			_check(not door.is_open and not door.is_in_motion() and bool(door.get_snapshot().get("blocks_passage", false)),
+				"端门保持实体阻挡")
 			_check(not (tower.get("_generated_floor_indices") as Array).has(3), "支路不得提交97F连续爬塔FloorBundle")
 			_check(int(tower.call("_physical_floor_index")) == 3, "端门前确实在97层")
 			_check(int(tower.call("_runtime_current_floor_index")) == 2 and tower.call("_runtime_current_room_id_for_save") == "floor_01_entry",
 				"97F支路必须使用98F入口安全房续档，不注入新存档字段")
-	print("F97_TRAFFIC_WALK_OK: E开入口和两侧办公室，端门拒绝，原路返回")
+			continue
+		if not _check(tower.perform_interaction(player, candidate), "97F普通门未处理E交互 %s" % key):
+			return false
+		await get_tree().create_timer(0.82).timeout
+		if not _check(door.is_open, "97F普通门权限或门扇动画错误 %s" % key):
+			return false
+	print("F97_TRAFFIC_WALK_OK: E开入口和两侧办公室，端门候选指向00但不出发，原路返回")
 	return true
 
 
@@ -2138,7 +2184,10 @@ func _walk_office_passage_to(player: Player3D, target: Vector3) -> bool:
 	if player.get_slide_collision_count() > 0:
 		var body := player.get_slide_collision(0).get_collider() as Node
 		collider = str(body.get_path()) if body != null else ""
-	return _check(false, "正式玩家走不到 %s，停在 %s，碰撞=%s" % [target, player.global_position, collider])
+	return _check(false, "正式玩家走不到 %s，停在 %s，碰撞=%s，HP=%d/%d，state=%s，input_locked=%s，speed=%.3f" % [
+		target, player.global_position, collider, player.current_hp, player.max_hp,
+		player.get_state_machine_state(), str(player.input_locked), player.get_move_speed(),
+	])
 
 
 func _check_descent_side(tower: Node) -> void:

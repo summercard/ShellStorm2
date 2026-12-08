@@ -84,6 +84,42 @@ func _ready() -> void:
 	if event_station.get_node_or_null("StationBody") != null:
 		failures.append("事件终端不应建实体体积（会留下透明阻挡）")
 
+	# ④ 剧情只临时显示一件被玩法视野挡住的地面物，正常查询与其它目标均不改变。
+	var item := ItemRegistry.get_instance().get_item("item_health_potion")
+	var first := GroundLootPickup3D.new()
+	var second := GroundLootPickup3D.new()
+	for pickup in [first, second]:
+		pickup.configure(item)
+		dungeon.add_child(pickup)
+	first.global_position = origin + Vector3(-0.8, 0.05, -5.0)
+	second.global_position = origin + Vector3(0.8, 0.05, -5.0)
+	await get_tree().physics_frame
+	vision.force_refresh()
+	var first_id := first.get_instance_id()
+	var second_id := second.get_instance_id()
+	var first_data := first.item_data.duplicate(true)
+	if first.visible or second.visible:
+		failures.append("剧情展示负控：墙后的两件普通地面物必须先被正常视野隐藏")
+	if vision.reveal_narrative_pickup(station):
+		failures.append("剧情道具展示接口不得接管普通设施")
+	if not vision.reveal_narrative_pickup(first):
+		failures.append("剧情展示接口未接管指定地面实体")
+	vision.force_refresh()
+	if not first.visible or second.visible or station.visible or vision.is_position_visible(first.global_position):
+		failures.append("剧情展示必须只显示指定实例，不能改变其它目标或玩法遮挡查询")
+	if first.item_data != first_data or first.is_pickup_accepted():
+		failures.append("剧情展示不能改写道具数据或采取消费动作")
+	if not vision.reveal_narrative_pickup(second):
+		failures.append("替换剧情展示目标失败")
+	vision.release_narrative_pickup_reveal(first_id)
+	vision.force_refresh()
+	if first.visible or not second.visible:
+		failures.append("更换展示目标后，旧实例须恢复遮挡，迟到的旧回调不能撤销新目标")
+	vision.release_narrative_pickup_reveal(second_id)
+	vision.force_refresh()
+	if first.visible or second.visible or station.visible:
+		failures.append("剧情收口后地面目标和设施应恢复原玩法视野判定")
+	print("VISION_PICKUP_REVEAL_CHECK: single-instance presentation, stale release, and normal occlusion restoration")
 	_finish(failures)
 
 

@@ -652,6 +652,9 @@ func _sample_entry_camera(room: DungeonRoom3D, eye: Vector3, checks: Dictionary,
 ## → 真实鼠标事件点击远征01牌 → 正式出发/读取页。补的是“人工在99F基地菜单点出发”这一步；
 ## 仍不是人手操作，但走的是正式设施交互、正式菜单输入和正式出发代码，不是测试直接造请求。
 func _depart_from_base_menu(result: Dictionary) -> bool:
+	# 走真实交互链；仅在测试进度中建立首胜和供电前置，不绕开设施门禁。
+	BaseManager.data.boss_defeated = true
+	BaseManager.data.base_generator_enabled = true
 	var tree := get_tree()
 	if tree.change_scene_to_file("res://scenes/BaseWorld3D.tscn") != OK:
 		_expect(false, "真实基地场景切换失败")
@@ -666,7 +669,7 @@ func _depart_from_base_menu(result: Dictionary) -> bool:
 	if base_world == null:
 		return false
 	_loading_event(result, "base_world_loaded")
-	_expect(bool(BaseManager.data.base_generator_enabled), "基地未供电，情报室不可用")
+	_expect(bool(BaseManager.get_facility_snapshot("mission_operations").get("available", false)), "首胜且供电的情报室不可用")
 	var facility: BaseFacility3D = null
 	for node in base_world.find_children("*", "BaseFacility3D", true, false):
 		var candidate := node as BaseFacility3D

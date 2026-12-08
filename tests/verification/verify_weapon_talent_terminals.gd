@@ -204,9 +204,12 @@ func _equip_terminal(form: String, lane: String) -> void:
 func _equip_route(form: String, lanes: String) -> void:
 	# Remaining projectiles from the previous terminal keep their original lane.
 	_player.position.x += 40.0
-	var state := WeaponTalentTree.choose(WeaponTalentTree.fresh(), form)
+	var state := WeaponTalentTree.fresh()
+	for _card in WeaponTalentTree.PER_TIER:
+		state = WeaponTalentTree.add_card(state)
+	state = WeaponTalentTree.choose(state, form)
 	for tier in range(1, lanes.length() + 1):
-		for count in range(5):
+		for _card in WeaponTalentTree.PER_TIER:
 			state = WeaponTalentTree.add_card(state)
 		state = WeaponTalentTree.choose(state, "%s%d%s" % [form, tier, lanes[tier - 1]])
 	var item := WeaponInstance.ensure_weapon_item(ItemRegistry.get_instance().get_item("weapon_pistol"))

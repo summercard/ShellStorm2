@@ -11,6 +11,7 @@ const PLATFORM = preload("res://assets/art/environments/base_facility_3d/runtime
 var failures: Array[String] = []
 
 func _ready() -> void:
+	BaseManager.data = BaseData.from_dict({"boss_defeated": true, "base_generator_enabled": true})
 	var environment := WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR

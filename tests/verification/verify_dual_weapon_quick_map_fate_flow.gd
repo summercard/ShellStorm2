@@ -92,15 +92,16 @@ func _ready() -> void:
 	_expect(ui.quick_item_slots.size() == 2 and (dungeon.get("_hud_quick_item_icons") as Array).size() == 2, "Inventory/HUD quick slots are incomplete", failures)
 	ui.set_inventory_panel_open(false)
 
-	# M opens a full-floor explored map while the tactical radar remains separate.
-	dungeon.call("_toggle_full_map")
-	await get_tree().process_frame
+	# Physical M opens the full-floor map; its tactical radar remains separate.
+	await _press_key(KEY_M)
 	var full_map := dungeon.get("_full_map_control") as DungeonMinimap3D
 	_expect(full_map != null and bool(full_map.get_snapshot().get("full_map_mode", false)), "M full-floor map did not open in full map mode", failures)
 	if full_map != null:
 		_expect(int(full_map.get_snapshot().get("revealed_count", 0)) >= 1, "Full map lost explored-room state", failures)
-	dungeon.call("_close_full_map")
-	_expect(dungeon.get("_full_map_control") == null, "Full map did not close", failures)
+	await _send_key_echo(KEY_M)
+	_expect(dungeon.get("_full_map_control") == full_map, "Held M closed the full map", failures)
+	await _press_key(KEY_M)
+	_expect(dungeon.get("_full_map_control") == null, "Second M did not close the full map", failures)
 
 	# 购买制下的满槽语义：目标枪命运槽已满的**星星卡不可购买** —— 卡位置灰、
 	# 点击只给原因、不扣金币、也不关弹窗（旧「二次点击兑金币」转换已随购卡制下线）。

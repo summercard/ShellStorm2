@@ -48,6 +48,11 @@ func _run() -> void:
 	await get_tree().physics_frame
 	var default_state := controller.get_snapshot()
 	_check(default_state.skill_id == SpecialItemCatalog.GRENADE and default_state.remaining == 1 and default_state.max_uses == 1, "without inventory, default grenade starts full at one use")
+	var choices := controller.get_skill_choices()
+	_check(choices.size() == 6, "默认显示三项基础技能和三项锁定角色技能")
+	for choice: Dictionary in choices:
+		_check(bool(choice.unlocked) != SpecialItemCatalog.is_character_ability(str(choice.skill_id)), "默认资格与技能类别相符：" + str(choice.skill_id))
+	_verify_character_qualification()
 	_check(controller.equip(SpecialItemCatalog.MOLOTOV).reason == "base_only", "loadout cannot change outside base")
 	_at_base = true
 	_check(controller.equip("invalid").reason == "invalid_skill", "foreign ID rejected")
@@ -222,6 +227,9 @@ func _run() -> void:
 			_check(item.is_empty() and not SpecialItemCatalog.is_unlocked(skill), "weapon skill stays out of inventory and requires the node " + skill)
 		var purchase: Dictionary = manager.purchase_base_shop_item_to_inventory(skill, legacy_inventory, "verify_special:" + skill)
 		_check(not bool(purchase.get("success", false)) and legacy_inventory.get_item_count(skill) == 0 and manager.data.extraction_points == 1000, "purchase refusal changes neither inventory nor currency " + skill)
+		if SpecialItemCatalog.is_character_ability(skill):
+			_check(not definition.has("asset_id") and item.is_empty(), "角色技能没有模型或旧物资投影：" + skill)
+			continue
 		for role: StringName in [ItemModelFactory3D.MODEL_ROLE_PREVIEW, ItemModelFactory3D.MODEL_ROLE_GROUND]:
 			var model := ItemModelFactory3D.create_model(definition, Color.WHITE, role)
 			_check(str(model.get_meta("asset_id", "")) == str(definition.asset_id) and ItemModelFactory3D.count_mesh_instances(model) > 0, "stable model role " + skill + " " + str(role))
@@ -270,6 +278,34 @@ func _run() -> void:
 	if failures.is_empty():
 		print("SPECIAL_ITEMS_SYSTEM_OK: %d checks" % checks)
 	get_tree().quit(0 if failures.is_empty() else 1)
+
+func _verify_character_qualification() -> void:
+	var ids := SpecialItemCatalog.character_ability_ids()
+	_check(ids == ["special_emergency_screen", "special_cryo_pulse", "special_scan_beacon"], "只登记已实装的三项角色动作")
+	var actor := Actor.new()
+	add_child(actor)
+	var controller := SpecialItemController3D.new()
+	actor.add_child(controller)
+	var screen := SpecialItemCatalog.CHARACTER_EMERGENCY_SCREEN
+	var cryo := SpecialItemCatalog.CHARACTER_CRYO_PULSE
+	var weapon_skill := "special_talent_blast"
+	var allow_equip := func() -> bool: return true
+	var allow_any := func(_id: String) -> bool: return true
+	controller.configure(actor, Callable(), allow_equip, Callable(), Callable(), allow_any)
+	_check(controller.equip(screen).reason == "locked_skill" and controller.equip(weapon_skill).success, "枪械查询即使允许全部，也不能授予角色资格")
+	var read_selection := func() -> String: return screen
+	controller.configure(actor, Callable(), allow_equip, read_selection, Callable(), Callable(), allow_any)
+	_check(controller.get_snapshot().skill_id == screen and controller.get_snapshot().remaining == 1, "冷装配直接读取已解锁的角色技能，不回退默认")
+	_check(controller.equip(weapon_skill).reason == "locked_skill", "角色查询即使允许全部，也不能授予枪械资格")
+	var before := controller.export_state()
+	_check(controller.request_use().reason == "ability_unavailable" and controller.export_state() == before, "宿主未接入动作时不扣额也不发射实体")
+	controller.restore_state({"schema": SpecialItemController3D.LEGACY_SCHEMA, "item_id": cryo, "fuel_units": 1}, 1)
+	_check(controller.get_snapshot().skill_id == SpecialItemCatalog.GRENADE and controller.get_snapshot().remaining == 0, "旧实体存档不能折算成角色技能")
+	controller.configure(actor, Callable(), allow_equip)
+	controller.restore_state(before)
+	_check(controller.get_snapshot().skill_id == SpecialItemCatalog.GRENADE and controller.get_snapshot().remaining == 0, "无角色资格的续档不能获得可施放额度")
+	controller.world.queue_free()
+	actor.queue_free()
 
 func _box(at: Vector3, dimensions: Vector3) -> StaticBody3D:
 	var body := StaticBody3D.new()

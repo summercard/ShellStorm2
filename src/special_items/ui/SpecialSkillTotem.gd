@@ -1,5 +1,6 @@
 extends Control
 ## Shared 2D badge for the special-skill picker, equipment slot, and HUD.
+const CHARACTER_GLYPH := preload("res://src/special_items/ui/CharacterSkillGlyph.gd")
 const ATLAS := preload("res://assets/art/ui/special_items/runtime/ui_skill_totem_atlas.png")
 const CELL := 128
 const ATLAS_COLUMNS := 4
@@ -133,7 +134,7 @@ func get_hexagon() -> PackedVector2Array:
 	return _points(_get_radius())
 
 func get_icon_snapshot() -> Dictionary:
-	return {"skill_id": _skill_id, "glyph_index": int(GLYPHS.get(_skill_id, -1)), "locked": _locked,
+	return {"skill_id": _skill_id, "glyph_index": int(GLYPHS.get(_skill_id, -1)), "character_glyph": CHARACTER_GLYPH.contains(_skill_id), "locked": _locked,
 		"ink": _get_ink(), "mark": _mark, "vertices": get_hexagon(), "action_state": _action_state, "cooldown_fill": _cooldown_fill}
 
 func _get_ink() -> Color:
@@ -145,6 +146,8 @@ func _get_ink() -> Color:
 		return _accent
 	if _skill_id == "talent_mark":
 		return _mark_ink
+	if CHARACTER_GLYPH.contains(_skill_id):
+		return CHARACTER_GLYPH.color_for(_skill_id)
 	return BRANCH_INK.get(_skill_id, UIPalette.PRISM_TEXT)
 
 func _get_radius() -> float:
@@ -187,6 +190,9 @@ func _draw() -> void:
 		var font_size := maxi(10, int(radius * 0.72))
 		var width := font.get_string_size(_mark, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 		draw_string(font, size * 0.5 + Vector2(-width * 0.5, (font.get_ascent(font_size) - font.get_descent(font_size)) * 0.5), _mark, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, ink)
+		return
+	if CHARACTER_GLYPH.contains(_skill_id):
+		CHARACTER_GLYPH.draw(self, size * 0.5 + (Vector2.UP * radius * 0.20 if _has_caption else Vector2.ZERO), radius * 0.58, _skill_id, ink)
 		return
 	var glyph := int(GLYPHS.get(_skill_id, -1))
 	if glyph < 0:

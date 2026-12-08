@@ -4,6 +4,10 @@ extends RefCounted
 const CATALOG_PATH := "res://data/fate/weapon_talents.json"
 const PER_TIER := 5
 const TIERS := 8
+const TOTAL_CHOICES := TIERS + 1 # First choose a form, then the eight existing nodes.
+const TOTAL_CARDS := TOTAL_CHOICES * PER_TIER
+const STATE_SCHEMA := 2
+const MAX_CARDS := 2147483646
 const LANES := ["A", "M", "B"]
 const FORM_IDS := ["S", "F", "W"]
 const FOCUS_MODES := {
@@ -11,14 +15,11 @@ const FOCUS_MODES := {
 	"F6A": "rotary", "F6B": "charge", "F7B": "charge", "F8A": "rotary", "F8B": "charge",
 }
 const TURRET_MODES := {"automatic": "机枪", "scatter": "散弹", "beam": "光束"}
-const STAT_GLYPHS := {"damage": "伤", "rate": "速", "critical": "暴", "magazine": "匣", "reserve": "备", "range": "程"}
-const STAT_ROWS := {
-	"damage": ["fate_damage_multiplier", 1.0, 1.06, "伤害 +6%"],
-	"rate": ["fire_rate", 4.6, 1.05, "射速 +5%"],
-	"critical": ["talent_critical_bonus", 0.0, 0.02, "暴击率 +2 个百分点"],
-	"magazine": ["magazine_size", 20, 2, "弹匣 +2"],
-	"reserve": ["reserve_ammo", 120, 6, "备弹容量 +6"],
-	"range": ["range", 10.0, 1.0, "射程 +1 米"],
+# Display only: old applied stat imprints must not be shown as the new original effects.
+const LEGACY_STAT_GLYPHS := {"damage": "伤", "rate": "速", "critical": "暴", "magazine": "匣", "reserve": "备", "range": "程"}
+const LEGACY_STAT_LABELS := {
+	"damage": "伤害 +6%", "rate": "射速 +5%", "critical": "暴击率 +2 个百分点",
+	"magazine": "弹匣 +2", "reserve": "备弹容量 +6", "range": "射程 +1 米",
 }
 static var _catalog: Dictionary = {}
 static var _nodes: Dictionary = {}
@@ -41,44 +42,93 @@ static func supports(content_id: String) -> bool:
 
 
 static func fresh() -> Dictionary:
-	return {"schema": 1, "form": "", "card_count": 0, "nodes": []}
+	return {"schema": STATE_SCHEMA, "form": "", "card_count": 0, "nodes": []}
 
 
-static func is_valid(state: Dictionary) -> bool:
+## tier 0 is the first choice (form); tiers 1–8 keep their original node IDs.
+static func cards_required(tier: int) -> int:
+	return (tier + 1) * PER_TIER
+
+
+static func _is_whole_in_range(value: Variant, max_value: int) -> bool:
+	if not value is int and not value is float:
+		return false
+	var number := float(value)
+	return is_finite(number) and number == floorf(number) and number >= 0.0 and number <= max_value
+
+
+static func _has_valid_fields(state: Dictionary) -> bool:
 	_load()
-	if not state.get("schema") in [1, 1.0] or not state.get("nodes") is Array:
+	if not state.get("nodes") is Array or not state.get("form") is String or not _is_whole_in_range(state.get("card_count"), MAX_CARDS):
 		return false
-	var count: Variant = state.get("card_count")
-	if (not count is int and not count is float) or not is_finite(float(count)) or float(count) != floorf(float(count)) or float(count) < 0.0 or float(count) > 2147483646.0:
-		return false
-	var form := str(state.get("form", ""))
+	var form: String = state.form
 	var nodes: Array = state.nodes
 	if form.is_empty():
-		return int(count) == 0 and nodes.is_empty()
-	var reached := mini(TIERS, int(float(count) / PER_TIER))
-	if form not in FORM_IDS or nodes.size() > reached or nodes.size() < reached - 1:
+		return nodes.is_empty() and not state.has("turret_mode")
+	if form not in FORM_IDS or nodes.size() > TIERS:
 		return false
 	for index in nodes.size():
 		var id := str(nodes[index])
 		if id.length() != 3 or id.left(2) != "%s%d" % [form, index + 1] or not _nodes.has(id):
 			return false
-	if state.has("turret_mode") and (not "W4M" in nodes or not TURRET_MODES.has(str(state.turret_mode))):
+	return not state.has("turret_mode") or ("W4M" in nodes and TURRET_MODES.has(str(state.turret_mode)))
+
+
+static func decision_count(state: Dictionary) -> int:
+	return 0 if str(state.get("form", "")).is_empty() else (state.get("nodes", []) as Array).size() + 1
+
+
+static func is_valid(state: Dictionary) -> bool:
+	if state.get("schema") != STATE_SCHEMA or not _has_valid_fields(state):
 		return false
-	return true
+	var reached := mini(TOTAL_CHOICES, int(float(state.card_count) / PER_TIER))
+	var taken := decision_count(state)
+	var legacy: Variant = state.get("legacy_decisions", 0)
+	if not _is_whole_in_range(legacy, taken):
+		return false
+	if taken < reached:
+		return taken == reached - 1 and int(state.card_count) == cards_required(taken)
+	return taken <= maxi(reached, int(legacy)) and taken <= reached + 1
+
+
+## Restore an old earned form/node without pretending the gun earned five extra cards.
+## Empty means unsupported/malformed; WeaponInstance keeps that payload untouched.
+static func normalize_saved(state: Dictionary) -> Dictionary:
+	var restored := state.duplicate(true)
+	if state.get("schema") == 1 and not state.has("legacy_decisions") and _has_valid_fields(state):
+		var count := int(state.card_count)
+		var old_reached := mini(TIERS, int(float(count) / PER_TIER))
+		var old_nodes: int = state.nodes.size()
+		if str(state.form).is_empty():
+			if count != 0:
+				return {}
+		elif old_nodes < old_reached - 1 or old_nodes > old_reached:
+			return {}
+		restored.schema = STATE_SCHEMA
+		var taken := decision_count(state)
+		if taken > int(float(count) / PER_TIER):
+			restored.legacy_decisions = taken
+	if not is_valid(restored):
+		return {}
+	restored.schema = STATE_SCHEMA
+	restored.card_count = int(restored.card_count)
+	if restored.has("legacy_decisions"):
+		restored.legacy_decisions = int(restored.legacy_decisions)
+	return restored
 
 
 static func choices(state: Dictionary) -> Array[String]:
 	var result: Array[String] = []
 	if not is_valid(state):
 		return result
-	var form := str(state.form)
-	if form.is_empty():
-		result.assign(FORM_IDS)
+	var next := decision_count(state)
+	if next > TIERS or int(state.card_count) < cards_required(next):
 		return result
-	var next: int = state.nodes.size() + 1
-	if next <= TIERS and int(state.card_count) >= next * PER_TIER:
+	if next == 0:
+		result.assign(FORM_IDS)
+	else:
 		for lane: String in LANES:
-			result.append("%s%d%s" % [form, next, lane])
+			result.append("%s%d%s" % [state.form, next, lane])
 	return result
 
 
@@ -100,11 +150,15 @@ static func choose(state: Dictionary, node_id: String) -> Dictionary:
 	return result
 
 
+static func can_add_card(state: Dictionary) -> bool:
+	return is_valid(state) and int(state.card_count) < MAX_CARDS and choices(state).is_empty()
+
+
 static func add_card(state: Dictionary) -> Dictionary:
-	if not is_valid(state) or not choices(state).is_empty():
+	if not can_add_card(state):
 		return {}
 	var result := state.duplicate(true)
-	result.card_count = mini(2147483646, int(result.card_count) + 1)
+	result.card_count = int(result.card_count) + 1
 	return result
 
 
@@ -167,41 +221,25 @@ static func unlocks_skill(state: Dictionary, skill_id: String) -> bool:
 	return false
 
 
-static func project_card(card: FateCard) -> FateCard:
-	if card == null or card.scope != FateCard.Scope.WEAPON:
-		return card
-	_load()
-	var projected := FateCardPresets.get_by_card_id(card.get_stable_card_id())
-	if projected == null:
-		return card
-	projected.set_orientation(card.orientation, card.orientation_roll)
-	var stat := str(_catalog.get("ordinary_cards", {}).get(card.get_stable_card_id(), "damage"))
-	projected.description = str(STAT_ROWS[stat][3])
-	projected.short_description = projected.description
-	projected.card_type = FateCard.CardType.ENHANCE
-	projected.effect = {"weapon_talent_stat": stat}
-	projected.visual = {}
-	projected.target_rules.clear()
-	return projected
-
-
-static func apply_stat(card: FateCard, tree: WeaponAssemblyTree) -> bool:
-	if card == null or tree == null or tree.root == null:
-		return false
-	var stat := str(card.effect.get("weapon_talent_stat", ""))
-	if not STAT_ROWS.has(stat):
-		return false
-	var row: Array = STAT_ROWS[stat]
-	var stats := tree.root.get_base_stats()
-	var key := str(row[0])
-	var value := float(stats.get(key, row[1]))
-	if stat in ["damage", "rate"]:
-		# Multipliers eventually plateau without allowing repeated upgrades to overflow.
-		var ceiling := 6.0 if stat == "damage" else 20.0
-		stats[key] = maxf(value, minf(ceiling, value * float(row[2])))
-	else:
-		var limits := {"critical": 0.75, "magazine": 120.0, "reserve": 720.0, "range": 60.0}
-		stats[key] = maxf(value, minf(float(limits[stat]), value + float(row[2])))
-	tree.root.set_base_stats(stats)
-	tree.refresh_stats()
-	return true
+## Read-only card face reconstructed from the installed record. The legacy flag
+## belongs to the recorded effect, not the ID: new cards of the same ID stay original.
+static func installed_card(record: Dictionary) -> FateCard:
+	if record.is_empty():
+		return null
+	var card_id := str(record.get("stable_card_id", ""))
+	var card := FateCardPresets.get_by_card_id(card_id)
+	if card == null:
+		card = FateCard.new()
+		card.stable_card_id = card_id
+		card.card_name = str(record.get("tarot_name", "既有刻印"))
+		card.description = "此刻印已保留原槽与冻结参数。"
+	card.set_orientation(FateCard.Orientation.REVERSED if record.get("orientation") == "REVERSED" else FateCard.Orientation.UPRIGHT,
+		float(record.get("orientation_roll", 0.0)))
+	var frozen: Variant = record.get("effect_params_snapshot")
+	if frozen is Dictionary and frozen.has("weapon_talent_stat"):
+		var stat := str(frozen["weapon_talent_stat"])
+		card.short_description = str(LEGACY_STAT_LABELS.get(stat, "已保留数值"))
+		card.description = "旧版数值刻印 · " + card.short_description
+		card.card_type = FateCard.CardType.ENHANCE
+		card.effect = frozen.duplicate(true)
+	return card

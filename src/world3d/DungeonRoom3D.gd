@@ -7673,36 +7673,34 @@ func prepare_authored_navigation_mesh() -> NavigationMesh:
 
 
 func _build_runtime_navigation_surface(dimensions: Vector2) -> void:
-	var authored_mesh := prepare_authored_navigation_mesh()
-	if authored_mesh != null:
-		var authored_region := get_node_or_null("RuntimeDetail/RuntimeNavigationRegion3D") as NavigationRegion3D
-		if authored_region == null:
-			authored_region = NavigationRegion3D.new()
-			authored_region.name = "RuntimeNavigationRegion3D"
-			authored_region.use_edge_connections = false
-			authored_region.navigation_mesh = authored_mesh
-			_add_runtime_detail_child(authored_region)
-		elif authored_region.navigation_mesh != authored_mesh:
-			authored_region.navigation_mesh = authored_mesh
+	if not is_instance_valid(_detail_root):
 		return
-	# 每个 ACTIVE 房只保留一块轻量导航面；正式门/跨房授权仍由房间系统拥有。
-	# 家具的短距避障交给 Enemy3D 射线兜底，避免运行时烘焙造成主线程尖峰。
-	var inset := 1.45
-	var half_x := maxf(1.0, dimensions.x * 0.5 - inset)
-	var half_z := maxf(1.0, dimensions.y * 0.5 - inset)
-	var navigation_mesh := NavigationMesh.new()
-	navigation_mesh.vertices = PackedVector3Array([
-		Vector3(-half_x, 0.08, -half_z),
-		Vector3(half_x, 0.08, -half_z),
-		Vector3(half_x, 0.08, half_z),
-		Vector3(-half_x, 0.08, half_z),
-	])
-	navigation_mesh.add_polygon(PackedInt32Array([0, 1, 2, 3]))
-	var region := NavigationRegion3D.new()
-	region.name = "RuntimeNavigationRegion3D"
-	region.use_edge_connections = false
-	region.navigation_mesh = navigation_mesh
-	_add_runtime_detail_child(region)
+	var region := _detail_root.get_node_or_null("RuntimeNavigationRegion3D") as NavigationRegion3D
+	var navigation_mesh := prepare_authored_navigation_mesh()
+	if navigation_mesh == null:
+		# 每个已建细节房只保留一块轻量导航面；正式门/跨房授权仍由房间系统拥有。
+		# 家具的短距避障交给 Enemy3D 射线兜底，避免运行时烘焙造成主线程尖峰。
+		var inset := 1.45
+		var half_x := maxf(1.0, dimensions.x * 0.5 - inset)
+		var half_z := maxf(1.0, dimensions.y * 0.5 - inset)
+		navigation_mesh = NavigationMesh.new()
+		navigation_mesh.vertices = PackedVector3Array([
+			Vector3(-half_x, 0.08, -half_z),
+			Vector3(half_x, 0.08, -half_z),
+			Vector3(half_x, 0.08, half_z),
+			Vector3(-half_x, 0.08, half_z),
+		])
+		navigation_mesh.add_polygon(PackedInt32Array([0, 1, 2, 3]))
+	if region == null:
+		region = NavigationRegion3D.new()
+		region.name = "RuntimeNavigationRegion3D"
+		region.use_edge_connections = false
+		region.navigation_mesh = navigation_mesh
+		# Deferred furnishing refresh is outside _building_detail. The region
+		# must still belong to RuntimeDetail so hibernation removes it exactly once.
+		_detail_root.add_child(region)
+	elif region.navigation_mesh != navigation_mesh:
+		region.navigation_mesh = navigation_mesh
 
 
 ## Reuse the existing RoomDoor3D for each connected endpoint. Imported preview leaves

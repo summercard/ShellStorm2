@@ -1604,7 +1604,7 @@
   "CHR-PLY-BUNNY01-NPC-GREEN": {
    "c": "角色",
    "d": "characters",
-   "v": "6ebd245ec13eb6d96426265251cb61754f22b2b63c5a206439b6c1ad36d9853e"
+   "v": "9140fd04575ac2769e57c69e26bc3086ab9f7fbf49d4674943250794506a70e8"
   },
   "CHR-PLY-CAPSULE01": {
    "c": "角色",
@@ -2044,7 +2044,7 @@
   "ENV-BASE99-ART-LAYOUT-3D": {
    "c": "场景",
    "d": "scenes",
-   "v": "c757c475caecc37690518eaffd0cae79ae95b7d4972429184fbe8e311d6b3653"
+   "v": "d118f9f24ef2f6c6fdde182543f09855db2aba4455ad1a1ad5c1dec0eafbd21f"
   },
   "ENV-BASE99-DOOR-LIFT-22X25": {
    "c": "场景",
@@ -2139,7 +2139,7 @@
   "ENV-BASE99-WALL-WINDOW-5X12": {
    "c": "场景",
    "d": "scenes",
-   "v": "90cc731373a7556689843711b93e7669bce46578c45b0997010ac6f15a6096e4"
+   "v": "855226ab32ccaa4974e15d98a7bb6d1b4d80ccb50534e40e535fa279e739cf25"
   },
   "ENV-BATTLE-BLOCK00-STORY-ROOMS-SOURCE": {
    "c": "场景",

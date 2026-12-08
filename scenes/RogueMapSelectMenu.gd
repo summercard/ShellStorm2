@@ -58,6 +58,14 @@ func is_camera_override_active() -> bool:
 	return is_instance_valid(_camera)
 
 func _ready() -> void:
+	if _player != null:
+		_previous_input_lock = bool(_player.get("input_locked"))
+	var permission := BaseManager.get_facility_snapshot("mission_operations")
+	if not bool(permission.get("available", false)):
+		set_process(false)
+		set_process_input(false)
+		queue_free()
+		return
 	_original_camera = get_viewport().get_camera_3d()
 	if _facility == null:
 		for item in get_tree().get_nodes_in_group("base_facility"):
@@ -416,6 +424,10 @@ func confirm_selection() -> void:
 func _enter_level(level_id: String) -> void:
 	if _departing or _state == "closing" or GameDesignConfig.expedition_level(level_id).get("nav_visibility", "") == "hidden":
 		return
+	var permission := BaseManager.get_facility_snapshot("mission_operations")
+	if not bool(permission.get("available", false)):
+		_notify_entry_blocked(level_id, str(permission.get("availability_reason", "远征情报室不可用")))
+		return
 	var display_name := GameDesignConfig.expedition_level_display_name(level_id)
 	# 入口状态先判权限，再判场景存在：未解锁的未知区域必须保持红锁，不能被 coming_soon 文案吞掉。
 	# 两道门与牌面文案共用 `entry_state()`，因此点下去的提示与牌面永远一致。
@@ -461,6 +473,14 @@ func _iris_center() -> Vector2:
 
 func _commit_departure() -> void:
 	if _state != "entering" or _pending_level_id == "":
+		return
+	var permission := BaseManager.get_facility_snapshot("mission_operations")
+	if not bool(permission.get("available", false)):
+		_notify_entry_blocked(_pending_level_id, str(permission.get("availability_reason", "远征情报室不可用")))
+		_departing = false
+		_pending_level_id = ""
+		_state = "active"
+		GameDesignConfig.pending_expedition_level_id = ""
 		return
 	_state = "departing"
 	var ticket := ExpeditionDepartureService.prepare(get_parent(), ExpeditionEntryContext.BASE)

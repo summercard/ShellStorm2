@@ -14,12 +14,13 @@ func _is_unlocked_run() -> bool:
 
 
 func _ready() -> void:
+	# 两个分支都从已完成首胜、尚未安装任何主线钥匙的进度开始。
+	BaseManager.data = BaseData.from_dict({"boss_defeated": true, "base_generator_enabled": true, "expedition_02_unlocked": _is_unlocked_run()})
+	BaseManager._debug_unlock_overrides_loaded = true
+	BaseManager._debug_unlock_overrides.clear()
 	if "--tower" in OS.get_cmdline_user_args():
 		await _verify_tower()
 		return
-	BaseManager.data = BaseData.from_dict({"expedition_02_unlocked": _is_unlocked_run()})
-	BaseManager._debug_unlock_overrides_loaded = true
-	BaseManager._debug_unlock_overrides.clear()
 	var environment := WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
@@ -102,13 +103,13 @@ func _ready() -> void:
 	_expect(menu.LEVEL_IDS == ["expedition_01", "expedition_03", "expedition_02", "expedition_04"], "正式入口顺序错误或未隐藏测试入口")
 	_expect(GameDesignConfig.expedition_level("99").get("nav_visibility", "") == "hidden", "99配置未标记hidden")
 	_expect(menu._city.sites.size() == 4, "四个正式入口缺失（锁定项也必须可见）")
-	_expect(menu.entry_state("expedition_01") == menu.ENTRY_OPEN, "新档01未开放")
+	_expect(menu.entry_state("expedition_01") == menu.ENTRY_OPEN, "首胜后01未开放")
 	_expect(menu.entry_state("expedition_03") == menu.ENTRY_LOCKED, "未安装稀土钥匙仍开放公馆")
-	_expect(menu.entry_state("expedition_04") == menu.ENTRY_LOCKED, "新档04未锁定")
+	_expect(menu.entry_state("expedition_04") == menu.ENTRY_LOCKED, "未安装旅馆钥匙时04未锁定")
 	if _is_unlocked_run():
 		_expect(menu.entry_state("expedition_02") == menu.ENTRY_OPEN, "旧档明确02权限未兼容")
 	else:
-		_expect(menu.entry_state("expedition_02") == menu.ENTRY_LOCKED, "新档旅馆未锁定")
+		_expect(menu.entry_state("expedition_02") == menu.ENTRY_LOCKED, "未安装公馆钥匙时旅馆未锁定")
 	var front: Vector2 = menu._camera.unproject_position(menu._city.markers[menu.LEVEL_IDS.find("expedition_03")].global_position)
 	var rear: Vector2 = menu._camera.unproject_position(menu._city.markers[menu.LEVEL_IDS.find("expedition_02")].global_position)
 	_expect(rear.y < front.y and rear.x > front.x, "02 not behind left-front slot in reference region")

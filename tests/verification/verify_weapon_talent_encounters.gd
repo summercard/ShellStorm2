@@ -180,17 +180,25 @@ func _equip_route(player: Player3D, route: String) -> bool:
 	player.set_weapon_holstered(false)
 	FateCardGameBridge.set_player(player)
 	var id := player.get_equipped_weapon_instance_id_for_slot(0)
-	if not player.choose_weapon_talent(0, id, route[0]):
-		_check(false, route + " selects initial form")
+	if not _install_five_cards(route) or not player.choose_weapon_talent(0, id, route[0]):
+		_check(false, route + " selects form at five installed cards")
 		return false
-	for tier in range(1, 9):
-		for _card in WeaponTalentTree.PER_TIER:
-			var applied := FateCardGameBridge.apply_card_instance(FateCardPresets.get_by_card_id("fate_overclock"))
-			if not applied.get("success", false):
-				_check(false, route + " applies card through FateCardGameBridge")
-				return false
+	for tier in range(1, WeaponTalentTree.TOTAL_CHOICES):
+		if not _install_five_cards(route):
+			return false
 		if not player.choose_weapon_talent(0, id, "%s%d%s" % [route[0], tier, route[tier]]):
 			_check(false, route + " selects the branch the real card counter unlocks")
+			return false
+	return true
+
+
+func _install_five_cards(route: String) -> bool:
+	for _card in WeaponTalentTree.PER_TIER:
+		# Reapply an idempotent original card so the stress fixture does not
+		# accidentally compound 45 attack-rate/damage modifiers.
+		var applied := FateCardGameBridge.apply_card_instance(FateCardPresets.get_by_card_id("fate_bounce_bullet"))
+		if not applied.get("success", false):
+			_check(false, route + " applies an original card through FateCardGameBridge")
 			return false
 	return true
 

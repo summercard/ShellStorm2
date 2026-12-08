@@ -832,6 +832,8 @@ var _state_time := 0.0
 var _attack_timer := 0.0
 var _slow_factor := 1.0
 var _slow_timer := 0.0
+var _cryo_pulse_factor := 1.0
+var _cryo_pulse_remaining := 0.0
 # —— 远征03 复刻怪专用运行时状态（2026-10-29）——
 # 连发队列：存「延迟 + 散布 + 预判」，到点才算方向。见 `_tick_pending_volleys()`。
 var _pending_volleys: Array[Dictionary] = []
@@ -941,6 +943,9 @@ var _has_room_bounds := false
 # 可选的外侧进场路线（房间局部 X、通口 Z、接近线 Z）。普通怪未声明时行为不变。
 var _authored_entry_guide := Vector3.INF
 var _runtime_ai_active := true
+# Runtime room ownership may hold automatic wake-up while the actor remains
+# presentation-ready. Explicit activation (including existing hit response) is unchanged.
+var _room_entry_activation_held := false
 var _patrol_target := Vector3.ZERO
 var elite_modifier_id := ""
 var elite_id := ""
@@ -2047,6 +2052,7 @@ func import_runtime_state(state: Dictionary) -> bool:
 	_attack_timer = maxf(0.0, float(state.get("attack_timer", _attack_timer)))
 	_slow_factor = clampf(float(state.get("slow_factor", _slow_factor)), 0.25, 1.0)
 	_slow_timer = maxf(0.0, float(state.get("slow_timer", _slow_timer)))
+	clear_cryo_pulse()
 	var saved_bag: Variant = state.get("boss_skill_bag", [])
 	if saved_bag is Array:
 		_boss_skill_bag.clear()
@@ -2108,7 +2114,8 @@ func import_runtime_state(state: Dictionary) -> bool:
 	return true
 
 
-func set_runtime_active(active: bool, presentation_ready_when_inactive := false) -> void:
+func set_runtime_active(active: bool, presentation_ready_when_inactive := false, requires_entry_activation := false) -> void:
+	_room_entry_activation_held = not active and requires_entry_activation
 	if chest_mimic_combat != null:
 		if not active:
 			chest_mimic_combat.cancel()
@@ -2118,6 +2125,7 @@ func set_runtime_active(active: bool, presentation_ready_when_inactive := false)
 		set_process(active)
 		return
 	if not active:
+		clear_cryo_pulse()
 		_crt_end_ring()
 		if _crt_boost:
 			_crt_set_boost(false)
@@ -2133,8 +2141,10 @@ func set_runtime_active(active: bool, presentation_ready_when_inactive := false)
 	# process_mode 不能在可见邻房设为 DISABLED：PlayerVision3D 会把它解释为
 	# 未加载目标并强制隐藏。改为单独暂停物理 AI，让视野系统仍可正常判定显隐。
 	_runtime_ai_active = active
-	# 邻房目标先交给 PlayerVision3D 做距离/遮挡判定，避免刚生成的一帧穿墙闪现。
-	visible = active
+	# 对明确要求进房激活的预置编成，流送就绪时升/降 ACTIVE 都保留
+	# PlayerVision3D 上一次视野裁决；新敌人由注册监听先隐藏。其它房间沿用原口径。
+	if not (presentation_ready_when_inactive and requires_entry_activation):
+		visible = active
 	process_mode = (
 		Node.PROCESS_MODE_INHERIT
 		if active or presentation_ready_when_inactive
@@ -2327,7 +2337,7 @@ func get_story_activation_snapshot() -> Dictionary:
 
 
 func activate_from_player_proximity(player_node: Node3D, activation_range: float) -> bool:
-	if _runtime_ai_active or player_node == null or not is_instance_valid(player_node):
+	if _room_entry_activation_held or _runtime_ai_active or player_node == null or not is_instance_valid(player_node):
 		return false
 	var offset := player_node.global_position - global_position
 	# 不跨楼板预激活；同层采用大于一个屏幕的平面距离。
@@ -2338,7 +2348,7 @@ func activate_from_player_proximity(player_node: Node3D, activation_range: float
 
 
 func activate_from_stimulus(stimulus_position: Vector3, _stimulus_kind := "interaction") -> bool:
-	if ai_state == "dead":
+	if _room_entry_activation_held or ai_state == "dead":
 		return false
 	_last_known_target_position = stimulus_position
 	if not _runtime_ai_active:
@@ -2470,6 +2480,7 @@ func _tick_crt_power(delta: float) -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	_cryo_pulse_remaining = maxf(0.0, _cryo_pulse_remaining - delta)
 	if _narrative_holds_combat():
 		if chest_mimic_combat != null:
 			chest_mimic_combat.cancel()
@@ -3075,7 +3086,7 @@ func _tick_chase(to_target: Vector3, distance: float, delta: float) -> void:
 			_tick_attack_stance(delta)
 		else:
 			var direction := _navigation_direction(_target.global_position, to_target)
-			var desired := _apply_local_avoidance(direction * get_effective_move_speed() * _slow_factor, to_target)
+			var desired := _apply_local_avoidance(direction * get_effective_move_speed(true), to_target)
 			_steer_planar(desired, minf(1.0, delta * 5.5))
 			_push_planar(_external_velocity)
 			_commit_motion(delta)
@@ -3102,9 +3113,9 @@ func _tick_chase(to_target: Vector3, distance: float, delta: float) -> void:
 				_tick_attack_stance(delta)
 				_commit_motion(delta)
 				return
-	var effective_move_speed := get_effective_move_speed()
+	var effective_move_speed := get_effective_move_speed(true)
 	var desired_direction := _navigation_direction(_target.global_position, to_target)
-	var desired := desired_direction * effective_move_speed * _slow_factor
+	var desired := desired_direction * effective_move_speed
 	# —— 复刻怪里"不朝玩家推进"的三种（逃跑 / 游荡 / 抓取）——
 	# 它们的位移**完全由 `_tick_egt_state()` 写在 `_external_velocity` 上**。
 	# 不在这里掐掉的话会出现一半朝玩家、一半逃跑的折中位移 ——
@@ -3162,9 +3173,9 @@ func _tick_chase(to_target: Vector3, distance: float, delta: float) -> void:
 		# 侧移从"主运动"降级成"错位修正"，这才是原作「走过来、停下、开枪」的形状。
 		# 隔墙时即使已到理想射程也必须沿导航绕行，不能在墙后原地等待。
 		if distance > ideal_distance + band or not _has_line_of_sight(_target):
-			desired = desired_direction * effective_move_speed * _slow_factor
+			desired = desired_direction * effective_move_speed
 		elif distance < ideal_distance - band:
-			desired = (-radial * 0.94 + tangent * 0.30).normalized() * effective_move_speed * _slow_factor
+			desired = (-radial * 0.94 + tangent * 0.30).normalized() * effective_move_speed
 		else:
 			var error := (distance - ideal_distance) / band
 			if absf(error) < 0.25:
@@ -3173,7 +3184,7 @@ func _tick_chase(to_target: Vector3, distance: float, delta: float) -> void:
 			else:
 				desired = (
 					(radial * error + tangent * 0.18).normalized()
-					* effective_move_speed * 0.35 * _slow_factor
+					* effective_move_speed * 0.35
 				)
 	desired = _apply_local_avoidance(desired, to_target)
 	_steer_planar(desired, minf(1.0, delta * 5.5))
@@ -4587,7 +4598,7 @@ func _tick_authored_entry(delta: float) -> bool:
 	direction.y = 0.0
 	if direction.length_squared() <= 0.0001:
 		return false
-	var desired := direction.normalized() * get_effective_move_speed() * _slow_factor
+	var desired := direction.normalized() * get_effective_move_speed(true)
 	_steer_planar(desired, minf(1.0, delta * 9.0))
 	_commit_motion(delta)
 	return true
@@ -5284,6 +5295,27 @@ func apply_slow(factor: float, duration: float) -> void:
 	_slow_factor = clampf(factor, 0.25, 1.0)
 	_slow_timer = maxf(_slow_timer, duration)
 
+func can_receive_cryo_pulse() -> bool:
+	return (current_hp > 0 and _runtime_ai_active and ai_state not in ["dead", "death_warning", "defeated"]
+		and process_mode != Node.PROCESS_MODE_DISABLED and not is_queued_for_deletion()
+		and enemy_kind != "boss" and monitor_combat == null and elite_id.is_empty() and not bool(enemy_data.get("is_elite", false))
+		and not bool(enemy_data.get("narrative_spawned", false)) and not bool(get_meta("narrative_spawned", false))
+		and not bool(enemy_data.get("narrative_stationary", false)) and not _narrative_holds_combat())
+
+func apply_cryo_pulse(factor: float, duration: float) -> bool:
+	if not can_receive_cryo_pulse() or not (factor > 0.0 and factor < 1.0 and duration > 0.0):
+		return false
+	_cryo_pulse_factor = factor
+	_cryo_pulse_remaining = duration
+	return true
+
+func clear_cryo_pulse() -> void:
+	_cryo_pulse_factor = 1.0
+	_cryo_pulse_remaining = 0.0
+
+func get_effective_slow_factor() -> float:
+	return minf(_slow_factor, _cryo_pulse_factor) if _cryo_pulse_remaining > 0.0 else _slow_factor
+
 
 func apply_pull(origin: Vector3, strength: float) -> void:
 	var direction := origin - global_position
@@ -5747,8 +5779,12 @@ func get_illumination_move_multiplier() -> float:
 	)
 
 
-func get_effective_move_speed() -> float:
-	return move_speed * get_illumination_move_multiplier() * _haste_factor * (CRT.DISRUPT_FACTOR if _crt_boost else 1.0)
+func get_effective_move_speed(include_existing_slow := false) -> float:
+	var speed := move_speed * get_illumination_move_multiplier() * _haste_factor * (CRT.DISRUPT_FACTOR if _crt_boost else 1.0)
+	# 过去只在部分步态使用原减速；冷凝覆盖所有步态，但不改变原减速的覆盖范围。
+	if include_existing_slow or _cryo_pulse_remaining > 0.0:
+		return speed * get_effective_slow_factor()
+	return speed
 
 
 func effective_contact_damage() -> int:
@@ -5817,7 +5853,7 @@ func _apply_ai_decision(decision: Dictionary) -> void:
 
 func _on_illumination_state_changed(previous: String, current: String, context: Dictionary) -> void:
 	_on_self_health_changed(self, current_hp, max_hp)
-	if not _runtime_ai_active and current != EnemyIllumination3D.STATE_DARKNESS:
+	if not _room_entry_activation_held and not _runtime_ai_active and current != EnemyIllumination3D.STATE_DARKNESS:
 		set_runtime_active(true)
 	if MonsterAIManager != null:
 		MonsterAIManager.invalidate_enemy(self)

@@ -4,10 +4,9 @@
   "priority": 26,
   "trigger": {
     "kind": "point",
-    "point_room": "facility",
-    "point_offset": [12.6, 0.05, 0.0],
-    "radius": 2.4,
-    "height_tolerance": 1.5,
+    "point_anchor": "prologue_east_gate",
+    "point_size_xz": [2.0, 2.5],
+    "height_tolerance": 0.6,
     "once": "run"
   },
   "duration": 6.4,

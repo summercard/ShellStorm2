@@ -5,6 +5,8 @@ extends Node
 
 func _ready() -> void:
 	var failures: Array[String] = []
+	var original_data := BaseManager.data
+	BaseManager.data = BaseData.from_dict({"boss_defeated": true, "base_generator_enabled": true})
 	var packed := load("res://scenes/TowerDescent3D.tscn") as PackedScene
 	var tower := packed.instantiate() as TowerDescent3D
 	tower.test_mode = true
@@ -93,12 +95,13 @@ func _ready() -> void:
 			"设施没有实现统一交互协议",
 			failures
 		)
-		_expect(int(activation_count[0]) == 1, "设施统一交互激活信号被破坏", failures)
+		_expect(int(activation_count[0]) == 1, "已解锁且供电的设施未发出一次激活信号", failures)
 		target.call("_on_body_exited", tower.player)
 		_expect(not bool(target.get("_player_in_range")), "离开设施后仍保持交互范围", failures)
 
 	tower.queue_free()
 	await get_tree().process_frame
+	BaseManager.data = original_data
 	if failures.is_empty():
 		print("TOWER_BASE_FACILITY_PERSISTENT_OK: attic route keeps all base interactions and blockers alive without room activation")
 		get_tree().quit(0)

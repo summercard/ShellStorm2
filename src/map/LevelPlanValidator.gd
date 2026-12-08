@@ -1331,6 +1331,8 @@ static func _validate_encounter(
 	var encounter := raw as Dictionary
 	if encounter.has("requires_event_resolution") and not encounter["requires_event_resolution"] is bool:
 		errors.append("encounter_requires_event_resolution_not_boolean:%s" % key)
+	if encounter.has("activate_on_entry") and not encounter["activate_on_entry"] is bool:
+		errors.append("encounter_activate_on_entry_not_boolean:%s" % key)
 	var spawn_mode: Variant = encounter.get("spawn_mode", "")
 	if not (spawn_mode is String) or spawn_mode not in ["", "preplaced"]:
 		errors.append("encounter_spawn_mode_invalid:%s" % key)

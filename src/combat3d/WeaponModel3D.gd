@@ -264,7 +264,6 @@ var _reload_first_shot := false
 var _pending_copy_waves: Array[Dictionary] = []
 var _pending_secondary_shots: Array[Dictionary] = []
 var _talent_combat: WeaponTalentCombat3D
-var _talent_requires_form := false
 var _talent_stored_rounds := 0
 var _talent_full_charge_shot := false
 var _talent_weapon_instance: WeaponInstance
@@ -691,7 +690,6 @@ func _build_melee_profile(stats: Dictionary) -> Dictionary:
 
 
 func clear_weapon() -> void:
-	_talent_requires_form = false
 	_talent_weapon_instance = null
 	_talent_stored_rounds = 0
 	if _talent_combat != null:
@@ -748,8 +746,7 @@ func configure_weapon_talents(state: Dictionary, identity := "", instance: Weapo
 	if display_only:
 		return
 	_talent_weapon_instance = instance
-	_talent_requires_form = WeaponTalentTree.is_valid(state) and str(state.get("form", "")).is_empty()
-	if _talent_combat == null and str(state.get("form", "")).is_empty():
+	if _talent_combat == null and (not WeaponTalentTree.is_valid(state) or str(state.get("form", "")).is_empty()):
 		return
 	if _talent_combat == null:
 		_talent_combat = WeaponTalentCombat3D.new()
@@ -833,8 +830,6 @@ func build_initial_talent_context() -> Dictionary:
 
 
 func try_fire(aim_direction: Vector3, shooter: Node3D) -> bool:
-	if _talent_requires_form:
-		return false
 	if is_melee_weapon() or display_only or gun_id.is_empty() or _cooldown > 0.0 or _reload_remaining > 0.0:
 		return false
 	if current_ammo <= 0:

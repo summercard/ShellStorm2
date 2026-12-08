@@ -8,6 +8,14 @@ const BASE := "expedition_01"
 const SEED := 77001199
 const FIXED_LAYOUT_SEED := 77032875
 const FIXED_LAYOUT_ID := "f00_11b43cd596040012"
+const F97_FLOW_ARG := "--floor97-entry-flow"
+const F97_ABORT_ARG := "--floor97-abort-after-victory"
+const F97_LOADING_FAILURE_ARG := "--floor97-loading-failure"
+const LOADING_PATH := "res://scenes/ExpeditionLoadingScreen.tscn"
+const OFFICE_ROUTE_PATH := "Blocks/Stairs/OfficeNorthPassage"
+const CARRY_ITEM := "item_health_potion"
+const CARRY_COUNT := 2
+const SCENE_WAIT_MS := 180000
 const CRT_BONE_COUNTS := {"crt_lasher": 32, "crt_shooter": 32, "crt_orb": 23, "interferer_a": 73, "interferer_b": 73, "interferer_c": 73}
 const STATS := {
 	"crt_lasher": Vector2i(129, 23), "crt_shooter": Vector2i(195, 39), "crt_orb": Vector2i(257, 46),
@@ -27,16 +35,27 @@ func _ready() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	var args := OS.get_cmdline_user_args()
 	var expected_user_dir := OS.get_environment("SS_EXP00_EXPECT_USER_DIR").replace("\\", "/").simplify_path()
 	if not expected_user_dir.is_empty():
 		var actual_user_dir := OS.get_user_data_dir().replace("\\", "/").simplify_path()
 		var actual_save := ProjectSettings.globalize_path(BaseManager.save_path).replace("\\", "/").simplify_path()
 		if actual_user_dir.nocasecmp_to(expected_user_dir) != 0 or not actual_save.to_lower().begins_with(actual_user_dir.to_lower() + "/"):
 			printerr("EXPEDITION00_FAIL isolation mismatch: ", actual_user_dir, " / ", actual_save)
-			get_tree().quit(1)
+			get_tree().quit(2 if F97_FLOW_ARG in args else 1)
 			return
 		print("EXPEDITION00_ISOLATION ", actual_user_dir, " / ", actual_save)
-	if "--crt-resource-preload-only" in OS.get_cmdline_user_args():
+	if F97_FLOW_ARG in args:
+		if not _has_fresh_floor97_profile(expected_user_dir):
+			printerr("F97_ENTRY_REFUSED: set isolated APPDATA/LOCALAPPDATA (or XDG_DATA_HOME) and SS_EXP00_EXPECT_USER_DIR before launching Godot; use a fresh shellstorm-f97-* data root")
+			get_tree().quit(2)
+			return
+		await _verify_floor97_entry_flow(F97_ABORT_ARG in args)
+		BaseManager.force_save_failure_for_test = false
+		print("F97_ENTRY_FLOW_", "OK" if failures == 0 else "FAILED", " checks=", checks, " failed=", failures)
+		get_tree().quit(0 if failures == 0 else 1)
+		return
+	if "--crt-resource-preload-only" in args:
 		if expected_user_dir.is_empty():
 			printerr("EXPEDITION00_FAIL resource probe requires isolated user data")
 			get_tree().quit(2)
@@ -93,6 +112,318 @@ func _run() -> void:
 		await _verify_finale(tower)
 	print("EXPEDITION00_FLOW_", "OK" if failures == 0 else "FAILED", " checks=", checks, " failed=", failures)
 	get_tree().quit(0 if failures == 0 else 1)
+
+func _has_fresh_floor97_profile(expected_user_dir: String) -> bool:
+	# Autoload 已启动：这里只核验进程启动前的隔离，不重定向或清理任何正式档。
+	var env_name := "APPDATA" if OS.get_name() == "Windows" else "XDG_DATA_HOME"
+	var root := OS.get_environment(env_name).replace("\\", "/").simplify_path().trim_suffix("/")
+	if root.is_empty() or not root.is_absolute_path() or not root.get_file().to_lower().begins_with("shellstorm-f97-"):
+		return false
+	if OS.get_name() == "Windows":
+		var local_root := OS.get_environment("LOCALAPPDATA").replace("\\", "/").simplify_path().trim_suffix("/")
+		if local_root.nocasecmp_to(root) != 0:
+			return false
+	if expected_user_dir.is_empty() or not expected_user_dir.to_lower().begins_with(root.to_lower() + "/"):
+		return false
+	if BaseManager.save_path != BaseManager.SAVE_PATH:
+		return false
+	for suffix in ["", ".bak", ".tmp"]:
+		if FileAccess.file_exists(BaseManager.save_path + suffix):
+			return false
+	return BaseManager.get_active_run_checkpoint().is_empty() and not BaseManager.has_completed_first_boss()
+
+
+func _verify_floor97_entry_flow(abort_after_victory: bool) -> void:
+	var tree := get_tree()
+	# 让验证节点留在根窗口下，不随正式主场景与读取页销毁。
+	tree.current_scene = null
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	GameTimeManager.set_clock_running(false)
+	var power := BaseManager.set_base_generator_enabled(true)
+	check(bool(power.get("success", false)) and BaseManager.is_base_power_on(), "隔离档已通电，情报室锁定不得由断电造成")
+	if not bool(power.get("success", false)):
+		return
+	GameEntryFlow.request_gameplay_entry(GameEntryFlow.REASON_SCENE_REENTRY, GameEntryFlow.SPAWN_BASE_99F)
+	var switched := tree.change_scene_to_file(GameDesignConfig.MAIN_SCENE) == OK
+	check(switched, "加载正式塔楼场景")
+	if not switched:
+		return
+	var source := await _wait_for_live_tower(GameDesignConfig.MAIN_SCENE)
+	if source == null:
+		return
+	check(not source.test_mode and source.get_current_room_id() == "facility", "从正式 99F 进入测试，不消费新档开场")
+	await _verify_floor97_operations(source, false)
+	var assembled := source.generate_through_floor_for_test(98)
+	check(assembled, "复用装配探针准备真实 98F 裂口及 97F 附楼")
+	if not assembled:
+		return
+	var route := source.get_node_or_null(OFFICE_ROUTE_PATH) as OfficeNorthRoute3D
+	var annex := route.get_node_or_null("Floor97") as Node3D if route != null else null
+	var terminus := route.get_door(OfficeNorthRoute3D.TERMINUS_DOOR) if route != null else null
+	var office_door := route.get_door(&"east_office") if route != null else null
+	var corridor := source.get_main_story_room(Floor97Encounter3D.CORRIDOR_ID) as DungeonRoom3D
+	check(annex != null and annex.is_visible_in_tree() and terminus != null and office_door != null and corridor != null,
+		"正式附楼有逻辑主廊和已挂接的端门、侧门")
+	if annex == null or terminus == null or office_door == null or corridor == null:
+		return
+	var actor := source.player
+	if not source._is_retained_firearm(actor.get_equipped_weapon_item()):
+		check(bool(actor.equip_weapon_item(ItemRegistry.get_instance().get_item("weapon_pistol")).get("success", false)), "隔离档装备正式手枪")
+	var gun_id := actor.get_equipped_weapon_instance_id()
+	check(not gun_id.is_empty() and source._is_retained_firearm(actor.get_equipped_weapon_item()), "记录可随退出保留的枪械唯一实例 ID，而不是枪型 ID")
+	var inventory := source.get_inventory_module()
+	check(inventory.add_item(ItemRegistry.get_instance().get_item(CARRY_ITEM), CARRY_COUNT) == CARRY_COUNT,
+		"隔离档植入明确数量的普通携带物")
+	var source_run := source._run_id
+	var near_terminus := annex.to_global(Vector3(7.5, 0.12, -40.0))
+	# 只跳过步行时间；候选、物理位置归属、E 派发、保存与切场景皆走正式逻辑。
+	_place_actor(actor, near_terminus)
+	await tree.physics_frame
+	source._refresh_physical_location_authority(true)
+	await tree.process_frame
+	var candidate := source.get_interaction_candidate(actor)
+	check(candidate.get("door") == terminus and candidate.get("mode") == "office_97_expedition"
+		and candidate.get("target_room_id") == LEVEL and source._physical_floor_index() == OfficeNorthRoute3D.FLOOR_INDEX,
+		"真实 97F 主廊端门候选指向远征00")
+	if candidate.get("door") != terminus or candidate.get("mode") != "office_97_expedition":
+		return
+	_place_actor(actor, annex.to_global(Vector3(12.5, 0.12, -30.0)))
+	var side_candidate := source.get_interaction_candidate(actor)
+	check(side_candidate.get("door") == office_door and side_candidate.get("mode") == "office_97_transit",
+		"远离端门时只命中普通侧门")
+	check(not source.perform_interaction(actor, candidate), "缓存的真实端门候选在远处重新校验并被拒绝")
+	# 在侧门范围内冒充端门，单独验证门实例校验，不依赖距离拒绝。
+	var wrong_door := candidate.duplicate()
+	wrong_door["door"] = office_door
+	check(not source.perform_interaction(actor, wrong_door) and not source._floor97_departing,
+		"侧门就在交互距离内也不可当成远征入口")
+	_place_actor(actor, near_terminus)
+	# Settle the real Area/room-entry callbacks before freezing the write-failure baseline.
+	# These callbacks may independently queue a newer ordinary checkpoint.
+	var flashlight := actor.get_node_or_null("PlayerFlashlight3D") as PlayerFlashlight3D
+	if flashlight != null:
+		flashlight.set_light_enabled(false)
+	for _frame in range(4):
+		await tree.physics_frame
+		source._refresh_physical_location_authority(true)
+	await tree.process_frame
+	var was_invincible := actor.is_invincible
+	var was_locked := actor.input_locked
+	var saved := BaseManager.flush_runtime_checkpoint("floor97_qa_before_departure")
+	check(saved and not was_locked, "出发前控制可用，正式 provider 可落盘")
+	if not saved or was_locked:
+		return
+	var old_checkpoint := BaseManager.get_active_run_checkpoint()
+	var old_digest := FileAccess.get_sha256(BaseManager.save_path)
+	BaseManager.force_save_failure_for_test = true
+	var attempted := actor.request_interaction_for_test()
+	check(attempted and source._floor97_departing and actor.input_locked and actor.is_invincible,
+		"E 受理后立即锁输入并保护角色")
+	check(not source.perform_interaction(actor, candidate), "出发提交在途拒绝重复请求")
+	_check_departure_protection(actor)
+	check(_terminus_still_blocks(terminus), "等待写盘时端门仍有物理阻挡")
+	var deadline := Time.get_ticks_msec() + 10000
+	while attempted and is_instance_valid(source) and source._floor97_departing and Time.get_ticks_msec() < deadline:
+		await tree.process_frame
+	BaseManager.force_save_failure_for_test = false
+	if not is_instance_valid(source) or tree.current_scene != source:
+		check(false, "写盘失败不得离开塔楼")
+		return
+	check(not source._floor97_departing and actor.input_locked == was_locked and actor.is_invincible == was_invincible,
+		"出发写盘失败释放流程锁并恢复原输入/无敌状态")
+	check(BaseManager.has_runtime_checkpoint_provider(source) and BaseManager.get_active_run_checkpoint() == old_checkpoint
+		and not old_digest.is_empty() and FileAccess.get_sha256(BaseManager.save_path) == old_digest,
+		"失败保留原 provider、检查点与磁盘内容")
+	check(GameEntryFlow.peek_pending_entry().is_empty() and GameDesignConfig.pending_expedition_level_id.is_empty()
+		and inventory.get_item_count(CARRY_ITEM) == CARRY_COUNT and actor.get_equipped_weapon_instance_id() == gun_id,
+		"失败不遗留选关/入口意图，也不消费物资和枪械")
+	print("F97_ENTRY_EXPECTED_FAILURE departure_save")
+	var retried := actor.request_interaction_for_test()
+	check(retried and source._floor97_departing and _terminus_still_blocks(terminus),
+		"相同端门允许重试 E，仍不开门")
+	if not retried:
+		return
+	var loader := (await _wait_for_scene_path(LOADING_PATH)) as ExpeditionLoadingScreen
+	check(loader != null, "正式读取页使用 ExpeditionLoadingScreen")
+	if loader == null:
+		return
+	var carry := _floor97_disk_payload().get("active_run_snapshot", {}) as Dictionary
+	check(loader._target_scene == MAP.resource_path and loader._level_id == LEVEL,
+		"正式读取页解析到 00 的实际场景路径")
+	check(bool(carry.get(Dungeon3D.MISSION_OPERATIONS_DEPARTURE_CARRY_KEY, false))
+		and carry.get(ExpeditionEntryContext.SOURCE_KEY) == ExpeditionEntryContext.FLOOR97
+		and carry.get("run_id") == source_run and not BaseManager.has_runtime_checkpoint_provider(),
+		"读取页接收已落盘的 97F 携带交接，塔楼已释放 provider")
+	if F97_LOADING_FAILURE_ARG in OS.get_cmdline_user_args():
+		await _verify_floor97_loading_failure(loader, carry, gun_id)
+		return
+	var expedition := await _wait_for_live_tower(MAP.resource_path, loader)
+	if expedition == null:
+		return
+	var entry := expedition.get_entry_context_snapshot()
+	var entry_room := expedition.get_main_story_room("start") as DungeonRoom3D
+	check(not expedition.test_mode and expedition.get_expedition_level_id() == LEVEL and expedition.get_runtime_map_id() == LEVEL
+		and expedition._main_story_run_profile() == "boss_test" and not expedition._run_id.is_empty() and expedition._run_id != source_run
+		and not expedition._snapshot_matches_runtime_map(carry) and not expedition._snapshot_matches_runtime_map({"runtime_map_id": BASE}),
+		"正式 00 使用独立地图及新行动身份，不续塔楼或 01")
+	check(entry.get("reason") == GameEntryFlow.REASON_MISSION_OPERATIONS_TELEPORT
+		and expedition.get_expedition_entry_source() == ExpeditionEntryContext.FLOOR97
+		and not expedition._expedition_entry_ceremony_prepared and not expedition._expedition_entry_ceremony_notified
+		and not expedition.player.input_locked and entry_room != null
+		and entry_room.contains_world_position(expedition.player.global_position),
+		"从 97F 在 00 安全房交回操作，不播放基地入场仪式")
+	check(expedition.player.get_equipped_weapon_instance_id() == gun_id
+		and expedition.get_inventory_module().get_item_count(CARRY_ITEM) == CARRY_COUNT,
+		"新场景按实例 ID 恢复同一把枪及原数量携带物")
+	await _verify_finale(expedition, true, abort_after_victory)
+	if is_instance_valid(expedition) and not expedition._completed:
+		check(false, "正式结算未受理，不能继续返航断言")
+		return
+	var return_loader := (await _wait_for_scene_path(LOADING_PATH)) as ExpeditionLoadingScreen
+	check(return_loader != null and return_loader._target_scene == GameDesignConfig.MAIN_SCENE,
+		"结算后的正式读取页以塔楼主场景为返航目标")
+	if return_loader == null:
+		return
+	var returned := await _wait_for_live_tower(GameDesignConfig.MAIN_SCENE, return_loader)
+	if returned == null:
+		return
+	var reason := GameEntryFlow.REASON_ABORT_RETURN_99F if abort_after_victory else GameEntryFlow.REASON_SUCCESSFUL_RETURN_99F
+	check(returned.get_entry_context_snapshot().get("reason") == reason and returned.get_current_room_id() == "facility",
+		"正式结算回到 99F，不回 97F 或塔3天台")
+	check(returned.player.get_equipped_weapon_instance_id() == gun_id and returned.get_inventory_module().get_item_count(CARRY_ITEM) == (0 if abort_after_victory else CARRY_COUNT),
+		"返航保留枪和物资；主动退出只保留枪")
+	if not BaseManager.flush_runtime_checkpoint("floor97_qa_returned"):
+		check(false, "99F 返回检查点未落盘")
+		return
+	var old_data := BaseManager.data
+	BaseManager.load_base()
+	check(BaseManager.data != old_data and _floor97_first_boss_is_saved() and not BaseFacilityService.checkpoint_proves_first_boss(BaseManager.get_active_run_checkpoint()),
+		"99F 重读磁盘后仍永久开放，不依赖旧远征 Boss 快照迁移")
+	await _verify_floor97_operations(returned, true)
+
+
+func _check_departure_protection(actor: Player3D) -> void:
+	# The black iris in a real renderer lasts longer than the original damage
+	# immunity timer. A reversible departure hold must survive that update.
+	var before := actor.current_hp
+	var timer := float(actor.get("_invincible_remaining"))
+	actor._update_invincibility(10.0)
+	actor.take_damage(1)
+	check(actor.is_invincible and actor.current_hp == before
+		and is_equal_approx(float(actor.get("_invincible_remaining")), timer),
+		"出发保护在黑幕等待期间不会被普通倒计时取消")
+
+
+func _verify_floor97_loading_failure(loader: ExpeditionLoadingScreen, carry: Dictionary, gun_id: String) -> void:
+	# Inject only the destination's assembly-failure fact. All loading UI, entry
+	# routing, player ownership and persistence use the real production path.
+	var inject := func(node: Node) -> void:
+		if node is TowerDescent3D and node.scene_file_path == MAP.resource_path:
+			(node as TowerDescent3D)._mark_expedition_bootstrap_failed("QA: intentional destination assembly failure")
+	var tree := get_tree()
+	tree.node_added.connect(inject)
+	var before := _floor97_disk_payload()
+	var deadline := Time.get_ticks_msec() + SCENE_WAIT_MS
+	while is_instance_valid(loader) and loader._failure_kind != "map_bootstrap" and Time.get_ticks_msec() < deadline:
+		await tree.process_frame
+	tree.node_added.disconnect(inject)
+	var failed := is_instance_valid(loader) and loader._failure_kind == "map_bootstrap"
+	check(failed, "注入的目标装配失败进入正式读取页返回入口分支")
+	if not failed:
+		return
+	check(is_instance_valid(loader._retry_button) and loader._retry_button.visible
+		and not BaseManager.has_runtime_checkpoint_provider()
+		and _floor97_disk_payload().get("active_run_snapshot", {}) == carry
+		and not _floor97_operations_available(), "读取失败未覆盖有效携带检查点或提前解锁")
+	print("F97_ENTRY_EXPECTED_FAILURE map_bootstrap")
+	loader._retry_button.pressed.emit()
+	var returned := await _wait_for_live_tower(GameDesignConfig.MAIN_SCENE, loader)
+	if returned == null:
+		return
+	check(returned.get_current_room_id() == "facility" and returned.is_player_inside_facility()
+		and returned._runtime_restore_snapshot.is_empty() and returned._run_id != str(carry.get("run_id", "")),
+		"失败返航落在99F，不把已标记的97F快照当作同地图战斗续档")
+	check(returned.player.get_equipped_weapon_instance_id() == gun_id
+		and returned.get_inventory_module().get_item_count(CARRY_ITEM) == CARRY_COUNT
+		and not returned.player.input_locked and not returned.player.is_invincible,
+		"失败返航完整交接携带物并归还操作")
+	check(BaseManager.flush_runtime_checkpoint("floor97_qa_failed_loading_return"), "安全落点的新基地检查点已落盘")
+	var after := _floor97_disk_payload()
+	var snapshot := after.get("active_run_snapshot", {}) as Dictionary
+	check(snapshot.get("scope") == "base" and snapshot.get("current_room_id") == "facility"
+		and not bool(snapshot.get(Dungeon3D.MISSION_OPERATIONS_DEPARTURE_CARRY_KEY, false))
+		and int(after.get("total_runs", -1)) == int(before.get("total_runs", -2))
+		and int(after.get("successful_extractions", -1)) == int(before.get("successful_extractions", -2)),
+		"读图失败不是一次撤离/死亡结算，不留下出发标记")
+	await _verify_floor97_operations(returned, false)
+
+
+func _wait_for_scene_path(path: String) -> Node:
+	var deadline := Time.get_ticks_msec() + SCENE_WAIT_MS
+	while Time.get_ticks_msec() < deadline:
+		var scene := get_tree().current_scene
+		if scene != null and scene.scene_file_path == path:
+			return scene
+		await get_tree().process_frame
+	check(false, "未切到正式场景: " + path)
+	return null
+
+
+func _wait_for_live_tower(path: String, loader: ExpeditionLoadingScreen = null) -> TowerDescent3D:
+	var deadline := Time.get_ticks_msec() + SCENE_WAIT_MS
+	while Time.get_ticks_msec() < deadline:
+		if is_instance_valid(loader) and not loader._failure_kind.is_empty():
+			check(false, "正式读取失败: %s (%s)" % [path, loader._failure_kind])
+			return null
+		var scene := get_tree().current_scene as TowerDescent3D
+		if scene != null and scene.scene_file_path == path and BaseManager.has_runtime_checkpoint_provider(scene) \
+				and not is_instance_valid(loader) and not scene._expedition_loading_active and scene.is_main_story_gameplay_started():
+			return scene
+		await get_tree().process_frame
+	check(false, "场景未完成正式装配及 provider 交接: " + path)
+	return null
+
+
+func _place_actor(actor: Player3D, point: Vector3) -> void:
+	actor.global_position = point
+	actor.velocity = Vector3.ZERO
+
+
+func _terminus_still_blocks(door: RoomDoor3D) -> bool:
+	return not door.is_open and not door.is_openable() and not door.is_in_motion() and bool(door.get_snapshot().get("blocks_passage", false))
+
+
+func _floor97_operations_available() -> bool:
+	return bool(BaseManager.get_facility_snapshot("mission_operations").get("available", false))
+
+
+func _floor97_disk_payload() -> Dictionary:
+	return ProfileSaveService.read_profile(BaseManager.save_path).get("payload", {}) as Dictionary
+
+
+func _floor97_first_boss_is_saved() -> bool:
+	return bool(_floor97_disk_payload().get("boss_defeated", false))
+
+
+func _verify_floor97_operations(tower: TowerDescent3D, expected: bool) -> void:
+	var facility := tower.get_main_story_facility("mission_operations") as BaseFacility3D
+	var shape := facility.get_node_or_null("InteractionShape") as CollisionShape3D if facility != null else null
+	check(BaseManager.has_completed_first_boss() == expected and _floor97_operations_available() == expected
+		and facility != null and shape != null, "实际 99F 情报室权限: %s" % expected)
+	if shape == null:
+		return
+	var spot := shape.global_position
+	spot.y = tower.get_main_story_floor_y() + 0.12
+	_place_actor(tower.player, spot)
+	for _frame in range(3):
+		await get_tree().physics_frame
+	var candidate := facility.get_interaction_candidate(tower.player)
+	check(candidate.get("interaction_id") == "base_facility:mission_operations"
+		and facility.perform_interaction(tower.player, candidate), "命中实际 99F 设施的交互区")
+	var menu := tower.get_active_facility_menu()
+	check((menu is RogueMapSelectMenu) if expected else menu == null,
+		"只有胜利写盘重载后，实际设施才打开正式远征菜单")
+
 
 ## Only the real resource planner and thread loader run; no game world is built.
 class ResourceWarmHost extends Dungeon3D:
@@ -446,12 +777,15 @@ func _authored_count(room: DungeonRoom3D) -> Vector2i:
 	return result
 
 
-func _verify_finale(tower: TowerDescent3D) -> void:
+func _verify_finale(tower: TowerDescent3D, verify_floor97 := false, abort_after_victory := false) -> void:
 	# This headless test jumps directly to the mechanical handoff. Do not start a
 	# dialogue timeline whose actor is intentionally removed by the test.
 	var chapter := tower.get_main_story_controller()
 	if chapter != null:
 		chapter.set_process(false)
+		if verify_floor97:
+			# 正式塔楼会逐帧同步 set_process；专项只跳过对白，不让它重新启动。
+			chapter.process_mode = Node.PROCESS_MODE_DISABLED
 	var room := tower.get_main_story_room("boss") as DungeonRoom3D
 	check(room != null, "Boss room is available")
 	if room == null:
@@ -472,21 +806,46 @@ func _verify_finale(tower: TowerDescent3D) -> void:
 	check(monitor != null and monitor.max_hp == 8000 and monitor.current_hp == 8000, "Monitor spawns at 8000 HP")
 	check(bool(room.boss_reinforcement_plan.get("enabled", false)), "Boss retains reinforcements")
 	check(fight.arm_health() == [2200, 2200, 2200, 2200], "all four arms keep their full HP")
+	if verify_floor97:
+		check(fight.stage == PlatformSentinelEncounter3D.Stage.DORMANT and not tower.is_room_boss_defeated("boss"), "正式第一阶段有显示器、未记胜利")
+		_check_floor97_victory_locked("显示器第一阶段")
 	if monitor != null:
 		check(tower.try_handoff_boss_death(monitor) and fight.stage == PlatformSentinelEncounter3D.Stage.TAKEOVER and not room.cleared, "Monitor death hands off to takeover instead of clearing the room")
 		monitor.queue_free()
+	if verify_floor97:
+		_check_floor97_victory_locked("显示器倒下，平台尚未展开")
 	# Exercise the same platform runtime state machine, but skip timed dialogue in headless QA.
 	fight._deploy()
 	fight._arm_combat()
+	if verify_floor97:
+		check(fight.stage == PlatformSentinelEncounter3D.Stage.COMBAT, "四机械臂进入正式战斗阶段")
+		_check_floor97_victory_locked("显示器倒下、机械臂仍在战斗")
 	for arm in fight._arm_targets:
 		arm.take_damage(PlatformSentinelEncounter3D.ARM_HP)
 	check(fight.stage == PlatformSentinelEncounter3D.Stage.COLLAPSE and not room.cleared, "four arms down begins collapse; does not clear early")
 	fight._clock = fight._collapse_finish()
 	fight._tick_collapse()
 	tower.player.global_position = fight.to_global(Vector3(0, 0.08, 0.9))
-	check(fight.perform_interaction(tower.player, {"interaction_id": "platform_core_shutdown"}), "platform shutdown interaction remains usable")
+	var shutdown := {"interaction_id": "platform_core_shutdown"}
+	if verify_floor97:
+		_check_floor97_victory_locked("机械臂全灭，核心尚未停机")
+		shutdown = fight.get_interaction_candidate(tower.player)
+		check(shutdown.get("interaction_id") == "platform_core_shutdown", "最终核心提供真实停机候选")
+		if not BaseManager.flush_runtime_checkpoint("floor97_qa_before_finale"):
+			check(false, "核心停机前未能写入检查点")
+			return
+		BaseManager.force_save_failure_for_test = true
+	check(fight.perform_interaction(tower.player, shutdown), "platform shutdown interaction remains usable")
 	fight._tick_core(0.61)
+	if verify_floor97:
+		_check_floor97_victory_locked("核心停机后，回桥尚未完成")
 	fight._tick_core(0.81)
+	if verify_floor97:
+		check(fight.stage == PlatformSentinelEncounter3D.Stage.WON and tower._first_boss_victory_needs_commit()
+			and not BaseFacilityService.checkpoint_proves_first_boss(BaseManager.get_active_run_checkpoint())
+			and BaseManager.has_runtime_checkpoint_provider(tower)
+			and tower.status_label.text.contains("尚未保存"), "最终回桥立即尝试写盘；失败保留活跃行动、provider 和待重试事实")
+		_check_floor97_victory_locked("最终胜利写盘失败")
 	await get_tree().process_frame
 	check(room.cleared and tower.is_room_boss_defeated("boss"), "final phase commits room victory")
 	check(tower.try_open_room_door("extraction"), "Boss victory unlocks the real extraction door")
@@ -512,5 +871,89 @@ func _verify_finale(tower: TowerDescent3D) -> void:
 		tower._on_room_entered(extraction_room)
 		_verify_room_lighting(extraction_room)
 		await get_tree().physics_frame
-		check(beacon.force_start_for_test() and tower._extraction_encounter_instance_id.is_empty(), "real extraction start has no encounter queue")
-		beacon.abort_extraction()
+		if verify_floor97:
+			await _verify_floor97_settlement_retry(tower, beacon, abort_after_victory)
+		else:
+			check(beacon.force_start_for_test() and tower._extraction_encounter_instance_id.is_empty(), "real extraction start has no encounter queue")
+			beacon.abort_extraction()
+
+
+func _check_floor97_victory_locked(boundary: String) -> void:
+	check(not BaseManager.has_completed_first_boss() and not _floor97_operations_available() and not _floor97_first_boss_is_saved(),
+		"情报室仍锁定（内存与磁盘）: " + boundary)
+
+
+func _verify_floor97_settlement_retry(tower: TowerDescent3D, beacon: ExtractionBeacon3D, abort_after_victory: bool) -> void:
+	var actor := tower.player
+	for _frame in range(3):
+		await get_tree().physics_frame
+	var beacon_candidate := beacon.get_interaction_candidate(actor)
+	var started := not beacon_candidate.is_empty() and beacon.perform_interaction(actor, beacon_candidate)
+	check(started and not beacon.locked and tower._extraction_encounter_instance_id.is_empty(), "最终阶段结束后可用真实撤离信标，无拦截遭遇")
+	if not started or beacon.locked:
+		return
+	# 使用真实计时归零信号；写盘失败不能落回基地或吞掉第二次交互。
+	beacon._process(beacon.duration)
+	beacon_candidate = beacon.get_interaction_candidate(actor)
+	check(not tower._completed and BaseManager.has_runtime_checkpoint_provider(tower)
+		and tower._active_extraction_beacon == null and not tower.extraction_panel.visible and not actor.input_locked
+		and not beacon_candidate.is_empty() and not bool(beacon.get_snapshot().get("active", true)),
+		"胜利写盘故障下撤离退回待机，可重新交互且不提前结算")
+	_check_floor97_victory_locked("故障下触发结算")
+	print("F97_ENTRY_EXPECTED_FAILURE first_boss_victory_save")
+	# run_completed 在结算落盘之后，但场景尚未销毁。
+	var reports: Array[Dictionary] = []
+	tower.run_completed.connect(func(success: bool, summary: Dictionary) -> void:
+		reports.append({"success": success, "return_room_id": summary.get("return_room_id"), "saved": _floor97_first_boss_is_saved()}), CONNECT_ONE_SHOT)
+	if abort_after_victory:
+		if not await _confirm_floor97_abort(tower):
+			return
+	else:
+		BaseManager.force_save_failure_for_test = false
+		var restarted := not beacon_candidate.is_empty() and beacon.perform_interaction(actor, beacon_candidate)
+		check(restarted, "恢复写盘后可重新启动同一信标")
+		if not restarted:
+			return
+		beacon._process(beacon.duration)
+	check(tower._completed and reports.size() == 1 and reports[0].get("success") == (not abort_after_victory)
+		and reports[0].get("return_room_id") == "facility" and bool(reports[0].get("saved", false))
+		and BaseManager.has_completed_first_boss() and _floor97_operations_available(),
+		"正式边界重试后永久胜利已写盘，然后才完成本局结算")
+	check(MainStoryProgress.key_state(BaseManager.get_main_story_snapshot(), MainStoryProgress.KEY_RARE_EARTH) == MainStoryProgress.STATE_NOT_ACQUIRED,
+		"远征 00 不授予 01 的稀土钥匙")
+
+
+func _confirm_floor97_abort(tower: TowerDescent3D) -> bool:
+	var entry := tower.get_main_story_room("start") as DungeonRoom3D
+	if entry == null:
+		check(false, "主动退出缺少远征入口安全房")
+		return false
+	entry.ensure_shell_built()
+	var actor := tower.player
+	for binding in tower._get_configured_base_door_bindings():
+		var door := binding.get("door") as RoomDoor3D
+		if door == null or binding.get("mode") != "expedition_retreat":
+			continue
+		var inward := entry.global_position - door.global_position
+		inward.y = 0.0
+		_place_actor(actor, door.global_position + inward.normalized() * 1.6 + Vector3.UP * 0.12)
+		tower._on_room_entered(entry)
+		await get_tree().physics_frame
+		var candidate := tower.get_interaction_candidate(actor)
+		if candidate.get("mode") != "configured_expedition_retreat" or not tower.perform_interaction(actor, candidate):
+			continue
+		var confirm := tower._expedition_exit_overlay.find_child("ConfirmButton", true, false) as Button if is_instance_valid(tower._expedition_exit_overlay) else null
+		check(confirm != null, "00 退出走实际撤退门及确认面板")
+		if confirm == null:
+			return false
+		confirm.pressed.emit()
+		check(not tower._completed and is_instance_valid(tower._expedition_exit_overlay)
+			and BaseManager.has_runtime_checkpoint_provider(tower), "胜利写盘故障下主动退出仍可确认重试")
+		_check_floor97_victory_locked("故障下确认主动退出")
+		if tower._completed:
+			return false
+		BaseManager.force_save_failure_for_test = false
+		confirm.pressed.emit()
+		return true
+	check(false, "未命中实际撤退门的 E 交互")
+	return false
