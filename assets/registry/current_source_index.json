@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-04",
+  "date": "2026-12-09",
   "sources": [
     {
       "path": "art_source/environments/base_facility_3d/source/wall_height12/elevator_5m/v001/elevator_wall_5x12/99F_电梯双开门墙_5x12_v001.blend",
@@ -13023,6 +13023,63 @@
         2
       ],
       "sha256": "a1562c174b4321e8d1c2617d1b4e72fe22ab24fd0501f0a936b9347e2cc4ec6b"
+    },
+    {
+      "path": "art_source/environments/tower_zones/battle/source/common_components/floor_tile_5m/v006/floor_tile_r01_c01_source.blend",
+      "bytes": 151960,
+      "family": "art_source/environments/tower_zones/battle/source/common_components/floor_tile_5m/_VERSION/floor_tile_r01_c01_source.blend",
+      "version": [
+        6
+      ],
+      "sha256": "da493d9536426282f3eb5487c923582b4d1a9abd9ba0e0d01b1179f37a3aa4f8"
+    },
+    {
+      "path": "art_source/environments/tower_zones/battle/source/common_components/floor_tile_5m/v006/export/v006/floor_tile_r01_c01_optimized.blend",
+      "bytes": 144844,
+      "family": "art_source/environments/tower_zones/battle/source/common_components/floor_tile_5m/_VERSION/export/_VERSION/floor_tile_r01_c01_optimized.blend",
+      "version": [
+        6,
+        6
+      ],
+      "sha256": "ffbecf5bb77b2cf0bfa388aed9cd19892faa8ba77e3d396b596f4a0821684cf7"
+    },
+    {
+      "path": "art_source/environments/tower_zones/battle/source/common_components/floor_tile_5m/v006/floor_tile_r01_c02_source.blend",
+      "bytes": 155292,
+      "family": "art_source/environments/tower_zones/battle/source/common_components/floor_tile_5m/_VERSION/floor_tile_r01_c02_source.blend",
+      "version": [
+        6
+      ],
+      "sha256": "46bd8e7f8ae82c0ed1cb45a03725a878d46ed54d15d9bfb040238f36c90adb7c"
+    },
+    {
+      "path": "art_source/environments/tower_zones/battle/source/common_components/floor_tile_5m/v006/export/v006/floor_tile_r01_c02_optimized.blend",
+      "bytes": 148572,
+      "family": "art_source/environments/tower_zones/battle/source/common_components/floor_tile_5m/_VERSION/export/_VERSION/floor_tile_r01_c02_optimized.blend",
+      "version": [
+        6,
+        6
+      ],
+      "sha256": "8032ee26558ed04c6608a460de96bb10ddd0b5b152d59f2c3610d5d6df5c87da"
+    },
+    {
+      "path": "art_source/environments/tower_zones/battle/source/common_components/floor_service_decor/v001/floor_service_decor_source.blend",
+      "bytes": 115472,
+      "family": "art_source/environments/tower_zones/battle/source/common_components/floor_service_decor/_VERSION/floor_service_decor_source.blend",
+      "version": [
+        1
+      ],
+      "sha256": "efd4f89f1df53ed2c395e9a68106a5de337d4147f3fb9df67780832e3fefcaf1"
+    },
+    {
+      "path": "art_source/environments/tower_zones/battle/source/common_components/floor_service_decor/v001/export/v001/floor_service_decor_optimized.blend",
+      "bytes": 108309,
+      "family": "art_source/environments/tower_zones/battle/source/common_components/floor_service_decor/_VERSION/export/_VERSION/floor_service_decor_optimized.blend",
+      "version": [
+        1,
+        1
+      ],
+      "sha256": "a016aee04bfc563d165a6b53e27c9ab87df7380a29820be04b944325cec3d5ab"
     }
   ],
   "authoring_root": "art_source",

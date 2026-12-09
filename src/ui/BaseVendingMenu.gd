@@ -28,6 +28,17 @@ var _run_shop_name := "贩卖机"
 var _closing := false
 const STORAGE_BOARD := preload("res://src/ui/StorageBoardView.gd")
 
+## 商品卡密度（2026-12-09 按主人要求：卡面只留图标、名称、价格）。
+## 尺寸不是拍脑袋来的：
+##   宽 = (面板内容宽 404 − 2 道 8px 列间距) / 3 列 = 129.3 → 取 129（403 ≤ 404，不出横向滚动）
+##   高 = 6(上边距) + 68(图标) + 4(间隔) + 17(名称) + 4(间隔) + 24(价格) + 4(下边距) = 127
+## 旧卡 194×220：一屏 2 列 3 行；新卡 129×127：一屏 3 列 5 行（同宽度可看 15 件 vs 6 件）。
+const CARD_WIDTH := 129
+const CARD_ICON_SIZE := 68
+const CARD_NAME_FONT_SIZE := 13
+const CARD_PRICE_HEIGHT := 24
+const CARD_COLUMNS := 3
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -112,7 +123,7 @@ func _build_interface() -> void:
 	buy_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	buy.add_child(buy_scroll)
 	_buy_list = GridContainer.new()
-	_buy_list.columns = 2
+	_buy_list.columns = CARD_COLUMNS
 	_buy_list.add_theme_constant_override("h_separation", 8)
 	_buy_list.add_theme_constant_override("v_separation", 8)
 	buy_scroll.add_child(_buy_list)
@@ -246,115 +257,118 @@ func _select_sell(anchor: int) -> void:
 
 func _make_buy_row(item: Dictionary) -> PanelContainer:
 	var row := _make_item_row(item)
-	var box := row.get_meta("actions") as VBoxContainer
-	var button := Button.new()
-	button.text = "购买  ◈ %d" % int(item.get("base_buy_price", 0))
-	button.custom_minimum_size = Vector2(0, 42)
-	button.disabled = BaseManager.get_extraction_points() < int(item.get("base_buy_price", 0))
+	var price := int(item.get("base_buy_price", 0))
+	var button := _make_price_button("◈ %d" % price)
+	button.disabled = BaseManager.get_extraction_points() < price
 	if _inventory_module != null and _inventory_module.plan_purchase_add(item, 1).is_empty():
 		button.disabled = true
 		button.tooltip_text = "背包没有足够的连续空间"
 	elif button.disabled:
 		button.tooltip_text = "金币不足"
 	button.pressed.connect(_on_buy_pressed.bind(str(item.get("id", ""))))
-	_style_action(button)
-	box.add_child(button)
+	(row.get_meta("actions") as VBoxContainer).add_child(button)
+	_mark_unaffordable(button)
 	return row
 
 
 func _make_run_buy_row(offer: Dictionary) -> PanelContainer:
 	var item := offer.get("item", {}) as Dictionary
-	var row := _make_item_row(item, "本局库存 1")
-	var button := Button.new()
-	button.name = "BuyButton"
+	var row := _make_item_row(item)
 	var price := int(item.get("price", 0))
-	button.text = "购买  ◈ %d" % price
-	button.custom_minimum_size = Vector2(0, 42)
+	var button := _make_price_button("◈ %d" % price)
+	button.name = "BuyButton"
 	var no_space := _inventory_module == null or _inventory_module.plan_purchase_add(item, 1).is_empty()
 	button.disabled = _run_currency < price or no_space
 	if no_space:
 		button.tooltip_text = "背包没有足够的连续空间"
 	elif button.disabled:
 		button.tooltip_text = "本局金币不足，还差 %d" % (price - _run_currency)
-		button.text = "金币不足 · 需 %d" % price
 	button.pressed.connect(func() -> void:
 		run_purchase_requested.emit(str(offer.get("offer_id", "")), str(item.get("weapon_instance_id", ""))))
-	_style_action(button)
 	(row.get_meta("actions") as VBoxContainer).add_child(button)
+	_mark_unaffordable(button)
 	return row
 
 
-func _make_sell_row(item: Dictionary, source_owner: String, source_index: int) -> PanelContainer:
-	var source_name := "当前背包（与I键一致）" if source_owner == "inventory" else ("下局带入" if source_owner == "loadout" else "长期保险柜")
-	var row := _make_item_row(item, source_name)
+func _make_sell_row(item: Dictionary, _source_owner: String, source_index: int) -> PanelContainer:
+	var row := _make_item_row(item)
 	var box := row.get_meta("actions") as VBoxContainer
 	var price := BaseShopService.get_sell_price(item)
-	var button := Button.new()
 	var total_price := price * maxi(1, int(item.get("count", 1)))
-	button.text = "出售  +◈ %d" % total_price if total_price > 0 else "不收购"
-	button.custom_minimum_size = Vector2(0, 42)
+	var button := _make_price_button("+◈ %d" % total_price if total_price > 0 else "不收")
+	button.name = "SellButton"
 	button.disabled = total_price <= 0
 	var instance_id := str(item.get("item_instance_id", item.get("weapon_instance_id", "")))
-	button.pressed.connect(_on_sell_pressed.bind(instance_id, item, source_owner, source_index, button))
-	_style_action(button)
+	button.pressed.connect(_on_sell_pressed.bind(instance_id, item, _source_owner, source_index, button))
 	box.add_child(button)
 	return row
 
 
-func _make_item_row(item: Dictionary, owner_label: String = "") -> PanelContainer:
+## 商品卡：只有图标、名称、价格三件事。
+## 类型、库存来源、短摘要（"枪械 · 无限库存" / "全新独立枪械 · 命运槽 0/8"）全部退出卡面 ——
+## 这些信息在卡上重复占了两行字高，把一屏能看的货从 15 件压到 6 件。
+func _make_item_row(item: Dictionary) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.name = "VendingItemCard"
-	panel.custom_minimum_size = Vector2(194, 220)
-	panel.add_theme_stylebox_override("panel", UIStyleFactory.make_inventory_surface(true))
+	panel.custom_minimum_size = Vector2(CARD_WIDTH, 0)
+	var style := UIStyleFactory.make_inventory_surface(true)
+	style.content_margin_left = 2.0
+	style.content_margin_right = 2.0
+	style.content_margin_top = 6.0
+	style.content_margin_bottom = 4.0
+	panel.add_theme_stylebox_override("panel", style)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 5)
+	box.add_theme_constant_override("separation", 4)
 	panel.add_child(box)
 	var icon := ITEM_ICON_SCENE.instantiate() as ItemModelIcon3D
-	icon.custom_minimum_size = Vector2(96, 96)
+	icon.custom_minimum_size = Vector2(CARD_ICON_SIZE, CARD_ICON_SIZE)
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	icon.configure(item)
 	box.add_child(icon)
-	var details := VBoxContainer.new()
-	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_child(details)
 	var name_label := Label.new()
 	name_label.text = str(item.get("name", item.get("id", "未知物品")))
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	UIStyleFactory.apply_prism_label(name_label, "value", 2, 16)
-	details.add_child(name_label)
-	var type_label := Label.new()
-	var stock_text := owner_label if not owner_label.is_empty() else ("∞ 无限库存" if str(item.get("base_stock_rule", "")) == "unlimited" else "物品")
-	type_label.text = "%s · %s" % [_type_name(str(item.get("type", "item"))), stock_text]
-	type_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	type_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	UIStyleFactory.apply_prism_label(type_label, "label", 3, 12)
-	details.add_child(type_label)
-	var description := Label.new()
-	description.text = _item_summary(item)
-	description.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	UIStyleFactory.apply_prism_label(description, "faint", 1, 11)
-	details.add_child(description)
+	name_label.custom_minimum_size.y = 17
+	UIStyleFactory.apply_prism_label(name_label, "value", 1, CARD_NAME_FONT_SIZE)
+	box.add_child(name_label)
 	var actions := VBoxContainer.new()
 	actions.name = "CardActions"
-	actions.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	actions.add_theme_constant_override("separation", 0)
 	box.add_child(actions)
 	panel.set_meta("actions", actions)
 	return panel
 
 
-func _item_summary(item: Dictionary) -> String:
-	if str(item.get("type", "")) == "weapon":
-		var instance_id := str(item.get("weapon_instance_id", ""))
-		var upgrades: Variant = item.get("fate_upgrades", [])
-		var used: int = upgrades.size() if upgrades is Array else 0
-		if not instance_id.is_empty():
-			return "命运 %d/%d" % [used, int(item.get("fate_slot_capacity", 8))]
-		return "全新独立枪械 · 命运槽 0/%d" % int(item.get("fate_slot_capacity", 8))
-	if str(item.get("subtype", "")) == "backpack":
-		return "装备后增加 %d 个背包格" % int(item.get("extra_slots", 0))
-	return str(item.get("description", "独立物品实例"))
+## 价格钮 = 卡上唯一的主操作，文本只有价格本身（"◈ 45"）。
+## 买不起不再把按钮文字换成一句"金币不足 · 需 70" —— 价格永远留在卡上，
+## 靠**价格转红 + 禁用**表达不可买，原因放 tooltip（键盘/手柄选中时也会显示）。
+func _make_price_button(text: String) -> Button:
+	var button := Button.new()
+	button.name = "BuyButton"
+	button.text = text
+	button.tooltip_text = "点击购买 · %s" % text
+	button.custom_minimum_size = Vector2(0, CARD_PRICE_HEIGHT)
+	UIStyleFactory.apply_prism_button(button, "warn", 2, 13, 1, "none")
+	# 棱镜按钮默认 22/11 的 content margin 会把 24px 高的价格条撑成两行高，这里压到 4/2。
+	for state in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
+		var style := button.get_theme_stylebox(state)
+		if style is StyleBoxFlat:
+			var compact := (style as StyleBoxFlat).duplicate() as StyleBoxFlat
+			compact.content_margin_left = 4.0
+			compact.content_margin_right = 4.0
+			compact.content_margin_top = 2.0
+			compact.content_margin_bottom = 2.0
+			button.add_theme_stylebox_override(state, compact)
+	return button
+
+
+## 禁用态把价格字压成危险红：卡面仍只写着价格，但"买不起"一眼看得出来。
+## 正常/悬停色不动 —— 琥珀表示"买得起"，红表示"差钱"，两态不靠文字区分。
+func _mark_unaffordable(button: Button) -> void:
+	if not button.disabled:
+		return
+	button.add_theme_color_override("font_disabled_color", UIPalette.PRISM_DANGER)
 
 
 func _on_buy_pressed(item_id: String) -> void:
@@ -435,7 +449,3 @@ func _rarity_color(rarity: String) -> Color:
 		"epic": Color(0.70, 0.36, 1.0),
 		"legendary": Color(1.0, 0.58, 0.18),
 	}.get(rarity, Color(0.42, 0.68, 0.74)) as Color
-
-
-func _type_name(type_id: String) -> String:
-	return {"weapon": "枪械", "equipment": "装备", "consumable": "消耗品"}.get(type_id, "物品")

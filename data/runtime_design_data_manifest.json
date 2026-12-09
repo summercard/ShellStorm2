@@ -84,12 +84,12 @@
     {
       "source": "art_source/design/whitebox/tower_zones/expedition_00/v001/data/floors/floor_00.json",
       "runtime": "data/level_plans/expedition_00/floors/floor_00.json",
-      "sha256": "c8e8381d84c63a00eba232df2fa04e11767016f677f17ace758db6dda5be87b2"
+      "sha256": "593a2f74d82c0d3ecbe70e5a577072f38b1c96a9c7d022cfdd56f87315d540ae"
     },
     {
       "source": "art_source/design/whitebox/tower_zones/expedition_00/v001/data/level_plan.json",
       "runtime": "data/level_plans/expedition_00/level_plan.json",
-      "sha256": "aec3e37331a34768407f8432c2be6f01ceeb8d0cabe04abbcc5eb405b2971d9f"
+      "sha256": "955b99c946cb0b9728d93e13ce6abe2537dafacd5f64e8b99bb053b8f39e0fd9"
     },
     {
       "source": "art_source/design/whitebox/tower_zones/expedition_00/v001/data/room_templates/boss_50x40.json",
@@ -149,12 +149,12 @@
     {
       "source": "art_source/design/whitebox/tower_zones/expedition_01/v001/data/floors/floor_00.json",
       "runtime": "data/level_plans/expedition_01/floors/floor_00.json",
-      "sha256": "7891403cc9ef8612aec59cc6f92fb44885a527ed293b2c73f1e018eca3256f76"
+      "sha256": "a38ae46e336cc5c5d34bae0a57e36ac2e2759d63161eb01e6629369d73e202e1"
     },
     {
       "source": "art_source/design/whitebox/tower_zones/expedition_01/v001/data/level_plan.json",
       "runtime": "data/level_plans/expedition_01/level_plan.json",
-      "sha256": "a0bd44ff37df8116771ce1e724bf5da87f56143bd249b70bbbead51974a0b1e9"
+      "sha256": "feacc042623da2b53899caa3afb55d036eafa10c1b36e49cfb484422f391492a"
     },
     {
       "source": "art_source/design/whitebox/tower_zones/expedition_01/v001/data/room_templates/boss_50x40.json",

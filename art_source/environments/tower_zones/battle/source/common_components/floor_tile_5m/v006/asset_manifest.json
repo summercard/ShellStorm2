@@ -1,0 +1,398 @@
+{
+  "schema": "shellstorm2.scene_component_export",
+  "version": "v006",
+  "scope": "shared 5m floor and detached floor service decor; no room layout edits",
+  "assets": [
+    {
+      "asset_id": "ENV-BATTLE-COMMON-FLOOR-TILE-R01-C01",
+      "slug": "floor_tile_r01_c01",
+      "block_id": "battle",
+      "version": "v006",
+      "design_doc": "docs/v0.1/design/远征关卡01设计.md",
+      "asset_ledger": "assets/registry/ledgers/ShellStorm2_场景账本_v001.xlsx#3D-场景通用",
+      "source_inputs": [
+        {
+          "path": "art_source/environments/tower_zones/expedition/source/common_components/floor_tile_flush/v001/floor_tile_flush_c01_source.blend",
+          "sha256_before": "a2f5228ba481695f4df31c33a71f5500940452ae21264f593feaed180d7ceb93",
+          "sha256_after": "a2f5228ba481695f4df31c33a71f5500940452ae21264f593feaed180d7ceb93"
+        }
+      ],
+      "source_path": "art_source/environments/tower_zones/battle/source/common_components/floor_tile_5m/v006/floor_tile_r01_c01_source.blend",
+      "source_sha256_before": "da493d9536426282f3eb5487c923582b4d1a9abd9ba0e0d01b1179f37a3aa4f8",
+      "source_sha256_after": "da493d9536426282f3eb5487c923582b4d1a9abd9ba0e0d01b1179f37a3aa4f8",
+      "optimized_path": "art_source/environments/tower_zones/battle/source/common_components/floor_tile_5m/v006/export/v006/floor_tile_r01_c01_optimized.blend",
+      "optimized_sha256": "ffbecf5bb77b2cf0bfa388aed9cd19892faa8ba77e3d396b596f4a0821684cf7",
+      "optimized_role": "optimized",
+      "runtime_glb": "assets/art/environments/tower_zones/battle/components/common_components/floor_tile_5m/floor_tile_r01_c01_visual_top3d.glb",
+      "runtime_scene": "assets/art/environments/tower_zones/battle/runtime/common_components/floor_tile_5m/floor_tile_r01_c01_root_top3d.tscn",
+      "glb_sha256": "ea7cd27d2c890d66ee01b903b995cdab3ef931c5b3fda6479cedd4cdc3fbf8fc",
+      "output_collection": "02_游戏输出_整合模型",
+      "output_meshes": [
+        "floor_tile_r01_c01_主体_输出",
+        "floor_tile_r01_c01_主体_输出.001",
+        "floor_tile_r01_c01_砖面美术_01",
+        "floor_tile_r01_c01_砖面美术_02",
+        "floor_tile_r01_c01_砖面美术_03",
+        "floor_tile_r01_c01_砖面美术_04",
+        "floor_tile_r01_c01_砖面美术_05",
+        "floor_tile_r01_c01_砖面美术_06",
+        "floor_tile_r01_c01_砖面美术_07",
+        "floor_tile_r01_c01_砖面美术_08",
+        "floor_tile_r01_c01_砖面美术_09",
+        "floor_tile_r01_c01_砖面美术_10",
+        "floor_tile_r01_c01_砖面美术_11",
+        "floor_tile_r01_c01_砖面美术_12",
+        "floor_tile_r01_c01_砖面美术_13",
+        "floor_tile_r01_c01_砖面美术_14",
+        "floor_tile_r01_c01_砖面美术_15",
+        "floor_tile_r01_c01_砖面美术_16",
+        "floor_tile_r01_c01_砖面美术_24_自发光",
+        "floor_tile_r01_c01_砖面美术_25_自发光"
+      ],
+      "material_roles": [
+        "01_精工金属_紫色骨架",
+        "02_细腻哑光_青绿大面",
+        "04_柔和自发光_UI灯光"
+      ],
+      "palette_uv_layer": "PaletteUV",
+      "palette_path": "assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png",
+      "palette_sha256": "a6b1838fb80ad3ce7764e998bb1dfb70edf2b9315a4282da0fb2ae35ed266ce3",
+      "local_origin": [
+        0,
+        0,
+        0
+      ],
+      "origin_contract": "bottom_center",
+      "shape_bounds_blender": [
+        [
+          -2.5,
+          -2.5,
+          0.0
+        ],
+        [
+          2.5,
+          2.5,
+          0.056
+        ]
+      ],
+      "forward_axis": "-Z",
+      "up_axis": "+Y",
+      "allowed_rotations_y_deg": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "collision_owner": "self",
+      "collision_box_m_godot": [
+        5,
+        0.056,
+        5
+      ],
+      "snap_to_walk_plane_offset_m": -0.056,
+      "source_split": {
+        "objects": [
+          "floor_tile_r01_c01_砖面美术_17",
+          "floor_tile_r01_c01_砖面美术_18",
+          "floor_tile_r01_c01_砖面美术_19",
+          "floor_tile_r01_c01_砖面美术_20",
+          "floor_tile_r01_c01_砖面美术_21",
+          "floor_tile_r01_c01_砖面美术_22",
+          "floor_tile_r01_c01_砖面美术_23"
+        ],
+        "mesh_prefixes": [
+          "格栅暗底",
+          "检修格栅"
+        ],
+        "embedded_grate_islands": []
+      },
+      "triangle_count_original": 2608,
+      "triangles_removed_for_shape_split": 420,
+      "triangles_before": 2188,
+      "triangles_after": 2188,
+      "reduction_ratio": 0.0,
+      "cleanup_defects_found": {
+        "zero_area": 0,
+        "duplicate_faces": 0,
+        "loose_vertices": 0,
+        "loose_edges": 0
+      },
+      "optimization_note": "Saved a visually equivalent independent optimized source. No safe weld/face removal beyond the authorized split; underside and split normals/UV kept.",
+      "triangle_budget": null,
+      "triangle_budget_source": null,
+      "visual_variants_blender_size_m": {},
+      "visual_variants_original_origin_blender": {},
+      "validation": "passed",
+      "design_section": "1.4",
+      "exported": true,
+      "runtime_integrated": true,
+      "in_room_placement": "existing shared tile; unchanged",
+      "godot_triangles": 2188,
+      "fidelity_validation": {
+        "glb_replay": "retained floor triangle positions, winding, palette UV and material matched; split-normal delta <= 0.0002; decor geometry replayed at original placement",
+        "godot": [
+          "verify_common_floor_tile_components_v004",
+          "verify_grid_floor_tile_seamless"
+        ],
+        "forward_plus": "same-camera before/after and standalone visual variants",
+        "unchanged_expedition_layouts": 178
+      },
+      "visual_bounds_size_m_godot": [
+        5.0,
+        0.056,
+        5.0
+      ],
+      "previous_glb_sha256": "aa2faba43adb9b4d9f4f6af5c58e6e5aed42eb9eaac91b13ed50c0c878d89aed",
+      "runtime_scene_sha256": "652db396578297b110db4a92fc1705a45337901ac47e9ee3e2e5d1238cc3975a"
+    },
+    {
+      "asset_id": "ENV-BATTLE-COMMON-FLOOR-TILE-R01-C02",
+      "slug": "floor_tile_r01_c02",
+      "block_id": "battle",
+      "version": "v006",
+      "design_doc": "docs/v0.1/design/远征关卡01设计.md",
+      "asset_ledger": "assets/registry/ledgers/ShellStorm2_场景账本_v001.xlsx#3D-场景通用",
+      "source_inputs": [
+        {
+          "path": "art_source/environments/tower_zones/expedition/source/common_components/floor_tile_flush/v001/floor_tile_flush_c02_source.blend",
+          "sha256_before": "17f91c5fd4f9d994502f319af94b23f5228ef8ce1e10ae0845a659bac4c07c83",
+          "sha256_after": "17f91c5fd4f9d994502f319af94b23f5228ef8ce1e10ae0845a659bac4c07c83"
+        }
+      ],
+      "source_path": "art_source/environments/tower_zones/battle/source/common_components/floor_tile_5m/v006/floor_tile_r01_c02_source.blend",
+      "source_sha256_before": "46bd8e7f8ae82c0ed1cb45a03725a878d46ed54d15d9bfb040238f36c90adb7c",
+      "source_sha256_after": "46bd8e7f8ae82c0ed1cb45a03725a878d46ed54d15d9bfb040238f36c90adb7c",
+      "optimized_path": "art_source/environments/tower_zones/battle/source/common_components/floor_tile_5m/v006/export/v006/floor_tile_r01_c02_optimized.blend",
+      "optimized_sha256": "8032ee26558ed04c6608a460de96bb10ddd0b5b152d59f2c3610d5d6df5c87da",
+      "optimized_role": "optimized",
+      "runtime_glb": "assets/art/environments/tower_zones/battle/components/common_components/floor_tile_5m/floor_tile_r01_c02_visual_top3d.glb",
+      "runtime_scene": "assets/art/environments/tower_zones/battle/runtime/common_components/floor_tile_5m/floor_tile_r01_c02_root_top3d.tscn",
+      "glb_sha256": "9eefd45e4f0e12ccd1413fa942f035244065adc3296b679430144e31d6d64401",
+      "output_collection": "02_游戏输出_整合模型",
+      "output_meshes": [
+        "floor_tile_r01_c02_主体_输出",
+        "floor_tile_r01_c02_主体_输出.001",
+        "floor_tile_r01_c02_砖面美术_01",
+        "floor_tile_r01_c02_砖面美术_02",
+        "floor_tile_r01_c02_砖面美术_03",
+        "floor_tile_r01_c02_砖面美术_04",
+        "floor_tile_r01_c02_砖面美术_05",
+        "floor_tile_r01_c02_砖面美术_06",
+        "floor_tile_r01_c02_砖面美术_07",
+        "floor_tile_r01_c02_砖面美术_08",
+        "floor_tile_r01_c02_砖面美术_09",
+        "floor_tile_r01_c02_砖面美术_10",
+        "floor_tile_r01_c02_砖面美术_11",
+        "floor_tile_r01_c02_砖面美术_12",
+        "floor_tile_r01_c02_砖面美术_13",
+        "floor_tile_r01_c02_砖面美术_14",
+        "floor_tile_r01_c02_砖面美术_15",
+        "floor_tile_r01_c02_砖面美术_17",
+        "floor_tile_r01_c02_砖面美术_21_自发光",
+        "floor_tile_r01_c02_砖面美术_22_自发光"
+      ],
+      "material_roles": [
+        "01_精工金属_紫色骨架",
+        "02_细腻哑光_青绿大面",
+        "04_柔和自发光_UI灯光"
+      ],
+      "palette_uv_layer": "PaletteUV",
+      "palette_path": "assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png",
+      "palette_sha256": "a6b1838fb80ad3ce7764e998bb1dfb70edf2b9315a4282da0fb2ae35ed266ce3",
+      "local_origin": [
+        0,
+        0,
+        0
+      ],
+      "origin_contract": "bottom_center",
+      "shape_bounds_blender": [
+        [
+          -2.5,
+          -2.5,
+          0.0
+        ],
+        [
+          2.5,
+          2.5,
+          0.056
+        ]
+      ],
+      "forward_axis": "-Z",
+      "up_axis": "+Y",
+      "allowed_rotations_y_deg": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "collision_owner": "self",
+      "collision_box_m_godot": [
+        5,
+        0.081,
+        5
+      ],
+      "snap_to_walk_plane_offset_m": -0.081,
+      "source_split": {
+        "objects": [
+          "floor_tile_r01_c02_砖面美术_16",
+          "floor_tile_r01_c02_砖面美术_18",
+          "floor_tile_r01_c02_砖面美术_19",
+          "floor_tile_r01_c02_砖面美术_20"
+        ],
+        "mesh_prefixes": [
+          "方形检修盖",
+          "盖板内凹",
+          "紧固螺帽"
+        ],
+        "embedded_grate_islands": [
+          [
+            [
+              -0.025,
+              -0.875,
+              0.042
+            ],
+            [
+              1.425,
+              0.175,
+              0.06
+            ]
+          ],
+          [
+            [
+              0.05,
+              -0.8,
+              0.056
+            ],
+            [
+              1.35,
+              0.1,
+              0.068
+            ]
+          ],
+          [
+            [
+              0.095,
+              -0.041,
+              0.061
+            ],
+            [
+              1.305,
+              0.001,
+              0.081
+            ]
+          ],
+          [
+            [
+              0.095,
+              -0.151,
+              0.061
+            ],
+            [
+              1.305,
+              -0.109,
+              0.081
+            ]
+          ],
+          [
+            [
+              0.095,
+              -0.261,
+              0.061
+            ],
+            [
+              1.305,
+              -0.219,
+              0.081
+            ]
+          ],
+          [
+            [
+              0.095,
+              -0.371,
+              0.061
+            ],
+            [
+              1.305,
+              -0.329,
+              0.081
+            ]
+          ],
+          [
+            [
+              0.095,
+              -0.481,
+              0.061
+            ],
+            [
+              1.305,
+              -0.439,
+              0.081
+            ]
+          ],
+          [
+            [
+              0.095,
+              -0.591,
+              0.061
+            ],
+            [
+              1.305,
+              -0.549,
+              0.081
+            ]
+          ],
+          [
+            [
+              0.095,
+              -0.701,
+              0.061
+            ],
+            [
+              1.305,
+              -0.659,
+              0.081
+            ]
+          ]
+        ]
+      },
+      "triangle_count_original": 3028,
+      "triangles_removed_for_shape_split": 780,
+      "triangles_before": 2248,
+      "triangles_after": 2248,
+      "reduction_ratio": 0.0,
+      "cleanup_defects_found": {
+        "zero_area": 0,
+        "duplicate_faces": 0,
+        "loose_vertices": 0,
+        "loose_edges": 0
+      },
+      "optimization_note": "Saved a visually equivalent independent optimized source. No safe weld/face removal beyond the authorized split; underside and split normals/UV kept.",
+      "triangle_budget": null,
+      "triangle_budget_source": null,
+      "visual_variants_blender_size_m": {},
+      "visual_variants_original_origin_blender": {},
+      "validation": "passed",
+      "design_section": "1.4",
+      "exported": true,
+      "runtime_integrated": true,
+      "in_room_placement": "existing shared tile; unchanged",
+      "godot_triangles": 2248,
+      "fidelity_validation": {
+        "glb_replay": "retained floor triangle positions, winding, palette UV and material matched; split-normal delta <= 0.0002; decor geometry replayed at original placement",
+        "godot": [
+          "verify_common_floor_tile_components_v004",
+          "verify_grid_floor_tile_seamless"
+        ],
+        "forward_plus": "same-camera before/after and standalone visual variants",
+        "unchanged_expedition_layouts": 178
+      },
+      "visual_bounds_size_m_godot": [
+        5.0,
+        0.056,
+        5.0
+      ],
+      "previous_glb_sha256": "e3c20fdc776be6e4f5024e9e567d5c54e2b8ea63211d61117728d674eb35104f",
+      "runtime_scene_sha256": "029f1a9cedc636a3caaa6cb8a08d61ad52bcac7db96141da41ac5fd28b6f3019"
+    }
+  ]
+}

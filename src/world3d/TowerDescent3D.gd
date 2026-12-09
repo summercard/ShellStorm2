@@ -21,6 +21,8 @@ const BASE_FACILITY_ART_LAYOUT_SCENE: PackedScene = preload(
 const BASE_NPC_SCENE: PackedScene = preload("res://scenes/BaseNpc3D.tscn")
 ## 战败归航救援演出的脚本（不是场景：全部由代码建，唯一的美术件是那只现成宝箱）。
 const BASE_RESCUE_SCRIPT = preload("res://src/base3d/Base99Rescue3D.gd")
+## 归航入账滚动的时长/曲线/浮字规格（唯一真源，别在 HUD 里复制常量）。
+const COIN_BANK_ROLL = preload("res://src/base/CoinBankRoll.gd")
 const BASE_NPC_ID := "npc_base99_green"
 ## 布置层里的两个巡逻锚点。**代码不写死坐标** —— 美术挪锚点即换位置。
 const BASE_NPC_ANCHOR_START := "99层基地NPC起点锚点"
@@ -351,6 +353,12 @@ var _elevator_access_room_by_floor: Dictionary = {}
 ## 状态块里的基地金币读数。2026-11-18 起是原「楼层/目标/按键」引导卡唯一留下的内容，
 ## 挂在 `_hud_stat_column`（血条 → 电芯 → 金币）末尾，由容器落位。
 var _tower_base_currency_label: Label
+## 归航入账滚动的运行态。`_coin_bank_roll_active` 期间**任何别的刷新都不许写标签**，
+## 否则每帧被拽回权威终值，滚动就消失了。
+var _coin_bank_roll_active := false
+var _coin_bank_roll_tween: Tween
+var _coin_bank_roll_delta := 0
+var _coin_bank_tag: Label
 var _world_time_label: Label
 ## 冷启动/显式主页这**一次**入口的覆盖层槽位，承载二者之一：
 ## `MainEntryScreen3D`（已有存档 → 主页菜单）或 `OpeningMovieScreen3D`
@@ -9374,6 +9382,12 @@ func _open_facility_menu(scene_path: String, facility: BaseFacility3D = null) ->
 func _on_active_facility_menu_closed() -> void:
 	_active_facility_menu = null
 	_sync_player_input_lock()
+	# 基地商店/改造台/工坊都在菜单里扣基地金币。关菜单后补一次读数刷新，
+	# 否则左上「金币：◈ N」会停在下潜前的旧值（`RUN-BANK` 期间尤其刺眼：
+	# 刚看完入账滚动，买完东西数字却不动）。
+	# 场景卸载时菜单可能先于玩家释放，必须挡一道 `is_instance_valid`。
+	if is_inside_tree() and player != null and is_instance_valid(player):
+		_refresh_tower_hud()
 
 
 func _install_atmosphere() -> void:
@@ -9677,9 +9691,139 @@ func _refresh_tower_hud() -> void:
 			_arrival_tween_paused_for_lock = false
 	if _tower_base_currency_label == null or player == null:
 		return
+	# 滚动进行中由动画自己写这一行。这里写的是**权威终值**，每帧覆盖一次
+	# 就等于把滚动一帧一帧地拽到终点 —— 表现上完全看不出有动画。
+	if _coin_bank_roll_active:
+		return
+	_try_play_pending_coin_bank()
+	if _coin_bank_roll_active:
+		return
 	# 2026-11-18 起状态块只承载基地金币这一项读数（楼层/目标/按键三行已按业主指令撤除）。
 	# 远征与塔楼层共用同一行文案：◈ 后面永远是基地持久金币，不是本局掉落。
 	_tower_base_currency_label.text = "金币：◈ %d" % BaseManager.get_extraction_points()
+
+
+## ————————————————————————————————
+## 归航入账：局内金币 → 基地金币的数字滚动（`RUN-BANK`）
+## ————————————————————————————————
+## 成功撤离时 `_run_value` 已经随结算事务写进 `BaseManager` 的长期余额，
+## 那一刻玩家还在读取页或旧场景里 —— 所以"钱滚进账上"只能在**落到 99F 之后**补播。
+##
+## 本段纯表现：不改任何余额。回执由 `BaseManager` 在写盘成功时盖章，
+## 这里只负责取走并播一次。
+func _try_play_pending_coin_bank() -> bool:
+	if _coin_bank_roll_active or _tower_base_currency_label == null or BaseManager == null:
+		return false
+	# 远征场景不是基地：**只跳过、不消费**，回执留给真正回到 99F 的那一次。
+	if is_expedition():
+		return false
+	var pending := BaseManager.peek_pending_bank_receipt()
+	if not COIN_BANK_ROLL.should_roll(int(pending.get("delta", 0))):
+		return false
+	var receipt := BaseManager.take_pending_bank_receipt()
+	if receipt.is_empty():
+		return false
+	_start_coin_bank_roll(
+		int(receipt.get("before", 0)),
+		int(receipt.get("delta", 0)),
+		int(receipt.get("after", 0))
+	)
+	return true
+
+
+func _start_coin_bank_roll(before: int, delta: int, after: int) -> void:
+	_coin_bank_roll_active = true
+	_coin_bank_roll_delta = delta
+	# 首帧先落到"入账前"，否则玩家会先看到终值再往回跳。
+	_apply_coin_bank_value(0.0, before, delta)
+	_spawn_coin_bank_tag(delta)
+	if _coin_bank_roll_tween != null and _coin_bank_roll_tween.is_valid():
+		_coin_bank_roll_tween.kill()
+	_coin_bank_roll_tween = create_tween()
+	_coin_bank_roll_tween.tween_method(
+		Callable(self, "_apply_coin_bank_value").bind(before, delta),
+		0.0,
+		1.0,
+		COIN_BANK_ROLL.duration_seconds(delta)
+	)
+	_coin_bank_roll_tween.finished.connect(_on_coin_bank_roll_finished.bind(after))
+
+
+func _apply_coin_bank_value(progress: float, before: int, delta: int) -> void:
+	if _tower_base_currency_label == null or not is_instance_valid(_tower_base_currency_label):
+		return
+	_tower_base_currency_label.text = "金币：◈ %d" % COIN_BANK_ROLL.display_value(
+		progress, before, delta
+	)
+	# 位数在滚动中会变长（9 → 10 → 402），浮字跟着挪，别压住数字。
+	_align_coin_bank_tag()
+
+
+func _on_coin_bank_roll_finished(after: int) -> void:
+	_coin_bank_roll_active = false
+	_coin_bank_roll_tween = null
+	_coin_bank_roll_delta = 0
+	if _tower_base_currency_label == null or not is_instance_valid(_tower_base_currency_label):
+		return
+	# 末帧定格到**权威值**而不是插值结果：插值最后一步可能停在 after-1，
+	# 而玩家会一个一个数。
+	var authoritative := BaseManager.get_extraction_points() if BaseManager != null else after
+	_tower_base_currency_label.text = "金币：◈ %d" % authoritative
+
+
+## 数值右侧浮一个「＋N」。滚动只改同一个数字，玩家视线不在左上时看不出入账发生过。
+func _spawn_coin_bank_tag(delta: int) -> void:
+	if _coin_bank_tag != null and is_instance_valid(_coin_bank_tag):
+		_coin_bank_tag.queue_free()
+		_coin_bank_tag = null
+	if _tower_base_currency_label == null:
+		return
+	var tag := Label.new()
+	tag.name = "CoinBankDeltaTag"
+	UIStyleFactory.apply_prism_label(tag, "warn", 2, 13)
+	tag.text = COIN_BANK_ROLL.tag_text(delta)
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# 描边口径与另两处基地读数一致（纯黑 0.85 / 5px）：白墙与云海上 4px 发虚。
+	tag.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.85))
+	tag.add_theme_constant_override("outline_size", 5)
+	tag.modulate = Color(1.0, 1.0, 1.0, 0.0)
+	tag.position = Vector2(0.0, -1.0)
+	_tower_base_currency_label.add_child(tag)
+	_coin_bank_tag = tag
+	_align_coin_bank_tag()
+	var lift_from := tag.position.y
+	var tween := create_tween()
+	tween.tween_interval(COIN_BANK_ROLL.TAG_DELAY)
+	tween.tween_property(tag, "modulate:a", 1.0, 0.12)
+	tween.parallel().tween_property(
+		tag, "position:y", lift_from - COIN_BANK_ROLL.TAG_LIFT, COIN_BANK_ROLL.TAG_SECONDS
+	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(tag, "modulate:a", 0.0, 0.18)
+	tween.finished.connect(_on_coin_bank_tag_finished.bind(tag))
+
+
+func _on_coin_bank_tag_finished(tag: Label) -> void:
+	if tag == _coin_bank_tag:
+		_coin_bank_tag = null
+	if tag != null and is_instance_valid(tag):
+		tag.queue_free()
+
+
+func _align_coin_bank_tag() -> void:
+	if _coin_bank_tag == null or not is_instance_valid(_coin_bank_tag):
+		return
+	if _tower_base_currency_label == null:
+		return
+	# 用"当前文本真正要占的宽"，滚动中位数变长时浮字不会压上去。
+	var width := maxf(
+		_tower_base_currency_label.size.x, _tower_base_currency_label.get_minimum_size().x
+	)
+	_coin_bank_tag.position.x = width + 6.0
+
+
+## 验收与自检用：当前是否在滚、滚的是多少。
+func get_coin_bank_roll_state() -> Dictionary:
+	return {"active": _coin_bank_roll_active, "delta": _coin_bank_roll_delta}
 
 
 func _room_display_name(type_id: String) -> String:

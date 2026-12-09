@@ -7,6 +7,18 @@ const EAST_ID := "floor_97_annex_office_east"
 const VESTIBULE_ID := "floor_97_annex_vestibule"
 const CHEST_ID := "floor_97_annex_office_east_chest"
 
+# 5 × 40 m 的手作主廊：只覆盖这里的感知与接战记忆，不改其它房间。
+const CORRIDOR_AI := {
+	"vision_range_dark_m": 16.0,
+	"vision_range_artificial_m": 20.0,
+	"vision_range_sunlight_m": 21.0,
+	"proximity_awareness_m": 6.0,
+	"engage_distance_m": 22.0,
+	"pursuit_range_m": 42.0,
+	"pursuit_memory_sec": 20.0,
+	"ally_combat_radius_m": 5.0,
+}
+
 const ZONES := {
 	"Vestibule": {"id": VESTIBULE_ID, "type": "STAIR_LOBBY", "role": "stair_entry"},
 	"Corridor": {"id": CORRIDOR_ID},
@@ -37,6 +49,8 @@ static func room_specs(floor: Node3D, floor_index: int) -> Array[Dictionary]:
 					"drop_count": 2, "mimic": false}]
 		if spec.has("spawn_placements"):
 			spec["encounter"] = {"spawn_mode": "preplaced", "exact_roster": true, "activate_on_entry": true}
+			if zone == "Corridor":
+				spec["encounter"]["monster_ai"] = CORRIDOR_AI.duplicate(true)
 		result.append(spec)
 	return result
 

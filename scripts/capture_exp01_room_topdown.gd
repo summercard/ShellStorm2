@@ -1,74 +1,59 @@
 extends SceneTree
-## 远征01 房间顶视图截图探针（一次性交付物，不进游戏运行路径）。
-##
-## 用途：给「刷怪图鉴」网页提供**真美术**的俯视底图，替代手绘示意方块。
-## 做法：逐个加载 `room_instances/expedition_01/f00_<room>_static_layout.tscn`，
-##       摆一台**正交**相机在正上方朝下、按房间 AABB 自动定尺寸，抓帧存 PNG。
-##
-## 关键约束（都是踩过的坑）：
-##   · 必须**隐藏顶板/屋顶/吊顶**，否则俯视只看得到板面。
-##   · 必须自建 `WorldEnvironment` + 正上方平行光：房间 tscn 不含环境，纯黑。
-##   · 正交相机朝下不能用 `look_at`（up 与视线共线会退化），直接写 rotation。
-##   · 不能 `--headless`：dummy 渲染驱动截不到画面，必须开真窗口。
-##   · **授权帧 ≠ 运行时帧**：`metadata/authored_template_rotation_deg` 声明了 tscn
-##     自身是以哪个朝向烘焙的（room_01 是 270°）。不把几何转回 floor_00 的坐标系，
-##     俯视图的长宽就和 `size_m` 对不上（45×40 的房会渲成 40×45），
-##     标注就必然错位。故实例化后按 `room_rotation_deg - authored_rotation_deg` 摆正。
-##
-## 用法（工程根目录，必须真窗口）：
-##   Godot_v4.7.2-stable_win64_console.exe --path . --resolution 1600x1600 \
-##       --script scripts/capture_exp01_room_topdown.gd
+## 远征00/01正式怪物刷新图的取景工具。只读正式房间PackedScene与目标关卡L2作者数据。
+## 由 embed_exp01_atlas_images.py --capture 启动，真渲染，Autoload前隔离存档。
+## SS_SPAWN_ATLAS_CAPTURE_DIR 必须指定工程外暂存目录；不保存任何场景变换。
 
-const OUT_DIR := "res://outputs/exp01_topdown"
+const FLOOR_FORMAT := "res://art_source/design/whitebox/tower_zones/%s/v001/data/floors/floor_00.json"
+# 00 按正式装配契约复用01美术；两关Boss底图均取深井结构，不启动动态二阶段。
 const ROOM_ROOT := "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/"
-
-## 房 id → [场景文件, floor_00 里的 template_rotation_deg]
-const ROOMS := {
-	"entry": ["f00_start_static_layout.tscn", 0.0, 15.0, 15.0],
-	"room_01": ["f00_room_01_static_layout.tscn", 0.0, 45.0, 40.0],
-	"room_02": ["f00_room_02_static_layout.tscn", 0.0, 40.0, 30.0],
-	"room_03": ["f00_room_03_static_layout.tscn", 0.0, 30.0, 40.0],
-	"room_04": ["f00_room_04_static_layout.tscn", 0.0, 45.0, 40.0],
-	"room_05": ["f00_room_05_static_layout.tscn", 0.0, 30.0, 60.0],
-	"room_06": ["f00_room_06_static_layout.tscn", 90.0, 40.0, 30.0],
-	"room_07": ["f00_room_07_static_layout.tscn", 0.0, 25.0, 25.0],
-	"room_08": ["f00_room_08_static_layout.tscn", 90.0, 45.0, 40.0],
-	"room_09": ["f00_room_09_static_layout.tscn", 0.0, 30.0, 40.0],
-	"room_10": ["f00_room_10_static_layout.tscn", 90.0, 40.0, 30.0],
-	"boss": ["f00_boss_room_02_static_layout.tscn", 0.0, 80.0, 100.0],
-	"extraction": ["f00_extraction_static_layout.tscn", 0.0, 25.0, 25.0],
-}
-
-const SETTLE_FRAMES := 10
-## 正交尺寸 = 房间长边 × 该倍率。留一点墙外空白，便于看出边界。
-## 正交边长 = 房间长边 + 该边距（米，单侧）。
-## 为什么用固定米数而不是倍率：门外的箭头、标签、圆点要落在画框内，
-## 否则烘焙阶段裁剪只能被 1400×1400 的原图边界卡住，标注被切半。
+const SCENE_NAMES := {"entry": "start", "boss": "boss_room_02"}
 const MARGIN_M := 15.0
 const CAM_HEIGHT := 320.0
+const SETTLE_FRAMES := 10
+const PORT_TOLERANCE_M := 0.35
 
-var _order: Array = []
+var _out_dir := ""
+var _level_id := "expedition_01"
+var _rooms: Array = []
 var _cursor := -1
-var _stage_frames := 0
-var _waiting_capture := false
+var _frames := 0
+var _framed := false
 var _holder: Node3D
-var _cam: Camera3D
+var _camera: Camera3D
+var _room: Node3D
 var _report: Array = []
-var _pending_room := ""
-var _pending_node: Node3D
-var _pending_span := 0.0
-var _pending_center := Vector2.ZERO
-var _pending_size := Vector2.ZERO
+var _current: Dictionary = {}
 
 
 func _initialize() -> void:
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
-	_order = ROOMS.keys()
+	_out_dir = OS.get_environment("SS_SPAWN_ATLAS_CAPTURE_DIR").replace("\\", "/").simplify_path()
+	var project_root := ProjectSettings.globalize_path("res://").replace("\\", "/").trim_suffix("/")
+	if _out_dir.is_empty() or not _out_dir.is_absolute_path() or _out_dir.to_lower() == project_root.to_lower() or _out_dir.to_lower().begins_with(project_root.to_lower() + "/"):
+		printerr("SPAWN_ATLAS_CAPTURE_ERROR: supply an external staging directory")
+		quit(1)
+		return
+	if DisplayServer.get_name() == "headless" or not DirAccess.dir_exists_absolute(_out_dir):
+		printerr("SPAWN_ATLAS_CAPTURE_ERROR: real renderer and existing staging directory required")
+		quit(1)
+		return
+	var requested_level := OS.get_environment("SS_SPAWN_ATLAS_LEVEL_ID")
+	if not requested_level.is_empty():
+		_level_id = requested_level
+	if _level_id not in ["expedition_00", "expedition_01"]:
+		printerr("SPAWN_ATLAS_CAPTURE_ERROR: unregistered level")
+		quit(1)
+		return
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(FLOOR_FORMAT % _level_id))
+	if not data is Dictionary or data.get("level_id") != _level_id or data.get("floor_index") != 0 or not data.get("rooms") is Array or data["rooms"].is_empty():
+		printerr("SPAWN_ATLAS_CAPTURE_ERROR: invalid target L2 room list")
+		quit(1)
+		return
+	_rooms = data["rooms"]
 	_holder = Node3D.new()
-	_holder.name = "CaptureHolder"
+	_holder.name = "AtlasCaptureHolder"
 	root.add_child(_holder)
 	_build_world()
-	_advance()
+	_advance.call_deferred()
 
 
 func _build_world() -> void:
@@ -81,87 +66,57 @@ func _build_world() -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 1.15
 	var world := WorldEnvironment.new()
-	world.name = "CaptureWorld"
 	world.environment = env
 	root.add_child(world)
-
-	# 正上方平行光、关阴影：俯拍要的是均匀照亮，投影只会把地面压黑。
 	var sun := DirectionalLight3D.new()
-	sun.name = "CaptureSun"
 	sun.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
 	sun.light_energy = 1.25
 	sun.light_color = Color(1.0, 0.97, 0.92)
 	sun.shadow_enabled = false
 	root.add_child(sun)
-
-	# 补一盏斜射光，让家具侧面有明暗差，避免顶视一片平。
 	var fill := DirectionalLight3D.new()
-	fill.name = "CaptureFill"
 	fill.rotation_degrees = Vector3(-46.0, 38.0, 0.0)
 	fill.light_energy = 0.55
 	fill.light_color = Color(0.72, 0.82, 1.0)
 	fill.shadow_enabled = false
 	root.add_child(fill)
-
-	_cam = Camera3D.new()
-	_cam.name = "TopDown"
-	_cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	_cam.keep_aspect = Camera3D.KEEP_HEIGHT
-	_cam.current = true
-	root.add_child(_cam)
+	_camera = Camera3D.new()
+	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	_camera.keep_aspect = Camera3D.KEEP_HEIGHT
+	root.add_child(_camera)
+	_camera.current = true
 
 
 func _advance() -> void:
+	if is_instance_valid(_room):
+		_holder.remove_child(_room)
+		_room.queue_free()
+	_room = null
+	_holder.rotation = Vector3.ZERO
 	_cursor += 1
-	for child in _holder.get_children():
-		child.queue_free()
-	_waiting_capture = false
-	if _cursor >= _order.size():
-		_write_report()
-		quit(0)
+	_frames = 0
+	_framed = false
+	if _cursor >= _rooms.size():
+		_finish()
 		return
-	var room_id := str(_order[_cursor])
-	var spec: Array = ROOMS[room_id]
-	var path := ROOM_ROOT + str(spec[0])
-	if not ResourceLoader.exists(path):
-		_report.append({"room": room_id, "ok": false, "reason": "missing_scene"})
-		_advance()
-		return
+	var row: Dictionary = _rooms[_cursor]
+	var key := str(row["key"])
+	var path := ROOM_ROOT + "f00_%s_static_layout.tscn" % str(SCENE_NAMES.get(key, key))
+	_current = {"room": key, "scene": path, "ok": false}
 	var scene := load(path) as PackedScene
 	if scene == null:
-		_report.append({"room": room_id, "ok": false, "reason": "load_failed"})
-		_advance()
+		_fail_room("missing_scene")
 		return
-	var room := scene.instantiate() as Node3D
-	if room == null:
-		_report.append({"room": room_id, "ok": false, "reason": "instantiate_failed"})
-		_advance()
+	_room = scene.instantiate() as Node3D
+	if _room == null:
+		_fail_room("invalid_scene_root")
 		return
-	room.name = "Room_" + room_id
-	# 转到 floor_00 的坐标系（授权帧可能带 90° 整数倍旋转）。
-	var authored := _meta_float(room, "authored_template_rotation_deg", 0.0)
-	var delta := fposmod(float(spec[1]) - authored, 360.0)
-	if not is_zero_approx(delta):
-		room.rotation_degrees.y = delta
-	_holder.add_child(room)
-	_strip_ceilings(room)
-	_stage_frames = 0
-	_pending_room = room_id
-	_pending_node = room
+	_holder.add_child(_room)
+	_strip_ceilings(_room)
 
 
-func _meta_float(node: Node, key: String, fallback: float) -> float:
-	if not node.has_meta(key):
-		return fallback
-	var v: Variant = node.get_meta(key)
-	if v is float or v is int:
-		return float(v)
-	return fallback
-
-
-## 顶板/屋顶/吊顶一律隐藏 —— 否则正交俯视只能看到板面。
 func _strip_ceilings(node: Node) -> void:
-	var n := node.name.to_lower()
+	var n := str(node.name).to_lower()
 	if n.contains("ceiling") or n.contains("roof") or n.contains("顶"):
 		if node is Node3D:
 			(node as Node3D).visible = false
@@ -171,181 +126,155 @@ func _strip_ceilings(node: Node) -> void:
 
 
 func _process(_delta: float) -> bool:
-	if _cursor < 0 or _cursor >= _order.size():
+	if _cursor < 0 or _cursor >= _rooms.size() or not is_instance_valid(_room):
 		return false
-	_stage_frames += 1
-	if _waiting_capture:
-		# 抓帧必须等渲染完成：两帧后再取，否则拿到的是上一张房间的画面。
-		if _stage_frames < 4:
-			return false
+	_frames += 1
+	if not _framed and _frames >= SETTLE_FRAMES:
+		_frame_camera()
+	elif _framed and _frames >= SETTLE_FRAMES:
 		_capture()
-		return false
-	if _stage_frames < SETTLE_FRAMES:
-		return false
-	_frame_camera()
 	return false
 
 
+func _vec2(value: Array) -> Vector2:
+	return Vector2(float(value[0]), float(value[1]))
+
+
+func _rotated(v: Vector2, steps: int) -> Vector2:
+	var result := v
+	for _step in range(steps):
+		result = Vector2(result.y, -result.x)
+	return result
+
+
+## 对应正式TSCN自身的端口标记。入口安全屋的历史Marker不能代表实体门墙，
+## 单独取真实门墙槽位；Boss与撤离的历史场景端口名用明确别名转换。
+func _art_ports(key: String) -> Array:
+	var result: Array = []
+	if key == "entry":
+		for child in _room.get_children():
+			if child is Node3D and str(child.name).begins_with("SafeRoomWall_") and str(child.name).ends_with("_Door"):
+				var world_pos := (child as Node3D).global_position
+				var p := Vector2(world_pos.x, world_pos.z)
+				var normal := Vector2(signf(p.x), 0.0) if absf(p.x) > absf(p.y) else Vector2(0.0, signf(p.y))
+				result.append({"id": "", "p": p, "out": normal})
+		return result
+	var container := _room.get_node_or_null("ConnectionPorts")
+	if container == null:
+		return result
+	for child in container.get_children():
+		if not child is Marker3D or not child.has_meta("port_id"):
+			continue
+		var marker := child as Marker3D
+		var id := str(marker.get_meta("port_id", ""))
+		if key == "boss":
+			id = str({"entrance": "P1", "east": "P2", "west": "P3"}.get(id, id))
+		elif key == "extraction" and id == "A":
+			id = "P1"
+		var pos := marker.global_position
+		# 部分旧Marker的可视朝向与声明外法线相反，显式外法线优先。
+		var normal := marker.global_transform.basis.z
+		var declared: Variant = marker.get_meta("outward", null) if marker.has_meta("outward") else null
+		if declared is Vector2:
+			var planar := declared as Vector2
+			normal = (container as Node3D).global_transform.basis * Vector3(planar.x, 0.0, planar.y)
+		elif key == "boss":
+			# 深井场景使用稳定的入口/东西端口语义，而不是普通门的Marker朝向。
+			var planar: Vector2 = {"P1": Vector2(0.0, 1.0), "P2": Vector2(1.0, 0.0), "P3": Vector2(-1.0, 0.0)}[id]
+			normal = (container as Node3D).global_transform.basis * Vector3(planar.x, 0.0, planar.y)
+		result.append({"id": id, "p": Vector2(pos.x, pos.z), "out": Vector2(normal.x, normal.z).normalized()})
+	return result
+
+
+## 求唯一的90度整数倍刚体转角。先按实际端口位置/法线配准，再拍照；
+## 对称房间不能凭AABB猜朝向，图与数据必须使用同一作者坐标帧。
+func _alignment(row: Dictionary) -> Dictionary:
+	var key := str(row["key"])
+	var expected: Array = row.get("connection_ports", [])
+	var actual := _art_ports(key)
+	if expected.is_empty() or actual.size() != expected.size():
+		return {}
+	var candidates: Array = []
+	for steps in range(4):
+		var used: Array = []
+		var max_error := 0.0
+		for port: Dictionary in expected:
+			for i in range(actual.size()):
+				if i in used:
+					continue
+				var art: Dictionary = actual[i]
+				if key != "entry" and art["id"] != str(port["port_id"]):
+					continue
+				var error := _rotated(art["p"], steps).distance_to(_vec2(port["position_m"]))
+				var normal := _rotated(art["out"], steps)
+				if error <= PORT_TOLERANCE_M and normal.dot(_vec2(port["outward"]).normalized()) > 0.99:
+					used.append(i)
+					max_error = maxf(max_error, error)
+					break
+		if used.size() == expected.size():
+			candidates.append({"yaw_deg": steps * 90, "max_port_error_m": max_error, "ports_matched": used.size(), "method": "door_slots" if key == "entry" else "port_markers"})
+	return candidates[0] if candidates.size() == 1 else {}
+
+
 func _frame_camera() -> void:
-	var room := _pending_node
-	if room == null or not is_instance_valid(room):
-		_advance()
+	var row: Dictionary = _rooms[_cursor]
+	var alignment := _alignment(row)
+	if alignment.is_empty():
+		_fail_room("ambiguous_or_missing_port_alignment")
 		return
-	var aabb := _footprint_aabb_local(room)
-	if aabb.size == Vector3.ZERO:
-		# 深井 Boss 房没有平铺地板砖，退回整棵美术的局部 AABB（取景仍按 size_m）。
-		aabb = _local_aabb(room)
-	if aabb.size == Vector3.ZERO:
-		_report.append({"room": _pending_room, "ok": false, "reason": "empty_aabb"})
-		_advance()
-		return
-	# 取景以 **设计源 size_m** 为准，不以美术 AABB 为准。
-	# 美术里门外还有返桥、基座、挂件，AABB 会被撑到 1.5~1.8 倍，
-	# 房间在画面里被压小、标注按 size_m 换算就必然错位。
-	# 用 size_m 取景 ⇒ 画面里 1 m = 像素恒定，网页标注可以纯按米换算。
-	var spec: Array = ROOMS[_pending_room]
-	var design_w := float(spec[2])
-	var design_h := float(spec[3])
-	# 房心 = 地板足迹的**局部**中心。实例原点不一定是房心（部分房型原点落在角上），
-	# 直接按原点摆相机会让房间偏出画面，标注也跟着偏。
-	var origin := room.global_transform.origin
-	var local_center := aabb.get_center()
-	_cam.position = Vector3(origin.x + local_center.x, origin.y + aabb.position.y + CAM_HEIGHT, origin.z + local_center.z)
-	# -90° X：视线朝下，屏幕上方 = 世界 -Z，屏幕右方 = 世界 +X。
-	# 于是 u = x，v = +z（z 越大越靠下），与 floor_00 的 x/z 平面一一对应。
-	_cam.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
-	var span := maxf(design_w, design_h) + MARGIN_M * 2.0
-	_cam.size = span
-	_cam.near = 1.0
-	_cam.far = CAM_HEIGHT * 2.0
-	_pending_span = span
-	_pending_center = Vector2(local_center.x, local_center.z)   # 局部米：标注按 米 - 房心 换算
-	_pending_size = Vector2(design_w, design_h)
-	_waiting_capture = true
-	_stage_frames = 0
+	# 用父节点转动，不覆盖TSCN根变换（根本身可能已经烘有旋转）。
+	_holder.rotation_degrees.y = float(alignment["yaw_deg"])
+	var size: Array = row["size_m"]
+	var span := maxf(float(size[0]), float(size[1])) + MARGIN_M * 2.0
+	# 作者帧原点就是设计房心；不把含返桥的视觉包围盒中心当作者原点。
+	_camera.position = Vector3(0.0, CAM_HEIGHT, 0.0)
+	_camera.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	_camera.size = span
+	_camera.near = 1.0
+	_camera.far = CAM_HEIGHT * 2.0
+	_current["world_center_m"] = [0.0, 0.0]
+	_current["world_size_m"] = size
+	_current["ortho_span_m"] = span
+	_current["alignment"] = alignment
+	_framed = true
+	_frames = 0
 
 
 func _capture() -> void:
 	var image := root.get_texture().get_image()
 	if image == null or image.is_empty():
-		_report.append({"room": _pending_room, "ok": false, "reason": "empty_image"})
-		_advance()
+		_fail_room("empty_image")
 		return
-	var out := ProjectSettings.globalize_path(OUT_DIR) + "/" + _pending_room + ".png"
-	var err := image.save_png(out)
-	_report.append({
-		"room": _pending_room,
-		"ok": err == OK,
-		"file": out,
-		"px": [image.get_width(), image.get_height()],
-		"world_center_m": [_pending_center.x, _pending_center.y],
-		"world_size_m": [_pending_size.x, _pending_size.y],
-		"ortho_span_m": _pending_span,
-	})
-	if err == OK:
-		print("[TOPDOWN] %s span=%.1fm aabb=%.1fx%.1fm" % [
-			_pending_room, _pending_span, _pending_size.x, _pending_size.y,
-		])
+	var name := str(_current["room"]) + "_topdown.png"
+	var err := image.save_png(_out_dir.path_join(name))
+	if err != OK:
+		_fail_room("image_write_failed")
+		return
+	_current["file"] = name
+	_current["px"] = [image.get_width(), image.get_height()]
+	_current["ok"] = true
+	_report.append(_current.duplicate(true))
+	print("[TOPDOWN] %s yaw=%s span=%.1f" % [_current["room"], _current["alignment"]["yaw_deg"], _current["ortho_span_m"]])
 	_advance()
 
 
-## 局部队迹：地板砖并集，但换算到**房间实例的局部坐标**。
-func _footprint_aabb_local(node: Node3D) -> AABB:
-	var inv := node.global_transform.affine_inverse()
-	var acc := AABB()
-	var first := true
-	var stack: Array[Node] = [node]
-	while not stack.is_empty():
-		var cur: Node = stack.pop_back()
-		if cur is VisualInstance3D and (cur as VisualInstance3D).visible:
-			var lname := cur.name.to_lower()
-			if lname.contains("floor") or lname.contains("ground"):
-				var vi := cur as VisualInstance3D
-				var box := (inv * vi.global_transform) * vi.get_aabb()
-				if first:
-					acc = box
-					first = false
-				else:
-					acc = acc.merge(box)
-		for child in cur.get_children():
-			stack.append(child)
-	return acc if not first else AABB()
+func _fail_room(reason: String) -> void:
+	_current["reason"] = reason
+	_report.append(_current.duplicate(true))
+	printerr("SPAWN_ATLAS_CAPTURE_ERROR: %s %s" % [_current.get("room", "?"), reason])
+	_advance()
 
 
-func _local_aabb(node: Node3D) -> AABB:
-	var inv := node.global_transform.affine_inverse()
-	var acc := AABB()
-	var first := true
-	var stack: Array[Node] = [node]
-	while not stack.is_empty():
-		var cur: Node = stack.pop_back()
-		if cur is VisualInstance3D and (cur as VisualInstance3D).visible:
-			var vi := cur as VisualInstance3D
-			var box := (inv * vi.global_transform) * vi.get_aabb()
-			if first:
-				acc = box
-				first = false
-			else:
-				acc = acc.merge(box)
-		for child in cur.get_children():
-			stack.append(child)
-	return acc if not first else AABB()
-
-
-## 房间足迹 = **地板砖**的并集。
-##
-## 为什么不用整棵场景的 AABB：门洞外的返桥、柱基、贴墙挂件会把包围盒撑大
-## （实测 room_01 从 45×40 撑到 81×81），相机跟着放大 ⇒ 房间在画面里被压小，
-## 而标注是按 `size_m` 换算的 ⇒ 一定错位。地板砖恰好铺满房间投影，最准。
-func _footprint_aabb(node: Node3D) -> AABB:
-	var acc := AABB()
-	var first := true
-	var stack: Array[Node] = [node]
-	while not stack.is_empty():
-		var cur: Node = stack.pop_back()
-		if cur is VisualInstance3D and (cur as VisualInstance3D).visible:
-			var lname := cur.name.to_lower()
-			if lname.contains("floor") or lname.contains("ground"):
-				var vi := cur as VisualInstance3D
-				var box := vi.global_transform * vi.get_aabb()
-				if first:
-					acc = box
-					first = false
-				else:
-					acc = acc.merge(box)
-		for child in cur.get_children():
-			stack.append(child)
-	# 找不到地板命名（部分手作房用别的叫法）时退回整棵 AABB，宁可小一点也不要空。
-	return acc if not first else _world_aabb(node)
-
-
-func _world_aabb(node: Node3D) -> AABB:
-	var acc := AABB()
-	var first := true
-	var stack: Array[Node] = [node]
-	while not stack.is_empty():
-		var cur: Node = stack.pop_back()
-		if cur is VisualInstance3D and (cur as VisualInstance3D).visible:
-			var vi := cur as VisualInstance3D
-			var box := vi.global_transform * vi.get_aabb()
-			if first:
-				acc = box
-				first = false
-			else:
-				acc = acc.merge(box)
-		for child in cur.get_children():
-			stack.append(child)
-	return acc if not first else AABB()
-
-
-func _write_report() -> void:
-	var out := ProjectSettings.globalize_path(OUT_DIR) + "/_report.json"
-	var f := FileAccess.open(out, FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(_report, "  "))
-		f.close()
+func _finish() -> void:
+	var f := FileAccess.open(_out_dir.path_join("capture_report.json"), FileAccess.WRITE)
+	if f == null:
+		quit(1)
+		return
+	f.store_string(JSON.stringify(_report, "  "))
+	f.close()
 	var ok := 0
-	for row in _report:
-		if bool((row as Dictionary).get("ok", false)):
+	for row: Dictionary in _report:
+		if bool(row["ok"]):
 			ok += 1
-	print("EXP01_TOPDOWN_DONE %d/%d" % [ok, _order.size()])
+	print("EXP%s_TOPDOWN_DONE %d/%d" % [_level_id.right(2), ok, _rooms.size()])
+	quit(0 if ok == _rooms.size() else 1)

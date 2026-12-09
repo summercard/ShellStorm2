@@ -1,3 +1,8 @@
+- 2026-12-09 · WORLD-PLAN / ENCOUNTER-EVENT / ENEMY-AI · [远征00 十房刷怪编成按批注重排](2026-12-09_exp00_spawn_roster_rework.md)。room_01–room_10 逐房重排盒位、怪种、数量与通电状态；room_05 对齐远征01 同盒位同数量，room_01 四台电视怪改未通电并新增 12 m 警告式联动（缺省关闭的数据驱动能力）。整关流程专项 1629 项、CRT 专项 840 项均 0 失败，写死旧编成的五处断言改为从作者数据派生；room_06 箭头位移与部分估位待确认。
+- 2026-12-09 · BASE-FACILITY / UI-HUD · [贩卖机商品卡缩为「图标 + 名称 + 价格」](2026-12-09_vending_card_compact.md)。卡面从 6 行裁到 3 行，2 列 194×220 → 3 列 129×128，一屏 6 件 → 15 件；买不起不再改写按钮文字，改「禁用它 + 价格转红 + tooltip」。顺带修正 `verify_base_vending_visual` 两条陈旧断言（货架 10→7、保险柜格查错节点类型）。
+- 2026-12-09 · VFX-POOL / WEAPON-COMBAT · [关闭子弹飞行附魔粒子](2026-12-09_bullet_enchant_particles_off.md)。主人反馈太卡，改用 `BULLET_ENCHANT_PARTICLES_VISIBLE` 总开关；附件根与灯保留，粒子 0 模拟 0 draw pass，回 `true` 即恢复。逻辑专项 7 条失败为既有主体路由旧断言，未新增。
+- 2026-12-09 · WORLD-PLAN / ENCOUNTER-EVENT · [远征00怪物刷新图正式归档](CHANGELOG.md#2026-12-09--远征00怪物刷新图正式归档)。13房正式图鉴沿用00/01共享美术、独立编成和统一生成入口；真实底图、附件、网页与数据一致性通过，原01入口保留。未改实际游戏配置，整关验收状态不提升。
+- 2026-12-09 · WORLD-PLAN / ENCOUNTER-EVENT · [怪物刷新图纳入关卡设计文档](2026-12-09_exp01_spawn_atlas_documents.md)。远征01正式图鉴、13房底图/标注图与来源清单同目录归档，统一制作和查阅入口；既有六房调整回填权威楼层源，运行投影保持不变。附件专项通过，整关状态不提升。
 - 2026-12-08 · NARRATIVE-TRIGGER / WORLD-ENTRY / BASE-FACILITY / SAVE-RUN · [主线开场 r4：固定高度运镜与97F首战入口](2026-12-07_main_story_prologue_rebuild.md#9-r4-固定高度运镜与97f首战入口)。P2/P3 保持原机位景别，两跑原踏步亮起、正面走向真实拾取、P4 贴近门洞。97F末门直达00，最终首胜后情报室永久开放。隔离逻辑、真实画面、中止、携带交接及返航专项通过；整关真人验收保留。
 - 2026-12-08 · WORLD-PLAN / WORLD-GATE / ENEMY-AI / WORLD-LOOT / SAVE-PROFILE / PERFORMANCE-RUNTIME · [98F 裂口与 97F 附楼跨房间显示修复](2026-12-08_route_streaming.md)。开放邻房实体提前就绪并保持原视野判定，侧门、折返、导航、掉落及内存续档通过；最终真实渲染 322 项、0 失败，不改变灯光和整体状态。
 - 2026-12-08 · TALENT-PROGRESSION / UI-HUD · [角色天赋 r9：外围 GUI 回归棱镜线框](2026-12-08_character_talent_prism.md)。中央网络原样保留；外围统一字体、线框、按钮及白方键帽，双分辨率各 716 项通过。

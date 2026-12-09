@@ -7601,6 +7601,20 @@ func _enemy_runtime_spawn_data(config: Dictionary) -> Dictionary:
 	return data.duplicate(true)
 
 
+## Shared merge for spawn and restoration of opted-in extended pursuit rooms.
+## Other rooms continue to restore their frozen AI data as before.
+func _apply_room_monster_ai(room: DungeonRoom3D, data: Dictionary, restoring := false) -> void:
+	var room_ai: Variant = room.encounter.get("monster_ai", {})
+	if not room_ai is Dictionary or room_ai.is_empty():
+		return
+	if restoring and not (room_ai.has("pursuit_range_m") and room_ai.has("pursuit_memory_sec")):
+		return
+	var previous_ai: Variant = data.get("monster_ai", {})
+	var merged_ai := (previous_ai as Dictionary).duplicate(true) if previous_ai is Dictionary else {}
+	merged_ai.merge(room_ai, true)
+	data["monster_ai"] = merged_ai
+
+
 ## 仅单只 roaming 候选使用；不进入普通批量/延迟/波次或 warmup 所有权路径。
 func _spawn_prepared_roaming_actor(room: DungeonRoom3D, configs: Array[Dictionary], prepared: Dictionary) -> int:
 	if room == null or configs.size() != 1 or _room_spawn_blocked.has(room.room_id):
@@ -7629,11 +7643,7 @@ func _spawn_prepared_roaming_actor(room: DungeonRoom3D, configs: Array[Dictionar
 	enemy.stage_configure_after_ready()
 	$ActiveEnemies.add_child(enemy)
 	var spawn_data := _enemy_runtime_spawn_data(config)
-	var room_ai := room.encounter.get("monster_ai", {}) as Dictionary
-	if not room_ai.is_empty():
-		var merged_ai := (spawn_data.get("monster_ai", {}) as Dictionary).duplicate(true)
-		merged_ai.merge(room_ai, true)
-		spawn_data["monster_ai"] = merged_ai
+	_apply_room_monster_ai(room, spawn_data)
 	# The atomic path must retain the same loading-screen visual ownership handoff.
 	var path := str(spawn_data.get("presentation_scene", ""))
 	var holder := _warm_elite_holders.get(path) as Node3D
@@ -7818,15 +7828,7 @@ func _spawn_enemy_batch(room: DungeonRoom3D, enemy_configs: Array[Dictionary], a
 		enemy.stage_configure_after_ready()
 		$ActiveEnemies.add_child(enemy)
 		var spawn_data := _enemy_runtime_spawn_data(enemy_configs[index])
-		# 房间级 AI 覆盖（`encounter.monster_ai`）：与关卡级同键合并，**房间级优先**。
-		# 两层都空 ⇒ 不写这个键 ⇒ `Enemy3D` 全部回退全局常量（塔楼等未配置关卡逐字不变）。
-		var room_ai: Dictionary = room.encounter.get("monster_ai", {}) as Dictionary
-		if not room_ai.is_empty():
-			var merged_ai: Dictionary = (
-				spawn_data.get("monster_ai", {}) as Dictionary
-			).duplicate(true)
-			merged_ai.merge(room_ai, true)
-			spawn_data["monster_ai"] = merged_ai
+		_apply_room_monster_ai(room, spawn_data)
 		# 抛射仍从原配置读取；私有字段不进入独立敌人数据。
 		var launch_target: Variant = enemy_configs[index].get("spawn_launch_target", null)
 		var launch_speed := float(enemy_configs[index].get("spawn_launch_speed_mps", 0.0))
@@ -13397,6 +13399,7 @@ func _restore_room_runtime_state(room_id: String) -> void:
 				(value as Enemy3D).queue_free()
 				continue
 			live_enemies.append(value)
+			_apply_room_monster_ai(room, (value as Enemy3D).enemy_data, true)
 			live_partitions[_counts_for_room_clear((value as Enemy3D).enemy_data)] = true
 			var persistent_id := (value as Enemy3D).get_persistent_id()
 			restored_ids[persistent_id] = true
@@ -13449,6 +13452,7 @@ func _restore_room_runtime_state(room_id: String) -> void:
 			var restore_half := room.get_dimensions() * 0.5
 			enemy.set_room_bounds(room.global_transform, restore_half)
 			_configure_authored_enemy_entry(enemy, room)
+			_apply_room_monster_ai(room, enemy_data, true)
 			enemy.configure_from_enemy_data(enemy_data)
 			if bool(enemy_data.get("chest_mimic", false)):
 				enemy.set_meta("chest_mimic", true)

@@ -18,6 +18,8 @@ const STAGE_WIDTH := 327.0
 const TRACK_HEIGHT := 302.0
 const CENTER_Y := TRACK_HEIGHT * 0.5
 const LANE_PITCH := 49.0
+const CAPTION_GAP := 10.0
+const CAPTION_WIDTH := 76.0
 const PROJECTION := """
 shader_type canvas_item;
 void fragment() {
@@ -45,6 +47,9 @@ var _records: Array = []
 var _identity := ""
 var _weapon_model_key: Array = []
 var _first_choice: Button
+var _choice_buttons: Array[Button] = []
+var _inspection_suspended := false
+var _initial_focus := false
 var _active_tile: Button
 var _hovered_tile: Button
 var _inspected_row: Dictionary = {}
@@ -137,13 +142,13 @@ func _layout() -> void:
 	_progress.position = Vector2(size.x * 0.52 - 14.0, 2)
 	_progress.size.x = size.x * 0.48
 	_scroll.position = Vector2(TRACK_LEFT, 29.0)
-	_scroll.size = Vector2(maxf(1, size.x - TRACK_LEFT - 6.0), maxf(1.0, size.y - 62.0))
+	# The preview floats over the graph; never reserve or resize a track column for it.
+	_scroll.size = Vector2(maxf(1.0, size.x - TRACK_LEFT - 6.0), maxf(1.0, size.y - 62.0))
 	_module_options.position = Vector2(12, size.y - 26)
 	_legacy.position = Vector2(size.x * 0.56, size.y - 28)
 	_message.position = Vector2(12, size.y - 24)
 	_message.size.x = size.x - 24
 	_layout_track()
-	queue_redraw()
 
 
 func _layout_track() -> void:
@@ -152,6 +157,8 @@ func _layout_track() -> void:
 	_track.position.y = maxf(0.0, (_canvas.size.y - TRACK_HEIGHT) * 0.5)
 	if _root_badge != null:
 		_root_badge.position = Vector2(ROOT_X, _scroll.position.y + _track.position.y + CENTER_Y) - _root_badge.size * 0.5
+	if is_instance_valid(_active_tile) and is_instance_valid(_preview):
+		_show_inspection(_active_tile, _inspected_row, _active_tile.get_child(0) as TILE)
 	queue_redraw()
 
 
@@ -172,6 +179,7 @@ func configure(snapshot: Dictionary, weapon_item: Dictionary) -> void:
 	_shown_state = state.duplicate(true)
 	_records = records.duplicate(true)
 	_first_choice = null
+	_choice_buttons.clear()
 	_progress_x = 0.0
 	_track_width = 0.0
 	_links.clear()
@@ -196,6 +204,7 @@ func configure(snapshot: Dictionary, weapon_item: Dictionary) -> void:
 	_canvas.custom_minimum_size = Vector2(maxf(0, _track_width + 32), TRACK_HEIGHT)
 	_track.size = _canvas.custom_minimum_size
 	_track.queue_redraw()
+	_layout()
 	call_deferred("_scroll_to_progress")
 
 
@@ -252,7 +261,8 @@ func _show_route(state: Dictionary, records: Array) -> void:
 			if mode == TILE.State.LEARNED:
 				exit = at
 			if chosen_id.is_empty() and tier < WeaponTalentTree.TIERS:
-				_show_locked_continuation(at, first_x + STAGE_WIDTH, offset + WeaponTalentTree.PER_TIER, lane_id)
+				var caption_space := CAPTION_WIDTH if tier == 0 and waiting else 0.0
+				_show_locked_continuation(at, first_x + STAGE_WIDTH + caption_space, offset + WeaponTalentTree.PER_TIER, lane_id)
 		if waiting or (not chosen_id.is_empty() and count >= WeaponTalentTree.cards_required(tier)):
 			_progress_x = branch_x
 		previous = exit
@@ -333,9 +343,10 @@ func _tile(parent: Control, at: Vector2, row: Dictionary, extent: float, ink: Co
 	var button := TOTEM.HexButton.new()
 	var id := str(row.get("id", ""))
 	button.name = id.validate_node_name()
-	button.custom_minimum_size = Vector2.ONE * extent
+	var named_form := mode == TILE.State.CHOICE and id in WeaponTalentTree.FORM_IDS
+	button.custom_minimum_size = Vector2(extent + (CAPTION_GAP + CAPTION_WIDTH if named_form else 0.0), extent)
 	button.size = button.custom_minimum_size
-	button.position = at - button.size * 0.5
+	button.position = at - Vector2.ONE * extent * 0.5
 	button.accessibility_name = str(row.get("name", ""))
 	button.accessibility_description = str(row.get("description", "未解锁")) if mode != TILE.State.LOCKED else "未解锁"
 	var interactive := mode in [TILE.State.INSTALLED, TILE.State.CHOICE, TILE.State.LEARNED]
@@ -348,33 +359,52 @@ func _tile(parent: Control, at: Vector2, row: Dictionary, extent: float, ink: Co
 	parent.add_child(button)
 	var visual := TILE.new()
 	button.add_child(visual)
-	visual.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if named_form:
+		visual.size = Vector2.ONE * extent
+	else:
+		visual.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visual.configure(mode, ink, str(row.get("mark", "◇")), str(row.get("preview", "")), row.has("skill_id"))
 	button.hit_shape = visual.get_hexagon
+	if named_form:
+		var caption := _label(button, 15, ink.lerp(Color.WHITE, 0.45))
+		caption.name = "ChoiceCaption"
+		caption.text = str(row.name)
+		caption.position = Vector2(extent + CAPTION_GAP, (extent - caption.get_minimum_size().y) * 0.5)
+		caption.size.x = CAPTION_WIDTH
+		caption.add_theme_color_override("font_outline_color", Color("#081726"))
+		caption.add_theme_constant_override("outline_size", 4)
+		# One fixed hit area for the glyph and its caption; only the glyph animates.
+		var hit_size := button.size
+		button.hit_shape = func() -> PackedVector2Array:
+			return PackedVector2Array([Vector2.ZERO, Vector2(hit_size.x, 0.0), hit_size, Vector2(0.0, hit_size.y)])
 	if parent == _track:
-		_track_width = maxf(_track_width, at.x + extent * 0.5)
+		_track_width = maxf(_track_width, button.position.x + button.size.x)
 	if not interactive:
 		return
 	button.mouse_entered.connect(func() -> void:
-		_hovered_tile = button
-		_inspect(button, row, visual))
+		if not _inspection_suspended:
+			_hovered_tile = button
+			_inspect(button, row, visual))
 	button.mouse_exited.connect(func() -> void:
 		if _hovered_tile == button:
 			_hovered_tile = null
 		if _active_tile == button:
 			_clear_inspection())
-	button.focus_entered.connect(func() -> void: call_deferred("_inspect_focus", button, row, visual))
+	button.focus_entered.connect(func() -> void:
+		if not _initial_focus and not _inspection_suspended:
+			call_deferred("_inspect_focus", button, row, visual))
 	button.focus_exited.connect(func() -> void:
 		if _active_tile == button and _hovered_tile != button:
 			_clear_inspection())
 	if mode == TILE.State.CHOICE:
 		button.pressed.connect(func() -> void: selected.emit(id))
+		_choice_buttons.append(button)
 		if _first_choice == null:
 			_first_choice = button
 
 
 func _inspect(button: Button, row: Dictionary, visual: TILE) -> void:
-	if button == _active_tile:
+	if _inspection_suspended or not is_visible_in_tree() or button == _active_tile:
 		return
 	if is_instance_valid(_active_tile):
 		(_active_tile.get_child(0) as TILE).set_emphasized(false)
@@ -404,8 +434,19 @@ func _show_inspection(button: Button, row: Dictionary, visual: TILE) -> void:
 		state.erase("legacy_decisions")
 		state.erase("turret_mode")
 	var comparison := WeaponTalentTree.attack_preview(state, id) if visual.state != TILE.State.INSTALLED else {}
-	var anchor := get_global_transform().affine_inverse() * (button.get_global_transform() * (button.size * 0.5))
-	_preview.show_inspection(row, comparison, visual.ink, anchor, size)
+	var inverse := get_global_transform().affine_inverse()
+	var anchor := inverse * (button.get_global_transform() * (visual.size * 0.5))
+	# Only current choices and the inspected target are protected; locked future sockets
+	# can sit behind the floating description, keeping the entire horizontal track visible.
+	var protected: Array[Rect2] = [inverse * button.get_global_transform() * Rect2(Vector2.ZERO, button.size)]
+	for choice: Button in _choice_buttons:
+		if is_instance_valid(choice) and choice != button and choice.is_visible_in_tree():
+			protected.append(inverse * choice.get_global_transform() * Rect2(Vector2.ZERO, choice.size))
+	for label: Label in [_headline, _progress]:
+		var width := label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
+		var left := label.position.x if label == _headline else label.position.x + label.size.x - width
+		protected.append(Rect2(Vector2(left, label.position.y), Vector2(width, label.get_minimum_size().y)))
+	_preview.show_inspection(row, comparison, visual.ink, anchor, size, protected)
 
 
 func _clear_inspection(immediate := false) -> void:
@@ -420,8 +461,18 @@ func _clear_inspection(immediate := false) -> void:
 
 
 func focus_choice() -> void:
-	if is_instance_valid(_first_choice):
+	if is_visible_in_tree() and is_instance_valid(_first_choice):
+		# Keep keyboard access without opening the first option's tooltip on entry.
+		_initial_focus = true
 		_first_choice.grab_focus()
+		_initial_focus = false
+
+
+func set_inspection_suspended(suspended: bool) -> void:
+	_inspection_suspended = suspended
+	if suspended:
+		_dragging = false
+		_clear_inspection(true)
 
 
 func show_message(message: String) -> void:

@@ -64,7 +64,7 @@ func get_skill_choices() -> Array[Dictionary]:
 		choices.append({
 			"skill_id": skill, "name": definition.name, "description": definition.description,
 			"max_uses": int(definition.max_uses), "equipped": skill == _skill_id,
-			"unlocked": unlocked,
+			"unlocked": unlocked, "design_only": false,
 		})
 	return choices
 

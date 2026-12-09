@@ -26,7 +26,7 @@ const EXPECTED_SCREEN_RATIO := 0.062
 const SCREEN_RATIO_TOLERANCE := 0.012
 ## 朝向余弦门槛：1.0 = 面片平行于近平面。
 const ALIGN_TOLERANCE := 0.002
-## 判定球基准半径。
+## 普通弹基准水平半径（独立于面片倍率，Y 厚度固定）。
 const HIT_RADIUS_M := 0.12
 ## 相对上版：默认 70%，步枪 80%（不叠乘）；独立期望值。
 const EXPECTED_ICON_SCALE := 0.3675
@@ -273,7 +273,7 @@ func _check_billboard_snapshot(snap: Dictionary, label: String, scale: float) ->
 		align > 1.0 - ALIGN_TOLERANCE,
 		"%s：图标未正对相机（法线与光轴余弦 %.4f）" % [label, align]
 	)
-	# 默认图标核心短径 = 判定球直径 × 本轮通用面片倍率。
+	# 默认图标核心短径 = 水平判定直径 × 本轮通用面片倍率。
 	# 倍率这里**硬编码**，不引用被测常量 —— 常量被改坏时断言必须能变红。
 	var expected_core := HIT_RADIUS_M * 2.0 * scale * EXPECTED_ICON_SCALE
 	var core := float(snap.get("icon_core_diameter", -1.0))
@@ -282,7 +282,7 @@ func _check_billboard_snapshot(snap: Dictionary, label: String, scale: float) ->
 	_samples += 3
 	_expect(
 		absf(core - expected_core) < 0.01,
-		"%s：图标核心直径应为 %.3f（判定球 %.3f × 倍率 %.2f），实测 %.3f" % [
+		"%s：图标核心直径应为 %.3f（水平判定 %.3f × 倍率 %.2f），实测 %.3f" % [
 			label, expected_core, radius * 2.0, EXPECTED_ICON_SCALE, core
 		]
 	)
@@ -292,10 +292,11 @@ func _check_billboard_snapshot(snap: Dictionary, label: String, scale: float) ->
 			label, EXPECTED_ICON_SCALE, reported_scale
 		]
 	)
-	# 判定球本身不得被视觉倍率带动：视觉收缩只改图标，不改命中半径。
+	# 面片的附加倍率只改变图标；水平判定和固定 Y 厚度均不随面片倍率变化。
+	_expect(snap.get("collision_shape", "") == "cylinder" and is_equal_approx(float(snap.get("collision_height", -1.0)), 0.24), label + "：普通弹必须保持固定厚度圆柱")
 	_expect(
 		absf(radius - HIT_RADIUS_M * scale) < 0.005,
-		"%s：判定球半径被图标倍率带偏了（应为 %.3f，实测 %.3f）—— 视觉收缩不得改判定" % [
+		"%s：水平判定半径被图标倍率带偏了（应为 %.3f，实测 %.3f）—— 视觉收缩不得改判定" % [
 			label, HIT_RADIUS_M * scale, radius
 		]
 	)
@@ -328,7 +329,7 @@ func _check_flight_shape(stage: Node3D) -> void:
 	_check_actual_quad(shot, camera, EXPECTED_PLAYER_ASPECT, "步枪横飞仍圆形")
 	_check_family_size(shot, 0.24, EXPECTED_RIFLE_SCALE, "步枪")
 	_expect(is_equal_approx(shot.range_m, 40.0) and is_equal_approx(shot.speed, 23.0), "面片改动不应影响飞行参数")
-	_expect(is_equal_approx(float(shot.get_orientation_snapshot()["collision_radius"]), 0.24), "步枪判定球应仍为 0.24 m")
+	_expect(is_equal_approx(float(shot.get_orientation_snapshot()["collision_radius"]), 0.24), "步枪水平判定应仍为 0.24 m")
 	# 换到纵向（朝相机纵深）也必须还是圆的 —— 旧口径这里会从 3 倍梭形缩回圆形，
 	# 现在两帧之间形状不变，这才是"圆形"的可验证含义。
 	shot.direction = basis.z
@@ -421,6 +422,7 @@ func _fire_family(stage: Node3D, gun_id: String, direction: Vector3) -> Array[Pr
 func _check_family_size(shot: Projectile3D, radius: float, scale: float, label: String) -> void:
 	var snap := shot.get_orientation_snapshot()
 	_expect(is_equal_approx(float(snap["collision_radius"]), radius), label + "：碰撞半径不符")
+	_expect(snap.get("collision_shape", "") == "cylinder" and is_equal_approx(float(snap.get("collision_height", -1.0)), 0.24), label + "：枪身档位不得放大碰撞厚度")
 	_expect(is_equal_approx(float(snap["icon_size_scale"]), scale), label + "：未使用正确的面片倍率")
 	_expect(is_equal_approx(float(snap["icon_core_diameter"]), radius * 2.0 * scale), label + "：面片短径不符")
 

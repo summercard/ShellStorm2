@@ -93,7 +93,7 @@
         5.0
       ],
       "collision_owner": "floor_support",
-      "note": "棋盘格角块与中心块；内嵌静态碰撞由房间层关掉，承重归 TowerFloorStage3D._build_support()。v005 起底板铺满 5.00m（砖面仍 4.94m），取消旧的 6cm 拼缝，5m 网格整格铺装无可见缝。"
+      "note": "棋盘格角块与中心块；内嵌静态碰撞由房间层关掉，承重归 TowerFloorStage3D._build_support()。底板铺满 5.00m（砖面细节仍在 4.94m 内），不内置检修格栅。"
     },
     {
       "component_id": "ENV-SHARED-GENERIC-FLOOR-TILE-R01-C02",
@@ -112,7 +112,7 @@
         5.0
       ],
       "collision_owner": "floor_support",
-      "note": "棋盘格边中块（统一取带方形检修盖的一版）；v005 起底板铺满 5.00m，碰撞归属同 c01。"
+      "note": "棋盘格边中块；底板铺满 5.00m，碰撞归属同 c01。不内置格栅或检修盖。"
     },
     {
       "component_id": "ENV-SHARED-GENERIC-CORNER-L-5M",

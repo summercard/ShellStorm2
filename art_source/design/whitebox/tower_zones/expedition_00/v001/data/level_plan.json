@@ -53,6 +53,7 @@
     "std_25x25"
   ],
   "furnishing": {
+    "enabled": false,
     "fixed_lobby_clutter_enabled": false
   },
   "generation_policy": {

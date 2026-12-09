@@ -15,22 +15,29 @@ static func resolve_profile(raw: Variant, catalog: CATALOG) -> Dictionary:
 		return {"ok": false, "code": "unsupported_xp_curve"}
 	var profile: Dictionary = validated.profile
 	var legacy := catalog.get_legacy_catalog()
+	var previous := catalog.get_previous_catalog()
+	var compatibility: CATALOG = null
 	if profile.xp_curve_id != catalog.get_curve_id():
-		if legacy == null or profile.xp_curve_id != legacy.get_curve_id():
+		if previous != null and profile.xp_curve_id == previous.get_curve_id():
+			compatibility = previous
+		elif legacy != null and profile.xp_curve_id == legacy.get_curve_id():
+			compatibility = legacy
+		else:
 			return {"ok": false, "code": "unsupported_xp_curve"}
 		if profile.has("legacy_migration"):
 			return {"ok": false, "code": "invalid_legacy_migration"}
-		# 校验时仍使用旧经验和前置；仅修改校验返回的副本。
-		var old_points := int(legacy.get_curve_state(int(profile.total_xp)).earned_points)
-		var old_code := check_allocations(profile, legacy, old_points)
+		# Validate the old profile against its own frozen graph, then migrate a
+		# copy. No old allocation is repriced or reinterpreted.
+		var old_points := int(compatibility.get_curve_state(int(profile.total_xp)).earned_points)
+		var old_code := check_allocations(profile, compatibility, old_points)
 		if not old_code.is_empty():
 			return {"ok": false, "code": old_code}
 		profile["xp_curve_id"] = catalog.get_curve_id()
-		profile["legacy_migration"] = {"curve_id": legacy.get_curve_id(),
+		profile["legacy_migration"] = {"curve_id": compatibility.get_curve_id(),
 			"cutoff_revision": int(profile.progression_revision), "total_xp": int(profile.total_xp)}
 	var points := int(catalog.get_curve_state(int(profile.total_xp)).earned_points)
 	var code := check_allocations(profile, catalog, points)
-	return validated if code.is_empty() else {"ok": false, "code": code}
+	return {"ok": true, "profile": profile} if code.is_empty() else {"ok": false, "code": code}
 
 static func rank_for(profile: Dictionary, talent_id: String) -> int:
 	var ranks: Array = profile.allocations.get(talent_id, [])
@@ -48,8 +55,14 @@ static func check_allocations(profile: Dictionary, catalog: CATALOG, earned_poin
 	var cutoff := 0
 	var legacy_points := 0
 	if profile.has("legacy_migration"):
-		legacy = catalog.get_legacy_catalog()
 		var marker: Variant = profile.legacy_migration
+		var previous := catalog.get_previous_catalog()
+		var r7 := catalog.get_legacy_catalog()
+		var marker_curve := str(marker.get("curve_id", "")) if marker is Dictionary else ""
+		if previous != null and marker_curve == previous.get_curve_id():
+			legacy = previous
+		elif r7 != null and marker_curve == r7.get_curve_id():
+			legacy = r7
 		if legacy == null or not marker is Dictionary or marker.size() != 3 or marker.get("curve_id") != legacy.get_curve_id() or not VALUE.is_integer(marker.get("cutoff_revision"), 0, int(profile.progression_revision)) or not VALUE.is_integer(marker.get("total_xp"), 0, int(profile.total_xp)):
 			return "invalid_legacy_migration"
 		cutoff = int(marker.cutoff_revision)
@@ -66,7 +79,7 @@ static func check_allocations(profile: Dictionary, catalog: CATALOG, earned_poin
 				return "invalid_allocation_order"
 			previous_revision = revision
 			var is_legacy := revision < cutoff
-			var rules := legacy if is_legacy else catalog
+			var rules: CATALOG = legacy if is_legacy else catalog
 			var talent := rules.get_talent(talent_id)
 			if talent.is_empty() or talent.status != CATALOG.ACTIVE or index >= int(talent.max_rank):
 				return "unsupported_allocation"

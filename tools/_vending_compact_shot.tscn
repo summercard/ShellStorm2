@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/_vending_compact_shot.gd" id="1"]
+
+[node name="VendingCompactShot" type="Node"]
+script = ExtResource("1")

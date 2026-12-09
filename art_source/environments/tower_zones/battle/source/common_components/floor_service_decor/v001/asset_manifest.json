@@ -1,0 +1,141 @@
+{
+  "schema": "shellstorm2.scene_component_export",
+  "version": "v001",
+  "scope": "shared 5m floor and detached floor service decor; no room layout edits",
+  "assets": [
+    {
+      "asset_id": "ENV-BATTLE-COMMON-FLOOR-SERVICE-DECOR",
+      "slug": "floor_service_decor",
+      "block_id": "battle",
+      "version": "v001",
+      "design_doc": "docs/v0.1/design/远征关卡01设计.md",
+      "asset_ledger": "assets/registry/ledgers/ShellStorm2_场景账本_v001.xlsx#3D-场景通用",
+      "source_inputs": [
+        {
+          "path": "art_source/environments/tower_zones/expedition/source/common_components/floor_tile_flush/v001/floor_tile_flush_c01_source.blend",
+          "sha256_before": "a2f5228ba481695f4df31c33a71f5500940452ae21264f593feaed180d7ceb93",
+          "sha256_after": "a2f5228ba481695f4df31c33a71f5500940452ae21264f593feaed180d7ceb93"
+        },
+        {
+          "path": "art_source/environments/tower_zones/expedition/source/common_components/floor_tile_flush/v001/floor_tile_flush_c02_source.blend",
+          "sha256_before": "17f91c5fd4f9d994502f319af94b23f5228ef8ce1e10ae0845a659bac4c07c83",
+          "sha256_after": "17f91c5fd4f9d994502f319af94b23f5228ef8ce1e10ae0845a659bac4c07c83"
+        }
+      ],
+      "source_path": "art_source/environments/tower_zones/battle/source/common_components/floor_service_decor/v001/floor_service_decor_source.blend",
+      "source_sha256_before": "efd4f89f1df53ed2c395e9a68106a5de337d4147f3fb9df67780832e3fefcaf1",
+      "source_sha256_after": "efd4f89f1df53ed2c395e9a68106a5de337d4147f3fb9df67780832e3fefcaf1",
+      "optimized_path": "art_source/environments/tower_zones/battle/source/common_components/floor_service_decor/v001/export/v001/floor_service_decor_optimized.blend",
+      "optimized_sha256": "a016aee04bfc563d165a6b53e27c9ab87df7380a29820be04b944325cec3d5ab",
+      "optimized_role": "optimized",
+      "runtime_glb": "assets/art/environments/tower_zones/battle/components/common_components/floor_service_decor/floor_service_decor_visual_top3d.glb",
+      "runtime_scene": "assets/art/environments/tower_zones/battle/runtime/common_components/floor_service_decor/floor_service_decor_root_top3d.tscn",
+      "glb_sha256": "c073eb967d3ffcbbb79bb5900903474e2c9fea40676ae0f730be4c09b55b2234",
+      "output_collection": "02_游戏输出_整合模型",
+      "output_meshes": [
+        "GrateWithHatch",
+        "SmallGrate"
+      ],
+      "material_roles": [
+        "01_精工金属_紫色骨架",
+        "02_细腻哑光_青绿大面"
+      ],
+      "palette_uv_layer": "PaletteUV",
+      "palette_path": "assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png",
+      "palette_sha256": "a6b1838fb80ad3ce7764e998bb1dfb70edf2b9315a4282da0fb2ae35ed266ce3",
+      "local_origin": [
+        0,
+        0,
+        0
+      ],
+      "origin_contract": "bottom_center",
+      "shape_bounds_blender": [
+        [
+          -0.725,
+          -0.8975,
+          -0.0
+        ],
+        [
+          0.725,
+          0.8975,
+          0.0432
+        ]
+      ],
+      "forward_axis": "-Z",
+      "up_axis": "+Y",
+      "allowed_rotations_y_deg": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "collision_owner": "none",
+      "collision_box_m_godot": null,
+      "snap_to_walk_plane_offset_m": null,
+      "source_split": null,
+      "triangle_count_original": 1200,
+      "triangles_removed_for_shape_split": 0,
+      "triangles_before": 1200,
+      "triangles_after": 1200,
+      "reduction_ratio": 0.0,
+      "cleanup_defects_found": {
+        "zero_area": 0,
+        "duplicate_faces": 0,
+        "loose_vertices": 0,
+        "loose_edges": 0
+      },
+      "optimization_note": "Saved a visually equivalent independent optimized source. No safe weld/face removal beyond the authorized split; underside and split normals/UV kept.",
+      "triangle_budget": null,
+      "triangle_budget_source": null,
+      "visual_variants_blender_size_m": {
+        "GrateWithHatch": [
+          1.45,
+          1.795,
+          0.0432
+        ],
+        "SmallGrate": [
+          0.92,
+          0.66,
+          0.038
+        ]
+      },
+      "visual_variants_original_origin_blender": {
+        "GrateWithHatch": [
+          0.7000000000000001,
+          0.02250000000000002,
+          0.042
+        ],
+        "SmallGrate": [
+          0.6799999999999999,
+          -0.76,
+          0.045
+        ]
+      },
+      "validation": "passed",
+      "design_section": "1.4",
+      "exported": true,
+      "runtime_integrated": false,
+      "in_room_placement": "none; manual decoration only",
+      "godot_triangles": 1200,
+      "fidelity_validation": {
+        "glb_replay": "retained floor triangle positions, winding, palette UV and material matched; split-normal delta <= 0.0002; decor geometry replayed at original placement",
+        "godot": [
+          "verify_common_floor_tile_components_v004",
+          "verify_grid_floor_tile_seamless"
+        ],
+        "forward_plus": "same-camera before/after and standalone visual variants",
+        "unchanged_expedition_layouts": 178
+      },
+      "visual_bounds_size_m_godot": [
+        1.45,
+        0.0432,
+        1.795
+      ],
+      "component_family": "floor_service_decor",
+      "default_visual_variant": "GrateWithHatch",
+      "variant_selection": "Toggle GrateWithHatch and SmallGrate visibility, only one visible.",
+      "room_instance_count": 0,
+      "runtime_scene_sha256": "9f2e877903cfe042e52853bdbb934655bbfc40d6d8bff73716fb71bf0a63bde7"
+    }
+  ]
+}

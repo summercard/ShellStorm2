@@ -14,6 +14,9 @@ const TRIGGERS := [
 	"patrol_drain", "critical_drain", "repeat_guard", "entry_guard", "dash_turn",
 	"battery_forecast", "dim_stabilizer", "battery_inspect", "recovery_move", "dash_guard",
 ]
+const CHARACTER_SKILL_IDS := [
+	"special_emergency_screen", "special_cryo_pulse", "special_scan_beacon",
+]
 
 static var _catalog: CATALOG
 static var _attempted := false
@@ -31,8 +34,13 @@ static func read() -> CATALOG:
 			}
 	# Skill execution stays with its own catalog/controller. Register only the
 	# character abilities that actually have an installed action implementation.
+	var skill_ids: Array[String] = CHARACTER_SKILL_IDS.duplicate()
+	for value: Dictionary in SpecialItemCatalog.design_definitions():
+		var skill_id := str(value.get("id", ""))
+		if not skill_id.is_empty() and skill_id not in skill_ids:
+			skill_ids.append(skill_id)
 	capabilities["special_skill_unlock"] = {"kind": "skill", "scopes": ["character"],
-		"params": {"skill_id": {"ids": SpecialItemCatalog.character_ability_ids()}}}
+		"params": {"skill_id": {"ids": skill_ids}}}
 	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(CONTENT))
 	if raw is Dictionary and raw.get("talents") is Array:
 		for node: Variant in raw.talents:
@@ -45,9 +53,9 @@ static func read() -> CATALOG:
 				if not parameters is Dictionary or not parameters.get("skill_id") is String:
 					continue
 				var skill_id: String = parameters.skill_id
-				if not SpecialItemCatalog.is_character_ability(skill_id):
+				if not (SpecialItemCatalog.is_character_ability(skill_id) or SpecialItemCatalog.is_design_skill(skill_id)):
 					continue
-				var definition := SpecialItemCatalog.get_item(skill_id)
+				var definition := SpecialItemCatalog.get_skill_definition(skill_id)
 				# Immutable presentation metadata is derived from the actual skill
 				# definition, never a second editable set of ability parameters.
 				node["skill_preview"] = {"skill_id": skill_id, "name": definition.name,

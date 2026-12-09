@@ -1,13 +1,9 @@
 [gd_scene load_steps=3 format=3]
 
 ; Stable AssetID: ENV-BATTLE-COMMON-FLOOR-TILE-R01-C02
-; 战局区块通用组件库 v004 · 09_地板组件 · floor_tile_r01_c02
-; 范式 B（自包含可替换组件）：模型 + 碰撞同包，逐实例化。
-; 原点契约 = 底面中心（Blender 底面 Z=0 → Godot 底面 Y=0），与全库一致。
-; 本版把 entry_safe_room v006 的墙/地/门美术并进组件；不按方位区分，任意槽位自动对齐。
-; c02 = 棋盘格边中块；房内 4 块里 2 块带「方形检修盖」、2 块不带，本组件统一取带盖的一版（与 v003 c02 内嵌上板同一版，未删任何已画美术）。
+; 旧 C02 包装保留入口与撤离布局引用，视觉跟随共享地砖，原点/碰撞/落位不变。
 
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/common_components/floor_tile_flush/floor_tile_flush_c02_visual_top3d.glb" id="1_visual"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/components/common_components/floor_tile_5m/floor_tile_r01_c02_visual_top3d.glb" id="1_visual"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor_tile_r01_c02"]
 size = Vector3(4.94, 0.081, 4.94)
@@ -20,12 +16,13 @@ metadata/library_root = "res://assets/art/environments/tower_zones/battle"
 metadata/category = "09_floor_component"
 metadata/component = "floor_tile_r01_c02"
 metadata/logic_id = "floor_tile_r01_c02"
-metadata/display_name_zh = "战局通用地砖·5m 网格变体（基板 5.00m，砖面 4.94m；含压边/拼缝/标识/方形检修盖）"
+metadata/display_name_zh = "远征通用地砖 C02（旧包装，复用共享母版视觉）"
+metadata/visual_asset_version = "v006"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "-Z"
 metadata/up_axis = "+Y"
 metadata/bounds_size_m = Vector3(4.94, 0.081, 4.94)
-metadata/visual_bounds_size_m = Vector3(5, 0.0852, 5)
+metadata/visual_bounds_size_m = Vector3(5, 0.056, 5)
 metadata/bounds_note = "bounds_size_m 是结构/碰撞包围盒；visual_bounds_size_m 是并入美术后的实测可视包围盒。"
 metadata/preserve_authored_palette = true
 metadata/collision_owner = "self"
@@ -41,10 +38,10 @@ metadata/runtime_grid_unit_m = 5
 metadata/tile_gap_m = 0.06
 metadata/visual_tile_gap_m = 0.0
 metadata/asset_variant = "expedition_01_flush"
-metadata/variant_consumer = "运行时 5m 网格整格铺装（房间授权布局 / 入口安全房 3x3 / 训练场 10x10）：DungeonRoom3D.SAFE_ROOM_FLOOR_TILE_C0x_PREFAB、TrainingRangeEnvironment3D.FLOOR_TILE_C0x_SCENE、shell_component_catalog.json 的 ENV-SHARED-GENERIC-FLOOR-TILE-R01-C0x"
-metadata/variant_why = "战局母版基板 4.94m 是给房间壳体 FLOORSLOT 拼缝留的 6cm；直接铺 5m 网格会在砖缝下露出空洞。本变体只把基板外扩到 5.00m，砖面装饰/UV/Z 与母版逐值相同。"
+metadata/variant_consumer = "既有入口及撤离屋布局。新布局直接选共享母版。"
+metadata/variant_why = "兼容包装保留原碰撞和落位；视觉直接读取共享母版 GLB，不再单独维护几何。"
 metadata/deprecated = true
-metadata/deprecated_note = "2026-12-02 退役：几何已并入母版 floor_tile_r01_c0x_root_top3d.tscn（v005，底板 5.00m）。本件不再被任何房间/关卡/注册表引用；保留仅为 2026-11-22 交付追溯。门禁 verify_grid_floor_tile_seamless 会拦任何活引用。"
+metadata/deprecated_note = "仅供既有布局兼容，不再用于新布局或自动铺装。"
 metadata/superseded_by = "res://assets/art/environments/tower_zones/battle/runtime/common_components/floor_tile_5m/floor_tile_r01_c02_root_top3d.tscn"
 metadata/variant_version = "v001"
 metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/floor_tile_flush/v001/floor_tile_flush_c02_source.blend"

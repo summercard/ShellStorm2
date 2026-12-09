@@ -22,6 +22,7 @@ var _outcomes: Dictionary = {}
 var _talents: Dictionary = {}
 var _capabilities: Dictionary = {}
 var _legacy_catalog: ProgressionCatalog
+var _previous_catalog: ProgressionCatalog
 
 static func build(raw: Variant, capabilities: Dictionary = {}) -> Dictionary:
 	var catalog := ProgressionCatalog.new()
@@ -43,7 +44,12 @@ func _initialize(raw: Variant, capabilities: Dictionary) -> Dictionary:
 		return result
 	if not VALUE.is_json_value(raw):
 		return _failure("invalid_catalog_values")
-	return _initialize_legacy(raw.legacy) if raw.has("legacy") else result
+	var initialized := result
+	if raw.has("previous"):
+		initialized = _initialize_previous(raw.previous) if initialized.ok else initialized
+	if raw.has("legacy") and initialized.ok:
+		initialized = _initialize_legacy(raw.legacy)
+	return initialized
 
 func _validate_content(raw: Dictionary, capabilities: Dictionary) -> Dictionary:
 	_enabled = raw.runtime_enabled
@@ -217,6 +223,39 @@ func get_curve_id() -> String:
 
 func get_legacy_catalog() -> ProgressionCatalog:
 	return _legacy_catalog
+
+func get_previous_catalog() -> ProgressionCatalog:
+	return _previous_catalog
+
+func _initialize_previous(previous: Variant) -> Dictionary:
+	if not previous is Dictionary or previous.get("rules_revision") == _revision or not VALUE.is_id(previous.get("rules_revision")):
+		return _failure("invalid_previous_catalog")
+	# The prior catalog is a compatibility validator, not a second active
+	# runtime source. Reuse the currently validated definitions for stable IDs so
+	# isolated domain fixtures can replace effect capabilities without leaving a
+	# second unvalidated capability set behind; restore the prior graph, costs,
+	# ranks and curve metadata from the authored previous snapshot.
+	var prior := (previous as Dictionary).duplicate(true)
+	var prior_nodes: Variant = prior.get("talents", [])
+	if not prior_nodes is Array:
+		return _failure("invalid_previous_catalog")
+	var current_by_id := _talents.duplicate(true)
+	var merged: Array[Dictionary] = []
+	for authored: Variant in prior_nodes:
+		if not authored is Dictionary or not current_by_id.has(str(authored.get("id", ""))):
+			return _failure("invalid_previous_talent", str(authored.get("id", "")))
+		var node: Dictionary = (current_by_id[str(authored.id)] as Dictionary).duplicate(true)
+		for field: String in ["kind", "branch", "q", "r", "cost", "max_rank", "requires_all", "requires_any"]:
+			if authored.has(field):
+				node[field] = authored[field]
+		merged.append(node)
+	prior["talents"] = merged
+	prior.erase("previous")
+	var built := ProgressionCatalog.build(prior, _capabilities)
+	if not built.ok:
+		return built
+	_previous_catalog = built.catalog
+	return {"ok": true}
 
 func _initialize_legacy(legacy: Variant) -> Dictionary:
 	if not _enabled or _revision == LEGACY_RULES_REVISION or get_curve_id() == LEGACY_CURVE_ID:

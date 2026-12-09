@@ -1,18 +1,18 @@
 {
   "schema": "shellstorm2.talent_hex_mesh.v2",
   "status": "design_only",
-  "budget": 59,
+  "budget": 99,
   "rules": {
-    "points_per_node": 1,
-    "points_per_skill": 2,
-    "ranks_per_node": 1,
     "orientation": "vertical_scroll",
     "projection": "x=q+r/2; row=r/2",
-    "root_count": 6,
-    "skill_row": 5,
-    "total_rows": 12
+    "root_count": 8,
+    "total_rows": 40,
+    "max_level": 100,
+    "points_per_skill": 2,
+    "evolution_choice": "one_per_skill",
+    "max_skill_uses": 3
   },
-  "concept_source": "2026-12-08 r10 角色策略树：独立双线、三个角色技能交汇、预算不足以购全树",
+  "concept_source": "2026-12-09 r11 三主题15项主动技能与分支深度设计",
   "branches": [
     {
       "id": "survival_a",
@@ -31,30 +31,44 @@
     {
       "id": "mobility_a",
       "name": "步速 / 承重",
-      "topic": "机动",
+      "topic": "机动探索",
       "color": "#b28aff",
       "group": "mobility"
     },
     {
       "id": "mobility_b",
       "name": "冲刺 / 恢复",
-      "topic": "机动",
+      "topic": "机动探索",
       "color": "#b28aff",
       "group": "mobility"
     },
     {
       "id": "energy_a",
       "name": "电容 / 低耗",
-      "topic": "照明续航",
-      "color": "#42e5f4",
-      "group": "energy"
+      "topic": "机动探索",
+      "color": "#b28aff",
+      "group": "mobility"
     },
     {
       "id": "energy_b",
       "name": "巡检 / 光束",
-      "topic": "照明续航",
-      "color": "#42e5f4",
-      "group": "energy"
+      "topic": "机动探索",
+      "color": "#b28aff",
+      "group": "mobility"
+    },
+    {
+      "id": "output_a",
+      "name": "装填 / 装备",
+      "topic": "输出",
+      "color": "#ef8979",
+      "group": "output"
+    },
+    {
+      "id": "output_b",
+      "name": "技能 / 供能",
+      "topic": "输出",
+      "color": "#ef8979",
+      "group": "output"
     }
   ],
   "icon_grid": {
@@ -73,1388 +87,5539 @@
       "name": "自检协议",
       "kind": "entry",
       "branch": "survival_a",
-      "topic": "生存",
       "q": 1,
       "r": 0,
       "cost": 1,
       "max_rank": 1,
+      "topic": "生存",
       "requires_all": [],
       "requires_any": [],
-      "code": "C13",
-      "icon": "survival",
-      "concept": "体能路线入口，最大生命 +4。",
-      "status": "design_only"
+      "description": "体能路线入口，最大生命 +4。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "max_hp",
+          "scope": "character",
+          "params": {
+            "amount": 4
+          }
+        }
+      ],
+      "glyph": "自检",
+      "runtime_status": "active",
+      "concept": "体能路线入口，最大生命 +4。"
     },
     {
       "id": "talent_hex_c_22",
       "name": "缓冲壳层",
       "kind": "entry",
       "branch": "survival_b",
-      "topic": "生存",
       "q": 5,
       "r": 0,
       "cost": 1,
       "max_rank": 1,
+      "topic": "生存",
       "requires_all": [],
       "requires_any": [],
-      "code": "C22",
-      "icon": "survival",
-      "concept": "敌方有效攻击伤害减少 5%。",
-      "status": "design_only"
+      "description": "敌方有效攻击伤害减少 5%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "incoming_guard",
+          "scope": "character",
+          "params": {
+            "amount": 0.05
+          }
+        }
+      ],
+      "glyph": "护甲",
+      "runtime_status": "active",
+      "concept": "敌方有效攻击伤害减少 5%。"
+    },
+    {
+      "id": "talent_r11_reload_calibration",
+      "name": "装填校准",
+      "kind": "entry",
+      "branch": "output_a",
+      "cost": 1,
+      "max_rank": 3,
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [],
+      "description": "每阶使游戏换弹速度系数增加4%。",
+      "effects": [
+        {
+          "effect_type": "reload_rate",
+          "scope": "character",
+          "params": {
+            "amount": 0.04
+          }
+        }
+      ],
+      "glyph": "",
+      "node_role": "passive",
+      "topic": "输出",
+      "q": 8,
+      "r": 0,
+      "runtime_status": "design_only",
+      "concept": "每阶使游戏换弹速度系数增加4%。"
+    },
+    {
+      "id": "talent_r11_grip_balance",
+      "name": "器械平衡",
+      "kind": "entry",
+      "branch": "output_b",
+      "cost": 1,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [],
+      "description": "每阶减轻持械移动惩罚5%。",
+      "effects": [
+        {
+          "effect_type": "load_relief",
+          "scope": "character",
+          "params": {
+            "amount": 0.05
+          }
+        }
+      ],
+      "glyph": "",
+      "node_role": "passive",
+      "topic": "输出",
+      "q": 12,
+      "r": 0,
+      "runtime_status": "design_only",
+      "concept": "每阶减轻持械移动惩罚5%。"
     },
     {
       "id": "talent_hex_c_23",
       "name": "轻步伺服",
       "kind": "entry",
       "branch": "mobility_a",
-      "topic": "机动",
-      "q": 8,
+      "q": 15,
       "r": 0,
       "cost": 1,
       "max_rank": 1,
+      "topic": "机动探索",
       "requires_all": [],
       "requires_any": [],
-      "code": "C23",
-      "icon": "mobility",
-      "concept": "地面移速 +4%。",
-      "status": "design_only"
+      "description": "地面移速 +4%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "move",
+          "scope": "character",
+          "params": {
+            "amount": 0.04
+          }
+        }
+      ],
+      "glyph": "移速",
+      "runtime_status": "active",
+      "concept": "地面移速 +4%。"
     },
     {
       "id": "talent_hex_c_24",
       "name": "回转驱动",
       "kind": "entry",
       "branch": "mobility_b",
-      "topic": "机动",
-      "q": 12,
-      "r": 0,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [],
-      "requires_any": [],
-      "code": "C24",
-      "icon": "mobility",
-      "concept": "自然冲刺后返还 12% 的冷却跨度。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_hex_c_25",
-      "name": "低耗回路",
-      "kind": "entry",
-      "branch": "energy_a",
-      "topic": "照明续航",
-      "q": 15,
-      "r": 0,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [],
-      "requires_any": [],
-      "code": "C25",
-      "icon": "energy",
-      "concept": "随身灯的持续耗电减少 6%。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_hex_c_15",
-      "name": "灯芯校准",
-      "kind": "entry",
-      "branch": "energy_b",
-      "topic": "照明续航",
       "q": 19,
       "r": 0,
       "cost": 1,
       "max_rank": 1,
+      "topic": "机动探索",
       "requires_all": [],
       "requires_any": [],
-      "code": "C15",
-      "icon": "energy",
-      "concept": "开灯后第一秒耗电减少 20%。",
-      "status": "design_only"
+      "description": "自然冲刺后返还 12% 的冷却跨度。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "dash_cycle",
+          "scope": "character",
+          "params": {
+            "amount": 0.12
+          }
+        }
+      ],
+      "glyph": "循环",
+      "runtime_status": "active",
+      "concept": "自然冲刺后返还 12% 的冷却跨度。"
     },
     {
       "id": "talent_hex_c_11",
       "name": "体能基底",
       "kind": "ordinary",
       "branch": "survival_a",
-      "topic": "生存",
       "q": 0,
       "r": 2,
       "cost": 1,
       "max_rank": 1,
+      "topic": "生存",
       "requires_all": [
         "talent_hex_c_13"
       ],
       "requires_any": [],
-      "code": "C11",
-      "icon": "survival",
-      "concept": "最大生命 +8。",
-      "status": "design_only"
+      "description": "最大生命 +8。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "max_hp",
+          "scope": "character",
+          "params": {
+            "amount": 8
+          }
+        }
+      ],
+      "glyph": "生命",
+      "runtime_status": "active",
+      "concept": "最大生命 +8。"
     },
     {
       "id": "talent_hex_c_32",
       "name": "定向内衬",
       "kind": "ordinary",
       "branch": "survival_b",
-      "topic": "生存",
       "q": 4,
       "r": 2,
       "cost": 1,
       "max_rank": 1,
+      "topic": "生存",
       "requires_all": [
         "talent_hex_c_22"
       ],
       "requires_any": [],
-      "code": "C32",
-      "icon": "survival",
-      "concept": "正面敌方攻击伤害减少 4%。",
-      "status": "design_only"
+      "description": "正面敌方攻击伤害减少 4%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "front_guard",
+          "scope": "character",
+          "params": {
+            "amount": 0.04
+          }
+        }
+      ],
+      "glyph": "正面",
+      "runtime_status": "active",
+      "concept": "正面敌方攻击伤害减少 4%。"
+    },
+    {
+      "id": "talent_skill_pulse_orb",
+      "name": "脉冲手雷",
+      "kind": "bridge",
+      "branch": "output_skill",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_r11_reload_calibration",
+        "talent_r11_grip_balance"
+      ],
+      "requires_any": [],
+      "description": "投出虚构电子能量球。一次范围脉冲的游戏结算值为100，同一对象不重复计算。",
+      "effects": [
+        {
+          "effect_type": "special_skill_unlock",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_pulse_orb"
+          }
+        }
+      ],
+      "glyph": "skill",
+      "node_role": "skill_unlock",
+      "branches": [
+        "output_a",
+        "output_b"
+      ],
+      "topic": "输出",
+      "q": 9,
+      "r": 2,
+      "skill_preview": {
+        "id": "special_pulse_orb",
+        "name": "脉冲手雷",
+        "description": "投出虚构电子能量球。一次范围脉冲的游戏结算值为100，同一对象不重复计算。",
+        "duration": 0.0,
+        "max_uses": 1,
+        "cooldown": 3,
+        "status": "design_only",
+        "skill_id": "special_pulse_orb"
+      },
+      "runtime_status": "design_only",
+      "concept": "投出虚构电子能量球。一次范围脉冲的游戏结算值为100，同一对象不重复计算。"
     },
     {
       "id": "talent_hex_c_14",
       "name": "承重校准",
       "kind": "ordinary",
       "branch": "mobility_a",
-      "topic": "机动",
-      "q": 7,
+      "q": 14,
       "r": 2,
       "cost": 1,
       "max_rank": 1,
+      "topic": "机动探索",
       "requires_all": [
         "talent_hex_c_23"
       ],
       "requires_any": [],
-      "code": "C14",
-      "icon": "mobility",
-      "concept": "持械行走的移速惩罚减少 25%。",
-      "status": "design_only"
+      "description": "持械行走的移速惩罚减少 25%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "load_relief",
+          "scope": "character",
+          "params": {
+            "amount": 0.25
+          }
+        }
+      ],
+      "glyph": "负重",
+      "runtime_status": "active",
+      "concept": "持械行走的移速惩罚减少 25%。"
     },
     {
       "id": "talent_hex_c_34",
       "name": "贴地复位",
       "kind": "ordinary",
       "branch": "mobility_b",
-      "topic": "机动",
-      "q": 11,
-      "r": 2,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [
-        "talent_hex_c_24"
-      ],
-      "requires_any": [],
-      "code": "C34",
-      "icon": "mobility",
-      "concept": "自然结束冲刺后，0.4 秒地面移速 +5%。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_hex_c_26",
-      "name": "备用电容",
-      "kind": "ordinary",
-      "branch": "energy_a",
-      "topic": "照明续航",
-      "q": 14,
-      "r": 2,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [
-        "talent_hex_c_25"
-      ],
-      "requires_any": [],
-      "code": "C26",
-      "icon": "energy",
-      "concept": "灯电容量 +15%，充电物的回复量按原电量计算。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_hex_c_37",
-      "name": "冷却灯路",
-      "kind": "ordinary",
-      "branch": "energy_b",
-      "topic": "照明续航",
       "q": 18,
       "r": 2,
       "cost": 1,
       "max_rank": 1,
+      "topic": "机动探索",
       "requires_all": [
-        "talent_hex_c_15"
+        "talent_hex_c_24"
       ],
       "requires_any": [],
-      "code": "C37",
-      "icon": "energy",
-      "concept": "两秒内重新开灯时，开灯后第一秒额外节省 14%。",
-      "status": "design_only"
+      "description": "自然结束冲刺后，0.4 秒地面移速 +5%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "dash_exit_move",
+          "scope": "character",
+          "params": {
+            "amount": 0.05
+          }
+        }
+      ],
+      "glyph": "冲出",
+      "runtime_status": "active",
+      "concept": "自然结束冲刺后，0.4 秒地面移速 +5%。"
+    },
+    {
+      "id": "talent_skill_nanite_return",
+      "name": "回流协议",
+      "kind": "bridge",
+      "branch": "survival_skill",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_c_11",
+        "talent_hex_c_32"
+      ],
+      "requires_any": [],
+      "description": "6秒内，真实主攻击造成的有效生命损失×8%转为修复；每次修复预算上限为常态HP的20%。",
+      "effects": [
+        {
+          "effect_type": "special_skill_unlock",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_nanite_return"
+          }
+        }
+      ],
+      "glyph": "skill",
+      "node_role": "skill_unlock",
+      "branches": [
+        "survival_a",
+        "survival_b"
+      ],
+      "topic": "生存",
+      "q": 1,
+      "r": 4,
+      "skill_preview": {
+        "id": "special_nanite_return",
+        "name": "回流协议",
+        "description": "6秒内，真实主攻击造成的有效生命损失×8%转为修复；每次修复预算上限为常态HP的20%。",
+        "duration": 6.0,
+        "max_uses": 1,
+        "cooldown": 12,
+        "status": "design_only",
+        "skill_id": "special_nanite_return"
+      },
+      "runtime_status": "design_only",
+      "concept": "6秒内，真实主攻击造成的有效生命损失×8%转为修复；每次修复预算上限为常态HP的20%。"
+    },
+    {
+      "id": "talent_skill_pulse_orb_uses",
+      "name": "储备扩充",
+      "kind": "ordinary",
+      "branch": "output_a",
+      "cost": 2,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_pulse_orb"
+      ],
+      "requires_any": [],
+      "description": "每阶增加该技能1次行动额度，最多3次。",
+      "effects": [
+        {
+          "effect_type": "special_skill_uses",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_pulse_orb",
+            "amount": 1
+          }
+        }
+      ],
+      "glyph": "容量",
+      "node_role": "skill_upgrade",
+      "topic": "输出",
+      "q": 6,
+      "r": 4,
+      "upgrade_skill_id": "special_pulse_orb",
+      "runtime_status": "design_only",
+      "concept": "每阶增加该技能1次行动额度，最多3次。"
+    },
+    {
+      "id": "talent_skill_pulse_orb_mastery",
+      "name": "效能调谐",
+      "kind": "ordinary",
+      "branch": "output_a",
+      "cost": 1,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_pulse_orb"
+      ],
+      "requires_any": [],
+      "description": "每阶增加10点结算值（100/110/120）。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_mastery",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_pulse_orb",
+            "amount": 1
+          }
+        }
+      ],
+      "glyph": "循环",
+      "node_role": "skill_upgrade",
+      "topic": "输出",
+      "q": 10,
+      "r": 4,
+      "upgrade_skill_id": "special_pulse_orb",
+      "runtime_status": "design_only",
+      "concept": "每阶增加10点结算值（100/110/120）。"
+    },
+    {
+      "id": "talent_skill_drive_boost",
+      "name": "推进加速",
+      "kind": "bridge",
+      "branch": "mobility_skill",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_c_14",
+        "talent_hex_c_34"
+      ],
+      "requires_any": [],
+      "description": "5秒内地面移动速度乘1.30，不改变冲刺、地形或关卡通行判定。",
+      "effects": [
+        {
+          "effect_type": "special_skill_unlock",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_drive_boost"
+          }
+        }
+      ],
+      "glyph": "skill",
+      "node_role": "skill_unlock",
+      "branches": [
+        "mobility_a",
+        "mobility_b"
+      ],
+      "topic": "机动探索",
+      "q": 15,
+      "r": 4,
+      "skill_preview": {
+        "id": "special_drive_boost",
+        "name": "推进加速",
+        "description": "5秒内地面移动速度乘1.30，不改变冲刺、地形或关卡通行判定。",
+        "duration": 5.0,
+        "max_uses": 1,
+        "cooldown": 10,
+        "status": "design_only",
+        "skill_id": "special_drive_boost"
+      },
+      "runtime_status": "design_only",
+      "concept": "5秒内地面移动速度乘1.30，不改变冲刺、地形或关卡通行判定。"
+    },
+    {
+      "id": "talent_skill_nanite_return_uses",
+      "name": "储备扩充",
+      "kind": "ordinary",
+      "branch": "survival_a",
+      "cost": 2,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_nanite_return"
+      ],
+      "requires_any": [],
+      "description": "每阶增加该技能1次行动额度，最多3次。",
+      "effects": [
+        {
+          "effect_type": "special_skill_uses",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_nanite_return",
+            "amount": 1
+          }
+        }
+      ],
+      "glyph": "容量",
+      "node_role": "skill_upgrade",
+      "topic": "生存",
+      "q": -2,
+      "r": 6,
+      "upgrade_skill_id": "special_nanite_return",
+      "runtime_status": "design_only",
+      "concept": "每阶增加该技能1次行动额度，最多3次。"
+    },
+    {
+      "id": "talent_skill_nanite_return_mastery",
+      "name": "效能调谐",
+      "kind": "ordinary",
+      "branch": "survival_a",
+      "cost": 1,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_nanite_return"
+      ],
+      "requires_any": [],
+      "description": "每阶延长回流1秒（6/7/8秒）。",
+      "effects": [
+        {
+          "effect_type": "special_skill_duration",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_nanite_return",
+            "amount": 1.0
+          }
+        }
+      ],
+      "glyph": "循环",
+      "node_role": "skill_upgrade",
+      "topic": "生存",
+      "q": 2,
+      "r": 6,
+      "upgrade_skill_id": "special_nanite_return",
+      "runtime_status": "design_only",
+      "concept": "每阶延长回流1秒（6/7/8秒）。"
+    },
+    {
+      "id": "talent_skill_pulse_orb_evolve_a",
+      "name": "双段回声",
+      "kind": "ordinary",
+      "branch": "output_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_pulse_orb_uses"
+      ],
+      "requires_any": [],
+      "description": "将同一次脉冲分为70%和30%的两个可见反馈阶段，总结算值保持不变。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_pulse_orb",
+            "choice": "a"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "输出",
+      "q": 5,
+      "r": 6,
+      "exclusive_group": "evolution_pulse_orb",
+      "upgrade_skill_id": "special_pulse_orb",
+      "runtime_status": "design_only",
+      "concept": "将同一次脉冲分为70%和30%的两个可见反馈阶段，总结算值保持不变。"
+    },
+    {
+      "id": "talent_skill_pulse_orb_evolve_b",
+      "name": "回流芯片",
+      "kind": "ordinary",
+      "branch": "output_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_pulse_orb_mastery"
+      ],
+      "requires_any": [],
+      "description": "本次存在有效游戏命中时获得15点临时护层，持续4秒，每次施放仅一次。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_pulse_orb",
+            "choice": "b"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "输出",
+      "q": 9,
+      "r": 6,
+      "exclusive_group": "evolution_pulse_orb",
+      "upgrade_skill_id": "special_pulse_orb",
+      "runtime_status": "design_only",
+      "concept": "本次存在有效游戏命中时获得15点临时护层，持续4秒，每次施放仅一次。"
+    },
+    {
+      "id": "talent_skill_drive_boost_uses",
+      "name": "储备扩充",
+      "kind": "ordinary",
+      "branch": "mobility_a",
+      "cost": 2,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_drive_boost"
+      ],
+      "requires_any": [],
+      "description": "每阶增加该技能1次行动额度，最多3次。",
+      "effects": [
+        {
+          "effect_type": "special_skill_uses",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_drive_boost",
+            "amount": 1
+          }
+        }
+      ],
+      "glyph": "容量",
+      "node_role": "skill_upgrade",
+      "topic": "机动探索",
+      "q": 12,
+      "r": 6,
+      "upgrade_skill_id": "special_drive_boost",
+      "runtime_status": "design_only",
+      "concept": "每阶增加该技能1次行动额度，最多3次。"
+    },
+    {
+      "id": "talent_skill_drive_boost_mastery",
+      "name": "效能调谐",
+      "kind": "ordinary",
+      "branch": "mobility_a",
+      "cost": 1,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_drive_boost"
+      ],
+      "requires_any": [],
+      "description": "每阶延长1秒（5/6/7秒）。",
+      "effects": [
+        {
+          "effect_type": "special_skill_duration",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_drive_boost",
+            "amount": 1.0
+          }
+        }
+      ],
+      "glyph": "循环",
+      "node_role": "skill_upgrade",
+      "topic": "机动探索",
+      "q": 16,
+      "r": 6,
+      "upgrade_skill_id": "special_drive_boost",
+      "runtime_status": "design_only",
+      "concept": "每阶延长1秒（5/6/7秒）。"
+    },
+    {
+      "id": "talent_skill_nanite_return_evolve_a",
+      "name": "回流储备",
+      "kind": "ordinary",
+      "branch": "survival_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_nanite_return_uses"
+      ],
+      "requires_any": [],
+      "description": "每次修复预算由常态HP的20%增至30%，修复比例仍为8%。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_nanite_return",
+            "choice": "a"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "生存",
+      "q": -3,
+      "r": 8,
+      "exclusive_group": "evolution_nanite_return",
+      "upgrade_skill_id": "special_nanite_return",
+      "runtime_status": "design_only",
+      "concept": "每次修复预算由常态HP的20%增至30%，修复比例仍为8%。"
+    },
+    {
+      "id": "talent_skill_nanite_return_evolve_b",
+      "name": "护层回流",
+      "kind": "ordinary",
+      "branch": "survival_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_nanite_return_mastery"
+      ],
+      "requires_any": [],
+      "description": "本次溢出修复转换为5秒临时护层，与真实治疗共同消耗20%修复预算。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_nanite_return",
+            "choice": "b"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "生存",
+      "q": 1,
+      "r": 8,
+      "exclusive_group": "evolution_nanite_return",
+      "upgrade_skill_id": "special_nanite_return",
+      "runtime_status": "design_only",
+      "concept": "本次溢出修复转换为5秒临时护层，与真实治疗共同消耗20%修复预算。"
+    },
+    {
+      "id": "talent_r11_reload_memory",
+      "name": "装填记忆",
+      "kind": "ordinary",
+      "branch": "output_a",
+      "cost": 1,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_r11_reload_calibration"
+      ],
+      "requires_any": [],
+      "description": "每阶使游戏换弹速度系数再增加3%。",
+      "effects": [
+        {
+          "effect_type": "reload_rate",
+          "scope": "character",
+          "params": {
+            "amount": 0.03
+          }
+        }
+      ],
+      "glyph": "",
+      "node_role": "passive",
+      "topic": "输出",
+      "q": 4,
+      "r": 8,
+      "runtime_status": "design_only",
+      "concept": "每阶使游戏换弹速度系数再增加3%。"
+    },
+    {
+      "id": "talent_r11_basic_reserve",
+      "name": "基础备份",
+      "kind": "ordinary",
+      "branch": "output_b",
+      "cost": 2,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_r11_grip_balance"
+      ],
+      "requires_any": [],
+      "description": "每阶增加基础手雷1次行动额度，独立于角色专属技能。",
+      "effects": [
+        {
+          "effect_type": "special_skill_uses",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_grenade",
+            "amount": 1
+          }
+        }
+      ],
+      "glyph": "",
+      "node_role": "passive",
+      "topic": "输出",
+      "q": 8,
+      "r": 8,
+      "runtime_status": "design_only",
+      "concept": "每阶增加基础手雷1次行动额度，独立于角色专属技能。"
+    },
+    {
+      "id": "talent_skill_drive_boost_evolve_a",
+      "name": "载荷调谐",
+      "kind": "ordinary",
+      "branch": "mobility_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_drive_boost_uses"
+      ],
+      "requires_any": [],
+      "description": "加速期间持械移动惩罚再乘0.6；保留速度总上限。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_drive_boost",
+            "choice": "a"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "机动探索",
+      "q": 11,
+      "r": 8,
+      "exclusive_group": "evolution_drive_boost",
+      "upgrade_skill_id": "special_drive_boost",
+      "runtime_status": "design_only",
+      "concept": "加速期间持械移动惩罚再乘0.6；保留速度总上限。"
+    },
+    {
+      "id": "talent_skill_drive_boost_evolve_b",
+      "name": "续航联动",
+      "kind": "ordinary",
+      "branch": "mobility_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_drive_boost_mastery"
+      ],
+      "requires_any": [],
+      "description": "加速期间随身灯耗电乘0.5，不补充电量。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_drive_boost",
+            "choice": "b"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "机动探索",
+      "q": 15,
+      "r": 8,
+      "exclusive_group": "evolution_drive_boost",
+      "upgrade_skill_id": "special_drive_boost",
+      "runtime_status": "design_only",
+      "concept": "加速期间随身灯耗电乘0.5，不补充电量。"
     },
     {
       "id": "talent_hex_c_21",
       "name": "加固骨架",
       "kind": "ordinary",
       "branch": "survival_a",
-      "topic": "生存",
-      "q": -1,
-      "r": 4,
+      "q": -4,
+      "r": 10,
       "cost": 1,
       "max_rank": 1,
+      "topic": "生存",
       "requires_all": [
         "talent_hex_c_11"
       ],
       "requires_any": [],
-      "code": "C21",
-      "icon": "survival",
-      "concept": "最大生命 +12，当前生命维持原值。",
-      "status": "design_only"
+      "description": "最大生命 +12，当前生命维持原值。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "max_hp",
+          "scope": "character",
+          "params": {
+            "amount": 12
+          }
+        }
+      ],
+      "glyph": "生命",
+      "runtime_status": "active",
+      "concept": "最大生命 +12，当前生命维持原值。"
     },
     {
       "id": "talent_hex_c_31",
       "name": "受击稳架",
       "kind": "ordinary",
       "branch": "survival_b",
-      "topic": "生存",
-      "q": 3,
-      "r": 4,
+      "q": 0,
+      "r": 10,
       "cost": 1,
       "max_rank": 1,
+      "topic": "生存",
       "requires_all": [
         "talent_hex_c_32"
       ],
       "requires_any": [],
-      "code": "C31",
-      "icon": "survival",
-      "concept": "短时间内再次受击时，击退强度减少 14%。",
-      "status": "design_only"
+      "description": "短时间内再次受击时，击退强度减少 14%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "repeat_recoil",
+          "scope": "character",
+          "params": {
+            "amount": 0.14
+          }
+        }
+      ],
+      "glyph": "抗推",
+      "runtime_status": "active",
+      "concept": "短时间内再次受击时，击退强度减少 14%。"
+    },
+    {
+      "id": "talent_skill_heavy_energy",
+      "name": "重装能量炮",
+      "kind": "bridge",
+      "branch": "output_skill",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_r11_reload_memory",
+        "talent_r11_basic_reserve"
+      ],
+      "requires_any": [],
+      "description": "火箭筒式的虚构重型能量发射器手感；一次游戏重击150点，独立于普通枪弹。",
+      "effects": [
+        {
+          "effect_type": "special_skill_unlock",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_heavy_energy"
+          }
+        }
+      ],
+      "glyph": "skill",
+      "node_role": "skill_unlock",
+      "branches": [
+        "output_a",
+        "output_b"
+      ],
+      "topic": "输出",
+      "q": 5,
+      "r": 10,
+      "skill_preview": {
+        "id": "special_heavy_energy",
+        "name": "重装能量炮",
+        "description": "火箭筒式的虚构重型能量发射器手感；一次游戏重击150点，独立于普通枪弹。",
+        "duration": 0.0,
+        "max_uses": 1,
+        "cooldown": 6,
+        "status": "design_only",
+        "skill_id": "special_heavy_energy"
+      },
+      "runtime_status": "design_only",
+      "concept": "火箭筒式的虚构重型能量发射器手感；一次游戏重击150点，独立于普通枪弹。"
     },
     {
       "id": "talent_hex_c_12",
       "name": "应急步态",
       "kind": "ordinary",
       "branch": "mobility_a",
-      "topic": "机动",
-      "q": 6,
-      "r": 4,
+      "q": 10,
+      "r": 10,
       "cost": 1,
       "max_rank": 1,
+      "topic": "机动探索",
       "requires_all": [
         "talent_hex_c_14"
       ],
       "requires_any": [],
-      "code": "C12",
-      "icon": "mobility",
-      "concept": "生命不高于 35% 时，地面移速 +6%。",
-      "status": "design_only"
+      "description": "生命不高于 35% 时，地面移速 +6%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "low_hp_move",
+          "scope": "character",
+          "params": {
+            "amount": 0.06
+          }
+        }
+      ],
+      "glyph": "应急",
+      "runtime_status": "active",
+      "concept": "生命不高于 35% 时，地面移速 +6%。"
     },
     {
       "id": "talent_hex_c_44",
       "name": "侧滑余量",
       "kind": "ordinary",
       "branch": "mobility_b",
-      "topic": "机动",
-      "q": 10,
-      "r": 4,
+      "q": 14,
+      "r": 10,
       "cost": 1,
       "max_rank": 1,
+      "topic": "机动探索",
       "requires_all": [
         "talent_hex_c_34"
       ],
       "requires_any": [],
-      "code": "C44",
-      "icon": "mobility",
-      "concept": "侧向冲刺自然结束后，0.4 秒地面移速 +8%。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_hex_c_36",
-      "name": "余电维持",
-      "kind": "ordinary",
-      "branch": "energy_a",
-      "topic": "照明续航",
-      "q": 13,
-      "r": 4,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [
-        "talent_hex_c_26"
+      "description": "侧向冲刺自然结束后，0.4 秒地面移速 +8%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "dash_lateral",
+          "scope": "character",
+          "params": {
+            "amount": 0.08
+          }
+        }
       ],
-      "requires_any": [],
-      "code": "C36",
-      "icon": "energy",
-      "concept": "电量不高于 30% 时，灯电额外节省 20%。",
-      "status": "design_only"
+      "glyph": "侧冲",
+      "runtime_status": "active",
+      "concept": "侧向冲刺自然结束后，0.4 秒地面移速 +8%。"
     },
     {
-      "id": "talent_hex_c_35",
-      "name": "暗处指示",
-      "kind": "ordinary",
-      "branch": "energy_b",
-      "topic": "照明续航",
-      "q": 17,
-      "r": 4,
-      "cost": 1,
+      "id": "talent_skill_reserve_shell",
+      "name": "储能机壳",
+      "kind": "bridge",
+      "branch": "survival_skill",
+      "cost": 2,
       "max_rank": 1,
+      "status": "design_only",
       "requires_all": [
-        "talent_hex_c_37"
-      ],
-      "requires_any": [],
-      "code": "C35",
-      "icon": "energy",
-      "concept": "电芯旁显示剩余照明时间。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_character_vital_reserve",
-      "name": "组织储备",
-      "kind": "ordinary",
-      "branch": "survival_a",
-      "topic": "生存",
-      "q": -2,
-      "r": 6,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [
-        "talent_hex_c_21"
-      ],
-      "requires_any": [],
-      "code": "vital_reserve",
-      "icon": "survival",
-      "concept": "最大生命 +3，当前生命不增加。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_hex_c_41",
-      "name": "扛压阈值",
-      "kind": "ordinary",
-      "branch": "survival_b",
-      "topic": "生存",
-      "q": 2,
-      "r": 6,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [
+        "talent_hex_c_21",
         "talent_hex_c_31"
       ],
       "requires_any": [],
-      "code": "C41",
-      "icon": "survival",
-      "concept": "受击前生命不高于 35% 时，敌方伤害减少 5%。",
-      "status": "design_only"
+      "description": "8秒内增加常态HP的25%作为独立临时生命槽，不被普通治疗补充；到期仅移除剩余临时HP。",
+      "effects": [
+        {
+          "effect_type": "special_skill_unlock",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_reserve_shell"
+          }
+        }
+      ],
+      "glyph": "skill",
+      "node_role": "skill_unlock",
+      "branches": [
+        "survival_a",
+        "survival_b"
+      ],
+      "topic": "生存",
+      "q": -3,
+      "r": 12,
+      "skill_preview": {
+        "id": "special_reserve_shell",
+        "name": "储能机壳",
+        "description": "8秒内增加常态HP的25%作为独立临时生命槽，不被普通治疗补充；到期仅移除剩余临时HP。",
+        "duration": 8.0,
+        "max_uses": 1,
+        "cooldown": 18,
+        "status": "design_only",
+        "skill_id": "special_reserve_shell"
+      },
+      "runtime_status": "design_only",
+      "concept": "8秒内增加常态HP的25%作为独立临时生命槽，不被普通治疗补充；到期仅移除剩余临时HP。"
+    },
+    {
+      "id": "talent_skill_heavy_energy_uses",
+      "name": "储备扩充",
+      "kind": "ordinary",
+      "branch": "output_a",
+      "cost": 2,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_heavy_energy"
+      ],
+      "requires_any": [],
+      "description": "每阶增加该技能1次行动额度，最多3次。",
+      "effects": [
+        {
+          "effect_type": "special_skill_uses",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_heavy_energy",
+            "amount": 1
+          }
+        }
+      ],
+      "glyph": "容量",
+      "node_role": "skill_upgrade",
+      "topic": "输出",
+      "q": 2,
+      "r": 12,
+      "upgrade_skill_id": "special_heavy_energy",
+      "runtime_status": "design_only",
+      "concept": "每阶增加该技能1次行动额度，最多3次。"
+    },
+    {
+      "id": "talent_skill_heavy_energy_mastery",
+      "name": "效能调谐",
+      "kind": "ordinary",
+      "branch": "output_a",
+      "cost": 1,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_heavy_energy"
+      ],
+      "requires_any": [],
+      "description": "每阶增加15点虚构重击值（150/165/180）。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_mastery",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_heavy_energy",
+            "amount": 1
+          }
+        }
+      ],
+      "glyph": "循环",
+      "node_role": "skill_upgrade",
+      "topic": "输出",
+      "q": 6,
+      "r": 12,
+      "upgrade_skill_id": "special_heavy_energy",
+      "runtime_status": "design_only",
+      "concept": "每阶增加15点虚构重击值（150/165/180）。"
     },
     {
       "id": "talent_hex_c_33",
       "name": "短距回身",
       "kind": "ordinary",
       "branch": "mobility_a",
-      "topic": "机动",
-      "q": 5,
-      "r": 6,
+      "q": 9,
+      "r": 12,
       "cost": 1,
       "max_rank": 1,
+      "topic": "机动探索",
       "requires_all": [
         "talent_hex_c_12"
       ],
       "requires_any": [],
-      "code": "C33",
-      "icon": "mobility",
-      "concept": "地面反向起步时，0.22 秒移速 +5%。",
-      "status": "design_only"
+      "description": "地面反向起步时，0.22 秒移速 +5%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "reverse_move",
+          "scope": "character",
+          "params": {
+            "amount": 0.05
+          }
+        }
+      ],
+      "glyph": "折返",
+      "runtime_status": "active",
+      "concept": "地面反向起步时，0.22 秒移速 +5%。"
     },
     {
       "id": "talent_hex_c_52",
       "name": "落脚减震",
       "kind": "ordinary",
       "branch": "mobility_b",
-      "topic": "机动",
-      "q": 9,
-      "r": 6,
+      "q": 13,
+      "r": 12,
       "cost": 1,
       "max_rank": 1,
+      "topic": "机动探索",
       "requires_all": [
         "talent_hex_c_44"
       ],
       "requires_any": [],
-      "code": "C52",
-      "icon": "mobility",
-      "concept": "着地恢复时长减少 15%。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_hex_c_56",
-      "name": "电量保护",
-      "kind": "ordinary",
-      "branch": "energy_a",
-      "topic": "照明续航",
-      "q": 12,
-      "r": 6,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [
-        "talent_hex_c_36"
+      "description": "着地恢复时长减少 15%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "landing",
+          "scope": "character",
+          "params": {
+            "amount": 0.15
+          }
+        }
       ],
-      "requires_any": [],
-      "code": "C56",
-      "icon": "energy",
-      "concept": "电量不高于 12% 时，额外节省 7%。",
-      "status": "design_only"
+      "glyph": "着地",
+      "runtime_status": "active",
+      "concept": "着地恢复时长减少 15%。"
     },
     {
-      "id": "talent_hex_c_46",
-      "name": "低电短闪",
-      "kind": "ordinary",
-      "branch": "energy_b",
-      "topic": "照明续航",
-      "q": 16,
-      "r": 6,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [
-        "talent_hex_c_35"
-      ],
-      "requires_any": [],
-      "code": "C46",
-      "icon": "energy",
-      "concept": "电芯进入低电区换成高对比提示。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_hex_c_42",
-      "name": "复原脉络",
+      "id": "talent_skill_reserve_shell_uses",
+      "name": "储备扩充",
       "kind": "ordinary",
       "branch": "survival_a",
-      "topic": "生存",
-      "q": -3,
-      "r": 8,
-      "cost": 1,
-      "max_rank": 1,
+      "cost": 2,
+      "max_rank": 2,
+      "status": "design_only",
       "requires_all": [
-        "talent_character_vital_reserve"
+        "talent_skill_reserve_shell"
       ],
       "requires_any": [],
-      "code": "C42",
-      "icon": "survival",
-      "concept": "有效治疗量 +12%。",
-      "status": "design_only"
+      "description": "每阶增加该技能1次行动额度，最多3次。",
+      "effects": [
+        {
+          "effect_type": "special_skill_uses",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_reserve_shell",
+            "amount": 1
+          }
+        }
+      ],
+      "glyph": "容量",
+      "node_role": "skill_upgrade",
+      "topic": "生存",
+      "q": -6,
+      "r": 14,
+      "upgrade_skill_id": "special_reserve_shell",
+      "runtime_status": "design_only",
+      "concept": "每阶增加该技能1次行动额度，最多3次。"
     },
     {
-      "id": "talent_hex_c_62",
-      "name": "护幕配线",
+      "id": "talent_skill_reserve_shell_mastery",
+      "name": "效能调谐",
       "kind": "ordinary",
-      "branch": "survival_b",
-      "topic": "生存",
-      "q": 1,
-      "r": 8,
+      "branch": "survival_a",
       "cost": 1,
-      "max_rank": 1,
+      "max_rank": 2,
+      "status": "design_only",
       "requires_all": [
-        "talent_hex_c_41"
+        "talent_skill_reserve_shell"
       ],
       "requires_any": [],
-      "code": "C62",
-      "icon": "survival",
-      "concept": "进入新的战斗房后三秒，敌方攻击伤害减少 7%。",
-      "status": "design_only"
+      "description": "每阶延长2秒（8/10/12秒）。",
+      "effects": [
+        {
+          "effect_type": "special_skill_duration",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_reserve_shell",
+            "amount": 2.0
+          }
+        }
+      ],
+      "glyph": "循环",
+      "node_role": "skill_upgrade",
+      "topic": "生存",
+      "q": -2,
+      "r": 14,
+      "upgrade_skill_id": "special_reserve_shell",
+      "runtime_status": "design_only",
+      "concept": "每阶延长2秒（8/10/12秒）。"
+    },
+    {
+      "id": "talent_skill_heavy_energy_evolve_a",
+      "name": "双核共鸣",
+      "kind": "ordinary",
+      "branch": "output_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_heavy_energy_uses"
+      ],
+      "requires_any": [],
+      "description": "将一次重击表现为两个各65%的能量反馈，总值130%，同一对象上限100%。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_heavy_energy",
+            "choice": "a"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "输出",
+      "q": 1,
+      "r": 14,
+      "exclusive_group": "evolution_heavy_energy",
+      "upgrade_skill_id": "special_heavy_energy",
+      "runtime_status": "design_only",
+      "concept": "将一次重击表现为两个各65%的能量反馈，总值130%，同一对象上限100%。"
+    },
+    {
+      "id": "talent_skill_heavy_energy_evolve_b",
+      "name": "重装蓄能",
+      "kind": "ordinary",
+      "branch": "output_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_heavy_energy_mastery"
+      ],
+      "requires_any": [],
+      "description": "本次游戏重击值乘1.25，但追加1秒自身操作恢复。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_heavy_energy",
+            "choice": "b"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "输出",
+      "q": 5,
+      "r": 14,
+      "exclusive_group": "evolution_heavy_energy",
+      "upgrade_skill_id": "special_heavy_energy",
+      "runtime_status": "design_only",
+      "concept": "本次游戏重击值乘1.25，但追加1秒自身操作恢复。"
     },
     {
       "id": "talent_hex_c_43",
       "name": "回撤支点",
       "kind": "ordinary",
       "branch": "mobility_a",
-      "topic": "机动",
-      "q": 4,
-      "r": 8,
+      "q": 8,
+      "r": 14,
       "cost": 1,
       "max_rank": 1,
+      "topic": "机动探索",
       "requires_all": [
         "talent_hex_c_33"
       ],
       "requires_any": [],
-      "code": "C43",
-      "icon": "mobility",
-      "concept": "由侧移转为后撤时，0.22 秒地面移速 +5%。",
-      "status": "design_only"
+      "description": "由侧移转为后撤时，0.22 秒地面移速 +5%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "retreat_move",
+          "scope": "character",
+          "params": {
+            "amount": 0.05
+          }
+        }
+      ],
+      "glyph": "后撤",
+      "runtime_status": "active",
+      "concept": "由侧移转为后撤时，0.22 秒地面移速 +5%。"
     },
     {
       "id": "talent_hex_c_72",
       "name": "返场缓行",
       "kind": "ordinary",
       "branch": "mobility_b",
-      "topic": "机动",
-      "q": 8,
-      "r": 8,
+      "q": 12,
+      "r": 14,
       "cost": 1,
       "max_rank": 1,
+      "topic": "机动探索",
       "requires_all": [
         "talent_hex_c_52"
       ],
       "requires_any": [],
-      "code": "C72",
-      "icon": "mobility",
-      "concept": "自然结束冲刺或落地恢复后，短时地面移速 +4%。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_character_cell_reserve",
-      "name": "复合电芯",
-      "kind": "ordinary",
-      "branch": "energy_a",
-      "topic": "照明续航",
-      "q": 11,
-      "r": 8,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [
-        "talent_hex_c_56"
+      "description": "自然结束冲刺或落地恢复后，短时地面移速 +4%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "recovery_move",
+          "scope": "character",
+          "params": {
+            "amount": 0.04
+          }
+        }
       ],
-      "requires_any": [],
-      "code": "cell_reserve",
-      "icon": "energy",
-      "concept": "灯电容量再提高 6%，充电按原电量计算。",
-      "status": "design_only"
+      "glyph": "恢复",
+      "runtime_status": "active",
+      "concept": "自然结束冲刺或落地恢复后，短时地面移速 +4%。"
     },
     {
-      "id": "talent_hex_c_64",
-      "name": "巡检读数",
+      "id": "talent_skill_reserve_shell_evolve_a",
+      "name": "扩容外壳",
       "kind": "ordinary",
-      "branch": "energy_b",
-      "topic": "照明续航",
-      "q": 15,
-      "r": 8,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [
-        "talent_hex_c_46"
-      ],
-      "requires_any": [],
-      "code": "C64",
-      "icon": "energy",
-      "concept": "照明时间按当前耗电段和低电收益分段预计。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_bridge_emergency_screen",
-      "name": "应急护幕",
-      "kind": "bridge",
-      "branch": "survival_skill",
-      "topic": "生存",
-      "q": -2,
-      "r": 10,
+      "branch": "survival_a",
       "cost": 2,
       "max_rank": 1,
+      "status": "design_only",
       "requires_all": [
-        "talent_hex_c_42",
-        "talent_hex_c_62"
+        "talent_skill_reserve_shell_uses"
       ],
       "requires_any": [],
-      "branches": [
-        "survival_a",
-        "survival_b"
+      "description": "临时HP上限由常态HP的25%增至35%，不修改永久生命上限。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_reserve_shell",
+            "choice": "a"
+          }
+        }
       ],
-      "code": "skill_emergency_screen",
-      "icon": "survival",
-      "concept": "保护状态持续 4 秒。其间敌方游戏伤害再乘 0.5。每次行动可用 1 次，需在 I 页装备。",
-      "status": "design_only"
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "生存",
+      "q": -7,
+      "r": 16,
+      "exclusive_group": "evolution_reserve_shell",
+      "upgrade_skill_id": "special_reserve_shell",
+      "runtime_status": "design_only",
+      "concept": "临时HP上限由常态HP的25%增至35%，不修改永久生命上限。"
+    },
+    {
+      "id": "talent_skill_reserve_shell_evolve_b",
+      "name": "余能回收",
+      "kind": "ordinary",
+      "branch": "survival_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_reserve_shell_mastery"
+      ],
+      "requires_any": [],
+      "description": "自然结束时将剩余临时HP转为常态修复，最多为常态HP的10%。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_reserve_shell",
+            "choice": "b"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "生存",
+      "q": -3,
+      "r": 16,
+      "exclusive_group": "evolution_reserve_shell",
+      "upgrade_skill_id": "special_reserve_shell",
+      "runtime_status": "design_only",
+      "concept": "自然结束时将剩余临时HP转为常态修复，最多为常态HP的10%。"
+    },
+    {
+      "id": "talent_r11_reserve_display",
+      "name": "备匣读数",
+      "kind": "ordinary",
+      "branch": "output_a",
+      "cost": 1,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_r11_reload_memory"
+      ],
+      "requires_any": [],
+      "description": "装备页增加准确的剩余备匣与换弹前后比较，不新增弹药。",
+      "effects": [
+        {
+          "effect_type": "planned_equipment_rule",
+          "scope": "character",
+          "params": {
+            "rule_id": "reserve_display"
+          }
+        }
+      ],
+      "glyph": "",
+      "node_role": "passive",
+      "topic": "输出",
+      "q": 0,
+      "r": 16,
+      "runtime_status": "design_only",
+      "concept": "装备页增加准确的剩余备匣与换弹前后比较，不新增弹药。"
+    },
+    {
+      "id": "talent_r11_module_status",
+      "name": "模块检视",
+      "kind": "ordinary",
+      "branch": "output_b",
+      "cost": 1,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_r11_basic_reserve"
+      ],
+      "requires_any": [],
+      "description": "显示当前枪械实际模块、条件和兼容状态，不改变枪械归属。",
+      "effects": [
+        {
+          "effect_type": "planned_equipment_rule",
+          "scope": "character",
+          "params": {
+            "rule_id": "module_status"
+          }
+        }
+      ],
+      "glyph": "",
+      "node_role": "passive",
+      "topic": "输出",
+      "q": 4,
+      "r": 16,
+      "runtime_status": "design_only",
+      "concept": "显示当前枪械实际模块、条件和兼容状态，不改变枪械归属。"
     },
     {
       "id": "talent_bridge_cryo_pulse",
       "name": "冷凝脉冲",
       "kind": "bridge",
+      "branches": [
+        "mobility_a",
+        "mobility_b"
+      ],
       "branch": "mobility_skill",
-      "topic": "机动",
-      "q": 5,
-      "r": 10,
+      "topic": "机动探索",
+      "q": 9,
+      "r": 16,
       "cost": 2,
       "max_rank": 1,
+      "status": "design_only",
+      "glyph": "skill",
       "requires_all": [
         "talent_hex_c_43",
         "talent_hex_c_72"
       ],
       "requires_any": [],
-      "branches": [
-        "mobility_a",
-        "mobility_b"
+      "description": "电子脉冲使房内符合条件的可见普通单位短时移速乘 0.6，持续 2.5 秒。每次行动 1 次。",
+      "effects": [
+        {
+          "effect_type": "special_skill_unlock",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_cryo_pulse"
+          }
+        }
       ],
-      "code": "skill_cryo_pulse",
-      "icon": "mobility",
-      "concept": "电子脉冲使房内符合条件的可见普通单位短时移速乘 0.6，持续 2.5 秒。每次行动 1 次。",
-      "status": "design_only"
+      "node_role": "skill_unlock",
+      "skill_preview": {
+        "id": "special_cryo_pulse",
+        "name": "冷凝脉冲",
+        "description": "使当前房内可见的合格普通单位减速2.5秒，不造成伤害。",
+        "duration": 2.5,
+        "max_uses": 1,
+        "cooldown": 1.0,
+        "status": "active",
+        "skill_id": "special_cryo_pulse"
+      },
+      "runtime_status": "active",
+      "concept": "电子脉冲使房内符合条件的可见普通单位短时移速乘 0.6，持续 2.5 秒。每次行动 1 次。"
     },
     {
-      "id": "talent_bridge_scan_beacon",
-      "name": "扫描信标",
-      "kind": "bridge",
-      "branch": "energy_skill",
-      "topic": "照明续航",
-      "q": 12,
-      "r": 10,
-      "cost": 2,
-      "max_rank": 1,
-      "requires_all": [
-        "talent_character_cell_reserve",
-        "talent_hex_c_64"
-      ],
-      "requires_any": [],
-      "branches": [
-        "energy_a",
-        "energy_b"
-      ],
-      "code": "skill_scan_beacon",
-      "icon": "energy",
-      "concept": "临时提高现有视野距离 6 个游戏米，持续 8 秒，保留遮挡规则。每次行动可用 1 次。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_character_vital_recovery",
-      "name": "修复调谐",
-      "kind": "ordinary",
-      "branch": "survival_a",
-      "topic": "生存",
-      "q": -5,
-      "r": 12,
+      "id": "talent_character_vital_reserve",
+      "name": "组织储备",
       "cost": 1,
-      "max_rank": 1,
+      "max_rank": 3,
+      "description": "最大生命 +3，当前生命不增加。",
+      "status": "design_only",
+      "glyph": "生命",
+      "effects": [
+        {
+          "effect_type": "max_hp",
+          "scope": "character",
+          "params": {
+            "amount": 3
+          }
+        }
+      ],
+      "topic": "生存",
+      "branch": "survival_a",
+      "q": -8,
+      "r": 18,
+      "kind": "ordinary",
       "requires_all": [
-        "talent_hex_c_42"
+        "talent_hex_c_21"
       ],
       "requires_any": [],
-      "code": "vital_recovery",
-      "icon": "survival",
-      "concept": "有效治疗量再提高 4%。",
-      "status": "design_only"
+      "runtime_status": "active",
+      "concept": "最大生命 +3，当前生命不增加。"
     },
     {
-      "id": "talent_hex_c_61",
-      "name": "韧性导轨",
+      "id": "talent_hex_c_41",
+      "name": "扛压阈值",
       "kind": "ordinary",
       "branch": "survival_b",
-      "topic": "生存",
-      "q": -1,
-      "r": 12,
+      "q": -4,
+      "r": 18,
       "cost": 1,
       "max_rank": 1,
+      "topic": "生存",
       "requires_all": [
+        "talent_hex_c_31"
+      ],
+      "requires_any": [],
+      "description": "受击前生命不高于 35% 时，敌方伤害减少 5%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "low_hp_guard",
+          "scope": "character",
+          "params": {
+            "amount": 0.05
+          }
+        }
+      ],
+      "glyph": "低血",
+      "runtime_status": "active",
+      "concept": "受击前生命不高于 35% 时，敌方伤害减少 5%。"
+    },
+    {
+      "id": "talent_skill_resonance_field",
+      "name": "谐振力场",
+      "kind": "bridge",
+      "branch": "output_skill",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_r11_reserve_display",
+        "talent_r11_module_status"
+      ],
+      "requires_any": [],
+      "description": "生成5秒数字力场，每个有效游戏目标每秒24点结算，同源力场不叠加。",
+      "effects": [
+        {
+          "effect_type": "special_skill_unlock",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_resonance_field"
+          }
+        }
+      ],
+      "glyph": "skill",
+      "node_role": "skill_unlock",
+      "branches": [
+        "output_a",
+        "output_b"
+      ],
+      "topic": "输出",
+      "q": 1,
+      "r": 18,
+      "skill_preview": {
+        "id": "special_resonance_field",
+        "name": "谐振力场",
+        "description": "生成5秒数字力场，每个有效游戏目标每秒24点结算，同源力场不叠加。",
+        "duration": 5.0,
+        "max_uses": 1,
+        "cooldown": 10,
+        "status": "design_only",
+        "skill_id": "special_resonance_field"
+      },
+      "runtime_status": "design_only",
+      "concept": "生成5秒数字力场，每个有效游戏目标每秒24点结算，同源力场不叠加。"
+    },
+    {
+      "id": "talent_skill_cryo_pulse_uses",
+      "name": "储备扩充",
+      "kind": "ordinary",
+      "branch": "mobility_a",
+      "cost": 2,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_bridge_cryo_pulse"
+      ],
+      "requires_any": [],
+      "description": "每阶增加该技能1次行动额度，最多3次。",
+      "effects": [
+        {
+          "effect_type": "special_skill_uses",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_cryo_pulse",
+            "amount": 1
+          }
+        }
+      ],
+      "glyph": "容量",
+      "node_role": "skill_upgrade",
+      "topic": "机动探索",
+      "q": 6,
+      "r": 18,
+      "upgrade_skill_id": "special_cryo_pulse",
+      "runtime_status": "design_only",
+      "concept": "每阶增加该技能1次行动额度，最多3次。"
+    },
+    {
+      "id": "talent_skill_cryo_pulse_mastery",
+      "name": "效能调谐",
+      "kind": "ordinary",
+      "branch": "mobility_a",
+      "cost": 1,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_bridge_cryo_pulse"
+      ],
+      "requires_any": [],
+      "description": "每阶延长0.5秒（2.5/3/3.5秒）。",
+      "effects": [
+        {
+          "effect_type": "special_skill_duration",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_cryo_pulse",
+            "amount": 0.5
+          }
+        }
+      ],
+      "glyph": "循环",
+      "node_role": "skill_upgrade",
+      "topic": "机动探索",
+      "q": 10,
+      "r": 18,
+      "upgrade_skill_id": "special_cryo_pulse",
+      "runtime_status": "design_only",
+      "concept": "每阶延长0.5秒（2.5/3/3.5秒）。"
+    },
+    {
+      "id": "talent_hex_c_42",
+      "name": "复原脉络",
+      "kind": "ordinary",
+      "branch": "survival_a",
+      "q": -9,
+      "r": 20,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "生存",
+      "requires_all": [
+        "talent_character_vital_reserve"
+      ],
+      "requires_any": [],
+      "description": "有效治疗量 +12%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "healing",
+          "scope": "character",
+          "params": {
+            "amount": 0.12
+          }
+        }
+      ],
+      "glyph": "治疗",
+      "runtime_status": "active",
+      "concept": "有效治疗量 +12%。"
+    },
+    {
+      "id": "talent_hex_c_62",
+      "name": "护幕配线",
+      "kind": "ordinary",
+      "branch": "survival_b",
+      "q": -5,
+      "r": 20,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "生存",
+      "requires_all": [
+        "talent_hex_c_41"
+      ],
+      "requires_any": [],
+      "description": "进入新的战斗房后三秒，敌方攻击伤害减少 7%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "entry_guard",
+          "scope": "character",
+          "params": {
+            "amount": 0.07
+          }
+        }
+      ],
+      "glyph": "入场",
+      "runtime_status": "active",
+      "concept": "进入新的战斗房后三秒，敌方攻击伤害减少 7%。"
+    },
+    {
+      "id": "talent_skill_resonance_field_uses",
+      "name": "储备扩充",
+      "kind": "ordinary",
+      "branch": "output_a",
+      "cost": 2,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_resonance_field"
+      ],
+      "requires_any": [],
+      "description": "每阶增加该技能1次行动额度，最多3次。",
+      "effects": [
+        {
+          "effect_type": "special_skill_uses",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_resonance_field",
+            "amount": 1
+          }
+        }
+      ],
+      "glyph": "容量",
+      "node_role": "skill_upgrade",
+      "topic": "输出",
+      "q": -2,
+      "r": 20,
+      "upgrade_skill_id": "special_resonance_field",
+      "runtime_status": "design_only",
+      "concept": "每阶增加该技能1次行动额度，最多3次。"
+    },
+    {
+      "id": "talent_skill_resonance_field_mastery",
+      "name": "效能调谐",
+      "kind": "ordinary",
+      "branch": "output_a",
+      "cost": 1,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_resonance_field"
+      ],
+      "requires_any": [],
+      "description": "每阶增加1秒（5/6/7秒），单目标理论总值120/144/168。",
+      "effects": [
+        {
+          "effect_type": "special_skill_duration",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_resonance_field",
+            "amount": 1.0
+          }
+        }
+      ],
+      "glyph": "循环",
+      "node_role": "skill_upgrade",
+      "topic": "输出",
+      "q": 2,
+      "r": 20,
+      "upgrade_skill_id": "special_resonance_field",
+      "runtime_status": "design_only",
+      "concept": "每阶增加1秒（5/6/7秒），单目标理论总值120/144/168。"
+    },
+    {
+      "id": "talent_skill_cryo_pulse_evolve_a",
+      "name": "回波冷凝",
+      "kind": "ordinary",
+      "branch": "mobility_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_cryo_pulse_uses"
+      ],
+      "requires_any": [],
+      "description": "自然结束时给仍处于本次影响中的普通虚构单位1秒较弱冷凝（0.8倍率），不重选目标。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_cryo_pulse",
+            "choice": "a"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "机动探索",
+      "q": 5,
+      "r": 20,
+      "exclusive_group": "evolution_cryo_pulse",
+      "upgrade_skill_id": "special_cryo_pulse",
+      "runtime_status": "design_only",
+      "concept": "自然结束时给仍处于本次影响中的普通虚构单位1秒较弱冷凝（0.8倍率），不重选目标。"
+    },
+    {
+      "id": "talent_skill_cryo_pulse_evolve_b",
+      "name": "稳态冷凝",
+      "kind": "ordinary",
+      "branch": "mobility_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_cryo_pulse_mastery"
+      ],
+      "requires_any": [],
+      "description": "冷凝倍率由0.6改为0.5，仍与已有减速取较强者；首领规则不变。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_cryo_pulse",
+            "choice": "b"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "机动探索",
+      "q": 9,
+      "r": 20,
+      "exclusive_group": "evolution_cryo_pulse",
+      "upgrade_skill_id": "special_cryo_pulse",
+      "runtime_status": "design_only",
+      "concept": "冷凝倍率由0.6改为0.5，仍与已有减速取较强者；首领规则不变。"
+    },
+    {
+      "id": "talent_bridge_emergency_screen",
+      "name": "应急护幕",
+      "kind": "bridge",
+      "branches": [
+        "survival_a",
+        "survival_b"
+      ],
+      "branch": "survival_skill",
+      "topic": "生存",
+      "q": -8,
+      "r": 22,
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "glyph": "skill",
+      "requires_all": [
+        "talent_hex_c_42",
         "talent_hex_c_62"
       ],
       "requires_any": [],
-      "code": "C61",
-      "icon": "survival",
-      "concept": "0.9 秒内再次受到敌方有效攻击时，伤害减少 6%。",
-      "status": "design_only"
+      "description": "保护状态持续 4 秒。其间敌方游戏伤害再乘 0.5。每次行动可用 1 次，需在 I 页装备。",
+      "effects": [
+        {
+          "effect_type": "special_skill_unlock",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_emergency_screen"
+          }
+        }
+      ],
+      "node_role": "skill_unlock",
+      "skill_preview": {
+        "id": "special_emergency_screen",
+        "name": "应急护幕",
+        "description": "启动4秒角色保护状态，合格敌方游戏伤害减半。",
+        "duration": 4.0,
+        "max_uses": 1,
+        "cooldown": 1.0,
+        "status": "active",
+        "skill_id": "special_emergency_screen"
+      },
+      "runtime_status": "active",
+      "concept": "保护状态持续 4 秒。其间敌方游戏伤害再乘 0.5。每次行动可用 1 次，需在 I 页装备。"
+    },
+    {
+      "id": "talent_skill_resonance_field_evolve_a",
+      "name": "密集谐振",
+      "kind": "ordinary",
+      "branch": "output_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_resonance_field_uses"
+      ],
+      "requires_any": [],
+      "description": "每0.5秒结算12点，持续时间与总预算相同。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_resonance_field",
+            "choice": "a"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "输出",
+      "q": -3,
+      "r": 22,
+      "exclusive_group": "evolution_resonance_field",
+      "upgrade_skill_id": "special_resonance_field",
+      "runtime_status": "design_only",
+      "concept": "每0.5秒结算12点，持续时间与总预算相同。"
+    },
+    {
+      "id": "talent_skill_resonance_field_evolve_b",
+      "name": "稳定力场",
+      "kind": "ordinary",
+      "branch": "output_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_resonance_field_mastery"
+      ],
+      "requires_any": [],
+      "description": "每次结算值由24降为18，同时为合格普通游戏单位附加0.8移速倍率。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_resonance_field",
+            "choice": "b"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "输出",
+      "q": 1,
+      "r": 22,
+      "exclusive_group": "evolution_resonance_field",
+      "upgrade_skill_id": "special_resonance_field",
+      "runtime_status": "design_only",
+      "concept": "每次结算值由24降为18，同时为合格普通游戏单位附加0.8移速倍率。"
     },
     {
       "id": "talent_hex_c_53",
       "name": "双向伺服",
       "kind": "ordinary",
       "branch": "mobility_a",
-      "topic": "机动",
-      "q": 2,
-      "r": 12,
+      "q": 4,
+      "r": 22,
       "cost": 1,
       "max_rank": 1,
+      "topic": "机动探索",
       "requires_all": [
         "talent_hex_c_43"
       ],
       "requires_any": [],
-      "code": "C53",
-      "icon": "mobility",
-      "concept": "地面快速转向时，0.22 秒移速 +4%。",
-      "status": "design_only"
+      "description": "地面快速转向时，0.22 秒移速 +4%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "turn_move",
+          "scope": "character",
+          "params": {
+            "amount": 0.04
+          }
+        }
+      ],
+      "glyph": "急转",
+      "runtime_status": "active",
+      "concept": "地面快速转向时，0.22 秒移速 +4%。"
     },
     {
       "id": "talent_hex_c_63",
       "name": "余势踏点",
       "kind": "ordinary",
       "branch": "mobility_b",
-      "topic": "机动",
-      "q": 6,
-      "r": 12,
+      "q": 8,
+      "r": 22,
       "cost": 1,
       "max_rank": 1,
+      "topic": "机动探索",
       "requires_all": [
         "talent_hex_c_72"
       ],
       "requires_any": [],
-      "code": "C63",
-      "icon": "mobility",
-      "concept": "自然结束冲刺后转向时，短时地面移速 +6%。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_character_cell_economy",
-      "name": "低损回路",
-      "kind": "ordinary",
-      "branch": "energy_a",
-      "topic": "照明续航",
-      "q": 9,
-      "r": 12,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [
-        "talent_character_cell_reserve"
+      "description": "自然结束冲刺后转向时，短时地面移速 +6%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "dash_turn",
+          "scope": "character",
+          "params": {
+            "amount": 0.06
+          }
+        }
       ],
-      "requires_any": [],
-      "code": "cell_economy",
-      "icon": "energy",
-      "concept": "随身灯持续耗电再减少 3.5%。",
-      "status": "design_only"
+      "glyph": "冲转",
+      "runtime_status": "active",
+      "concept": "自然结束冲刺后转向时，短时地面移速 +6%。"
     },
     {
-      "id": "talent_hex_c_47",
-      "name": "电芯回执",
-      "kind": "ordinary",
-      "branch": "energy_b",
-      "topic": "照明续航",
-      "q": 13,
-      "r": 12,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [
-        "talent_hex_c_64"
-      ],
-      "requires_any": [],
-      "code": "C47",
-      "icon": "energy",
-      "concept": "充电时显示实际返还电量。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_character_vital_frame",
-      "name": "纤维骨架",
+      "id": "talent_skill_emergency_screen_uses",
+      "name": "储备扩充",
       "kind": "ordinary",
       "branch": "survival_a",
-      "topic": "生存",
-      "q": -6,
-      "r": 14,
-      "cost": 1,
-      "max_rank": 1,
+      "cost": 2,
+      "max_rank": 2,
+      "status": "design_only",
       "requires_all": [
-        "talent_character_vital_recovery"
+        "talent_bridge_emergency_screen"
       ],
       "requires_any": [],
-      "code": "vital_frame",
-      "icon": "survival",
-      "concept": "最大生命 +4，当前生命不增加。",
-      "status": "design_only"
+      "description": "每阶增加该技能1次行动额度，最多3次。",
+      "effects": [
+        {
+          "effect_type": "special_skill_uses",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_emergency_screen",
+            "amount": 1
+          }
+        }
+      ],
+      "glyph": "容量",
+      "node_role": "skill_upgrade",
+      "topic": "生存",
+      "q": -11,
+      "r": 24,
+      "upgrade_skill_id": "special_emergency_screen",
+      "runtime_status": "design_only",
+      "concept": "每阶增加该技能1次行动额度，最多3次。"
     },
     {
-      "id": "talent_hex_c_51",
-      "name": "应急配电",
+      "id": "talent_skill_emergency_screen_mastery",
+      "name": "效能调谐",
       "kind": "ordinary",
       "branch": "survival_a",
+      "cost": 1,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_bridge_emergency_screen"
+      ],
+      "requires_any": [],
+      "description": "每阶延长护幕1秒（4/5/6秒）。",
+      "effects": [
+        {
+          "effect_type": "special_skill_duration",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_emergency_screen",
+            "amount": 1.0
+          }
+        }
+      ],
+      "glyph": "循环",
+      "node_role": "skill_upgrade",
       "topic": "生存",
+      "q": -7,
+      "r": 24,
+      "upgrade_skill_id": "special_emergency_screen",
+      "runtime_status": "design_only",
+      "concept": "每阶延长护幕1秒（4/5/6秒）。"
+    },
+    {
+      "id": "talent_r11_switch_recovery",
+      "name": "换装复位",
+      "kind": "ordinary",
+      "branch": "output_a",
+      "cost": 1,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_r11_reserve_display"
+      ],
+      "requires_any": [],
+      "description": "自然完成换装后改善短时操作恢复，不取消现有动作锁。",
+      "effects": [
+        {
+          "effect_type": "planned_equipment_rule",
+          "scope": "character",
+          "params": {
+            "rule_id": "switch_recovery"
+          }
+        }
+      ],
+      "glyph": "",
+      "node_role": "passive",
+      "topic": "输出",
       "q": -4,
-      "r": 14,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [],
-      "requires_any": [
-        "talent_character_vital_recovery",
-        "talent_hex_c_61"
-      ],
-      "code": "C51",
-      "icon": "survival",
-      "concept": "生命不高于 35% 且灯亮有电时，敌方伤害再减少 12%。",
-      "status": "design_only"
+      "r": 24,
+      "runtime_status": "design_only",
+      "concept": "自然完成换装后改善短时操作恢复，不取消现有动作锁。"
     },
     {
-      "id": "talent_hex_c_73",
-      "name": "护幕接口",
+      "id": "talent_r11_supply_ledger",
+      "name": "补给回执",
       "kind": "ordinary",
-      "branch": "survival_b",
-      "topic": "生存",
-      "q": -2,
-      "r": 14,
+      "branch": "output_b",
       "cost": 1,
       "max_rank": 1,
+      "status": "design_only",
       "requires_all": [
-        "talent_hex_c_61"
+        "talent_r11_module_status"
       ],
       "requires_any": [],
-      "code": "C73",
-      "icon": "survival",
-      "concept": "自然结束冲刺后 0.8 秒内，敌方伤害减少 8%。",
-      "status": "design_only"
+      "description": "快捷物品显示真实剩余数量和生效条件；不复制库存。",
+      "effects": [
+        {
+          "effect_type": "planned_equipment_rule",
+          "scope": "character",
+          "params": {
+            "rule_id": "supply_ledger"
+          }
+        }
+      ],
+      "glyph": "",
+      "node_role": "passive",
+      "topic": "输出",
+      "q": 0,
+      "r": 24,
+      "runtime_status": "design_only",
+      "concept": "快捷物品显示真实剩余数量和生效条件；不复制库存。"
     },
     {
       "id": "talent_hex_c_45",
       "name": "步进稳流",
       "kind": "ordinary",
       "branch": "mobility_a",
-      "topic": "机动",
-      "q": 1,
-      "r": 14,
+      "q": 3,
+      "r": 24,
       "cost": 1,
       "max_rank": 1,
+      "topic": "机动探索",
       "requires_all": [
         "talent_hex_c_53"
       ],
       "requires_any": [],
-      "code": "C45",
-      "icon": "mobility",
-      "concept": "移动时随身灯亮且有电，地面移速 +2.5%。",
-      "status": "design_only"
+      "description": "移动时随身灯亮且有电，地面移速 +2.5%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "lit_move",
+          "scope": "character",
+          "params": {
+            "amount": 0.025
+          }
+        }
+      ],
+      "glyph": "照明",
+      "runtime_status": "active",
+      "concept": "移动时随身灯亮且有电，地面移速 +2.5%。"
     },
     {
       "id": "talent_character_mobility_turn",
       "name": "后撤调谐",
-      "kind": "ordinary",
-      "branch": "mobility_a",
-      "topic": "机动",
-      "q": 3,
-      "r": 14,
       "cost": 1,
       "max_rank": 1,
+      "description": "由侧移转为后撤时，0.22 秒地面移速再提高 3%。",
+      "status": "design_only",
+      "glyph": "后撤",
+      "effects": [
+        {
+          "effect_type": "retreat_move",
+          "scope": "character",
+          "params": {
+            "amount": 0.03
+          }
+        }
+      ],
+      "topic": "机动探索",
+      "branch": "mobility_a",
+      "q": 5,
+      "r": 24,
+      "kind": "ordinary",
       "requires_all": [],
       "requires_any": [
         "talent_hex_c_53",
         "talent_hex_c_63"
       ],
-      "code": "mobility_turn",
-      "icon": "mobility",
-      "concept": "由侧移转为后撤时，0.22 秒地面移速再提高 3%。",
-      "status": "design_only"
+      "runtime_status": "active",
+      "concept": "由侧移转为后撤时，0.22 秒地面移速再提高 3%。"
     },
     {
       "id": "talent_character_dash_timing",
       "name": "节奏校准",
-      "kind": "ordinary",
-      "branch": "mobility_b",
-      "topic": "机动",
-      "q": 5,
-      "r": 14,
       "cost": 1,
       "max_rank": 1,
+      "description": "自然冲刺后再返还 4% 的冷却跨度。",
+      "status": "design_only",
+      "glyph": "循环",
+      "effects": [
+        {
+          "effect_type": "dash_cycle",
+          "scope": "character",
+          "params": {
+            "amount": 0.04
+          }
+        }
+      ],
+      "topic": "机动探索",
+      "branch": "mobility_b",
+      "q": 7,
+      "r": 24,
+      "kind": "ordinary",
       "requires_all": [
         "talent_hex_c_63"
       ],
       "requires_any": [],
-      "code": "dash_timing",
-      "icon": "mobility",
-      "concept": "自然冲刺后再返还 4% 的冷却跨度。",
-      "status": "design_only"
+      "runtime_status": "active",
+      "concept": "自然冲刺后再返还 4% 的冷却跨度。"
+    },
+    {
+      "id": "talent_skill_emergency_screen_evolve_a",
+      "name": "余能护层",
+      "kind": "ordinary",
+      "branch": "survival_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_emergency_screen_uses"
+      ],
+      "requires_any": [],
+      "description": "自然结束后获得常态HP的10%作为5秒临时护层，不叠加新的护幕。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_emergency_screen",
+            "choice": "a"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "生存",
+      "q": -12,
+      "r": 26,
+      "exclusive_group": "evolution_emergency_screen",
+      "upgrade_skill_id": "special_emergency_screen",
+      "runtime_status": "design_only",
+      "concept": "自然结束后获得常态HP的10%作为5秒临时护层，不叠加新的护幕。"
+    },
+    {
+      "id": "talent_skill_emergency_screen_evolve_b",
+      "name": "稳压护幕",
+      "kind": "ordinary",
+      "branch": "survival_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_emergency_screen_mastery"
+      ],
+      "requires_any": [],
+      "description": "合格战斗伤害倍率从0.5变为0.35；环境死亡和命运代价仍不减免。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_emergency_screen",
+            "choice": "b"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "生存",
+      "q": -8,
+      "r": 26,
+      "exclusive_group": "evolution_emergency_screen",
+      "upgrade_skill_id": "special_emergency_screen",
+      "runtime_status": "design_only",
+      "concept": "合格战斗伤害倍率从0.5变为0.35；环境死亡和命运代价仍不减免。"
+    },
+    {
+      "id": "talent_skill_arc_link",
+      "name": "电弧回路",
+      "kind": "bridge",
+      "branch": "output_skill",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_r11_switch_recovery",
+        "talent_r11_supply_ledger"
+      ],
+      "requires_any": [],
+      "description": "一次虚构电弧连接最多3个合格游戏对象，各结算45点，每个对象只记一次。",
+      "effects": [
+        {
+          "effect_type": "special_skill_unlock",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_arc_link"
+          }
+        }
+      ],
+      "glyph": "skill",
+      "node_role": "skill_unlock",
+      "branches": [
+        "output_a",
+        "output_b"
+      ],
+      "topic": "输出",
+      "q": -3,
+      "r": 26,
+      "skill_preview": {
+        "id": "special_arc_link",
+        "name": "电弧回路",
+        "description": "一次虚构电弧连接最多3个合格游戏对象，各结算45点，每个对象只记一次。",
+        "duration": 0.0,
+        "max_uses": 1,
+        "cooldown": 5,
+        "status": "design_only",
+        "skill_id": "special_arc_link"
+      },
+      "runtime_status": "design_only",
+      "concept": "一次虚构电弧连接最多3个合格游戏对象，各结算45点，每个对象只记一次。"
+    },
+    {
+      "id": "talent_skill_phase_step",
+      "name": "相位闪步",
+      "kind": "bridge",
+      "branch": "mobility_skill",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_hex_c_45",
+        "talent_character_dash_timing"
+      ],
+      "requires_any": [],
+      "description": "一次短距游戏闪步，落点由现有房间和移动规则验证；不能穿越墙、门闸、虚空或楼层。",
+      "effects": [
+        {
+          "effect_type": "special_skill_unlock",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_phase_step"
+          }
+        }
+      ],
+      "glyph": "skill",
+      "node_role": "skill_unlock",
+      "branches": [
+        "mobility_a",
+        "mobility_b"
+      ],
+      "topic": "机动探索",
+      "q": 4,
+      "r": 26,
+      "skill_preview": {
+        "id": "special_phase_step",
+        "name": "相位闪步",
+        "description": "一次短距游戏闪步，落点由现有房间和移动规则验证；不能穿越墙、门闸、虚空或楼层。",
+        "duration": 0.0,
+        "max_uses": 1,
+        "cooldown": 6,
+        "status": "design_only",
+        "skill_id": "special_phase_step"
+      },
+      "runtime_status": "design_only",
+      "concept": "一次短距游戏闪步，落点由现有房间和移动规则验证；不能穿越墙、门闸、虚空或楼层。"
+    },
+    {
+      "id": "talent_character_vital_recovery",
+      "name": "修复调谐",
+      "cost": 1,
+      "max_rank": 3,
+      "description": "有效治疗量再提高 4%。",
+      "status": "design_only",
+      "glyph": "治疗",
+      "effects": [
+        {
+          "effect_type": "healing",
+          "scope": "character",
+          "params": {
+            "amount": 0.04
+          }
+        }
+      ],
+      "topic": "生存",
+      "branch": "survival_a",
+      "q": -13,
+      "r": 28,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_hex_c_42"
+      ],
+      "requires_any": [],
+      "runtime_status": "active",
+      "concept": "有效治疗量再提高 4%。"
+    },
+    {
+      "id": "talent_hex_c_61",
+      "name": "韧性导轨",
+      "kind": "ordinary",
+      "branch": "survival_b",
+      "q": -9,
+      "r": 28,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "生存",
+      "requires_all": [
+        "talent_hex_c_62"
+      ],
+      "requires_any": [],
+      "description": "0.9 秒内再次受到敌方有效攻击时，伤害减少 6%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "repeat_guard",
+          "scope": "character",
+          "params": {
+            "amount": 0.06
+          }
+        }
+      ],
+      "glyph": "连击",
+      "runtime_status": "active",
+      "concept": "0.9 秒内再次受到敌方有效攻击时，伤害减少 6%。"
+    },
+    {
+      "id": "talent_skill_arc_link_uses",
+      "name": "储备扩充",
+      "kind": "ordinary",
+      "branch": "output_a",
+      "cost": 2,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_arc_link"
+      ],
+      "requires_any": [],
+      "description": "每阶增加该技能1次行动额度，最多3次。",
+      "effects": [
+        {
+          "effect_type": "special_skill_uses",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_arc_link",
+            "amount": 1
+          }
+        }
+      ],
+      "glyph": "容量",
+      "node_role": "skill_upgrade",
+      "topic": "输出",
+      "q": -6,
+      "r": 28,
+      "upgrade_skill_id": "special_arc_link",
+      "runtime_status": "design_only",
+      "concept": "每阶增加该技能1次行动额度，最多3次。"
+    },
+    {
+      "id": "talent_skill_arc_link_mastery",
+      "name": "效能调谐",
+      "kind": "ordinary",
+      "branch": "output_a",
+      "cost": 1,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_arc_link"
+      ],
+      "requires_any": [],
+      "description": "每阶增加1个连接名额（3/4/5个）。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_mastery",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_arc_link",
+            "amount": 1
+          }
+        }
+      ],
+      "glyph": "循环",
+      "node_role": "skill_upgrade",
+      "topic": "输出",
+      "q": -2,
+      "r": 28,
+      "upgrade_skill_id": "special_arc_link",
+      "runtime_status": "design_only",
+      "concept": "每阶增加1个连接名额（3/4/5个）。"
+    },
+    {
+      "id": "talent_skill_phase_step_uses",
+      "name": "储备扩充",
+      "kind": "ordinary",
+      "branch": "mobility_a",
+      "cost": 2,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_phase_step"
+      ],
+      "requires_any": [],
+      "description": "每阶增加该技能1次行动额度，最多3次。",
+      "effects": [
+        {
+          "effect_type": "special_skill_uses",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_phase_step",
+            "amount": 1
+          }
+        }
+      ],
+      "glyph": "容量",
+      "node_role": "skill_upgrade",
+      "topic": "机动探索",
+      "q": 1,
+      "r": 28,
+      "upgrade_skill_id": "special_phase_step",
+      "runtime_status": "design_only",
+      "concept": "每阶增加该技能1次行动额度，最多3次。"
+    },
+    {
+      "id": "talent_skill_phase_step_mastery",
+      "name": "效能调谐",
+      "kind": "ordinary",
+      "branch": "mobility_a",
+      "cost": 1,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_phase_step"
+      ],
+      "requires_any": [],
+      "description": "落点恢复时间每阶减少0.1秒（0.6/0.5/0.4秒）。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_mastery",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_phase_step",
+            "amount": 1
+          }
+        }
+      ],
+      "glyph": "循环",
+      "node_role": "skill_upgrade",
+      "topic": "机动探索",
+      "q": 5,
+      "r": 28,
+      "upgrade_skill_id": "special_phase_step",
+      "runtime_status": "design_only",
+      "concept": "落点恢复时间每阶减少0.1秒（0.6/0.5/0.4秒）。"
+    },
+    {
+      "id": "talent_character_vital_frame",
+      "name": "纤维骨架",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "最大生命 +4，当前生命不增加。",
+      "status": "design_only",
+      "glyph": "生命",
+      "effects": [
+        {
+          "effect_type": "max_hp",
+          "scope": "character",
+          "params": {
+            "amount": 4
+          }
+        }
+      ],
+      "topic": "生存",
+      "branch": "survival_a",
+      "q": -14,
+      "r": 30,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_vital_recovery"
+      ],
+      "requires_any": [],
+      "runtime_status": "active",
+      "concept": "最大生命 +4，当前生命不增加。"
+    },
+    {
+      "id": "talent_hex_c_51",
+      "name": "应急配电",
+      "kind": "ordinary",
+      "branch": "survival_a",
+      "q": -12,
+      "r": 30,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "生存",
+      "requires_all": [],
+      "requires_any": [
+        "talent_character_vital_recovery",
+        "talent_hex_c_61"
+      ],
+      "description": "生命不高于 35% 且灯亮有电时，敌方伤害再减少 12%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "emergency_guard",
+          "scope": "character",
+          "params": {
+            "amount": 0.12
+          }
+        }
+      ],
+      "glyph": "应变",
+      "runtime_status": "active",
+      "concept": "生命不高于 35% 且灯亮有电时，敌方伤害再减少 12%。"
+    },
+    {
+      "id": "talent_hex_c_73",
+      "name": "护幕接口",
+      "kind": "ordinary",
+      "branch": "survival_b",
+      "q": -10,
+      "r": 30,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "生存",
+      "requires_all": [
+        "talent_hex_c_61"
+      ],
+      "requires_any": [],
+      "description": "自然结束冲刺后 0.8 秒内，敌方伤害减少 8%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "dash_guard",
+          "scope": "character",
+          "params": {
+            "amount": 0.08
+          }
+        }
+      ],
+      "glyph": "冲护",
+      "runtime_status": "active",
+      "concept": "自然结束冲刺后 0.8 秒内，敌方伤害减少 8%。"
+    },
+    {
+      "id": "talent_skill_arc_link_evolve_a",
+      "name": "宽频回路",
+      "kind": "ordinary",
+      "branch": "output_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_arc_link_uses"
+      ],
+      "requires_any": [],
+      "description": "连接名额再加2个，每个对象的结算值由45变为34。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_arc_link",
+            "choice": "a"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "输出",
+      "q": -7,
+      "r": 30,
+      "exclusive_group": "evolution_arc_link",
+      "upgrade_skill_id": "special_arc_link",
+      "runtime_status": "design_only",
+      "concept": "连接名额再加2个，每个对象的结算值由45变为34。"
+    },
+    {
+      "id": "talent_skill_arc_link_evolve_b",
+      "name": "聚频回路",
+      "kind": "ordinary",
+      "branch": "output_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_arc_link_mastery"
+      ],
+      "requires_any": [],
+      "description": "连接名额固定2个，每个对象的结算值变为72。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_arc_link",
+            "choice": "b"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "输出",
+      "q": -3,
+      "r": 30,
+      "exclusive_group": "evolution_arc_link",
+      "upgrade_skill_id": "special_arc_link",
+      "runtime_status": "design_only",
+      "concept": "连接名额固定2个，每个对象的结算值变为72。"
+    },
+    {
+      "id": "talent_skill_phase_step_evolve_a",
+      "name": "回声脚印",
+      "kind": "ordinary",
+      "branch": "mobility_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_phase_step_uses"
+      ],
+      "requires_any": [],
+      "description": "一次施放允许在2秒内返回原合法锚点一次，取消后本次额度不返还。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_phase_step",
+            "choice": "a"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "机动探索",
+      "q": 0,
+      "r": 30,
+      "exclusive_group": "evolution_phase_step",
+      "upgrade_skill_id": "special_phase_step",
+      "runtime_status": "design_only",
+      "concept": "一次施放允许在2秒内返回原合法锚点一次，取消后本次额度不返还。"
+    },
+    {
+      "id": "talent_skill_phase_step_evolve_b",
+      "name": "落点稳态",
+      "kind": "ordinary",
+      "branch": "mobility_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_phase_step_mastery"
+      ],
+      "requires_any": [],
+      "description": "完成合法闪步后获得1秒普通受击保护；不扩大通行权限。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_phase_step",
+            "choice": "b"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "机动探索",
+      "q": 4,
+      "r": 30,
+      "exclusive_group": "evolution_phase_step",
+      "upgrade_skill_id": "special_phase_step",
+      "runtime_status": "design_only",
+      "concept": "完成合法闪步后获得1秒普通受击保护；不扩大通行权限。"
+    },
+    {
+      "id": "talent_skill_stasis_shell",
+      "name": "停机护体",
+      "kind": "bridge",
+      "branch": "survival_skill",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_character_vital_frame",
+        "talent_hex_c_73"
+      ],
+      "requires_any": [],
+      "description": "3秒内免疫合格战斗伤害，不能产生新的玩家及辅助攻击；仍可移动，环境结算不变。",
+      "effects": [
+        {
+          "effect_type": "special_skill_unlock",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_stasis_shell"
+          }
+        }
+      ],
+      "glyph": "skill",
+      "node_role": "skill_unlock",
+      "branches": [
+        "survival_a",
+        "survival_b"
+      ],
+      "topic": "生存",
+      "q": -13,
+      "r": 32,
+      "skill_preview": {
+        "id": "special_stasis_shell",
+        "name": "停机护体",
+        "description": "3秒内免疫合格战斗伤害，不能产生新的玩家及辅助攻击；仍可移动，环境结算不变。",
+        "duration": 3.0,
+        "max_uses": 1,
+        "cooldown": 20,
+        "status": "design_only",
+        "skill_id": "special_stasis_shell"
+      },
+      "runtime_status": "design_only",
+      "concept": "3秒内免疫合格战斗伤害，不能产生新的玩家及辅助攻击；仍可移动，环境结算不变。"
+    },
+    {
+      "id": "talent_r11_root_feedback",
+      "name": "主攻共鸣",
+      "kind": "ordinary",
+      "branch": "output_a",
+      "cost": 1,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_r11_switch_recovery"
+      ],
+      "requires_any": [],
+      "description": "有效根攻击触发独立且有上限的角色协同读数。",
+      "effects": [
+        {
+          "effect_type": "planned_equipment_rule",
+          "scope": "character",
+          "params": {
+            "rule_id": "root_feedback"
+          }
+        }
+      ],
+      "glyph": "",
+      "node_role": "passive",
+      "topic": "输出",
+      "q": -8,
+      "r": 32,
+      "runtime_status": "design_only",
+      "concept": "有效根攻击触发独立且有上限的角色协同读数。"
+    },
+    {
+      "id": "talent_r11_fate_connector",
+      "name": "命运接口",
+      "kind": "ordinary",
+      "branch": "output_b",
+      "cost": 1,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_r11_supply_ledger"
+      ],
+      "requires_any": [],
+      "description": "显示已形成的角色与枪械能力协同，不赠送卡牌、层数或品质。",
+      "effects": [
+        {
+          "effect_type": "planned_equipment_rule",
+          "scope": "character",
+          "params": {
+            "rule_id": "fate_connector"
+          }
+        }
+      ],
+      "glyph": "",
+      "node_role": "passive",
+      "topic": "输出",
+      "q": -4,
+      "r": 32,
+      "runtime_status": "design_only",
+      "concept": "显示已形成的角色与枪械能力协同，不赠送卡牌、层数或品质。"
+    },
+    {
+      "id": "talent_character_stride_bearing",
+      "name": "平衡轴承",
+      "cost": 1,
+      "max_rank": 3,
+      "description": "持械行走的移速惩罚再减少 5%。",
+      "status": "design_only",
+      "glyph": "负重",
+      "effects": [
+        {
+          "effect_type": "load_relief",
+          "scope": "character",
+          "params": {
+            "amount": 0.05
+          }
+        }
+      ],
+      "topic": "机动探索",
+      "branch": "mobility_a",
+      "q": -1,
+      "r": 32,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_hex_c_45"
+      ],
+      "requires_any": [],
+      "runtime_status": "active",
+      "concept": "持械行走的移速惩罚再减少 5%。"
+    },
+    {
+      "id": "talent_character_dash_cushion",
+      "name": "着地缓释",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "着地恢复时长再减少 5%。",
+      "status": "design_only",
+      "glyph": "着地",
+      "effects": [
+        {
+          "effect_type": "landing",
+          "scope": "character",
+          "params": {
+            "amount": 0.05
+          }
+        }
+      ],
+      "topic": "机动探索",
+      "branch": "mobility_b",
+      "q": 3,
+      "r": 32,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_dash_timing"
+      ],
+      "requires_any": [],
+      "runtime_status": "active",
+      "concept": "着地恢复时长再减少 5%。"
+    },
+    {
+      "id": "talent_skill_stasis_shell_uses",
+      "name": "储备扩充",
+      "kind": "ordinary",
+      "branch": "survival_a",
+      "cost": 2,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_stasis_shell"
+      ],
+      "requires_any": [],
+      "description": "每阶增加该技能1次行动额度，最多3次。",
+      "effects": [
+        {
+          "effect_type": "special_skill_uses",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_stasis_shell",
+            "amount": 1
+          }
+        }
+      ],
+      "glyph": "容量",
+      "node_role": "skill_upgrade",
+      "topic": "生存",
+      "q": -16,
+      "r": 34,
+      "upgrade_skill_id": "special_stasis_shell",
+      "runtime_status": "design_only",
+      "concept": "每阶增加该技能1次行动额度，最多3次。"
+    },
+    {
+      "id": "talent_skill_stasis_shell_mastery",
+      "name": "效能调谐",
+      "kind": "ordinary",
+      "branch": "survival_a",
+      "cost": 1,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_stasis_shell"
+      ],
+      "requires_any": [],
+      "description": "每阶延长0.5秒（3/3.5/4秒）。",
+      "effects": [
+        {
+          "effect_type": "special_skill_duration",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_stasis_shell",
+            "amount": 0.5
+          }
+        }
+      ],
+      "glyph": "循环",
+      "node_role": "skill_upgrade",
+      "topic": "生存",
+      "q": -12,
+      "r": 34,
+      "upgrade_skill_id": "special_stasis_shell",
+      "runtime_status": "design_only",
+      "concept": "每阶延长0.5秒（3/3.5/4秒）。"
+    },
+    {
+      "id": "talent_skill_mag_overclock",
+      "name": "弹匣超频",
+      "kind": "bridge",
+      "branch": "output_skill",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_r11_root_feedback",
+        "talent_r11_fate_connector"
+      ],
+      "requires_any": [],
+      "description": "8秒内为绑定的当前枪最多6次主攻击附加20%游戏输出；换枪结束，不赠送普通弹药。",
+      "effects": [
+        {
+          "effect_type": "special_skill_unlock",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_mag_overclock"
+          }
+        }
+      ],
+      "glyph": "skill",
+      "node_role": "skill_unlock",
+      "branches": [
+        "output_a",
+        "output_b"
+      ],
+      "topic": "输出",
+      "q": -7,
+      "r": 34,
+      "skill_preview": {
+        "id": "special_mag_overclock",
+        "name": "弹匣超频",
+        "description": "8秒内为绑定的当前枪最多6次主攻击附加20%游戏输出；换枪结束，不赠送普通弹药。",
+        "duration": 8.0,
+        "max_uses": 1,
+        "cooldown": 12,
+        "status": "design_only",
+        "skill_id": "special_mag_overclock"
+      },
+      "runtime_status": "design_only",
+      "concept": "8秒内为绑定的当前枪最多6次主攻击附加20%游戏输出；换枪结束，不赠送普通弹药。"
+    },
+    {
+      "id": "talent_character_stride_economy",
+      "name": "步态微调",
+      "cost": 1,
+      "max_rank": 3,
+      "description": "地面移速再提高 2%。",
+      "status": "design_only",
+      "glyph": "移速",
+      "effects": [
+        {
+          "effect_type": "move",
+          "scope": "character",
+          "params": {
+            "amount": 0.02
+          }
+        }
+      ],
+      "topic": "机动探索",
+      "branch": "mobility_a",
+      "q": -2,
+      "r": 34,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_stride_bearing"
+      ],
+      "requires_any": [],
+      "runtime_status": "active",
+      "concept": "地面移速再提高 2%。"
+    },
+    {
+      "id": "talent_character_mobility_recovery",
+      "name": "顺势回稳",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "冲刺或落地恢复后的短时地面移速再提高 2.5%。",
+      "status": "design_only",
+      "glyph": "恢复",
+      "effects": [
+        {
+          "effect_type": "recovery_move",
+          "scope": "character",
+          "params": {
+            "amount": 0.025
+          }
+        }
+      ],
+      "topic": "机动探索",
+      "branch": "mobility_a",
+      "q": 0,
+      "r": 34,
+      "kind": "ordinary",
+      "requires_all": [],
+      "requires_any": [
+        "talent_character_stride_bearing",
+        "talent_character_dash_cushion"
+      ],
+      "runtime_status": "active",
+      "concept": "冲刺或落地恢复后的短时地面移速再提高 2.5%。"
+    },
+    {
+      "id": "talent_character_dash_relay",
+      "name": "回程驱动",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "自然结束冲刺后的 0.4 秒移速再提高 3%。",
+      "status": "design_only",
+      "glyph": "冲出",
+      "effects": [
+        {
+          "effect_type": "dash_exit_move",
+          "scope": "character",
+          "params": {
+            "amount": 0.03
+          }
+        }
+      ],
+      "topic": "机动探索",
+      "branch": "mobility_b",
+      "q": 2,
+      "r": 34,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_dash_cushion"
+      ],
+      "requires_any": [],
+      "runtime_status": "active",
+      "concept": "自然结束冲刺后的 0.4 秒移速再提高 3%。"
+    },
+    {
+      "id": "talent_skill_stasis_shell_evolve_a",
+      "name": "修复待机",
+      "kind": "ordinary",
+      "branch": "survival_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_stasis_shell_uses"
+      ],
+      "requires_any": [],
+      "description": "自然结束后修复常态HP的8%，不复活、不恢复技能次数。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_stasis_shell",
+            "choice": "a"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "生存",
+      "q": -17,
+      "r": 36,
+      "exclusive_group": "evolution_stasis_shell",
+      "upgrade_skill_id": "special_stasis_shell",
+      "runtime_status": "design_only",
+      "concept": "自然结束后修复常态HP的8%，不复活、不恢复技能次数。"
+    },
+    {
+      "id": "talent_skill_stasis_shell_evolve_b",
+      "name": "平稳重启",
+      "kind": "ordinary",
+      "branch": "survival_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_stasis_shell_mastery"
+      ],
+      "requires_any": [],
+      "description": "自然结束后地面移动速度提升20%，持续2秒；不增加冲刺次数。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_stasis_shell",
+            "choice": "b"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "生存",
+      "q": -13,
+      "r": 36,
+      "exclusive_group": "evolution_stasis_shell",
+      "upgrade_skill_id": "special_stasis_shell",
+      "runtime_status": "design_only",
+      "concept": "自然结束后地面移动速度提升20%，持续2秒；不增加冲刺次数。"
+    },
+    {
+      "id": "talent_skill_mag_overclock_uses",
+      "name": "储备扩充",
+      "kind": "ordinary",
+      "branch": "output_a",
+      "cost": 2,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_mag_overclock"
+      ],
+      "requires_any": [],
+      "description": "每阶增加该技能1次行动额度，最多3次。",
+      "effects": [
+        {
+          "effect_type": "special_skill_uses",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_mag_overclock",
+            "amount": 1
+          }
+        }
+      ],
+      "glyph": "容量",
+      "node_role": "skill_upgrade",
+      "topic": "输出",
+      "q": -10,
+      "r": 36,
+      "upgrade_skill_id": "special_mag_overclock",
+      "runtime_status": "design_only",
+      "concept": "每阶增加该技能1次行动额度，最多3次。"
+    },
+    {
+      "id": "talent_skill_mag_overclock_mastery",
+      "name": "效能调谐",
+      "kind": "ordinary",
+      "branch": "output_a",
+      "cost": 1,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_mag_overclock"
+      ],
+      "requires_any": [],
+      "description": "每阶增加2个根攻击名额（6/8/10个）。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_mastery",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_mag_overclock",
+            "amount": 1
+          }
+        }
+      ],
+      "glyph": "循环",
+      "node_role": "skill_upgrade",
+      "topic": "输出",
+      "q": -6,
+      "r": 36,
+      "upgrade_skill_id": "special_mag_overclock",
+      "runtime_status": "design_only",
+      "concept": "每阶增加2个根攻击名额（6/8/10个）。"
+    },
+    {
+      "id": "talent_skill_echo_clone",
+      "name": "回声分身",
+      "kind": "bridge",
+      "branch": "mobility_skill",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_character_stride_economy",
+        "talent_character_dash_relay"
+      ],
+      "requires_any": [],
+      "description": "生成5秒非实体全息分身，接入普通数字敌人的游戏目标选择；无伤害、掉落或清房计数。",
+      "effects": [
+        {
+          "effect_type": "special_skill_unlock",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_echo_clone"
+          }
+        }
+      ],
+      "glyph": "skill",
+      "node_role": "skill_unlock",
+      "branches": [
+        "mobility_a",
+        "mobility_b"
+      ],
+      "topic": "机动探索",
+      "q": -1,
+      "r": 36,
+      "skill_preview": {
+        "id": "special_echo_clone",
+        "name": "回声分身",
+        "description": "生成5秒非实体全息分身，接入普通数字敌人的游戏目标选择；无伤害、掉落或清房计数。",
+        "duration": 5.0,
+        "max_uses": 1,
+        "cooldown": 12,
+        "status": "design_only",
+        "skill_id": "special_echo_clone"
+      },
+      "runtime_status": "design_only",
+      "concept": "生成5秒非实体全息分身，接入普通数字敌人的游戏目标选择；无伤害、掉落或清房计数。"
+    },
+    {
+      "id": "talent_character_vital_support",
+      "name": "稳定恢复",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "有效治疗量再提高 4%。",
+      "status": "design_only",
+      "glyph": "治疗",
+      "effects": [
+        {
+          "effect_type": "healing",
+          "scope": "character",
+          "params": {
+            "amount": 0.04
+          }
+        }
+      ],
+      "topic": "生存",
+      "branch": "survival_a",
+      "q": -18,
+      "r": 38,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_vital_frame"
+      ],
+      "requires_any": [],
+      "runtime_status": "active",
+      "concept": "有效治疗量再提高 4%。"
+    },
+    {
+      "id": "talent_character_guard_cushion",
+      "name": "柔性内衬",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "短时再次受击的击退强度再减少 5%。",
+      "status": "design_only",
+      "glyph": "抗推",
+      "effects": [
+        {
+          "effect_type": "repeat_recoil",
+          "scope": "character",
+          "params": {
+            "amount": 0.05
+          }
+        }
+      ],
+      "topic": "生存",
+      "branch": "survival_b",
+      "q": -14,
+      "r": 38,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_hex_c_73"
+      ],
+      "requires_any": [],
+      "runtime_status": "active",
+      "concept": "短时再次受击的击退强度再减少 5%。"
+    },
+    {
+      "id": "talent_skill_mag_overclock_evolve_a",
+      "name": "超频续时",
+      "kind": "ordinary",
+      "branch": "output_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_mag_overclock_uses"
+      ],
+      "requires_any": [],
+      "description": "技能持续时间由8秒增至10秒，根攻击名额不变。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_mag_overclock",
+            "choice": "a"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "输出",
+      "q": -11,
+      "r": 38,
+      "exclusive_group": "evolution_mag_overclock",
+      "upgrade_skill_id": "special_mag_overclock",
+      "runtime_status": "design_only",
+      "concept": "技能持续时间由8秒增至10秒，根攻击名额不变。"
+    },
+    {
+      "id": "talent_skill_mag_overclock_evolve_b",
+      "name": "装填共鸣",
+      "kind": "ordinary",
+      "branch": "output_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_mag_overclock_mastery"
+      ],
+      "requires_any": [],
+      "description": "自然结束时若仍有未消费名额，下一次合法换弹时长乘0.8，只生效一次。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_mag_overclock",
+            "choice": "b"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "输出",
+      "q": -7,
+      "r": 38,
+      "exclusive_group": "evolution_mag_overclock",
+      "upgrade_skill_id": "special_mag_overclock",
+      "runtime_status": "design_only",
+      "concept": "自然结束时若仍有未消费名额，下一次合法换弹时长乘0.8，只生效一次。"
+    },
+    {
+      "id": "talent_skill_echo_clone_uses",
+      "name": "储备扩充",
+      "kind": "ordinary",
+      "branch": "mobility_a",
+      "cost": 2,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_echo_clone"
+      ],
+      "requires_any": [],
+      "description": "每阶增加该技能1次行动额度，最多3次。",
+      "effects": [
+        {
+          "effect_type": "special_skill_uses",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_echo_clone",
+            "amount": 1
+          }
+        }
+      ],
+      "glyph": "容量",
+      "node_role": "skill_upgrade",
+      "topic": "机动探索",
+      "q": -4,
+      "r": 38,
+      "upgrade_skill_id": "special_echo_clone",
+      "runtime_status": "design_only",
+      "concept": "每阶增加该技能1次行动额度，最多3次。"
+    },
+    {
+      "id": "talent_skill_echo_clone_mastery",
+      "name": "效能调谐",
+      "kind": "ordinary",
+      "branch": "mobility_a",
+      "cost": 1,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_echo_clone"
+      ],
+      "requires_any": [],
+      "description": "每阶延长1秒（5/6/7秒）。",
+      "effects": [
+        {
+          "effect_type": "special_skill_duration",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_echo_clone",
+            "amount": 1.0
+          }
+        }
+      ],
+      "glyph": "循环",
+      "node_role": "skill_upgrade",
+      "topic": "机动探索",
+      "q": 0,
+      "r": 38,
+      "upgrade_skill_id": "special_echo_clone",
+      "runtime_status": "design_only",
+      "concept": "每阶延长1秒（5/6/7秒）。"
+    },
+    {
+      "id": "talent_character_vital_shell",
+      "name": "耐受上限",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "最大生命 +5，当前生命不增加。",
+      "status": "design_only",
+      "glyph": "生命",
+      "effects": [
+        {
+          "effect_type": "max_hp",
+          "scope": "character",
+          "params": {
+            "amount": 5
+          }
+        }
+      ],
+      "topic": "生存",
+      "branch": "survival_a",
+      "q": -19,
+      "r": 40,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_vital_support"
+      ],
+      "requires_any": [],
+      "runtime_status": "active",
+      "concept": "最大生命 +5，当前生命不增加。"
+    },
+    {
+      "id": "talent_character_guard_low",
+      "name": "余力防护",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "生命不高于 35% 时，所受敌方伤害再减少 2.5%。",
+      "status": "design_only",
+      "glyph": "低血",
+      "effects": [
+        {
+          "effect_type": "low_hp_guard",
+          "scope": "character",
+          "params": {
+            "amount": 0.025
+          }
+        }
+      ],
+      "topic": "生存",
+      "branch": "survival_a",
+      "q": -17,
+      "r": 40,
+      "kind": "ordinary",
+      "requires_all": [],
+      "requires_any": [
+        "talent_character_vital_support",
+        "talent_character_guard_cushion"
+      ],
+      "runtime_status": "active",
+      "concept": "生命不高于 35% 时，所受敌方伤害再减少 2.5%。"
+    },
+    {
+      "id": "talent_character_guard_adapt",
+      "name": "入场稳压",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "新战斗房前三秒所受敌方伤害再减少 3%。",
+      "status": "design_only",
+      "glyph": "入场",
+      "effects": [
+        {
+          "effect_type": "entry_guard",
+          "scope": "character",
+          "params": {
+            "amount": 0.03
+          }
+        }
+      ],
+      "topic": "生存",
+      "branch": "survival_b",
+      "q": -15,
+      "r": 40,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_guard_cushion"
+      ],
+      "requires_any": [],
+      "runtime_status": "active",
+      "concept": "新战斗房前三秒所受敌方伤害再减少 3%。"
+    },
+    {
+      "id": "talent_skill_echo_clone_evolve_a",
+      "name": "双重回声",
+      "kind": "ordinary",
+      "branch": "mobility_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_echo_clone_uses"
+      ],
+      "requires_any": [],
+      "description": "同次生成两个视觉分身，共用一个影响预算和一个计时器。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_echo_clone",
+            "choice": "a"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "机动探索",
+      "q": -5,
+      "r": 40,
+      "exclusive_group": "evolution_echo_clone",
+      "upgrade_skill_id": "special_echo_clone",
+      "runtime_status": "design_only",
+      "concept": "同次生成两个视觉分身，共用一个影响预算和一个计时器。"
+    },
+    {
+      "id": "talent_skill_echo_clone_evolve_b",
+      "name": "换位回声",
+      "kind": "ordinary",
+      "branch": "mobility_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_echo_clone_mastery"
+      ],
+      "requires_any": [],
+      "description": "分身存在时可再次按技能键请求同房合法换位一次；不是新增施放，不返还额度。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_echo_clone",
+            "choice": "b"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "机动探索",
+      "q": -1,
+      "r": 40,
+      "exclusive_group": "evolution_echo_clone",
+      "upgrade_skill_id": "special_echo_clone",
+      "runtime_status": "design_only",
+      "concept": "分身存在时可再次按技能键请求同房合法换位一次；不是新增施放，不返还额度。"
+    },
+    {
+      "id": "talent_skill_phase_mist",
+      "name": "相位迷雾",
+      "kind": "bridge",
+      "branch": "survival_skill",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_character_vital_shell",
+        "talent_character_guard_adapt"
+      ],
+      "requires_any": [],
+      "description": "5秒相位全息外观，改变普通游戏敌人的目标识别；主动攻击即结束，物理碰撞保持。",
+      "effects": [
+        {
+          "effect_type": "special_skill_unlock",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_phase_mist"
+          }
+        }
+      ],
+      "glyph": "skill",
+      "node_role": "skill_unlock",
+      "branches": [
+        "survival_a",
+        "survival_b"
+      ],
+      "topic": "生存",
+      "q": -18,
+      "r": 42,
+      "skill_preview": {
+        "id": "special_phase_mist",
+        "name": "相位迷雾",
+        "description": "5秒相位全息外观，改变普通游戏敌人的目标识别；主动攻击即结束，物理碰撞保持。",
+        "duration": 5.0,
+        "max_uses": 1,
+        "cooldown": 15,
+        "status": "design_only",
+        "skill_id": "special_phase_mist"
+      },
+      "runtime_status": "design_only",
+      "concept": "5秒相位全息外观，改变普通游戏敌人的目标识别；主动攻击即结束，物理碰撞保持。"
+    },
+    {
+      "id": "talent_character_stride_light",
+      "name": "轻盈步态",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "地面移速再提高 2.5%。",
+      "status": "design_only",
+      "glyph": "移速",
+      "effects": [
+        {
+          "effect_type": "move",
+          "scope": "character",
+          "params": {
+            "amount": 0.025
+          }
+        }
+      ],
+      "topic": "机动探索",
+      "branch": "mobility_a",
+      "q": -6,
+      "r": 42,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_stride_economy"
+      ],
+      "requires_any": [],
+      "runtime_status": "active",
+      "concept": "地面移速再提高 2.5%。"
+    },
+    {
+      "id": "talent_character_dash_final",
+      "name": "回路稳态",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "自然冲刺后再返还 5% 的冷却跨度。",
+      "status": "design_only",
+      "glyph": "循环",
+      "effects": [
+        {
+          "effect_type": "dash_cycle",
+          "scope": "character",
+          "params": {
+            "amount": 0.05
+          }
+        }
+      ],
+      "topic": "机动探索",
+      "branch": "mobility_b",
+      "q": -2,
+      "r": 42,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_dash_relay"
+      ],
+      "requires_any": [],
+      "runtime_status": "active",
+      "concept": "自然冲刺后再返还 5% 的冷却跨度。"
+    },
+    {
+      "id": "talent_skill_phase_mist_uses",
+      "name": "储备扩充",
+      "kind": "ordinary",
+      "branch": "survival_a",
+      "cost": 2,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_phase_mist"
+      ],
+      "requires_any": [],
+      "description": "每阶增加该技能1次行动额度，最多3次。",
+      "effects": [
+        {
+          "effect_type": "special_skill_uses",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_phase_mist",
+            "amount": 1
+          }
+        }
+      ],
+      "glyph": "容量",
+      "node_role": "skill_upgrade",
+      "topic": "生存",
+      "q": -21,
+      "r": 44,
+      "upgrade_skill_id": "special_phase_mist",
+      "runtime_status": "design_only",
+      "concept": "每阶增加该技能1次行动额度，最多3次。"
+    },
+    {
+      "id": "talent_skill_phase_mist_mastery",
+      "name": "效能调谐",
+      "kind": "ordinary",
+      "branch": "survival_a",
+      "cost": 1,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_phase_mist"
+      ],
+      "requires_any": [],
+      "description": "每阶延长1秒（5/6/7秒）。",
+      "effects": [
+        {
+          "effect_type": "special_skill_duration",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_phase_mist",
+            "amount": 1.0
+          }
+        }
+      ],
+      "glyph": "循环",
+      "node_role": "skill_upgrade",
+      "topic": "生存",
+      "q": -17,
+      "r": 44,
+      "upgrade_skill_id": "special_phase_mist",
+      "runtime_status": "design_only",
+      "concept": "每阶延长1秒（5/6/7秒）。"
+    },
+    {
+      "id": "talent_character_mobility_landing",
+      "name": "落点平衡",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "着地恢复时长再减少 4%。",
+      "status": "design_only",
+      "glyph": "着地",
+      "effects": [
+        {
+          "effect_type": "landing",
+          "scope": "character",
+          "params": {
+            "amount": 0.04
+          }
+        }
+      ],
+      "topic": "机动探索",
+      "branch": "mobility_b",
+      "q": -5,
+      "r": 44,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_mobility_recovery"
+      ],
+      "requires_any": [],
+      "runtime_status": "active",
+      "concept": "着地恢复时长再减少 4%。"
+    },
+    {
+      "id": "talent_skill_phase_mist_evolve_a",
+      "name": "暗影续航",
+      "kind": "ordinary",
+      "branch": "survival_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_phase_mist_uses"
+      ],
+      "requires_any": [],
+      "description": "迷雾期间随身灯游戏耗电乘0.5，不补充电量。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_phase_mist",
+            "choice": "a"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "生存",
+      "q": -22,
+      "r": 46,
+      "exclusive_group": "evolution_phase_mist",
+      "upgrade_skill_id": "special_phase_mist",
+      "runtime_status": "design_only",
+      "concept": "迷雾期间随身灯游戏耗电乘0.5，不补充电量。"
+    },
+    {
+      "id": "talent_skill_phase_mist_evolve_b",
+      "name": "脱相护层",
+      "kind": "ordinary",
+      "branch": "survival_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_phase_mist_mastery"
+      ],
+      "requires_any": [],
+      "description": "自然结束后获得2秒30%合格战斗伤害减免；主动攻击取消不触发。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_phase_mist",
+            "choice": "b"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "生存",
+      "q": -18,
+      "r": 46,
+      "exclusive_group": "evolution_phase_mist",
+      "upgrade_skill_id": "special_phase_mist",
+      "runtime_status": "design_only",
+      "concept": "自然结束后获得2秒30%合格战斗伤害减免；主动攻击取消不触发。"
+    },
+    {
+      "id": "talent_character_vital_master",
+      "name": "生命稳态",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "有效治疗量再提高 6%。",
+      "status": "design_only",
+      "glyph": "治疗",
+      "effects": [
+        {
+          "effect_type": "healing",
+          "scope": "character",
+          "params": {
+            "amount": 0.06
+          }
+        }
+      ],
+      "topic": "生存",
+      "branch": "survival_a",
+      "q": -23,
+      "r": 48,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_vital_shell"
+      ],
+      "requires_any": [],
+      "runtime_status": "active",
+      "concept": "有效治疗量再提高 6%。"
+    },
+    {
+      "id": "talent_character_guard_shell",
+      "name": "强化护层",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "所受敌方有效伤害再减少 2.5%。",
+      "status": "design_only",
+      "glyph": "护甲",
+      "effects": [
+        {
+          "effect_type": "incoming_guard",
+          "scope": "character",
+          "params": {
+            "amount": 0.025
+          }
+        }
+      ],
+      "topic": "生存",
+      "branch": "survival_b",
+      "q": -19,
+      "r": 48,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_guard_adapt"
+      ],
+      "requires_any": [],
+      "runtime_status": "active",
+      "concept": "所受敌方有效伤害再减少 2.5%。"
+    },
+    {
+      "id": "talent_character_guard_end",
+      "name": "回稳护层",
+      "cost": 1,
+      "max_rank": 1,
+      "description": "自然结束冲刺后 0.8 秒内，所受敌方伤害再减少 3%。",
+      "status": "design_only",
+      "glyph": "冲护",
+      "effects": [
+        {
+          "effect_type": "dash_guard",
+          "scope": "character",
+          "params": {
+            "amount": 0.03
+          }
+        }
+      ],
+      "topic": "生存",
+      "branch": "survival_b",
+      "q": -22,
+      "r": 50,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_guard_low"
+      ],
+      "requires_any": [],
+      "runtime_status": "active",
+      "concept": "自然结束冲刺后 0.8 秒内，所受敌方伤害再减少 3%。"
+    },
+    {
+      "id": "talent_hex_c_25",
+      "name": "低耗回路",
+      "kind": "entry",
+      "branch": "energy_a",
+      "q": -10,
+      "r": 50,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "机动探索",
+      "requires_all": [],
+      "requires_any": [],
+      "description": "随身灯的持续耗电减少 6%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "light_drain",
+          "scope": "character",
+          "params": {
+            "amount": 0.06
+          }
+        }
+      ],
+      "glyph": "节能",
+      "runtime_status": "active",
+      "concept": "随身灯的持续耗电减少 6%。"
+    },
+    {
+      "id": "talent_hex_c_15",
+      "name": "灯芯校准",
+      "kind": "entry",
+      "branch": "energy_b",
+      "q": -6,
+      "r": 50,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "机动探索",
+      "requires_all": [],
+      "requires_any": [],
+      "description": "开灯后第一秒耗电减少 20%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "light_start",
+          "scope": "character",
+          "params": {
+            "amount": 0.2
+          }
+        }
+      ],
+      "glyph": "启灯",
+      "runtime_status": "active",
+      "concept": "开灯后第一秒耗电减少 20%。"
+    },
+    {
+      "id": "talent_r11_repair_fit",
+      "name": "修复接口",
+      "kind": "ordinary",
+      "branch": "survival_a",
+      "cost": 1,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_character_vital_master",
+        "talent_character_guard_end"
+      ],
+      "description": "有效治疗量再提高5%。",
+      "effects": [
+        {
+          "effect_type": "healing",
+          "scope": "character",
+          "params": {
+            "amount": 0.05
+          }
+        }
+      ],
+      "glyph": "",
+      "node_role": "passive",
+      "topic": "生存",
+      "q": -25,
+      "r": 52,
+      "runtime_status": "active",
+      "concept": "有效治疗量再提高5%。"
+    },
+    {
+      "id": "talent_hex_c_26",
+      "name": "备用电容",
+      "kind": "ordinary",
+      "branch": "energy_a",
+      "q": -11,
+      "r": 52,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "机动探索",
+      "requires_all": [
+        "talent_hex_c_25"
+      ],
+      "requires_any": [],
+      "description": "灯电容量 +15%，充电物的回复量按原电量计算。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "light_capacity",
+          "scope": "character",
+          "params": {
+            "amount": 0.15
+          }
+        }
+      ],
+      "glyph": "容量",
+      "runtime_status": "active",
+      "concept": "灯电容量 +15%，充电物的回复量按原电量计算。"
+    },
+    {
+      "id": "talent_hex_c_37",
+      "name": "冷却灯路",
+      "kind": "ordinary",
+      "branch": "energy_b",
+      "q": -7,
+      "r": 52,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "机动探索",
+      "requires_all": [
+        "talent_hex_c_15"
+      ],
+      "requires_any": [],
+      "description": "两秒内重新开灯时，开灯后第一秒额外节省 14%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "light_restart",
+          "scope": "character",
+          "params": {
+            "amount": 0.14
+          }
+        }
+      ],
+      "glyph": "重启",
+      "runtime_status": "active",
+      "concept": "两秒内重新开灯时，开灯后第一秒额外节省 14%。"
+    },
+    {
+      "id": "talent_hex_c_36",
+      "name": "余电维持",
+      "kind": "ordinary",
+      "branch": "energy_a",
+      "q": -12,
+      "r": 54,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "机动探索",
+      "requires_all": [
+        "talent_hex_c_26"
+      ],
+      "requires_any": [],
+      "description": "电量不高于 30% 时，灯电额外节省 20%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "low_light_drain",
+          "scope": "character",
+          "params": {
+            "amount": 0.2
+          }
+        }
+      ],
+      "glyph": "低电",
+      "runtime_status": "active",
+      "concept": "电量不高于 30% 时，灯电额外节省 20%。"
+    },
+    {
+      "id": "talent_hex_c_35",
+      "name": "暗处指示",
+      "kind": "ordinary",
+      "branch": "energy_b",
+      "q": -8,
+      "r": 54,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "机动探索",
+      "requires_all": [
+        "talent_hex_c_37"
+      ],
+      "requires_any": [],
+      "description": "电芯旁显示剩余照明时间。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "light_eta",
+          "scope": "character",
+          "params": {
+            "amount": 1
+          }
+        }
+      ],
+      "glyph": "计时",
+      "runtime_status": "active",
+      "concept": "电芯旁显示剩余照明时间。"
+    },
+    {
+      "id": "talent_hex_c_56",
+      "name": "电量保护",
+      "kind": "ordinary",
+      "branch": "energy_a",
+      "q": -13,
+      "r": 56,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "机动探索",
+      "requires_all": [
+        "talent_hex_c_36"
+      ],
+      "requires_any": [],
+      "description": "电量不高于 12% 时，额外节省 7%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "critical_drain",
+          "scope": "character",
+          "params": {
+            "amount": 0.07
+          }
+        }
+      ],
+      "glyph": "临界",
+      "runtime_status": "active",
+      "concept": "电量不高于 12% 时，额外节省 7%。"
+    },
+    {
+      "id": "talent_hex_c_46",
+      "name": "低电短闪",
+      "kind": "ordinary",
+      "branch": "energy_b",
+      "q": -9,
+      "r": 56,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "机动探索",
+      "requires_all": [
+        "talent_hex_c_35"
+      ],
+      "requires_any": [],
+      "description": "电芯进入低电区换成高对比提示。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "battery_warning",
+          "scope": "character",
+          "params": {
+            "amount": 1
+          }
+        }
+      ],
+      "glyph": "警示",
+      "runtime_status": "active",
+      "concept": "电芯进入低电区换成高对比提示。"
+    },
+    {
+      "id": "talent_character_cell_reserve",
+      "name": "复合电芯",
+      "cost": 1,
+      "max_rank": 3,
+      "description": "灯电容量再提高 6%，充电按原电量计算。",
+      "status": "design_only",
+      "glyph": "容量",
+      "effects": [
+        {
+          "effect_type": "light_capacity",
+          "scope": "character",
+          "params": {
+            "amount": 0.06
+          }
+        }
+      ],
+      "topic": "机动探索",
+      "branch": "energy_a",
+      "q": -14,
+      "r": 58,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_hex_c_56"
+      ],
+      "requires_any": [],
+      "runtime_status": "active",
+      "concept": "灯电容量再提高 6%，充电按原电量计算。"
+    },
+    {
+      "id": "talent_hex_c_64",
+      "name": "巡检读数",
+      "kind": "ordinary",
+      "branch": "energy_b",
+      "q": -10,
+      "r": 58,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "机动探索",
+      "requires_all": [
+        "talent_hex_c_46"
+      ],
+      "requires_any": [],
+      "description": "照明时间按当前耗电段和低电收益分段预计。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "battery_forecast",
+          "scope": "character",
+          "params": {
+            "amount": 1
+          }
+        }
+      ],
+      "glyph": "预测",
+      "runtime_status": "active",
+      "concept": "照明时间按当前耗电段和低电收益分段预计。"
+    },
+    {
+      "id": "talent_bridge_scan_beacon",
+      "name": "扫描信标",
+      "kind": "bridge",
+      "branches": [
+        "energy_a",
+        "energy_b"
+      ],
+      "branch": "energy_skill",
+      "topic": "机动探索",
+      "q": -13,
+      "r": 60,
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "glyph": "skill",
+      "requires_all": [
+        "talent_character_cell_reserve",
+        "talent_hex_c_64"
+      ],
+      "requires_any": [],
+      "description": "临时提高现有视野距离 6 个游戏米，持续 8 秒，保留遮挡规则。每次行动可用 1 次。",
+      "effects": [
+        {
+          "effect_type": "special_skill_unlock",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_scan_beacon"
+          }
+        }
+      ],
+      "node_role": "skill_unlock",
+      "skill_preview": {
+        "id": "special_scan_beacon",
+        "name": "扫描信标",
+        "description": "启动8秒临时扫描状态，视野距离增加6米并保留遮挡。",
+        "duration": 8.0,
+        "max_uses": 1,
+        "cooldown": 1.0,
+        "status": "active",
+        "skill_id": "special_scan_beacon"
+      },
+      "runtime_status": "active",
+      "concept": "临时提高现有视野距离 6 个游戏米，持续 8 秒，保留遮挡规则。每次行动可用 1 次。"
+    },
+    {
+      "id": "talent_skill_scan_beacon_uses",
+      "name": "储备扩充",
+      "kind": "ordinary",
+      "branch": "energy_a",
+      "cost": 2,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_bridge_scan_beacon"
+      ],
+      "requires_any": [],
+      "description": "每阶增加该技能1次行动额度，最多3次。",
+      "effects": [
+        {
+          "effect_type": "special_skill_uses",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_scan_beacon",
+            "amount": 1
+          }
+        }
+      ],
+      "glyph": "容量",
+      "node_role": "skill_upgrade",
+      "topic": "机动探索",
+      "q": -16,
+      "r": 62,
+      "upgrade_skill_id": "special_scan_beacon",
+      "runtime_status": "design_only",
+      "concept": "每阶增加该技能1次行动额度，最多3次。"
+    },
+    {
+      "id": "talent_skill_scan_beacon_mastery",
+      "name": "效能调谐",
+      "kind": "ordinary",
+      "branch": "energy_a",
+      "cost": 1,
+      "max_rank": 2,
+      "status": "design_only",
+      "requires_all": [
+        "talent_bridge_scan_beacon"
+      ],
+      "requires_any": [],
+      "description": "每阶增加2秒（8/10/12秒）。",
+      "effects": [
+        {
+          "effect_type": "special_skill_duration",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_scan_beacon",
+            "amount": 2.0
+          }
+        }
+      ],
+      "glyph": "循环",
+      "node_role": "skill_upgrade",
+      "topic": "机动探索",
+      "q": -12,
+      "r": 62,
+      "upgrade_skill_id": "special_scan_beacon",
+      "runtime_status": "design_only",
+      "concept": "每阶增加2秒（8/10/12秒）。"
+    },
+    {
+      "id": "talent_skill_scan_beacon_evolve_a",
+      "name": "读数回路",
+      "kind": "ordinary",
+      "branch": "energy_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_scan_beacon_uses"
+      ],
+      "requires_any": [],
+      "description": "扫描期间在已探索、合法可见范围标注实际未领取资源类别；不生成奖励。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_scan_beacon",
+            "choice": "a"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "机动探索",
+      "q": -17,
+      "r": 64,
+      "exclusive_group": "evolution_scan_beacon",
+      "upgrade_skill_id": "special_scan_beacon",
+      "runtime_status": "design_only",
+      "concept": "扫描期间在已探索、合法可见范围标注实际未领取资源类别；不生成奖励。"
+    },
+    {
+      "id": "talent_skill_scan_beacon_evolve_b",
+      "name": "节能扫描",
+      "kind": "ordinary",
+      "branch": "energy_a",
+      "cost": 2,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [
+        "talent_skill_scan_beacon_mastery"
+      ],
+      "requires_any": [],
+      "description": "扫描期间随身灯耗电乘0.5，不直接产生电池或额外电量。",
+      "effects": [
+        {
+          "effect_type": "planned_skill_evolution",
+          "scope": "character",
+          "params": {
+            "skill_id": "special_scan_beacon",
+            "choice": "b"
+          }
+        }
+      ],
+      "glyph": "应变",
+      "node_role": "skill_evolution",
+      "topic": "机动探索",
+      "q": -13,
+      "r": 64,
+      "exclusive_group": "evolution_scan_beacon",
+      "upgrade_skill_id": "special_scan_beacon",
+      "runtime_status": "design_only",
+      "concept": "扫描期间随身灯耗电乘0.5，不直接产生电池或额外电量。"
+    },
+    {
+      "id": "talent_character_cell_economy",
+      "name": "低损回路",
+      "cost": 1,
+      "max_rank": 3,
+      "description": "随身灯持续耗电再减少 3.5%。",
+      "status": "design_only",
+      "glyph": "节能",
+      "effects": [
+        {
+          "effect_type": "light_drain",
+          "scope": "character",
+          "params": {
+            "amount": 0.035
+          }
+        }
+      ],
+      "topic": "机动探索",
+      "branch": "energy_a",
+      "q": -18,
+      "r": 66,
+      "kind": "ordinary",
+      "requires_all": [
+        "talent_character_cell_reserve"
+      ],
+      "requires_any": [],
+      "runtime_status": "active",
+      "concept": "随身灯持续耗电再减少 3.5%。"
+    },
+    {
+      "id": "talent_hex_c_47",
+      "name": "电芯回执",
+      "kind": "ordinary",
+      "branch": "energy_b",
+      "q": -14,
+      "r": 66,
+      "cost": 1,
+      "max_rank": 1,
+      "topic": "机动探索",
+      "requires_all": [
+        "talent_hex_c_64"
+      ],
+      "requires_any": [],
+      "description": "充电时显示实际返还电量。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "battery_receipt",
+          "scope": "character",
+          "params": {
+            "amount": 1
+          }
+        }
+      ],
+      "glyph": "回执",
+      "runtime_status": "active",
+      "concept": "充电时显示实际返还电量。"
     },
     {
       "id": "talent_character_cell_capacity",
       "name": "电容并联",
-      "kind": "ordinary",
-      "branch": "energy_a",
-      "topic": "照明续航",
-      "q": 8,
-      "r": 14,
       "cost": 1,
       "max_rank": 1,
+      "description": "灯电容量再提高 8%，充电按原电量计算。",
+      "status": "design_only",
+      "glyph": "容量",
+      "effects": [
+        {
+          "effect_type": "light_capacity",
+          "scope": "character",
+          "params": {
+            "amount": 0.08
+          }
+        }
+      ],
+      "topic": "机动探索",
+      "branch": "energy_a",
+      "q": -19,
+      "r": 68,
+      "kind": "ordinary",
       "requires_all": [
         "talent_character_cell_economy"
       ],
       "requires_any": [],
-      "code": "cell_capacity",
-      "icon": "energy",
-      "concept": "灯电容量再提高 8%，充电按原电量计算。",
-      "status": "design_only"
+      "runtime_status": "active",
+      "concept": "灯电容量再提高 8%，充电按原电量计算。"
     },
     {
       "id": "talent_character_lamp_restart",
       "name": "启灯整流",
-      "kind": "ordinary",
-      "branch": "energy_a",
-      "topic": "照明续航",
-      "q": 10,
-      "r": 14,
       "cost": 1,
       "max_rank": 1,
+      "description": "两秒内重启照明时，首秒额外再节省 5%。",
+      "status": "design_only",
+      "glyph": "重启",
+      "effects": [
+        {
+          "effect_type": "light_restart",
+          "scope": "character",
+          "params": {
+            "amount": 0.05
+          }
+        }
+      ],
+      "topic": "机动探索",
+      "branch": "energy_a",
+      "q": -17,
+      "r": 68,
+      "kind": "ordinary",
       "requires_all": [],
       "requires_any": [
         "talent_character_cell_economy",
         "talent_hex_c_47"
       ],
-      "code": "lamp_restart",
-      "icon": "energy",
-      "concept": "两秒内重启照明时，首秒额外再节省 5%。",
-      "status": "design_only"
+      "runtime_status": "active",
+      "concept": "两秒内重启照明时，首秒额外再节省 5%。"
     },
     {
       "id": "talent_hex_c_71",
       "name": "巡检接口",
       "kind": "ordinary",
       "branch": "energy_b",
-      "topic": "照明续航",
-      "q": 12,
-      "r": 14,
+      "q": -15,
+      "r": 68,
       "cost": 1,
       "max_rank": 1,
+      "topic": "机动探索",
       "requires_all": [
         "talent_hex_c_47"
       ],
       "requires_any": [],
-      "code": "C71",
-      "icon": "energy",
-      "concept": "站定 1.5 秒后显示电量档位和当前耗电率。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_character_vital_support",
-      "name": "稳定恢复",
-      "kind": "ordinary",
-      "branch": "survival_a",
-      "topic": "生存",
-      "q": -7,
-      "r": 16,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [
-        "talent_character_vital_frame"
+      "description": "站定 1.5 秒后显示电量档位和当前耗电率。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "battery_inspect",
+          "scope": "character",
+          "params": {
+            "amount": 1
+          }
+        }
       ],
-      "requires_any": [],
-      "code": "vital_support",
-      "icon": "survival",
-      "concept": "有效治疗量再提高 4%。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_character_guard_cushion",
-      "name": "柔性内衬",
-      "kind": "ordinary",
-      "branch": "survival_b",
-      "topic": "生存",
-      "q": -3,
-      "r": 16,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [
-        "talent_hex_c_73"
-      ],
-      "requires_any": [],
-      "code": "guard_cushion",
-      "icon": "survival",
-      "concept": "短时再次受击的击退强度再减少 5%。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_character_stride_bearing",
-      "name": "平衡轴承",
-      "kind": "ordinary",
-      "branch": "mobility_a",
-      "topic": "机动",
-      "q": 0,
-      "r": 16,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [
-        "talent_hex_c_45"
-      ],
-      "requires_any": [],
-      "code": "stride_bearing",
-      "icon": "mobility",
-      "concept": "持械行走的移速惩罚再减少 5%。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_character_dash_cushion",
-      "name": "着地缓释",
-      "kind": "ordinary",
-      "branch": "mobility_b",
-      "topic": "机动",
-      "q": 4,
-      "r": 16,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [
-        "talent_character_dash_timing"
-      ],
-      "requires_any": [],
-      "code": "dash_cushion",
-      "icon": "mobility",
-      "concept": "着地恢复时长再减少 5%。",
-      "status": "design_only"
+      "glyph": "检测",
+      "runtime_status": "active",
+      "concept": "站定 1.5 秒后显示电量档位和当前耗电率。"
     },
     {
       "id": "talent_character_cell_low",
       "name": "余电调度",
-      "kind": "ordinary",
-      "branch": "energy_a",
-      "topic": "照明续航",
-      "q": 7,
-      "r": 16,
       "cost": 1,
       "max_rank": 1,
+      "description": "电量不高于 30% 时，额外再节省 4%。",
+      "status": "design_only",
+      "glyph": "低电",
+      "effects": [
+        {
+          "effect_type": "low_light_drain",
+          "scope": "character",
+          "params": {
+            "amount": 0.04
+          }
+        }
+      ],
+      "topic": "机动探索",
+      "branch": "energy_a",
+      "q": -20,
+      "r": 70,
+      "kind": "ordinary",
       "requires_all": [
         "talent_character_cell_capacity"
       ],
       "requires_any": [],
-      "code": "cell_low",
-      "icon": "energy",
-      "concept": "电量不高于 30% 时，额外再节省 4%。",
-      "status": "design_only"
+      "runtime_status": "active",
+      "concept": "电量不高于 30% 时，额外再节省 4%。"
     },
     {
       "id": "talent_hex_c_54",
       "name": "静步电路",
       "kind": "ordinary",
       "branch": "energy_b",
-      "topic": "照明续航",
-      "q": 11,
-      "r": 16,
+      "q": -16,
+      "r": 70,
       "cost": 1,
       "max_rank": 1,
+      "topic": "机动探索",
       "requires_all": [
         "talent_hex_c_71"
       ],
       "requires_any": [],
-      "code": "C54",
-      "icon": "energy",
-      "concept": "站定开灯时，额外节省 15%。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_character_vital_shell",
-      "name": "耐受上限",
-      "kind": "ordinary",
-      "branch": "survival_a",
-      "topic": "生存",
-      "q": -8,
-      "r": 18,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [
-        "talent_character_vital_support"
+      "description": "站定开灯时，额外节省 15%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "stationary_drain",
+          "scope": "character",
+          "params": {
+            "amount": 0.15
+          }
+        }
       ],
-      "requires_any": [],
-      "code": "vital_shell",
-      "icon": "survival",
-      "concept": "最大生命 +5，当前生命不增加。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_character_guard_low",
-      "name": "余力防护",
-      "kind": "ordinary",
-      "branch": "survival_a",
-      "topic": "生存",
-      "q": -6,
-      "r": 18,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [],
-      "requires_any": [
-        "talent_character_vital_support",
-        "talent_character_guard_cushion"
-      ],
-      "code": "guard_low",
-      "icon": "survival",
-      "concept": "生命不高于 35% 时，所受敌方伤害再减少 2.5%。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_character_guard_adapt",
-      "name": "入场稳压",
-      "kind": "ordinary",
-      "branch": "survival_b",
-      "topic": "生存",
-      "q": -4,
-      "r": 18,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [
-        "talent_character_guard_cushion"
-      ],
-      "requires_any": [],
-      "code": "guard_adapt",
-      "icon": "survival",
-      "concept": "新战斗房前三秒所受敌方伤害再减少 3%。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_character_stride_economy",
-      "name": "步态微调",
-      "kind": "ordinary",
-      "branch": "mobility_a",
-      "topic": "机动",
-      "q": -1,
-      "r": 18,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [
-        "talent_character_stride_bearing"
-      ],
-      "requires_any": [],
-      "code": "stride_economy",
-      "icon": "mobility",
-      "concept": "地面移速再提高 2%。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_character_mobility_recovery",
-      "name": "顺势回稳",
-      "kind": "ordinary",
-      "branch": "mobility_a",
-      "topic": "机动",
-      "q": 1,
-      "r": 18,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [],
-      "requires_any": [
-        "talent_character_stride_bearing",
-        "talent_character_dash_cushion"
-      ],
-      "code": "mobility_recovery",
-      "icon": "mobility",
-      "concept": "冲刺或落地恢复后的短时地面移速再提高 2.5%。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_character_dash_relay",
-      "name": "回程驱动",
-      "kind": "ordinary",
-      "branch": "mobility_b",
-      "topic": "机动",
-      "q": 3,
-      "r": 18,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [
-        "talent_character_dash_cushion"
-      ],
-      "requires_any": [],
-      "code": "dash_relay",
-      "icon": "mobility",
-      "concept": "自然结束冲刺后的 0.4 秒移速再提高 3%。",
-      "status": "design_only"
+      "glyph": "站定",
+      "runtime_status": "active",
+      "concept": "站定开灯时，额外节省 15%。"
     },
     {
       "id": "talent_character_cell_steady",
       "name": "稳流电芯",
-      "kind": "ordinary",
-      "branch": "energy_a",
-      "topic": "照明续航",
-      "q": 6,
-      "r": 18,
       "cost": 1,
       "max_rank": 1,
+      "description": "随身灯持续耗电再减少 4%。",
+      "status": "design_only",
+      "glyph": "节能",
+      "effects": [
+        {
+          "effect_type": "light_drain",
+          "scope": "character",
+          "params": {
+            "amount": 0.04
+          }
+        }
+      ],
+      "topic": "机动探索",
+      "branch": "energy_a",
+      "q": -21,
+      "r": 72,
+      "kind": "ordinary",
       "requires_all": [
         "talent_character_cell_low"
       ],
       "requires_any": [],
-      "code": "cell_steady",
-      "icon": "energy",
-      "concept": "随身灯持续耗电再减少 4%。",
-      "status": "design_only"
+      "runtime_status": "active",
+      "concept": "随身灯持续耗电再减少 4%。"
     },
     {
       "id": "talent_character_lamp_still",
       "name": "静态配电",
-      "kind": "ordinary",
-      "branch": "energy_a",
-      "topic": "照明续航",
-      "q": 8,
-      "r": 18,
       "cost": 1,
       "max_rank": 1,
+      "description": "站定开灯时，额外再节省 4%。",
+      "status": "design_only",
+      "glyph": "站定",
+      "effects": [
+        {
+          "effect_type": "stationary_drain",
+          "scope": "character",
+          "params": {
+            "amount": 0.04
+          }
+        }
+      ],
+      "topic": "机动探索",
+      "branch": "energy_a",
+      "q": -19,
+      "r": 72,
+      "kind": "ordinary",
       "requires_all": [],
       "requires_any": [
         "talent_character_cell_low",
         "talent_hex_c_54"
       ],
-      "code": "lamp_still",
-      "icon": "energy",
-      "concept": "站定开灯时，额外再节省 4%。",
-      "status": "design_only"
+      "runtime_status": "active",
+      "concept": "站定开灯时，额外再节省 4%。"
     },
     {
       "id": "talent_hex_c_55",
       "name": "窄束巡检",
       "kind": "ordinary",
       "branch": "energy_b",
-      "topic": "照明续航",
-      "q": 10,
-      "r": 18,
+      "q": -17,
+      "r": 72,
       "cost": 1,
       "max_rank": 1,
+      "topic": "机动探索",
       "requires_all": [
         "talent_hex_c_54"
       ],
       "requires_any": [],
-      "code": "C55",
-      "icon": "energy",
-      "concept": "持续移动开灯 1.2 秒后，光束收窄 18%，耗电再减 12%。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_character_vital_master",
-      "name": "生命稳态",
-      "kind": "ordinary",
-      "branch": "survival_a",
-      "topic": "生存",
-      "q": -9,
-      "r": 20,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [
-        "talent_character_vital_shell"
+      "description": "持续移动开灯 1.2 秒后，光束收窄 18%，耗电再减 12%。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "patrol_drain",
+          "scope": "character",
+          "params": {
+            "amount": 0.12
+          }
+        }
       ],
-      "requires_any": [],
-      "code": "vital_master",
-      "icon": "survival",
-      "concept": "有效治疗量再提高 6%。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_character_guard_shell",
-      "name": "强化护层",
-      "kind": "ordinary",
-      "branch": "survival_b",
-      "topic": "生存",
-      "q": -5,
-      "r": 20,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [
-        "talent_character_guard_adapt"
-      ],
-      "requires_any": [],
-      "code": "guard_shell",
-      "icon": "survival",
-      "concept": "所受敌方有效伤害再减少 2.5%。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_character_stride_light",
-      "name": "轻盈步态",
-      "kind": "ordinary",
-      "branch": "mobility_a",
-      "topic": "机动",
-      "q": -2,
-      "r": 20,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [
-        "talent_character_stride_economy"
-      ],
-      "requires_any": [],
-      "code": "stride_light",
-      "icon": "mobility",
-      "concept": "地面移速再提高 2.5%。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_character_dash_final",
-      "name": "回路稳态",
-      "kind": "ordinary",
-      "branch": "mobility_b",
-      "topic": "机动",
-      "q": 2,
-      "r": 20,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [
-        "talent_character_dash_relay"
-      ],
-      "requires_any": [],
-      "code": "dash_final",
-      "icon": "mobility",
-      "concept": "自然冲刺后再返还 5% 的冷却跨度。",
-      "status": "design_only"
+      "glyph": "巡航",
+      "runtime_status": "active",
+      "concept": "持续移动开灯 1.2 秒后，光束收窄 18%，耗电再减 12%。"
     },
     {
       "id": "talent_character_cell_final",
       "name": "长效储能",
-      "kind": "ordinary",
-      "branch": "energy_a",
-      "topic": "照明续航",
-      "q": 5,
-      "r": 20,
       "cost": 1,
       "max_rank": 1,
+      "description": "灯电容量再提高 10%，充电按原电量计算。",
+      "status": "design_only",
+      "glyph": "容量",
+      "effects": [
+        {
+          "effect_type": "light_capacity",
+          "scope": "character",
+          "params": {
+            "amount": 0.1
+          }
+        }
+      ],
+      "topic": "机动探索",
+      "branch": "energy_a",
+      "q": -22,
+      "r": 74,
+      "kind": "ordinary",
       "requires_all": [
         "talent_character_cell_steady"
       ],
       "requires_any": [],
-      "code": "cell_final",
-      "icon": "energy",
-      "concept": "灯电容量再提高 10%，充电按原电量计算。",
-      "status": "design_only"
+      "runtime_status": "active",
+      "concept": "灯电容量再提高 10%，充电按原电量计算。"
     },
     {
       "id": "talent_hex_c_65",
       "name": "稳压灯阵",
       "kind": "ordinary",
       "branch": "energy_b",
-      "topic": "照明续航",
-      "q": 9,
-      "r": 20,
+      "q": -18,
+      "r": 74,
       "cost": 1,
       "max_rank": 1,
+      "topic": "机动探索",
       "requires_all": [
         "talent_hex_c_55"
       ],
       "requires_any": [],
-      "code": "C65",
-      "icon": "energy",
-      "concept": "低电时将光强最低档提高 12 个百分点。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_character_guard_end",
-      "name": "回稳护层",
-      "kind": "ordinary",
-      "branch": "survival_b",
-      "topic": "生存",
-      "q": -8,
-      "r": 22,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [
-        "talent_character_guard_low"
+      "description": "低电时将光强最低档提高 12 个百分点。",
+      "status": "design_only",
+      "effects": [
+        {
+          "effect_type": "dim_stabilizer",
+          "scope": "character",
+          "params": {
+            "amount": 0.12
+          }
+        }
       ],
-      "requires_any": [],
-      "code": "guard_end",
-      "icon": "survival",
-      "concept": "自然结束冲刺后 0.8 秒内，所受敌方伤害再减少 3%。",
-      "status": "design_only"
-    },
-    {
-      "id": "talent_character_mobility_landing",
-      "name": "落点平衡",
-      "kind": "ordinary",
-      "branch": "mobility_b",
-      "topic": "机动",
-      "q": -1,
-      "r": 22,
-      "cost": 1,
-      "max_rank": 1,
-      "requires_all": [
-        "talent_character_mobility_recovery"
-      ],
-      "requires_any": [],
-      "code": "mobility_landing",
-      "icon": "mobility",
-      "concept": "着地恢复时长再减少 4%。",
-      "status": "design_only"
+      "glyph": "稳光",
+      "runtime_status": "active",
+      "concept": "低电时将光强最低档提高 12 个百分点。"
     },
     {
       "id": "talent_character_lamp_stable",
       "name": "微光稳态",
-      "kind": "ordinary",
-      "branch": "energy_b",
-      "topic": "照明续航",
-      "q": 6,
-      "r": 22,
       "cost": 1,
       "max_rank": 1,
+      "description": "低电照明的光强修正再提高 5 个百分点。",
+      "status": "design_only",
+      "glyph": "稳光",
+      "effects": [
+        {
+          "effect_type": "dim_stabilizer",
+          "scope": "character",
+          "params": {
+            "amount": 0.05
+          }
+        }
+      ],
+      "topic": "机动探索",
+      "branch": "energy_b",
+      "q": -21,
+      "r": 76,
+      "kind": "ordinary",
       "requires_all": [
         "talent_character_lamp_still"
       ],
       "requires_any": [],
-      "code": "lamp_stable",
-      "icon": "energy",
-      "concept": "低电照明的光强修正再提高 5 个百分点。",
-      "status": "design_only"
+      "runtime_status": "active",
+      "concept": "低电照明的光强修正再提高 5 个百分点。"
+    },
+    {
+      "id": "talent_r11_optical_fit",
+      "name": "光学供能",
+      "kind": "ordinary",
+      "branch": "energy_a",
+      "cost": 1,
+      "max_rank": 1,
+      "status": "design_only",
+      "requires_all": [],
+      "requires_any": [
+        "talent_character_cell_final",
+        "talent_character_lamp_stable"
+      ],
+      "description": "随身灯容量再提高10%，不改变真实电池库存。",
+      "effects": [
+        {
+          "effect_type": "light_capacity",
+          "scope": "character",
+          "params": {
+            "amount": 0.1
+          }
+        }
+      ],
+      "glyph": "",
+      "node_role": "passive",
+      "topic": "机动探索",
+      "q": -24,
+      "r": 78,
+      "runtime_status": "active",
+      "concept": "随身灯容量再提高10%，不改变真实电池库存。"
     }
   ],
   "computed": {
-    "node_count": 72,
-    "edge_count": 75,
-    "full_cost": 75,
-    "unaffordable_cost_at_cap": 16,
+    "node_count": 156,
+    "edge_count": 171,
+    "full_cost": 280,
+    "max_legal_cost": 250,
+    "active_cost": 89,
+    "active_nodes": 74,
     "skill_minimum_costs": {
-      "talent_bridge_emergency_screen": 12,
+      "talent_skill_pulse_orb": 4,
+      "talent_skill_nanite_return": 6,
+      "talent_skill_drive_boost": 6,
+      "talent_skill_heavy_energy": 7,
+      "talent_skill_reserve_shell": 8,
       "talent_bridge_cryo_pulse": 12,
+      "talent_skill_resonance_field": 9,
+      "talent_bridge_emergency_screen": 12,
+      "talent_skill_arc_link": 11,
+      "talent_skill_phase_step": 16,
+      "talent_skill_stasis_shell": 16,
+      "talent_skill_mag_overclock": 13,
+      "talent_skill_echo_clone": 20,
+      "talent_skill_phase_mist": 20,
       "talent_bridge_scan_beacon": 12
+    },
+    "topic_counts": {
+      "生存": 49,
+      "输出": 35,
+      "机动探索": 72
     }
-  }
+  },
+  "skill_designs": [
+    {
+      "id": "special_nanite_return",
+      "name": "回流协议",
+      "topic": "生存",
+      "glyph": "return_heal",
+      "description": "6秒内，真实主攻击造成的有效生命损失×8%转为修复；每次修复预算上限为常态HP的20%。",
+      "duration": 6.0,
+      "max_uses": 1,
+      "cooldown": 12,
+      "type": "special_skill",
+      "subtype": "nanite_return",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "design_only",
+      "mastery_description": "每阶延长回流1秒（6/7/8秒）。",
+      "evolutions": [
+        {
+          "name": "回流储备",
+          "description": "每次修复预算由常态HP的20%增至30%，修复比例仍为8%。"
+        },
+        {
+          "name": "护层回流",
+          "description": "本次溢出修复转换为5秒临时护层，与真实治疗共同消耗20%修复预算。"
+        }
+      ],
+      "heal_fraction": 0.08,
+      "heal_budget_ratio": 0.2,
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 1.0,
+      "mastery": {
+        "parameter": "duration",
+        "base": 6.0,
+        "per_rank": 1.0,
+        "max_rank": 2
+      }
+    },
+    {
+      "id": "special_reserve_shell",
+      "name": "储能机壳",
+      "topic": "生存",
+      "glyph": "reserve_shell",
+      "description": "8秒内增加常态HP的25%作为独立临时生命槽，不被普通治疗补充；到期仅移除剩余临时HP。",
+      "duration": 8.0,
+      "max_uses": 1,
+      "cooldown": 18,
+      "type": "special_skill",
+      "subtype": "reserve_shell",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "design_only",
+      "mastery_description": "每阶延长2秒（8/10/12秒）。",
+      "evolutions": [
+        {
+          "name": "扩容外壳",
+          "description": "临时HP上限由常态HP的25%增至35%，不修改永久生命上限。"
+        },
+        {
+          "name": "余能回收",
+          "description": "自然结束时将剩余临时HP转为常态修复，最多为常态HP的10%。"
+        }
+      ],
+      "temporary_hp_ratio": 0.25,
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 2.0,
+      "mastery": {
+        "parameter": "duration",
+        "base": 8.0,
+        "per_rank": 2.0,
+        "max_rank": 2
+      }
+    },
+    {
+      "id": "special_emergency_screen",
+      "name": "应急护幕",
+      "topic": "生存",
+      "glyph": "emergency_screen",
+      "description": "启动4秒角色保护状态，合格敌方游戏伤害减半。",
+      "duration": 4.0,
+      "max_uses": 1,
+      "cooldown": 1.0,
+      "type": "special_skill",
+      "subtype": "emergency_screen",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "active",
+      "mastery_description": "每阶延长护幕1秒（4/5/6秒）。",
+      "evolutions": [
+        {
+          "name": "余能护层",
+          "description": "自然结束后获得常态HP的10%作为5秒临时护层，不叠加新的护幕。"
+        },
+        {
+          "name": "稳压护幕",
+          "description": "合格战斗伤害倍率从0.5变为0.35；环境死亡和命运代价仍不减免。"
+        }
+      ],
+      "cooldown_after_upgrade": "max(base_cooldown, effective_duration + 1)",
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 1.0,
+      "mastery": {
+        "parameter": "duration",
+        "base": 4.0,
+        "per_rank": 1.0,
+        "max_rank": 2
+      }
+    },
+    {
+      "id": "special_stasis_shell",
+      "name": "停机护体",
+      "topic": "生存",
+      "glyph": "stasis_shell",
+      "description": "3秒内免疫合格战斗伤害，不能产生新的玩家及辅助攻击；仍可移动，环境结算不变。",
+      "duration": 3.0,
+      "max_uses": 1,
+      "cooldown": 20,
+      "type": "special_skill",
+      "subtype": "stasis_shell",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "design_only",
+      "mastery_description": "每阶延长0.5秒（3/3.5/4秒）。",
+      "evolutions": [
+        {
+          "name": "修复待机",
+          "description": "自然结束后修复常态HP的8%，不复活、不恢复技能次数。"
+        },
+        {
+          "name": "平稳重启",
+          "description": "自然结束后地面移动速度提升20%，持续2秒；不增加冲刺次数。"
+        }
+      ],
+      "primary_attack_allowed": false,
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 0.5,
+      "mastery": {
+        "parameter": "duration",
+        "base": 3.0,
+        "per_rank": 0.5,
+        "max_rank": 2
+      }
+    },
+    {
+      "id": "special_phase_mist",
+      "name": "相位迷雾",
+      "topic": "生存",
+      "glyph": "phase_mist",
+      "description": "5秒相位全息外观，改变普通游戏敌人的目标识别；主动攻击即结束，物理碰撞保持。",
+      "duration": 5.0,
+      "max_uses": 1,
+      "cooldown": 15,
+      "type": "special_skill",
+      "subtype": "phase_mist",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "design_only",
+      "mastery_description": "每阶延长1秒（5/6/7秒）。",
+      "evolutions": [
+        {
+          "name": "暗影续航",
+          "description": "迷雾期间随身灯游戏耗电乘0.5，不补充电量。"
+        },
+        {
+          "name": "脱相护层",
+          "description": "自然结束后获得2秒30%合格战斗伤害减免；主动攻击取消不触发。"
+        }
+      ],
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 1.0,
+      "mastery": {
+        "parameter": "duration",
+        "base": 5.0,
+        "per_rank": 1.0,
+        "max_rank": 2
+      }
+    },
+    {
+      "id": "special_pulse_orb",
+      "name": "脉冲手雷",
+      "topic": "输出",
+      "glyph": "pulse_orb",
+      "description": "投出虚构电子能量球。一次范围脉冲的游戏结算值为100，同一对象不重复计算。",
+      "duration": 0.0,
+      "max_uses": 1,
+      "cooldown": 3,
+      "type": "special_skill",
+      "subtype": "pulse_orb",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "design_only",
+      "mastery_description": "每阶增加10点结算值（100/110/120）。",
+      "evolutions": [
+        {
+          "name": "双段回声",
+          "description": "将同一次脉冲分为70%和30%的两个可见反馈阶段，总结算值保持不变。"
+        },
+        {
+          "name": "回流芯片",
+          "description": "本次存在有效游戏命中时获得15点临时护层，持续4秒，每次施放仅一次。"
+        }
+      ],
+      "game_hp_value": 100,
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 0.0,
+      "mastery": {
+        "parameter": "game_hp_value",
+        "base": 100,
+        "per_rank": 10,
+        "max_rank": 2
+      }
+    },
+    {
+      "id": "special_heavy_energy",
+      "name": "重装能量炮",
+      "topic": "输出",
+      "glyph": "heavy_energy",
+      "description": "火箭筒式的虚构重型能量发射器手感；一次游戏重击150点，独立于普通枪弹。",
+      "duration": 0.0,
+      "max_uses": 1,
+      "cooldown": 6,
+      "type": "special_skill",
+      "subtype": "heavy_energy",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "design_only",
+      "mastery_description": "每阶增加15点虚构重击值（150/165/180）。",
+      "evolutions": [
+        {
+          "name": "双核共鸣",
+          "description": "将一次重击表现为两个各65%的能量反馈，总值130%，同一对象上限100%。"
+        },
+        {
+          "name": "重装蓄能",
+          "description": "本次游戏重击值乘1.25，但追加1秒自身操作恢复。"
+        }
+      ],
+      "game_hp_value": 150,
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 0.0,
+      "mastery": {
+        "parameter": "game_hp_value",
+        "base": 150,
+        "per_rank": 15,
+        "max_rank": 2
+      }
+    },
+    {
+      "id": "special_resonance_field",
+      "name": "谐振力场",
+      "topic": "输出",
+      "glyph": "resonance_field",
+      "description": "生成5秒数字力场，每个有效游戏目标每秒24点结算，同源力场不叠加。",
+      "duration": 5.0,
+      "max_uses": 1,
+      "cooldown": 10,
+      "type": "special_skill",
+      "subtype": "resonance_field",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "design_only",
+      "mastery_description": "每阶增加1秒（5/6/7秒），单目标理论总值120/144/168。",
+      "evolutions": [
+        {
+          "name": "密集谐振",
+          "description": "每0.5秒结算12点，持续时间与总预算相同。"
+        },
+        {
+          "name": "稳定力场",
+          "description": "每次结算值由24降为18，同时为合格普通游戏单位附加0.8移速倍率。"
+        }
+      ],
+      "game_hp_per_tick": 24,
+      "tick_seconds": 1,
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 1.0,
+      "mastery": {
+        "parameter": "duration",
+        "base": 5.0,
+        "per_rank": 1.0,
+        "max_rank": 2
+      }
+    },
+    {
+      "id": "special_arc_link",
+      "name": "电弧回路",
+      "topic": "输出",
+      "glyph": "arc_link",
+      "description": "一次虚构电弧连接最多3个合格游戏对象，各结算45点，每个对象只记一次。",
+      "duration": 0.0,
+      "max_uses": 1,
+      "cooldown": 5,
+      "type": "special_skill",
+      "subtype": "arc_link",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "design_only",
+      "mastery_description": "每阶增加1个连接名额（3/4/5个）。",
+      "evolutions": [
+        {
+          "name": "宽频回路",
+          "description": "连接名额再加2个，每个对象的结算值由45变为34。"
+        },
+        {
+          "name": "聚频回路",
+          "description": "连接名额固定2个，每个对象的结算值变为72。"
+        }
+      ],
+      "game_hp_value": 45,
+      "game_link_count": 3,
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 0.0,
+      "mastery": {
+        "parameter": "game_link_count",
+        "base": 3,
+        "per_rank": 1,
+        "max_rank": 2
+      }
+    },
+    {
+      "id": "special_mag_overclock",
+      "name": "弹匣超频",
+      "topic": "输出",
+      "glyph": "mag_overclock",
+      "description": "8秒内为绑定的当前枪最多6次主攻击附加20%游戏输出；换枪结束，不赠送普通弹药。",
+      "duration": 8.0,
+      "max_uses": 1,
+      "cooldown": 12,
+      "type": "special_skill",
+      "subtype": "mag_overclock",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "design_only",
+      "mastery_description": "每阶增加2个根攻击名额（6/8/10个）。",
+      "evolutions": [
+        {
+          "name": "超频续时",
+          "description": "技能持续时间由8秒增至10秒，根攻击名额不变。"
+        },
+        {
+          "name": "装填共鸣",
+          "description": "自然结束时若仍有未消费名额，下一次合法换弹时长乘0.8，只生效一次。"
+        }
+      ],
+      "root_attack_count": 6,
+      "output_bonus": 0.2,
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 0.0,
+      "mastery": {
+        "parameter": "root_attack_count",
+        "base": 6,
+        "per_rank": 2,
+        "max_rank": 2
+      }
+    },
+    {
+      "id": "special_drive_boost",
+      "name": "推进加速",
+      "topic": "机动探索",
+      "glyph": "drive_boost",
+      "description": "5秒内地面移动速度乘1.30，不改变冲刺、地形或关卡通行判定。",
+      "duration": 5.0,
+      "max_uses": 1,
+      "cooldown": 10,
+      "type": "special_skill",
+      "subtype": "drive_boost",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "design_only",
+      "mastery_description": "每阶延长1秒（5/6/7秒）。",
+      "evolutions": [
+        {
+          "name": "载荷调谐",
+          "description": "加速期间持械移动惩罚再乘0.6；保留速度总上限。"
+        },
+        {
+          "name": "续航联动",
+          "description": "加速期间随身灯耗电乘0.5，不补充电量。"
+        }
+      ],
+      "move_multiplier": 1.3,
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 1.0,
+      "mastery": {
+        "parameter": "duration",
+        "base": 5.0,
+        "per_rank": 1.0,
+        "max_rank": 2
+      }
+    },
+    {
+      "id": "special_cryo_pulse",
+      "name": "冷凝脉冲",
+      "topic": "机动探索",
+      "glyph": "cryo_pulse",
+      "description": "使当前房内可见的合格普通单位减速2.5秒，不造成伤害。",
+      "duration": 2.5,
+      "max_uses": 1,
+      "cooldown": 1.0,
+      "type": "special_skill",
+      "subtype": "cryo_pulse",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "active",
+      "mastery_description": "每阶延长0.5秒（2.5/3/3.5秒）。",
+      "evolutions": [
+        {
+          "name": "回波冷凝",
+          "description": "自然结束时给仍处于本次影响中的普通虚构单位1秒较弱冷凝（0.8倍率），不重选目标。"
+        },
+        {
+          "name": "稳态冷凝",
+          "description": "冷凝倍率由0.6改为0.5，仍与已有减速取较强者；首领规则不变。"
+        }
+      ],
+      "cooldown_after_upgrade": "max(base_cooldown, effective_duration + 1)",
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 0.5,
+      "mastery": {
+        "parameter": "duration",
+        "base": 2.5,
+        "per_rank": 0.5,
+        "max_rank": 2
+      }
+    },
+    {
+      "id": "special_phase_step",
+      "name": "相位闪步",
+      "topic": "机动探索",
+      "glyph": "phase_step",
+      "description": "一次短距游戏闪步，落点由现有房间和移动规则验证；不能穿越墙、门闸、虚空或楼层。",
+      "duration": 0.0,
+      "max_uses": 1,
+      "cooldown": 6,
+      "type": "special_skill",
+      "subtype": "phase_step",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "design_only",
+      "mastery_description": "落点恢复时间每阶减少0.1秒（0.6/0.5/0.4秒）。",
+      "evolutions": [
+        {
+          "name": "回声脚印",
+          "description": "一次施放允许在2秒内返回原合法锚点一次，取消后本次额度不返还。"
+        },
+        {
+          "name": "落点稳态",
+          "description": "完成合法闪步后获得1秒普通受击保护；不扩大通行权限。"
+        }
+      ],
+      "recovery_seconds": 0.6,
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 0.0,
+      "mastery": {
+        "parameter": "recovery_seconds",
+        "base": 0.6,
+        "per_rank": -0.1,
+        "max_rank": 2
+      }
+    },
+    {
+      "id": "special_echo_clone",
+      "name": "回声分身",
+      "topic": "机动探索",
+      "glyph": "echo_clone",
+      "description": "生成5秒非实体全息分身，接入普通数字敌人的游戏目标选择；无伤害、掉落或清房计数。",
+      "duration": 5.0,
+      "max_uses": 1,
+      "cooldown": 12,
+      "type": "special_skill",
+      "subtype": "echo_clone",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "design_only",
+      "mastery_description": "每阶延长1秒（5/6/7秒）。",
+      "evolutions": [
+        {
+          "name": "双重回声",
+          "description": "同次生成两个视觉分身，共用一个影响预算和一个计时器。"
+        },
+        {
+          "name": "换位回声",
+          "description": "分身存在时可再次按技能键请求同房合法换位一次；不是新增施放，不返还额度。"
+        }
+      ],
+      "echo_count": 1,
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 1.0,
+      "mastery": {
+        "parameter": "duration",
+        "base": 5.0,
+        "per_rank": 1.0,
+        "max_rank": 2
+      }
+    },
+    {
+      "id": "special_scan_beacon",
+      "name": "扫描信标",
+      "topic": "机动探索",
+      "glyph": "scan_beacon",
+      "description": "启动8秒临时扫描状态，视野距离增加6米并保留遮挡。",
+      "duration": 8.0,
+      "max_uses": 1,
+      "cooldown": 1.0,
+      "type": "special_skill",
+      "subtype": "scan_beacon",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "active",
+      "mastery_description": "每阶增加2秒（8/10/12秒）。",
+      "evolutions": [
+        {
+          "name": "读数回路",
+          "description": "扫描期间在已探索、合法可见范围标注实际未领取资源类别；不生成奖励。"
+        },
+        {
+          "name": "节能扫描",
+          "description": "扫描期间随身灯耗电乘0.5，不直接产生电池或额外电量。"
+        }
+      ],
+      "cooldown_after_upgrade": "max(base_cooldown, effective_duration + 1)",
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 2.0,
+      "mastery": {
+        "parameter": "duration",
+        "base": 8.0,
+        "per_rank": 2.0,
+        "max_rank": 2
+      }
+    }
+  ]
 }

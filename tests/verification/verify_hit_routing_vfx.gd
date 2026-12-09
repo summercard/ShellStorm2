@@ -122,6 +122,7 @@ func _ready() -> void:
 		_check_damage_flash_mesh_lifetime,
 		_check_projectile_explosion_routing,
 		_check_enchant_hits,
+		_check_target_enchant_hits,
 		_check_melee_routing,
 		_check_size_linearity,
 		_enemy_death_case_begin,
@@ -155,7 +156,7 @@ func _check_enchant_hits() -> void:
 	var cases := [{"fate_elements":{"fire":{}}}, {"fate_elements":{"ice":{}}},
 		{"fate_elements":{"poison":{}}}, {"chain_lightning":true}, {"bounce_count":1},
 		{"homing":true}, {"return_on_hit":true}, {}]
-	# Exercise both material pools, then reuse the metal effect below for single and ordinary hits.
+	# Shared prefab contract: all 21 pairs still work when the full surface attributes are sent.
 	for first in 7:
 		for second in range(first + 1, 7):
 			var behavior: Dictionary = cases[second].duplicate(true)
@@ -210,6 +211,109 @@ func _check_enchant_hits() -> void:
 			shot._retire()
 		_samples += 1
 	rounds.queue_free()
+
+
+func _check_target_enchant_hits() -> void:
+	var pool := _pool()
+	if pool == null:
+		_failures.append("目标受击附魔验证缺失 VfxPool")
+		return
+	var rounds := ProjectilePool3D.new()
+	add_child(rounds)
+	# 固定期望独立于正式 allowlist。保留项先跑，再复借测普通回退，防残留。
+	var cases: Array[Array] = [
+		["ice", {"fate_elements": {"ice": {}}}, [1], -1],
+		["fire", {"fate_elements": {"fire": {}}}, [], -1],
+		["poison", {"fate_elements": {"poison": {}}}, [2], -1],
+		["chain lightning", {"chain_lightning": true}, [], -1],
+		["homing", {"homing": true}, [5], -1],
+		["bounce", {"bounce_count": 1}, [], -1],
+		["return", {"return_on_hit": true}, [], -1],
+		["lightning element", {"fate_elements": {"lightning": {}}}, [], -1],
+		["fire + ice", {"fate_elements": {"fire": {}, "ice": {}}}, [1], -1],
+		["ice + poison", {"fate_elements": {"ice": {}, "poison": {}}}, [1, 2], -1],
+		["bounce + return", {"bounce_count": 1, "home_on_land": true}, [], -1],
+		["ricochet module + bounce", {"bounce_count": 1}, [], 8],
+		["ricochet module + fire + poison", {"fate_elements": {"fire": {}, "poison": {}}}, [2], 8],
+		["plain", {}, [], -1],
+	]
+	for kind in ["melee_chaser", NON_ZOMBIE_KIND]:
+		var hit_id := GOO_HIT_ID if kind == "melee_chaser" else METAL_ID
+		var other_id := METAL_ID if hit_id == GOO_HIT_ID else GOO_HIT_ID
+		var target := _spawn_enemy(kind)
+		for entry in cases:
+			pool.clear_kind(GOO_HIT_ID)
+			pool.clear_kind(METAL_ID)
+			target.max_hp = 1000
+			target.current_hp = 1000
+			var label := "%s / %s" % [kind, entry[0]]
+			var shot := rounds.acquire({"behavior": entry[1], "direction": Vector3.RIGHT,
+				"damage": 10, "visual_id": "mod_bullet_bounce" if entry[3] == 8 else "mod_bullet_standard",
+				"target_group": "verify_target_enchant_no_chain_targets"}, target.global_position)
+			shot._hit_target(target, {"normal": Vector3.LEFT})
+			_expect(target.current_hp == 990, "%s 必须保持实际伤害" % label)
+			_expect(pool.active_count(other_id) == 0, "%s 不应串到其它材质表现" % label)
+			_check_target_hit_visual(pool, hit_id, entry[2], entry[3], label)
+			if entry[0] == "fire":
+				_expect(pool.active_count(VfxPool3D.FX01_FATE_FIRE) == 1,
+					"取消命中面片不应影响持续燃烧特效")
+			shot.cancel()
+		pool.clear_kind(GOO_HIT_ID)
+		pool.clear_kind(METAL_ID)
+		target.free()
+
+	# 目标吸收、受击触发炮台也不应在同一落点补播已关闭的火焰动画。
+	var zombie := _spawn_enemy("melee_chaser")
+	zombie.elite_modifier_id = "Elite.BulletEater"
+	var absorbed := rounds.acquire({"behavior": {"chain_lightning": true}, "damage": 10}, Vector3.ZERO)
+	var hp := zombie.current_hp
+	absorbed._hit_target(zombie)
+	_expect(zombie.current_hp == hp, "吸收应保持原结算")
+	_check_target_hit_visual(pool, GOO_HIT_ID, [], -1, "absorbed lightning")
+	pool.clear_kind(GOO_HIT_ID)
+	zombie.elite_modifier_id = ""
+	var turret := rounds.acquire({"behavior": {"spawn_turret_on_land": true, "fate_elements": {"fire": {}}}}, Vector3.ZERO)
+	turret._hit_target(zombie)
+	_expect(turret._turret_active, "目标命中后应继续生成炮台")
+	_check_target_hit_visual(pool, GOO_HIT_ID, [], -1, "fire hit before turret")
+	_check_target_hit_visual(pool, METAL_ID, [], -1, "fire turret creation on target")
+	turret.cancel()
+	pool.clear_kind(GOO_HIT_ID)
+	pool.clear_kind(METAL_ID)
+	zombie.free()
+	_expect(rounds.get_snapshot().active == 0, "命中验证应归还所有子弹")
+	rounds.queue_free()
+
+
+func _check_target_hit_visual(pool: VfxPool3D, hit_id: String, rows: Array, module_row: int, label: String) -> void:
+	_samples += 1
+	var hits: Array = pool._active.get(hit_id, [])
+	_expect(hits.size() == 1, "%s 应借出唯一的 %s" % [label, hit_id])
+	if hits.size() != 1:
+		return
+	var effect := hits[0] as VfxEffectBase3D
+	var first := effect.get_node("EnchantImpact") as Sprite3D
+	var second := effect.get_node("SecondEnchantImpact") as Sprite3D
+	var module := effect.get_node("ModuleImpact") as Sprite3D
+	var actual_rows: Array[int] = []
+	for sprite in [first, second]:
+		if sprite.visible:
+			actual_rows.append(sprite.frame_coords.y)
+	_expect(actual_rows == rows and first.visible == (rows.size() > 0),
+		"%s 目标附魔图集行应为 %s，实际 %s" % [label, rows, actual_rows])
+	_expect((module.frame_coords.y if module.visible else -1) == module_row,
+		"%s 特殊弹种自身的命中动画不应被过滤" % label)
+	var count := rows.size() + int(module_row >= 0)
+	var visible_cubes := 0
+	var visible_streaks := 0
+	for i in 5:
+		visible_cubes += int(effect.get_node("Cube%d" % i).visible)
+	for i in 2:
+		visible_streaks += int(effect.get_node("Streak%d" % i).visible)
+	_expect(visible_cubes == (5 if count == 0 else maxi(1, 3 - count)) and visible_streaks == (2 if count == 0 else 0),
+		"%s 应按保留的动画数恢复普通反馈或保留材质碎屑" % label)
+	if count == 0:
+		_expect(is_equal_approx(effect.lifetime, 0.32), "%s 应恢复普通受击时长" % label)
 
 
 func _expect(condition: bool, message: String) -> void:

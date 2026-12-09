@@ -1,0 +1,3902 @@
+{
+  "schema": "shellstorm2.design.spawn_atlas.v1",
+  "level_id": "expedition_00",
+  "floor_index": 0,
+  "coordinate_frame": "L2_author_x_right_z_down",
+  "scope": "main_route_static_room_art_and_declared_encounters",
+  "floor_source": "art_source/design/whitebox/tower_zones/expedition_00/v001/data/floors/floor_00.json",
+  "floor_sha256": "593a2f74d82c0d3ecbe70e5a577072f38b1c96a9c7d022cfdd56f87315d540ae",
+  "box_sha256": {
+    "box_boss_arena": "1ac82089f3198d9ab7c4541cb9b8acbffe9b03e3184f59bbceb7687cbff7b8df",
+    "box_bridge_center": "d6ca0ebf57e9a9260d337398c253ee6715fb5a481a1a1e810d637a68f55459e1",
+    "box_corner_ambush": "7c1c2aa407edef5f4bc218c14b1891df36ac4660c036f3c6bdb5b2af387ea909",
+    "box_room_spread": "7abab17a65d3785029e375e79e78ff0c1c4bb595210a1d758ddf25ce0372b307",
+    "box_wall_arc": "92a2c55ebebc2d3969aa0032a6807e86ce1308ed0d333e8e855abccd80cee29b"
+  },
+  "capture_manifest_digest": "d2f8f6d09afe8e453e2b83a3e6b284fd8ad66a1aef95f4f73810d8d779e00425",
+  "rooms": [
+    {
+      "key": "entry",
+      "name": "入口安全屋",
+      "room_id": "f00_entry",
+      "content_type": "SAFE_ROOM",
+      "mode": "none",
+      "template_id": "safe_15x15",
+      "template_variant": "",
+      "size_m": [
+        15.0,
+        15.0
+      ],
+      "ports": [
+        {
+          "port_id": "A",
+          "target": "",
+          "position_m": [
+            -7.5,
+            0.0
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "port_id": "B",
+          "target": "room_01",
+          "position_m": [
+            0.0,
+            7.5
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ]
+        }
+      ],
+      "boxes": [],
+      "stages": [],
+      "trigger": null,
+      "encounter": {},
+      "boss_reinforcement": {},
+      "strong_variant": {
+        "enabled": false,
+        "chance": 0.0,
+        "suppressed": false
+      },
+      "topdown": "entry_topdown.png",
+      "image": "entry_spawn.jpg",
+      "image_sha256": "be273d4d90549c595b830e9b2f2b9b1fbdcfc1eac8a3aba648e5e646e1ef0cb2"
+    },
+    {
+      "key": "room_01",
+      "name": "数据连廊01",
+      "room_id": "f00_room_01",
+      "content_type": "COMBAT",
+      "mode": "preplaced",
+      "template_id": "corridor_45x40",
+      "template_variant": "rect",
+      "size_m": [
+        45.0,
+        40.0
+      ],
+      "ports": [
+        {
+          "port_id": "A",
+          "target": "entry",
+          "position_m": [
+            -22.5,
+            -12.5
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "port_id": "B",
+          "target": "room_02",
+          "position_m": [
+            15.0,
+            20.0
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "port_id": "C",
+          "target": "",
+          "position_m": [
+            -15.0,
+            -20.0
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "port_id": "D",
+          "target": "",
+          "position_m": [
+            15.0,
+            -20.0
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ]
+        }
+      ],
+      "boxes": [
+        {
+          "i": 0,
+          "box_id": "box_corner_ambush",
+          "c": [
+            -10.0,
+            -12.5
+          ],
+          "s": [
+            3.0,
+            3.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "crt_lasher",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": false,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            1,
+            1
+          ]
+        },
+        {
+          "i": 1,
+          "box_id": "box_corner_ambush",
+          "c": [
+            0.0,
+            -12.5
+          ],
+          "s": [
+            3.0,
+            3.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "crt_lasher",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": false,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            1,
+            1
+          ]
+        },
+        {
+          "i": 2,
+          "box_id": "box_corner_ambush",
+          "c": [
+            15.0,
+            -2.5
+          ],
+          "s": [
+            3.0,
+            3.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "crt_lasher",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": false,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            1,
+            1
+          ]
+        },
+        {
+          "i": 3,
+          "box_id": "box_corner_ambush",
+          "c": [
+            15.0,
+            12.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "crt_lasher",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": false,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            1,
+            1
+          ]
+        },
+        {
+          "i": 4,
+          "box_id": "box_corner_ambush",
+          "c": [
+            15.0,
+            -12.5
+          ],
+          "s": [
+            3.0,
+            3.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 5,
+          "box_id": "box_corner_ambush",
+          "c": [
+            -5.0,
+            -2.5
+          ],
+          "s": [
+            3.0,
+            3.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 6,
+          "box_id": "box_corner_ambush",
+          "c": [
+            -5.0,
+            7.5
+          ],
+          "s": [
+            3.0,
+            3.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        }
+      ],
+      "stages": [
+        {
+          "i": 1,
+          "boxes": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "parts": [
+            {
+              "t": "crt_lasher",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": false,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_lasher",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": false,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_lasher",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": false,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_lasher",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": false,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            13,
+            13
+          ]
+        }
+      ],
+      "trigger": null,
+      "encounter": {
+        "intermission_sec": 0.0,
+        "spawn_mode": "preplaced",
+        "min_player_distance_m": 6.0,
+        "monster_ai": {
+          "crt_wake_link_radius_m": 12.0,
+          "alert_share_radius_m": 12.0
+        }
+      },
+      "boss_reinforcement": {},
+      "strong_variant": {
+        "enabled": false,
+        "chance": 0.0,
+        "suppressed": false
+      },
+      "topdown": "room_01_topdown.png",
+      "image": "room_01_spawn.jpg",
+      "image_sha256": "87b438587b3f2fb4542a826031f003d215fe8af408c69a1dfcf820401857ae91"
+    },
+    {
+      "key": "room_02",
+      "name": "数据库房间01",
+      "room_id": "f00_room_02",
+      "content_type": "SCAVENGE",
+      "mode": "preplaced",
+      "template_id": "db_70x50",
+      "template_variant": "db_01",
+      "size_m": [
+        40.0,
+        30.0
+      ],
+      "ports": [
+        {
+          "port_id": "A",
+          "target": "room_01",
+          "position_m": [
+            -20.0,
+            -2.5
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "port_id": "B",
+          "target": "room_03",
+          "position_m": [
+            20.0,
+            -2.5
+          ],
+          "outward": [
+            1.0,
+            0.0
+          ]
+        }
+      ],
+      "boxes": [
+        {
+          "i": 0,
+          "box_id": "box_room_spread",
+          "c": [
+            -12.5,
+            -2.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "exploder",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 1,
+          "box_id": "box_room_spread",
+          "c": [
+            12.5,
+            -2.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "exploder",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 2,
+          "box_id": "box_wall_arc",
+          "c": [
+            2.5,
+            2.5
+          ],
+          "s": [
+            4.0,
+            2.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "crt_shooter",
+              "n": 1,
+              "hi": 2,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            1,
+            2
+          ]
+        },
+        {
+          "i": 3,
+          "box_id": "box_corner_ambush",
+          "c": [
+            -2.5,
+            -2.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            1,
+            1
+          ]
+        },
+        {
+          "i": 4,
+          "box_id": "box_corner_ambush",
+          "c": [
+            -7.5,
+            7.5
+          ],
+          "s": [
+            3.0,
+            3.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            2,
+            2
+          ]
+        },
+        {
+          "i": 5,
+          "box_id": "box_corner_ambush",
+          "c": [
+            2.5,
+            -7.5
+          ],
+          "s": [
+            3.0,
+            3.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            2,
+            2
+          ]
+        },
+        {
+          "i": 6,
+          "box_id": "box_corner_ambush",
+          "c": [
+            7.5,
+            7.5
+          ],
+          "s": [
+            3.0,
+            3.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            2,
+            2
+          ]
+        }
+      ],
+      "stages": [
+        {
+          "i": 1,
+          "boxes": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "exploder",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "exploder",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_shooter",
+              "n": 1,
+              "hi": 2,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            14,
+            15
+          ]
+        }
+      ],
+      "trigger": null,
+      "encounter": {
+        "intermission_sec": 0.0,
+        "spawn_mode": "preplaced",
+        "min_player_distance_m": 6.0
+      },
+      "boss_reinforcement": {},
+      "strong_variant": {
+        "enabled": false,
+        "chance": 0.0,
+        "suppressed": false
+      },
+      "topdown": "room_02_topdown.png",
+      "image": "room_02_spawn.jpg",
+      "image_sha256": "a70b32065dff178e8e11b4cdeba6d9dde2cc627847caf96130f5a30e36f98ed1"
+    },
+    {
+      "key": "room_03",
+      "name": "办公室01",
+      "room_id": "f00_room_03",
+      "content_type": "COMBAT",
+      "mode": "preplaced",
+      "template_id": "office_60x70",
+      "template_variant": "",
+      "size_m": [
+        30.0,
+        40.0
+      ],
+      "ports": [
+        {
+          "port_id": "A",
+          "target": "room_02",
+          "position_m": [
+            -15.0,
+            -2.5
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "port_id": "B",
+          "target": "room_04",
+          "position_m": [
+            15.0,
+            -2.5
+          ],
+          "outward": [
+            1.0,
+            0.0
+          ]
+        }
+      ],
+      "boxes": [
+        {
+          "i": 0,
+          "box_id": "box_room_spread",
+          "c": [
+            2.5,
+            -12.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 1,
+          "box_id": "box_room_spread",
+          "c": [
+            2.5,
+            2.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "crt_orb",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            1,
+            1
+          ]
+        },
+        {
+          "i": 2,
+          "box_id": "box_room_spread",
+          "c": [
+            2.5,
+            12.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 5,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            5,
+            5
+          ]
+        }
+      ],
+      "stages": [
+        {
+          "i": 1,
+          "boxes": [
+            0,
+            1,
+            2
+          ],
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_orb",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 5,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            9,
+            9
+          ]
+        }
+      ],
+      "trigger": null,
+      "encounter": {
+        "intermission_sec": 0.0,
+        "spawn_mode": "preplaced",
+        "min_player_distance_m": 6.0
+      },
+      "boss_reinforcement": {},
+      "strong_variant": {
+        "enabled": false,
+        "chance": 0.0,
+        "suppressed": false
+      },
+      "topdown": "room_03_topdown.png",
+      "image": "room_03_spawn.jpg",
+      "image_sha256": "db268f201c7d82509d291d424d1cb57309a351d8413da33c1c2350c1cbf07c19"
+    },
+    {
+      "key": "room_04",
+      "name": "U形走廊",
+      "room_id": "f00_room_04",
+      "content_type": "COMBAT",
+      "mode": "preplaced",
+      "template_id": "corridor_45x40",
+      "template_variant": "u_turn",
+      "size_m": [
+        45.0,
+        40.0
+      ],
+      "ports": [
+        {
+          "port_id": "A",
+          "target": "room_03",
+          "position_m": [
+            -22.5,
+            -12.5
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "port_id": "B",
+          "target": "room_05",
+          "position_m": [
+            15.0,
+            20.0
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "port_id": "C",
+          "target": "",
+          "position_m": [
+            -15.0,
+            -20.0
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "port_id": "D",
+          "target": "",
+          "position_m": [
+            15.0,
+            -20.0
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ]
+        }
+      ],
+      "boxes": [
+        {
+          "i": 0,
+          "box_id": "box_corner_ambush",
+          "c": [
+            0.0,
+            -12.5
+          ],
+          "s": [
+            3.0,
+            3.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "crt_shooter",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": false,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            1,
+            1
+          ]
+        },
+        {
+          "i": 1,
+          "box_id": "box_corner_ambush",
+          "c": [
+            10.0,
+            -2.5
+          ],
+          "s": [
+            3.0,
+            3.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "crt_shooter",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": false,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            1,
+            1
+          ]
+        },
+        {
+          "i": 2,
+          "box_id": "box_corner_ambush",
+          "c": [
+            10.0,
+            2.5
+          ],
+          "s": [
+            3.0,
+            3.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "crt_shooter",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": false,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            1,
+            1
+          ]
+        },
+        {
+          "i": 3,
+          "box_id": "box_room_spread",
+          "c": [
+            -10.0,
+            -12.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 4,
+          "box_id": "box_room_spread",
+          "c": [
+            15.0,
+            -7.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 5,
+          "box_id": "box_room_spread",
+          "c": [
+            15.0,
+            12.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 6,
+          "box_id": "box_corner_ambush",
+          "c": [
+            -5.0,
+            -12.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "exploder",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            2,
+            2
+          ]
+        },
+        {
+          "i": 7,
+          "box_id": "box_corner_ambush",
+          "c": [
+            10.0,
+            12.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "fat_zombie03",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            1,
+            1
+          ]
+        }
+      ],
+      "stages": [
+        {
+          "i": 1,
+          "boxes": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "parts": [
+            {
+              "t": "crt_shooter",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": false,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_shooter",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": false,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_shooter",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": false,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "exploder",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "fat_zombie03",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            15,
+            15
+          ]
+        }
+      ],
+      "trigger": null,
+      "encounter": {
+        "intermission_sec": 0.0,
+        "spawn_mode": "preplaced",
+        "min_player_distance_m": 6.0
+      },
+      "boss_reinforcement": {},
+      "strong_variant": {
+        "enabled": false,
+        "chance": 0.0,
+        "suppressed": false
+      },
+      "topdown": "room_04_topdown.png",
+      "image": "room_04_spawn.jpg",
+      "image_sha256": "19cf6e91d51ebb9a8e249bf8fea511885bacba53cee7ea33c56226a52b4057df"
+    },
+    {
+      "key": "room_05",
+      "name": "通道桥",
+      "room_id": "f00_room_05",
+      "content_type": "COMBAT",
+      "mode": "preplaced",
+      "template_id": "bridge_60x50",
+      "template_variant": "",
+      "size_m": [
+        30.0,
+        60.0
+      ],
+      "ports": [
+        {
+          "port_id": "A",
+          "target": "room_04",
+          "position_m": [
+            -2.5,
+            -30.0
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "port_id": "B",
+          "target": "room_06",
+          "position_m": [
+            -2.5,
+            30.0
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ]
+        }
+      ],
+      "boxes": [
+        {
+          "i": 0,
+          "box_id": "box_room_spread",
+          "c": [
+            -7.5,
+            -17.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 1,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "exploder",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 1.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            4,
+            4
+          ]
+        },
+        {
+          "i": 1,
+          "box_id": "box_corner_ambush",
+          "c": [
+            7.5,
+            -17.5
+          ],
+          "s": [
+            3.0,
+            3.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            2,
+            2
+          ]
+        },
+        {
+          "i": 2,
+          "box_id": "box_corner_ambush",
+          "c": [
+            -7.5,
+            17.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 2,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.5,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            4,
+            4
+          ]
+        },
+        {
+          "i": 3,
+          "box_id": "box_room_spread",
+          "c": [
+            7.5,
+            17.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 2,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 4,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "exploder",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 1.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            5,
+            5
+          ]
+        },
+        {
+          "i": 4,
+          "box_id": "box_bridge_center",
+          "c": [
+            2.5,
+            -17.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "crt_lasher",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_orb",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 5,
+          "box_id": "box_bridge_center",
+          "c": [
+            -2.5,
+            -12.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "crt_lasher",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_shooter",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 6,
+          "box_id": "box_bridge_center",
+          "c": [
+            2.5,
+            -7.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "crt_lasher",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_orb",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 7,
+          "box_id": "box_bridge_center",
+          "c": [
+            -2.5,
+            -2.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "crt_lasher",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_shooter",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 8,
+          "box_id": "box_bridge_center",
+          "c": [
+            2.5,
+            2.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "crt_lasher",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_orb",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 9,
+          "box_id": "box_bridge_center",
+          "c": [
+            -2.5,
+            7.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "crt_lasher",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_shooter",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 10,
+          "box_id": "box_bridge_center",
+          "c": [
+            2.5,
+            12.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "crt_lasher",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_orb",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 11,
+          "box_id": "box_bridge_center",
+          "c": [
+            -2.5,
+            17.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "crt_lasher",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_shooter",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        }
+      ],
+      "stages": [
+        {
+          "i": 1,
+          "boxes": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "exploder",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 1.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.5,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 4,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "exploder",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 1.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_lasher",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_orb",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_lasher",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_shooter",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_lasher",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_orb",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_lasher",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_shooter",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_lasher",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_orb",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_lasher",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_shooter",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_lasher",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_orb",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_lasher",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_shooter",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            39,
+            39
+          ]
+        }
+      ],
+      "trigger": null,
+      "encounter": {
+        "intermission_sec": 0.0,
+        "spawn_mode": "preplaced",
+        "min_player_distance_m": 6.0
+      },
+      "boss_reinforcement": {},
+      "strong_variant": {
+        "enabled": false,
+        "chance": 0.0,
+        "suppressed": false
+      },
+      "topdown": "room_05_topdown.png",
+      "image": "room_05_spawn.jpg",
+      "image_sha256": "8c4d418dd08a3c525dfed3273b6c433016b9327d54b04e3eaaac699d3a0b6e9f"
+    },
+    {
+      "key": "room_06",
+      "name": "数据库房间02",
+      "room_id": "f00_room_06",
+      "content_type": "SCAVENGE",
+      "mode": "preplaced",
+      "template_id": "db_70x50",
+      "template_variant": "db_02",
+      "size_m": [
+        40.0,
+        30.0
+      ],
+      "ports": [
+        {
+          "port_id": "A",
+          "target": "room_05",
+          "position_m": [
+            -20.0,
+            -2.5
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "port_id": "B",
+          "target": "room_07",
+          "position_m": [
+            20.0,
+            -2.5
+          ],
+          "outward": [
+            1.0,
+            0.0
+          ]
+        }
+      ],
+      "boxes": [
+        {
+          "i": 0,
+          "box_id": "box_room_spread",
+          "c": [
+            -12.5,
+            -2.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "crt_orb",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_shooter",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "interferer_a / interferer_b / interferer_c",
+              "n": 1,
+              "hi": null,
+              "type_pool": [
+                "interferer_a",
+                "interferer_b",
+                "interferer_c"
+              ],
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            4,
+            4
+          ]
+        },
+        {
+          "i": 1,
+          "box_id": "box_room_spread",
+          "c": [
+            12.5,
+            -2.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "crt_orb",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "interferer_a / interferer_b / interferer_c",
+              "n": 1,
+              "hi": null,
+              "type_pool": [
+                "interferer_a",
+                "interferer_b",
+                "interferer_c"
+              ],
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            4,
+            4
+          ]
+        },
+        {
+          "i": 2,
+          "box_id": "box_room_spread",
+          "c": [
+            2.5,
+            7.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "crt_shooter",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "interferer_a / interferer_b / interferer_c",
+              "n": 1,
+              "hi": null,
+              "type_pool": [
+                "interferer_a",
+                "interferer_b",
+                "interferer_c"
+              ],
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            4,
+            4
+          ]
+        }
+      ],
+      "stages": [
+        {
+          "i": 1,
+          "boxes": [
+            0,
+            1,
+            2
+          ],
+          "parts": [
+            {
+              "t": "crt_orb",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_shooter",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "interferer_a / interferer_b / interferer_c",
+              "n": 1,
+              "hi": null,
+              "type_pool": [
+                "interferer_a",
+                "interferer_b",
+                "interferer_c"
+              ],
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_orb",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "interferer_a / interferer_b / interferer_c",
+              "n": 1,
+              "hi": null,
+              "type_pool": [
+                "interferer_a",
+                "interferer_b",
+                "interferer_c"
+              ],
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "crt_shooter",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "interferer_a / interferer_b / interferer_c",
+              "n": 1,
+              "hi": null,
+              "type_pool": [
+                "interferer_a",
+                "interferer_b",
+                "interferer_c"
+              ],
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            12,
+            12
+          ]
+        }
+      ],
+      "trigger": null,
+      "encounter": {
+        "intermission_sec": 0.0,
+        "spawn_mode": "preplaced",
+        "min_player_distance_m": 6.0
+      },
+      "boss_reinforcement": {},
+      "strong_variant": {
+        "enabled": false,
+        "chance": 0.0,
+        "suppressed": false
+      },
+      "topdown": "room_06_topdown.png",
+      "image": "room_06_spawn.jpg",
+      "image_sha256": "1969287824d7304f020eef3f485ad08310e4b9e5a2405f10aec5a757b2a6b4b8"
+    },
+    {
+      "key": "room_07",
+      "name": "标准房间",
+      "room_id": "f00_room_07",
+      "content_type": "STORAGE",
+      "mode": "preplaced",
+      "template_id": "std_25x25",
+      "template_variant": "",
+      "size_m": [
+        25.0,
+        25.0
+      ],
+      "ports": [
+        {
+          "port_id": "A",
+          "target": "room_06",
+          "position_m": [
+            -12.5,
+            0.0
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "port_id": "B",
+          "target": "room_08",
+          "position_m": [
+            12.5,
+            0.0
+          ],
+          "outward": [
+            1.0,
+            0.0
+          ]
+        }
+      ],
+      "boxes": [
+        {
+          "i": 0,
+          "box_id": "box_room_spread",
+          "c": [
+            -5.0,
+            -5.0
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": 3,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            4
+          ]
+        },
+        {
+          "i": 1,
+          "box_id": "box_room_spread",
+          "c": [
+            5.0,
+            5.0
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": 3,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            4
+          ]
+        },
+        {
+          "i": 2,
+          "box_id": "box_room_spread",
+          "c": [
+            0.0,
+            0.0
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": 4,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "interferer_a / interferer_b / interferer_c",
+              "n": 1,
+              "hi": null,
+              "type_pool": [
+                "interferer_a",
+                "interferer_b",
+                "interferer_c"
+              ],
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            5,
+            6
+          ]
+        }
+      ],
+      "stages": [
+        {
+          "i": 1,
+          "boxes": [
+            0,
+            1,
+            2
+          ],
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": 3,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": 3,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": 4,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "interferer_a / interferer_b / interferer_c",
+              "n": 1,
+              "hi": null,
+              "type_pool": [
+                "interferer_a",
+                "interferer_b",
+                "interferer_c"
+              ],
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            11,
+            14
+          ]
+        }
+      ],
+      "trigger": null,
+      "encounter": {
+        "intermission_sec": 0.0,
+        "spawn_mode": "preplaced",
+        "min_player_distance_m": 6.0
+      },
+      "boss_reinforcement": {},
+      "strong_variant": {
+        "enabled": false,
+        "chance": 0.0,
+        "suppressed": false
+      },
+      "topdown": "room_07_topdown.png",
+      "image": "room_07_spawn.jpg",
+      "image_sha256": "05a8f6f5874cd6e4734226a8c1112bba7ef0439bfab02b97c72a38f25fc531a0"
+    },
+    {
+      "key": "room_08",
+      "name": "L形走廊",
+      "room_id": "f00_room_08",
+      "content_type": "COMBAT",
+      "mode": "preplaced",
+      "template_id": "corridor_45x40",
+      "template_variant": "l_turn",
+      "size_m": [
+        45.0,
+        40.0
+      ],
+      "ports": [
+        {
+          "port_id": "A",
+          "target": "room_07",
+          "position_m": [
+            -22.5,
+            -12.5
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "port_id": "B",
+          "target": "room_09",
+          "position_m": [
+            15.0,
+            20.0
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "port_id": "C",
+          "target": "",
+          "position_m": [
+            -15.0,
+            -20.0
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "port_id": "D",
+          "target": "",
+          "position_m": [
+            15.0,
+            -20.0
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ]
+        }
+      ],
+      "boxes": [
+        {
+          "i": 0,
+          "box_id": "box_room_spread",
+          "c": [
+            -10.0,
+            -7.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            5,
+            5
+          ]
+        },
+        {
+          "i": 1,
+          "box_id": "box_room_spread",
+          "c": [
+            10.0,
+            -7.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            5,
+            5
+          ]
+        },
+        {
+          "i": 2,
+          "box_id": "box_room_spread",
+          "c": [
+            10.0,
+            7.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            5,
+            5
+          ]
+        },
+        {
+          "i": 3,
+          "box_id": "box_room_spread",
+          "c": [
+            0.0,
+            -12.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            5,
+            5
+          ]
+        },
+        {
+          "i": 4,
+          "box_id": "box_corner_ambush",
+          "c": [
+            0.0,
+            7.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "exploder",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            2,
+            2
+          ]
+        },
+        {
+          "i": 5,
+          "box_id": "box_corner_ambush",
+          "c": [
+            -10.0,
+            7.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "exploder",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            2,
+            2
+          ]
+        }
+      ],
+      "stages": [
+        {
+          "i": 1,
+          "boxes": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "exploder",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "exploder",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            24,
+            24
+          ]
+        }
+      ],
+      "trigger": null,
+      "encounter": {
+        "intermission_sec": 0.0,
+        "spawn_mode": "preplaced",
+        "min_player_distance_m": 6.0
+      },
+      "boss_reinforcement": {},
+      "strong_variant": {
+        "enabled": false,
+        "chance": 0.0,
+        "suppressed": false
+      },
+      "topdown": "room_08_topdown.png",
+      "image": "room_08_spawn.jpg",
+      "image_sha256": "c4201d34bda2e95b2c49a20c404b0120bf0945779935f76ffa328dacd6f091cc"
+    },
+    {
+      "key": "room_09",
+      "name": "事件房",
+      "room_id": "f00_room_09",
+      "content_type": "EVENT",
+      "mode": "preplaced",
+      "template_id": "office_60x70",
+      "template_variant": "",
+      "size_m": [
+        30.0,
+        40.0
+      ],
+      "ports": [
+        {
+          "port_id": "A",
+          "target": "room_08",
+          "position_m": [
+            -15.0,
+            -2.5
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "port_id": "B",
+          "target": "room_10",
+          "position_m": [
+            15.0,
+            -2.5
+          ],
+          "outward": [
+            1.0,
+            0.0
+          ]
+        }
+      ],
+      "boxes": [
+        {
+          "i": 0,
+          "box_id": "box_room_spread",
+          "c": [
+            -7.5,
+            -12.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 1,
+          "box_id": "box_room_spread",
+          "c": [
+            2.5,
+            2.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 2,
+          "box_id": "box_room_spread",
+          "c": [
+            7.5,
+            12.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        }
+      ],
+      "stages": [
+        {
+          "i": 1,
+          "boxes": [
+            0,
+            1,
+            2
+          ],
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            9,
+            9
+          ]
+        }
+      ],
+      "trigger": null,
+      "encounter": {
+        "intermission_sec": 0.0,
+        "spawn_mode": "preplaced",
+        "min_player_distance_m": 6.0,
+        "requires_event_resolution": false
+      },
+      "boss_reinforcement": {},
+      "strong_variant": {
+        "enabled": false,
+        "chance": 0.0,
+        "suppressed": false
+      },
+      "topdown": "room_09_topdown.png",
+      "image": "room_09_spawn.jpg",
+      "image_sha256": "fec9d277669dcfff24c6b286385fcbee6540a61a2c1e6fc3e9761c82e4d54018"
+    },
+    {
+      "key": "room_10",
+      "name": "终端前厅",
+      "room_id": "f00_room_10",
+      "content_type": "SCAVENGE",
+      "mode": "preplaced",
+      "template_id": "db_70x50",
+      "template_variant": "db_01",
+      "size_m": [
+        40.0,
+        30.0
+      ],
+      "ports": [
+        {
+          "port_id": "A",
+          "target": "room_09",
+          "position_m": [
+            -20.0,
+            -2.5
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "port_id": "B",
+          "target": "boss",
+          "position_m": [
+            12.5,
+            -15.0
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ]
+        }
+      ],
+      "boxes": [
+        {
+          "i": 0,
+          "box_id": "box_room_spread",
+          "c": [
+            -12.5,
+            -2.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            2,
+            2
+          ]
+        },
+        {
+          "i": 1,
+          "box_id": "box_room_spread",
+          "c": [
+            12.5,
+            -2.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            2,
+            2
+          ]
+        },
+        {
+          "i": 2,
+          "box_id": "box_room_spread",
+          "c": [
+            2.5,
+            2.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            2,
+            2
+          ]
+        },
+        {
+          "i": 3,
+          "box_id": "box_corner_ambush",
+          "c": [
+            -7.5,
+            7.5
+          ],
+          "s": [
+            3.0,
+            3.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "fat_zombie03_strong",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            1,
+            1
+          ]
+        },
+        {
+          "i": 4,
+          "box_id": "box_corner_ambush",
+          "c": [
+            7.5,
+            7.5
+          ],
+          "s": [
+            3.0,
+            3.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "fat_zombie03_strong",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            1,
+            1
+          ]
+        },
+        {
+          "i": 5,
+          "box_id": "box_corner_ambush",
+          "c": [
+            -7.5,
+            -7.5
+          ],
+          "s": [
+            3.0,
+            3.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "interferer_a / interferer_b / interferer_c",
+              "n": 1,
+              "hi": null,
+              "type_pool": [
+                "interferer_a",
+                "interferer_b",
+                "interferer_c"
+              ],
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            1,
+            1
+          ]
+        },
+        {
+          "i": 6,
+          "box_id": "box_corner_ambush",
+          "c": [
+            7.5,
+            -7.5
+          ],
+          "s": [
+            3.0,
+            3.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "interferer_a / interferer_b / interferer_c",
+              "n": 1,
+              "hi": null,
+              "type_pool": [
+                "interferer_a",
+                "interferer_b",
+                "interferer_c"
+              ],
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            1,
+            1
+          ]
+        }
+      ],
+      "stages": [
+        {
+          "i": 1,
+          "boxes": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "fat_zombie03_strong",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "fat_zombie03_strong",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "interferer_a / interferer_b / interferer_c",
+              "n": 1,
+              "hi": null,
+              "type_pool": [
+                "interferer_a",
+                "interferer_b",
+                "interferer_c"
+              ],
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "interferer_a / interferer_b / interferer_c",
+              "n": 1,
+              "hi": null,
+              "type_pool": [
+                "interferer_a",
+                "interferer_b",
+                "interferer_c"
+              ],
+              "delay_sec": 0.0,
+              "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            10,
+            10
+          ]
+        }
+      ],
+      "trigger": null,
+      "encounter": {
+        "intermission_sec": 0.0,
+        "spawn_mode": "preplaced",
+        "min_player_distance_m": 6.0
+      },
+      "boss_reinforcement": {},
+      "strong_variant": {
+        "enabled": false,
+        "chance": 0.0,
+        "suppressed": false
+      },
+      "topdown": "room_10_topdown.png",
+      "image": "room_10_spawn.jpg",
+      "image_sha256": "42d3c85138d15421b61989b7deaac29d6b8162b2b0d48bcbd3422bd5c09d92bc"
+    },
+    {
+      "key": "boss",
+      "name": "首领·深井竞技场",
+      "room_id": "f00_boss",
+      "content_type": "BOSS",
+      "mode": "boss",
+      "template_id": "boss_deep_shaft_80x100",
+      "template_variant": "",
+      "size_m": [
+        80.0,
+        100.0
+      ],
+      "ports": [
+        {
+          "port_id": "P1",
+          "target": "room_10",
+          "position_m": [
+            0.0,
+            50.0
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ],
+          "height_m": 12.0,
+          "door_width_m": 2.2,
+          "door_axis": "x",
+          "door_line_m": 50.0,
+          "door_center_m": 0.0
+        },
+        {
+          "port_id": "P2",
+          "target": "extraction",
+          "position_m": [
+            40.0,
+            -22.5
+          ],
+          "outward": [
+            1.0,
+            0.0
+          ],
+          "height_m": 0.0,
+          "door_width_m": 2.2,
+          "door_axis": "z",
+          "door_line_m": 40.0,
+          "door_center_m": -22.5
+        },
+        {
+          "port_id": "P3",
+          "target": "",
+          "position_m": [
+            -40.0,
+            -22.5
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ],
+          "height_m": 0.0,
+          "door_width_m": 2.2,
+          "door_axis": "z",
+          "door_line_m": -40.0,
+          "door_center_m": -22.5
+        }
+      ],
+      "boxes": [
+        {
+          "i": 0,
+          "box_id": "box_boss_arena",
+          "c": [
+            0.0,
+            -22.5
+          ],
+          "s": [
+            8.0,
+            8.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "boss",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            1,
+            1
+          ]
+        }
+      ],
+      "stages": [
+        {
+          "i": 1,
+          "boxes": [
+            0
+          ],
+          "parts": [
+            {
+              "t": "boss",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            1,
+            1
+          ]
+        }
+      ],
+      "trigger": null,
+      "encounter": {},
+      "boss_reinforcement": {
+        "enabled": true,
+        "boss_spawn_local_m": [
+          0,
+          -22.5
+        ],
+        "activation_delay_sec": 12.0,
+        "spawn_rows": [
+          {
+            "side": "west",
+            "x_m": -10,
+            "z_m": [
+              -32.5,
+              -27.5,
+              -22.5,
+              -17.5,
+              -12.5
+            ],
+            "height_m": 3.0
+          },
+          {
+            "side": "east",
+            "x_m": 10,
+            "z_m": [
+              -32.5,
+              -27.5,
+              -22.5,
+              -17.5,
+              -12.5
+            ],
+            "height_m": 3.0
+          }
+        ],
+        "enemy_request_type": "ambush",
+        "initial_count": 3,
+        "count_step": 0,
+        "max_count_per_round": 3,
+        "initial_interval_sec": 9.0,
+        "interval_step_sec": 0.0,
+        "min_interval_sec": 9.0,
+        "max_reinforcement_alive": 6,
+        "launch_speed_mps": 8.5,
+        "launch_duration_sec": 0.38
+      },
+      "strong_variant": {
+        "enabled": false,
+        "chance": 0.0,
+        "suppressed": false
+      },
+      "topdown": "boss_topdown.png",
+      "image": "boss_spawn.jpg",
+      "image_sha256": "39cd37d96410b16ef9153346a3428d86adc68133d61d86e8f9c3047b8ed521b2"
+    },
+    {
+      "key": "extraction",
+      "name": "撤离屋",
+      "room_id": "f00_extraction",
+      "content_type": "EXTRACTION_ROOM",
+      "mode": "none",
+      "template_id": "extraction_25x25",
+      "template_variant": "",
+      "size_m": [
+        25.0,
+        25.0
+      ],
+      "ports": [
+        {
+          "port_id": "P1",
+          "target": "boss",
+          "position_m": [
+            -12.5,
+            0.0
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ],
+          "height_m": 0.0,
+          "door_width_m": 2.2,
+          "door_axis": "z",
+          "door_line_m": -12.5,
+          "door_center_m": 0.0
+        }
+      ],
+      "boxes": [],
+      "stages": [],
+      "trigger": null,
+      "encounter": {},
+      "boss_reinforcement": {},
+      "strong_variant": {
+        "enabled": false,
+        "chance": 0.0,
+        "suppressed": false
+      },
+      "topdown": "extraction_topdown.png",
+      "image": "extraction_spawn.jpg",
+      "image_sha256": "092b404d455b6c892e70fea95781c3bd508f1f8ec91b231b78e90935d5d14840"
+    }
+  ],
+  "level_context": {
+    "layout_level_id": "expedition_01",
+    "entry_scene": "scenes/ExpeditionLevel00_3D.tscn",
+    "scene_flags": {
+      "expedition_run_id": "expedition_00",
+      "run_seed_override": 77032875,
+      "require_entry_reachable_spawns": true,
+      "expedition_non_boss_combat_enabled": true,
+      "expedition_secret_combat_enabled": false,
+      "expedition_extraction_defense_enabled": false,
+      "room_ceiling_light_only": true,
+      "main_story_profile": "boss_test"
+    },
+    "monster_rules_source": "art_source/design/whitebox/tower_zones/expedition_00/v001/data/level_plan.json",
+    "monster_stats": {
+      "boss": {
+        "hp": 8000
+      },
+      "crt_lasher": {
+        "hp": 129,
+        "damage": 23,
+        "speed": 3.2
+      },
+      "crt_orb": {
+        "hp": 257,
+        "damage": 46,
+        "speed": 1.75
+      },
+      "crt_shooter": {
+        "hp": 195,
+        "damage": 39,
+        "speed": 2.25
+      },
+      "exploder": {
+        "hp": 164,
+        "damage": 39,
+        "speed": 8.06
+      },
+      "fat_zombie03": {
+        "hp": 198,
+        "damage": 35,
+        "speed": 1.5
+      },
+      "fat_zombie03_strong": {
+        "hp": 792,
+        "damage": 70,
+        "speed": 1.5
+      },
+      "interferer_a": {
+        "hp": 83,
+        "damage": 10,
+        "speed": 1.65
+      },
+      "interferer_b": {
+        "hp": 83,
+        "damage": 10,
+        "speed": 1.65
+      },
+      "interferer_c": {
+        "hp": 83,
+        "damage": 10,
+        "speed": 1.65
+      },
+      "melee_chaser": {
+        "hp": 99,
+        "damage": 18,
+        "speed": 2.45
+      },
+      "ranged_caster": {
+        "hp": 150,
+        "damage": 30
+      }
+    },
+    "monster_stats_derived_from": {
+      "fat_zombie03_strong": "fat_zombie03"
+    },
+    "mimic_chance_by_room": {
+      "room_01": 0.0,
+      "room_02": 0.0,
+      "room_03": 0.0,
+      "room_04": 0.0,
+      "room_05": 0.0,
+      "room_06": 0.0,
+      "room_07": 0.0,
+      "room_08": 0.0,
+      "room_09": 0.0,
+      "room_10": 0.0
+    },
+    "boss_phases": {
+      "initial_content_id": "boss_monitor002",
+      "initial_hp": 8000,
+      "platform_content_id": "boss_exp01_platform_sentinel",
+      "arm_count": 4,
+      "arm_hp": 2200,
+      "sentry_count": 16,
+      "scene": "assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_boss_static_layout.tscn",
+      "scene_sha256": "bcaa2a59d4fcbb261a4074383d6cdab7e70444450ac836e5b5f5670704a43016",
+      "arm_hp_source": "src/enemy3d/PlatformSentinelUnit3D.gd"
+    }
+  }
+}

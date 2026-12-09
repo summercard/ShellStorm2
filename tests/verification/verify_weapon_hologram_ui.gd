@@ -4,6 +4,7 @@ extends Node
 const DUNGEON := preload("res://scenes/Dungeon3D.tscn")
 const PANEL := preload("res://scenes/WeaponAssemblyTreePanel.tscn")
 const TRANSITION := preload("res://src/ui/weapon_build/WeaponHologramTransition.gd")
+const TALENT_TILE := preload("res://src/ui/weapon_build/WeaponTalentTile.gd")
 var _dungeon: Dungeon3D
 var _player: Player3D
 var _checks: Array[Dictionary] = []
@@ -77,11 +78,12 @@ func _ready() -> void:
 	light.light_energy = 1.3
 	_dungeon.add_child(light)
 	_evidence["background_fixture"] = "正式Dungeon3D、Player3D、游戏相机；专项额外地板与照明"
-	_check_effect_brief_catalog()
-	await _check_hud_corners()
-	await _check_board_and_k()
-	await _check_purchases()
-	await _check_compatibility_panels()
+	if not OS.get_cmdline_user_args().has("--fifth-card-only"):
+		_check_effect_brief_catalog()
+		await _check_hud_corners()
+		await _check_board_and_k()
+		await _check_purchases()
+		await _check_compatibility_panels()
 	await _check_pistol_fifth_card()
 	_check(BaseManager.get_extraction_points() == extraction_before, "局外抽取点全程不变")
 	_finish()
@@ -710,6 +712,7 @@ func _check_pistol_fifth_card() -> void:
 	if not is_instance_valid(physical_source):
 		FateCardGameBridge.get_node("FateSourceSelectionPanel").call("cancel")
 		return
+	_move_pointer(Vector2(4, 4))
 	physical_source.pressed.emit()
 	if not await _wait(func() -> bool: return bool(_dungeon.get("_weapon_talent_pause")), "正式购卡在第五槽成功后自动打开 K 形态三岔"):
 		return
@@ -721,27 +724,143 @@ func _check_pistol_fifth_card() -> void:
 	_check(str(_dungeon.call("_fate_card_block_reason", 1)) == "slot_full" and str(_dungeon.call("_fate_card_block_reason", 2)).is_empty(),
 		"待选择只暂停本枪继续装配，不禁用世界卡")
 	var panel := _dungeon.get("_weapon_panel") as WeaponAssemblyTreePanel
-	var scatter := panel.find_child("S", true, false) as Button if is_instance_valid(panel) else null
-	_check(is_instance_valid(scatter) and scatter.is_visible_in_tree() and get_tree().paused, "第五卡之后散弹是可选形态，不是默认")
-	if is_instance_valid(scatter) and await _wait(func() -> bool: return _panel_idle(panel), "强制 K 页入场结束"):
+	_check(is_instance_valid(panel) and get_tree().paused, "第五卡成功装配后暂停等待形态选择")
+	if is_instance_valid(panel) and await _wait(func() -> bool: return _panel_idle(panel), "强制 K 页入场结束"):
 		_dungeon.call("_cancel_door_fate_selection")
 		_check(bool(_dungeon.get("_door_fate_active")) and not bool(_dungeon.get("_fate_overlay_closing")), "必选期间不能从下面退出购卡")
-		var at := scatter.get_global_rect().get_center()
-		var motion := InputEventMouseMotion.new()
-		motion.position = at
-		motion.global_position = at
-		get_viewport().push_input(motion, true)
-		for pressed in [true, false]:
-			var click := InputEventMouseButton.new()
-			click.button_index = MOUSE_BUTTON_LEFT
-			click.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
-			click.position = at
-			click.global_position = at
-			click.pressed = pressed
-			get_viewport().push_input(click, true)
-		await _wait(func() -> bool: return not get_tree().paused and not panel.visible, "鼠标点选形态后回到原购卡界面")
-		_check(str(instance.get_fate_talent().form) == "S" and str(_dungeon.call("_fate_card_block_reason", 1)).is_empty(), "选择形态后 6 号槽重新可买")
+		await _check_talent_form_inputs(panel, instance)
 	_dungeon.call("_close_door_fate_overlay")
+
+
+func _check_talent_form_inputs(panel: WeaponAssemblyTreePanel, instance: WeaponInstance) -> void:
+	var preview := panel.find_child("TalentHoverPreview", true, false) as Control
+	var track := panel.find_child("TalentTrackViewport", true, false) as Control
+	var graph := panel.get_node_or_null("WeaponTalentGraph") as Control
+	if preview == null or track == null or graph == null:
+		_check(false, "正式 K 页轨道与说明层存在")
+		return
+	var original_track_rect := _ui_rect(track)
+	_check(is_equal_approx(track.position.x + track.size.x, graph.size.x - 6.0), "完整横向轨道不再为说明预留右栏")
+	var picked_before := instance.to_item_dictionary()
+	var money := GameManager.currency
+	var options: Array[Button] = []
+	_check(WeaponTalentTree.choices(instance.get_fate_talent()) == WeaponTalentTree.FORM_IDS, "散弹化、聚焦射击、单体僚机同时合法")
+	for id: String in WeaponTalentTree.FORM_IDS:
+		var button := track.find_child(id, true, false) as Button
+		if button == null:
+			_check(false, "缺少形态按钮 " + id)
+			return
+		options.append(button)
+		var caption := button.get_node_or_null("ChoiceCaption") as Label
+		_check(button.is_visible_in_tree() and not button.disabled and _ui_rect(track).encloses(_ui_rect(button))
+			and _talent_tile_state(button) == TALENT_TILE.State.CHOICE, id + " 完整可见、可点、尚未学会")
+		_check(caption != null and caption.is_visible_in_tree() and caption.text == WeaponTalentTree.form_info(id).name,
+			id + " 不悬停时也显示完整形态名称")
+	_check(not preview.visible, "默认键盘焦点不会在鼠标移入前弹出散弹说明")
+	await _capture("fifth_card_three_choices")
+	for button: Button in options:
+		var id := str(button.name)
+		var title := preview.get("_title") as Label
+		_move_pointer(_ui_rect(button).get_center())
+		var hovered := func() -> bool:
+			return get_viewport().gui_get_hovered_control() == button and preview.visible and title.text == WeaponTalentTree.form_info(id).name
+		if not await _wait(hovered, "鼠标悬停 " + id, 2.0):
+			continue
+		await get_tree().create_timer(0.21).timeout
+		var covered: Array[String] = []
+		for option: Button in options:
+			if _ui_rect(preview).intersects(_ui_rect(option)):
+				covered.append(str(option.name))
+		var relative := (_ui_rect(preview).position - _ui_rect(graph).position) / _ui_rect(graph).size
+		_check(relative.x >= 0.40 and relative.x <= 0.48 and relative.y >= 0.0 and relative.y < 0.08
+			and _ui_rect(graph).encloses(_ui_rect(preview)) and covered.is_empty(),
+			"%s 说明在红框相对位置且不覆盖形态按钮（位置 %s，覆盖 %s）" % [id, relative, covered])
+		_check(_ui_rect(track) == original_track_rect, id + " 悬停不挪动轨道或按钮")
+		_check(preview.mouse_filter == Control.MOUSE_FILTER_IGNORE and get_viewport().gui_get_hovered_control() == button,
+			id + " 说明展示中，形态按钮仍接收鼠标")
+		await _capture("fifth_card_hover_" + id)
+	_check(instance.to_item_dictionary() == picked_before and GameManager.currency == money, "三次悬停不学形态、不扣币")
+	for button: Button in options:
+		var id := str(button.name)
+		var at := _ui_rect(button).get_center()
+		_move_pointer(at)
+		await get_tree().process_frame
+		_click_pointer(at)
+		if not await _wait(func() -> bool: return panel.get_node_or_null("WeaponTalentConfirmation") != null,
+			"点击 %s 后先出确认框" % id, 2.0):
+			_check(instance.to_item_dictionary() == picked_before, id + " 未确认不写入形态")
+			return
+		var confirm := panel.get_node("WeaponTalentConfirmation") as Control
+		var yes: Button
+		var no: Button
+		for action: Button in confirm.find_children("*", "Button", true, false):
+			if action.text == "确认":
+				yes = action
+			elif action.text == "取消":
+				no = action
+		_check(yes != null and no != null and no.has_focus() and WeaponTalentTree.form_info(id).name in str(confirm.get("message"))
+			and instance.weapon_instance_id == str(confirm.get("weapon_instance_id")), id + " 确认框显示正确形态和枪械，默认取消")
+		_check(instance.to_item_dictionary() == picked_before and GameManager.currency == money and not preview.visible
+			and options.all(func(choice: Button) -> bool: return _talent_tile_state(choice) == TALENT_TILE.State.CHOICE),
+			id + " 确认前原枪、金币和三条分歧均未改变")
+		if yes == null or no == null:
+			return
+		await get_tree().process_frame
+		if id == "W":
+			await _capture("fifth_card_confirmation")
+			var accept_at := _ui_rect(yes).get_center()
+			_move_pointer(accept_at)
+			_click_pointer(accept_at)
+			_check(_talent_tile_state(track.find_child("W", true, false)) == TALENT_TILE.State.LEARNED
+				and _talent_tile_state(track.find_child("F", true, false)) == TALENT_TILE.State.LOCKED
+				and _talent_tile_state(track.find_child("S", true, false)) == TALENT_TILE.State.LOCKED, "确认只点亮本次选中的单体僚机")
+			await _wait(func() -> bool: return not get_tree().paused and not panel.visible, "确认后回到原购卡界面")
+			_check(str(instance.get_fate_talent().form) == id and int(instance.get_fate_talent().card_count) == 5
+				and GameManager.currency == money and str(_dungeon.call("_fate_card_block_reason", 1)).is_empty(), "第六槽恢复可装配，确认不额外扣币或计卡")
+		else:
+			if id == "S":
+				var cancel_at := _ui_rect(no).get_center()
+				_move_pointer(cancel_at)
+				_click_pointer(cancel_at)
+			else:
+				var escape := InputEventKey.new()
+				escape.physical_keycode = KEY_ESCAPE
+				escape.pressed = true
+				get_viewport().push_input(escape, true)
+				escape.pressed = false
+				get_viewport().push_input(escape, true)
+			if not await _wait(func() -> bool: return panel.get_node_or_null("WeaponTalentConfirmation") == null, "取消 %s 后返回三选一" % id, 2.0):
+				return
+			_check(get_tree().paused and panel.visible and instance.to_item_dictionary() == picked_before and GameManager.currency == money
+				and options.all(func(choice: Button) -> bool: return _talent_tile_state(choice) == TALENT_TILE.State.CHOICE),
+				id + " 取消后保持待选且不影响已购第五张")
+
+
+func _talent_tile_state(button: Node) -> int:
+	return int(button.get_child(0).get("state")) if is_instance_valid(button) and button.get_child_count() > 0 else -1
+
+
+func _ui_rect(control: Control) -> Rect2:
+	var transform := control.get_global_transform_with_canvas()
+	return Rect2(transform.origin, transform * control.size - transform.origin)
+
+
+func _move_pointer(at: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = at
+	motion.global_position = at
+	get_viewport().push_input(motion, true)
+
+
+func _click_pointer(at: Vector2) -> void:
+	for pressed in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+		click.position = at
+		click.global_position = at
+		click.pressed = pressed
+		get_viewport().push_input(click, true)
 
 
 func _profile_diff(before: Variant, after: Variant, path := "") -> Array[Dictionary]:

@@ -37,8 +37,9 @@ func _verify() -> void:
 		if room.fixed_lobby_clutter_enabled or not matches.is_empty() or not room.get_clutter_warmup_paths().is_empty():
 			_fail(level, "fixed breakables remain enabled, instantiated or queued for warmup")
 			return
-		if not room.has_node("SafeRoomArtRoot") or corners != 4 or room.doors.size() != 2 or not room.procedural_furniture_enabled:
-			_fail(level, "unrelated shell, corner, door or furniture contract changed")
+		# 01 已关闭旧自动箱柜；99 仍遵循原家具开关。固定五件的独立契约不变。
+		if not room.has_node("SafeRoomArtRoot") or corners != 4 or room.doors.size() != 2 or room.procedural_furniture_enabled != (level == "99"):
+			_fail(level, "unrelated shell/corner/door contract or per-level furnishing policy changed")
 			return
 		print("EXP_SAFE_ROOM level=%s room=%s fixed=%d corners=%d door_sides=%d" % [level, room.room_id, matches.size(), corners, room.doors.size()])
 		tower.queue_free()

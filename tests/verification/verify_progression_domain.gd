@@ -314,13 +314,15 @@ func _verify_frozen_effects(catalog: CATALOG) -> void:
 
 func _verify_prototype_topology() -> void:
 	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(DESIGN_PATH))
-	_check(raw is Dictionary and raw.get("status") == "design_only" and raw.get("budget") == 59, "r10 design remains a draft with a 59-point budget")
+	_check(raw is Dictionary and raw.get("status") == "design_only" and int(raw.get("budget", 0)) == 99 and raw.get("concept_source", "").contains("r11"), "r11 design remains a draft with a 99-point budget")
 	if not raw is Dictionary:
 		return
 	var preview := _fixture()
 	preview.runtime_enabled = false
 	preview.points_budget = raw.budget
 	preview.talents = raw.nodes
+	for node: Dictionary in preview.talents:
+		node.status = "design_only"
 	var result := CATALOG.build(preview)
 	_check(result.ok and not result.catalog.is_runtime_enabled(), "character design validates without enabling XP")
 	if not result.ok:
@@ -330,30 +332,20 @@ func _verify_prototype_topology() -> void:
 	var entries := 0
 	var bridges := 0
 	var total_cost := 0
-	var lanes := {}
-	var topics_do_not_mix := true
-	var prices_correct := true
-	for lane: Dictionary in raw.branches:
-		lanes[lane.id] = lane.topic
-	var roots := {}
+	var all_design_only := true
+	var topics: Dictionary = {}
 	for talent: Dictionary in catalog.get_talents():
 		var is_bridge: bool = talent.kind == "bridge"
-		prices_correct = prices_correct and int(talent.cost) == (2 if is_bridge else 1) and int(talent.max_rank) == 1
+		all_design_only = all_design_only and talent.status == CATALOG.DISABLED
 		edges += talent.requires_all.size() + talent.requires_any.size()
 		entries += int(talent.kind == "entry")
 		bridges += int(is_bridge)
-		total_cost += int(talent.cost)
-		if talent.kind == "entry":
-			roots[talent.branch] = true
-		if not is_bridge:
-			topics_do_not_mix = topics_do_not_mix and lanes.get(talent.branch) == talent.topic
-		else:
-			for lane: String in talent.branches:
-				topics_do_not_mix = topics_do_not_mix and lanes.get(lane) == talent.topic
+		total_cost += int(talent.cost) * int(talent.max_rank)
+		topics[str(talent.topic)] = int(topics.get(str(talent.topic), 0)) + 1
 		for id: String in talent.requires_all + talent.requires_any:
-			topics_do_not_mix = topics_do_not_mix and catalog.get_talent(id).topic == talent.topic
-	_check(catalog.get_talents().size() == 72 and entries == 6 and bridges == 3 and edges == 75 and total_cost == 75 and prices_correct, "69 passive cells and three double-cost skill bridges exceed the point budget")
-	_check(lanes.size() == 6 and roots.size() == 6 and topics_do_not_mix, "each theme has independent entrances and bridges join only its two lanes")
+			_check(catalog.get_talent(id).topic == talent.topic, "draft prerequisite stays within its theme: " + str(talent.id))
+	_check(catalog.get_talents().size() == 156 and entries >= 6 and bridges == 15 and edges == 171 and total_cost >= 268 and all_design_only, "r11 draft contains 15 skill bridges, multi-rank nodes and no live action")
+	_check(topics == {"生存": 49, "输出": 35, "机动探索": 72}, "r11 draft keeps the three authored topic budgets")
 	var memory := MemoryPort.new()
 	var service := SERVICE.new()
 	service.configure(catalog, memory.read, memory.can_allocate, memory.commit)

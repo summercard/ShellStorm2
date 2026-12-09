@@ -16,6 +16,7 @@
 - macOS Godot：`/Applications/Godot.app/Contents/MacOS/Godot`（4.7.2），用 `HOME=/tmp/ssverify-home` 隔离 `user://`。官方套件本机**跑不起来**：preflight `sync_runtime_design_data.py --check` 报 projection manifest drift（`data/level_plans/99/level_plan.json` 字节漂移，HEAD 即如此），`verification_workspace.py` 清理时 `st_file_attributes` AttributeError；改为直接跑单个场景。跑完要检查 `project.godot` 是否被自动塞进 `[gui] theme/custom_font`。
 - 脚本解析失败可能不退出，必须带 `--quit-after 600`；需要 Autoload 时用场景而非 `--script`。
 - 交付前运行 `python3 scripts/check_documentation_contracts.py` 及相关门禁；新增/修改关卡还需读 `docs/v0.1/关卡接入规范.md`、运行 `python3 scripts/check_level_decoupling.py`。
+- 怪物刷新图为关卡设计正式附件：查阅先看 `docs/v0.1/design/README.md`，00/01直接打开 `docs/v0.1/design/refs/expedition00/远征关卡00怪物刷新图.html` 或 `docs/v0.1/design/refs/expedition01/远征关卡01怪物刷新图.html`。统一生成器 `scripts/embed_exp01_atlas_images.py` 用 `--level expedition_00` 指定00，省略时默认01；两关共享美术但编成各自独立。制作和更新按《关卡设计与制作流程》§5.3，配置先改权威源，再派生图表；旧 `outputs/` 不是正式入口。
 - 账本被表格软件（Excel/WPS）重存后会把《资产主表》查重结果列写成 CSE 数组公式，`verify_ledger_split` 用 `str()` 比对公式文本会整表假红（约 1054 条）；还原成普通公式即可，不要刷基线。
 - 运行资产路径不含版本号；版本写在 `art_source/`、清单、台账和 Prefab metadata。交付前运行 `scripts/check_asset_runtime_naming.py`。
 - headless 不能验证真实渲染管线；性能结论需真实渲染器。`VfxPool3D.create_unpooled()` 产物必须显式释放。

@@ -1,561 +1,805 @@
 # -*- coding: utf-8 -*-
-"""把刷怪标注烘焙到远征01 房间顶视截图上（一次性交付物）。
+"""远征00/01怪物刷新图：从各关独立设计源派生图、表与编成摘要。
 
-为什么烘焙而不是网页叠 SVG：
-  浏览器里 SVG 覆盖层要靠容器与图片严格同比例，容器高度一旦与图片不同
-  （section 用 flex 居中、图片加载前高度为 0），viewBox 就会被拉伸，
-  标注整体偏移 —— 实测出现过 5 m 级错位。
-  烘焙进 JPEG 没有这层耦合：1 m = H/span 像素，房心在图像中心，钉死。
-
-**数据只读 floor_00.json**（房型尺寸 / 端口 / 盒位 / 触发带 / Boss 增援），
-盒内清单读 data/spawn_boxes/*.json，`spawn_overrides` 与 `size_m` 覆盖优先。
-本脚本不内置任何房间编成表 —— 图随真源走，不维护第二份（改数据后重跑即可）。
-
-输入：outputs/exp01_topdown/<room>.png + _report.json（截图脚本自产，含 span/center）
-输出：outputs/exp01_topdown/<room>_annot.jpg（供 embed 脚本内嵌进网页）
-
-坐标：全部是 floor_00.json 的房间局部米，房心为原点，x 向右、z 向下（屏幕 +y）。
+正式入口为 embed_exp01_atlas_images.py（兼容原01默认用法）。本模块只读
+设计源与已配准的真实顶视底图，不修改游戏数据、场景或存档。
 """
+from __future__ import annotations
 
-import io
+import argparse
+from dataclasses import dataclass
+import hashlib
 import json
+import math
 import os
+import re
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
+from workspace_paths import PROJECT_ROOT as ROOT, work_path
 
-ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "outputs/exp01_topdown"
-FLOOR = ROOT / "data/level_plans/expedition_01/floors/floor_00.json"
+# 两关共享正式静态房图，但关卡数据、成品网页与附件目录独立。
+# 只登记已经核实的关卡；不把其他房型/变体默认映射到远征01。
+SUPPORTED_LEVELS = ("expedition_00", "expedition_01")
+DEFAULT_LEVEL = "expedition_01"
+
+
+@dataclass(frozen=True)
+class AtlasTarget:
+    level_id: str
+    layout_level_id: str
+
+    @property
+    def number(self):
+        return self.level_id.rsplit("_", 1)[1]
+
+    @property
+    def doc_dir(self):
+        return ROOT / "docs/v0.1/design/refs" / ("expedition" + self.number)
+
+    @property
+    def title(self):
+        return "远征关卡" + self.number + "怪物刷新图"
+
+    @property
+    def page(self):
+        return self.doc_dir / (self.title + ".html")
+
+    @property
+    def directory(self):
+        return self.doc_dir / "spawn_atlas/floor_00"
+
+    @property
+    def floor(self):
+        return ROOT / "art_source/design/whitebox/tower_zones" / self.level_id / "v001/data/floors/floor_00.json"
+
+    @property
+    def runtime_floor(self):
+        return ROOT / "data/level_plans" / self.level_id / "floors/floor_00.json"
+
+    @property
+    def room_root(self):
+        return ROOT / "assets/art/environments/tower_zones/expedition/runtime/room_instances" / self.layout_level_id
+
+
+def target_for(level_id=DEFAULT_LEVEL):
+    if level_id not in SUPPORTED_LEVELS:
+        raise ValueError(f"尚未登记本图鉴的关卡: {level_id}")
+    return AtlasTarget(level_id, "expedition_01")
+
+
+# 兼容已有01只读辅助调用；新调用应显式按目标关卡取路径。
+_DEFAULT = target_for()
+DOC_DIR, PAGE, ATLAS_DIR = _DEFAULT.doc_dir, _DEFAULT.page, _DEFAULT.directory
+FLOOR, RUNTIME_FLOOR = _DEFAULT.floor, _DEFAULT.runtime_floor
+ROOM_ROOT = _DEFAULT.room_root
 BOXDIR = ROOT / "data/spawn_boxes"
-sys.stdout.reconfigure(encoding="utf-8")
-
-FONT_PATHS = [
-    "C:/Windows/Fonts/msyhbd.ttc",
-    "C:/Windows/Fonts/msyh.ttc",
-    "C:/Windows/Fonts/simhei.ttf",
-]
-
+CAPTURE_MANIFEST = "capture_manifest.json"
+SUMMARY = "spawn_summary.json"
+FONT_PATHS = ["C:/Windows/Fonts/msyhbd.ttc", "C:/Windows/Fonts/msyh.ttc", "C:/Windows/Fonts/simhei.ttf"]
+ROOM_NAMES = {
+    "entry": "入口安全屋", "room_01": "数据连廊01", "room_02": "数据库房间01",
+    "room_03": "办公室01", "room_04": "U形走廊", "room_05": "通道桥",
+    "room_06": "数据库房间02", "room_07": "标准房间", "room_08": "L形走廊",
+    "room_09": "事件房", "room_10": "终端前厅", "boss": "首领·深井竞技场",
+    "extraction": "撤离屋",
+}
+MONSTER_NAMES = {
+    "melee_chaser": "小僵尸", "melee_chaser_strong": "强化小僵尸",
+    "ranged_caster": "警察僵尸", "ranged_caster_strong": "强化警察",
+    "fat_zombie03": "胖子僵尸", "fat_zombie03_strong": "强化胖子",
+    "exploder": "炸弹果", "exploder_strong": "强化炸弹果",
+    "ambusher": "伏击者", "summoner": "召唤者", "elite": "精英", "boss": "首领",
+    "strong_random": "随机强化", "ambush": "伏击编成（请求类型）",
+    "crt_lasher": "甩线怪", "crt_shooter": "黄眼射手", "crt_orb": "滚屏球怪",
+    "interferer_a": "干扰者 A", "interferer_b": "干扰者 B", "interferer_c": "干扰者 C",
+    "interferer_pool": "干扰者 A/B/C（三选一）",
+}
+INTERFERER_POOL = frozenset(("interferer_a", "interferer_b", "interferer_c"))
 KIND = {
-    "melee_chaser": "#e53935",
-    "melee_chaser_strong": "#ef7a72",
-    "ranged_caster": "#1565c0",
-    "ranged_caster_strong": "#4a8fe0",
-    "fat_zombie03": "#ef6c00",
-    "fat_zombie03_strong": "#f9a825",
-    "exploder": "#b8952a",
-    "exploder_strong": "#c9a227",
-    "ambusher": "#7b1fa2",
-    "summoner": "#8e24aa",
-    "elite": "#8e24aa",
-    "boss": "#c62828",
+    "melee_chaser": "#e53935", "melee_chaser_strong": "#ef7a72",
+    "ranged_caster": "#1565c0", "ranged_caster_strong": "#4a8fe0",
+    "fat_zombie03": "#ef6c00", "fat_zombie03_strong": "#f9a825",
+    "exploder": "#b8952a", "exploder_strong": "#c9a227",
+    "ambusher": "#7b1fa2", "summoner": "#8e24aa", "elite": "#8e24aa", "boss": "#c62828",
+    "crt_lasher": "#e53935", "crt_shooter": "#1976d2", "crt_orb": "#ef6c00",
+    "interferer_a": "#9b59c8", "interferer_b": "#9b59c8", "interferer_c": "#9b59c8",
+    "interferer_pool": "#9b59c8",
 }
 
-ORDER = ["entry", "room_01", "room_02", "room_03", "room_04", "room_05",
-         "room_06", "room_07", "room_08", "room_09", "room_10", "boss", "extraction"]
+
+def part_kind(part):
+    """Pool entries are one declared group, not one entry per possible member."""
+    if frozenset(part.get("type_pool", [])) == INTERFERER_POOL:
+        return "interferer_pool"
+    return part["t"]
 
 
-def font(px):
-    for p in FONT_PATHS:
-        if os.path.exists(p):
-            try:
-                return ImageFont.truetype(p, px)
-            except OSError:
-                continue
-    return ImageFont.load_default()
+def part_name(part):
+    kind = part_kind(part)
+    if kind == "interferer_pool":
+        return MONSTER_NAMES[kind]
+    if part.get("type_pool"):
+        return " / ".join(MONSTER_NAMES.get(t, t) for t in part["type_pool"]) + "（随机任选）"
+    return MONSTER_NAMES.get(kind, kind)
 
 
-def short(target):
-    if not target:
-        return ""
-    if target.startswith("room_"):
-        return "r" + target[5:]
-    return "exit" if target == "extraction" else target
+def read_json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8-sig"))
 
 
-# ---------------------------------------------------------------- 读真源
+def write_json(path, data):
+    Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-def load_boxes():
-    cache = {}
-    for path in BOXDIR.glob("*.json"):
-        try:
-            cache[path.stem] = json.load(io.open(path, encoding="utf-8"))
-        except (OSError, ValueError):
+
+def sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def json_digest(data):
+    return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def load_floor(level_id=DEFAULT_LEVEL):
+    """本图只检查自己消费的楼层；不自动同步或覆盖其他并行任务的数据。"""
+    target = target_for(level_id)
+    raw = target.floor.read_bytes()
+    if raw != target.runtime_floor.read_bytes():
+        raise ValueError(f"远征{target.number} floor_00 设计源与运行投影不一致，先核对同步，不生成新图")
+    digest = hashlib.sha256(raw).hexdigest()
+    manifest = read_json(ROOT / "data/runtime_design_data_manifest.json")
+    entries = [x for x in manifest["files"] if x["runtime"] == target.runtime_floor.relative_to(ROOT).as_posix()]
+    if len(entries) != 1 or entries[0]["sha256"] != digest or entries[0]["source"] != target.floor.relative_to(ROOT).as_posix():
+        raise ValueError(f"远征{target.number} floor_00 投影清单哈希不一致")
+    floor = json.loads(raw)
+    keys = [r["key"] for r in floor["rooms"]]
+    expected = ["entry", *floor["main_path"], "boss", "extraction"]
+    if floor.get("level_id") != level_id or int(floor["floor_index"]) != 0 or keys != expected or len(set(keys)) != len(keys):
+        raise ValueError("关卡/楼层身份或主路房号顺序不符；请先扩展当前工具的范围")
+    return floor
+
+
+def geometry_digest(floor):
+    fields = ("key", "size_m", "template_id", "template_variant", "template_rotation_deg", "connection_ports")
+    return json_digest([{k: room.get(k) for k in fields} for room in floor["rooms"]])
+
+
+def scene_path(key, level_id=DEFAULT_LEVEL):
+    # Boss底图取共享深井结构本体；二阶段控制器的绑定壳单独登记，
+    # 不把动态武装、演出位置当成普通刷怪盒。
+    name = {"entry": "start", "boss": "boss_room_02"}.get(key, key)
+    return target_for(level_id).room_root / f"f00_{name}_static_layout.tscn"
+
+
+def scene_hashes(floor):
+    """只跟踪正式场景及文本场景/资源直接递归引用，不扫描无关资产。"""
+    pending = [scene_path(room["key"], floor["level_id"]) for room in floor["rooms"]]
+    result = {}
+    while pending:
+        path = pending.pop().resolve()
+        key = path.relative_to(ROOT).as_posix()
+        if key in result:
             continue
-    return cache
+        if not path.is_file():
+            raise ValueError(f"底图资源缺失: {key}")
+        raw = path.read_bytes()
+        if path.suffix in (".tscn", ".tres", ".gd", ".gdshader", ".import"):
+            raw = raw.replace(b"\r\n", b"\n")
+        result[key] = hashlib.sha256(raw).hexdigest()
+        if path.suffix in (".tscn", ".tres"):
+            for value in re.findall(r'(?m)^\[ext_resource [^\n]*?path="res://([^"\n]+)"', raw.decode("utf-8-sig")):
+                pending.append(ROOT / value)
+        sidecar = path.with_name(path.name + ".import")
+        if sidecar.is_file():
+            result[sidecar.relative_to(ROOT).as_posix()] = hashlib.sha256(sidecar.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    return dict(sorted(result.items()))
+
+
+def load_boxes(floor):
+    ids = {p["box"] for r in floor["rooms"] for p in r.get("spawn_placements", [])}
+    result = {}
+    for box_id in sorted(ids):
+        raw = read_json(BOXDIR / f"{box_id}.json")
+        if raw["box_id"] != box_id:
+            raise ValueError(f"刷怪盒ID不匹配: {box_id}")
+        result[box_id] = raw
+    return result
+
+
+def count_bound(value):
+    lo, hi = (value["min"], value["max"]) if isinstance(value, dict) else (value, value)
+    if any(isinstance(n, bool) or not isinstance(n, (int, float)) or not math.isfinite(n) or int(n) != n for n in (lo, hi)) or lo <= 0 or hi < lo:
+        raise ValueError(f"无效编成数量: {value}")
+    return int(lo), int(hi)
+
+
+def spawn_parts(raw, multiplier=1, bonus=0):
+    """显示声明的有效数量区间：与运行时先乘后加、身份条目不参与的口径一致。"""
+    if not isinstance(raw, list) or not raw:
+        raise ValueError("编成清单缺失或为空")
+    out = []
+    for entry in raw:
+        kind = str(entry.get("type", ""))
+        pool = entry.get("type_pool", [])
+        if not kind:
+            if not pool or any(t in ("elite", "boss") for t in pool):
+                raise ValueError(f"不支持的怪种声明: {entry}")
+            kind = " / ".join(str(t) for t in pool)
+        lo, hi = count_bound(entry["count"])
+        if kind not in ("elite", "boss"):
+            lo, hi = lo * multiplier + bonus, hi * multiplier + bonus
+            bonus = 0
+        row = {"t": kind, "n": lo, "hi": hi if hi > lo else None}
+        if pool:
+            row["type_pool"] = pool
+        for field in ("delay_sec", "min_player_distance_m", "spawn_vfx_asset_id", "crt_start_powered"):
+            if field in entry:
+                row[field] = entry[field]
+        out.append(row)
+    if bonus:
+        raise ValueError("count_bonus 未能应用于普通条目")
+    return out
 
 
 def box_parts(placement, boxes):
-    """返回 [(type, count_min, count_max_or_None), ...]；spawn_overrides 优先。"""
-    raw = placement.get("spawn_overrides")
-    if not raw:
-        raw = (boxes.get(str(placement.get("box", ""))) or {}).get("spawns", [])
-    out = []
-    for e in raw:
-        t = str(e.get("type", ""))
-        if not t:
-            continue
-        c = e.get("count", 0)
-        if isinstance(c, dict):
-            lo, hi = int(c.get("min", 0)), int(c.get("max", 0))
-        else:
-            lo, hi = int(c or 0), int(c or 0)
-        if lo <= 0:
-            continue
-        out.append((t, lo, hi if hi > lo else None))
-    return out
+    raw = placement["spawn_overrides"] if "spawn_overrides" in placement else boxes[placement["box"]]["spawns"]
+    multiplier = int(placement.get("count_multiplier", 1))
+    bonus = int(placement.get("count_bonus", 0))
+    if multiplier < 1 or bonus < 0:
+        raise ValueError(f"无效盒数量覆盖: {placement}")
+    return spawn_parts(raw, multiplier, bonus)
 
 
 def box_size(placement, boxes):
-    s = placement.get("size_m")
-    if isinstance(s, list) and len(s) >= 2:
-        return float(s[0]), float(s[1])
-    raw = (boxes.get(str(placement.get("box", ""))) or {}).get("size_m") or [4, 3, 4]
-    return float(raw[0]), float(raw[2])
+    if "size_m" in placement:
+        w, d = placement["size_m"]
+    else:
+        w, _, d = boxes[placement["box"]]["size_m"]
+    return [float(w), float(d)]
 
 
+def total_bounds(parts):
+    return [sum(p["n"] for p in parts), sum(p["hi"] if p["hi"] is not None else p["n"] for p in parts)]
 
 
-def _dashed_arrow(d, PX, PY, x0, z0, x1, z1, fill, width, dash=9):
-    """米制虚线箭头：从 (x0,z0) 到 (x1,z1)，末端带一个三角头。
-
-    单独写而不复用 ImageDraw.line，是因为触发区出怪侧要「虚线 + 箭头」两个特征
-    同时表达方向，实线会和刷怪盒的实线框混在一起分不清。
-    """
-    import math
-    ax, ay = PX(x0), PY(z0)
-    bx, by = PX(x1), PY(z1)
-    total = math.hypot(bx - ax, by - ay)
-    if total < 1:
-        return
-    ux, uy = (bx - ax) / total, (by - ay) / total
-    # 留 12 px 给箭头尖，箭头本体不画虚线
-    head = min(14.0, total * 0.35)
-    body = total - head
-    pos = 0.0
-    while pos < body:
-        seg = min(dash, body - pos)
-        d.line([ax + ux * pos, ay + uy * pos, ax + ux * (pos + seg), ay + uy * (pos + seg)],
-               fill=fill, width=width)
-        pos += dash * 2
-    half = head * 0.38
-    d.polygon([
-        (bx, by),
-        (bx - ux * head - uy * half, by - uy * head + ux * half),
-        (bx - ux * head + uy * half, by - uy * head - ux * half),
-    ], fill=fill)
+def bounds_text(bounds):
+    lo, hi = bounds
+    return f"{lo}–{hi}" if hi > lo else str(lo)
 
 
-
-def _pick_label_y(cx, cy, tw, ppm, placed, box_h):
-    """给刷怪盒标签挑一个不撞车的纵坐标。
-
-    返回候选优先序：盒心 → 上移半格 → 下移半格 → 上移一格 → 下移一格。
-    `placed` 是已占用的像素矩形列表（就地追加由调用方做）。
-    """
-    half_w = tw / 2 + 12
-    step = max(26.0, box_h * ppm * 0.55)
-    for k in (0, -1, 1, -2, 2):
-        y = cy + k * step
-        rect = [cx - half_w, y - 21, cx + half_w, y + 21]
-        if not any(_rects_overlap(rect, other) for other in placed):
-            return y
-    return cy
+def fmt(value):
+    return f"{float(value):g}"
 
 
-def _rects_overlap(a, b):
-    return not (a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1])
+def xy(value):
+    return [float(value[0]), float(value[1])]
 
 
-# ---------------------------------------------------------------- 绘制
-
-def draw_room(room, report, boxes):
-    room_id = str(room["key"])
-    src = SRC / f"{room_id}.png"
-    if not src.exists():
-        print(f"  ! 缺图 {src.name}")
-        return None
-
-    im = Image.open(src).convert("RGB")
-    W, H = im.size
-    span = float(report["ortho_span_m"])
-    ox, oz = (float(v) for v in report["world_center_m"])
-    ppm = H / span
-    d = ImageDraw.Draw(im, "RGBA")
-
-    rw, rh = float(room["size_m"][0]), float(room["size_m"][1])
-    hw, hh = rw / 2, rh / 2
-
-    def PX(x):
-        return W / 2 + (x - ox) * ppm
-
-    def PY(z):
-        return H / 2 + (z - oz) * ppm
-
-    def rect(x0, z0, x1, z1, **kw):
-        d.rectangle([PX(x0), PY(z0), PX(x1), PY(z1)], **kw)
-
-    # 内容外接框（米）：裁剪不能只按房间尺寸，否则贴门外的标签会被切掉
-    ext = [-1e9, 1e9, -1e9, 1e9]
-
-    def mark(x0, z0, x1, z1):
-        ext[0] = max(ext[0], x0, x1)
-        ext[1] = min(ext[1], x0, x1)
-        ext[2] = max(ext[2], z0, z1)
-        ext[3] = min(ext[3], z0, z1)
-
-    sw = max(2, round(ppm * 0.22))
-    dash_w = max(2, round(ppm * 0.20))
-
-    ports = {p.get("port_id"): p for p in room.get("connection_ports", [])}
-    enc = room.get("encounter") or {}
-
-    # ── 触发区 ──
-    # `encounter.trigger` 可以是单对象，也可以是**数组**（双入口房各一处）。
-    # 画法从数据现读 —— 数据一改重跑即同步，脚本里不另存坐标。
-    trig_raw = enc.get("trigger")
-    trig_entries = trig_raw if isinstance(trig_raw, list) else (
-        [trig_raw] if isinstance(trig_raw, dict) else [])
-    # 逐区记下「出怪侧」：反入口方向的单位向量 + 该区的名字。
-    # 多区房间各区的入口可能不同轴（room_04 的 A 门是 x 轴、B 门是 z 轴），
-    # 所以不能用一条全局中线加两个半区标签来表达 —— 那样必然有两区标错。
-    spawn_sides = []
-    for ti, trig in enumerate(trig_entries):
-        if not isinstance(trig, dict) or not trig:
-            continue
-        shape = str(trig.get("shape", "circle"))
-        tag = str(trig.get("origin_port_id") or enc.get("spawn_origin_port_id") or "")
-        multi = len(trig_entries) > 1
-        if shape == "box":
-            # 矩形盒：center_m + size_m（房间局部米），见设计 §3.3.8 / §3.3.9
-            cx, cz = (float(v) for v in trig.get("center_m", [0.0, 0.0]))
-            bw, bd = (float(v) for v in trig.get("size_m", [1.0, 1.0]))
-            x0, z0 = cx - bw / 2, cz - bd / 2
-            x1, z1 = cx + bw / 2, cz + bd / 2
-            mark(x0, z0, x1, z1)
-            rect(x0, z0, x1, z1, fill=(255, 140, 0, 92),
-                 outline=(255, 138, 0, 255), width=sw + 1)
-            label = "触发%d · %.0f×%.0f m" % (ti + 1, bw, bd) if multi \
-                else "触发 · %.0f×%.0f m" % (bw, bd)
-            if tag:
-                label += " · 入口%s" % tag
-            f = font(22)
-            tw = d.textlength(label, font=f)
-            ly = PY(z0) - 34
-            d.rectangle([PX(cx) - tw / 2 - 8, ly - 3, PX(cx) + tw / 2 + 8, ly + 25],
-                        fill=(255, 255, 255, 236), outline=(255, 138, 0, 230), width=2)
-            d.text((PX(cx) - tw / 2, ly), label, font=f, fill=(160, 90, 0))
-            mark(cx - tw / ppm / 2 - 0.6, z0 - 2.4, cx + tw / ppm / 2 + 0.6, z0)
-            if str(enc.get("remote_spawn_policy", "")) == "opposite_entry":
-                origin = ports.get(tag)
-                if origin:
-                    sx = -float(origin["outward"][0])
-                    sz = -float(origin["outward"][1])
-                    spawn_sides.append({
-                        "idx": ti + 1, "kind": "box",
-                        "from": (cx, cz), "to": (cx + sx * (bw * 0.34), cz + sz * (bd * 0.34)),
-                        "dir": (sx, sz), "box": (x0, z0, x1, z1),
-                        "center": (cx, cz),
-                    })
-        else:
-            inset = float(trig.get("inset_m", 0.0))
-            depth = float(trig.get("depth_m", 1.0))
-            for pid in trig.get("port_ids", []):
-                p = ports.get(pid)
-                if not p:
-                    continue
-                px, pz = (float(v) for v in p["position_m"])
-                pox, poz = (float(v) for v in p["outward"])
-                ix, iz = -pox, -poz
-                half = 1.1                     # 门净宽 2.2 / 2
-                if abs(ix) > 0.5:
-                    a, b = px + ix * inset, px + ix * (inset + depth)
-                    x0, x1 = min(a, b), max(a, b)
-                    z0, z1 = pz - half, pz + half
-                else:
-                    a, b = pz + iz * inset, pz + iz * (inset + depth)
-                    z0, z1 = min(a, b), max(a, b)
-                    x0, x1 = px - half, px + half
-                mark(x0, z0, x1, z1)
-                rect(x0, z0, x1, z1, fill=(255, 140, 0, 100),
-                     outline=(255, 138, 0, 255), width=sw)
-                if str(enc.get("remote_spawn_policy", "")) == "opposite_entry":
-                    spawn_sides.append({
-                        "idx": ti + 1, "kind": "door",
-                        "from": (px, pz), "to": (px + ix * 9.0, pz + iz * 9.0),
-                        "dir": (ix, iz), "box": (x0, z0, x1, z1),
-                    })
-
-    # 出怪侧：从触发区往外画一支虚线箭头，落在**真正出怪的那一半**。
-    # 多区房间（room_03/04）两个方向反半区不同轴，箭头比「中线+半区名」可靠得多：
-    # 图上直接读到「这个区踩下去，怪在这边出」。
-    # 出怪侧：在盒**内部**画一支短箭头 + 一行「→ 某半区出怪」。
-    # 不画长箭头跨到半区中心的原因：双触发区房间的两个反半区方向相反，
-    # 长箭头会在房心交汇、标签互相压住（实测过一次）。盒内标注不越界也不可能重叠。
-    if spawn_sides:
-        f = font(19)
-        for side in spawn_sides:
-            fx, fz = side["from"]
-            tx, tz = side["to"]
-            _dashed_arrow(d, PX, PY, fx, fz, tx, tz,
-                          fill=(198, 96, 0, 235), width=max(2, sw - 1), dash=8)
-            dx, dz = tx - fx, tz - fz
-            if abs(dx) >= abs(dz):
-                zone = "东半区" if dx > 0 else "西半区"
-            else:
-                zone = "南半区" if dz > 0 else "北半区"
-            txt = ("触发%d → %s出怪" % (side["idx"], zone)) if len(spawn_sides) > 1 \
-                else ("→ %s出怪" % zone)
-            tw = d.textlength(txt, font=f)
-            lx = PX(fx) - tw / 2
-            ly = PY(fz) + 22
-            d.rectangle([lx - 6, ly - 2, lx + tw + 6, ly + 21],
-                        fill=(255, 250, 240, 240), outline=(214, 120, 0, 235), width=2)
-            d.text((lx, ly), txt, font=f, fill=(150, 82, 0))
-
-    # ── Boss 增援点 ──
-    plan = room.get("boss_reinforcement_plan") or {}
-    if plan.get("enabled"):
-        r = ppm * 1.3
-        xs_all, zs_all = [], []
-        for row in plan.get("spawn_rows", []):
-            x = float(row.get("x_m", 0))
-            zs = [float(v) for v in row.get("z_m", [])]
-            if not zs:
-                continue
-            xs_all.append(x)
-            zs_all += zs
-            d.line([PX(x), PY(min(zs)), PX(x), PY(max(zs))],
-                   fill=(229, 57, 53, 175), width=dash_w)
-            for z in zs:
-                d.ellipse([PX(x) - r, PY(z) - r, PX(x) + r, PY(z) + r],
-                          fill=(255, 255, 255, 235), outline=(198, 40, 40, 255), width=sw)
-        if zs_all:
-            per_row = len(zs_all) // max(1, len(xs_all))
-            label = "↑ 增援弹射点 · 每排 %d 个" % per_row
-            f = font(23)
-            tw = d.textlength(label, font=f)
-            tx = PX(sum(xs_all) / len(xs_all)) - tw / 2
-            ty = PY(max(zs_all)) + 46
-            d.rectangle([tx - 8, ty - 3, tx + tw + 8, ty + 29],
-                        fill=(255, 255, 255, 218), outline=(198, 40, 40, 200), width=2)
-            d.text((tx, ty), label, font=f, fill=(160, 25, 25))
-
-    # ── 刷怪盒 ──
-    placed_labels = []
-    for i, pl in enumerate(room.get("spawn_placements", [])):
-        parts = box_parts(pl, boxes)
-        if not parts:
-            continue
-        bw, bh = box_size(pl, boxes)
-        bx, bz = (float(v) for v in pl.get("center_m", [0, 0]))
-        x0, z0, x1, z1 = bx - bw / 2, bz - bh / 2, bx + bw / 2, bz + bh / 2
-        mark(x0, z0, x1, z1)
-
-        col = KIND.get(parts[0][0], "#e53935")
-        r, g, b = (int(col[k:k + 2], 16) for k in (1, 3, 5))
-        total = sum(p[1] for p in parts)
-        hi = total + sum((p[2] - p[1]) if p[2] else 0 for p in parts)
-        label = f"#{i} ×{total}–{hi}" if hi > total else f"#{i} ×{total}"
-
-        custom = bool(pl.get("spawn_overrides")) or ("size_m" in pl)
-        if custom:
-            for (ax, az, bx2, bz2) in ((x0, z0, x1, z0), (x1, z0, x1, z1),
-                                       (x1, z1, x0, z1), (x0, z1, x0, z0)):
-                length = max(1, int(((bx2 - ax) ** 2 + (bz2 - az) ** 2) ** 0.5 * ppm))
-                seg = 10
-                for k in range(0, length, seg * 2):
-                    t0, t1 = k / length, min((k + seg) / length, 1.0)
-                    d.line([PX(ax + (bx2 - ax) * t0), PY(az + (bz2 - az) * t0),
-                            PX(ax + (bx2 - ax) * t1), PY(az + (bz2 - az) * t1)],
-                           fill=(r, g, b, 255), width=sw + 1)
-        else:
-            rect(x0, z0, x1, z1, fill=(r, g, b, 44), outline=(r, g, b, 255), width=sw + 1)
-
-        f = font(26)
-        tw = d.textlength(label, font=f)
-        # 标签放盒心。若与已放下的标签相撞（相邻两行盒只隔 5 m 时会撞），
-        # 依次上移半格、下移半格、上移一格 —— 宁可挪标签也不挪盒子：
-        # 盒子位置是设计数据，标签只是读图辅助。
-        cy = _pick_label_y(PX(bx), PY(bz), tw, ppm, placed_labels, bh)
-        cx = PX(bx)
-        box_rect = [cx - tw / 2 - 10, cy - 19, cx + tw / 2 + 10, cy + 19]
-        placed_labels.append(box_rect)
-        d.rounded_rectangle(box_rect, radius=8, fill=(255, 255, 255, 242),
-                            outline=(r, g, b, 255), width=3)
-        d.text((cx - tw / 2, cy - 15), label, font=f, fill=(r, g, b))
-
-    # ── 门 ──
-    for pid, p in ports.items():
-        px, pz = (float(v) for v in p["position_m"])
-        pox, poz = (float(v) for v in p["outward"])
-        target = str(p.get("target", ""))
-        active = bool(target)
-        col = (0, 164, 224) if active else (91, 109, 128)
-        dw = 2.2
-        thick = max(5, round(ppm * 0.5))
-        if abs(pox) > 0.5:
-            d.line([PX(px), PY(pz - dw / 2), PX(px), PY(pz + dw / 2)], fill=col, width=thick)
-        else:
-            d.line([PX(px - dw / 2), PY(pz), PX(px + dw / 2), PY(pz)], fill=col, width=thick)
-        L = 4.6
-        ax, az = px + pox * L, pz + poz * L
-        d.line([PX(px), PY(pz), PX(ax), PY(az)], fill=col, width=sw)
-        rr = max(4, round(ppm * 0.9))
-        rim = rr / ppm + 1.2
-        mark(ax - rim, az - rim, ax + rim, az + rim)
-        d.ellipse([PX(ax) - rr, PY(az) - rr, PX(ax) + rr, PY(az) + rr], fill=col)
-
-        txt = pid + (" → " + short(target) if active else "")
-        f = font(25)
-        tw = d.textlength(txt, font=f)
-        # 标签一律挂到门外（沿外法线退 1.7 m）。反复「放不下就翻房内」会把标签
-        # 压到触发带上，而触发带正是这张图要说明的东西。
-        if abs(pox) > 0.5:
-            lx, ly = PX(px + pox * 1.7), PY(pz - 2.4)
-            anchor = "ls" if pox > 0 else "rs"
-        else:
-            lx = PX(px)
-            ly = PY(pz + poz * 1.7) - (10 if poz > 0 else 40)
-            anchor = "ms"
-        x_m = ox + (lx - PX(0)) / ppm
-        z_m = oz + (ly - PY(0)) / ppm
-        w_m = tw / ppm
-        if anchor == "ls":
-            mark(x_m, z_m - 2.0, x_m + w_m, z_m + 0.6)
-        elif anchor == "rs":
-            mark(x_m - w_m, z_m - 2.0, x_m, z_m + 0.6)
-        else:
-            mark(x_m - w_m / 2, z_m - 2.0, x_m + w_m / 2, z_m + 0.6)
-        for dx in (-2, 0, 2):
-            for dy in (-2, 0, 2):
-                d.text((lx + dx, ly + dy), txt, font=f, fill=(255, 255, 255, 210), anchor=anchor)
-        d.text((lx, ly), txt, font=f,
-               fill=(5, 83, 110) if active else (70, 84, 98), anchor=anchor)
-
-    # 裁到「房间 + 自适应留白」与「内容外接框」的并集
-    m = min(7.5, max(3.2, max(rw, rh) * 0.13))
-    x0m = min(-hw - m, ext[1] - 1.0)
-    x1m = max(hw + m, ext[0] + 1.0)
-    z0m = min(-hh - m, ext[3] - 1.0)
-    z1m = max(hh + m, ext[2] + 1.0)
-    crop = (max(0, PX(x0m)), max(0, PY(z0m)), min(W, PX(x1m)), min(H, PY(z1m)))
-    im = im.crop(tuple(int(v) for v in crop))
-    if min(im.size) > 1100:
-        k = 1100 / min(im.size)
-        im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
-
-    out = SRC / f"{room_id}_annot.jpg"
-    im.save(out, quality=86, optimize=True)
-    return out
+def inward(port):
+    vx, vz = xy(port["outward"])
+    length = math.hypot(vx, vz)
+    if not length:
+        raise ValueError("端口外法线为空")
+    return [-vx / length, -vz / length]
 
 
-def collect_boxes(room, boxes):
-    """导出网页侧栏用的盒位摘要：位置/尺寸/内容，单一来源 = floor_00.json。"""
-    out = []
-    for i, pl in enumerate(room.get("spawn_placements", [])):
-        parts = box_parts(pl, boxes)
-        if not parts:
-            continue
-        bw, bh = box_size(pl, boxes)
-        cx, cz = (float(v) for v in pl.get("center_m", [0, 0]))
-        out.append({
-            "i": i,
-            "c": [round(cx, 2), round(cz, 2)],
-            "s": [round(bw, 2), round(bh, 2)],
-            "parts": [{"t": t, "n": lo, "hi": hi} for (t, lo, hi) in parts],
-            "over": bool(pl.get("spawn_overrides")) or ("size_m" in pl),
-        })
-    return out
+def side_label(direction):
+    x, z = direction
+    return ("东半区" if x > 0 else "西半区") if abs(x) >= abs(z) else ("南半区" if z > 0 else "北半区")
+
+
+def door_width(port):
+    return float(port.get("door_width_m", 0.0) or 2.2)
 
 
 def collect_trigger(room):
-    """导出网页侧栏用的触发区摘要：形状 + 可调参数 + 出怪侧。
-
-    单一来源 = `encounter.trigger`，允许单对象或数组。返回 `{"zones": [...], ...}`；
-    数组形态下每区**各自**带 `origin_port`，侧栏要按区逐条列 —— 只写一条
-    「入口 A」会让另一区看起来没有入口，而实际上它按 B 算反半区。
-    """
-    enc = room.get("encounter") or {}
+    enc = room.get("encounter", {})
     raw = enc.get("trigger")
-    entries = raw if isinstance(raw, list) else ([raw] if isinstance(raw, dict) else [])
-    entries = [e for e in entries if isinstance(e, dict) and e]
-    if not entries:
+    if not raw:
         return None
-    opposite = str(enc.get("remote_spawn_policy", "")) == "opposite_entry"
+    entries = raw if isinstance(raw, list) else [raw]
+    ports = {p["port_id"]: p for p in room.get("connection_ports", [])}
+    opposite = enc.get("remote_spawn_policy") == "opposite_entry"
     zones = []
-    for i, trig in enumerate(entries):
-        shape = str(trig.get("shape", "circle"))
-        zone = {"i": i + 1, "shape": shape}
-        if shape == "box":
-            zone["center"] = [round(float(v), 2) for v in trig.get("center_m", [0, 0])]
-            zone["size"] = [round(float(v), 2) for v in trig.get("size_m", [1, 1])]
-        elif shape == "door_entries":
-            zone["port_ids"] = [str(v) for v in trig.get("port_ids", [])]
-            zone["inset"] = round(float(trig.get("inset_m", 0.0)), 2)
-            zone["depth"] = round(float(trig.get("depth_m", 1.0)), 2)
-        elif shape == "band":
-            zone["axis"] = str(trig.get("axis", "z"))
-            zone["thickness"] = round(float(trig.get("thickness_m", 6.0)), 2)
-            zone["offset"] = [round(float(v), 2) for v in trig.get("offset_m", [0, 0])]
+    for i, entry in enumerate(entries, 1):
+        if not isinstance(entry, dict) or not entry:
+            raise ValueError(f"{room['key']} 触发区{i}无效")
+        shape = entry.get("shape", "circle")
+        zone = {"i": i, "shape": shape, "regions": []}
+        origin = entry.get("origin_port_id") or enc.get("spawn_origin_port_id", "")
+        if shape == "door_entries":
+            zone.update(port_ids=entry["port_ids"], inset=float(entry.get("inset_m", 0)), depth=float(entry.get("depth_m", 1)))
+            if not zone["port_ids"]:
+                raise ValueError(f"{room['key']} 门内侧触发无端口")
+            for pid in zone["port_ids"]:
+                port = ports[pid]
+                ix, iz = inward(port)
+                x, z = xy(port["position_m"])
+                depth, width = zone["depth"], door_width(port)
+                shift = zone["inset"] + depth / 2
+                region = {"label": f"{i}-{pid}", "shape": "box", "center": [x + ix * shift, z + iz * shift],
+                          "size": [depth, width] if abs(ix) > 0.5 else [width, depth], "origin_port": pid}
+                zone["regions"].append(region)
         else:
-            zone["radius"] = round(float(trig.get("radius_m", 6.0)), 2)
-            zone["offset"] = [round(float(v), 2) for v in trig.get("offset_m", [0, 0])]
-        zone["origin_port"] = str(trig.get("origin_port_id") or enc.get("spawn_origin_port_id") or "")
-        zone["spawn_side"] = _spawn_side_label(room, trig) if opposite else ""
+            region = {"label": str(i), "shape": shape, "origin_port": origin}
+            if shape == "box":
+                region.update(center=xy(entry["center_m"]), size=xy(entry["size_m"]))
+                zone.update(center=region["center"], size=region["size"])
+            elif shape == "circle":
+                region.update(center=xy(entry.get("offset_m", [0, 0])), radius=float(entry.get("radius_m", 6)))
+                zone.update(offset=region["center"], radius=region["radius"])
+            elif shape == "band":
+                axis = entry["axis"]
+                if axis not in ("x", "z"):
+                    raise ValueError(f"{room['key']} 触发带轴无效")
+                w, h = xy(room["size_m"])
+                t = float(entry["thickness_m"])
+                region.update(shape="box", center=xy(entry.get("offset_m", [0, 0])), size=[w, t] if axis == "x" else [t, h])
+                zone.update(axis=axis, thickness=t, offset=region["center"])
+            else:
+                raise ValueError(f"{room['key']} 不支持的触发区形状: {shape}")
+            zone["regions"].append(region)
+        for region in zone["regions"]:
+            pid = region["origin_port"]
+            if pid and pid not in ports:
+                raise ValueError(f"{room['key']} 触发区引用不存在的端口 {pid}")
+            if opposite:
+                if not pid:
+                    raise ValueError(f"{room['key']} 触发区未指定必要入口")
+                region["direction"] = inward(ports[pid])
+                region["spawn_side"] = side_label(region["direction"])
         zones.append(zone)
+    return {"zones": zones, "opposite_entry": opposite}
+
+
+def room_summary(room, boxes, strong):
+    key = room["key"]
+    enc = room.get("encounter", {})
+    trigger = collect_trigger(room)
+    reinforce = room.get("boss_reinforcement_plan", {})
+    mode = "boss" if room.get("room_type") == "BOSS_ROOM" else (
+        "timed" if trigger else ("preplaced" if enc.get("spawn_mode") == "preplaced" else ("boxes" if room.get("spawn_placements") else "none")))
+    placements = []
+    for i, p in enumerate(room.get("spawn_placements", [])):
+        if "anchor_node" in p:
+            raise ValueError(f"{key} 盒{i} 使用场景锚点，须另行取得真实坐标，不能猜测")
+        parts = box_parts(p, boxes)
+        for part in parts:
+            part["effective_delay_sec"] = 0.0 if mode == "preplaced" else float(p.get("delay_sec", 0)) + float(part.get("delay_sec", 0))
+        placements.append({"i": i, "box_id": p["box"], "c": xy(p["center_m"]), "s": box_size(p, boxes),
+                           "rotation_deg": float(p.get("rotation_deg", 0)),
+                           "over": any(k in p for k in ("spawn_overrides", "size_m", "count_bonus", "count_multiplier")),
+                           "count_bonus": int(p.get("count_bonus", 0)), "count_multiplier": int(p.get("count_multiplier", 1)),
+                           "parts": parts, "total": total_bounds(parts)})
+    stages = []
+    used = []
+    for index, stage in enumerate(enc.get("stages", []), 1):
+        if "boxes" in stage:
+            indices = stage["boxes"]
+            if any(i < 0 or i >= len(placements) for i in indices):
+                raise ValueError(f"{key} 波次盒索引出界")
+            used.extend(indices)
+            parts = [p for i in indices for p in placements[i]["parts"]]
+            stages.append({"i": index, "boxes": indices, "parts": parts, "total": total_bounds(parts)})
+        elif "monsters" in stage:
+            parts = spawn_parts(stage["monsters"])
+            stages.append({"i": index, "parts": parts, "total": total_bounds(parts)})
+        else:
+            raise ValueError(f"{key} 不支持的波次编成格式")
+    if placements and sorted(used) != list(range(len(placements))):
+        raise ValueError(f"{key} 预定盒未恰好引用一次")
+    if mode == "preplaced" and len(stages) != 1:
+        raise ValueError(f"{key} 预置房不只一批")
+    if mode == "none" and (enc or placements or room.get("enemy_spawn_plan")):
+        raise ValueError(f"{key} 编成未被当前图鉴工具识别")
+    settings = {k: v for k, v in enc.items() if k not in ("trigger", "stages")}
     return {
-        "zones": zones,
-        "multi": len(zones) > 1,
-        "opposite_entry": opposite,
-        "duration": round(float(enc.get("duration_sec", 0.0)), 1),
+        "key": key, "name": ROOM_NAMES.get(key, key), "room_id": room.get("room_id", key),
+        "content_type": room.get("content_type") or room.get("room_type"), "mode": mode,
+        "template_id": room["template_id"], "template_variant": room.get("template_variant", ""),
+        "size_m": xy(room["size_m"]), "ports": room.get("connection_ports", []),
+        "boxes": placements, "stages": stages, "trigger": trigger, "encounter": settings,
+        "boss_reinforcement": reinforce,
+        "strong_variant": {"enabled": bool(strong.get("enabled")), "chance": strong.get("chance", 0),
+                           "suppressed": key in strong.get("suppressed_rooms", [])},
+        "topdown": f"{key}_topdown.png", "image": f"{key}_spawn.jpg",
     }
 
 
-def _spawn_side_label(room, trig):
-    """反半区落在哪个方位（中文），供侧栏直接写成「从 A 踩下 → 东半区出怪」。"""
-    ports = {p.get("port_id"): p for p in room.get("connection_ports", [])}
-    tag = str(trig.get("origin_port_id") or (room.get("encounter") or {}).get("spawn_origin_port_id") or "")
-    port = ports.get(tag)
-    if not port:
-        return ""
-    ox = -float(port["outward"][0])
-    oz = -float(port["outward"][1])
-    if abs(ox) >= abs(oz):
-        return "东半区" if ox > 0 else "西半区"
-    return "南半区" if oz > 0 else "北半区"
+VARIANT_SCRIPT = ROOT / "src/enemy3d/MonsterVariants.gd"
+
+
+def variant_multipliers():
+    """从 `MonsterVariants.gd` 读「强化怪 → 原怪」的倍率，不在 Python 里另抄一份。
+
+    强化怪在运行时由 `MonsterInjector._stat_override` 从原怪**实时派生**，
+    关卡 `monster_rules` 里**故意不写**强化怪行（写了两份真源就会互相漂）。
+    图鉴需要显示具体数值，因此在这里按同一份倍率现场算；解析失败直接报错，
+    不允许静默退回 1.0 把「显示 198 血」当成「强化后还是 198」。
+    """
+    text = VARIANT_SCRIPT.read_text(encoding="utf-8-sig")
+    hp_const = re.search(r"(?m)^const STRONG_HP_MULTIPLIER := ([\d.]+)\s*$", text)
+    block = re.search(r"(?ms)^const VARIANTS := \{\n(.*?)^\}", text)
+    if hp_const is None or block is None:
+        raise ValueError("强化怪倍率表已改结构，图鉴无法派生强化怪属性")
+    hp_default = float(hp_const.group(1))
+    # `variant_id` 可能写成字符串字面量，也可能引用同文件的常量（如 `EXPLODER_STRONG`）。
+    constants = {
+        name: value
+        for name, value in re.findall(r'(?m)^const ([A-Z][A-Z0-9_]+) := "([^"]*)"\s*$', text)
+    }
+    table = {}
+    for match in re.finditer(r'(?m)^\t"([a-z0-9_]+)": \{(.*?)^\t\},', block.group(1), re.S):
+        base, body = match.group(1), match.group(2)
+        variant = re.search(r'"variant_id": ("([a-z0-9_]+)"|([A-Z][A-Z0-9_]+))', body)
+        hp = re.search(r'"hp_mult": (STRONG_HP_MULTIPLIER|[\d.]+)', body)
+        damage = re.search(r'"damage_mult": ([\d.]+)', body)
+        if variant is None or hp is None:
+            raise ValueError(f"强化怪 {base} 的倍率声明无法解析")
+        variant_id = variant.group(2) or constants.get(variant.group(3) or "", "")
+        if not variant_id:
+            raise ValueError(f"强化怪 {base} 的 variant_id 常量无法解析")
+        table[variant_id] = (
+            base,
+            hp_default if hp.group(1) == "STRONG_HP_MULTIPLIER" else float(hp.group(1)),
+            float(damage.group(1)) if damage else 1.0,
+        )
+    if not table:
+        raise ValueError("强化怪倍率表为空")
+    return table
+
+
+def resolve_stats(rules, used_kinds):
+    """逐怪种给出图鉴要显示的数值行；强化怪按原怪 × 倍率现场派生。"""
+    per_kind = rules["stats"]["per_kind"]
+    multipliers = variant_multipliers()
+    rows, derived = {}, {}
+    for kind in sorted(used_kinds):
+        if kind in per_kind:
+            rows[kind] = per_kind[kind]
+            continue
+        if kind not in multipliers:
+            raise ValueError(f"图鉴所用怪物 {kind} 既无属性行也不是可派生的强化怪")
+        base, hp_mult, damage_mult = multipliers[kind]
+        base_row = per_kind.get(base)
+        if base_row is None:
+            raise ValueError(f"强化怪 {kind} 的原怪 {base} 缺少属性行")
+        row = dict(base_row)
+        if "hp" in base_row:
+            row["hp"] = int(round(float(base_row["hp"]) * hp_mult))
+        if "damage" in base_row:
+            row["damage"] = int(round(float(base_row["damage"]) * damage_mult))
+        rows[kind] = row
+        derived[kind] = base
+    return rows, derived
+
+
+def collect_exp00_context(floor, rooms, source_level, runtime_level):
+    """00专属图表资料：显式CRT编成、关卡开关与共享首领二阶段。
+
+    只派生数据；不抽游戏随机池，不执行遭遇，不把武装平台部件算作刷怪盒。
+    """
+    target = target_for(floor["level_id"])
+    raw_rules = source_level["monster_rules"]
+    rule_projection = runtime_level["monster_rules"]
+    used_kinds = {kind for r in rooms for s in r["stages"] for p in s["parts"]
+                  for kind in (p.get("type_pool") or [p["t"]])}
+    stats, derived = resolve_stats(raw_rules, used_kinds)
+    projected, _ = resolve_stats(rule_projection, used_kinds)
+    if stats != projected:
+        raise ValueError("远征00 图鉴所用怪物属性存在设计源/运行投影漂移")
+    entry_scene = ROOT / "scenes/ExpeditionLevel00_3D.tscn"
+    text = entry_scene.read_text(encoding="utf-8-sig")
+    fields = ("expedition_run_id", "run_seed_override", "require_entry_reachable_spawns",
+              "expedition_non_boss_combat_enabled", "expedition_secret_combat_enabled",
+              "expedition_extraction_defense_enabled", "room_ceiling_light_only", "main_story_profile")
+    flags = {}
+    for field in fields:
+        match = re.search(r"(?m)^" + re.escape(field) + r"\s*=\s*(.+)$", text)
+        if match is None:
+            raise ValueError(f"远征00 正式场景未声明图鉴所用字段: {field}")
+        flags[field] = json.loads(match.group(1).strip())
+    if flags["expedition_run_id"] != target.level_id or not flags["expedition_non_boss_combat_enabled"]:
+        raise ValueError("远征00 正式运行身份或普通房编成开关已变，需要核对图鉴范围")
+    source_mimic = source_level.get("clear_drops", {}).get("room_overrides", {})
+    runtime_mimic = runtime_level.get("clear_drops", {}).get("room_overrides", {})
+    mimic = {r["key"]: source_mimic.get(r["key"], {}).get("mimic_chance")
+             for r in rooms if r["key"] in floor["main_path"]}
+    if mimic != {key: runtime_mimic.get(key, {}).get("mimic_chance") for key in mimic}:
+        raise ValueError("远征00 图鉴所用房间拟态规则存在设计源/运行投影漂移")
+    # 正式Boss绑定壳另含动态武装平台；底图仍使用已配准的共享深井结构。
+    wrapper = target.room_root / "f00_boss_static_layout.tscn"
+    wrapper_text = wrapper.read_text(encoding="utf-8-sig")
+    if '[node name="PlatformSentinelEncounter" type="Node3D" parent="."]' not in wrapper_text:
+        raise ValueError("Boss正式绑定壳未找到武装平台遭遇")
+    unit = ROOT / "src/enemy3d/PlatformSentinelUnit3D.gd"
+    hp_match = re.search(r"(?m)^const ARM_HP := (\d+)\s*$", unit.read_text(encoding="utf-8-sig"))
+    if hp_match is None:
+        raise ValueError("武装平台生命值声明已变，须重新核对二阶段摘要")
+    arms = len(re.findall(r'(?m)^\[node name="[^"]+" parent="PlatformSentinelEncounter/Arms" instance=', wrapper_text))
+    sentries = len(re.findall(r'(?m)^\[node name="[^"]+" parent="PlatformSentinelEncounter/Sentries" instance=', wrapper_text))
+    if arms <= 0 or sentries <= 0:
+        raise ValueError("武装平台绑定壳缺少正式部件")
+    boss = next(r for r in floor["rooms"] if r["key"] == "boss")
+    return {
+        "layout_level_id": target.layout_level_id,
+        "entry_scene": entry_scene.relative_to(ROOT).as_posix(),
+        "scene_flags": flags,
+        "monster_rules_source": (target.floor.parent.parent / "level_plan.json").relative_to(ROOT).as_posix(),
+        "monster_stats": stats,
+        "monster_stats_derived_from": derived,
+        "mimic_chance_by_room": mimic,
+        "boss_phases": {"initial_content_id": boss["boss_content_id"], "initial_hp": stats["boss"]["hp"],
+                        "platform_content_id": "boss_exp01_platform_sentinel", "arm_count": arms,
+                        "arm_hp": int(hp_match.group(1)), "sentry_count": sentries,
+                        "scene": wrapper.relative_to(ROOT).as_posix(),
+                        "scene_sha256": sha256(wrapper), "arm_hp_source": unit.relative_to(ROOT).as_posix()},
+    }
+
+
+def make_summary(floor, capture, image_dir=None):
+    target = target_for(floor["level_id"])
+    source_level = read_json(target.floor.parent.parent / "level_plan.json")
+    runtime_level = read_json(target.runtime_floor.parent.parent / "level_plan.json")
+    strong = source_level.get("monster_rules", {}).get("strong_variant", {})
+    if strong != runtime_level.get("monster_rules", {}).get("strong_variant", {}):
+        raise ValueError("图鉴使用的强化概率规则存在源/投影漂移")
+    boxes = load_boxes(floor)
+    rooms = [room_summary(r, boxes, strong) for r in floor["rooms"]]
+    for room in rooms:
+        if image_dir is not None:
+            room["image_sha256"] = sha256(Path(image_dir) / room["image"])
+    result = {"schema": "shellstorm2.design.spawn_atlas.v1", "level_id": floor["level_id"], "floor_index": floor["floor_index"],
+              "coordinate_frame": "L2_author_x_right_z_down", "scope": "main_route_static_room_art_and_declared_encounters",
+              "floor_source": target.floor.relative_to(ROOT).as_posix(), "floor_sha256": sha256(target.floor),
+              "box_sha256": {key: sha256(BOXDIR / f"{key}.json") for key in boxes},
+              "capture_manifest_digest": json_digest(capture), "rooms": rooms}
+    if target.level_id == "expedition_00":
+        result["level_context"] = collect_exp00_context(floor, rooms, source_level, runtime_level)
+    return result
+
+
+def font(px):
+    for path in FONT_PATHS:
+        if os.path.isfile(path):
+            return ImageFont.truetype(path, px)
+    raise ValueError("缺少可用中文字体，不能生成乱码标注")
+
+
+def rgb(code):
+    return tuple(int(code[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def overlap(a, b):
+    return a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
+
+
+class Canvas:
+    """相机投影唯一出口；所有标注在缩放/裁切前绘制于同一像素平面。"""
+    def __init__(self, image, report):
+        self.im = image
+        self.w, self.h = image.size
+        self.ox, self.oz = report["world_center_m"]
+        self.ppm = self.h / float(report["ortho_span_m"])
+        self.draw = ImageDraw.Draw(image, "RGBA")
+        self.sw = max(2, round(self.ppm * 0.18))
+        self.labels = []
+        vis = ImageOps.grayscale(image).point(lambda v: 255 if v > 20 else 0).getbbox()
+        if vis is None:
+            raise ValueError(f"{report['room']} 底图无可见内容")
+        self.extents = [vis]
+
+    def point(self, x, z):
+        return (self.w / 2 + (x - self.ox) * self.ppm, self.h / 2 + (z - self.oz) * self.ppm)
+
+    def mark(self, coords):
+        self.extents.append(tuple(coords))
+
+    def polygon(self, points, color, dashed=False, fill_alpha=0):
+        pixels = [self.point(*p) for p in points]
+        self.mark((min(p[0] for p in pixels), min(p[1] for p in pixels), max(p[0] for p in pixels), max(p[1] for p in pixels)))
+        if fill_alpha:
+            self.draw.polygon(pixels, fill=(*color, fill_alpha))
+        closed = pixels + pixels[:1]
+        for a, b in zip(closed, closed[1:]):
+            if not dashed:
+                self.draw.line([a, b], fill=color, width=self.sw + 1)
+                continue
+            length = max(1.0, math.dist(a, b))
+            for k in range(0, math.ceil(length), 20):
+                lo, hi = k / length, min(1.0, (k + 10) / length)
+                self.draw.line([(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t) for t in (lo, hi)], fill=color, width=self.sw + 1)
+
+    def rectangle(self, center, size, color, dashed=False, fill_alpha=0, rotation=0):
+        w, h = size
+        a = math.radians(rotation)
+        cx, cz = center
+        polygon = [(cx + x * math.cos(a) - z * math.sin(a), cz + x * math.sin(a) + z * math.cos(a))
+                   for x, z in [(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)]]
+        self.polygon(polygon, color, dashed, fill_alpha)
+
+    def circle(self, center, radius, color, fill_alpha=0):
+        x, y = self.point(*center)
+        r = radius * self.ppm
+        box = (x - r, y - r, x + r, y + r)
+        self.mark(box)
+        self.draw.ellipse(box, fill=(*color, fill_alpha) if fill_alpha else None, outline=color, width=self.sw)
+
+    def badge(self, text, center_px, color, size=23, avoid=True):
+        f = font(size)
+        left, top, right, bottom = self.draw.textbbox((0, 0), text, font=f)
+        bw, bh = right - left + 16, bottom - top + 12
+        x, y = center_px
+        candidates = [(x, y), (x, y - bh - 5), (x, y + bh + 5), (x, y - 2 * bh - 10), (x, y + 2 * bh + 10)]
+        chosen = None
+        for cx, cy in candidates:
+            cx = min(self.w - bw / 2 - 4, max(bw / 2 + 4, cx))
+            cy = min(self.h - bh / 2 - 4, max(bh / 2 + 4, cy))
+            rect = (cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2)
+            if not avoid or not any(overlap(rect, other) for other in self.labels):
+                chosen = rect
+                break
+        if chosen is None:
+            raise ValueError(f"标注重叠，需扩大图像布局: {text}")
+        self.labels.append(chosen)
+        self.mark(chosen)
+        self.draw.rounded_rectangle(chosen, radius=5, fill=(255, 255, 255, 244), outline=color, width=2)
+        self.draw.text((chosen[0] + 8 - left, chosen[1] + 6 - top), text, font=f, fill=color)
+        return chosen
+
+    def arrow(self, start, end, color):
+        a, b = self.point(*start), self.point(*end)
+        length = math.dist(a, b)
+        if length < 2:
+            return
+        ux, uy = (b[0] - a[0]) / length, (b[1] - a[1]) / length
+        head = min(length * 0.4, 13)
+        for k in range(0, max(0, int(length - head)), 16):
+            e = min(length - head, k + 8)
+            self.draw.line([(a[0] + ux * k, a[1] + uy * k), (a[0] + ux * e, a[1] + uy * e)], fill=color, width=self.sw)
+        p = (b[0] - ux * head, b[1] - uy * head)
+        self.draw.polygon([b, (p[0] - uy * head * 0.4, p[1] + ux * head * 0.4), (p[0] + uy * head * 0.4, p[1] - ux * head * 0.4)], fill=color)
+
+    def finish(self, room_size):
+        w, h = room_size
+        margin = min(7.5, max(3.2, max(w, h) * 0.13))
+        x0, y0 = self.point(-w / 2 - margin, -h / 2 - margin)
+        x1, y1 = self.point(w / 2 + margin, h / 2 + margin)
+        pad = 12
+        ext = self.extents
+        if any(a[0] < 0 or a[1] < 0 or a[2] > self.w or a[3] > self.h for a in ext):
+            raise ValueError("标注超出原始相机画框，需扩大取景")
+        crop = (max(0, math.floor(min(x0, min(a[0] for a in ext) - pad))),
+                max(0, math.floor(min(y0, min(a[1] for a in ext) - pad))),
+                min(self.w, math.ceil(max(x1, max(a[2] for a in ext) + pad))),
+                min(self.h, math.ceil(max(y1, max(a[3] for a in ext) + pad))))
+        im = self.im.crop(crop)
+        if min(im.size) > 1100:
+            scale = 1100 / min(im.size)
+            im = im.resize((round(im.width * scale), round(im.height * scale)), Image.Resampling.LANCZOS)
+        return im
+
+
+def draw_room(room, report, source_dir, out_dir):
+    with Image.open(Path(source_dir) / room["topdown"]) as photo:
+        c = Canvas(photo.convert("RGB"), report)
+    orange = (198, 96, 0)
+    if room["trigger"]:
+        for zone in room["trigger"]["zones"]:
+            for r in zone["regions"]:
+                x, z = r["center"]
+                if r["shape"] == "circle":
+                    depth = 2 * r["radius"]
+                    c.circle(r["center"], r["radius"], (255, 138, 0), 80)
+                    dims = f"R{fmt(r['radius'])}m"
+                else:
+                    w, depth = r["size"]
+                    c.rectangle(r["center"], r["size"], (255, 138, 0), fill_alpha=84)
+                    dims = f"{fmt(w)}×{fmt(depth)}m"
+                title = f"触发{r['label']} · {dims}" + (f" · {r['origin_port']}" if r["origin_port"] else "")
+                px, py = c.point(x, z - depth / 2)
+                c.badge(title, (px, py - 17), orange, 21)
+                if "direction" in r:
+                    dx, dz = r["direction"]
+                    span_x, span_z = r.get("size", [depth, depth])
+                    c.arrow((x - dx * span_x * 0.18, z - dz * span_z * 0.18),
+                            (x + dx * span_x * 0.24, z + dz * span_z * 0.24), orange)
+                    px, py = c.point(x, z)
+                    c.badge(f"{r['label']} → {r['spawn_side']}", (px, py + 22), orange, 19)
+    reinforce = room["boss_reinforcement"]
+    if reinforce.get("enabled"):
+        points = [(row["x_m"], z) for row in reinforce.get("spawn_rows", []) for z in row["z_m"]]
+        for point in points:
+            c.circle(point, 0.85, (190, 45, 45), 235)
+        if points:
+            px, py = c.point(sum(p[0] for p in points) / len(points), max(p[1] for p in points))
+            c.badge(f"增援标记 · {len(points)} 点", (px, py + 47), (160, 25, 25), 22)
+    for b in room["boxes"]:
+        color = rgb(KIND.get(part_kind(b["parts"][0]), "#dc3545"))
+        c.rectangle(b["c"], b["s"], color, b["over"], 25, b["rotation_deg"])
+        c.badge(f"#{b['i']} ×{bounds_text(b['total'])}", c.point(*b["c"]), color, 24)
+    for p in room["ports"]:
+        px, pz = xy(p["position_m"])
+        ix, iz = inward(p)
+        ox, oz = -ix, -iz
+        color = (0, 164, 224) if p.get("target") else (91, 109, 128)
+        half = door_width(p) / 2
+        a, b = c.point(px - oz * half, pz + ox * half), c.point(px + oz * half, pz - ox * half)
+        c.draw.line([a, b], fill=color, width=max(4, round(c.ppm * 0.5)))
+        end = (px + ox * 4.6, pz + oz * 4.6)
+        c.draw.line([c.point(px, pz), c.point(*end)], fill=color, width=c.sw)
+        c.circle(end, 0.7, color, 255)
+        target = p.get("target", "")
+        text = p["port_id"] + (" → " + target.replace("room_", "r") if target else "")
+        lx, ly = c.point(px + ox * 5.1, pz + oz * 5.1)
+        c.badge(text, (lx, ly - 25 if abs(ox) > 0.5 else ly + 26 * oz), (7, 84, 112) if target else (70, 84, 98), 21)
+    out = Path(out_dir) / room["image"]
+    c.finish(room["size_m"]).save(out, quality=87, optimize=True)
+    return out
+
+
+def validate_capture(floor, capture, source_dir, dependencies=None):
+    if capture.get("schema") != "shellstorm2.design.spawn_capture.v1" or capture.get("level_id") != floor["level_id"] or capture.get("floor_index") != floor["floor_index"]:
+        raise ValueError("底图清单的关卡/楼层身份不匹配")
+    if capture.get("coordinate_frame") != "L2_author_x_right_z_down" or capture.get("geometry_sha256") != geometry_digest(floor):
+        raise ValueError("房间尺寸或端口等几何声明已变，须重新捕获底图")
+    if capture.get("scene_dependencies") != (scene_hashes(floor) if dependencies is None else dependencies):
+        raise ValueError("底图相关场景或资源已变，须重新捕获底图")
+    if "reuse" in capture:
+        reuse = capture["reuse"]
+        target = target_for(floor["level_id"])
+        if (target.level_id == target.layout_level_id
+                or reuse.get("from_level_id") != target.layout_level_id
+                or reuse.get("geometry_sha256") != capture["geometry_sha256"]
+                or reuse.get("captured_at") != capture["captured_at"]
+                or not reuse.get("source_manifest_digest")):
+            raise ValueError("共享底图的来源登记无效")
+    rows = capture["rooms"]
+    if [r["room"] for r in rows] != [r["key"] for r in floor["rooms"]]:
+        raise ValueError("底图房间覆盖/顺序不一致")
+    for row, room in zip(rows, floor["rooms"]):
+        key = room["key"]
+        path = Path(source_dir) / f"{key}_topdown.png"
+        expected_scene = "res://" + scene_path(key, floor["level_id"]).relative_to(ROOT).as_posix()
+        if not row.get("ok") or row["file"] != path.name or row["scene"] != expected_scene or xy(row["world_size_m"]) != xy(room["size_m"]):
+            raise ValueError(f"{key} 底图来源、尺寸或捕获状态不符")
+        if row["alignment"]["ports_matched"] != len(room["connection_ports"]) or float(row["alignment"]["max_port_error_m"]) > 0.35:
+            raise ValueError(f"{key} 端口配准未通过")
+        if not math.isfinite(float(row["ortho_span_m"])) or float(row["ortho_span_m"]) <= 0:
+            raise ValueError(f"{key} 相机参数无效")
+        with Image.open(path) as im:
+            if list(im.size) != row["px"] or min(im.size) < 700:
+                raise ValueError(f"{key} 底图分辨率不符")
+            im.verify()
+        if sha256(path) != row["image_sha256"]:
+            raise ValueError(f"{key} 底图哈希变化")
+    return {r["room"]: r for r in rows}
+
+
+def bake(floor, capture, source_dir, out_dir):
+    reports = validate_capture(floor, capture, source_dir)
+    summary = make_summary(floor, capture)
+    for room in summary["rooms"]:
+        output = draw_room(room, reports[room["key"]], source_dir, out_dir)
+        room["image_sha256"] = sha256(output)
+        print(f"{room['key']:10s} {output.name} ({len(room['boxes'])} boxes)")
+    write_json(Path(out_dir) / SUMMARY, summary)
+    return summary
 
 
 def main():
-    report = {r["room"]: r for r in
-              json.load(io.open(SRC / "_report.json", encoding="utf-8")) if r.get("ok")}
-    floor = json.load(io.open(FLOOR, encoding="utf-8"))
-    by_key = {r["key"]: r for r in floor["rooms"]}
-    boxes = load_boxes()
-    payload = {}
-    trig_payload = {}
-    for rid in ORDER:
-        room = by_key.get(rid)
-        if room is None or rid not in report:
-            print(f"跳过 {rid}：无房表条目或无截图")
-            continue
-        p = draw_room(room, report[rid], boxes)
-        if p:
-            payload[rid] = collect_boxes(room, boxes)
-            trig_payload[rid] = collect_trigger(room)
-            print(f"{rid:10s} -> {p.name}  {p.stat().st_size // 1024} KB  ({len(payload[rid])} 盒)")
-
-    out = SRC / "_boxes.json"
-    out.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"盒位摘要 -> {out.name}")
-
-    trig_out = SRC / "_triggers.json"
-    trig_out.write_text(
-        json.dumps({k: v for k, v in trig_payload.items() if v}, ensure_ascii=False, indent=1),
-        encoding="utf-8")
-    print(f"触发区摘要 -> {trig_out.name}")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--level", choices=SUPPORTED_LEVELS, default=DEFAULT_LEVEL)
+    args = parser.parse_args()
+    target = target_for(args.level)
+    floor = load_floor(args.level)
+    capture = read_json(target.directory / CAPTURE_MANIFEST)
+    out = work_path(f"outputs/expedition{target.number}_spawn_atlas/bake_preview/marker").parent
+    bake(floor, capture, target.directory, out)
+    print(f"仅生成工程外候选: {out}")
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
     main()

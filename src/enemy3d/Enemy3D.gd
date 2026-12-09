@@ -1464,6 +1464,8 @@ func _reset_egt_state() -> void:
 
 
 func configure_from_enemy_data(data: Dictionary, prepared_elite_visual: Node3D = null, skipconfirm: bool = false) -> void:
+	if MonsterAIManager != null:
+		MonsterAIManager.clear_extended_pursuit(self)
 	_pending_talent_damage_numbers.clear()
 	if monitor_combat != null:monitor_combat.cancel()
 	monitor_combat = null
@@ -2125,6 +2127,8 @@ func set_runtime_active(active: bool, presentation_ready_when_inactive := false,
 		set_process(active)
 		return
 	if not active:
+		if MonsterAIManager != null:
+			MonsterAIManager.clear_extended_pursuit(self)
 		clear_cryo_pulse()
 		_crt_end_ring()
 		if _crt_boost:
@@ -2159,6 +2163,15 @@ func set_runtime_active(active: bool, presentation_ready_when_inactive := false,
 
 func is_runtime_ai_active() -> bool:
 	return _runtime_ai_active
+
+
+## Room activation, CRT power and story holds remain authoritative. Merely
+## streaming a room or receiving a non-combat stimulus is not a combat contact.
+func can_use_extended_pursuit() -> bool:
+	return (_runtime_ai_active and not _room_entry_activation_held and current_hp > 0
+		and ai_state not in ["dormant", "dead", "death_warning", "defeated"]
+		and _crt_power_phase == "active" and not _narrative_holds_combat()
+		and not bool(enemy_data.get("narrative_stationary", false)))
 
 
 ## 该敌人此刻是否在世界上"被藏起来"（潜行用的伏击怪尚未钻出地面）。
@@ -2380,6 +2393,8 @@ func _narrative_holds_combat() -> bool:
 ## Cancel ordinary orders rather than banking them. Do not change room activation,
 ## SceneTree pause, fate freeze or the monitor's explicit story activation.
 func interrupt_for_narrative() -> void:
+	if MonsterAIManager != null:
+		MonsterAIManager.clear_extended_pursuit(self)
 	if ai_state in ["dead", "defeated"]:
 		return
 	if ai_state == "death_warning":
@@ -2449,6 +2464,31 @@ func _start_crt_boot() -> void:
 	_external_velocity = Vector3.ZERO
 	_external_timer = 0.0
 	_sync_crt_power_presentation()
+	_propagate_crt_wake()
+
+
+## 数据驱动：同房一台 CRT 开机时，把「警告式联动」传给半径内仍在 `off` 的 CRT。
+##
+## 半径读 `monster_ai.crt_wake_link_radius_m`（房间 `encounter.monster_ai` 可覆盖关卡值）；
+## 缺省 `0` = 关闭 ⇒ 未配置的房间与其它关卡逐字不变。
+## 传播前本机已置 `boot`，因此链式唤醒不会绕回自己，也不会无限递归。
+func _propagate_crt_wake() -> void:
+	var radius := float(_ai_param("crt_wake_link_radius_m", 0.0))
+	if radius <= 0.0 or room_id.is_empty():
+		return
+	var origin := global_position
+	for node in get_tree().get_nodes_in_group(GROUP_ENEMY_3D):
+		var other := node as Enemy3D
+		if other == null or other == self or not is_instance_valid(other):
+			continue
+		if other.room_id != room_id or not CRT.WAKE_VISUALS.has(other.enemy_kind):
+			continue
+		if str(other.get("_crt_power_phase")) != "off":
+			continue
+		var offset := other.global_position - origin
+		if Vector2(offset.x, offset.z).length() > radius:
+			continue
+		other._start_crt_boot()
 
 
 func _tick_crt_power(delta: float) -> bool:
@@ -2618,7 +2658,7 @@ func _physics_process(delta: float) -> void:
 	# 放在 `_apply_ai_decision` 之后，读的是本帧刚解析出来的目标，不留一帧错位。
 	# 语义：连续无目标满 `REARM_AFTER_SECONDS` 才算「真的脱战了」，
 	# 否则玩家来回探头会让怪物反复吼叫 —— 那是噪音，不是表现。
-	if _target == null or not is_instance_valid(_target):
+	if (_target == null or not is_instance_valid(_target)) and str(_ai_decision.get("awareness", "")) != "pursuit_memory":
 		_disengage_elapsed += delta
 		if _disengage_elapsed >= MonsterStartupProfile.REARM_AFTER_SECONDS:
 			_startup_armed = true
@@ -2687,6 +2727,13 @@ func _physics_process(delta: float) -> void:
 				MonsterAIManager.release_attack_token(self)
 			transition_to("search", "clap_target_lost")
 		var awareness := str(_ai_decision.get("awareness", "unaware"))
+		if awareness == "pursuit_memory":
+			# The manager owns expiry; continue investigating the confirmed point,
+			# rather than entering the short search/return loop every 2.4 sec.
+			_last_known_target_position = _ai_decision.get("stimulus_position", global_position) as Vector3
+			transition_to("search", "extended_pursuit_memory")
+			_tick_search(delta, true)
+			return
 		if awareness in ["room_light_search", "seek_darkness", "lost_contact", "proximity_contact", "sound_contact", "hunt_contact"]:
 			_last_known_target_position = _ai_decision.get("stimulus_position", global_position) as Vector3
 			if awareness in ["proximity_contact", "sound_contact"] and ai_state not in ["alert", "search", "telegraph", "attack", "stagger"]:
@@ -2724,7 +2771,7 @@ func _physics_process(delta: float) -> void:
 	# 否则怪物转身或远距离中弹后的下一帧就会丢失目标，只停留在原地搜索。
 	# `hunt_contact` 是**事件指令**（封锁房、设施触发）下发的"我就是知道你在哪"：
 	# 与手电命中、受击仇恨同档，不依赖视锥与视线，否则怪一转身就丢目标。
-	var stimulus_tracking := awareness in ["flashlight_contact", "damage_contact", "hunt_contact"]
+	var stimulus_tracking := awareness in ["flashlight_contact", "damage_contact", "hunt_contact", "pursuit_contact"]
 	if target_visible or stimulus_tracking:
 		_last_known_target_position = _ai_decision.get("target_position", _target.global_position) as Vector3
 		_lost_sight_time = 0.0
@@ -2733,7 +2780,8 @@ func _physics_process(delta: float) -> void:
 		if ai_state == "idle" and _state_time > _idle_patrol_delay():
 			transition_to("patrol")
 	var engage_distance := float(_ai_param("engage_distance_m", 13.5))
-	if (distance < engage_distance or stimulus_tracking) and ai_state in ["idle", "patrol", "search"] and (target_visible or stimulus_tracking):
+	var can_start_engagement := ai_state in ["idle", "patrol", "search"] or (ai_state == "return" and bool(_ai_decision.get("pursuit_active", false)))
+	if (distance < engage_distance or stimulus_tracking) and can_start_engagement and (target_visible or stimulus_tracking):
 		transition_to("alert")
 		# 确认合法目标 ⇒ 走启动过程（业主 2026-10-14）。Boss、未重新武装的重复遭遇
 		# 与退化朝向由 `_begin_monster_startup` 内部判掉；那里返回 false 时，
@@ -3266,7 +3314,7 @@ func _idle_patrol_delay() -> float:
 	return 0.9 if _is_egt_kind() else 2.2
 
 
-func _tick_search(delta: float) -> void:
+func _tick_search(delta: float, extended_memory := false) -> void:
 	var offset := _last_known_target_position - global_position
 	offset.y = 0.0
 	if offset.length() > 0.65:
@@ -3284,7 +3332,7 @@ func _tick_search(delta: float) -> void:
 	# 无目标分支里 `_physics_process` 会提前 return，到不了末尾那次转身 ——
 	# 不在这里补一次，它就会**沿上一次的朝向横着走**（搜索/归家/巡逻都是这条）。
 	_update_facing(Vector3.ZERO, delta)
-	if _state_time > 2.4:
+	if not extended_memory and _state_time > 2.4:
 		_target = null
 		transition_to("return")
 
@@ -5448,6 +5496,8 @@ func transition_to(state_id: String, reason := "") -> bool:
 	if ai_state == state_id:
 		return true
 	var previous := ai_state
+	if state_id in ["dormant", "death_warning", "dead", "defeated"] and MonsterAIManager != null:
+		MonsterAIManager.clear_extended_pursuit(self)
 	# 启动过程是「可打断的过渡段」：离开 alert 一律收尾（死亡 / 硬直 / 房间停用 /
 	# 失去目标转 search / 回巢）。挂在 transition_to 这一个收口上，而不是往
 	# _die / take_damage / set_runtime_active 里各抄一遍 —— 抄漏一处就会出现

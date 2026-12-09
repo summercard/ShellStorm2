@@ -11,7 +11,7 @@ extends Node
 ##   5) 版图（数据驱动 13 房）：入口安全屋 15×15（v007 双门美术）+ 主路 room_01…room_10
 ##      + Boss 房 + 撤离房（13 房一线到底，支线已取消）；内容房尺寸按种子从 8 个房型模板里抽，每局变；
 ##   6) 内容池按种子洗牌（10 间内容房吃 10 项内容池，必含战斗房与可搜索房）；
-##   7) 玩法接线：刷怪、搜索容器、过门命运卡三选一、终点 STANDARD 撤离信标；
+##   7) 玩法接线：刷怪、旧自动箱柜不再生成、点位箱、终点 STANDARD 撤离信标；
 ##   8) 门策略：入口门免费通行；01 之后的门恢复清房/钥匙/命运卡；
 ##   9) 退出战局：清空随身物品并按独立副本结算返回正式基地；
 ##  10) 默认塔楼（TowerDescent3D.tscn）行为不被远征改动污染。
@@ -103,6 +103,20 @@ var _expedition_snapshot: Dictionary = {}
 
 func _ready() -> void:
 	var failures: Array[String] = []
+	if OS.get_cmdline_user_args().has("--furnishing-only"):
+		# Must be isolated before Autoload startup; test_mode alone is not a save guard.
+		var isolated_root := OS.get_environment("SS_FURNISHING_QA_ROOT").replace("\\", "/").simplify_path().trim_suffix("/")
+		var actual_root := OS.get_user_data_dir().replace("\\", "/").simplify_path()
+		if isolated_root.is_empty() or not isolated_root.is_absolute_path() or not actual_root.to_lower().begins_with(isolated_root.to_lower() + "/"):
+			push_error("FURNISHING_QA_REQUIRES_ISOLATION: " + actual_root)
+			get_tree().quit(2)
+			return
+		await _verify_furnishing_only(failures)
+		for failure in failures:
+			printerr("EXPEDITION_FURNISHING_FAIL ", failure)
+		print("EXPEDITION_FURNISHING_OK" if failures.is_empty() else "EXPEDITION_FURNISHING_FAILED")
+		get_tree().quit(0 if failures.is_empty() else 1)
+		return
 	if OS.get_cmdline_user_args().has("--lighting-only"):
 		var checked := await _verify_initial_room_lights(failures)
 		if checked != 4:
@@ -998,9 +1012,9 @@ func _verify_expedition_plan(tower: TowerDescent3D, failures: Array[String]) -> 
 		failures.append("远征关卡内容池不正确：%s（期望 %s）" % [actual_types, PLAN_CONTENT_TYPE_POOL])
 	if actual_types.count("COMBAT") < 2:
 		failures.append("远征关卡战斗房不足 2 间，无法保证刷怪：%s" % [actual_types])
-	var has_search_room := actual_types.has("SCAVENGE") or actual_types.has("STORAGE")
-	if not has_search_room:
-		failures.append("远征关卡缺少可搜索房：%s" % [actual_types])
+	# 房型池不因旧自动搜索设施撤除而改变。
+	if not (actual_types.has("SCAVENGE") or actual_types.has("STORAGE")):
+		failures.append("远征关卡缺少搜刮/储藏房型：%s" % [actual_types])
 
 
 func _verify_safe_room(tower: TowerDescent3D, failures: Array[String]) -> DungeonRoom3D:
@@ -1299,31 +1313,150 @@ func _verify_spawn_and_search(tower: TowerDescent3D, failures: Array[String]) ->
 		var enemies := tower.find_children("*", "Enemy3D", true, false)
 		if enemies.is_empty():
 			failures.append("远征关卡场景树里没有 Enemy3D 节点")
-	# 搜索：可搜索房必须存在，且全场搜索容器全部接入搜索回调。
-	# 房间细节按需构建，验收前先显式 ensure_detail_built()。
-	var search_room_id := ""
-	var searchable_total := 0
-	var wired_searchable := 0
-	for room_id in PLAN_CONTENT_ROOM_IDS:
-		var room := tower._room_by_id.get(room_id) as DungeonRoom3D
-		if room == null:
-			continue
+	# 旧搜索设施的实体也已撤除；搜刮/储藏房型本身仍保留。
+	for room in _furnishing_rooms(tower, failures):
 		room.ensure_detail_built()
-		if search_room_id.is_empty() and room.room_type in ["SCAVENGE", "STORAGE"]:
-			search_room_id = room_id
-		for node in room.find_children("*", "RoomFurniture3D", true, false):
-			var prop := node as RoomFurniture3D
-			if prop == null or not prop.searchable:
-				continue
-			searchable_total += 1
-			if prop.searched.get_connections().size() > 0:
-				wired_searchable += 1
-	if search_room_id.is_empty():
-		failures.append("远征关卡没有可搜索房，无法满足搜索玩法")
-	if searchable_total <= 0:
-		failures.append("远征关卡全场没有可搜索容器")
-	elif wired_searchable != searchable_total:
-		failures.append("可搜索容器未全部接入搜索回调：%d/%d" % [wired_searchable, searchable_total])
+		_check_no_automatic_furniture(room, failures)
+
+
+func _furnishing_rooms(tower: TowerDescent3D, failures: Array[String]) -> Array[DungeonRoom3D]:
+	var rooms: Array[DungeonRoom3D] = []
+	for id in PLAN_ROOM_IDS:
+		var room := tower._room_by_id.get(id) as DungeonRoom3D
+		if room == null:
+			failures.append("家具验收缺主路房：%s" % id)
+		else:
+			rooms.append(room)
+	if not is_instance_valid(tower._secret_branch):
+		failures.append("家具验收缺秘密子图")
+		return rooms
+	var branches := tower._secret_branch.get("_branch_rooms") as Dictionary
+	if branches.is_empty() or not branches.has("secret_extraction_0"):
+		failures.append("家具验收没有覆盖秘密房及秘密撤离屋")
+	for row: Dictionary in branches.values():
+		var room := row.get("room") as DungeonRoom3D
+		if not is_instance_valid(room):
+			failures.append("无效的秘密房间")
+		else:
+			rooms.append(room)
+	return rooms
+
+
+func _check_no_automatic_furniture(room: DungeonRoom3D, failures: Array[String]) -> void:
+	if room.procedural_furniture_enabled:
+		failures.append("%s 未继承关闭自动家具能力" % room.room_id)
+	if not room._detail_built or room.get_node_or_null("RuntimeDetail") == null:
+		failures.append("%s 详情未构建，不能证明箱柜已移除" % room.room_id)
+	# 检查真实节点，而不是只查 searchable 标志。普通替身箱和隐藏的旧交互箱同样失败。
+	for node in room.find_children("*", "", true, false):
+		if node is RoomFurniture3D or node.is_in_group("room_prop_3d") or node.is_in_group("searchable_prop_3d"):
+			failures.append("%s 仍存在自动箱柜实体（含模型和碰撞）：%s" % [room.room_id, node.name])
+
+
+func _verify_furnishing_only(failures: Array[String]) -> void:
+	# 00 使用正式固定种子；01 选一个能覆盖第二对密室的种子，防止只测到保底对。
+	var seed_01 := 77001199
+	while absi(hash("%d|secret_pair|1" % seed_01)) % 100 >= 50:
+		seed_01 += 1
+	for level: String in ["expedition_00", "expedition_01"]:
+		var scene_path := "res://scenes/ExpeditionLevel%s_3D.tscn" % level.right(2)
+		var packed := load(scene_path) as PackedScene
+		if packed == null:
+			failures.append("无法加载 %s" % scene_path)
+			continue
+		var tower := packed.instantiate() as TowerDescent3D
+		tower.test_mode = true
+		if level == "expedition_01":
+			tower.run_seed_override = seed_01
+		add_child(tower)
+		await get_tree().process_frame
+		await get_tree().physics_frame
+		if tower._room_by_id.size() != PLAN_ROOM_IDS.size() or tower.get_runtime_map_id() != level:
+			failures.append("%s 正式主路装配或关卡身份不正确" % level)
+			tower.queue_free()
+			await get_tree().process_frame
+			continue
+		var plan := tower._floor_plan_snapshots.get(0, {}) as Dictionary
+		if bool((plan.get("furnishing", {}) as Dictionary).get("enabled", true)):
+			failures.append("%s 关卡家具配置未透传" % level)
+		var rooms := _furnishing_rooms(tower, failures)
+		if level == "expedition_01" and (not is_instance_valid(tower._secret_branch) or not (tower._secret_branch.get("_branch_rooms") as Dictionary).has("secret_extraction_1")):
+			failures.append("01 第二对秘密房没有覆盖")
+		var restored_rooms := 0
+		for room in rooms:
+			room.ensure_shell_built()
+			# 模拟旧房间账：以前搜索完成或尚未完成的两件箱柜。
+			var old_containers := {room.room_id + "_prop_00": true, room.room_id + "_prop_01": false}
+			room.apply_runtime_detail_state({"containers": old_containers})
+			room.ensure_detail_built()
+			_check_no_automatic_furniture(room, failures)
+			await get_tree().physics_frame
+			await get_tree().physics_frame
+			room._unload_runtime_detail()
+			room.ensure_detail_built()
+			_check_no_automatic_furniture(room, failures)
+			restored_rooms += 1
+			await get_tree().physics_frame
+			await get_tree().physics_frame
+			if room._authored_static_layout_root() == null:
+				failures.append("%s/%s 手摆美术根丢失" % [level, room.room_id])
+		# 正向对照：仍按关卡现有概率和点位生成普通箱，不把宝箱混当旧搜索设施。
+		var ordinary_chests := 0
+		var chest_room: DungeonRoom3D = null
+		var chest_to_restore: TreasureChest3D = null
+		for id in PLAN_CONTENT_ROOM_IDS:
+			var room := tower._room_by_id.get(id) as DungeonRoom3D
+			var drop := tower._clear_drop_plans.get(id, {}) as Dictionary
+			tower._ensure_room_spot_chest(room)
+			var chest := room.find_chest_by_id("drop_%s" % id)
+			if str(drop.get("kind", "")) == "spot_chest" and not room.authored_layout_peaceful and room.chest_placements.is_empty():
+				if chest == null:
+					failures.append("%s/%s 原计划的点位箱没有生成" % [level, id])
+				else:
+					ordinary_chests += 1
+					chest_room = room
+					chest_to_restore = chest
+		var chest_restored := false
+		if is_instance_valid(chest_to_restore):
+			# 使用既有宝箱账恢复打开状态；旧 containers 和宝箱是两个独立通道。
+			var chest_id := chest_to_restore.chest_id
+			var states := chest_room.get_persistent_detail_state("treasure_chests")
+			if states.has(chest_id):
+				states[chest_id]["opened"] = true
+				states[chest_id]["mimic"] = false
+				chest_room._unload_runtime_detail()
+				chest_room.apply_runtime_detail_state({"treasure_chests": states})
+				chest_room.ensure_detail_built()
+				var restored := chest_room.find_chest_by_id(chest_id)
+				chest_restored = is_instance_valid(restored) and restored.is_opened()
+				_check_no_automatic_furniture(chest_room, failures)
+		if not chest_restored:
+			failures.append("%s 没有成功完成真实宝箱旧态回灌正例" % level)
+			# 当前种子若原本未掷出普通箱，也不能把未测到正例冒充为通过。
+		_verify_extraction(tower, failures)
+		print("EXPEDITION_FURNISHING level=%s seed=%d main=%d secret=%d rebuilt=%d ordinary_chests=%d chest_restored=%s" % [
+			level, tower.run_seed, tower._room_by_id.size(), rooms.size() - tower._room_by_id.size(), restored_rooms, ordinary_chests, chest_restored])
+		tower.queue_free()
+		await get_tree().process_frame
+		await get_tree().physics_frame
+	# 未声明开关的房间仍按 3 + 2 生成普通箱柜；显式关闭的搜刮房连追加名额也为 0。
+	for enabled in [true, false]:
+		var sample := DungeonRoom3D.new()
+		var config := {"room_id": "furnishing_control", "room_type": "SCAVENGE", "size_class": "tower_cell", "custom_dimensions": Vector2(25, 25), "seed": 12345}
+		if not enabled:
+			config["procedural_furniture_enabled"] = false
+		sample.configure(config)
+		add_child(sample)
+		sample.ensure_shell_built()
+		sample.ensure_detail_built()
+		var count := int(sample.get_room_snapshot().get("furniture_count", -1))
+		if count != (5 if enabled else 0):
+			failures.append("未声明/关闭家具的独立对照失败：enabled=%s count=%d" % [enabled, count])
+		print("FURNISHING_CONTROL enabled=%s count=%d" % [enabled, count])
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		sample.queue_free()
+		await get_tree().process_frame
 
 
 func _verify_fate_on_door(tower: TowerDescent3D, failures: Array[String]) -> void:
@@ -1613,7 +1746,7 @@ func _report(failures: Array[String]) -> void:
 			+ "(scene is structurally independent of TowerDescent3D.tscn), "
 			+ "13 rooms (entry + room_01..10 + boss + extraction, "
 			+ "constrained per-seed room types), 15x15 v007 safe room with 2 perpendicular doors, "
-			+ "enemy spawn, searchable containers, door fate 3-choice, free entry gate, "
+			+ "enemy spawn, no automatic search furniture, free entry gate, "
 			+ "STANDARD extraction beacon, abort-return-to-base contract, default tower unchanged"
 		)
 		get_tree().quit(0)

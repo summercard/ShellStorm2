@@ -11,9 +11,14 @@ const PROJECTILE_ENCHANT_VISUALS = preload("res://src/vfx/projectile_enchant/Pro
 ## 敌人本体 / 受击体积所在的碰撞层（第 3 层，值 4）。与玩家子弹的 `mask = 5` 同口径。
 ## 只用于「敌弹敌我通吃」（`hits_allies`）时把敌人层并进 mask，不改任何层的分配。
 const COLLISION_LAYER_ENEMY := 4
-## At unit scale, the 0.12 m native sphere plus this enemy-only allowance is 0.20 m.
+## 2026-12-09 普通弹按俯视平面设计：X/Z 半径跟随原倍率，Y 全厚恒为 0.24 m。
+## 不缩小图标、不移枪口、不关闭地板碰撞，也不靠缩放 CollisionShape3D 节点来改尺寸。
+const BULLET_COLLISION_RADIUS_M := 0.12
+const BULLET_COLLISION_HEIGHT_M := 0.24 # 基准直径；独立定厚，后续调水平半径也不能改变它。
+const ROCK_COLLISION_RADIUS_M := 0.18
+## 只对敌人体积额外增加水平擦边半径；垂直厚度与普通实体一致。
 const ENEMY_GRAZE_ALLOWANCE_M := 0.08
-var _enemy_graze_sphere := SphereShape3D.new()
+var _enemy_graze_cylinder := CylinderShape3D.new()
 ## 弹种专属弹体视觉路由（落地 04 §6.2「子弹模块必填 visual_id」）。
 ## 键 = 子弹模块 content_id（mod_bullet_*）；查不到即回落通用弹体 BULLET_VISUAL_SCENE。
 ## 八个弹种一条 Prefab 一个类，见 src/vfx/VfxBullet<Type>3D.gd 与账本「子弹特效」大类。
@@ -62,6 +67,9 @@ const METAL_SPARK_SIZE_CHAIN := 0.26 * HIT_EFFECT_SIZE_SCALE
 const ZOMBIE_HIT_SIZE_RATIO := 1.10
 const GOO_HIT_SIZE_TARGET := METAL_SPARK_SIZE_TARGET * ZOMBIE_HIT_SIZE_RATIO
 const GOO_HIT_SIZE_ABSORB := METAL_SPARK_SIZE_ABSORB * ZOMBIE_HIT_SIZE_RATIO
+# Only these enchantments add an animation over a target's material hit feedback.
+# Flight attachments and surface impacts still read the full fired configuration.
+const TARGET_IMPACT_ENCHANTS := ["ice", "poison", "homing"]
 
 var _weapon_socket: Marker3D
 var _carried_weapon: WeaponModel3D
@@ -91,15 +99,15 @@ var bullet_color := Color(0.45, 0.88, 1.0)
 var _visual_id := ""
 ## 枪身维度的弹体几何档位（2026-10-14）。由 WeaponModel3D 随 projectile_config 下发，
 ## 键见 WeaponModel3D.BULLET_GEOMETRY_BY_GUN_TAG；空字典 = 中性档（不改观感）。
-## 决定弹体纯视觉的尺寸/拉伸/生长包络，并**同步决定碰撞半径**（2026-11-09 起，
-## 见 `_collision_scale_factor`）；不影响伤害与射程。
+## 决定弹体视觉尺寸/拉伸/生长包络，并同步决定水平碰撞半径。
+## 2026-12-09 起普通弹 Y 全厚固定，只有实际特殊球形按原规则等比放大；不影响伤害与射程。
 var _gun_bullet_geometry: Dictionary = {}
 ## 调用方直给的**尺寸**倍率（2026-10-30，敌弹用）。
 ##
 ## 敌弹没有「枪身档位」这一层，尺寸只能由发射方声明；远征03 的业主指令是「怪物子弹放大一倍」
 ## ⇒ 关卡 `monster_rules.projectile.visual_scale = 2.0` 由 `Enemy3D` 随 config 下发。
-## 2026-11-09 起**同时作用于碰撞半径**（业主：「视觉放大了，碰撞检测没放大 ⇒ 容易穿过去」），
-## 即判定球与弹体一样大 —— 玩家看到多大就能打中多大。
+## 同时作用于判定半径：普通弹只扩大水平 X/Z，Y 厚度固定（2026-12-09）。
+## 滚石和主动落地母弹仍按原规则等比放大球形。
 var visual_scale := 1.0
 ## 敌方子弹呈现方式：-1 = 跟随 `GameDesignConfig.ENEMY_BULLET_BILLBOARD`（默认），
 ## 0 = 强制 3D 弹体，1 = 强制公告板图标。来源是 `projectile_config["billboard"]`。
@@ -348,7 +356,7 @@ func _physics_process(delta: float) -> void:
 		_rock_vertical_speed -= 18.0 * delta
 		velocity.y = _rock_vertical_speed
 		if is_instance_valid(_visual):
-			_visual.call("roll", speed * delta / (0.18 * _collision_scale_factor()))
+			_visual.call("roll", speed * delta / (ROCK_COLLISION_RADIUS_M * _collision_scale_factor()))
 	var step := velocity * delta
 	if is_finite(_level_flight_y):
 		step.y = move_toward(global_position.y, _level_flight_y, speed * delta * 0.36) - global_position.y
@@ -416,19 +424,20 @@ func _physics_process(delta: float) -> void:
 	_hit_surface(collision.get_normal(), hit_context)
 
 
-## Extra contact tolerance is a query, never a larger wall/player collision body.
+## 对敌擦边是连续形状查询，而不是第二个物理实体。只加水平半径，不能扩大垂直范围。
 func _enemy_graze(step: Vector3) -> Dictionary:
 	if damage <= 0 or step.is_zero_approx() or not _is_round_bullet() or fate_behavior.has("floor_burst"):
 		return {}
 	if (collision_mask & COLLISION_LAYER_ENEMY) == 0 or _collision_shape == null:
 		return {}
-	var native := _collision_shape.shape as SphereShape3D
+	var native := _collision_shape.shape as CylinderShape3D
 	if native == null:
 		return {}
 	var space := get_world_3d().direct_space_state
-	_enemy_graze_sphere.radius = native.radius + ENEMY_GRAZE_ALLOWANCE_M
+	_enemy_graze_cylinder.radius = native.radius + ENEMY_GRAZE_ALLOWANCE_M
+	_enemy_graze_cylinder.height = native.height
 	var q := PhysicsShapeQueryParameters3D.new()
-	q.shape = _enemy_graze_sphere
+	q.shape = _enemy_graze_cylinder
 	q.transform = _collision_shape.global_transform
 	q.collision_mask = COLLISION_LAYER_ENEMY
 	var excluded: Array[RID] = [get_rid()]
@@ -617,7 +626,7 @@ func _hit_target(collider: Node, hit_context: Dictionary = {}) -> void:
 		hit_confirmed.emit(collider, damage, critical)
 		_spawn_hit_effect(collider, GOO_HIT_SIZE_TARGET, METAL_SPARK_SIZE_TARGET, hit_context)
 		if bool(fate_behavior.get("spawn_turret_on_land", false)):
-			_become_turret()
+			_become_turret(true)
 			return
 		if _returning:
 			if collider is PhysicsBody3D:
@@ -704,7 +713,7 @@ func _resolve_initial_overlap() -> bool:
 		return false
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = _collision_shape.shape
-	query.transform = global_transform * _collision_shape.transform
+	query.transform = _collision_shape.global_transform
 	query.collision_mask = collision_mask
 	query.collide_with_bodies = true
 	query.collide_with_areas = false
@@ -740,7 +749,7 @@ func _resolve_initial_overlap() -> bool:
 ## 电击子弹的窄范围目标兜底。
 ##
 ## `move_and_collide()` 在手动步进、对象池复借或移动目标的边界帧可能没有返回
-## KinematicCollision3D，但电击子弹仍然已经进入目标判定球。这里重新使用当前
+## KinematicCollision3D，但电击子弹仍然已经进入目标判定体。这里重新使用当前
 ## 投射物形状、collision_mask、target_group 和发射者排除规则；实际伤害与定身
 ## 仍统一从 `_hit_target()` 进入，避免兜底路径产生第二套命中语义。
 func _resolve_target_overlap_for_electric() -> bool:
@@ -750,7 +759,7 @@ func _resolve_target_overlap_for_electric() -> bool:
 		return false
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = _collision_shape.shape
-	query.transform = global_transform * _collision_shape.transform
+	query.transform = _collision_shape.global_transform
 	query.collision_mask = projectile_collision_mask
 	query.collide_with_bodies = true
 	query.collide_with_areas = false
@@ -797,7 +806,9 @@ func _resolve_target_overlap_for_electric() -> bool:
 
 
 func _electric_target_geometry_overlaps(target: Node3D) -> bool:
-	var projectile_radius := 0.12 * _collision_scale_factor()
+	var cylinder := _collision_shape.shape as CylinderShape3D
+	var sphere := _collision_shape.shape as SphereShape3D
+	var origin := _collision_shape.global_position
 	var shapes := target.find_children("*", "CollisionShape3D", true, false)
 	if bullet_tags.has("electric") and _lifetime > 0.30 and _lifetime < 0.34:
 		print("PROJECTILE_ELECTRIC_GEOMETRY target=%s shapes=%d projectile=%s" % [str(target), shapes.size(), str(global_position)])
@@ -809,38 +820,53 @@ func _electric_target_geometry_overlaps(target: Node3D) -> bool:
 		var center := shape_node.global_position
 		if shape is CapsuleShape3D:
 			var capsule := shape as CapsuleShape3D
-			# The authored player capsule is deliberately smaller than the visual body;
-			# use a gameplay-safe lower bound for radial electric children so an edge
-			# contact is not lost between physics frames.
-			var radius := maxf(capsule.radius, 0.46) + projectile_radius
+			# 保留原电击目标胶囊的 0.46 m 最小容差；它是目标侧规则，不是弹体 Y 缩放。
 			var half_segment := maxf(0.0, capsule.height * 0.5 - capsule.radius)
-			var closest_y := clampf(global_position.y, center.y - half_segment, center.y + half_segment)
-			var horizontal := Vector2(global_position.x - center.x, global_position.z - center.z)
-			if horizontal.length_squared() + pow(global_position.y - closest_y, 2.0) <= radius * radius:
+			if _electric_round_target_overlaps(origin - center, half_segment, maxf(capsule.radius, 0.46)):
 				return true
 			continue
 		if shape is SphereShape3D:
-			var sphere_radius := (shape as SphereShape3D).radius + projectile_radius
-			if global_position.distance_squared_to(center) <= sphere_radius * sphere_radius:
+			if _electric_round_target_overlaps(origin - center, 0.0, (shape as SphereShape3D).radius):
 				return true
 			continue
 		if shape is BoxShape3D:
 			var box := shape as BoxShape3D
-			var local := shape_node.global_transform.affine_inverse() * global_position
+			var local := shape_node.global_transform.affine_inverse() * origin
 			var closest := Vector3(
 				clampf(local.x, -box.size.x * 0.5, box.size.x * 0.5),
 				clampf(local.y, -box.size.y * 0.5, box.size.y * 0.5),
 				clampf(local.z, -box.size.z * 0.5, box.size.z * 0.5)
 			)
-			if local.distance_squared_to(closest) <= projectile_radius * projectile_radius:
+			if cylinder != null:
+				# 仅为直立盒做几何兜底；有俯仰的盒交给前面的原生形状查询。
+				# 水平距离与垂直间距分别判断，不能再拿半径当作 Y 方向容差。
+				if absf(shape_node.global_basis.y.normalized().dot(Vector3.UP)) < 0.9999:
+					continue
+				var gap := shape_node.global_basis * (local - closest)
+				if absf(gap.y) <= cylinder.height * 0.5 and Vector2(gap.x, gap.z).length_squared() <= cylinder.radius * cylinder.radius:
+					return true
+			elif sphere != null and local.distance_squared_to(closest) <= sphere.radius * sphere.radius:
 				return true
 			continue
-	# The player body is a full-height capsule, but a manually stepped verification
-	# scene can expose a stale shape transform for one physics frame. Keep the
-	# electric child target radius conservative and use the target body's root as a
-	# final same-frame fallback; damage still goes through _hit_target exactly once.
-	var horizontal_distance := Vector2(global_position.x - target.global_position.x, global_position.z - target.global_position.z).length()
-	return shapes.is_empty() and horizontal_distance <= 0.58 and absf(global_position.y - target.global_position.y) <= 1.0
+	# 保留原无形状目标代理的固定兜底范围；它不随弹体放大，也不用于已有形状的目标。
+	var horizontal_distance := Vector2(origin.x - target.global_position.x, origin.z - target.global_position.z).length()
+	return shapes.is_empty() and horizontal_distance <= 0.58 and absf(origin.y - target.global_position.y) <= 1.0
+
+
+## 直立胶囊 = 垂直轴线段 + 球半径。球体则是长度为零的线段。
+## 使用线段到实际投射物圆柱的最短距离；扩大 X/Z 不会扩大 Y 接触容差。
+func _electric_round_target_overlaps(offset: Vector3, half_segment: float, target_radius: float) -> bool:
+	var horizontal := Vector2(offset.x, offset.z).length()
+	var vertical := maxf(0.0, absf(offset.y) - half_segment)
+	var cylinder := _collision_shape.shape as CylinderShape3D
+	if cylinder != null:
+		var gap := Vector2(maxf(0.0, horizontal - cylinder.radius), maxf(0.0, vertical - cylinder.height * 0.5))
+		return gap.length_squared() <= target_radius * target_radius
+	var sphere := _collision_shape.shape as SphereShape3D
+	if sphere != null:
+		var radius := sphere.radius + target_radius
+		return Vector2(horizontal, vertical).length_squared() <= radius * radius
+	return false
 
 
 func _add_tracked_collision_exception(body: PhysicsBody3D) -> void:
@@ -1026,11 +1052,9 @@ func _build_visual() -> void:
 	#    此处不得无条件覆盖成通用弹体，否则弹种视觉被悄悄换回默认。
 	if not is_instance_valid(_visual):
 		_ensure_visual(_visual_scene_for(_visual_id))
-	# 单独建立球碰撞（半径 0.12，与命运缩放公式保持一致）。
-	var shape := SphereShape3D.new()
-	shape.radius = 0.12
+	# 一个运行时物理节点，形状在 _apply_collision_configuration() 中按本发行为选择。
+	# 视觉 Prefab 不拥有任何碰撞；普通圆柱与特殊球复借时使用同一节点。
 	_collision_shape = CollisionShape3D.new()
-	_collision_shape.shape = shape
 	add_child(_collision_shape)
 
 
@@ -1075,16 +1099,10 @@ func _visual_scale_factor() -> float:
 	)
 
 
-## 碰撞半径倍率 = **与视觉同源**（弹种 / 命运 / 枪身档位 / 敌弹倍率全部并入）。
-##
-## 2026-11-09 业主：「我的很多子弹的视觉被我放大了，有些是 1.5 倍，有些是两倍，但是它的
-## 这个碰撞检测没有放大，所以会导致子弹容易穿过去 / 打不到。不是把子弹视觉缩小，而是把
-## 子弹的碰撞体也一起放大了。」
-##
-## 历史口径（2026-10-14）刻意把枪身档位排除在碰撞之外，理由是「纯视觉」；但那让
-## 霰弹 ×2 的弹体只有 0.12m 判定球（≈视觉直径的 40%），玩家看到子弹擦过怪却没伤害。
-## 现在统一：**视觉多大，判定球就多大**，`0.12 × _visual_scale_factor()`。
-## 与视觉仍共用同一个出口，不允许再拆出第二份倍率表。
+## 碰撞半径倍率与视觉同源（弹种 / 命运 / 枪身族 / 敌弹倍率）。
+## 保留 2026-11-09 的水平命中范围，不能为了防碰地而缩小判定半径。
+## 2026-12-09 修订：普通弹只把这个倍率用于 X/Z 半径，Y 厚度绝不乘它；
+## 滚石和主动落地母弹仍用原球形。不得再拆第二份倍率表。
 func _collision_scale_factor() -> float:
 	return _visual_scale_factor()
 
@@ -1169,8 +1187,48 @@ func _apply_visual_configuration() -> void:
 	if _visual != null:
 		var resolved_visual_color := _bullet_visual_color()
 		_visual.configure(resolved_visual_color, _visual_scale_factor(), _bullet_visual_context())
-	if _collision_shape != null and _collision_shape.shape is SphereShape3D:
-		(_collision_shape.shape as SphereShape3D).radius = (0.18 if bool(fate_behavior.get("rock_projectile", false)) else 0.12) * _collision_scale_factor()
+	_apply_collision_configuration()
+
+
+## 每发配置（包括对象池复借）都重选形状并重算尺寸，不继承上一发的球/柱或倍率。
+## 普通飞行弹为竖直圆柱；滚石、主动落地母弹必须保留原球形，否则触地时机也会改变。
+func _apply_collision_configuration() -> void:
+	if _collision_shape == null:
+		return
+	var rock := bool(fate_behavior.get("rock_projectile", false))
+	var radius := (ROCK_COLLISION_RADIUS_M if rock else BULLET_COLLISION_RADIUS_M) * _collision_scale_factor()
+	if rock or fate_behavior.has("floor_burst"):
+		var sphere := _collision_shape.shape as SphereShape3D
+		if sphere == null:
+			sphere = SphereShape3D.new()
+			sphere.radius = radius
+			_collision_shape.shape = sphere
+		else:
+			sphere.radius = radius
+		# 从普通圆柱归还后，特殊球恢复原来与宿主同心的单位局部变换。
+		_collision_shape.transform = Transform3D.IDENTITY
+	else:
+		var cylinder := _collision_shape.shape as CylinderShape3D
+		if cylinder == null:
+			cylinder = CylinderShape3D.new()
+			cylinder.radius = radius
+			cylinder.height = BULLET_COLLISION_HEIGHT_M
+			_collision_shape.shape = cylinder
+		else:
+			cylinder.radius = radius
+			cylinder.height = BULLET_COLLISION_HEIGHT_M
+		_sync_collision_orientation()
+
+
+## 圆柱局部 Y 必须对齐世界 Y，而不是弹道的局部 Y。
+## 仍由宿主 look_at() 驱动现有挂点和视觉；用子碰撞节点抵消宿主旋转，且不移动碰撞中心。
+## 仅修改实际 Shape 的 radius/height，不能用非均匀节点缩放模拟扁球。
+func _sync_collision_orientation() -> void:
+	if _collision_shape == null or not _collision_shape.shape is CylinderShape3D or not is_inside_tree():
+		return
+	var upright_basis := global_basis.inverse()
+	if not _collision_shape.basis.is_equal_approx(upright_basis):
+		_collision_shape.basis = upright_basis
 
 
 func _return_destination() -> Vector3:
@@ -1200,7 +1258,7 @@ func _begin_return() -> void:
 	_sync_visual_orientation()
 
 
-func _become_turret() -> void:
+func _become_turret(target_impact := false) -> void:
 	_turret_active = true
 	velocity = Vector3.ZERO
 	_turret_remaining = maxf(0.5, float(fate_behavior.get("turret_duration", 5.0)))
@@ -1212,7 +1270,20 @@ func _become_turret() -> void:
 			_visual.call("set_trail_visible", false)
 		if _visual.has_method("apply_growth"):
 			_visual.call("apply_growth", 1.45)
-	_spawn_effect(VfxPool3D.FX01_METAL_SPARK_HIT, global_position, bullet_color, METAL_SPARK_SIZE_SURFACE)
+	_spawn_effect(
+		VfxPool3D.FX01_METAL_SPARK_HIT, global_position, bullet_color,
+		METAL_SPARK_SIZE_SURFACE, {}, target_impact
+	)
+
+
+func _target_impact_attributes() -> Array[String]:
+	if _enchant_attributes.is_empty():
+		return _enchant_attributes
+	var result: Array[String] = []
+	for attribute in _enchant_attributes:
+		if TARGET_IMPACT_ENCHANTS.has(attribute):
+			result.append(attribute)
+	return result
 
 
 ## 命中特效分流：打中「僵尸三兄弟」⇒ FX01-20（金属火星造型 + 僵尸绿，尺寸 ×1.10）；
@@ -1243,7 +1314,7 @@ func _spawn_hit_effect(
 	elif collider is EnemyHitVolume3D and world_position == null:
 		# 骨骼受击盒贴着肢体，火花落在接触点，避免留在弹体中心外侧。
 		spawn_position = hit_context.get("position", spawn_position)
-	_spawn_effect(asset_id, spawn_position, bullet_color, size, hit_context)
+	_spawn_effect(asset_id, spawn_position, bullet_color, size, hit_context, true)
 
 
 func _tick_turret(delta: float) -> void:
@@ -1462,12 +1533,14 @@ func _spawn_child_projectile(shot_direction: Vector3, shot_damage: int, color: C
 
 
 func _sync_visual_orientation() -> void:
-	if direction.length_squared() <= 0.0001 or not is_inside_tree():
+	if not is_inside_tree():
 		return
-	var forward := direction.normalized()
-	if absf(forward.dot(Vector3.UP)) > 0.995:
-		return
-	look_at(global_position + forward, Vector3.UP)
+	if direction.length_squared() > 0.0001:
+		var forward := direction.normalized()
+		if absf(forward.dot(Vector3.UP)) <= 0.995:
+			look_at(global_position + forward, Vector3.UP)
+	# 即使方向接近垂直、视觉跳过 look_at，也必须恢复普通碰撞体的世界竖直姿态。
+	_sync_collision_orientation()
 
 
 func _configure_enchantment_visuals() -> void:
@@ -1519,9 +1592,21 @@ func get_orientation_snapshot() -> Dictionary:
 		"visual_asset_id": "",
 		"visual_profile": "",
 		"collision_radius": 0.0,
+		"collision_shape": "",
+		"collision_height": 0.0,
 	}
-	if _collision_shape != null and _collision_shape.shape is SphereShape3D:
-		snapshot["collision_radius"] = (_collision_shape.shape as SphereShape3D).radius
+	# 保留旧 radius 查询的水平含义，并直接读取实体形状真值供验收，而不是重新算期望值。
+	if _collision_shape != null:
+		if _collision_shape.shape is CylinderShape3D:
+			var cylinder := _collision_shape.shape as CylinderShape3D
+			snapshot["collision_radius"] = cylinder.radius
+			snapshot["collision_shape"] = "cylinder"
+			snapshot["collision_height"] = cylinder.height
+		elif _collision_shape.shape is SphereShape3D:
+			var sphere := _collision_shape.shape as SphereShape3D
+			snapshot["collision_radius"] = sphere.radius
+			snapshot["collision_shape"] = "sphere"
+			snapshot["collision_height"] = 2.0 * sphere.radius
 	if _visual != null and _visual.has_method("get_presentation_snapshot"):
 		var presentation := _visual.call("get_presentation_snapshot") as Dictionary
 		snapshot["trail_local_position"] = presentation.get("trail_local_position", Vector3.ZERO)
@@ -1601,10 +1686,13 @@ func _retire() -> void:
 		retired.emit(self)
 
 
-func _spawn_effect(effect_id: StringName, world_position: Vector3, color: Color, size: float, context: Dictionary = {}) -> void:
+func _spawn_effect(
+	effect_id: StringName, world_position: Vector3, color: Color, size: float,
+	context: Dictionary = {}, target_impact := false
+) -> void:
 	if effect_id == VfxPool3D.FX01_METAL_SPARK_HIT or effect_id == VfxPool3D.FX01_GOO_HIT:
 		context = context.duplicate()
-		context["impact_attributes"] = _enchant_attributes
+		context["impact_attributes"] = _target_impact_attributes() if target_impact else _enchant_attributes
 		context["bullet_visual_id"] = _visual_id
 		context["impact_direction"] = direction
 	# 已注册 AssetID（FX01-* 战斗反馈）走全局 VfxPool 新体系，按 AssetID 路由。

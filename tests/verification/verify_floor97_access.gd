@@ -30,13 +30,24 @@ var _capture_dir := ""
 
 
 func _ready() -> void:
-	if OS.get_cmdline_user_args().has("--capture-route-visibility"):
+	var args := OS.get_cmdline_user_args()
+	var xp_diagnostic := args.has("--xp-diagnostic")
+	var capture := args.has("--capture-route-visibility")
+	if xp_diagnostic or capture:
 		var isolated_root := OS.get_environment("SS2_ROUTE_VIS_QA_ROOT").replace("\\", "/").simplify_path().to_lower().trim_suffix("/")
 		var user_dir := OS.get_user_data_dir().replace("\\", "/").simplify_path().to_lower()
-		if DisplayServer.get_name() == "headless" or isolated_root.is_empty() or not user_dir.begins_with(isolated_root + "/"):
-			printerr("F97_CAPTURE_REFUSED: a real renderer and isolated user directory are required")
+		if isolated_root.is_empty() or not user_dir.begins_with(isolated_root + "/") or (capture and DisplayServer.get_name() == "headless"):
+			printerr("F97_QA_REFUSED: isolated user directory (and real renderer for capture) required")
 			get_tree().quit(2)
 			return
+	if xp_diagnostic:
+		# Exercise the normal post-intro persistence lifecycle, not a manually
+		# manufactured experience ledger. This is an isolated profile fixture.
+		if not BaseManager.mark_tutorial_completed() or not BaseManager.commit_narrative_completion(TowerDescent3D.MAIN_STORY_SCRIPT.INTRO_ID, "flow.end"):
+			printerr("F97_XP_FIXTURE_REFUSED: could not initialize isolated profile")
+			get_tree().quit(2)
+			return
+	if capture:
 		_capture_dir = OS.get_user_data_dir().path_join("route_visibility_shots")
 		if DirAccess.make_dir_recursive_absolute(_capture_dir) != OK:
 			printerr("F97_CAPTURE_REFUSED: cannot create isolated output directory")

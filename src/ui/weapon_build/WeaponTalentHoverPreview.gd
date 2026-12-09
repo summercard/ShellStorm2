@@ -3,6 +3,12 @@ extends Panel
 
 const ATTACK := preload("res://src/ui/weapon_build/WeaponTalentAttackPreview.gd")
 const TOTEM := preload("res://src/special_items/ui/SpecialSkillTotem.gd")
+# The annotated location is relative to the graph, not to the window pixels.
+const PREFERRED_X := 0.44
+const PREVIEW_WIDTH := 332.0
+const EDGE_GAP := 8.0
+const TOP_GAP := 2.0
+const BUTTON_GAP := 8.0
 
 var _title: Label
 var _description: Label
@@ -16,12 +22,14 @@ var _style: StyleBoxFlat
 var _motion: Tween
 var _anchor := Vector2.ZERO
 var _has_anchor := false
+var _fit_scale := 1.0
 
 
 func _ready() -> void:
 	name = "TalentHoverPreview"
 	z_index = 5
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 	_style = StyleBoxFlat.new()
 	_style.bg_color = Color("#081726")
 	_style.set_border_width_all(1)
@@ -64,7 +72,7 @@ func _label(font_size: int) -> Label:
 	return label
 
 
-func show_inspection(row: Dictionary, comparison: Dictionary, ink: Color, anchor: Vector2, bounds: Vector2) -> void:
+func show_inspection(row: Dictionary, comparison: Dictionary, ink: Color, anchor: Vector2, bounds: Vector2, protected: Array[Rect2]) -> void:
 	var reduced := bool(ProjectSettings.get_setting("accessibility/reduce_motion", false))
 	var old_alpha := modulate.a
 	_cancel_motion()
@@ -90,21 +98,31 @@ func show_inspection(row: Dictionary, comparison: Dictionary, ink: Color, anchor
 		_skill_name.text = "%s · %s" % [definition.name, definition.description]
 	_attack.set_comparison(comparison)
 	_style.border_color = Color(ink, 0.78)
-	_layout_content(minf(bounds.x - 16.0, 398.0 if not comparison.is_empty() else 314.0))
-	var target := _place(anchor, bounds)
+	var width := 398.0 if _skill_name.visible else (PREVIEW_WIDTH if _attack.visible else 314.0)
+	# Keep the content legible; compact screens fit the whole panel rather than clipping text.
+	var minimum_width := 284.0 if _attack.visible else 200.0
+	_layout_content(clampf(bounds.x - 2.0 * EDGE_GAP, minimum_width, width))
+	var placement := _place(bounds, protected)
+	if not placement.has_area():
+		_finish_hiding()
+		return
+	_fit_scale = placement.size.x / size.x
 	var switching := not _has_anchor or _anchor.distance_to(anchor) > 4.0
 	_anchor = anchor
 	_has_anchor = true
-	pivot_offset = (anchor - target).clamp(Vector2.ZERO, size)
+	# Scale and fade in place. The animated rectangle stays inside its safe final footprint.
+	pivot_offset = Vector2.ZERO
+	position = placement.position
+	var target_scale := Vector2.ONE * _fit_scale
 	if switching:
-		position = target + (Vector2.ZERO if reduced else Vector2(0, 6 if anchor.y > target.y else -6))
-		scale = Vector2.ONE * (1.0 if reduced else 0.86)
+		scale = target_scale * (1.0 if reduced else 0.86)
 		modulate.a = minf(old_alpha, 0.18)
+	else:
+		scale = scale.min(target_scale)
 	show()
 	_motion = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_parallel()
 	_motion.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_motion.tween_property(self, "position", target, 0.19 if not reduced else 0.08)
-	_motion.tween_property(self, "scale", Vector2.ONE, 0.19 if not reduced else 0.08)
+	_motion.tween_property(self, "scale", target_scale, 0.19 if not reduced else 0.08)
 	_motion.tween_property(self, "modulate:a", 1.0, 0.15 if not reduced else 0.08)
 
 
@@ -143,7 +161,7 @@ func dismiss(immediate := false) -> void:
 	var reduced := bool(ProjectSettings.get_setting("accessibility/reduce_motion", false))
 	_motion = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_parallel()
 	_motion.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_motion.tween_property(self, "scale", Vector2.ONE * (1.0 if reduced else 0.87), 0.16)
+	_motion.tween_property(self, "scale", scale.min(Vector2.ONE * _fit_scale * (1.0 if reduced else 0.87)), 0.16)
 	_motion.tween_property(self, "modulate:a", 0.0, 0.16)
 	_motion.finished.connect(_finish_hiding)
 
@@ -161,9 +179,55 @@ func _finish_hiding() -> void:
 	_attack.set_comparison({})
 
 
-func _place(anchor: Vector2, bounds: Vector2) -> Vector2:
-	var above := anchor.y - size.y - 28.0
-	var below := anchor.y + 28.0
-	var y := below if above < 6.0 and below + size.y <= bounds.y - 5.0 else above
-	return Vector2(clampf(anchor.x - size.x * 0.5, 8.0, maxf(8.0, bounds.x - size.x - 8.0)),
-		clampf(y, 5.0, maxf(5.0, bounds.y - size.y - 5.0)))
+func _place(bounds: Vector2, protected: Array[Rect2]) -> Rect2:
+	var area := Rect2(Vector2(EDGE_GAP, TOP_GAP), bounds - Vector2(2.0 * EDGE_GAP, TOP_GAP + EDGE_GAP))
+	if not area.has_area():
+		return Rect2()
+	var limit := minf(1.0, minf(area.size.x / size.x, area.size.y / size.y))
+	var blocked: Array[Rect2] = []
+	for rect: Rect2 in protected:
+		var padded := rect.grow(BUTTON_GAP).intersection(area)
+		if padded.has_area():
+			blocked.append(padded)
+	var preferred := Vector2(bounds.x * PREFERRED_X, area.position.y).clamp(area.position, area.end - size * limit)
+	var fit := _scale_at(preferred, area, blocked, limit)
+	# Prefer the author's annotated upper location if it can hold a readable preview.
+	if fit >= limit * 0.80:
+		return Rect2(preferred, size * fit)
+	# Longer descriptions or an upper-lane route may need a neighboring free rectangle.
+	# All candidates come from actual protected edges, not hard-coded screen coordinates.
+	for ratio: float in [1.0, 0.90, 0.80, 0.70, 0.60]:
+		var extent := size * limit * ratio
+		var high := area.end - extent
+		var xs: Array[float] = [clampf(preferred.x, area.position.x, high.x), area.position.x, high.x]
+		var ys: Array[float] = [area.position.y, high.y]
+		for rect: Rect2 in blocked:
+			xs.append(clampf(rect.position.x - extent.x, area.position.x, high.x))
+			xs.append(clampf(rect.end.x, area.position.x, high.x))
+			ys.append(clampf(rect.position.y - extent.y, area.position.y, high.y))
+			ys.append(clampf(rect.end.y, area.position.y, high.y))
+		var best := Rect2()
+		var best_cost := INF
+		for x: float in xs:
+			for y: float in ys:
+				var at := Vector2(x, y)
+				if _scale_at(at, area, blocked, limit) + 0.0001 < limit * ratio:
+					continue
+				var cost := absf(x - preferred.x) + absf(y - preferred.y) * 1.4
+				if cost < best_cost:
+					best_cost = cost
+					best = Rect2(at, extent)
+		if best.has_area():
+			return best
+	return Rect2()
+
+
+func _scale_at(at: Vector2, area: Rect2, blocked: Array[Rect2], limit: float) -> float:
+	# The preview expands from its top-left corner; either its right or bottom edge
+	# must stop before each protected rectangle. This also bounds every tween frame.
+	var fit := minf(limit, minf((area.end.x - at.x) / size.x, (area.end.y - at.y) / size.y))
+	for rect: Rect2 in blocked:
+		if rect.end.x <= at.x or rect.end.y <= at.y:
+			continue
+		fit = minf(fit, maxf((rect.position.x - at.x) / size.x, (rect.position.y - at.y) / size.y))
+	return maxf(0.0, fit)

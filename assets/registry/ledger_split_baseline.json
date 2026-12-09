@@ -1,5 +1,5 @@
 {
- "asset_count": 1530,
+ "asset_count": 1531,
  "assets": {
   "ART-PALETTE-FACILITY-LOWLIGHT-DOPAMINE": {
    "c": "场景",
@@ -7650,6 +7650,11 @@
    "v": "fa7c6b7304c36e5e8bfc792be5ba23c16ed287def3ba5dbb0351fbe0857497ab",
    "c": "武器",
    "d": "weapons"
+  },
+  "ENV-BATTLE-COMMON-FLOOR-SERVICE-DECOR": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "7a8e16b9abaeae3f649f457f3a74b8c0b46244aa57adaf52e0bb32a739024751"
   }
  },
  "captured_at": "2026-11-24",
@@ -7660,7 +7665,7 @@
   "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_rug_bedroom/env_manor_rug_bedroom_root_top3d.tscn": 1,
   "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_rug_lounge/env_manor_rug_lounge_root_top3d.tscn": 1,
   "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_rug_runner/env_manor_rug_runner_root_top3d.tscn": 1,
-  "场景": 868,
+  "场景": 869,
   "场景道具": 52,
   "基地资产包": 114,
   "子弹特效": 11,
@@ -7673,29 +7678,29 @@
   "音效": 185
  },
  "column_digests": {
-  "1": "691cf8c5432990bf99f8d1c5e911da0e365b53a0dd7a38839a2fd9fc0e3d1a1f",
-  "2": "b991ab12434065cd95b72a35c822dcf3e11b51305b876c665f98f2a16aba56b3",
-  "3": "f782a088c0e879d482ed0f93cc20f99429751039c6f717aa5a893b0b9a2eac49",
-  "4": "e69edd8d56a86a203a575e59df2e1df0e86f58935d55b6df5a707071caa0ff64",
-  "5": "f0ec9833e8072ee870dec60696bbccbef7fff2c1baa6bbfbeb13955ece1d08cf",
-  "6": "9d1d89676b62981c6154d68edbd12a98905e2cae0e9bf528b42308c11170ec5f",
-  "7": "2cdba71f572c1c552eb3db31aca40f0f11c3a600ded66a4e4072055b9b0ddba3",
-  "8": "c5ecb554569837f99973fb7531afbcfaa0e2ba07de602ac20da8da67a360829a",
-  "9": "35d484467cb91dec8d4c2233c7bd14bca16dcb1eeb05d060fdb94f734354a121",
-  "10": "beff1124a6c1277566a45cda68db3dcbbd038433102b57e74653d248b9f0d3ce",
-  "11": "2c4e43f76ae8dca146362b753b5ffe7f111fff375e311e9a0c0f16885a1d1631",
-  "12": "ed7a0912c81a03c8d68e4aab6ff14ffd6b3982a9ff58ca5cf661af3620096820",
-  "13": "224dfa9fb0d0413e19a3d891e65296b0467d2e615b63f1195635d2a372075efa",
-  "14": "8c6d893c4540ac234b0f8ce8325ad900671b90c4d70a82af3bddb03b8d729c14",
-  "15": "1c8e03df5dfc82f3c9c4efe8851006df4a287b9ea74364c36073e771dd8566d3",
-  "16": "1cc57310d145a1ef94e10be1cb5b8eb335f2dc840a1e6f28280679d25fef3c61",
-  "17": "2a1a343006819ef0163756e40029030da0ed4be78154abe9f33112f1ff30c651",
-  "20": "eed27e6fbb4ae8ddec2cd665e1d542669d1a600073e344ce5ec824ebc86216b5",
-  "21": "b9232340e8330f63e029ce538915cacc89ddc3bc830cd366533d16df60062d16",
-  "22": "40c4683288611becd5148832ee9c1e2282ef0ba33d910a3de62116f59d326b5f",
-  "23": "77206b1d779238fee517db27b312617605a6023a71d55de4f66f8dc0a153eee0",
-  "24": "15afc5de244bd0b2c6d024c8c70996098cb094639ee899eedb7fb5cd1eb23483",
-  "25": "c53e9e2d0a09d6c52e5234b7788d1547af58e80b6680ef65e8f9b08e7135e1ab"
+  "1": "bc461ffe4ca60534787a3ba20b86313798d35141335d0b550f666cc1af2387ce",
+  "2": "83fb2fb44bf10de9824894a4eace824e54d856cf42550ba26b9842b0ee5fa65b",
+  "3": "75a5bb8e1d40fcbfdc51eb22329a2f43c1545be16b5421798b9598e0eba86be7",
+  "4": "5c8e2dbe6674b1fe1abe5037db2b829b47bebd3586836ad7823c9190b105eafe",
+  "5": "e32b3920a1dce6ba39ed0ec040d654821e5fade56ee3835913dcecba0b2c9c27",
+  "6": "af4b3589bf3b4ab877ea359e54309b95ad717b620c75536e717e9a7e62896d85",
+  "7": "d7a4ae4cb784f96f7616896b850c84612f2bdeb524667e08d74e146399f39774",
+  "8": "e0dfc7d460f95885113079fc641cc88778b6fd4e348d48f5341c391c0ab30e80",
+  "9": "ef3a31c1e3c11af5a7e67a3ec4385b98a0089e54ff2165de047085753239b4cf",
+  "10": "2ab4d8a19b7e0114bf85ddaee84de362f98b5c25e684c6b7546648067d6d7943",
+  "11": "7fa60cfe84f4609d809ec39b216ffff8afef0fdf166f0f20770a717e02945dc8",
+  "12": "68ff457c09aa86f19aceb482e1ff8b7e2f40bbb48918d5a299c1f4457e958794",
+  "13": "7109cfa2329a44174c81e1e0dd65d4deba16f149aa62fa116494901b50359ba2",
+  "14": "33d7c5ed48ca498c0aab6f3838744c2f392ed895c5bf89581dcb21728dfc0087",
+  "15": "d5d6f25df10f34f84f2033cfa9e374cdd16096470cb84dfaf810d6d50a788320",
+  "16": "47dfbedd5b6df08969be812c4fcb768a29fdacb6d8c8146ebf73e566c80a5151",
+  "17": "5bc37720b007a1cd11e981699d3873469a6be6eec69789978c9d26b4b7aabf29",
+  "20": "aff3f9f40c8671a76d3e3d819354266a2aeb5b2604cfd0010edfbdb369f5a798",
+  "21": "a62a0690228a22780d3b5229a412fb8fb678098d15f888a46a6c02eb342d58d9",
+  "22": "640e18d681cde0580d2454356528c3786f4096cefa74a1057591c49a87d00cd1",
+  "23": "37bfba3e32613b133a1c7f4719e7f7254c53694b954da9d8b662c3c2a2cc0a76",
+  "24": "6da726b1900f500e0483fd5ecf39d7fcad137c45c80c54ec62e1203e604cc061",
+  "25": "af9b4e294710b38c849753b9a2766b68d8f807e8efa5a90d980820a282ec3323"
  },
  "columns": [
   "AssetID",
@@ -7890,7 +7895,7 @@
  "sheet": "资产主表",
  "sheet_digests": {
   "3D-其他": "dcfaaf667850374ed3c56a3cce0fc337734c84a50b9e8502a9170ce020e07743",
-  "3D-场景通用": "6d652e8ce483090f31289e28aff401d152188b49fab77bf880b8ca2ab316fdd4",
+  "3D-场景通用": "7626cda829e8da0d948ba59d5f9818bae90ccf7bd34b0106cf66af0f8ded662e",
   "3D-敌人": "88fedfcd0603cd92aca2574df6e88ca7a7243ac03df105e42dd678a939dd1814",
   "3D-武器": "b184acb6f2d0dcbefa7e4f3861f4e22744f859b143c0cf5ebed3712bd563f6f9",
   "3D-物品": "9fc161a00357ebe1d3d2054de92ddcb04f16e1d8a7ba797e2da2183175a2845f",

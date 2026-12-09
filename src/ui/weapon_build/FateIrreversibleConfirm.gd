@@ -3,6 +3,9 @@ extends Control
 signal completed(accepted: bool)
 var message := "购买后该枪械命运卡不可更换！"
 var weapon_instance_id := ""
+var accept_text := "是"
+var cancel_text := "否"
+var solid_surface := false
 var _done := false
 var _previous_focus: WeakRef
 
@@ -25,7 +28,14 @@ func _ready() -> void:
 	panel.offset_right = 260
 	panel.offset_top = -110
 	panel.offset_bottom = 110
-	panel.add_theme_stylebox_override("panel", UIStyleFactory.make_prism_slot_style(false))
+	var surface := UIStyleFactory.make_prism_slot_style(false)
+	if solid_surface:
+		# A route decision may sit over a dense tree. Keep its text on an opaque surface.
+		surface.bg_color = Color("#0d1b2a")
+		surface.border_color = Color("#5280a1")
+		surface.shadow_color = Color(0.0, 0.02, 0.06, 0.75)
+		surface.shadow_size = 12
+	panel.add_theme_stylebox_override("panel", surface)
 	add_child(panel)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 22)
@@ -34,6 +44,7 @@ func _ready() -> void:
 	var label := Label.new()
 	label.text = message
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.add_theme_font_size_override("font_size", 22)
 	label.add_theme_color_override("font_color", UIPalette.PRISM_TEXT)
 	column.add_child(label)
@@ -47,13 +58,13 @@ func _ready() -> void:
 	actions.add_theme_constant_override("separation", 24)
 	column.add_child(actions)
 	var yes := Button.new()
-	yes.text = "是"
+	yes.text = accept_text
 	yes.custom_minimum_size = Vector2(160, 44)
 	UIStyleFactory.apply_prism_button(yes, "ghost", 0, 22, 1, "none")
 	actions.add_child(yes)
 	yes.pressed.connect(_finish.bind(true))
 	var no := Button.new()
-	no.text = "否"
+	no.text = cancel_text
 	no.custom_minimum_size = Vector2(160, 44)
 	UIStyleFactory.apply_prism_button(no, "primary", 0, 22, 1, "none")
 	actions.add_child(no)

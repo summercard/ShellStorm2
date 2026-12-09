@@ -107,17 +107,26 @@ func finish() -> void:
 
 func set_emitting(enabled: bool) -> void:
 	_ensure_particles()
+	var particles_on := particles_enabled()
 	_active = enabled and _configured
+	# 附件根仍随本发激活：附魔灯挂在本节点下，根不可见会把灯一起熄掉。
+	# 粒子自身的可见/发射与根的可见在这里解耦（2026-12-09 关粒子开关）。
 	visible = _active
-	_particles.visible = _active
+	_particles.visible = _active and particles_on
 	_bullet_root.visible = _active and _body_root_visible
-	if _active:
+	_particles.emitting = _active and particles_on
+	if _active and particles_on:
 		_particles.speed_scale = 1.0
 		_particles.restart()
-	_particles.emitting = _active
-	if not _active:
+	else:
 		_particles.speed_scale = 0.0
 	set_process(_active and _grow_duration > 0.0 and _grow_from < 1.0)
+
+
+## 飞行粒子总开关（`GameDesignConfig.BULLET_ENCHANT_PARTICLES_VISIBLE`）。
+## 关闭时粒子不模拟、不绘制；灯与弹体染色照常。回 `true` 即完整恢复。
+static func particles_enabled() -> bool:
+	return GameDesignConfig.BULLET_ENCHANT_PARTICLES_VISIBLE
 
 
 func reset() -> void:
@@ -193,6 +202,9 @@ func get_enchantment_snapshot() -> Dictionary:
 		"particle_capacity": _particles.amount,
 		"texture": material.albedo_texture.resource_path,
 		"emitting": _particles.emitting, "visible": _particles.visible and visible,
+		"particles_enabled": particles_enabled(),
+		# 附件根可见性（附魔灯的前提）；与上面"粒子是否可见"分开记，关粒子开关时两者不同。
+		"attachment_visible": visible,
 		"configured": _configured, "particle_lifetime": _particles.lifetime,
 		"local_coords": _particles.local_coords, "trail_enabled": _particles.trail_enabled,
 		"collision_mode": _particle_material.collision_mode,

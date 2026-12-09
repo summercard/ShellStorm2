@@ -1,0 +1,31 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/components/common_components/floor_service_decor/floor_service_decor_visual_top3d.glb" id="1_visual"]
+
+[node name="FloorServiceDecor" type="Node3D"]
+metadata/asset_id = "ENV-BATTLE-COMMON-FLOOR-SERVICE-DECOR"
+metadata/asset_version = "v001"
+metadata/category = "floor_decor"
+metadata/component = "floor_service_decor"
+metadata/logic_id = "floor_service_decor"
+metadata/display_name_zh = "地面检修格栅与方盖（装饰）"
+metadata/source_blend = "res://art_source/environments/tower_zones/battle/source/common_components/floor_service_decor/v001/floor_service_decor_source.blend"
+metadata/source_manifest = "res://art_source/environments/tower_zones/battle/source/common_components/floor_service_decor/v001/asset_manifest.json"
+metadata/origin_contract = "bottom_center"
+metadata/forward_axis = "-Z"
+metadata/up_axis = "+Y"
+metadata/bounds_size_m = Vector3(1.45, 0.0432, 1.795)
+metadata/preserve_authored_palette = true
+metadata/visual_only = true
+metadata/collision_owner = "none"
+metadata/collision_policy = "no_blocking_by_design"
+metadata/collision_shape_count = 0
+metadata/runtime_instantiation = "per_instance_prefab"
+
+; 默认大格栅＋方盖。需要小格栅时，在实例中关闭 GrateWithHatch、开启 SmallGrate。
+[node name="ImportedModel" parent="." instance=ExtResource("1_visual")]
+
+[node name="SmallGrate" parent="ImportedModel" index="1"]
+visible = false
+
+[editable path="ImportedModel"]

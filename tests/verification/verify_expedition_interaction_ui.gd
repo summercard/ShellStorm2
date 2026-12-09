@@ -34,7 +34,20 @@ func _run() -> void:
 		await _settle()
 		for row in merchant._menu._buy_list.get_children():
 			var buy := row.find_child("BuyButton", true, false) as Button
-			_check(buy != null and buy.disabled and "金币不足" in buy.text, "unaffordable purchase lacks visible reason")
+			# 卡面紧凑契约（2026-12-09）：价格钮只写价格，买不起靠「禁用 + 价格转危险红 +
+			# tooltip 说明」表达，不得把按钮文字改写成一句「金币不足 · 需 N」占掉一行。
+			_check(
+				buy != null and buy.disabled
+					and buy.text.begins_with("◈")
+					and not ("金币不足" in buy.text)
+					and "金币不足" in buy.tooltip_text
+					and buy.get_theme_color("font_disabled_color") == UIPalette.PRISM_DANGER,
+				"unaffordable purchase lacks visible reason"
+			)
+			_check(
+				row.find_children("*", "Label", true, false).size() == 1,
+				"vending card carries extra explanatory lines: %s" % str(row.name)
+			)
 		GameManager.currency = 100000
 		GameManager.currency_changed.emit(GameManager.currency)
 		await _settle()

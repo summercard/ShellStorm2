@@ -3,6 +3,8 @@ extends Node3D
 
 const KEYS := ["fire", "ice", "poison", "lightning", "bounce", "homing", "return"]
 const LABELS := ["火焰", "寒冰", "毒雾", "雷电", "弹跳", "追踪", "返航"]
+# 目标命中的期望图集行；-1 表示只保留普通反馈或弹种动画。
+const TARGET_ROWS := [-1, 1, 2, -1, -1, 5, -1]
 const MODULES := ["sticky", "bounce", "piercing", "explosive", "homing", "blackhole", "balloon"]
 const MODULE_LABELS := ["黏黏弹", "回旋镖弹", "穿透弹", "爆炸弹", "蜂卵弹", "黑洞弹", "气球弹"]
 const BEHAVIORS := [{"fate_elements":{"fire":{}}}, {"fate_elements":{"ice":{}}},
@@ -104,21 +106,21 @@ func _ready() -> void:
 				push_error("飞行时缺少粒子 %s" % attachment.attribute)
 				get_tree().quit(1)
 				return
-	var seen_rows := {}
+	# Ordinary fallbacks intentionally share the same empty row set. Track actual targets,
+	# not distinct sprites, so the absence of a stamp still requires visible hit feedback.
+	var seen_targets := {}
 	var vfx := get_tree().get_first_node_in_group("vfx_pool_3d") as VfxPool3D
 	for frame in 54:
 		await RenderingServer.frame_post_draw
-		for hit in vfx._active[VfxPool3D.FX01_METAL_SPARK_HIT]:
-			var sprite := hit.get_node("EnchantImpact") as Sprite3D
-			var second := hit.get_node("SecondEnchantImpact") as Sprite3D
-			var base := hit.get_node("ModuleImpact") as Sprite3D
-			if modules and not base.is_visible_in_tree():
+		for hit: VfxEffectBase3D in vfx._active[VfxPool3D.FX01_METAL_SPARK_HIT]:
+			var lane := _target_lane(hit.global_position, targets)
+			if seen_targets.has(lane):
 				continue
-			if modules and not pairs:
-				seen_rows[base.frame_coords.y] = true
-			if sprite.is_visible_in_tree():
-				if not pairs or second.is_visible_in_tree() and sprite.frame_coords.y != second.frame_coords.y:
-					seen_rows[Vector2i(sprite.frame_coords.y, second.frame_coords.y if pairs else -1)] = true
+			if not _matches_target_hit(hit, groups[lane], lane % 7 if modules else -1):
+				push_error("目标 %d 的附魔行、弹种行或普通受击反馈不符合预期" % lane)
+				get_tree().quit(1)
+				return
+			seen_targets[lane] = true
 		if frame % 2 == 0:
 			var error := get_viewport().get_texture().get_image().save_png(output.path_join("shot_%02d.png" % frame))
 			if error != OK:
@@ -129,9 +131,38 @@ func _ready() -> void:
 			push_error("失去实际投射物命中记录")
 			get_tree().quit(1)
 			return
-	print("ENCHANT_IMPACT_REEL combinations=", seen_rows.size(), " hits=", targets.size())
+	print("ENCHANT_IMPACT_REEL combinations=", seen_targets.size(), " hits=", targets.size())
 	await _measure_impacts(vfx, modules)
-	get_tree().quit(0 if seen_rows.size() == groups.size() else 1)
+	get_tree().quit(0 if seen_targets.size() == groups.size() else 1)
+
+
+func _target_lane(point: Vector3, targets: Array[Target]) -> int:
+	var nearest := 0
+	var closest := INF
+	for i in targets.size():
+		var distance := point.distance_squared_to(targets[i].global_position)
+		if distance < closest:
+			closest = distance
+			nearest = i
+	return nearest
+
+
+func _matches_target_hit(hit: VfxEffectBase3D, attributes: Array, module: int) -> bool:
+	var expected: Array[int] = []
+	for attribute: int in attributes:
+		if TARGET_ROWS[attribute] >= 0:
+			expected.append(TARGET_ROWS[attribute])
+	var shown: Array[int] = []
+	for child in ["EnchantImpact", "SecondEnchantImpact"]:
+		var sprite := hit.get_node(child) as Sprite3D
+		if sprite.is_visible_in_tree():
+			shown.append(sprite.frame_coords.y)
+	var base := hit.get_node("ModuleImpact") as Sprite3D
+	var module_row := base.frame_coords.y if base.is_visible_in_tree() else -1
+	var without_stamps := expected.is_empty() and module == -1
+	return shown == expected and module_row == (7 + module if module >= 0 else -1) \
+		and hit.get_node("Cube4").is_visible_in_tree() == without_stamps \
+		and hit.get_node("Streak0").is_visible_in_tree() == without_stamps
 
 
 func _measure_impacts(vfx: VfxPool3D, modules: bool) -> void:

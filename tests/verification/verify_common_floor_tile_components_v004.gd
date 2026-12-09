@@ -1,27 +1,15 @@
 extends Node
 ## 战局区块通用组件库 09 地板组件（floor_tile_5m）契约验收（无渲染）。
-## 文件名沿用 v004 批次号；本脚本覆盖 v004 起的几何口径，v005 只把底板 4.94→5.00（缝 0.06→0）。
-##
-## v003 版盯的是「结构件本身」；v004 把 entry_safe_room v006 的砖面装饰
-## （压边 / 拼缝 / 标识 / 检修格栅 / 方形检修盖）并进了组件，所以除了复核
-## 原点与碰撞没被带坏，还要额外证明「并美术没有动结构」：
-##   结构上板顶面必须仍精确在厚度值上（c01 0.056 / c02 0.081），
-##   装饰只能叠在它上面，不能把它顶起来或压下去。
-##
-## 四件事任意一条不成立即退出码非 0：
-##   1. 原点契约：底面中心（Godot 底面 Y=0、XZ 居中）—— 替换资产时的唯一定位基准。
-##   2. 几何口径：footprint 5.00m × 5.00m（v005 起铺满整格）；可视顶面 = visual_bounds_size_m.y；
-##      结构顶面 = thickness（= 碰撞盒厚）。
-##   3. 内嵌碰撞按结构不按美术（collision_owner = self）。
-##   4. 场景自报的 visual_bounds_size_m 与实测包围盒一致。
-##
-## 运行时接入口径（供 TowerFloorStage3D 替换时对本断言负责）：
-##   实例落位 y = snap_to_walk_plane_offset_m = -结构厚度，使地砖顶面回到步行平面 Y=0。
+## 文件名沿用 v004 批次号。v006 将格栅/盖板拆为纯视觉独立组件；v005 的底板宽 5m、碰撞、落位不变。
+## C02 旧视觉高度的一部分来自格栅，不可用该高度判断承重；承重面仍是碰撞盒顶面。
+## 旧入口/撤离包装继续保有 4.94m 碰撞，视觉必须直接复用母版，不允许独立旧 GLB。
 
 const PALETTE_PATH := "res://assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png"
 const EPS := 0.0015
-const VERSION := "v005"
+const VERSION := "v006"
 const RUNTIME_DIR := "res://assets/art/environments/tower_zones/battle/runtime/common_components/floor_tile_5m"
+const LEGACY_DIR := "res://assets/art/environments/tower_zones/expedition/runtime/common_components/floor_tile_flush"
+const DECOR_PATH := "res://assets/art/environments/tower_zones/battle/runtime/common_components/floor_service_decor/floor_service_decor_root_top3d.tscn"
 
 const CASES := [
 	{
@@ -29,14 +17,18 @@ const CASES := [
 		"asset_id": "ENV-BATTLE-COMMON-FLOOR-TILE-R01-C01",
 		"footprint": 5.0,
 		"thickness": 0.056,
-		"visual_thickness": 0.083,
+		"visual_thickness": 0.056,
+		"legacy_slug": "floor_tile_flush_c01",
+		"triangles": 2188,
 	},
 	{
 		"slug": "floor_tile_r01_c02",
 		"asset_id": "ENV-BATTLE-COMMON-FLOOR-TILE-R01-C02",
 		"footprint": 5.0,
 		"thickness": 0.081,
-		"visual_thickness": 0.0852,
+		"visual_thickness": 0.056,
+		"legacy_slug": "floor_tile_flush_c02",
+		"triangles": 2248,
 	},
 ]
 
@@ -59,8 +51,9 @@ func _ready() -> void:
 		failures.append("地砖留缝口径漂移：期望 %.3fm" % EXPECTED_TILE_GAP)
 	for case in CASES:
 		await _check_case(case, failures)
+	_check_decor(failures)
 	if failures.is_empty():
-		print("COMMON_FLOOR_TILE_COMPONENTS_V004_OK: 原点/口径/结构未被带坏/碰撞/自报尺寸契约全部成立")
+		print("COMMON_FLOOR_TILE_COMPONENTS_V004_OK: 地砖承重不变、旧包装复用新版视觉、独立装饰无阻挡")
 		get_tree().quit(0)
 		return
 	for failure in failures:
@@ -85,8 +78,24 @@ func _check_case(case: Dictionary, failures: Array[String]) -> void:
 	await get_tree().process_frame
 	_check_metadata(inst, case, failures)
 	_check_geometry(inst, case, failures)
-	_check_structure_untouched(inst, case, failures)
+	_check_visual(inst, case, failures)
 	_check_collision(inst, case, failures)
+	var legacy_path := "%s/%s_root_top3d.tscn" % [LEGACY_DIR, case["legacy_slug"]]
+	var legacy_scene := load(legacy_path) as PackedScene
+	if legacy_scene == null:
+		failures.append("%s 兼容包装加载失败" % legacy_path)
+	else:
+		var legacy := legacy_scene.instantiate() as Node3D
+		var legacy_model := legacy.get_node_or_null("ImportedModel")
+		var master_model := inst.get_node_or_null("ImportedModel")
+		if legacy_model == null or master_model == null or legacy_model.scene_file_path.is_empty() or legacy_model.scene_file_path != master_model.scene_file_path:
+			failures.append("%s 旧包装没有复用母版 GLB" % slug)
+		var legacy_case := case.duplicate()
+		legacy_case["footprint"] = 4.94
+		_check_collision(legacy, legacy_case, failures)
+		if not _near(float(legacy.get_meta("snap_to_walk_plane_offset_m", 0.0)), -float(case["thickness"])):
+			failures.append("%s 旧包装落位偏移被改变" % slug)
+		legacy.free()
 	inst.queue_free()
 
 
@@ -98,7 +107,7 @@ func _check_metadata(inst: Node3D, case: Dictionary, failures: Array[String]) ->
 	_expect_meta(inst, slug, "forward_axis", "-Z", failures)
 	_expect_meta(inst, slug, "collision_owner", "self", failures)
 	_expect_meta(inst, slug, "collision_policy", "embedded_box_bottom_center", failures)
-	_expect_meta(inst, slug, "supersedes", "v004", failures)
+	_expect_meta(inst, slug, "supersedes", "v005", failures)
 	# 地板把「整层拼装口径」放在 runtime_floor_composition，绝不能占用基线键 runtime_instantiation。
 	_expect_meta(inst, slug, "runtime_instantiation", "per_instance_prefab", failures)
 	_expect_meta(inst, slug, "runtime_floor_composition", "multi_mesh_ab_chessboard", failures)
@@ -147,32 +156,74 @@ func _check_geometry(inst: Node3D, case: Dictionary, failures: Array[String]) ->
 			failures.append("%s 自报 visual_bounds_size_m = %v，实测 %v，二者不符" % [slug, declared, size])
 
 
-## v004 的关键回归点：并入装饰后，结构上板顶面必须仍在厚度值上。
-## 只要还有一块子网格的顶面精确停在 thickness，就证明结构没被装饰顶起或压扁。
-func _check_structure_untouched(inst: Node3D, case: Dictionary, failures: Array[String]) -> void:
+func _check_visual(inst: Node3D, case: Dictionary, failures: Array[String]) -> void:
 	var slug := str(case["slug"])
-	var structural_top := float(case["thickness"])
-	var found := false
-	for mesh_value in inst.find_children("*", "MeshInstance3D", true, false):
-		var mesh_instance := mesh_value as MeshInstance3D
-		if mesh_instance == null or mesh_instance.mesh == null:
+	var substrate_found := false
+	for value in inst.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := value as MeshInstance3D
+		if mesh_instance.mesh == null:
 			continue
-		var top := _mesh_top_y(mesh_instance, inst)
-		if _near(top, structural_top):
-			found = true
-			break
-	if not found:
-		failures.append("%s 找不到顶面停在结构厚度 %.3f 的网格：并美术时把结构板动了" % [slug, structural_top])
+		var box := _relative_transform(mesh_instance, inst) * mesh_instance.mesh.get_aabb()
+		if box.position.is_equal_approx(Vector3(-2.5, 0.0, -2.5)) and box.size.is_equal_approx(Vector3(5, 0.04, 5)):
+			substrate_found = true
+	if not substrate_found:
+		failures.append("%s 缺少原 5m×0.04m×5m 视觉底板" % slug)
+	var triangles := _count_triangles(inst.find_children("*", "MeshInstance3D", true, false), slug, failures)
+	if triangles != int(case["triangles"]):
+		failures.append("%s 清理后的网格三角面为 %d，期望 %d" % [slug, triangles, case["triangles"]])
 
 
-func _mesh_top_y(mesh_instance: MeshInstance3D, root: Node3D) -> float:
-	var local := _relative_transform(mesh_instance, root)
-	var mesh_aabb := mesh_instance.mesh.get_aabb()
-	var top := -INF
-	for index in 8:
-		var point := local * mesh_aabb.get_endpoint(index)
-		top = maxf(top, point.y)
-	return top
+func _count_triangles(meshes: Array[Node], label: String, failures: Array[String]) -> int:
+	var triangles := 0
+	for value in meshes:
+		var mesh := (value as MeshInstance3D).mesh as ArrayMesh
+		if mesh == null:
+			failures.append("%s 缺少导入的 ArrayMesh" % label)
+			continue
+		for s in mesh.get_surface_count():
+			var m := mesh.surface_get_material(s) as BaseMaterial3D
+			if m == null or m.albedo_texture == null or m.albedo_texture.resource_path != PALETTE_PATH \
+					or m.texture_filter != BaseMaterial3D.TEXTURE_FILTER_NEAREST or m.texture_repeat:
+				failures.append("%s 第 %d 面材质未绑定最近邻公共色盘" % [label, s])
+			var count := mesh.surface_get_array_index_len(s)
+			if count == 0:
+				count = mesh.surface_get_array_len(s)
+			triangles += int(count / 3.0)
+	return triangles
+
+
+func _check_decor(failures: Array[String]) -> void:
+	var packed := load(DECOR_PATH) as PackedScene
+	if packed == null:
+		failures.append("独立地面检修装饰无法加载")
+		return
+	var decor := packed.instantiate() as Node3D
+	var nodes := decor.find_children("*", "", true, false)
+	nodes.append(decor)
+	for node in nodes:
+		if node is CollisionObject3D or node is CollisionShape3D or node is CollisionPolygon3D \
+				or node is NavigationRegion3D or node is NavigationObstacle3D or node.get_script() != null:
+			failures.append("独立地面检修装饰含碰撞、导航或脚本：%s" % node.name)
+	_expect_meta(decor, "检修装饰", "collision_owner", "none", failures)
+	var large := decor.find_child("GrateWithHatch", true, false) as MeshInstance3D
+	var small := decor.find_child("SmallGrate", true, false) as MeshInstance3D
+	if large == null or small == null:
+		failures.append("独立装饰需要保留两种原始造型")
+	else:
+		if not large.visible or small.visible:
+			failures.append("独立装饰默认只应显示大格栅＋方盖")
+		for variant in [large, small]:
+			var mesh_node := variant as MeshInstance3D
+			if mesh_node.mesh == null:
+				failures.append("检修装饰缺少网格：%s" % mesh_node.name)
+				continue
+			var box := _relative_transform(mesh_node, decor) * mesh_node.mesh.get_aabb()
+			if not _near(box.position.y, 0.0) or not _near(box.get_center().x, 0.0) or not _near(box.get_center().z, 0.0):
+				failures.append("%s 未以底面中心为原点" % mesh_node.name)
+		var triangles := _count_triangles(decor.find_children("*", "MeshInstance3D", true, false), "检修装饰", failures)
+		if triangles != 1200:
+			failures.append("独立装饰需保留原 1200 个三角面，实得 %d" % triangles)
+	decor.free()
 
 
 func _check_collision(inst: Node3D, case: Dictionary, failures: Array[String]) -> void:

@@ -127,6 +127,11 @@ func evaluate_enemy(enemy: CharacterBody3D, force := false) -> Dictionary:
 		register_enemy(enemy)
 	var record := _records[instance_id] as Dictionary
 	var now := Time.get_ticks_msec()
+	# A cached extended contact must not survive expiry or a hard legality change.
+	var pursuit_id := int(record.get("pursuit_target_instance_id", 0))
+	if pursuit_id > 0 and not _pursuit_is_live(enemy, record, now):
+		_clear_pursuit_record(record)
+		force = true
 	if not force and now < int(record.get("next_update_msec", 0)):
 		_cache_hit_count += 1
 		return (record.get("decision", _empty_decision()) as Dictionary).duplicate(true)
@@ -143,6 +148,8 @@ func evaluate_enemy(enemy: CharacterBody3D, force := false) -> Dictionary:
 	_update_spatial_record(enemy, record)
 	_prune_stimuli(record, now)
 	var decision := _build_decision(enemy, record, now)
+	if int(record.get("pursuit_target_instance_id", 0)) > 0:
+		decision["pursuit_active"] = true
 	var previous := record.get("decision", {}) as Dictionary
 	decision["decision_sequence"] = int(record.get("decision_sequence", 0)) + 1
 	decision["decision_age"] = 0.0
@@ -199,7 +206,7 @@ func notify_enemy_attacked(enemy: CharacterBody3D, attacker: Node3D) -> void:
 		1.0, DAMAGE_AGGRO_DURATION_MSEC, true, "actual_damage"
 	)
 	_records[instance_id] = record
-	_share_ally_alert(enemy, attacker.global_position, now, instance_id)
+	_confirm_combat_contact(enemy, record, attacker, now, true)
 
 
 func broadcast_sound_stimulus(
@@ -459,6 +466,11 @@ func get_enemy_snapshot(enemy: Node3D) -> Dictionary:
 	snapshot["attack_token_target_id"] = int(record.get("attack_token_target_id", 0))
 	snapshot["hunt_target_instance_id"] = int(record.get("hunt_target_instance_id", 0))
 	snapshot["hunt_until_msec"] = int(record.get("hunt_until_msec", 0))
+	snapshot["pursuit_target_instance_id"] = int(record.get("pursuit_target_instance_id", 0))
+	snapshot["pursuit_contact_msec"] = int(record.get("pursuit_contact_msec", -1))
+	snapshot["pursuit_until_msec"] = int(record.get("pursuit_until_msec", 0))
+	snapshot["pursuit_source_instance_id"] = int(record.get("pursuit_source_instance_id", 0))
+	snapshot["pursuit_position"] = record.get("pursuit_position", Vector3.ZERO)
 	snapshot["room_id"] = str(record.get("room_id", ""))
 	snapshot["floor_index"] = int(record.get("floor_index", 0))
 	return snapshot
@@ -499,6 +511,8 @@ func _build_decision(enemy: CharacterBody3D, record: Dictionary, now: int) -> Di
 		var forced_target := instance_from_id(forced_target_id) as Node3D
 		if _target_is_legal(enemy, forced_target):
 			record["last_known_target_position"] = forced_target.global_position
+			if _pursuit_memory_msec(enemy) > 0 and _pursuit_actor_ready(enemy) and _pursuit_has_sight(enemy, forced_target):
+				_confirm_combat_contact(enemy, record, forced_target, now, false)
 			return _decision(
 				"damage_contact", forced_target_id, false, forced_target.global_position,
 				forced_target.global_position, "damage", policy, true, "combat", vision_range,
@@ -537,7 +551,7 @@ func _build_decision(enemy: CharacterBody3D, record: Dictionary, now: int) -> Di
 		record["selected_target_instance_id"] = visible_target.get_instance_id()
 		record["selected_target_score"] = float(selected.get("score", 0.0))
 		_append_stimulus(record, "visual_contact", visible_position, visible_target.get_instance_id(), 1.0, MEMORY_DURATION_MSEC, true, "vision")
-		_share_ally_alert(enemy, visible_position, now, enemy.get_instance_id())
+		_confirm_combat_contact(enemy, record, visible_target, now, true)
 		return _decision(
 			"visual_contact", visible_target.get_instance_id(), true, visible_position,
 			visible_position, "vision", policy, true, "combat", vision_range,
@@ -558,6 +572,7 @@ func _build_decision(enemy: CharacterBody3D, record: Dictionary, now: int) -> Di
 			record["last_known_target_position"] = owner_player.global_position
 			record["last_contact_msec"] = now
 			if policy == "light_hunter":
+				_confirm_combat_contact(enemy, record, owner_player, now, false)
 				return _decision(
 					"flashlight_contact", owner_player.get_instance_id(), false,
 					owner_player.global_position, owner_player.global_position,
@@ -581,6 +596,24 @@ func _build_decision(enemy: CharacterBody3D, record: Dictionary, now: int) -> Di
 			"seek_darkness", 0, false, Vector3.ZERO,
 			_find_dark_position(enemy, light_position), light_kind, policy, false,
 			"alert", vision_range, "room_light_survival", 700.0
+		)
+
+	# The longer range is only available after a real or shared combat contact.
+	# Once fully occluded, keep the confirmed point rather than reading through walls.
+	if _pursuit_is_live(enemy, record, now):
+		var target := instance_from_id(int(record["pursuit_target_instance_id"])) as Node3D
+		if _pursuit_has_sight(enemy, target):
+			_confirm_combat_contact(enemy, record, target, now, false)
+			return _decision(
+				"pursuit_contact", target.get_instance_id(), true, target.global_position,
+				target.global_position, "pursuit", policy, true, "combat", vision_range,
+				"extended_combat_contact", 480.0
+			)
+		_relay_pursuit_contact(enemy, record, now)
+		return _decision(
+			"pursuit_memory", 0, false, Vector3.ZERO,
+			record["pursuit_position"] as Vector3, "pursuit", policy, false, "alert", vision_range,
+			"extended_last_confirmed_position", 360.0
 		)
 
 	var players := enemy.get_tree().get_nodes_in_group("player_3d")
@@ -679,7 +712,7 @@ func _is_arms_taker(node: Node3D) -> bool:
 	return node != null and is_instance_valid(node) and str(node.get("elite_id")) == "elite_arms_taker"
 
 
-func _target_is_legal(enemy: CharacterBody3D, target: Node3D) -> bool:
+func _target_is_legal(enemy: CharacterBody3D, target: Node3D, require_room := false) -> bool:
 	if target == null or not is_instance_valid(target) or target.is_queued_for_deletion():
 		return false
 	var player_target := target.is_in_group("player_3d")
@@ -696,14 +729,138 @@ func _target_is_legal(enemy: CharacterBody3D, target: Node3D) -> bool:
 		return false
 	var enemy_room := str(enemy.get("room_id"))
 	if enemy_room.is_empty():
-		return true
+		return not require_room
 	var cursor: Node = enemy
 	while cursor != null:
 		if cursor is Dungeon3D:
 			var current_room := str(cursor.get("_current_room_id"))
-			return current_room.is_empty() or current_room == enemy_room
+			return current_room == enemy_room or (not require_room and current_room.is_empty())
 		cursor = cursor.get_parent()
 	return true
+
+
+## Optional extended perception. Absent/invalid ranges and durations do not enable it.
+static func _positive_ai_param(enemy: Node, key: String) -> float:
+	var value: Variant = ai_param_for(enemy, key, 0.0)
+	if not (value is float or value is int):
+		return 0.0
+	var number := float(value)
+	return number if is_finite(number) and number > 0.0 else 0.0
+
+
+func _pursuit_memory_msec(enemy: Node) -> int:
+	if _positive_ai_param(enemy, "pursuit_range_m") <= 0.0:
+		return 0
+	return roundi(_positive_ai_param(enemy, "pursuit_memory_sec") * 1000.0)
+
+
+func _pursuit_actor_ready(enemy: CharacterBody3D) -> bool:
+	return (is_instance_valid(enemy) and enemy.is_inside_tree() and not enemy.is_queued_for_deletion()
+		and not str(enemy.get("room_id")).is_empty()
+		and enemy.has_method("can_use_extended_pursuit") and bool(enemy.call("can_use_extended_pursuit")))
+
+
+func _pursuit_is_live(enemy: CharacterBody3D, record: Dictionary, now: int) -> bool:
+	var id := int(record.get("pursuit_target_instance_id", 0))
+	if id <= 0 or now >= int(record.get("pursuit_until_msec", 0)):
+		return false
+	if _pursuit_memory_msec(enemy) <= 0 or not _pursuit_actor_ready(enemy):
+		return false
+	var target := instance_from_id(id) as Node3D
+	return _target_is_legal(enemy, target, true) and target.is_in_group("player_3d")
+
+
+func _pursuit_has_sight(enemy: CharacterBody3D, target: Node3D) -> bool:
+	var offset := target.global_position - enemy.global_position
+	return (Vector2(offset.x, offset.z).length() <= _positive_ai_param(enemy, "pursuit_range_m")
+		and _vision.has_line_of_sight(enemy, target))
+
+
+func _clear_pursuit_record(record: Dictionary) -> void:
+	for key in ["pursuit_target_instance_id", "pursuit_contact_msec", "pursuit_until_msec",
+		"pursuit_source_instance_id", "pursuit_position", "pursuit_last_relay_msec"]:
+		record.erase(key)
+	record["next_update_msec"] = 0
+
+
+## Lifecycle cancellation affects only the optional contact lock; never the event hunt
+## or damage-aggro ledger. Called by the existing Enemy3D activation/state owner.
+func clear_extended_pursuit(enemy: Node3D) -> void:
+	if not is_instance_valid(enemy):
+		return
+	var record := _records.get(enemy.get_instance_id(), {}) as Dictionary
+	if int(record.get("pursuit_target_instance_id", 0)) <= 0:
+		return
+	_clear_pursuit_record(record)
+	record["decision"] = _empty_decision()
+
+
+func _confirm_combat_contact(source: CharacterBody3D, record: Dictionary, target: Node3D, now: int, legacy_alert: bool) -> void:
+	var duration := _pursuit_memory_msec(source)
+	var strong_share := duration > 0 and _positive_ai_param(source, "ally_combat_radius_m") > 0.0
+	if legacy_alert and not strong_share:
+		_share_ally_alert(source, target.global_position, now, source.get_instance_id())
+	if duration <= 0 or not _pursuit_actor_ready(source) or not _target_is_legal(source, target, true) or not target.is_in_group("player_3d"):
+		return
+	var target_id := target.get_instance_id()
+	if int(record.get("pursuit_target_instance_id", 0)) != target_id:
+		record.erase("pursuit_last_relay_msec")
+	record["pursuit_target_instance_id"] = target_id
+	record["pursuit_contact_msec"] = now
+	record["pursuit_until_msec"] = now + duration
+	record["pursuit_source_instance_id"] = source.get_instance_id()
+	record["pursuit_position"] = target.global_position
+	record["last_known_target_position"] = target.global_position
+	record["last_contact_msec"] = now
+	record["selected_target_instance_id"] = target_id
+	if strong_share:
+		_relay_pursuit_contact(source, record, now)
+
+
+## Share from the source's body, not from the player's position. A relay carries
+## the original evidence timestamp/deadline; it cannot create fresh evidence.
+func _relay_pursuit_contact(source: CharacterBody3D, source_record: Dictionary, now: int) -> void:
+	var radius := _positive_ai_param(source, "ally_combat_radius_m")
+	if radius <= 0.0 or GameplaySpatialRegistry3D == null or not _pursuit_is_live(source, source_record, now):
+		return
+	if now - int(source_record.get("pursuit_last_relay_msec", -100000)) < SOUND_DEDUPE_MSEC:
+		return
+	source_record["pursuit_last_relay_msec"] = now
+	var room := str(source.get("room_id"))
+	var target_id := int(source_record["pursuit_target_instance_id"])
+	var target := instance_from_id(target_id) as Node3D
+	var contact := int(source_record["pursuit_contact_msec"])
+	var position := source_record["pursuit_position"] as Vector3
+	for candidate in GameplaySpatialRegistry3D.query_radius(source.global_position, radius, [GameplaySpatialRegistry3D.KIND_ENEMY], [room]):
+		var ally := candidate as CharacterBody3D
+		if ally == source or not _pursuit_actor_ready(ally):
+			continue
+		if str(ally.get("room_id")) != room or absf(ally.global_position.y - source.global_position.y) > 4.5:
+			continue
+		var duration := _pursuit_memory_msec(ally)
+		if duration <= 0 or _positive_ai_param(ally, "ally_combat_radius_m") <= 0.0 or not _target_is_legal(ally, target, true):
+			continue
+		var deadline := mini(int(source_record["pursuit_until_msec"]), contact + duration)
+		if deadline <= now:
+			continue
+		var ally_id := ally.get_instance_id()
+		if not _records.has(ally_id):
+			register_enemy(ally)
+		var record := _records[ally_id] as Dictionary
+		if int(record.get("pursuit_contact_msec", -1)) >= contact:
+			continue
+		if not _vision.has_line_of_sight(source, ally):
+			continue
+		if int(record.get("pursuit_target_instance_id", 0)) != target_id:
+			record.erase("pursuit_last_relay_msec")
+		record["pursuit_target_instance_id"] = target_id
+		record["pursuit_contact_msec"] = contact
+		record["pursuit_until_msec"] = deadline
+		record["pursuit_source_instance_id"] = int(source_record["pursuit_source_instance_id"])
+		record["pursuit_position"] = position
+		record["last_known_target_position"] = position
+		record["next_update_msec"] = 0
+		_append_stimulus(record, "ally_pursuit", position, source.get_instance_id(), 0.8, deadline - now, false, "nearby_combat_contact")
 
 
 func _share_ally_alert(source: CharacterBody3D, position: Vector3, now: int, source_id: int) -> void:

@@ -191,8 +191,8 @@ const BULLET_GEOMETRY_BY_GUN_TAG := {
 	# 步枪族（2026-12-01 业主：「步枪的子弹太小了，放大一倍」⇒ ×2）。
 	# `bp_rifle` 与 `bp_starter_rifle` 都带 `rifle` tag，视觉与判定半径同步放大。
 	"rifle": {"scale": 2.0, "axial": 1.0, "grow_from": 1.0, "grow_duration": 0.0, "billboard_icon_scale": 0.462},
-	# 豌豆手枪（bp_pistol）：线性尺寸 1.8 × 1.30。Projectile3D 用同一倍率缩放弹体和判定球；
-	# 面片也已随弹体尺寸增长，保持原面片倍率，避免二次放大。
+	# 豌豆手枪（bp_pistol）：线性尺寸 1.8 × 1.30。Projectile3D 用同一倍率计算视觉与水平碰撞半径；
+	# 2026-12-09 起普通碰撞体的世界 Y 厚度固定，不跟随枪身档位。面片倍率保持，避免二次放大。
 	"pistol": {"scale": 2.34, "axial": 1.0, "grow_from": 1.0, "grow_duration": 0.0, "billboard_icon_scale": 0.40425},
 	# 散射喷壶：一次 5 发散射，弹丸出生 42% 并在 0.30s 内长满 —— 打出「散开后铺开」的过程感。
 	# 2026-10-14 业主「子弹太小了，出生和结束都增加 2 倍」⇒ 整体 ×2。grow_from 是**比例**，

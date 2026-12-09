@@ -222,7 +222,7 @@ func _check_prefabs_and_textures() -> void:
 		fx._process(2.0)
 		var sustained: Dictionary = fx.call("get_enchantment_snapshot")
 		_check_wrap_and_tail(sustained, particles, key)
-		_check(sustained.emitting and not fx.is_queued_for_deletion(), "附件长于基类寿命仍由宿主持有：" + key)
+		_check(sustained.emitting == _particles_on() and not fx.is_queued_for_deletion(), "附件长于基类寿命仍由宿主持有（粒子发射跟随总开关）：" + key)
 		fx.call("deactivate")
 		_check(not particles.emitting and not particles.visible and not fx.visible, "停用立即隐藏并停止真实发射器：" + key)
 		_check(particles.amount == int(_authored[key].authored_amount), "reset恢复Prefab authored容量：" + key)
@@ -238,6 +238,11 @@ func _check_prefabs_and_textures() -> void:
 
 func _amount(key: String, count: int = 1) -> int:
 	return floori(float(_authored[key].authored_amount) / count)
+
+
+## 飞行粒子总开关的期望值；断言两态都成立，不在测试内另立开关。
+func _particles_on() -> bool:
+	return GameDesignConfig.BULLET_ENCHANT_PARTICLES_VISIBLE
 
 
 func _total_amount(keys: Array) -> int:
@@ -629,14 +634,15 @@ func _check_counts_and_module_identity() -> void:
 			_check(snapshot.visual_id == "mod_bullet_" + module, "模块visual_id不被元素替换：%s/%d" % [module, count])
 			_check(projectile._visual.get_instance_id() == visual_instance, "模块主体实例未重建：%s/%d" % [module, count])
 			_check(projectile.get_orientation_snapshot().visual_profile == baseline.visual_profile, "模块形状profile保持：%s/%d" % [module, count])
-			_check(is_equal_approx(projectile.get_orientation_snapshot().collision_radius, baseline.collision_radius), "附魔不改碰撞球：%s/%d" % [module, count])
+			var collision := projectile.get_orientation_snapshot()
+			_check(is_equal_approx(collision.collision_radius, baseline.collision_radius) and collision.collision_shape == "cylinder" and is_equal_approx(float(collision.collision_height), 0.24), "附魔不改水平判定且垂直厚度固定：%s/%d" % [module, count])
 			_check(projectile.damage == 17 and projectile.speed == 23.0 and projectile.direction == Vector3.FORWARD, "不改伤害速度方向")
 			_check(projectile.fate_behavior == original and behavior == original, "不改行为或原持续伤害数据")
 			_check(snapshot.attribute_count == count and snapshot.attachments.size() == count, "属性数去重")
 			_check(snapshot.total_amount == _total_amount(snapshot.attributes), "总数量为各自authored/N分摊之和")
 			for entry in snapshot.attachments:
 				_check_authored(entry, count)
-				_check(entry.emitting and entry.visible, "启用属性真实发射可见")
+				_check(entry.attachment_visible and entry.particles_enabled == _particles_on() and entry.emitting == _particles_on(), "启用属性附件可见；粒子发射与总开关一致")
 				_check(is_equal_approx(entry.particle_lifetime, _authored[entry.attribute].particle_lifetime), "分摊数量不缩短Prefab粒子寿命")
 				var fx := projectile.get_node("ProjectileEnchantments/Enchant_" + entry.attribute)
 				_check((fx.get_node("Particles") as GPUParticles3D).amount == entry.amount, "快照数量等于真实发射器")
@@ -748,7 +754,7 @@ func _check_configure_before_tree() -> void:
 	projectile.set_physics_process(false)
 	projectile.global_position = ORIGIN
 	_check(projectile.get_enchantment_snapshot().visual_id == "mod_bullet_piercing", "configure先于入树保持模块路由")
-	_check(projectile.get_enchantment_snapshot().attachments[0].emitting, "旧非池化configure→入树路径也激活附件")
+	_check(projectile.get_enchantment_snapshot().attachments[0].attachment_visible and projectile.get_enchantment_snapshot().attachments[0].emitting == _particles_on(), "旧非池化configure→入树路径也激活附件，粒子跟随总开关")
 	_check_enchantment_light(projectile, ["fire"])
 	_check(is_zero_approx(projectile.get_enchantment_snapshot().body_presentation.light_energy) and not projectile.get_enchantment_snapshot().body_presentation.light_visible, "旧configure→入树路径主体灯也关闭")
 	projectile.free()
@@ -1179,7 +1185,10 @@ func _measure_flight_frame() -> Array[Dictionary]:
 		for entry in snapshot.attachments:
 			_check_authored(entry, 1)
 			var particles := shot.get_node("ProjectileEnchantments/Enchant_" + entry.attribute + "/Particles") as GPUParticles3D
-			_check(particles.emitting and particles.visible and particles.speed_scale == 1.0 and particles.amount == entry.amount, "飞行中真实GPU持续发射，不手工推进或停住：" + entry.attribute)
+			if _particles_on():
+				_check(particles.emitting and particles.visible and particles.speed_scale == 1.0 and particles.amount == entry.amount, "飞行中真实GPU持续发射，不手工推进或停住：" + entry.attribute)
+			else:
+				_check(not particles.emitting and not particles.visible and particles.speed_scale == 0.0 and particles.amount == entry.amount, "粒子总开关关闭：飞行中不模拟不绘制，容量仍为authored/N：" + entry.attribute)
 			_check(entry.asset_version == "v004" and entry.prefab_path == _authored[entry.attribute].prefab_path, "飞行仍使用真实v004独立Prefab：" + entry.attribute)
 			_check(is_equal_approx(shot.visual_scale, RENDER_SCALE) and entry.visual_scale.is_equal_approx(Vector3.ONE * RENDER_SCALE), "飞行样品仅显式visual_scale=2，无额外资源调参：" + entry.attribute)
 			_check(entry.world_position.distance_to(shot.global_position) < 0.001 and entry.emitter_position.is_equal_approx(Vector3.ZERO), "飞行中包裹中心跟随弹心、不钉出生点：" + entry.attribute)
@@ -1291,7 +1300,10 @@ func _capture_render(output: String, label: String, shots: Array[Projectile3D]) 
 			_check_clean(shot)
 		for entry in snapshot.attachments:
 			var particles := shot.get_node("ProjectileEnchantments/Enchant_" + entry.attribute + "/Particles") as GPUParticles3D
-			_check(particles.emitting and particles.visible and particles.speed_scale == 1.0 and particles.amount == _amount(entry.attribute, snapshot.attribute_count), "截图时真实发射器持续运行：" + label + "/" + entry.attribute)
+			if _particles_on():
+				_check(particles.emitting and particles.visible and particles.speed_scale == 1.0 and particles.amount == _amount(entry.attribute, snapshot.attribute_count), "截图时真实发射器持续运行：" + label + "/" + entry.attribute)
+			else:
+				_check(not particles.emitting and not particles.visible and particles.speed_scale == 0.0 and particles.amount == _amount(entry.attribute, snapshot.attribute_count), "截图时粒子总开关关闭：不模拟不绘制，容量不变：" + label + "/" + entry.attribute)
 			_check_authored(entry, snapshot.attribute_count)
 			_check(entry.asset_version == "v004" and entry.prefab_path == "res://assets/art/vfx/combat_3d/vfx_projectile_enchant_%s_root_top3d.tscn" % entry.attribute, "截图不替换原v004附件Prefab：" + label + "/" + entry.attribute)
 			_check(is_equal_approx(entry.visual_size, RENDER_SCALE) and entry.visual_scale.is_equal_approx(Vector3.ONE * RENDER_SCALE) and is_equal_approx(shot.visual_scale, RENDER_SCALE), "截图主体与附件配置倍率如实为×2：" + label + "/" + entry.attribute)

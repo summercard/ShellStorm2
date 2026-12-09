@@ -11,11 +11,13 @@ extends Node
 ##   A. 准星平面高度 = 角色脚底 + `Player3D.AIM_TARGET_HEIGHT`（真实 `_update_aim_from_mouse` 路径）；
 ##   B. 弹道方向由「枪口 → 准星点」解算，射线穿过准星（世界误差 < 1mm）；
 ##   C. 同一发在相机屏幕上穿准星（< 1px @1920×1080）；内建反向对照证明旧口径会偏 40px 以上；
-##   D. `Projectile3D` 碰撞半径 = 0.12 × 视觉倍率，覆盖枪身档位 / 气球弹 / 命运缩放 / 敌弹倍率；
-##   E. 真枪发射：新增加的擦边距离内命中，界外不命中。
+##   D. `Projectile3D` 普通弹水平半径 = 0.12 × 视觉倍率，Y 全厚固定 0.24 m，覆盖各倍率来源；
+##   E. 真枪发射：原水平擦边距离内命中，界外不命中；额外对敌查询不能扩大 Y 范围；
+##   F. 2026-12-09：非零楼层的放大弹近地实飞、向下真实接地、墙体遮挡、俯仰与池化形状复位；
+##   G. 滚石/主动落地母弹保留球形，实际落地释放的平面子弹及电击几何兜底使用圆柱。
 ##
-## 判据：`BULLET_AIM_ALIGNMENT_OK` 行 + ERROR 计数（不看裸退出码）。
-## 只做几何与数学，不读 viewport 纹理 ⇒ 可安全 headless 运行。
+## 判据：`BULLET_AIM_ALIGNMENT_OK` 行 + ERROR 计数（不看裸退出码）；测试启动前须隔离 APPDATA/LOCALAPPDATA。
+## 不读 viewport 纹理，几何和真实物理接触均可在 headless 运行。
 
 const PLAYER := preload("res://scenes/Player3D.tscn")
 
@@ -78,6 +80,10 @@ func _ready() -> void:
 	_check_collision_follows_visual()
 	await _check_enemy_graze(stage)
 	await _check_pistol_hit_boundary(stage, player, weapon)
+	# 新的物理场地单独使用一个池，避免前面玩家/子弹干扰深层楼的接触探针。
+	stage.free()
+	await get_tree().physics_frame
+	await _check_fixed_height_physics()
 
 	_report()
 
@@ -177,7 +183,7 @@ func _check_legacy_off_axis_reference(
 	)
 
 
-## D. 碰撞半径必须等于 0.12 × 视觉倍率，四条来源逐条覆盖。
+## D. 半径保留原倍率，厚度恒定。期望值独立于生产常量，兼测 configure 先于入树。
 func _check_collision_follows_visual() -> void:
 	var cases := [
 		{"label": "中性档", "config": {}, "expected": 0.12},
@@ -190,23 +196,46 @@ func _check_collision_follows_visual() -> void:
 			"config": {"behavior": {"fate_scale": 2.0}},
 			"expected": 0.24,
 		},
-		{"label": "敌弹 visual_scale ×2.0", "config": {"visual_scale": 2.0}, "expected": 0.24},
+		{"label": "敌弹 visual_scale ×2.0", "config": {"hostile": true, "visual_scale": 2.0}, "expected": 0.24},
+		{
+			"label": "四种倍率叠乘",
+			"config": {"tags": ["balloon"], "gun_bullet_geometry": {"scale": 2.34}, "behavior": {"fate_scale": 2.0}, "visual_scale": 2.0},
+			"expected": 1.74096,
+		},
+		{"label": "缩小弹体也不缩厚度", "config": {"behavior": {"fate_scale": 0.35}}, "expected": 0.042},
 	]
 	for entry in cases:
 		var config: Dictionary = entry["config"]
 		config["tags"] = config.get("tags", [])
+		config["direction"] = Vector3(1.0, -0.5, -0.7).normalized()
 		var projectile := Projectile3D.new()
-		add_child(projectile)
 		projectile.configure(config)
-		var snapshot := projectile.get_orientation_snapshot()
-		var radius := float(snapshot.get("collision_radius", -1.0))
-		var expected := float(entry["expected"])
-		_samples += 1
-		_expect(
-			absf(radius - expected) < 0.0005,
-			"%s：碰撞半径应为 %.3f，实测 %.3f" % [String(entry["label"]), expected, radius]
-		)
+		add_child(projectile)
+		_check_collision_geometry(projectile, float(entry["expected"]), "cylinder", String(entry["label"]))
 		projectile.free()
+
+
+func _check_collision_geometry(shot: Projectile3D, expected_radius: float, kind: String, label: String) -> void:
+	_samples += 1
+	var snap := shot.get_orientation_snapshot()
+	var expected_height := 0.24 if kind == "cylinder" else 2.0 * expected_radius
+	var volume := shot._collision_shape
+	_expect(is_instance_valid(volume), label + "：缺少物理节点")
+	if not is_instance_valid(volume):
+		return
+	_expect(absf(float(snap.get("collision_radius", -1.0)) - expected_radius) < 0.0005, label + "：半径与原倍率不符")
+	_expect(String(snap.get("collision_shape", "")) == kind and absf(float(snap.get("collision_height", -1.0)) - expected_height) < 0.0005, label + "：碰撞快照形状/厚度不符")
+	_expect(volume.global_position.distance_to(shot.global_position) < 0.001, label + "：碰撞中心偏离飞行中心")
+	if kind == "cylinder":
+		var cylinder := volume.shape as CylinderShape3D
+		_expect(cylinder != null, label + "：普通弹必须是真实圆柱")
+		if cylinder != null:
+			_expect(absf(cylinder.radius - expected_radius) < 0.0005 and absf(cylinder.height - 0.24) < 0.0005, label + "：实体圆柱尺寸不符")
+			_expect(volume.global_basis.y.distance_to(Vector3.UP) < 0.0005 and volume.global_basis.get_scale().is_equal_approx(Vector3.ONE), label + "：实体圆柱未锁世界 Y 或含缩放")
+	else:
+		var sphere := volume.shape as SphereShape3D
+		_expect(sphere != null and absf(sphere.radius - expected_radius) < 0.0005, label + "：特殊球形半径改变")
+		_expect(volume.transform.is_equal_approx(Transform3D.IDENTITY), label + "：特殊球继承了普通弹变换")
 
 
 class GrazeTarget extends StaticBody3D:
@@ -286,17 +315,186 @@ func _check_pistol_hit_boundary(stage: Node3D, player: Player3D, weapon: WeaponM
 	weapon.projectile_spawned.disconnect(capture)
 
 
+## F/G. 使用真实物理层及同一对象池，在非零楼层验证实际接触，不能只验证快照数值。
+func _check_fixed_height_physics() -> void:
+	var stage := Node3D.new()
+	stage.position.y = -12.0
+	add_child(stage)
+	var pool := ProjectilePool3D.new()
+	stage.add_child(pool)
+	var floor_box := BoxShape3D.new()
+	floor_box.size = Vector3(40, 0.4, 40)
+	var floor_body := StaticBody3D.new()
+	_add_fixture(stage, floor_body, floor_box, Vector3(0, -0.2, 0), 1)
+	var wall_box := BoxShape3D.new()
+	wall_box.size = Vector3(0.2, 2, 3)
+	_add_fixture(stage, StaticBody3D.new(), wall_box, Vector3(0, 1, 0), 1)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	await _check_near_floor(stage, pool, floor_body)
+	await _check_graze_vertical_extent(stage, pool)
+	await _check_special_shapes_and_reuse(stage, pool)
+	_check_electric_fixed_height_fallback(stage, pool)
+	_expect(pool.get_snapshot().active == 0, "固定厚度专项结束仍有活动投射物")
+	stage.free()
+
+
+func _add_fixture(parent: Node3D, body: StaticBody3D, shape: Shape3D, at: Vector3, layer: int) -> void:
+	body.position = at
+	body.collision_layer = layer
+	body.collision_mask = 0
+	var volume := CollisionShape3D.new()
+	volume.shape = shape
+	body.add_child(volume)
+	parent.add_child(body)
+
+
+func _check_near_floor(stage: Node3D, pool: ProjectilePool3D, floor_body: StaticBody3D) -> void:
+	for multiplier in [2.34, 8.0]:
+		var mz := 0.0 if multiplier < 3.0 else -0.5
+		var origin := stage.to_global(Vector3(-6, 0.18, mz))
+		var shot := pool.acquire({"direction": Vector3.RIGHT, "speed": 18.0, "range": 12.0,
+			"gun_bullet_geometry": {"scale": multiplier}}, origin)
+		_check_collision_geometry(shot, 0.2808 if multiplier < 3.0 else 0.96, "cylinder", "近地倍率 %.2f" % multiplier)
+		# 旧球在同一个枪口会与地面重叠，新实际形状必须留出净空（半厚 0.12m）。
+		var query := PhysicsShapeQueryParameters3D.new()
+		query.collision_mask = 1
+		query.transform = shot._collision_shape.global_transform
+		query.exclude = [shot.get_rid()]
+		query.shape = shot._collision_shape.shape
+		_expect(stage.get_world_3d().direct_space_state.intersect_shape(query).is_empty(), "放大普通弹出生即与地板重叠")
+		var old_ball := SphereShape3D.new()
+		old_ball.radius = 0.2808 if multiplier < 3.0 else 0.96
+		query.shape = old_ball
+		var legacy_overlaps := stage.get_world_3d().direct_space_state.intersect_shape(query)
+		_expect(legacy_overlaps.any(func(hit: Dictionary) -> bool: return hit.get("collider") == floor_body), "旧球反向对照未碰地，探针场地无效")
+		for frame in range(10):
+			await get_tree().physics_frame
+		_expect(shot._active and shot.global_position.x > origin.x + 2.0 and absf(shot.global_position.y - origin.y) < 0.005, "近地弹 %.2f 倍未正常飞行" % multiplier)
+		for frame in range(36):
+			if not shot._active:
+				break
+			await get_tree().physics_frame
+		_expect(not shot._active and shot.global_position.x < -0.2 and shot.global_position.x > -1.3, "近地弹未被原墙体正确阻挡")
+		_samples += 1
+		shot.cancel()
+		await get_tree().physics_frame
+	# 向下的普通弹仍要碰到真正地板，不能靠关闭环境层来通过近地用例。
+	var descending := pool.acquire({"direction": Vector3(0, -0.4, -1).normalized(), "speed": 8.0, "range": 12.0,
+		"gun_bullet_geometry": {"scale": 2.34}}, stage.to_global(Vector3(-8, 1, 5)))
+	_check_collision_geometry(descending, 0.2808, "cylinder", "俯仰飞行")
+	for frame in range(35):
+		if not descending._active:
+			break
+		await get_tree().physics_frame
+	_expect(not descending._active and absf(descending.global_position.y - stage.global_position.y - 0.12) < 0.025, "俯仰普通弹未按固定厚度真正触地")
+	_samples += 1
+	descending.cancel()
+	await get_tree().physics_frame
+
+
+func _check_graze_vertical_extent(stage: Node3D, pool: ProjectilePool3D) -> void:
+	# 同一水平擦边量：原半径 0.2808、对敌查询 0.3608、目标球 0.10。
+	# 侧距 0.43 只能由额外查询命中；垂直间距 0.24 则必须超出半厚 + 目标半径 0.22。
+	var cases := [Vector3(0.43, 0.10, 1), Vector3(0.43, 0.24, 0), Vector3(0.0, 0.24, 0)]
+	for index in range(cases.size()):
+		var spec: Vector3 = cases[index]
+		var z := 7.0 + index * 3.0
+		var enemy := GrazeTarget.new()
+		var sphere := SphereShape3D.new()
+		sphere.radius = 0.10
+		_add_fixture(stage, enemy, sphere, Vector3(2, 2.0 + spec.y, z), 4)
+		await get_tree().physics_frame
+		var shot := pool.acquire({"direction": Vector3.RIGHT, "speed": 120.0, "damage": 7, "range": 8.0,
+			"gun_bullet_geometry": {"scale": 2.34}}, stage.to_global(Vector3(0, 2, z + spec.x)))
+		for frame in range(4):
+			await get_tree().physics_frame
+		_expect(enemy.current_hp == (93 if spec.z > 0.0 else 100), "对敌擦边的 Y 边界 %d：HP=%d" % [index, enemy.current_hp])
+		_samples += 1
+		shot.cancel()
+		enemy.free()
+		await get_tree().physics_frame
+
+
+func _check_special_shapes_and_reuse(stage: Node3D, pool: ProjectilePool3D) -> void:
+	var ordinary := pool.acquire({"direction": Vector3(1, 1, 0).normalized(), "visual_scale": 3.0}, stage.to_global(Vector3(-12, 2, -8)))
+	var collider := ordinary._collision_shape
+	_check_collision_geometry(ordinary, 0.36, "cylinder", "复借前普通弹")
+	ordinary.cancel()
+	var rock := pool.acquire({"direction": Vector3.RIGHT, "speed": 2.0, "range": 10.0, "projectile_collision_mask": 1,
+		"behavior": {"rock_projectile": true, "fate_scale": 2.0}}, stage.to_global(Vector3(-12, 0.9, -8)))
+	_expect(rock == ordinary and rock._collision_shape == collider, "滚石复借未复用原物理节点")
+	_check_collision_geometry(rock, 0.36, "sphere", "滚石")
+	for frame in range(40):
+		await get_tree().physics_frame
+	_expect(rock._active and rock.global_position.x > -11.4 and absf(rock.global_position.y - stage.global_position.y - 0.36) < 0.025, "滚石未按原球半径在非零楼层滚动")
+	_samples += 1
+	rock.cancel()
+	var mother := pool.acquire({"hostile": true, "direction": Vector3.DOWN, "speed": 4.0, "damage": 20,
+		"projectile_collision_mask": 1, "visual_scale": 2.0, "visual_id": VfxPool3D.FX01_BULLET_ELECTRIC,
+		"behavior": {"floor_burst": {"floor_y": stage.global_position.y, "count": 8, "speed": 4.4, "damage_ratio": 0.5, "lifetime": 2.1, "root_seconds": 1.0}}}, stage.to_global(Vector3(-12, 1.0, -12)))
+	_expect(mother == rock and mother._collision_shape == collider, "主动落地母弹未复用原物理节点")
+	_check_collision_geometry(mother, 0.24, "sphere", "主动落地母弹")
+	for frame in range(32):
+		if not mother._active:
+			break
+		await get_tree().physics_frame
+	_expect(not mother._active and absf(mother.global_position.y - stage.global_position.y - 0.24) < 0.025, "母弹未按原球形真实落地")
+	var children: Array[Projectile3D] = []
+	for node in pool.get_children():
+		var child := node as Projectile3D
+		if child != null and child._active and child.bullet_tags.has("electric"):
+			children.append(child)
+	_expect(children.size() == 8, "真实落地必须释放八颗普通平面弹")
+	for child in children:
+		_check_collision_geometry(child, 0.12, "cylinder", "落地后的平面电击弹")
+		_expect(absf(child.global_position.y - stage.global_position.y - 0.26) < 0.05 and absf(child.direction.y) < 0.001, "平面子弹出生高度或方向改变")
+	_samples += 1
+	# 母弹刚回池，先借它再归还八颗子弹，以保证确实覆盖 sphere -> cylinder。
+	var fresh := pool.acquire({"direction": Vector3(1, -0.7, -1).normalized()}, stage.to_global(Vector3(-12, 2, -12)))
+	_expect(fresh == mother and fresh._collision_shape == collider and not fresh.fate_behavior.has("floor_burst"), "复借普通弹残留母弹配置")
+	_check_collision_geometry(fresh, 0.12, "cylinder", "球复借为普通弹")
+	fresh.direction = Vector3.UP
+	fresh._sync_visual_orientation()
+	_check_collision_geometry(fresh, 0.12, "cylinder", "接近竖直的方向切换")
+	fresh.cancel()
+	for child in children:
+		child.cancel()
+	await get_tree().physics_frame
+
+
+func _check_electric_fixed_height_fallback(stage: Node3D, pool: ProjectilePool3D) -> void:
+	var shot := pool.acquire({"tags": ["electric"], "direction": Vector3.RIGHT, "visual_scale": 4.0}, stage.to_global(Vector3(-8, 3, -10)))
+	var sphere := SphereShape3D.new()
+	sphere.radius = 0.1
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.2, 0.2, 0.2)
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.1
+	capsule.height = 0.8
+	for fixture in [{"shape": sphere, "inside": 0.17, "outside": 0.30}, {"shape": box, "inside": 0.17, "outside": 0.35}, {"shape": capsule, "inside": 0.7, "outside": 1.0}]:
+		var target := GrazeTarget.new()
+		_add_fixture(stage, target, fixture["shape"], Vector3.ZERO, 4)
+		target.global_position = shot.global_position + Vector3.UP * float(fixture["inside"])
+		_expect(shot._electric_target_geometry_overlaps(target), "电击几何兜底丢失合法垂直接触")
+		target.global_position = shot.global_position + Vector3.UP * float(fixture["outside"])
+		_expect(not shot._electric_target_geometry_overlaps(target), "电击几何兜底将水平倍率误用于垂直命中")
+		_samples += 1
+		target.free()
+	shot.cancel()
+
+
 func _expect(condition: bool, message: String) -> void:
 	if not condition:
 		_failures.append(message)
 
 
 func _report() -> void:
-	# 对齐、碰撞半径、四条擦边通道与两条手枪实弹边界均须跑完。
-	if _samples < 26:
-		_failures.append("防假绿哨兵：样本数只有 %d，期望 >= 26" % _samples)
+	# 至少覆盖原 26 样本、额外倍率、近地/墙地、三条垂直通道、特殊弹复借及电击兜底。
+	if _samples < 55:
+		_failures.append("防假绿哨兵：样本数只有 %d，期望 >= 55" % _samples)
 	if _failures.is_empty():
-		print("BULLET_AIM_ALIGNMENT_OK: crosshair-height / ballistic-through-crosshair / screen-projection / collision-follows-visual / pistol-hit-boundary pass (samples=%d)" % _samples)
+		print("BULLET_AIM_ALIGNMENT_OK: crosshair-height / ballistic-through-crosshair / screen-projection / collision-follows-visual / pistol-hit-boundary / fixed-height-physics / pooled-shapes pass (samples=%d)" % _samples)
 	else:
 		for failure in _failures:
 			push_error(failure)

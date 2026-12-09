@@ -176,6 +176,7 @@ func _verify_electric() -> void:
 	for node in projectile_pool.get_children():
 		var mother := node as Projectile3D
 		if mother != null and mother.visible:
+			check(mother._collision_shape.shape is SphereShape3D, "Floor-burst mother keeps its spherical collision")
 			_check_electric_light_and_size(mother._visual, true)
 	var before_hp := player.current_hp
 	var children: Array[Projectile3D] = []
@@ -195,8 +196,10 @@ func _verify_electric() -> void:
 		directions[roundi(rad_to_deg(atan2(projectile.direction.x, projectile.direction.z)) / 45.0)] = true
 	check(directions.size() == 8, "Electric children were not spaced by 45 degrees")
 	for child in children:
+		var cylinder := child._collision_shape.shape as CylinderShape3D
+		check(cylinder != null and absf(cylinder.radius - 0.12) < 0.001, "Electric child must preserve its original horizontal hit radius")
+		check(cylinder != null and absf(cylinder.height - 0.24) < 0.001, "Planar electric child must keep the fixed collision height")
 		_check_electric_light_and_size(child._visual, true)
-		check(absf((child._collision_shape.shape as SphereShape3D).radius - 0.12) < 0.001, "Visual enlargement changed electric hit radius")
 	if rendered:
 		for frame in 8:
 			await get_tree().physics_frame

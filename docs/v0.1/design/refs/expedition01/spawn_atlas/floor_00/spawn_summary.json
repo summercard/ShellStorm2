@@ -1,0 +1,3279 @@
+{
+  "schema": "shellstorm2.design.spawn_atlas.v1",
+  "level_id": "expedition_01",
+  "floor_index": 0,
+  "coordinate_frame": "L2_author_x_right_z_down",
+  "scope": "main_route_static_room_art_and_declared_encounters",
+  "floor_source": "art_source/design/whitebox/tower_zones/expedition_01/v001/data/floors/floor_00.json",
+  "floor_sha256": "a38ae46e336cc5c5d34bae0a57e36ac2e2759d63161eb01e6629369d73e202e1",
+  "box_sha256": {
+    "box_boss_arena": "1ac82089f3198d9ab7c4541cb9b8acbffe9b03e3184f59bbceb7687cbff7b8df",
+    "box_bridge_center": "d6ca0ebf57e9a9260d337398c253ee6715fb5a481a1a1e810d637a68f55459e1",
+    "box_center_elite": "0e4af11bba8e4c0ed6c002dac905dd55132ce36de58bee71e1012898a57a6215",
+    "box_corner_ambush": "7c1c2aa407edef5f4bc218c14b1891df36ac4660c036f3c6bdb5b2af387ea909",
+    "box_room_spread": "7abab17a65d3785029e375e79e78ff0c1c4bb595210a1d758ddf25ce0372b307",
+    "box_wall_arc": "92a2c55ebebc2d3969aa0032a6807e86ce1308ed0d333e8e855abccd80cee29b"
+  },
+  "capture_manifest_digest": "bfb88d3c1ff448020085dc22f97fb4058bff132381e06dd436ba4f58b3ca6afe",
+  "rooms": [
+    {
+      "key": "entry",
+      "name": "入口安全屋",
+      "room_id": "f00_entry",
+      "content_type": "SAFE_ROOM",
+      "mode": "none",
+      "template_id": "safe_15x15",
+      "template_variant": "",
+      "size_m": [
+        15.0,
+        15.0
+      ],
+      "ports": [
+        {
+          "port_id": "A",
+          "target": "",
+          "position_m": [
+            -7.5,
+            0.0
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "port_id": "B",
+          "target": "room_01",
+          "position_m": [
+            0.0,
+            7.5
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ]
+        }
+      ],
+      "boxes": [],
+      "stages": [],
+      "trigger": null,
+      "encounter": {},
+      "boss_reinforcement": {},
+      "strong_variant": {
+        "enabled": true,
+        "chance": 0.03,
+        "suppressed": false
+      },
+      "topdown": "entry_topdown.png",
+      "image": "entry_spawn.jpg",
+      "image_sha256": "be273d4d90549c595b830e9b2f2b9b1fbdcfc1eac8a3aba648e5e646e1ef0cb2"
+    },
+    {
+      "key": "room_01",
+      "name": "数据连廊01",
+      "room_id": "f00_room_01",
+      "content_type": "COMBAT",
+      "mode": "preplaced",
+      "template_id": "corridor_45x40",
+      "template_variant": "rect",
+      "size_m": [
+        45.0,
+        40.0
+      ],
+      "ports": [
+        {
+          "port_id": "A",
+          "target": "entry",
+          "position_m": [
+            -22.5,
+            -12.5
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "port_id": "B",
+          "target": "room_02",
+          "position_m": [
+            15.0,
+            20.0
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "port_id": "C",
+          "target": "",
+          "position_m": [
+            -15.0,
+            -20.0
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "port_id": "D",
+          "target": "",
+          "position_m": [
+            15.0,
+            -20.0
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ]
+        }
+      ],
+      "boxes": [
+        {
+          "i": 0,
+          "box_id": "box_corner_ambush",
+          "c": [
+            -10.0,
+            -12.5
+          ],
+          "s": [
+            3.0,
+            3.0
+          ],
+          "rotation_deg": 0.0,
+          "over": false,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            2,
+            2
+          ]
+        },
+        {
+          "i": 1,
+          "box_id": "box_corner_ambush",
+          "c": [
+            0.0,
+            -7.5
+          ],
+          "s": [
+            3.0,
+            3.0
+          ],
+          "rotation_deg": 0.0,
+          "over": false,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            2,
+            2
+          ]
+        },
+        {
+          "i": 2,
+          "box_id": "box_corner_ambush",
+          "c": [
+            10.0,
+            -2.5
+          ],
+          "s": [
+            3.0,
+            3.0
+          ],
+          "rotation_deg": 0.0,
+          "over": false,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            2,
+            2
+          ]
+        },
+        {
+          "i": 3,
+          "box_id": "box_corner_ambush",
+          "c": [
+            10.0,
+            7.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            2,
+            2
+          ]
+        },
+        {
+          "i": 4,
+          "box_id": "box_corner_ambush",
+          "c": [
+            0.0,
+            2.5
+          ],
+          "s": [
+            3.0,
+            3.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        }
+      ],
+      "stages": [
+        {
+          "i": 1,
+          "boxes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            11,
+            11
+          ]
+        }
+      ],
+      "trigger": null,
+      "encounter": {
+        "intermission_sec": 0.0,
+        "spawn_mode": "preplaced",
+        "min_player_distance_m": 6.0
+      },
+      "boss_reinforcement": {},
+      "strong_variant": {
+        "enabled": true,
+        "chance": 0.03,
+        "suppressed": false
+      },
+      "topdown": "room_01_topdown.png",
+      "image": "room_01_spawn.jpg",
+      "image_sha256": "5b3b8b4f2535906d120d10b7c495c3bca67b6efa06ff4ae8f5073541aef87756"
+    },
+    {
+      "key": "room_02",
+      "name": "数据库房间01",
+      "room_id": "f00_room_02",
+      "content_type": "SCAVENGE",
+      "mode": "preplaced",
+      "template_id": "db_70x50",
+      "template_variant": "db_01",
+      "size_m": [
+        40.0,
+        30.0
+      ],
+      "ports": [
+        {
+          "port_id": "A",
+          "target": "room_01",
+          "position_m": [
+            -20.0,
+            -2.5
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "port_id": "B",
+          "target": "room_03",
+          "position_m": [
+            20.0,
+            -2.5
+          ],
+          "outward": [
+            1.0,
+            0.0
+          ]
+        }
+      ],
+      "boxes": [
+        {
+          "i": 0,
+          "box_id": "box_room_spread",
+          "c": [
+            -12.5,
+            -2.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": false,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "exploder",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 1.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 1,
+          "box_id": "box_room_spread",
+          "c": [
+            12.5,
+            -2.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": false,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "exploder",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 1.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 2,
+          "box_id": "box_wall_arc",
+          "c": [
+            2.5,
+            2.5
+          ],
+          "s": [
+            4.0,
+            2.0
+          ],
+          "rotation_deg": 0.0,
+          "over": false,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "ranged_caster",
+              "n": 1,
+              "hi": 2,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            1,
+            2
+          ]
+        },
+        {
+          "i": 3,
+          "box_id": "box_corner_ambush",
+          "c": [
+            -2.5,
+            -2.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            2,
+            2
+          ]
+        }
+      ],
+      "stages": [
+        {
+          "i": 1,
+          "boxes": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "exploder",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 1.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "exploder",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 1.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 1,
+              "hi": 2,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            9,
+            10
+          ]
+        }
+      ],
+      "trigger": null,
+      "encounter": {
+        "intermission_sec": 0.0,
+        "spawn_mode": "preplaced",
+        "min_player_distance_m": 6.0,
+        "monster_ai": {
+          "alert_share_radius_m": 10.0
+        }
+      },
+      "boss_reinforcement": {},
+      "strong_variant": {
+        "enabled": true,
+        "chance": 0.03,
+        "suppressed": false
+      },
+      "topdown": "room_02_topdown.png",
+      "image": "room_02_spawn.jpg",
+      "image_sha256": "4cb08f6a168933a0fd2a1dce1dc30e4688c5edf76c33074e70c4e1d1ae580610"
+    },
+    {
+      "key": "room_03",
+      "name": "办公室01",
+      "room_id": "f00_room_03",
+      "content_type": "COMBAT",
+      "mode": "timed",
+      "template_id": "office_60x70",
+      "template_variant": "",
+      "size_m": [
+        30.0,
+        40.0
+      ],
+      "ports": [
+        {
+          "port_id": "A",
+          "target": "room_02",
+          "position_m": [
+            -15.0,
+            -2.5
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "port_id": "B",
+          "target": "room_04",
+          "position_m": [
+            15.0,
+            -2.5
+          ],
+          "outward": [
+            1.0,
+            0.0
+          ]
+        }
+      ],
+      "boxes": [],
+      "stages": [
+        {
+          "i": 1,
+          "parts": [
+            {
+              "t": "ranged_caster",
+              "n": 1,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser",
+              "n": 4,
+              "hi": null
+            }
+          ],
+          "total": [
+            5,
+            5
+          ]
+        },
+        {
+          "i": 2,
+          "parts": [
+            {
+              "t": "fat_zombie03",
+              "n": 1,
+              "hi": null,
+              "min_player_distance_m": 8.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 2,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser",
+              "n": 4,
+              "hi": null
+            }
+          ],
+          "total": [
+            7,
+            7
+          ]
+        },
+        {
+          "i": 3,
+          "parts": [
+            {
+              "t": "fat_zombie03_strong",
+              "n": 1,
+              "hi": null,
+              "spawn_vfx_asset_id": "VFX-FAT-ENTRY-BREACH-3D"
+            },
+            {
+              "t": "fat_zombie03",
+              "n": 2,
+              "hi": null
+            },
+            {
+              "t": "ranged_caster",
+              "n": 2,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser",
+              "n": 4,
+              "hi": null
+            }
+          ],
+          "total": [
+            9,
+            9
+          ]
+        },
+        {
+          "i": 4,
+          "parts": [
+            {
+              "t": "fat_zombie03",
+              "n": 3,
+              "hi": null
+            },
+            {
+              "t": "ranged_caster",
+              "n": 3,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser",
+              "n": 6,
+              "hi": null
+            }
+          ],
+          "total": [
+            12,
+            12
+          ]
+        }
+      ],
+      "trigger": {
+        "zones": [
+          {
+            "i": 1,
+            "shape": "box",
+            "regions": [
+              {
+                "label": "1",
+                "shape": "box",
+                "origin_port": "A",
+                "center": [
+                  -7.5,
+                  -2.5
+                ],
+                "size": [
+                  5.0,
+                  15.0
+                ],
+                "direction": [
+                  1.0,
+                  -0.0
+                ],
+                "spawn_side": "东半区"
+              }
+            ],
+            "center": [
+              -7.5,
+              -2.5
+            ],
+            "size": [
+              5.0,
+              15.0
+            ]
+          },
+          {
+            "i": 2,
+            "shape": "box",
+            "regions": [
+              {
+                "label": "2",
+                "shape": "box",
+                "origin_port": "B",
+                "center": [
+                  7.5,
+                  -2.5
+                ],
+                "size": [
+                  5.0,
+                  15.0
+                ],
+                "direction": [
+                  -1.0,
+                  -0.0
+                ],
+                "spawn_side": "西半区"
+              }
+            ],
+            "center": [
+              7.5,
+              -2.5
+            ],
+            "size": [
+              5.0,
+              15.0
+            ]
+          }
+        ],
+        "opposite_entry": true
+      },
+      "encounter": {
+        "duration_sec": 40.0,
+        "start_delay_sec": 2.0,
+        "preparation_sec": 0.0,
+        "freeze_player_sec": 1.0,
+        "deadline_behavior": "close_dispatch_and_clear",
+        "repeat_last_stage": true,
+        "alert_style": "red_eva",
+        "alert_text": "接敌警报",
+        "alert_beep_interval_sec": 0.5,
+        "alert_pulse": true,
+        "remote_spawn_policy": "opposite_entry",
+        "completion": "clear",
+        "stage_advance": "clear",
+        "intermission_sec": 0.0,
+        "max_alive": 12,
+        "min_player_distance_m": 6.0,
+        "seal_room": true,
+        "light_on_finish": true,
+        "hunt_player": true,
+        "hud_countdown": true
+      },
+      "boss_reinforcement": {},
+      "strong_variant": {
+        "enabled": true,
+        "chance": 0.03,
+        "suppressed": true
+      },
+      "topdown": "room_03_topdown.png",
+      "image": "room_03_spawn.jpg",
+      "image_sha256": "c124b88869992171bee750d0541e30c477c70a762b27155ae133a623c07a8946"
+    },
+    {
+      "key": "room_04",
+      "name": "U形走廊",
+      "room_id": "f00_room_04",
+      "content_type": "COMBAT",
+      "mode": "timed",
+      "template_id": "corridor_45x40",
+      "template_variant": "u_turn",
+      "size_m": [
+        45.0,
+        40.0
+      ],
+      "ports": [
+        {
+          "port_id": "A",
+          "target": "room_03",
+          "position_m": [
+            -22.5,
+            -12.5
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "port_id": "B",
+          "target": "room_05",
+          "position_m": [
+            15.0,
+            20.0
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "port_id": "C",
+          "target": "",
+          "position_m": [
+            -15.0,
+            -20.0
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "port_id": "D",
+          "target": "",
+          "position_m": [
+            15.0,
+            -20.0
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ]
+        }
+      ],
+      "boxes": [],
+      "stages": [
+        {
+          "i": 1,
+          "parts": [
+            {
+              "t": "ranged_caster",
+              "n": 2,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser",
+              "n": 4,
+              "hi": null
+            }
+          ],
+          "total": [
+            6,
+            6
+          ]
+        },
+        {
+          "i": 2,
+          "parts": [
+            {
+              "t": "ranged_caster",
+              "n": 2,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser",
+              "n": 4,
+              "hi": null
+            }
+          ],
+          "total": [
+            6,
+            6
+          ]
+        },
+        {
+          "i": 3,
+          "parts": [
+            {
+              "t": "fat_zombie03_strong",
+              "n": 1,
+              "hi": null,
+              "spawn_vfx_asset_id": "VFX-FAT-ENTRY-BREACH-3D"
+            },
+            {
+              "t": "fat_zombie03",
+              "n": 2,
+              "hi": null
+            },
+            {
+              "t": "ranged_caster",
+              "n": 2,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser",
+              "n": 4,
+              "hi": null
+            }
+          ],
+          "total": [
+            9,
+            9
+          ]
+        },
+        {
+          "i": 4,
+          "parts": [
+            {
+              "t": "ranged_caster",
+              "n": 2,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser",
+              "n": 4,
+              "hi": null
+            }
+          ],
+          "total": [
+            6,
+            6
+          ]
+        }
+      ],
+      "trigger": {
+        "zones": [
+          {
+            "i": 1,
+            "shape": "box",
+            "regions": [
+              {
+                "label": "1",
+                "shape": "box",
+                "origin_port": "A",
+                "center": [
+                  -12.5,
+                  -10.0
+                ],
+                "size": [
+                  10.0,
+                  10.0
+                ],
+                "direction": [
+                  1.0,
+                  -0.0
+                ],
+                "spawn_side": "东半区"
+              }
+            ],
+            "center": [
+              -12.5,
+              -10.0
+            ],
+            "size": [
+              10.0,
+              10.0
+            ]
+          },
+          {
+            "i": 2,
+            "shape": "box",
+            "regions": [
+              {
+                "label": "2",
+                "shape": "box",
+                "origin_port": "B",
+                "center": [
+                  2.5,
+                  12.5
+                ],
+                "size": [
+                  10.0,
+                  15.0
+                ],
+                "direction": [
+                  -0.0,
+                  -1.0
+                ],
+                "spawn_side": "北半区"
+              }
+            ],
+            "center": [
+              2.5,
+              12.5
+            ],
+            "size": [
+              10.0,
+              15.0
+            ]
+          }
+        ],
+        "opposite_entry": true
+      },
+      "encounter": {
+        "duration_sec": 40.0,
+        "start_delay_sec": 2.0,
+        "preparation_sec": 0.0,
+        "freeze_player_sec": 1.0,
+        "remote_spawn_policy": "opposite_entry",
+        "alert_style": "subtle",
+        "alert_text": "接敌准备",
+        "alert_beep_interval_sec": 1.0,
+        "alert_pulse": false,
+        "completion": "clear",
+        "stage_advance": "clear",
+        "intermission_sec": 0.0,
+        "max_alive": 6,
+        "min_player_distance_m": 6.0,
+        "seal_room": true,
+        "light_on_finish": true,
+        "hunt_player": true,
+        "hud_countdown": true,
+        "deadline_behavior": "close_dispatch_and_clear",
+        "repeat_last_stage": true
+      },
+      "boss_reinforcement": {},
+      "strong_variant": {
+        "enabled": true,
+        "chance": 0.03,
+        "suppressed": true
+      },
+      "topdown": "room_04_topdown.png",
+      "image": "room_04_spawn.jpg",
+      "image_sha256": "aee02582330b815590e50c582c9076d23a3558a9fcc104052608666f1debd9cc"
+    },
+    {
+      "key": "room_05",
+      "name": "通道桥",
+      "room_id": "f00_room_05",
+      "content_type": "COMBAT",
+      "mode": "preplaced",
+      "template_id": "bridge_60x50",
+      "template_variant": "",
+      "size_m": [
+        30.0,
+        60.0
+      ],
+      "ports": [
+        {
+          "port_id": "A",
+          "target": "room_04",
+          "position_m": [
+            -2.5,
+            -30.0
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "port_id": "B",
+          "target": "room_06",
+          "position_m": [
+            -2.5,
+            30.0
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ]
+        }
+      ],
+      "boxes": [
+        {
+          "i": 0,
+          "box_id": "box_room_spread",
+          "c": [
+            -7.5,
+            -17.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 1,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "exploder",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 1.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            4,
+            4
+          ]
+        },
+        {
+          "i": 1,
+          "box_id": "box_corner_ambush",
+          "c": [
+            7.5,
+            -17.5
+          ],
+          "s": [
+            3.0,
+            3.0
+          ],
+          "rotation_deg": 0.0,
+          "over": false,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            2,
+            2
+          ]
+        },
+        {
+          "i": 2,
+          "box_id": "box_center_elite",
+          "c": [
+            -7.5,
+            17.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 2,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.5,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            4,
+            4
+          ]
+        },
+        {
+          "i": 3,
+          "box_id": "box_room_spread",
+          "c": [
+            7.5,
+            17.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 2,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 4,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "exploder",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 1.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            5,
+            5
+          ]
+        },
+        {
+          "i": 4,
+          "box_id": "box_bridge_center",
+          "c": [
+            2.5,
+            -17.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "fat_zombie03",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 5,
+          "box_id": "box_bridge_center",
+          "c": [
+            -2.5,
+            -12.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 6,
+          "box_id": "box_bridge_center",
+          "c": [
+            2.5,
+            -7.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "fat_zombie03",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 7,
+          "box_id": "box_bridge_center",
+          "c": [
+            -2.5,
+            -2.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 8,
+          "box_id": "box_bridge_center",
+          "c": [
+            2.5,
+            2.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "fat_zombie03",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 9,
+          "box_id": "box_bridge_center",
+          "c": [
+            -2.5,
+            7.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 10,
+          "box_id": "box_bridge_center",
+          "c": [
+            2.5,
+            12.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "fat_zombie03",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 11,
+          "box_id": "box_bridge_center",
+          "c": [
+            -2.5,
+            17.5
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        }
+      ],
+      "stages": [
+        {
+          "i": 1,
+          "boxes": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "exploder",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 1.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.5,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 4,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "exploder",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 1.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "fat_zombie03",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "fat_zombie03",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "fat_zombie03",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "fat_zombie03",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            39,
+            39
+          ]
+        }
+      ],
+      "trigger": null,
+      "encounter": {
+        "intermission_sec": 0.0,
+        "spawn_mode": "preplaced",
+        "min_player_distance_m": 6.0
+      },
+      "boss_reinforcement": {},
+      "strong_variant": {
+        "enabled": true,
+        "chance": 0.03,
+        "suppressed": false
+      },
+      "topdown": "room_05_topdown.png",
+      "image": "room_05_spawn.jpg",
+      "image_sha256": "a407553357cc1dd7526b8e1d70afbf112bdd2300713c4c83b4fff4f90a1ccd92"
+    },
+    {
+      "key": "room_06",
+      "name": "数据库房间02",
+      "room_id": "f00_room_06",
+      "content_type": "SCAVENGE",
+      "mode": "timed",
+      "template_id": "db_70x50",
+      "template_variant": "db_02",
+      "size_m": [
+        40.0,
+        30.0
+      ],
+      "ports": [
+        {
+          "port_id": "A",
+          "target": "room_05",
+          "position_m": [
+            -20.0,
+            -2.5
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "port_id": "B",
+          "target": "room_07",
+          "position_m": [
+            20.0,
+            -2.5
+          ],
+          "outward": [
+            1.0,
+            0.0
+          ]
+        }
+      ],
+      "boxes": [],
+      "stages": [
+        {
+          "i": 1,
+          "parts": [
+            {
+              "t": "fat_zombie03",
+              "n": 1,
+              "hi": null
+            },
+            {
+              "t": "ranged_caster",
+              "n": 2,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser",
+              "n": 7,
+              "hi": null
+            }
+          ],
+          "total": [
+            10,
+            10
+          ]
+        },
+        {
+          "i": 2,
+          "parts": [
+            {
+              "t": "fat_zombie03",
+              "n": 1,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser_strong",
+              "n": 1,
+              "hi": null
+            },
+            {
+              "t": "ranged_caster",
+              "n": 2,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser",
+              "n": 7,
+              "hi": null
+            }
+          ],
+          "total": [
+            11,
+            11
+          ]
+        },
+        {
+          "i": 3,
+          "parts": [
+            {
+              "t": "fat_zombie03_strong",
+              "n": 1,
+              "hi": null,
+              "spawn_vfx_asset_id": "VFX-FAT-ENTRY-BREACH-3D"
+            },
+            {
+              "t": "fat_zombie03",
+              "n": 2,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser_strong",
+              "n": 1,
+              "hi": null
+            },
+            {
+              "t": "ranged_caster_strong",
+              "n": 1,
+              "hi": null
+            },
+            {
+              "t": "ranged_caster",
+              "n": 3,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser",
+              "n": 8,
+              "hi": null
+            }
+          ],
+          "total": [
+            16,
+            16
+          ]
+        },
+        {
+          "i": 4,
+          "parts": [
+            {
+              "t": "fat_zombie03",
+              "n": 2,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser_strong",
+              "n": 1,
+              "hi": null
+            },
+            {
+              "t": "ranged_caster_strong",
+              "n": 1,
+              "hi": null
+            },
+            {
+              "t": "ranged_caster",
+              "n": 3,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser",
+              "n": 8,
+              "hi": null
+            }
+          ],
+          "total": [
+            15,
+            15
+          ]
+        }
+      ],
+      "trigger": {
+        "zones": [
+          {
+            "i": 1,
+            "shape": "box",
+            "regions": [
+              {
+                "label": "1",
+                "shape": "box",
+                "origin_port": "A",
+                "center": [
+                  -12.75,
+                  4.5
+                ],
+                "size": [
+                  6.0,
+                  19.0
+                ],
+                "direction": [
+                  1.0,
+                  -0.0
+                ],
+                "spawn_side": "东半区"
+              }
+            ],
+            "center": [
+              -12.75,
+              4.5
+            ],
+            "size": [
+              6.0,
+              19.0
+            ]
+          },
+          {
+            "i": 2,
+            "shape": "box",
+            "regions": [
+              {
+                "label": "2",
+                "shape": "box",
+                "origin_port": "B",
+                "center": [
+                  12.75,
+                  4.5
+                ],
+                "size": [
+                  6.0,
+                  19.0
+                ],
+                "direction": [
+                  -1.0,
+                  -0.0
+                ],
+                "spawn_side": "西半区"
+              }
+            ],
+            "center": [
+              12.75,
+              4.5
+            ],
+            "size": [
+              6.0,
+              19.0
+            ]
+          }
+        ],
+        "opposite_entry": true
+      },
+      "encounter": {
+        "duration_sec": 40.0,
+        "start_delay_sec": 2.0,
+        "preparation_sec": 0.0,
+        "freeze_player_sec": 1.0,
+        "remote_spawn_policy": "opposite_entry",
+        "alert_style": "red_eva",
+        "alert_text": "警报 · 入侵者逼近",
+        "alert_beep_interval_sec": 0.5,
+        "alert_pulse": true,
+        "completion": "clear",
+        "stage_advance": "clear",
+        "intermission_sec": 0.0,
+        "max_alive": 13,
+        "min_player_distance_m": 6.0,
+        "seal_room": true,
+        "light_on_finish": true,
+        "hunt_player": true,
+        "hud_countdown": true,
+        "deadline_behavior": "close_dispatch_and_clear",
+        "repeat_last_stage": true
+      },
+      "boss_reinforcement": {},
+      "strong_variant": {
+        "enabled": true,
+        "chance": 0.03,
+        "suppressed": true
+      },
+      "topdown": "room_06_topdown.png",
+      "image": "room_06_spawn.jpg",
+      "image_sha256": "0bc556eae50ee2dc5ca8d51574e945a151a1295f3582f48ea66de2b9312f4448"
+    },
+    {
+      "key": "room_07",
+      "name": "标准房间",
+      "room_id": "f00_room_07",
+      "content_type": "STORAGE",
+      "mode": "preplaced",
+      "template_id": "std_25x25",
+      "template_variant": "",
+      "size_m": [
+        25.0,
+        25.0
+      ],
+      "ports": [
+        {
+          "port_id": "A",
+          "target": "room_06",
+          "position_m": [
+            -12.5,
+            0.0
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "port_id": "B",
+          "target": "room_08",
+          "position_m": [
+            12.5,
+            0.0
+          ],
+          "outward": [
+            1.0,
+            0.0
+          ]
+        }
+      ],
+      "boxes": [
+        {
+          "i": 0,
+          "box_id": "box_corner_ambush",
+          "c": [
+            0.0,
+            0.0
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            2,
+            2
+          ]
+        },
+        {
+          "i": 1,
+          "box_id": "box_corner_ambush",
+          "c": [
+            -5.0,
+            -5.0
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 2,
+          "box_id": "box_corner_ambush",
+          "c": [
+            5.0,
+            5.0
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 3,
+          "box_id": "box_corner_ambush",
+          "c": [
+            -5.0,
+            5.0
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 4,
+          "box_id": "box_corner_ambush",
+          "c": [
+            5.0,
+            -5.0
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 5,
+          "box_id": "box_corner_ambush",
+          "c": [
+            0.0,
+            -5.0
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        },
+        {
+          "i": 6,
+          "box_id": "box_corner_ambush",
+          "c": [
+            0.0,
+            5.0
+          ],
+          "s": [
+            4.0,
+            4.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            3,
+            3
+          ]
+        }
+      ],
+      "stages": [
+        {
+          "i": 1,
+          "boxes": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            20,
+            20
+          ]
+        }
+      ],
+      "trigger": null,
+      "encounter": {
+        "intermission_sec": 0.0,
+        "spawn_mode": "preplaced",
+        "min_player_distance_m": 6.0
+      },
+      "boss_reinforcement": {},
+      "strong_variant": {
+        "enabled": true,
+        "chance": 0.03,
+        "suppressed": false
+      },
+      "topdown": "room_07_topdown.png",
+      "image": "room_07_spawn.jpg",
+      "image_sha256": "e1da75964827b56a0d9680ffe791a5b6274265d67fe28061a07ec759a1e1e36c"
+    },
+    {
+      "key": "room_08",
+      "name": "L形走廊",
+      "room_id": "f00_room_08",
+      "content_type": "COMBAT",
+      "mode": "preplaced",
+      "template_id": "corridor_45x40",
+      "template_variant": "l_turn",
+      "size_m": [
+        45.0,
+        40.0
+      ],
+      "ports": [
+        {
+          "port_id": "A",
+          "target": "room_07",
+          "position_m": [
+            -22.5,
+            -12.5
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "port_id": "B",
+          "target": "room_09",
+          "position_m": [
+            15.0,
+            20.0
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "port_id": "C",
+          "target": "",
+          "position_m": [
+            -15.0,
+            -20.0
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "port_id": "D",
+          "target": "",
+          "position_m": [
+            15.0,
+            -20.0
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ]
+        }
+      ],
+      "boxes": [
+        {
+          "i": 0,
+          "box_id": "box_corner_ambush",
+          "c": [
+            -5.0,
+            -7.5
+          ],
+          "s": [
+            24.0,
+            11.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 10,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "exploder",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            12,
+            12
+          ]
+        },
+        {
+          "i": 1,
+          "box_id": "box_corner_ambush",
+          "c": [
+            10.0,
+            7.5
+          ],
+          "s": [
+            15.0,
+            15.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 10,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "exploder",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            13,
+            13
+          ]
+        }
+      ],
+      "stages": [
+        {
+          "i": 1,
+          "boxes": [
+            0,
+            1
+          ],
+          "parts": [
+            {
+              "t": "melee_chaser",
+              "n": 10,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "exploder",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 10,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "ranged_caster",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "exploder",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            25,
+            25
+          ]
+        }
+      ],
+      "trigger": null,
+      "encounter": {
+        "intermission_sec": 0.0,
+        "spawn_mode": "preplaced",
+        "min_player_distance_m": 6.0
+      },
+      "boss_reinforcement": {},
+      "strong_variant": {
+        "enabled": true,
+        "chance": 0.03,
+        "suppressed": false
+      },
+      "topdown": "room_08_topdown.png",
+      "image": "room_08_spawn.jpg",
+      "image_sha256": "ccdd059eafb54d8e699bf4503dcd5fd31ae87012140f0e5d924898b9116590b5"
+    },
+    {
+      "key": "room_09",
+      "name": "事件房",
+      "room_id": "f00_room_09",
+      "content_type": "EVENT",
+      "mode": "timed",
+      "template_id": "office_60x70",
+      "template_variant": "",
+      "size_m": [
+        30.0,
+        40.0
+      ],
+      "ports": [
+        {
+          "port_id": "A",
+          "target": "room_08",
+          "position_m": [
+            -15.0,
+            -2.5
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "port_id": "B",
+          "target": "room_10",
+          "position_m": [
+            15.0,
+            -2.5
+          ],
+          "outward": [
+            1.0,
+            0.0
+          ]
+        }
+      ],
+      "boxes": [],
+      "stages": [
+        {
+          "i": 1,
+          "parts": [
+            {
+              "t": "fat_zombie03",
+              "n": 1,
+              "hi": null
+            },
+            {
+              "t": "ranged_caster",
+              "n": 3,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser",
+              "n": 11,
+              "hi": null
+            }
+          ],
+          "total": [
+            15,
+            15
+          ]
+        },
+        {
+          "i": 2,
+          "parts": [
+            {
+              "t": "fat_zombie03",
+              "n": 2,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser_strong",
+              "n": 1,
+              "hi": null
+            },
+            {
+              "t": "ranged_caster",
+              "n": 4,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser",
+              "n": 12,
+              "hi": null
+            }
+          ],
+          "total": [
+            19,
+            19
+          ]
+        },
+        {
+          "i": 3,
+          "parts": [
+            {
+              "t": "fat_zombie03_strong",
+              "n": 1,
+              "hi": null,
+              "spawn_vfx_asset_id": "VFX-FAT-ENTRY-BREACH-3D"
+            },
+            {
+              "t": "fat_zombie03",
+              "n": 2,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser_strong",
+              "n": 2,
+              "hi": null
+            },
+            {
+              "t": "ranged_caster_strong",
+              "n": 1,
+              "hi": null
+            },
+            {
+              "t": "ranged_caster",
+              "n": 5,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser",
+              "n": 13,
+              "hi": null
+            }
+          ],
+          "total": [
+            24,
+            24
+          ]
+        },
+        {
+          "i": 4,
+          "parts": [
+            {
+              "t": "fat_zombie03",
+              "n": 3,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser_strong",
+              "n": 3,
+              "hi": null
+            },
+            {
+              "t": "ranged_caster_strong",
+              "n": 2,
+              "hi": null
+            },
+            {
+              "t": "ranged_caster",
+              "n": 6,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser",
+              "n": 13,
+              "hi": null
+            }
+          ],
+          "total": [
+            27,
+            27
+          ]
+        }
+      ],
+      "trigger": {
+        "zones": [
+          {
+            "i": 1,
+            "shape": "box",
+            "regions": [
+              {
+                "label": "1",
+                "shape": "box",
+                "origin_port": "A",
+                "center": [
+                  -9.0,
+                  -2.5
+                ],
+                "size": [
+                  12.0,
+                  18.0
+                ],
+                "direction": [
+                  1.0,
+                  -0.0
+                ],
+                "spawn_side": "东半区"
+              }
+            ],
+            "center": [
+              -9.0,
+              -2.5
+            ],
+            "size": [
+              12.0,
+              18.0
+            ]
+          },
+          {
+            "i": 2,
+            "shape": "box",
+            "regions": [
+              {
+                "label": "2",
+                "shape": "box",
+                "origin_port": "B",
+                "center": [
+                  9.0,
+                  -2.5
+                ],
+                "size": [
+                  12.0,
+                  18.0
+                ],
+                "direction": [
+                  -1.0,
+                  -0.0
+                ],
+                "spawn_side": "西半区"
+              }
+            ],
+            "center": [
+              9.0,
+              -2.5
+            ],
+            "size": [
+              12.0,
+              18.0
+            ]
+          }
+        ],
+        "opposite_entry": true
+      },
+      "encounter": {
+        "duration_sec": 40.0,
+        "start_delay_sec": 2.0,
+        "preparation_sec": 0.0,
+        "freeze_player_sec": 1.0,
+        "remote_spawn_policy": "opposite_entry",
+        "alert_style": "red_eva",
+        "alert_text": "警报 · 入侵者逼近",
+        "alert_beep_interval_sec": 0.5,
+        "alert_pulse": true,
+        "completion": "clear",
+        "requires_event_resolution": false,
+        "stage_advance": "clear",
+        "intermission_sec": 0.0,
+        "max_alive": 21,
+        "min_player_distance_m": 6.0,
+        "seal_room": true,
+        "light_on_finish": true,
+        "hunt_player": true,
+        "hud_countdown": true,
+        "deadline_behavior": "close_dispatch_and_clear",
+        "repeat_last_stage": true
+      },
+      "boss_reinforcement": {},
+      "strong_variant": {
+        "enabled": true,
+        "chance": 0.03,
+        "suppressed": true
+      },
+      "topdown": "room_09_topdown.png",
+      "image": "room_09_spawn.jpg",
+      "image_sha256": "32d3a06180ef214b9b9231952a86c8ffc8f72874d600edd3dd60aa7581741b44"
+    },
+    {
+      "key": "room_10",
+      "name": "终端前厅",
+      "room_id": "f00_room_10",
+      "content_type": "SCAVENGE",
+      "mode": "timed",
+      "template_id": "db_70x50",
+      "template_variant": "db_01",
+      "size_m": [
+        40.0,
+        30.0
+      ],
+      "ports": [
+        {
+          "port_id": "A",
+          "target": "room_09",
+          "position_m": [
+            -20.0,
+            -2.5
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "port_id": "B",
+          "target": "boss",
+          "position_m": [
+            12.5,
+            -15.0
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ]
+        }
+      ],
+      "boxes": [],
+      "stages": [
+        {
+          "i": 1,
+          "parts": [
+            {
+              "t": "ranged_caster",
+              "n": 2,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser",
+              "n": 11,
+              "hi": null
+            }
+          ],
+          "total": [
+            13,
+            13
+          ]
+        },
+        {
+          "i": 2,
+          "parts": [
+            {
+              "t": "ranged_caster",
+              "n": 2,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser_strong",
+              "n": 1,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser",
+              "n": 12,
+              "hi": null
+            }
+          ],
+          "total": [
+            15,
+            15
+          ]
+        },
+        {
+          "i": 3,
+          "parts": [
+            {
+              "t": "fat_zombie03_strong",
+              "n": 1,
+              "hi": null,
+              "spawn_vfx_asset_id": "VFX-FAT-ENTRY-BREACH-3D"
+            },
+            {
+              "t": "fat_zombie03",
+              "n": 2,
+              "hi": null
+            },
+            {
+              "t": "ranged_caster",
+              "n": 2,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser_strong",
+              "n": 1,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser",
+              "n": 12,
+              "hi": null
+            }
+          ],
+          "total": [
+            18,
+            18
+          ]
+        },
+        {
+          "i": 4,
+          "parts": [
+            {
+              "t": "ranged_caster",
+              "n": 2,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser_strong",
+              "n": 1,
+              "hi": null
+            },
+            {
+              "t": "melee_chaser",
+              "n": 12,
+              "hi": null
+            }
+          ],
+          "total": [
+            15,
+            15
+          ]
+        }
+      ],
+      "trigger": {
+        "zones": [
+          {
+            "i": 1,
+            "shape": "door_entries",
+            "regions": [
+              {
+                "label": "1-A",
+                "shape": "box",
+                "center": [
+                  -16.5,
+                  -2.5
+                ],
+                "size": [
+                  3.0,
+                  2.2
+                ],
+                "origin_port": "A",
+                "direction": [
+                  1.0,
+                  -0.0
+                ],
+                "spawn_side": "东半区"
+              },
+              {
+                "label": "1-B",
+                "shape": "box",
+                "center": [
+                  12.5,
+                  -11.5
+                ],
+                "size": [
+                  2.2,
+                  3.0
+                ],
+                "origin_port": "B",
+                "direction": [
+                  -0.0,
+                  1.0
+                ],
+                "spawn_side": "南半区"
+              }
+            ],
+            "port_ids": [
+              "A",
+              "B"
+            ],
+            "inset": 2.0,
+            "depth": 3.0
+          }
+        ],
+        "opposite_entry": true
+      },
+      "encounter": {
+        "duration_sec": 40.0,
+        "start_delay_sec": 2.0,
+        "preparation_sec": 0.0,
+        "freeze_player_sec": 1.0,
+        "remote_spawn_policy": "opposite_entry",
+        "alert_style": "subtle",
+        "alert_text": "接敌准备",
+        "alert_beep_interval_sec": 1.0,
+        "alert_pulse": false,
+        "completion": "clear",
+        "stage_advance": "clear",
+        "intermission_sec": 0.0,
+        "max_alive": 13,
+        "min_player_distance_m": 6.0,
+        "seal_room": true,
+        "light_on_finish": true,
+        "hunt_player": true,
+        "hud_countdown": true,
+        "deadline_behavior": "close_dispatch_and_clear",
+        "repeat_last_stage": true
+      },
+      "boss_reinforcement": {},
+      "strong_variant": {
+        "enabled": true,
+        "chance": 0.03,
+        "suppressed": true
+      },
+      "topdown": "room_10_topdown.png",
+      "image": "room_10_spawn.jpg",
+      "image_sha256": "bfc567fd3c9c5c9c6609b29f6c8ef8d14fcb6c21adeba5edff04dd79f3c9cbe6"
+    },
+    {
+      "key": "boss",
+      "name": "首领·深井竞技场",
+      "room_id": "f00_boss",
+      "content_type": "BOSS",
+      "mode": "boss",
+      "template_id": "boss_deep_shaft_80x100",
+      "template_variant": "",
+      "size_m": [
+        80.0,
+        100.0
+      ],
+      "ports": [
+        {
+          "port_id": "P1",
+          "target": "room_10",
+          "position_m": [
+            0.0,
+            50.0
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ],
+          "height_m": 12.0,
+          "door_width_m": 2.2,
+          "door_axis": "x",
+          "door_line_m": 50.0,
+          "door_center_m": 0.0
+        },
+        {
+          "port_id": "P2",
+          "target": "extraction",
+          "position_m": [
+            40.0,
+            -22.5
+          ],
+          "outward": [
+            1.0,
+            0.0
+          ],
+          "height_m": 0.0,
+          "door_width_m": 2.2,
+          "door_axis": "z",
+          "door_line_m": 40.0,
+          "door_center_m": -22.5
+        },
+        {
+          "port_id": "P3",
+          "target": "",
+          "position_m": [
+            -40.0,
+            -22.5
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ],
+          "height_m": 0.0,
+          "door_width_m": 2.2,
+          "door_axis": "z",
+          "door_line_m": -40.0,
+          "door_center_m": -22.5
+        }
+      ],
+      "boxes": [
+        {
+          "i": 0,
+          "box_id": "box_boss_arena",
+          "c": [
+            0.0,
+            -22.5
+          ],
+          "s": [
+            8.0,
+            8.0
+          ],
+          "rotation_deg": 0.0,
+          "over": true,
+          "count_bonus": 0,
+          "count_multiplier": 1,
+          "parts": [
+            {
+              "t": "boss",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            1,
+            1
+          ]
+        }
+      ],
+      "stages": [
+        {
+          "i": 1,
+          "boxes": [
+            0
+          ],
+          "parts": [
+            {
+              "t": "boss",
+              "n": 1,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            }
+          ],
+          "total": [
+            1,
+            1
+          ]
+        }
+      ],
+      "trigger": null,
+      "encounter": {},
+      "boss_reinforcement": {
+        "enabled": true,
+        "boss_spawn_local_m": [
+          0,
+          -22.5
+        ],
+        "activation_delay_sec": 12.0,
+        "spawn_rows": [
+          {
+            "side": "west",
+            "x_m": -10,
+            "z_m": [
+              -32.5,
+              -27.5,
+              -22.5,
+              -17.5,
+              -12.5
+            ],
+            "height_m": 3.0
+          },
+          {
+            "side": "east",
+            "x_m": 10,
+            "z_m": [
+              -32.5,
+              -27.5,
+              -22.5,
+              -17.5,
+              -12.5
+            ],
+            "height_m": 3.0
+          }
+        ],
+        "enemy_request_type": "ambush",
+        "initial_count": 3,
+        "count_step": 0,
+        "max_count_per_round": 3,
+        "initial_interval_sec": 9.0,
+        "interval_step_sec": 0.0,
+        "min_interval_sec": 9.0,
+        "max_reinforcement_alive": 6,
+        "launch_speed_mps": 8.5,
+        "launch_duration_sec": 0.38
+      },
+      "strong_variant": {
+        "enabled": true,
+        "chance": 0.03,
+        "suppressed": false
+      },
+      "topdown": "boss_topdown.png",
+      "image": "boss_spawn.jpg",
+      "image_sha256": "39cd37d96410b16ef9153346a3428d86adc68133d61d86e8f9c3047b8ed521b2"
+    },
+    {
+      "key": "extraction",
+      "name": "撤离屋",
+      "room_id": "f00_extraction",
+      "content_type": "EXTRACTION_ROOM",
+      "mode": "none",
+      "template_id": "extraction_25x25",
+      "template_variant": "",
+      "size_m": [
+        25.0,
+        25.0
+      ],
+      "ports": [
+        {
+          "port_id": "P1",
+          "target": "boss",
+          "position_m": [
+            -12.5,
+            0.0
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ],
+          "height_m": 0.0,
+          "door_width_m": 2.2,
+          "door_axis": "z",
+          "door_line_m": -12.5,
+          "door_center_m": 0.0
+        }
+      ],
+      "boxes": [],
+      "stages": [],
+      "trigger": null,
+      "encounter": {},
+      "boss_reinforcement": {},
+      "strong_variant": {
+        "enabled": true,
+        "chance": 0.03,
+        "suppressed": false
+      },
+      "topdown": "extraction_topdown.png",
+      "image": "extraction_spawn.jpg",
+      "image_sha256": "092b404d455b6c892e70fea95781c3bd508f1f8ec91b231b78e90935d5d14840"
+    }
+  ]
+}

@@ -354,6 +354,20 @@ const COLLISION_LAYER_CAMERA_ONLY := 16
 ## 所以既有验证脚本不需要跟着改。
 const BULLET_TRAIL_VISIBLE := false
 
+## 子弹飞行时附着的**附魔粒子**（七属性 GPUParticles3D 持续附件）总开关。
+## 2026-12-09 主人：「子弹上附着的粒子特效都帮我关掉 太卡了」。
+##
+## `false` = 不模拟、不绘制、不 restart：GPUParticles3D 逐发挂在弹体上，
+##           满屏弹幕时是主要开销来源；关掉后为 0 次粒子模拟与 0 个粒子 draw pass。
+## `true`  = 完整恢复 2026-11-18 v004 的包裹/短尾表现。
+##
+## 只关**粒子**。以下一律不受影响，照常工作：
+##   · 附魔灯（`ProjectileEnchantLight3D`，能量/范围/灯色/唯一启用规则）
+##   · 标准弹壳芯染色（`mod_bullet_standard` 按属性色染 Core/Shell）
+##   · 命中特效、特殊弹模块本体、力量滚石
+## 结构与全部实现保留（Prefab、amount 分摊、曲线、快照字段），不做删除。
+const BULLET_ENCHANT_PARTICLES_VISIBLE := false
+
 ## 敌方子弹**呈现方式**总开关（2026-11-10 业主要求回退）。
 ##   `false` = 3D 弹体 + 白金亮芯（默认；业主要的是「判定体积 = 被放大的模型体积」，
 ##             不是把弹丸换成一张公告板贴图）

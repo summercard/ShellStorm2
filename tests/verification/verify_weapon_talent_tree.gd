@@ -78,7 +78,7 @@ func _verify() -> void:
 				var scatter := panel.find_child("S", true, false) as Button
 				await _capture_if_requested("first_fork")
 				if scatter != null:
-					scatter.pressed.emit()
+					_confirm_talent(panel, scatter, owned)
 				_check(str(owned.get_fate_talent().form) == "S" and not player.choose_weapon_talent(0, owned.weapon_instance_id, "F"), "the fifth card unlocks and locks the chosen form")
 				_check(_tile_state(panel.find_child("S", true, false)) == TILE.State.LEARNED
 					and _tile_state(panel.find_child("Card_06", true, false)) == TILE.State.SOCKET, "chosen form connects to the sixth socket")
@@ -112,6 +112,8 @@ func _verify() -> void:
 						"preview projects the active scatter pattern without applying the candidate")
 					_check(is_instance_valid(preview) and preview.get_global_rect().end.y < panel.get_global_rect().end.y - 7.0,
 						"comparison stays inside the K panel")
+					await get_tree().create_timer(0.21).timeout
+					_check(_pending_preview_clear(panel, ["S4A", "S4M", "S4B"]), "a long skill explanation leaves all later choices clear")
 					_send_ui_action(&"ui_up")
 					await get_tree().process_frame
 					await get_tree().process_frame
@@ -125,7 +127,7 @@ func _verify() -> void:
 					"available junction and future locked continuation have distinct states")
 				await _capture_if_requested("pending")
 				if middle != null:
-					middle.pressed.emit()
+					_confirm_talent(panel, middle, owned)
 				await get_tree().process_frame
 				_check(_tile_state(panel.find_child("S4M", true, false)) == TILE.State.LEARNED and _tile_state(panel.find_child("S4A", true, false)) == TILE.State.LOCKED,
 					"selected junction is lit and unchosen junction shows a gray lock")
@@ -281,6 +283,20 @@ func _open_panel(player: Player3D) -> WeaponAssemblyTreePanel:
 	return panel
 
 
+func _confirm_talent(panel: Control, choice: Button, weapon: WeaponInstance) -> void:
+	var before := weapon.get_fate_talent()
+	choice.pressed.emit()
+	var confirm := panel.get_node_or_null("WeaponTalentConfirmation")
+	_check(confirm != null and before == weapon.get_fate_talent(), "clicking a choice opens confirmation without mutating the route")
+	if confirm == null:
+		return
+	for action: Button in confirm.find_children("*", "Button", true, false):
+		if action.text == "确认":
+			action.pressed.emit()
+			return
+	_check(false, "talent confirmation offers an accept button")
+
+
 func _tile_state(tile: Node) -> int:
 	if tile == null or tile.get_child_count() == 0:
 		return -1
@@ -305,6 +321,22 @@ func _symmetric_fork(panel: Control, tier: int) -> bool:
 			return false
 	return is_equal_approx(_center(last).y, _center(m).y) and _center(a).y < _center(m).y and _center(b).y > _center(m).y \
 		and (_center(a) + _center(b)).is_equal_approx(_center(m) * 2.0)
+
+
+func _pending_preview_clear(panel: Control, ids: Array[String]) -> bool:
+	var preview := panel.find_child("TalentHoverPreview", true, false) as Control
+	var graph := panel.get_node_or_null("WeaponTalentGraph") as Control
+	if preview == null or graph == null or not preview.is_visible_in_tree():
+		return false
+	var transform := preview.get_global_transform_with_canvas()
+	var rect := transform * Rect2(Vector2.ZERO, preview.size)
+	if not (graph.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, graph.size)).encloses(rect):
+		return false
+	for id: String in ids:
+		var button := panel.find_child(id, true, false) as Control
+		if button == null or rect.intersects(button.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, button.size)):
+			return false
+	return true
 
 
 func _verify_hover(panel: Control, weapon: WeaponInstance) -> void:

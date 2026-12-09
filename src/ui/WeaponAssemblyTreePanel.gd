@@ -7,6 +7,7 @@ signal panel_hidden()
 signal talent_selected(slot: int, weapon_instance_id: String, node_id: String)
 const TALENT_GRAPH := preload("res://src/ui/weapon_build/WeaponTalentGraph.gd")
 const TRANSITION := preload("res://src/ui/weapon_build/WeaponHologramTransition.gd")
+const TALENT_CONFIRM := preload("res://src/ui/weapon_build/FateIrreversibleConfirm.gd")
 const BOARD_PATH := "res://assets/art/ui/weapon_build/weapon_build_board.tscn"
 const PREVIEW_SLIDE := preload("res://src/ui/weapon_build/WeaponPreviewSlide.gd")
 var _weapon_tree: WeaponAssemblyTree = null
@@ -20,6 +21,7 @@ var _transition_serial := 0
 var _board: Control
 var _graph: Control
 var _required_choice := false
+var _talent_confirmation: TALENT_CONFIRM
 var _header: Label
 var _hint: Label
 var _close_button: Button
@@ -193,6 +195,9 @@ func show_panel() -> void:
 	panel_shown.emit()
 
 func hide_panel() -> void:
+	if is_instance_valid(_talent_confirmation):
+		_talent_confirmation.cancel()
+		return
 	if _required_choice or not _is_visible or _closing or not is_node_ready():
 		return
 	_closing = true
@@ -241,7 +246,9 @@ func _weapon_item_for_slot(slot_index: int) -> Dictionary:
 	return _owner.call("get_equipped_weapon_item_for_slot", slot_index) as Dictionary
 
 func _update_preview_buttons() -> void:
-	var can_switch := not _required_choice and _is_visible and not _closing and not has_meta(TRANSITION.TWEEN_KEY) and not _weapon_item_for_slot(1 - _shown_slot()).is_empty()
+	var can_switch := (not _required_choice and not is_instance_valid(_talent_confirmation)
+		and _is_visible and not _closing and not has_meta(TRANSITION.TWEEN_KEY)
+		and not _weapon_item_for_slot(1 - _shown_slot()).is_empty())
 	_prev_button.disabled = not can_switch
 	_next_button.disabled = not can_switch
 
@@ -308,9 +315,46 @@ func _update_talent_graph(snapshot: Dictionary) -> void:
 
 
 func _on_talent_selected(node_id: String) -> void:
+	if is_instance_valid(_talent_confirmation) or not is_visible_in_tree() or _closing:
+		return
+	if has_meta(TRANSITION.TWEEN_KEY) or (_slide != null and _slide.requested_slot >= 0):
+		return
 	var slot := _shown_slot()
 	var item := _weapon_item_for_slot(slot)
-	talent_selected.emit(slot, str(item.get("weapon_instance_id", "")), node_id)
+	var instance_id := str(item.get("weapon_instance_id", ""))
+	if instance_id.is_empty():
+		return
+	# The turret weapon is a reversible setting, not a route decision.
+	if node_id.begins_with("turret:"):
+		talent_selected.emit(slot, instance_id, node_id)
+		return
+	var state: Variant = item.get("fate_talent")
+	if not state is Dictionary or node_id not in WeaponTalentTree.choices(state):
+		return
+	var info := WeaponTalentTree.form_info(node_id) if node_id in WeaponTalentTree.FORM_IDS else WeaponTalentTree.node_info(node_id)
+	var confirm := TALENT_CONFIRM.new()
+	_talent_confirmation = confirm
+	confirm.name = "WeaponTalentConfirmation"
+	confirm.message = "确认选择「%s」？\n点亮后无法更换。" % str(info.get("name", node_id))
+	confirm.weapon_instance_id = instance_id
+	confirm.accept_text = "确认"
+	confirm.cancel_text = "取消"
+	confirm.solid_surface = true
+	_graph.call("set_inspection_suspended", true)
+	_update_preview_buttons()
+	confirm.completed.connect(_on_talent_confirmation.bind(slot, instance_id, node_id), CONNECT_ONE_SHOT)
+	add_child(confirm)
+
+
+func _on_talent_confirmation(accepted: bool, slot: int, instance_id: String, node_id: String) -> void:
+	_talent_confirmation = null
+	if not is_inside_tree() or not is_instance_valid(_graph) or not _graph.is_inside_tree():
+		return
+	_graph.call("set_inspection_suspended", false)
+	_update_preview_buttons()
+	if accepted and _is_visible and not _closing:
+		# The host revalidates this captured slot and instance before applying or saving anything.
+		talent_selected.emit(slot, instance_id, node_id)
 
 
 func show_talent_message(message: String) -> void:

@@ -315,6 +315,8 @@ func _check_end_to_end() -> void:
 			_expect(String(snap.get("visual_asset_id", "")) == String(entry["asset_id"]),
 				"端到端 %s：投射物弹体视觉期望 %s，实测 %s" % [
 					label, entry["asset_id"], snap.get("visual_asset_id", "")])
+			_expect(snap.get("collision_shape", "") == "cylinder" and is_equal_approx(float(snap.get("collision_height", -1.0)), 0.24),
+				"端到端 %s：普通弹种都应使用固定厚度圆柱" % label)
 			# 投射物由 current_scene 承载（无池兜底路径），验完立即回收，否则退出时判泄漏。
 			(projectile as Node).free()
 		weapon.free()
@@ -389,7 +391,7 @@ func _check_gun_size_differentiation() -> void:
 	# 「我的很多子弹的视觉被我放大了，有些是 1.5 倍，有些是两倍，但是它的这个碰撞检测
 	#   没有放大，所以会导致子弹容易穿过去 / 打不到。不是把子弹视觉缩小，而是把子弹的
 	#   碰撞体也一起放大了。」
-	# ⇒ 判定球半径随弹体档位变化：霰弹 0.24 m；豌豆手枪 0.2808 m。
+	# ⇒ 普通弹水平半径随档位变化：霰弹 0.24 m；豌豆手枪 0.2808 m。Y 全厚始终 0.24 m。
 	# 期望值独立写定，避免「引用被测常量」式的假绿。
 	var shot_snap := _fire_once("bp_shotgun")
 	_samples += 1
@@ -399,6 +401,7 @@ func _check_gun_size_differentiation() -> void:
 		var hit_radius := float(shot_snap.get("collision_radius", -1.0))
 		_expect(absf(hit_radius - 0.24) < 0.0001,
 			"霰弹枪碰撞半径应随 ×2 视觉放大到 0.24，实测 " + str(hit_radius))
+		_expect(shot_snap.get("collision_shape", "") == "cylinder" and is_equal_approx(float(shot_snap.get("collision_height", -1.0)), 0.24), "霰弹普通弹的垂直厚度必须固定")
 		_expect(absf(float(shot_snap.get("visual_base_scale", 0.0)) - 2.0) < 0.01,
 			"碰撞跟随视觉：同一发的视觉尺寸应仍为 2.0，实测 " + str(shot_snap.get("visual_base_scale", 0.0)))
 	var pistol_snap := _fire_once("bp_pistol")
@@ -409,6 +412,7 @@ func _check_gun_size_differentiation() -> void:
 		var pistol_radius := float(pistol_snap.get("collision_radius", -1.0))
 		_expect(absf(pistol_radius - 0.2808) < 0.0001,
 			"豌豆手枪碰撞半径应由 0.216 m 放大到 0.2808 m，实测 " + str(pistol_radius))
+		_expect(pistol_snap.get("collision_shape", "") == "cylinder" and is_equal_approx(float(pistol_snap.get("collision_height", -1.0)), 0.24), "豌豆手枪普通弹的垂直厚度必须固定")
 	var rifle_snap := _fire_once("bp_rifle")
 	_samples += 1
 	if rifle_snap.is_empty():
@@ -417,6 +421,7 @@ func _check_gun_size_differentiation() -> void:
 		var rifle_radius := float(rifle_snap.get("collision_radius", -1.0))
 		_expect(absf(rifle_radius - 0.24) < 0.0001,
 			"步枪碰撞半径应随 ×2 视觉放大到 0.24，实测 " + str(rifle_radius))
+		_expect(rifle_snap.get("collision_shape", "") == "cylinder" and is_equal_approx(float(rifle_snap.get("collision_height", -1.0)), 0.24), "步枪普通弹的垂直厚度必须固定")
 
 	# 轴向的几何真值：核心件的局部长轴真的被拉伸（不是只写了个字段）。
 	var effect := _instantiate(STANDARD_SCENE)

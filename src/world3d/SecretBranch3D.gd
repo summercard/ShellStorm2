@@ -417,6 +417,7 @@ func _collect_sites() -> Array:
 			"position": point,
 			"authored_position": point,
 			"room_id": str(record.get("id", "")),
+			"procedural_furniture_enabled": bool(record.get("procedural_furniture_enabled", true)),
 			"test_room": site.get("test_room", {}) if site.get("test_room") is Dictionary else {},
 		}
 		# 房间 TSCN 里如果已经手动摆好了这扇门（业主在编辑器里拖的），
@@ -891,7 +892,10 @@ func _build_pair(pair_id: int, entry: Dictionary, exit_site: Dictionary) -> void
 	add_child(branch_root)
 
 	var room_count := _branch_room_count(pair_id)
-	var room_states := _build_branch_rooms(branch_root, pair_id, room_count)
+	# 子图不进主图 record，但必须继承入口房已经解析的家具能力。
+	# 未声明的关卡保持旧默认值；两端传送进入同一套子图，不重新决定家具配置。
+	var furnishing_enabled := bool(entry.get("procedural_furniture_enabled", true))
+	var room_states := _build_branch_rooms(branch_root, pair_id, room_count, furnishing_enabled)
 	var points: Array = []
 	for value in room_states:
 		var state := value as Dictionary
@@ -931,7 +935,7 @@ func _build_pair(pair_id: int, entry: Dictionary, exit_site: Dictionary) -> void
 
 	# 撤离门：子图中途的第二道隐藏门（设计 §6.1），到第 2 间房之后才有意义。
 	if room_count >= 2:
-		_build_extraction_room(branch_root, pair_id, room_states)
+		_build_extraction_room(branch_root, pair_id, room_states, furnishing_enabled)
 
 
 ## 子图房间：**真房型 + 门 + 走廊**（05.2 §3.6 第 7 条 / §3.5.2）。
@@ -957,7 +961,7 @@ func _build_pair(pair_id: int, entry: Dictionary, exit_site: Dictionary) -> void
 ## 而槽的合法性要同时看**每一间**的壳（L 形凹口没有砖也没有外墙）。
 ## 逐间各算一个的话，`corridor_45x40`（L 形）会把门算到凹口上 ——
 ## 玩家从走廊走进来直接站在房间外（业主 2026-10-22「角色会跑到房间外面去」）。
-func _build_branch_rooms(root: Node3D, pair_id: int, count: int) -> Array:
+func _build_branch_rooms(root: Node3D, pair_id: int, count: int, furnishing_enabled: bool = true) -> Array:
 	var picked := _pick_branch_templates(pair_id, count)
 	var origin := _branch_origin(pair_id)
 	# —— 第一趟：只算几何与门位，不建节点 ——
@@ -1002,7 +1006,7 @@ func _build_branch_rooms(root: Node3D, pair_id: int, count: int) -> Array:
 		var room := _spawn_branch_room(
 			root, "secret_%d_%d" % [pair_id, index], center, size,
 			plan["doors"] as Array, plan["door_targets"] as Dictionary,
-			index, lane, str(plan["template_id"])
+			index, lane, str(plan["template_id"]), true, {}, furnishing_enabled
 		)
 		rooms.append({
 			"room": room,
@@ -1103,7 +1107,8 @@ func _spawn_branch_room(
 	lane: float = 0.0,
 	template_id: String = "",
 	encounter: bool = true,
-	test_spec: Dictionary = {}
+	test_spec: Dictionary = {},
+	furnishing_enabled: bool = true
 ) -> DungeonRoom3D:
 	var room := DungeonRoom3D.new()
 	room.name = "SecretRoom_%s" % room_id
@@ -1133,7 +1138,7 @@ func _spawn_branch_room(
 		"seed": _run_seed + index * 104729,
 		"is_main_path": false,
 		"static_layout_scene_path": str(test_spec.get("layout", "")) if not test_spec.is_empty() else _shared_layout_path(template_id),
-		"procedural_furniture_enabled": test_spec.is_empty(),
+		"procedural_furniture_enabled": furnishing_enabled and test_spec.is_empty(),
 	})
 	# 门洞与门扇读同一个 lane：`DungeonRoom3D._build_wall` 切口、
 	# `_build_door` 门扇位置都取 `wall_door_lane_<side>`。只设一头会得到
@@ -2288,7 +2293,7 @@ func _extraction_room_size() -> Vector2:
 ## 撤离房**内含一个 `STANDARD` 撤离信标（非锁定）**（设计 §6.1）。信标不新建一套：
 ## 走 `Dungeon3D._create_extraction_beacon`，与主撤离房同一份实现、同一条结算链
 ## （`extraction_completed → _finish_run(true)`，设计 §6.3）。
-func _build_extraction_room(root: Node3D, pair_id: int, room_states: Array) -> void:
+func _build_extraction_room(root: Node3D, pair_id: int, room_states: Array, furnishing_enabled: bool = true) -> void:
 	if room_states.size() < 2:
 		return
 	var first := room_states[0] as Dictionary
@@ -2315,7 +2320,7 @@ func _build_extraction_room(root: Node3D, pair_id: int, room_states: Array) -> v
 	)
 	var extraction_room := _spawn_branch_room(
 		root, "secret_extraction_%d" % pair_id, extraction_center, extraction_size,
-		[], {}, 90 + pair_id, 0.0, "extraction_25x25", false
+		[], {}, 90 + pair_id, 0.0, "extraction_25x25", false, {}, furnishing_enabled
 	)
 	# 信标：`STANDARD`、非锁定（设计 §6.1）。放在房间中心，与主撤离房同一口径。
 	if _beacon_factory.is_valid():

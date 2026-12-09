@@ -22,7 +22,11 @@
         0.16,
         0.16,
         0.24
-      ]
+      ],
+      "talent_tuning": {
+        "uses_bonus_max": 2,
+        "duration_bonus_max": 0
+      }
     },
     {
       "id": "special_molotov",
@@ -85,7 +89,11 @@
       "max_uses": 1,
       "cooldown": 1.0,
       "duration": 4.0,
-      "guard_multiplier": 0.5
+      "guard_multiplier": 0.5,
+      "talent_tuning": {
+        "uses_bonus_max": 2,
+        "duration_bonus_max": 2.0
+      }
     },
     {
       "id": "special_cryo_pulse",
@@ -99,7 +107,11 @@
       "max_uses": 1,
       "cooldown": 1.0,
       "duration": 2.5,
-      "move_multiplier": 0.6
+      "move_multiplier": 0.6,
+      "talent_tuning": {
+        "uses_bonus_max": 2,
+        "duration_bonus_max": 1.0
+      }
     },
     {
       "id": "special_scan_beacon",
@@ -113,7 +125,11 @@
       "max_uses": 1,
       "cooldown": 1.0,
       "duration": 8.0,
-      "range_bonus": 6.0
+      "range_bonus": 6.0,
+      "talent_tuning": {
+        "uses_bonus_max": 2,
+        "duration_bonus_max": 4.0
+      }
     },
     {
       "id": "special_talent_blast",
@@ -182,5 +198,431 @@
       ],
       "base_action": "special_molotov"
     }
-  ]
+  ],
+  "design_only": [
+    {
+      "id": "special_nanite_return",
+      "name": "回流协议",
+      "topic": "生存",
+      "glyph": "return_heal",
+      "description": "6秒内，真实主攻击造成的有效生命损失×8%转为修复；每次修复预算上限为常态HP的20%。",
+      "duration": 6.0,
+      "max_uses": 1,
+      "cooldown": 12,
+      "type": "special_skill",
+      "subtype": "nanite_return",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "design_only",
+      "mastery_description": "每阶延长回流1秒（6/7/8秒）。",
+      "evolutions": [
+        {
+          "name": "回流储备",
+          "description": "每次修复预算由常态HP的20%增至30%，修复比例仍为8%。"
+        },
+        {
+          "name": "护层回流",
+          "description": "本次溢出修复转换为5秒临时护层，与真实治疗共同消耗20%修复预算。"
+        }
+      ],
+      "heal_fraction": 0.08,
+      "heal_budget_ratio": 0.2,
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 1.0,
+      "mastery": {
+        "parameter": "duration",
+        "base": 6.0,
+        "per_rank": 1.0,
+        "max_rank": 2
+      }
+    },
+    {
+      "id": "special_reserve_shell",
+      "name": "储能机壳",
+      "topic": "生存",
+      "glyph": "reserve_shell",
+      "description": "8秒内增加常态HP的25%作为独立临时生命槽，不被普通治疗补充；到期仅移除剩余临时HP。",
+      "duration": 8.0,
+      "max_uses": 1,
+      "cooldown": 18,
+      "type": "special_skill",
+      "subtype": "reserve_shell",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "design_only",
+      "mastery_description": "每阶延长2秒（8/10/12秒）。",
+      "evolutions": [
+        {
+          "name": "扩容外壳",
+          "description": "临时HP上限由常态HP的25%增至35%，不修改永久生命上限。"
+        },
+        {
+          "name": "余能回收",
+          "description": "自然结束时将剩余临时HP转为常态修复，最多为常态HP的10%。"
+        }
+      ],
+      "temporary_hp_ratio": 0.25,
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 2.0,
+      "mastery": {
+        "parameter": "duration",
+        "base": 8.0,
+        "per_rank": 2.0,
+        "max_rank": 2
+      }
+    },
+    {
+      "id": "special_stasis_shell",
+      "name": "停机护体",
+      "topic": "生存",
+      "glyph": "stasis_shell",
+      "description": "3秒内免疫合格战斗伤害，不能产生新的玩家及辅助攻击；仍可移动，环境结算不变。",
+      "duration": 3.0,
+      "max_uses": 1,
+      "cooldown": 20,
+      "type": "special_skill",
+      "subtype": "stasis_shell",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "design_only",
+      "mastery_description": "每阶延长0.5秒（3/3.5/4秒）。",
+      "evolutions": [
+        {
+          "name": "修复待机",
+          "description": "自然结束后修复常态HP的8%，不复活、不恢复技能次数。"
+        },
+        {
+          "name": "平稳重启",
+          "description": "自然结束后地面移动速度提升20%，持续2秒；不增加冲刺次数。"
+        }
+      ],
+      "primary_attack_allowed": false,
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 0.5,
+      "mastery": {
+        "parameter": "duration",
+        "base": 3.0,
+        "per_rank": 0.5,
+        "max_rank": 2
+      }
+    },
+    {
+      "id": "special_phase_mist",
+      "name": "相位迷雾",
+      "topic": "生存",
+      "glyph": "phase_mist",
+      "description": "5秒相位全息外观，改变普通游戏敌人的目标识别；主动攻击即结束，物理碰撞保持。",
+      "duration": 5.0,
+      "max_uses": 1,
+      "cooldown": 15,
+      "type": "special_skill",
+      "subtype": "phase_mist",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "design_only",
+      "mastery_description": "每阶延长1秒（5/6/7秒）。",
+      "evolutions": [
+        {
+          "name": "暗影续航",
+          "description": "迷雾期间随身灯游戏耗电乘0.5，不补充电量。"
+        },
+        {
+          "name": "脱相护层",
+          "description": "自然结束后获得2秒30%合格战斗伤害减免；主动攻击取消不触发。"
+        }
+      ],
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 1.0,
+      "mastery": {
+        "parameter": "duration",
+        "base": 5.0,
+        "per_rank": 1.0,
+        "max_rank": 2
+      }
+    },
+    {
+      "id": "special_pulse_orb",
+      "name": "脉冲手雷",
+      "topic": "输出",
+      "glyph": "pulse_orb",
+      "description": "投出虚构电子能量球。一次范围脉冲的游戏结算值为100，同一对象不重复计算。",
+      "duration": 0.0,
+      "max_uses": 1,
+      "cooldown": 3,
+      "type": "special_skill",
+      "subtype": "pulse_orb",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "design_only",
+      "mastery_description": "每阶增加10点结算值（100/110/120）。",
+      "evolutions": [
+        {
+          "name": "双段回声",
+          "description": "将同一次脉冲分为70%和30%的两个可见反馈阶段，总结算值保持不变。"
+        },
+        {
+          "name": "回流芯片",
+          "description": "本次存在有效游戏命中时获得15点临时护层，持续4秒，每次施放仅一次。"
+        }
+      ],
+      "game_hp_value": 100,
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 0.0,
+      "mastery": {
+        "parameter": "game_hp_value",
+        "base": 100,
+        "per_rank": 10,
+        "max_rank": 2
+      }
+    },
+    {
+      "id": "special_heavy_energy",
+      "name": "重装能量炮",
+      "topic": "输出",
+      "glyph": "heavy_energy",
+      "description": "火箭筒式的虚构重型能量发射器手感；一次游戏重击150点，独立于普通枪弹。",
+      "duration": 0.0,
+      "max_uses": 1,
+      "cooldown": 6,
+      "type": "special_skill",
+      "subtype": "heavy_energy",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "design_only",
+      "mastery_description": "每阶增加15点虚构重击值（150/165/180）。",
+      "evolutions": [
+        {
+          "name": "双核共鸣",
+          "description": "将一次重击表现为两个各65%的能量反馈，总值130%，同一对象上限100%。"
+        },
+        {
+          "name": "重装蓄能",
+          "description": "本次游戏重击值乘1.25，但追加1秒自身操作恢复。"
+        }
+      ],
+      "game_hp_value": 150,
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 0.0,
+      "mastery": {
+        "parameter": "game_hp_value",
+        "base": 150,
+        "per_rank": 15,
+        "max_rank": 2
+      }
+    },
+    {
+      "id": "special_resonance_field",
+      "name": "谐振力场",
+      "topic": "输出",
+      "glyph": "resonance_field",
+      "description": "生成5秒数字力场，每个有效游戏目标每秒24点结算，同源力场不叠加。",
+      "duration": 5.0,
+      "max_uses": 1,
+      "cooldown": 10,
+      "type": "special_skill",
+      "subtype": "resonance_field",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "design_only",
+      "mastery_description": "每阶增加1秒（5/6/7秒），单目标理论总值120/144/168。",
+      "evolutions": [
+        {
+          "name": "密集谐振",
+          "description": "每0.5秒结算12点，持续时间与总预算相同。"
+        },
+        {
+          "name": "稳定力场",
+          "description": "每次结算值由24降为18，同时为合格普通游戏单位附加0.8移速倍率。"
+        }
+      ],
+      "game_hp_per_tick": 24,
+      "tick_seconds": 1,
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 1.0,
+      "mastery": {
+        "parameter": "duration",
+        "base": 5.0,
+        "per_rank": 1.0,
+        "max_rank": 2
+      }
+    },
+    {
+      "id": "special_arc_link",
+      "name": "电弧回路",
+      "topic": "输出",
+      "glyph": "arc_link",
+      "description": "一次虚构电弧连接最多3个合格游戏对象，各结算45点，每个对象只记一次。",
+      "duration": 0.0,
+      "max_uses": 1,
+      "cooldown": 5,
+      "type": "special_skill",
+      "subtype": "arc_link",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "design_only",
+      "mastery_description": "每阶增加1个连接名额（3/4/5个）。",
+      "evolutions": [
+        {
+          "name": "宽频回路",
+          "description": "连接名额再加2个，每个对象的结算值由45变为34。"
+        },
+        {
+          "name": "聚频回路",
+          "description": "连接名额固定2个，每个对象的结算值变为72。"
+        }
+      ],
+      "game_hp_value": 45,
+      "game_link_count": 3,
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 0.0,
+      "mastery": {
+        "parameter": "game_link_count",
+        "base": 3,
+        "per_rank": 1,
+        "max_rank": 2
+      }
+    },
+    {
+      "id": "special_mag_overclock",
+      "name": "弹匣超频",
+      "topic": "输出",
+      "glyph": "mag_overclock",
+      "description": "8秒内为绑定的当前枪最多6次主攻击附加20%游戏输出；换枪结束，不赠送普通弹药。",
+      "duration": 8.0,
+      "max_uses": 1,
+      "cooldown": 12,
+      "type": "special_skill",
+      "subtype": "mag_overclock",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "design_only",
+      "mastery_description": "每阶增加2个根攻击名额（6/8/10个）。",
+      "evolutions": [
+        {
+          "name": "超频续时",
+          "description": "技能持续时间由8秒增至10秒，根攻击名额不变。"
+        },
+        {
+          "name": "装填共鸣",
+          "description": "自然结束时若仍有未消费名额，下一次合法换弹时长乘0.8，只生效一次。"
+        }
+      ],
+      "root_attack_count": 6,
+      "output_bonus": 0.2,
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 0.0,
+      "mastery": {
+        "parameter": "root_attack_count",
+        "base": 6,
+        "per_rank": 2,
+        "max_rank": 2
+      }
+    },
+    {
+      "id": "special_drive_boost",
+      "name": "推进加速",
+      "topic": "机动探索",
+      "glyph": "drive_boost",
+      "description": "5秒内地面移动速度乘1.30，不改变冲刺、地形或关卡通行判定。",
+      "duration": 5.0,
+      "max_uses": 1,
+      "cooldown": 10,
+      "type": "special_skill",
+      "subtype": "drive_boost",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "design_only",
+      "mastery_description": "每阶延长1秒（5/6/7秒）。",
+      "evolutions": [
+        {
+          "name": "载荷调谐",
+          "description": "加速期间持械移动惩罚再乘0.6；保留速度总上限。"
+        },
+        {
+          "name": "续航联动",
+          "description": "加速期间随身灯耗电乘0.5，不补充电量。"
+        }
+      ],
+      "move_multiplier": 1.3,
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 1.0,
+      "mastery": {
+        "parameter": "duration",
+        "base": 5.0,
+        "per_rank": 1.0,
+        "max_rank": 2
+      }
+    },
+    {
+      "id": "special_phase_step",
+      "name": "相位闪步",
+      "topic": "机动探索",
+      "glyph": "phase_step",
+      "description": "一次短距游戏闪步，落点由现有房间和移动规则验证；不能穿越墙、门闸、虚空或楼层。",
+      "duration": 0.0,
+      "max_uses": 1,
+      "cooldown": 6,
+      "type": "special_skill",
+      "subtype": "phase_step",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "design_only",
+      "mastery_description": "落点恢复时间每阶减少0.1秒（0.6/0.5/0.4秒）。",
+      "evolutions": [
+        {
+          "name": "回声脚印",
+          "description": "一次施放允许在2秒内返回原合法锚点一次，取消后本次额度不返还。"
+        },
+        {
+          "name": "落点稳态",
+          "description": "完成合法闪步后获得1秒普通受击保护；不扩大通行权限。"
+        }
+      ],
+      "recovery_seconds": 0.6,
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 0.0,
+      "mastery": {
+        "parameter": "recovery_seconds",
+        "base": 0.6,
+        "per_rank": -0.1,
+        "max_rank": 2
+      }
+    },
+    {
+      "id": "special_echo_clone",
+      "name": "回声分身",
+      "topic": "机动探索",
+      "glyph": "echo_clone",
+      "description": "生成5秒非实体全息分身，接入普通数字敌人的游戏目标选择；无伤害、掉落或清房计数。",
+      "duration": 5.0,
+      "max_uses": 1,
+      "cooldown": 12,
+      "type": "special_skill",
+      "subtype": "echo_clone",
+      "unlock": "talent",
+      "action_kind": "character_ability",
+      "status": "design_only",
+      "mastery_description": "每阶延长1秒（5/6/7秒）。",
+      "evolutions": [
+        {
+          "name": "双重回声",
+          "description": "同次生成两个视觉分身，共用一个影响预算和一个计时器。"
+        },
+        {
+          "name": "换位回声",
+          "description": "分身存在时可再次按技能键请求同房合法换位一次；不是新增施放，不返还额度。"
+        }
+      ],
+      "echo_count": 1,
+      "uses_bonus_max": 2,
+      "duration_bonus_per_rank": 1.0,
+      "mastery": {
+        "parameter": "duration",
+        "base": 5.0,
+        "per_rank": 1.0,
+        "max_rank": 2
+      }
+    }
+  ],
+  "design_revision": "character-r11"
 }

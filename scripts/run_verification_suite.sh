@@ -224,6 +224,9 @@ core_scenes=(
   verify_mask_glass_reflection
   # 2026-12-07 97F 可达性：98F 北破口 → 井道 → 97F 附楼。防「误判为打不到」重演。
   verify_floor97_access
+  # 2026-12-09 归航入账（RUN-BANK）：滚动时长/取值逐点、回执读即消费、
+  # 回执不落盘 + 盖章晚于写盘 + 滚动不被刷新覆盖的三条源码门禁。
+  verify_coin_bank_roll
   verify_expedition_resume_entry
   verify_player3d_melee_motion
   verify_player3d_melee_styles

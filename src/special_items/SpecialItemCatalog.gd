@@ -10,6 +10,7 @@ const CHARACTER_EMERGENCY_SCREEN := "special_emergency_screen"
 const CHARACTER_CRYO_PULSE := "special_cryo_pulse"
 const CHARACTER_SCAN_BEACON := "special_scan_beacon"
 static var _definitions: Dictionary = {}
+static var _design_definitions: Dictionary = {}
 
 static func definitions() -> Array[Dictionary]:
 	_load()
@@ -22,30 +23,40 @@ static func get_item(skill_id: String) -> Dictionary:
 	_load()
 	return (_definitions.get(skill_id, {}) as Dictionary).duplicate(true)
 
+static func get_skill_definition(skill_id: String) -> Dictionary:
+	_load()
+	if _definitions.has(skill_id):
+		return (_definitions[skill_id] as Dictionary).duplicate(true)
+	return (_design_definitions.get(skill_id, {}) as Dictionary).duplicate(true)
+
+static func design_definitions() -> Array[Dictionary]:
+	_load()
+	var result: Array[Dictionary] = []
+	for value: Dictionary in _design_definitions.values():
+		result.append(value.duplicate(true))
+	return result
+
+static func is_design_skill(skill_id: String) -> bool:
+	_load()
+	return _design_definitions.has(skill_id) and not _definitions.has(skill_id)
+
 static func contains(skill_id: String) -> bool:
 	_load()
 	return _definitions.has(skill_id)
 
 static func character_ability_ids() -> Array[String]:
+	_load()
 	var ids: Array[String] = []
-	for skill_id: String in [CHARACTER_EMERGENCY_SCREEN, CHARACTER_CRYO_PULSE, CHARACTER_SCAN_BEACON]:
+	for skill_id: String in _definitions.keys():
 		if is_character_ability(skill_id):
 			ids.append(skill_id)
+	ids.sort()
 	return ids
 
 static func is_character_ability(skill_id: String) -> bool:
 	_load()
 	var definition := _definitions.get(skill_id, {}) as Dictionary
-	if str(definition.get("action_kind", "")) != "character_ability":
-		return false
-	match skill_id:
-		CHARACTER_EMERGENCY_SCREEN:
-			return definition.get("subtype") == "emergency_screen"
-		CHARACTER_CRYO_PULSE:
-			return definition.get("subtype") == "cryo_pulse"
-		CHARACTER_SCAN_BEACON:
-			return definition.get("subtype") == "scan_beacon"
-	return false
+	return not definition.is_empty() and str(definition.get("action_kind", "")) == "character_ability" and str(definition.get("unlock", "")) == "talent"
 
 static func is_unlocked(skill_id: String, unlocked_by_weapon_talent: Callable = Callable(), unlocked_by_character_talent: Callable = Callable()) -> bool:
 	_load()
@@ -86,3 +97,5 @@ static func _load() -> void:
 		return
 	for value: Dictionary in parsed.get("items", []):
 		_definitions[str(value.id)] = value
+	for value: Dictionary in parsed.get("design_only", []):
+		_design_definitions[str(value.id)] = value

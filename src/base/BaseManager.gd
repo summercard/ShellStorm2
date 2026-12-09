@@ -40,6 +40,22 @@ var _pending_write_reason := ""
 var _pending_write_retry_due_msec := -1
 const PROFILE_WRITE_RETRY_DELAY_MSEC := 250
 
+## ————————————————————————————————
+## 归航入账回执（`RUN-BANK`，**表现专用**）
+## ————————————————————————————————
+## 局内金币在**结算事务提交时**就已写进 `data.extraction_points`，那一刻玩家还停在
+## 战局或读取页。所以"钱滚进基地账上"这件事只能在落到 99F 之后补播一段数字滚动。
+## 这份回执只回答一个问题：**这次是从多少滚到多少**。
+##
+## **绝不能进 `BaseData`、任何 `to_dictionary()` 或存档**：
+##   · 落盘 ⇒ 读档会重播一次入账动画，玩家以为又赚了一笔；
+##   · 落盘 ⇒ 它会被后来的读者当成第二份余额。
+## 内存字段即可 —— 回执的唯一用途是喂给下一次 99F HUD 装配，跨场景靠 autoload 存活，
+## 进程重启丢失也无所谓（那时本来就不该再播）。
+var _bank_receipt_before := 0
+var _bank_receipt_delta := 0
+var _bank_receipt_serial := 0
+
 func _ready() -> void:
 	set_process(false)
 	_runtime_checkpoint_timer = Timer.new()
@@ -1244,6 +1260,9 @@ func commit_run_settlement(request: Dictionary) -> Dictionary:
 	if not staged_growth.is_empty():
 		data.replace_character_progression_record({"value": staged_growth.profile})
 	if save_base("run_settlement:%s" % outcome):
+		# 归航入账回执：**必须在写盘成功之后**盖 —— 钱没进账就先播动画，
+		# 玩家会看到金币滚上去、重启后却少一笔。入账额 0（死亡/放弃）不盖。
+		_stage_bank_receipt(old_points, extraction_points)
 		return {
 			"success": true,
 			"duplicate": false,
@@ -1522,6 +1541,36 @@ func spend_extraction_points(amount: int) -> bool:
 	if data == transaction_data:
 		data.extraction_points = old_points
 	return false
+
+## ————————————————————————————————
+## 归航入账回执（见文件头字段注释）
+## ————————————————————————————————
+## 读一份回执但**不消费**。给 HUD 判断"该不该播"用：远征场景要跳过，
+## 跳过时不能把回执吃掉。
+func peek_pending_bank_receipt() -> Dictionary:
+	if _bank_receipt_delta <= 0:
+		return {}
+	return {
+		"before": _bank_receipt_before,
+		"delta": _bank_receipt_delta,
+		"after": _bank_receipt_before + _bank_receipt_delta,
+		"serial": _bank_receipt_serial,
+	}
+
+## 取走回执，**读即消费**：同一笔只播一次滚动。无回执时返回空字典。
+func take_pending_bank_receipt() -> Dictionary:
+	var receipt := peek_pending_bank_receipt()
+	_bank_receipt_delta = 0
+	return receipt
+
+## 结算写盘成功后盖章。只在**钱真的进了长期余额**之后调用 ——
+## 写盘失败、重复结算、入账额 0（死亡/放弃）都不该留下一份假回执。
+func _stage_bank_receipt(before: int, delta: int) -> void:
+	if delta <= 0:
+		return
+	_bank_receipt_before = maxi(0, before)
+	_bank_receipt_delta = delta
+	_bank_receipt_serial += 1
 
 ## — 保险柜物品持久化 —
 func get_vault_items() -> Array[Dictionary]:

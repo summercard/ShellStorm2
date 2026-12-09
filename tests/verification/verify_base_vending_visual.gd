@@ -32,8 +32,10 @@ func _ready() -> void:
 		await get_tree().process_frame
 		await get_tree().create_timer(0.25).timeout
 		var menu := world.get_active_menu() as BaseVendingMenu
-		if menu == null or menu._buy_list.get_child_count() != 10:
-			failures.append("自动贩卖机菜单未打开或货架不是10项")
+		# 货架条数以《07 技术施工_基地设施》§5.6 / §9 与 verify_base_shop_save_flow 的
+		# 「固定七类无限库存商品」为准；此处旧值 10 与内容库 catalog 的 7 条早已不一致。
+		if menu == null or menu._buy_list.get_child_count() != 7:
+			failures.append("自动贩卖机菜单未打开或货架不是7项")
 		else:
 			menu.set_inventory_module(runtime_inventory)
 			await get_tree().process_frame
@@ -49,8 +51,13 @@ func _ready() -> void:
 			await get_tree().process_frame
 			await get_tree().process_frame
 			await get_tree().create_timer(0.25).timeout
-			if vault_menu.find_children("*", "BaseStorageSlot", true, false).size() < 14:
-				failures.append("保险柜格子界面未完整生成")
+			# 保险柜两栏已从「BaseStorageSlot 节点」改为 StorageBoardView 棋盘格
+			# （与 verify_base_shop_save_flow 的 _boards/cells 口径一致）；旧断言查的节点类型
+			# 在现实现里恒为 0，属陈旧断言，这里按当前实现核对格数。
+			var vault_board: Variant = vault_menu._boards.get("vault")
+			var vault_cells := (vault_board.cells as Array).size() if vault_board != null else 0
+			if vault_cells < 14:
+				failures.append("保险柜格子界面未完整生成（保险柜格实际 %d 个，预期 ≥14）" % vault_cells)
 			var vault_image := get_viewport().get_texture().get_image()
 			if vault_image == null or vault_image.is_empty() or vault_image.save_png(VAULT_PREVIEW) != OK:
 				failures.append("保险柜格子界面预览保存失败")

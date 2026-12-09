@@ -75,7 +75,7 @@ func evaluate_target(
 			"inside_view_cone": false, "line_of_sight": false,
 			"target_instance_id": target.get_instance_id(),
 		}
-	var line_of_sight := _has_line_of_sight(enemy, target)
+	var line_of_sight := has_line_of_sight(enemy, target)
 	return {
 		"visible": line_of_sight,
 		"distance": distance,
@@ -103,7 +103,7 @@ func find_proximity_player(
 		var distance := Vector2(offset.x, offset.z).length()
 		if distance > awareness_range or distance >= best_distance:
 			continue
-		if not _has_line_of_sight(enemy, player):
+		if not has_line_of_sight(enemy, player):
 			continue
 		best = player
 		best_distance = distance
@@ -116,7 +116,7 @@ func find_proximity_player(
 	}
 
 
-func _has_line_of_sight(enemy: CharacterBody3D, target: Node3D) -> bool:
+func has_line_of_sight(enemy: CharacterBody3D, target: Node3D) -> bool:
 	var from := enemy.global_position + Vector3.UP * 0.72
 	var target_points := [
 		target.global_position + Vector3.UP * 0.45,

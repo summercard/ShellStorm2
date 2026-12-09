@@ -1,15 +1,10 @@
 [gd_scene load_steps=3 format=3]
 
 ; Stable AssetID: ENV-BATTLE-COMMON-FLOOR-TILE-R01-C02
-; 战局区块通用组件库 v004 · 09_地板组件 · floor_tile_r01_c02
-; 范式 B（自包含可替换组件）：模型 + 碰撞同包，逐实例化。
-; 原点契约 = 底面中心（Blender 底面 Z=0 → Godot 底面 Y=0），与全库一致。
-; 本版把 entry_safe_room v006 的墙/地/门美术并进组件；不按方位区分，任意槽位自动对齐。
-; c02 = 棋盘格边中块；房内 4 块里 2 块带「方形检修盖」、2 块不带，本组件统一取带盖的一版（与 v003 c02 内嵌上板同一版，未删任何已画美术）。
-
-; v005：底板 XY 由 4.94 扩到 5.00（砖面仍 4.94，装饰/UV/Z 逐值不动），取消 6cm 拼缝。
-;    4.94 那版是「5m 格内留 3cm 边」的旧口径，历史来源见下方 geometry_fix_note。
-;    门禁：tests/verification/verify_grid_floor_tile_seamless.tscn（本条即为唯一材质源）
+; 共享 5m 地砖 C02（棋盘格边中块）；底面中心原点。
+; 保持 5.00m 底板、4.94m 砖面细节和原碰撞；内嵌格栅及方盖从视觉几何拆出，不自动摆放。
+; 视觉高度不再由原格栅决定；承重高度和落位偏移仍为原契约。
+; 门禁：tests/verification/verify_grid_floor_tile_seamless.tscn
 
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/components/common_components/floor_tile_5m/floor_tile_r01_c02_visual_top3d.glb" id="1_visual"]
 
@@ -18,31 +13,30 @@ size = Vector3(5, 0.081, 5)
 
 [node name="BattleCommonFloorTileR01C02" type="Node3D"]
 metadata/asset_id = "ENV-BATTLE-COMMON-FLOOR-TILE-R01-C02"
-metadata/asset_version = "v005"
+metadata/asset_version = "v006"
 metadata/library_id = "ENV-BATTLE-L01-COMMON-COMPONENT-LIBRARY"
 metadata/library_root = "res://assets/art/environments/tower_zones/battle"
 metadata/category = "09_floor_component"
 metadata/component = "floor_tile_r01_c02"
 metadata/logic_id = "floor_tile_r01_c02"
-metadata/display_name_zh = "战局通用地砖 R01_C02 5.00×5.00m 底板（砖面 4.94m，含压边/拼缝/标识/方形检修盖）"
-metadata/source_blend = "res://assets/art/environments/tower_zones/battle/source/common_components/v004/战局区块_通用组件库_v004.blend"
-metadata/source_collection = "floor_tile_r01_c02_通用包"
-metadata/source_root_object = "ROOT_floor_tile_r01_c02_通用组件"
-metadata/source_manifest = "res://assets/art/environments/tower_zones/battle/source/common_components/v004/component_packages_v004/09/floor_tile_r01_c02/asset_manifest.json"
+metadata/display_name_zh = "战局通用地砖 R01_C02 5.00×5.00m 底板（砖面 4.94m，含压边/拼缝/标识）"
+metadata/source_blend = "res://art_source/environments/tower_zones/battle/source/common_components/floor_tile_5m/v006/floor_tile_r01_c02_source.blend"
+metadata/source_collection = "02_游戏输出_整合模型"
+metadata/source_manifest = "res://art_source/environments/tower_zones/battle/source/common_components/floor_tile_5m/v006/asset_manifest.json"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "-Z"
 metadata/up_axis = "+Y"
 metadata/bounds_size_m = Vector3(5, 0.081, 5)
-metadata/visual_bounds_size_m = Vector3(5, 0.0852, 5)
-metadata/bounds_note = "bounds_size_m 是结构/碰撞包围盒；visual_bounds_size_m 是并入美术后的实测可视包围盒。"
+metadata/visual_bounds_size_m = Vector3(5, 0.056, 5)
+metadata/bounds_note = "bounds_size_m 是碰撞包围盒；visual_bounds_size_m 是移除格栅和方盖后的实测可视包围盒。"
 metadata/preserve_authored_palette = true
 metadata/collision_owner = "self"
 metadata/collision_policy = "embedded_box_bottom_center"
 metadata/collision_shape_count = 1
-metadata/collision_structure_note = "碰撞按结构不按美术：装饰件不改变组件体积，碰撞盒与 v003 一致。"
+metadata/collision_structure_note = "碰撞按原承重契约，不随格栅拆分调整。"
 metadata/runtime_instantiation = "per_instance_prefab"
-metadata/supersedes = "v004"
-metadata/carries_room_art_from = "assets/art/environments/tower_zones/battle/source/room_instances/entry_safe_room/v006"
+metadata/supersedes = "v005"
+metadata/carries_room_art_from = "entry_safe_room/v006"
 metadata/footprint_m = 5.0
 metadata/thickness_m = 0.081
 metadata/runtime_grid_unit_m = 5

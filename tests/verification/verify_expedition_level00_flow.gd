@@ -21,7 +21,13 @@ const STATS := {
 	"crt_lasher": Vector2i(129, 23), "crt_shooter": Vector2i(195, 39), "crt_orb": Vector2i(257, 46),
 	"interferer_a": Vector2i(83, 10), "interferer_b": Vector2i(83, 10), "interferer_c": Vector2i(83, 10),
 	"exploder": Vector2i(164, 39),
+	# 2026-12-09：room_10 显式点名强化胖子。关卡表里不写这一行（写了就是两份真源），
+	# 运行值由 MonsterVariants 从原怪派生：198×4 HP、35×2 伤害、体型×1.5。
+	"fat_zombie03": Vector2i(198, 35), "fat_zombie03_strong": Vector2i(792, 70),
+	"melee_chaser": Vector2i(99, 18), "ranged_caster": Vector2i(150, 30),
 }
+## 三个干扰者共用同一池；盒子把这一组声明为 `type_pool`。
+const INTERFERER_POOL := ["interferer_a", "interferer_b", "interferer_c"]
 var failures := 0
 var checks := 0
 
@@ -584,7 +590,12 @@ func _uses_formal_crt_body(enemy: Enemy3D) -> bool:
 	var body := avatar.get("_crt_visual") as Node3D if is_instance_valid(avatar) else null
 	var folder := "interferer" if kind.begins_with("interferer_") else kind
 	var expected_scene := "res://assets/art/enemies/normal_enemy_3d/%s/components/enm_%s_wake.glb" % [folder, kind]
-	if body == null or body.scene_file_path != expected_scene or not body.is_visible_in_tree() or avatar.get_crt_clip() != &"crt_idle":
+	# 2026-12-09：未通电（`crt_start_powered=false`）的 CRT 开局播 `crt_off`，
+	# 只有通电的才停在 `crt_idle`。骨骼、蒙皮和可见性要求对两者相同 ——
+	# 「未通电」是电源状态，不是省掉正式本体的理由。
+	var phase := str(enemy.get_state_snapshot().get("crt_power_phase", ""))
+	var expected_clip := &"crt_off" if phase == "off" else &"crt_idle"
+	if body == null or body.scene_file_path != expected_scene or not body.is_visible_in_tree() or avatar.get_crt_clip() != expected_clip:
 		return false
 	var rigs := body.find_children("*", "Skeleton3D", true, false)
 	if rigs.size() != 1 or (rigs[0] as Skeleton3D).get_bone_count() != CRT_BONE_COUNTS[kind]:
@@ -639,6 +650,27 @@ func _verify_rooms(tower: TowerDescent3D) -> void:
 		check(entry_chest_count <= 1, "entry chest at most one: %s = %d" % [id, entry_chest_count])
 		var interferers_by_group := {}
 		var bomb_count := 0
+		# 断言从**本房作者数据**派生，不再硬编码每房编成：
+		# 2026-12-09 十房重排后，写死「04 起每组一只干扰者」「炸弹果 2/5/8 = 2/2/3」都会过期，
+		# 而「运行结果是否符合本房声明」才是这条专项真正要盯的东西。
+		var authored_off := 0
+		var authored_off_kinds := {}
+		var authored_bombs := 0
+		var authored_interferer_boxes := {}
+		for placement_index in room.spawn_placements.size():
+			for entry: Dictionary in (room.spawn_placements[placement_index] as Dictionary).get("spawn_overrides", []):
+				var count: Variant = entry["count"]
+				var low := int(count["min"]) if count is Dictionary else int(count)
+				var pool: Array = entry.get("type_pool", [])
+				if pool.size() == INTERFERER_POOL.size() and not pool.any(func(t: String) -> bool: return t not in INTERFERER_POOL):
+					authored_interferer_boxes[placement_index] = true
+					continue
+				if not bool(entry.get("crt_start_powered", false)) and CRT_BONE_COUNTS.has(str(entry.get("type", ""))):
+					authored_off += low
+					authored_off_kinds[str(entry.get("type", ""))] = true
+				if str(entry.get("type", "")) == "exploder":
+					authored_bombs += low
+		var off_count := 0
 		for enemy: Enemy3D in spawned:
 			var kind := enemy.enemy_kind
 			check(STATS.has(kind), "%s authored kind: %s" % [id, kind])
@@ -653,7 +685,12 @@ func _verify_rooms(tower: TowerDescent3D) -> void:
 				bomb_count += 1
 			else:
 				var state := str(enemy.get_state_snapshot().get("crt_power_phase", ""))
-				check(state == "active" and enemy.ai_state in ["idle", "patrol"], "%s initial %s: %s/%s" % [id, kind, state, enemy.ai_state])
+				if state == "off":
+					off_count += 1
+					check(authored_off_kinds.has(kind), "%s off-phase %s is declared unpowered" % [id, kind])
+					check(enemy.ai_state in ["idle", "dormant", "patrol"], "%s off-phase %s does not chase" % [id, kind])
+				else:
+					check(state == "active" and enemy.ai_state in ["idle", "patrol"], "%s initial %s: %s/%s" % [id, kind, state, enemy.ai_state])
 			if CRT_BONE_COUNTS.has(kind):
 				crt_seen[kind] = true
 				check(_uses_formal_crt_body(enemy), "%s actual room spawn of %s uses its stable skinned body" % [id, kind])
@@ -671,9 +708,12 @@ func _verify_rooms(tower: TowerDescent3D) -> void:
 			if kind.begins_with("interferer_"):
 				var group := enemy.get_persistent_id().get_slice(":", 1)
 				interferers_by_group[group] = int(interferers_by_group.get(group, 0)) + 1
-		check(interferers_by_group.size() == (room.spawn_placements.size() if i >= 4 else 0)
-			and not interferers_by_group.values().any(func(n: int) -> bool: return n != 1), "one interferer per group from room 04: %s" % id)
-		check(bomb_count == int({2: 2, 5: 2, 8: 3}.get(i, 0)), "authored bomb count: %s = %d" % [id, bomb_count])
+		check(off_count == authored_off, "%s off-phase count %d matches declared unpowered count %d" % [id, off_count, authored_off])
+		check(interferers_by_group.keys().size() == authored_interferer_boxes.size()
+			and interferers_by_group.keys().all(func(key: Variant) -> bool: return authored_interferer_boxes.has(str(key).trim_prefix("box_").to_int()))
+			and not interferers_by_group.values().any(func(n: int) -> bool: return n != 1),
+			"interferer appears once per declaring box only: %s" % id)
+		check(bomb_count == authored_bombs, "authored bomb count: %s = %d (declared %d)" % [id, bomb_count, authored_bombs])
 		if i == 9:
 			check(is_instance_valid(tower._channel_manager_encounter), "room 09 keeps its optional NPC")
 		if tower._room_spawn_blocked.has(id) or spawned.is_empty():
@@ -766,14 +806,25 @@ func _chest_count_in(room: DungeonRoom3D) -> int:
 
 
 func _authored_count(room: DungeonRoom3D) -> Vector2i:
+	# `count_bonus` / `count_multiplier` 是放置层语义：倍率先乘、增量加在**首条非身份条目**上
+	# （与 `Dungeon3D._collect_box_stage_entries` 同口径）。room_05 用 +1/+2/+2 对齐远征01，
+	# 这里不跟着算就会把「声明 39 只」判成「实际超量」。
 	var result := Vector2i.ZERO
 	for placement: Dictionary in room.spawn_placements:
+		var multiplier := maxi(1, int(placement.get("count_multiplier", 1)))
+		var bonus := maxi(0, int(placement.get("count_bonus", 0)))
+		var bonus_used := false
 		for entry: Dictionary in placement.get("spawn_overrides", []):
 			var count: Variant = entry["count"]
-			if count is Dictionary:
-				result += Vector2i(int(count["min"]), int(count["max"]))
-			else:
-				result += Vector2i.ONE * int(count)
+			var low := int(count["min"]) if count is Dictionary else int(count)
+			var high := int(count["max"]) if count is Dictionary else int(count)
+			low *= multiplier
+			high *= multiplier
+			if bonus > 0 and not bonus_used:
+				low += bonus
+				high += bonus
+				bonus_used = true
+			result += Vector2i(low, high)
 	return result
 
 
