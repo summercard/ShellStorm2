@@ -8,6 +8,7 @@ const MOVIE_PATH := "res://assets/movie/opening_mv.ogv"
 const MOVIE_SCENE_PATH := "res://scenes/ui/OpeningMovieScreen3D.tscn"
 const MAIN_ENTRY_SCENE_PATH := "res://scenes/ui/MainEntryScreen3D.tscn"
 const TOWER_SCENE := preload("res://scenes/TowerDescent3D.tscn")
+const STARTUP_SCENE := preload("res://scenes/StartupLoadingScreen.tscn")
 
 var _failures: Array[String] = []
 var _p1_starts := 0
@@ -15,8 +16,9 @@ var _p1_results: Array[String] = []
 
 
 func _ready() -> void:
-	if DisplayServer.get_name() != "headless" or not _has_isolated_profile():
-		push_error("须在启动 Godot 前隔离用户目录，并以 --headless 运行开场回归。")
+	var rendered := DisplayServer.get_name() != "headless"
+	if not _has_isolated_profile():
+		push_error("须在启动 Godot 前隔离用户目录。")
 		get_tree().quit(2)
 		return
 	if FileAccess.file_exists(BaseManager.save_path) or BaseManager.is_tutorial_completed() \
@@ -25,9 +27,12 @@ func _ready() -> void:
 		get_tree().quit(2)
 		return
 	_verify_movie_asset()
-	await _verify_legacy_overlay_self_aborts_in_headless()
-	_verify_entry_routing()
-	await _verify_p1_cold_start()
+	if rendered:
+		await _verify_rendered_startup_and_skip()
+	else:
+		await _verify_legacy_overlay_self_aborts_in_headless()
+		_verify_entry_routing()
+		await _verify_p1_cold_start()
 	_report()
 
 
@@ -93,6 +98,98 @@ func _verify_entry_routing() -> void:
 	_check(not bool(tower.call("_should_open_new_game_in_master_office")) \
 		and not bool(tower.call("_should_play_opening_movie")), "远征不能触发塔楼 P1 或独立影片")
 	tower.free()
+
+
+func _verify_rendered_startup_and_skip() -> void:
+	NarrativeDirector.narrative_started.connect(_on_narrative_started)
+	NarrativeDirector.narrative_finished.connect(_on_narrative_finished)
+	var startup := STARTUP_SCENE.instantiate() as StartupLoadingScreen
+	get_tree().root.add_child.call_deferred(startup)
+	var deadline := Time.get_ticks_msec() + 90_000
+	var last := 0.0
+	var monotonic := true
+	var held := true
+	var input_held := true
+	var saw_warmup := false
+	var saw_full := false
+	while is_instance_valid(startup) and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+		if not is_instance_valid(startup):
+			break
+		var bar := startup.get_node_or_null("Root/Progress") as ProgressBar
+		if bar == null:
+			continue
+		monotonic = monotonic and bar.value >= last
+		held = held and _p1_starts == 0
+		var staged_tower := get_tree().current_scene as TowerDescent3D
+		if is_instance_valid(staged_tower) and staged_tower.is_startup_world_ready() and last >= 75.0:
+			input_held = input_held and staged_tower.player.input_locked
+		last = bar.value
+		saw_warmup = saw_warmup or (last > 80.0 and last < 100.0)
+		saw_full = saw_full or last == 100.0
+	_check(monotonic and saw_warmup and saw_full and held and input_held and not is_instance_valid(startup),
+		"正式 Loading 进度要经过预热、到达 100%，撤页前保持锁控且 P1 不得起播")
+	var tower := get_tree().current_scene as TowerDescent3D
+	if not is_instance_valid(tower):
+		_check(false, "Loading 未交接到塔楼")
+		return
+	var chapter := tower.get_main_story_controller()
+	var prologue := chapter.get_node_or_null("MainStoryPrologue3D") as MainStoryPrologue3D if chapter != null else null
+	if prologue == null:
+		_check(false, "塔楼未装配 P1 控制器")
+		return
+	var hint: Label
+	var movie: VideoStreamPlayer
+	deadline = Time.get_ticks_msec() + 20_000
+	while Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+		hint = prologue.get("_movie_skip_hint") as Label
+		movie = prologue.get("_mask_movie_player") as VideoStreamPlayer
+		if is_instance_valid(movie) and movie.stream_position > 0.0 and is_instance_valid(hint):
+			break
+	_check(is_instance_valid(movie) and movie.stream_position > 0.0 and _p1_starts == 1,
+		"Loading 结束后，正式 CG 输出实际视频帧并仅起播一次")
+	if not is_instance_valid(hint):
+		_check(false, "未构建 CG 跳过提示")
+		return
+	_check(not hint.visible, "CG 跳过提示初始隐藏")
+	_send_key(KEY_SPACE, true)
+	await get_tree().create_timer(0.2).timeout
+	_send_key(KEY_SPACE, false)
+	_check(not hint.visible and is_instance_valid(movie) and movie.is_playing(), "空格不能唤出提示或立即跳过")
+	_send_key(KEY_ESCAPE, true)
+	_send_key(KEY_ESCAPE, false)
+	await get_tree().process_frame
+	_check(hint.visible and not get_tree().paused and is_equal_approx(hint.anchor_right, 1.0)
+		and is_equal_approx(hint.anchor_bottom, 1.0), "Esc 唤出右下提示，不触发全局暂停")
+	_send_key(KEY_SPACE, true)
+	await get_tree().create_timer(0.3).timeout
+	_send_key(KEY_SPACE, false)
+	await get_tree().process_frame
+	_check(is_instance_valid(movie) and movie.is_playing() and is_zero_approx(float(prologue.get("_movie_skip_elapsed"))),
+		"不足一秒松开不跳，并清空本次计时")
+	_send_key(KEY_SPACE, true)
+	await get_tree().create_timer(1.2).timeout
+	_send_key(KEY_SPACE, false)
+	_check(prologue.get("_mask_movie_player") == null and prologue.get("_movie_skip_hint") == null
+		and NarrativeDirector.active_id() == P1_ID and NarrativeDirector.active_time() >= 20.2
+		and not BaseManager.has_narrative_completed(P1_ID), "长按只跳过影片，P1 唤醒仍在进行")
+	deadline = Time.get_ticks_msec() + 20_000
+	while _p1_results.is_empty() and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	_check(_p1_results == ["flow.end"] and not tower.player.input_locked
+		and tower.player.get("_narrative_chair") == null and BaseManager.is_tutorial_completed()
+		and int(BaseManager.get_narrative_history(P1_ID).get("completed_count", 0)) == 1,
+		"跳过后仍正常下椅、还控并只写一次 P1 完成历史")
+
+
+func _send_key(code: Key, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
 
 
 func _verify_p1_cold_start() -> void:

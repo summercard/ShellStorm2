@@ -8,6 +8,7 @@ const RETIRED := ["nar_tower_opening_01_wake", "nar_tower_opening_02_zombies",
 	"nar_tower_opening_02_lobby", "nar_tower_opening_02_1_find_owner",
 	"nar_tower_opening_02_5_stairwell_blackout", "nar_tower_opening_03_base_dark", "nar_main_031_green_briefing"]
 const BOOMS := ["nar_tower_opening_02_3_aftershock", "nar_tower_opening_02_2_outside_boom"]
+const EAST_DOOR_ID := MainStoryPrologue3D.EAST_DOOR_ID
 const TOWER := preload("res://scenes/TowerDescent3D.tscn")
 const OPENING_LAMP_NAMES := ["二楼电脑", "二楼床头灯", "二楼台灯", "西北紫色轮廓灯", "东南暖色轮廓灯"]
 const MOVE_ACTIONS := [&"move_left", &"move_right", &"move_up", &"move_down"]
@@ -36,6 +37,7 @@ func _ready() -> void:
 			return
 	_verify_data()
 	NarrativeDirector.narrative_started.connect(func(id: String) -> void: _starts.append(id))
+
 	NarrativeDirector.narrative_finished.connect(func(id: String, reason: String) -> void: _reasons[id] = reason)
 	_check(bool(BaseManager.reset_game_save().get("success", false)), "正式复位清空隔离档案")
 	_tower = TOWER.instantiate() as TowerDescent3D
@@ -177,8 +179,11 @@ func _verify_live() -> void:
 	if not await _completed(IDS[0], 3.0):
 		return
 	_check(not player.input_locked and not player.is_seated_on_chair() and player.is_on_floor(), "P1 正常归还输入")
-	_check(hud != null and hud.visible and _prologue.get("_screen_dim_layer") == null, "P1 归还 HUD 并释放黑幕")
+	_check(hud != null and hud.visible and not is_instance_valid(_prologue.get("_veil")), "P1 归还 HUD 并释放黑幕")
 	_check(BaseManager.is_tutorial_completed(), "P1 收口后才消费正式新档资格")
+	var p1_dots := player.interaction_controller
+	_check(p1_dots != null and not bool(p1_dots.call("are_dots_suppressed")),
+		"P1 收口即恢复交互白点（进入 P2 就该有）")
 	var bed: Variant = _prologue.resolve_anchor("prologue_bed_front")
 	var stairs: Variant = _prologue.resolve_anchor("prologue_stair_landing")
 	var stand: Variant = _prologue.resolve_anchor("prologue_green_stand")
@@ -219,9 +224,11 @@ func _verify_live() -> void:
 	_check(pink != null and green != null and _planar_to(pink.global_position, green.global_position) < 1.0, "绿苔位于紫灯本体水平投影1m内")
 	await _capture("08_green_under_purple")
 	await _sample_slide_until(IDS[1], 9.12, call_slide, 3.0)
-	_check_lamps(art, OPENING_LAMP_NAMES, "P2 最后一拍准确新增东南暖色轮廓灯")
+	_check_lamps(art, OPENING_LAMP_NAMES.slice(0, 4), "P2 最后一拍也不提前点亮远征情报台")
 	_check_stair_emitters(art, true, true, "绿苔说完后两跑亮起")
-	_check_slide_target(_prologue.resolve_anchor("prologue_stair_look"), "P2 同高度楼梯取景")
+	# 2026-12-10 r5：删掉 8.0s 那次「再往左移向楼梯」的平移。楼梯只靠灯与踏步自发光提示，
+	# 镜头必须一直停在绿苔取景，直到 9.4s 直接回玩家。
+	_check_slide_target(_prologue.resolve_anchor("prologue_green_view"), "P2 楼梯灯亮起时镜头仍在绿苔")
 	await _capture("08a_stair_emitters")
 	if "--abort-at-p2" in OS.get_cmdline_user_args():
 		await _verify_slide_abort(IDS[1], call_slide)
@@ -229,7 +236,7 @@ func _verify_live() -> void:
 		_check_stair_emitters(art, false, true, "P2 中止后楼梯恢复未点亮阶段")
 		return
 	await _sample_slide_until(IDS[1], 10.78, call_slide, 3.0)
-	_check_slide_trace(call_slide, "P2 绿苔、楼梯及返回", true)
+	_check_slide_trace(call_slide, "P2 绿苔及返回", true)
 	if not await _completed(IDS[1], 4.0):
 		return
 	_check(not player.input_locked and _green_at(stand as Vector3, green), "P2 完成才归还输入，绿苔不移动去旧迎宾点")
@@ -249,6 +256,8 @@ func _verify_live() -> void:
 	var gameplay_attributes := player.camera.attributes
 	var meet_observed := false
 	var captured_talk := false
+	var restored_on_line := false
+	var captured_normal_lights := false
 	var captured_gun := false
 	var observed_follow := false
 	var captured_final_leg := false
@@ -262,21 +271,31 @@ func _verify_live() -> void:
 		if not meet_observed and time >= 0.35:
 			meet_observed = _planar_to(player.global_position, meet as Vector3) < 0.4 and _planar_to(player.global_position, start) > 1.0 and _green_at(stand as Vector3, green)
 			if meet_observed:
-				_check_lamps(art, OPENING_LAMP_NAMES, "P3 会面仍在 P2 同一灯光状态")
+				_check_lamps(art, OPENING_LAMP_NAMES.slice(0, 4), "P3 会面仍在 P2 同一灯光状态")
 		if not captured_talk and time >= 7.6:
 			captured_talk = true
 			await _capture("09_green_same_spot_talk")
+		if not restored_on_line and time >= 20.85:
+			restored_on_line = true
+			_check(time < 23.95 and not bool(_lighting(art).get("opening_lighting", true)) \
+				and light_switch.is_light_on() == light_intent and player.input_locked \
+				and player.get_equipped_weapon_item_for_slot(0).is_empty() and _green_at(stand as Vector3, green),
+				"P3 一把枪台词出现时即恢复照明，枪未拾、绿苔和输入仍由剧情持有")
+			_check_restored_lamps(light_intent)
+		if restored_on_line and not captured_gun and time >= 21.65 and time < 23.3 and not captured_normal_lights:
+			captured_normal_lights = true
+			await _capture("09a_normal_lights_on_gun_line")
 		if gun_id.is_empty():
 			for candidate in get_tree().get_nodes_in_group("ground_loot_3d"):
 				if candidate is GroundLootPickup3D and _base.is_ancestor_of(candidate) and bool(candidate.item_data.get("narrative_auto_equip", false)):
 					gun_id = str(candidate.item_data.get("weapon_instance_id", ""))
 					gun_origin = candidate.global_position
 					gun_pickup = candidate as GroundLootPickup3D
-		if time < 25.05 and time >= 24.2:
+		if time < 24.15 and time >= 23.3:
 			pickup_slide = _begin_slide_trace(player.camera)
-		if time >= 25.05 and time < 28.9 and not pickup_slide.is_empty():
+		if time >= 24.15 and time < 28.0 and not pickup_slide.is_empty():
 			_sample_slide(pickup_slide)
-		if not captured_gun and time >= 26.75:
+		if not captured_gun and time >= 25.8:
 			captured_gun = true
 			_check_ground_pickup_frame(gun_pickup)
 			_check(player.camera.attributes == gameplay_attributes, "P3 保持原玩法景深，不切近景属性")
@@ -290,22 +309,23 @@ func _verify_live() -> void:
 					and player.get_equipped_weapon_item_for_slot(0).is_empty(), "P3 中止保留未拾取的原实例，不补发或提前装备")
 				_check_stair_emitters(art, true, true, "P3 中止保留已完成 P2 的两跑照明")
 				return
-		if time >= 28.9 and float(player.get("_narrative_walk_remaining")) > 0.0:
+		if time >= 28.0 and float(player.get("_narrative_walk_remaining")) > 0.0:
 			var planar_velocity := player.velocity.slide(Vector3.UP)
 			if planar_velocity.length() > 0.5:
 				walk_samples += 1
 				min_forward_dot = minf(min_forward_dot, (-player.avatar.visual_root.global_basis.z).slide(Vector3.UP).normalized().dot(planar_velocity.normalized()))
 				min_aim_dot = minf(min_aim_dot, (Basis(Vector3.UP, player.aim_yaw) * Vector3.FORWARD).dot(planar_velocity.normalized()))
-		if not observed_follow and captured_gun and time >= 28.9 and _planar_to(player.global_position, meet as Vector3) > 0.8:
+		if not observed_follow and captured_gun and time >= 28.0 and _planar_to(player.global_position, meet as Vector3) > 0.8:
 			observed_follow = true
 			_check(not NarrativeDirector.is_camera_override_active() and player.camera.attributes == gameplay_attributes
 				and player.input_locked, "P3 拾取实走期间已归还跟随相机及原景深，仍由导演锁输入")
 			await _capture("10a_walk_follow")
-		if not captured_final_leg and time >= 29.05 and player.velocity.slide(Vector3.UP).length() > 0.5 and _planar_to(player.global_position, _prologue.resolve_anchor("prologue_gun_turn")) > 1.0:
+		if not captured_final_leg and time >= 28.15 and player.velocity.slide(Vector3.UP).length() > 0.5 and _planar_to(player.global_position, _prologue.resolve_anchor("prologue_gun_turn")) > 1.0:
 			captured_final_leg = true
 			await _capture("10b_walk_towards_pickup")
 		await get_tree().process_frame
 		elapsed += get_process_delta_time()
+	_check(restored_on_line, "P3 已观察到台词拍的灯光交接")
 	_check(captured_gun and observed_follow and captured_final_leg, "P3 已观察到真实道具展示、回镜和最后一段正面步行")
 	_check_slide_trace(pickup_slide, "P3 道具展示及返回", false)
 	print("PICKUP_WALK samples=%d min_forward_dot=%.4f min_aim_dot=%.4f" % [walk_samples, min_forward_dot, min_aim_dot])
@@ -354,13 +374,67 @@ func _verify_live() -> void:
 	_check(absf(gate_delta.x) <= 1.0 and absf(gate_delta.z) <= 1.25 and absf(gate_delta.y) <= 0.6, "P4 实际起播位于新门前红框：%s" % _base.to_local(player.global_position))
 	await _at(IDS[3], 0.8, 2.0)
 	await _capture("12_east_gate_farewell")
-	if not await _completed(IDS[3], 9.0):
+	if not await _completed(IDS[3], 12.0):
 		return
 	_check(bool(BaseManager.get_main_story_snapshot().get("accepted", false)) and not BaseManager.has_narrative_completed(RETIRED[-1]),
 		"P4 使用原任务接纳事务，不补播或伪造 3.1")
+	# r5 P4.1：在门前按 E → 门灯亮 → 门以 1.0s 抬升 → 开完才归还输入。
+	var east_door := east as RoomDoor3D
+	_check(is_instance_valid(east_door) and not east_door.is_open and chapter.can_stage_east_door(),
+		"P4.1 前置：东门关着且满足起播条件")
+	if is_instance_valid(east_door) and chapter.can_stage_east_door():
+		var edge := "facility|floor_01_entry"
+		var connector := (_tower.get("_corridor_by_edge") as Dictionary).get(edge) as Node3D
+		var arrivals: Dictionary = _tower.get("_vertical_arrival_open")
+		_check(is_instance_valid(connector) and not connector.visible, "东门首次打开之前连接器未激活")
+		var candidate := _tower.get_interaction_candidate(player)
+		_check(candidate.get("door") == east_door and _tower.perform_interaction(player, candidate),
+			"P4.1 经正式交互候选和执行器起播")
+		await _until(func() -> bool: return NarrativeDirector.active_id() == EAST_DOOR_ID, 1.2)
+		# `play()` 只是把段落设为 active，0.0 的 lock cue 要等导演下一次 tick 才派发，
+		# 所以这里让两帧过去再断言"已在门前锁住"，否则查的是派发前的瞬时状态。
+		await get_tree().process_frame
+		await get_tree().process_frame
+		_check(NarrativeDirector.active_id() == EAST_DOOR_ID and player.input_locked, "P4.1 起播后锁住玩家在门前等待")
+		var motion_started := -1.0
+		var motion_ended := -1.0
+		var waited := 0.0
+		while NarrativeDirector.active_id() == EAST_DOOR_ID and waited < 8.0:
+			if motion_started < 0.0 and east_door.is_in_motion():
+				motion_started = waited
+				_check(is_instance_valid(connector) and connector.is_visible_in_tree() \
+					and bool((_tower.get("_open_edges") as Dictionary).get(edge, false)) \
+					and not bool(arrivals.get(edge, false)), "抬门首拍连接器已经显示，98F 对端尚未放行")
+				await get_tree().physics_frame
+				await get_tree().physics_frame
+				if is_instance_valid(connector):
+					var walls := connector.find_children("StairApproachWall_Upper_*", "Node3D", true, false)
+					var floors := connector.find_children("StairApproachFloor_Upper_*", "Node3D", true, false)
+					var live_colliders := 0
+					for wall: Node3D in walls:
+						for shape: CollisionShape3D in wall.find_children("*", "CollisionShape3D", true, false):
+							live_colliders += int(not shape.disabled)
+					_check(not walls.is_empty() and not floors.is_empty() and live_colliders > 0,
+						"首次外出时走廊墙、地板及实际墙碰撞已就绪")
+			elif motion_started >= 0.0 and motion_ended < 0.0 and not east_door.is_in_motion():
+				motion_ended = waited
+			await get_tree().process_frame
+			waited += get_process_delta_time()
+		_check(motion_started >= 0.0 and motion_ended > motion_started and motion_ended - motion_started >= 0.75,
+			"P4.1 门动作时长按 1.0s 执行（实测 %.2fs）" % (motion_ended - motion_started))
+		_check(NarrativeDirector.active_id() != EAST_DOOR_ID and east_door.is_open and not player.input_locked,
+			"P4.1 门开完才收口并归还输入")
+		_check(BaseManager.has_narrative_completed(EAST_DOOR_ID), "P4.1 完整收口才写完成历史")
+		# 白点仍处于抑制状态：P5 收口才加回来。
+		var dots_controller := player.interaction_controller
+		_check(dots_controller != null and not bool(dots_controller.call("are_dots_suppressed")),
+			"P4.1 结束时白点保持恢复状态（抑制只在 P1 内）")
 	if "--base-only" in OS.get_cmdline_user_args():
-		_check(_starts == IDS.slice(0, 4), "仅按顺序触发 P1—P4")
+		_check(_starts == IDS.slice(0, 4) + [EAST_DOOR_ID], "仅按顺序触发 P1—P4.1")
 		return
+	if not await _walk_to(_base.to_global(Vector3(19.0, 0.08, -2.5)), "99F 东门第一次从内向外实际通过"):
+		return
+	await _capture("12a_east_door_first_exit")
 	_check(_tower.generate_through_floor_for_test(98), "98F 正式装配")
 	_move(_base.to_global(Vector3(34.0, 0.08, -2.5)))
 	await _until(func() -> bool: return NarrativeDirector.active_id() == BOOMS[0], 1.3)
@@ -385,7 +459,7 @@ func _verify_live() -> void:
 		return
 	_check(_prologue.get_last_ambush_outcome() == "stepped" and not player.input_locked and not NarrativeDirector.is_camera_override_active(),
 		"P5 实体迈步后恢复玩法（%s）" % _prologue.get_last_ambush_outcome())
-	_check(_starts == [IDS[0], IDS[1], IDS[2], IDS[3], BOOMS[0], BOOMS[1], IDS[4]], "只触发现行顺序：%s" % str(_starts))
+	_check(_starts == [IDS[0], IDS[1], IDS[2], IDS[3], EAST_DOOR_ID, BOOMS[0], BOOMS[1], IDS[4]], "只触发现行顺序：%s" % str(_starts))
 
 
 func _green_at(point: Vector3, npc: NpcCharacter3D) -> bool:
@@ -591,8 +665,8 @@ func _check_ground_pickup_frame(pickup: GroundLootPickup3D) -> void:
 
 
 func _dim_alpha() -> float:
-	var veil := _prologue.get("_screen_dim") as ColorRect
-	return veil.color.a if is_instance_valid(veil) else 0.0
+	# 黑幕已收敛成 `ScreenVeil` 组件，探针读组件接口而不是它的子节点。
+	return float(_prologue.call("screen_dim_alpha"))
 
 
 func _at(id: String, time: float, seconds: float) -> void:

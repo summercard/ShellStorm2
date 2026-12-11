@@ -6,7 +6,17 @@ const DUNGEON_SCENE: PackedScene = preload("res://scenes/levels3d/AbyssArchive3D
 
 func _ready() -> void:
 	var failures: Array[String] = []
+	if "--spatial-radius-only" in OS.get_cmdline_user_args():
+		_verify_spatial_radius_order(failures)
+		if failures.is_empty():
+			print("SPATIAL_RADIUS_ORDER_OK: sparse and dense order, filters, live position, cross-bucket updates and stale cleanup")
+		else:
+			for failure in failures:
+				push_error(failure)
+		get_tree().quit(0 if failures.is_empty() else 1)
+		return
 	_verify_focus_and_quality(failures)
+	_verify_spatial_radius_order(failures)
 	await _verify_registry_and_room_streaming(failures)
 	await _verify_dynamic_entity_hibernation(failures)
 	if failures.is_empty():
@@ -121,6 +131,58 @@ func _verify_registry_and_room_streaming(failures: Array[String]) -> void:
 		failures.append("Room runtime light state did not restore after detail rebuild")
 	room.queue_free()
 	await get_tree().process_frame
+
+
+func _verify_spatial_radius_order(failures: Array[String]) -> void:
+	# Private registry so the fixture neither clears nor fills the gameplay autoload.
+	var index = GameplaySpatialRegistry3D.get_script().new()
+	var center := Vector3(8192.0, 0.0, 16.0) # Packed X key wraps at this boundary.
+	var host := Node3D.new()
+	add_child(host)
+	var right := _register_spatial_fixture(index, host, center + Vector3(0.5, 0, 0.5))
+	var left := _register_spatial_fixture(index, host, center + Vector3(-0.75, 0, 0.5))
+	var stale := _register_spatial_fixture(index, host, center + Vector3(-0.5, 0, 0.5))
+	var left_second := _register_spatial_fixture(index, host, center + Vector3(-0.25, 0, 0.5))
+	var high := _register_spatial_fixture(index, host, center + Vector3(0.5, 4, 0.5))
+	var other_kind := _register_spatial_fixture(index, host, center + Vector3(0.5, 0, 1), GameplaySpatialRegistry3D.KIND_LOCAL_LIGHT)
+	var other_room := _register_spatial_fixture(index, host, center + Vector3(0.5, 0, 1), GameplaySpatialRegistry3D.KIND_ENEMY, "side")
+	var kinds: Array[String] = [GameplaySpatialRegistry3D.KIND_ENEMY]
+	var rooms: Array[String] = ["main"]
+	var wanted: Array[Node3D] = [left, left_second, right]
+	stale.queue_free()
+	var hits: Array[Node3D] = index.query_radius(center, 2.0, kinds, rooms)
+	var snapshot: Dictionary = index.get_snapshot()
+	if hits != wanted or snapshot["stale_pruned"] != 1 or snapshot["candidate_count"] != 4:
+		failures.append("Sparse radius drifted in wrapped order, 3D distance, filters or stale removal: %s" % str(hits))
+	if index.query_radius(center, 2.0) != [left, left_second, right, other_kind, other_room]:
+		failures.append("Unfiltered radius changed bucket/registration order")
+	# Populate more than 27 distinct buckets to exercise the dense lookup of the same candidates.
+	for i in range(28):
+		_register_spatial_fixture(index, host, center + Vector3((i + 2) * 16.0, 0, 0))
+	if index.query_radius(center, 2.0, kinds, rooms) != wanted:
+		failures.append("Dense radius order differs from sparse order")
+	# A live transform change within the bucket must be seen without an explicit index update.
+	high.position.y = 1.0
+	wanted.append(high)
+	if index.query_radius(center, 2.0, kinds, rooms) != wanted:
+		failures.append("Radius no longer uses the candidate's live position")
+	left.position.x = center.x + 0.25
+	index.update_node(left)
+	if index.query_radius(center, 2.0, kinds, rooms) != [left_second, right, high, left]:
+		failures.append("Cross-bucket movement retained the old registration slot or duplicated the candidate")
+	index.unregister_node(right)
+	if index.query_radius(center, 2.0, kinds, rooms) != [left_second, high, left]:
+		failures.append("Explicit unregistration left the candidate in radius results")
+	index.free()
+	host.queue_free()
+
+
+func _register_spatial_fixture(index: Node, host: Node3D, position: Vector3, kind := GameplaySpatialRegistry3D.KIND_ENEMY, room := "main") -> Node3D:
+	var node := Node3D.new()
+	node.position = position
+	host.add_child(node)
+	index.register_node(node, kind, room)
+	return node
 
 
 func _verify_freed_sun_cache(failures: Array[String]) -> void:

@@ -9,11 +9,11 @@ const _CORE_COLOR := Color(0.92, 0.96, 1.0)
 const _TRAIL_ALPHA := 0.36
 const _LIGHT_ENERGY := 1.2
 const _LIGHT_RANGE := 1.8
-## 引擎侧超距淡出（米，相对当前激活相机）。子弹灯自身范围只有 1.8m：
-## 飞出 55m 后它照亮的地面已是不可分辨的像素，把能量淡到 0 不影响近场观感，
-## 但能省掉远距离子弹的灯光着色。
-const _LIGHT_FADE_BEGIN := 55.0
-const _LIGHT_FADE_LENGTH := 15.0
+## 引擎侧超距淡出（米，相对当前激活相机）与高光收敛，真源在 `GameDesignConfig`。
+## 2026-12-10 前这里是写死的 55 / 15：子弹灯自身范围只有 1.8 m，飞出 55 m 后它照亮的
+## 地面已是不可分辨的像素，留到 70 m 才归零纯属白烧着色；收到 24 / 10 后近场观感不变。
+const _LIGHT_FADE_BEGIN := GameDesignConfig.BULLET_LIGHT_FADE_BEGIN
+const _LIGHT_FADE_LENGTH := GameDesignConfig.BULLET_LIGHT_FADE_LENGTH
 
 # ---- 共享几何（零视觉损失）----
 # 同一 Prefab 的弹体几何对所有实例完全相同，且建模后不再改动 ⇒ 跨实例复用同一份
@@ -85,6 +85,10 @@ var _billboard := false
 var _billboard_icon_scale := GameDesignConfig.ENEMY_BULLET_ICON_SCALE
 var _billboard_round := false
 var _suppress_body_light := false
+## 本发子弹**声明**的灯能量（快照 `light_energy` 读它）。激活时=profile 值，回收时归 0。
+var _light_energy_target := 0.0
+## 是否拿到全局灯预算名额。false = 节点保留但能量归零（`ProjectilePool3D` 每帧按相机距离分配）。
+var _light_budget_active := true
 var _has_configuration := false
 var _icon: BulletBillboardIcon3D
 
@@ -100,10 +104,22 @@ func _ready() -> void:
 		})
 
 
+## 灯的实际点亮状态 = 已激活 ∧ 未被附魔接管 ∧ 拿到预算名额。
+## 三者的优先级：附魔接管（有附魔灯）> 预算名额（性能）> 默认点亮。
 func _apply_light_state() -> void:
-	if _light != null:
-		_light.visible = not _suppress_body_light
-		_light.light_energy = 0.0 if _suppress_body_light else _LIGHT_ENERGY
+	if _light == null:
+		return
+	var lit := _active and not _suppress_body_light and _light_budget_active
+	_light.visible = lit
+	_light.light_energy = _light_energy_target if lit else 0.0
+
+
+## 由 `ProjectilePool3D` 每帧调用：是否让这一发真正开灯。
+func set_light_budget(active: bool) -> void:
+	if _light_budget_active == active:
+		return
+	_light_budget_active = active
+	_apply_light_state()
 
 
 func _build_visual() -> void:
@@ -177,6 +193,10 @@ func _build_visual() -> void:
 	_light.light_energy = _LIGHT_ENERGY
 	_light.omni_range = _LIGHT_RANGE
 	_light.light_color = Color(0.45, 0.88, 1.0)
+	# 零视觉损失收敛③：关掉高光。子弹灯照的是地板与墙面，高光项在那上面几乎不可见，
+	# 但每个被覆盖像素都要跑一遍 GGX。房间灯（`BaseFixtureGlow3D`）早已用 0.15，
+	# 子弹链路此前漏设、吃的是引擎默认 0.5 —— 这是本类唯一的零观感代价项。
+	_light.light_specular = GameDesignConfig.BULLET_LIGHT_SPECULAR
 	# 零视觉损失收敛①：默认 light_cull_mask 是全部 32 层（引擎默认 4294967295，已实测），
 	# 子弹灯实际只需要照亮世界与玩家。收敛到世界+玩家后近场照明与观感完全一致，
 	# 但每物体光照不再把非世界层（全息城等）拉进计算。口径与房间灯/太阳一致。
@@ -224,6 +244,7 @@ func configure(color: Color, size: float = 1.0, context: Dictionary = {}) -> voi
 	_billboard_round = bool(context.get("billboard_round", false))
 	_suppress_body_light = bool(context.get("suppress_body_light", false))
 	_has_configuration = true
+	_light_energy_target = 0.0 if _suppress_body_light else _LIGHT_ENERGY
 	_apply_light_state()
 	_apply_geometry_scale()
 	_apply_billboard_mode()
@@ -252,7 +273,9 @@ func activate(world_position: Vector3, color: Color, size: float, context: Dicti
 	position = Vector3.ZERO
 	_on_activate(world_position, color, size, context)
 	_elapsed = 0.0
-	# 复借复位：重新点亮并恢复拖尾可见。
+	# 复借复位：先把预算名额重置为「点亮」。宁可多亮一帧（池最迟 33 ms 内会按
+	# 相机距离重新分配），也不要让刚出膛的子弹先黑一帧。
+	_light_budget_active = true
 	_apply_light_state()
 	# 弹体 / 图标的可见性由 billboard 模式统一决定，不在这里硬写 `_root.visible = true`
 	# —— 否则敌方子弹会同时露出 3D 棱柱和图标。
@@ -266,6 +289,10 @@ func deactivate() -> void:
 	visible = false
 	process_mode = Node.PROCESS_MODE_DISABLED
 	# 隐藏灯与根；灯能量归零（回收必须归零）。不 emit retired、不 queue_free，随宿主离树释放。
+	# `_light_energy_target` 一并归零 —— 快照 `light_energy` 读的是它，
+	# 验收以「回收后能量必须为 0」为硬约束，留下残值会让复借语义失去判据。
+	_light_energy_target = 0.0
+	_light_budget_active = true
 	if _light != null:
 		_light.light_energy = 0.0
 		_light.visible = false
@@ -312,14 +339,26 @@ func _apply_geometry_scale() -> void:
 
 
 ## 呈现快照：供调用方/测试读取，不写入 res://。
+##
+## `light_energy` 报的是**本发声明的**能量（激活后为正、回收后为 0），与「这一帧有没有
+## 拿到预算名额」解耦 —— 否则单发验收会被全局预算误判成「灯没亮」。
+## 真实写入引擎的值另报在 `light_energy_rendered`，预算状态看 `light_budget_active`。
 func get_presentation_snapshot() -> Dictionary:
 	var light_energy := 0.0
 	var light_range := 0.0
-	var light_visible := false
+	# 声明层可见性（激活且未被附魔接管），不含预算 —— 与 `light_energy` 同口径。
+	var light_visible := _active and not _suppress_body_light
+	var light_energy_rendered := 0.0
+	var light_rendered_visible := false
+	var light_specular := -1.0
+	var light_fade_begin := -1.0
 	if _light != null:
-		light_energy = _light.light_energy
+		light_energy = _light_energy_target
 		light_range = _light.omni_range
-		light_visible = _light.visible
+		light_energy_rendered = _light.light_energy
+		light_rendered_visible = _light.visible
+		light_specular = _light.light_specular
+		light_fade_begin = _light.distance_fade_begin
 	var trail_pos := Vector3.ZERO
 	var trail_behind := false
 	if _trail != null:
@@ -332,6 +371,11 @@ func get_presentation_snapshot() -> Dictionary:
 		"light_energy": light_energy,
 		"light_range": light_range,
 		"light_visible": light_visible,
+		"light_energy_rendered": light_energy_rendered,
+		"light_rendered_visible": light_rendered_visible,
+		"light_specular": light_specular,
+		"light_fade_begin": light_fade_begin,
+		"light_budget_active": _light_budget_active,
 		"suppress_body_light": _suppress_body_light,
 		"light_tint": _light.light_color if _light != null else Color.WHITE,
 		"light_shadows": false,

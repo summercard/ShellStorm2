@@ -13,6 +13,8 @@ func physics_update(delta: float) -> void:
 		_go("dead")
 		return
 	_tick_dash_cooldown(delta)
+	if bool(player.call("tick_seat_hop", delta)):
+		return
 	if bool(player.call("tick_narrative_seat")):
 		return
 	if bool(player.call("tick_narrative_walk", delta)):

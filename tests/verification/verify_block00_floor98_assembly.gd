@@ -26,6 +26,8 @@ extends Node
 ##      99F 基地那套普通交通门组件（E 开 / 走远自动关 / 不带任何条件）；楼梯间门
 ##      原「98F 大循环首门」封印整体停用，即使封印标志被强行置成「已封印」，
 ##      从 98F 侧仍能开门放行、不弹撤退二次确认
+##   N. **房间灯**（业主 2026-12-10）：第三间（走廊）保留顶灯且持续打开、无墙面开关；
+##      第四间（门厅）顶灯与墙面开关整体去掉（节点数为 0，不是「有灯不亮」）
 ##
 ## 期望值来源：摆位源逐房计数、几何常量（GRID_UNIT_M=5、层高 12、门厅锚点）
 ## 与 RoomDoorLane 的门槽推导 —— 装配结果一律不硬编码。
@@ -54,10 +56,18 @@ const TOL := 0.05
 const BLOCK00_LAYOUT_ASSET_ID := "ENV-BATTLE-BLOCK00-ART-LAYOUT-3D"
 const BLOCK00_LAYOUT_VERSION := "v002"
 ## 摆位源组件 ID → 运行时使用的组件包（与 DungeonRoom3D 的映射表同源）。
+## 2026-12-10 起 98F 区块00 改铺走廊三变体地砖（业主指定），原来的战局通用棋盘砖
+## C01/C02 不再出现在本层 —— 两个都登记，是为了让「映射被改回去」时哨兵照样能抓到样本，
+## 而不是空跑。
 const FLOOR_TILE_COMPONENT_IDS: Array[String] = [
 	"ENV-BATTLE-COMMON-FLOOR-TILE-R01-C01",
 	"ENV-BATTLE-COMMON-FLOOR-TILE-R01-C02",
+	"ENV-EXPEDITION-L01-CORRIDOR-FLOOR_TILE_5M_A",
+	"ENV-EXPEDITION-L01-CORRIDOR-FLOOR_TILE_5M_B",
+	"ENV-EXPEDITION-L01-CORRIDOR-FLOOR_TILE_5M_C",
 ]
+## 98F 区块00 实际应使用的套件前缀（业主 2026-12-10 指定）。
+const CORRIDOR_FLOOR_TILE_PREFIX := "ENV-EXPEDITION-L01-CORRIDOR-FLOOR_TILE_5M"
 
 ## 门厅 = 原 98F 入口安全房（15×15 @ planar(27.5, 2.5)），区块00 必须逐值命中。
 const EXPECTED_ENTRY_PLANAR := Vector2(27.5, 2.5)
@@ -259,6 +269,7 @@ func _ready() -> void:
 	_check_lane_conservation(rooms)
 	_check_floor_tile_collision(rooms)
 	_check_south_opening(tower, rooms)
+	_check_room_lighting(rooms)
 	_check_stage_holes(tower, rooms)
 	_check_north_passage(tower)
 	_check_descent_side(tower)
@@ -737,6 +748,51 @@ func _check_south_opening(tower: Node, rooms: Dictionary) -> void:
 	)
 
 
+## N. 房间灯（业主 2026-12-10）：
+##   第三间（走廊 `floor_01_hub`）**保留顶灯且持续打开**，且没有墙面开关；
+##   第四间（门厅 `floor_01_entry`）**顶灯与墙面开关整体去掉** —— 是「连灯都没有」，
+##   不是「有灯不亮」，所以断言 `WastelandLight3D` 节点数为 0，不看 `is_light_enabled()`。
+##
+## 反向对照（改坏会变红）：
+##   · 把 `Block00MasterOfficeLayout3D.ROOM_LIGHT_REMOVED_IDS` 里的 "lobby" 删掉
+##     → 门厅那两条红（顶灯与开关都会照旧建出来）；
+##   · 把 `DungeonRoom3D._build_content()` 的 `authored_room_light_removed` 分支删掉
+##     → 同上（字段透传了但没人消费）；
+##   · 把 corridor 常亮分支删掉 → 「持续打开」那条红（灯会在 detail 建好后停在关闭态）；
+##   · 把 `TowerDescent3D` / `Dungeon3D` 的 `authored_room_light_removed` 透传删掉
+##     → 门厅回归「有灯 + 有开关」，也是红。
+func _check_room_lighting(rooms: Dictionary) -> void:
+	print("\n---- N. 房间灯：第三间常亮 / 第四间无灯无开关 ----")
+	var corridor := rooms.get("floor_01_hub") as DungeonRoom3D
+	var lobby := rooms.get("floor_01_entry") as DungeonRoom3D
+	if not _check(corridor != null and lobby != null, "缺走廊/门厅，无法核对房间灯"):
+		return
+	corridor.ensure_detail_built()
+	var corridor_lights := corridor.find_children("*", "WastelandLight3D", true, false)
+	_check(
+		not corridor_lights.is_empty(),
+		"第三间（走廊）没有房间灯了 —— 业主要求保留它，并持续打开"
+	)
+	var corridor_lit := not corridor_lights.is_empty()
+	for value in corridor_lights:
+		var light := value as WastelandLight3D
+		corridor_lit = corridor_lit and light != null and light.is_light_enabled()
+	_check(corridor_lit, "第三间（走廊）的房间灯没有保持常亮")
+	_check(
+		corridor.find_children("*", "RoomLightSwitch3D", true, false).is_empty(),
+		"第三间（走廊）重新出现了墙面灯开关（该处 2026-10-10 已按业主批准拆除）"
+	)
+	lobby.ensure_detail_built()
+	_check(
+		lobby.find_children("*", "WastelandLight3D", true, false).is_empty(),
+		"第四间（门厅）仍挂着房间灯 —— 业主要求「灯去掉」，不是关灯"
+	)
+	_check(
+		lobby.find_children("*", "RoomLightSwitch3D", true, false).is_empty(),
+		"第四间（门厅）仍挂着墙面灯开关 —— 业主要求「包括灯光开关也去掉」"
+	)
+
+
 func _check_floor_tile_collision(rooms: Dictionary) -> void:
 	print("\n---- F. 地砖内嵌静态碰撞全关（承重归 TowerFloorStage3D）----")
 	var tiles := 0
@@ -769,6 +825,57 @@ func _check_floor_tile_collision(rooms: Dictionary) -> void:
 	_check(live_bodies.is_empty(), "地砖内嵌静态碰撞未关：%s" % str(live_bodies))
 	_check(live_shapes.is_empty(), "地砖内嵌碰撞形状未禁用：%s" % str(live_shapes))
 	print("   样本数 tile=%d 内嵌 StaticBody=%d" % [tiles, bodies])
+	_check_floor_tile_set(rooms)
+
+
+## 98F 区块00 的地砖套件归属（业主 2026-12-10：「98 层地板不要用这套，改成走廊的那一套」）。
+##
+## 为什么单独钉这一条：套件由 `DungeonRoom3D._runtime_floor_tile_component_id()` 的
+## `authored_layout_asset_id` 分支决定，改错了画面只是"换了一种地砖"，**不报错、不崩**，
+## 装配门禁其余 280 项照样全绿。上面 F 段的碰撞断言对两套砖同样成立，也抓不到。
+func _check_floor_tile_set(rooms: Dictionary) -> void:
+	var by_room := {}
+	for room_id_value in rooms.keys():
+		var room_id := str(room_id_value)
+		var room := rooms[room_id] as DungeonRoom3D
+		for value in room.find_children("*", "Node3D", true, false):
+			var tile := value as Node3D
+			if tile == null or not tile.has_meta("walk_plane_snap_y"):
+				continue
+			var component_id := str(tile.get_meta("authored_component_id", ""))
+			if component_id.is_empty():
+				continue
+			if not by_room.has(room_id):
+				by_room[room_id] = {}
+			var counts: Dictionary = by_room[room_id]
+			counts[component_id] = int(counts.get(component_id, 0)) + 1
+	var forbidden: Array[String] = []
+	var seen := 0
+	for room_id in by_room.keys():
+		for component_id in (by_room[room_id] as Dictionary).keys():
+			seen += 1
+			if not str(component_id).begins_with(CORRIDOR_FLOOR_TILE_PREFIX):
+				forbidden.append("%s/%s" % [room_id, component_id])
+	_check(
+		seen > 0, "哨兵：0 种地砖组件（套件归属断言空跑）"
+	)
+	_check(
+		forbidden.is_empty(),
+		"98F 区块00 必须全部用走廊套件 %s*，但仍混入：%s" % [
+			CORRIDOR_FLOOR_TILE_PREFIX, str(forbidden)
+		]
+	)
+	# 三变体都要出现：只出现 A/B 说明 parity 退化成了 % 2。
+	var variants := {}
+	for room_id in by_room.keys():
+		for component_id in (by_room[room_id] as Dictionary).keys():
+			variants[str(component_id)] = true
+	for suffix in ["_A", "_B", "_C"]:
+		_check(
+			variants.has(CORRIDOR_FLOOR_TILE_PREFIX + suffix),
+			"走廊套件缺变体 %s（parity 轮换退化成 2 分频？）" % suffix
+		)
+	print("   地砖套件：%d 种 %s" % [variants.size(), str(variants.keys())])
 
 
 func _check_stage_holes(tower: TowerDescent3D, rooms: Dictionary) -> void:

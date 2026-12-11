@@ -184,7 +184,9 @@ def rules_panel(room, context=None):
         parts = room_parts(room)
         if not room["trigger"]:
             out.append("无踩点触发盒 / 无限时截止")
-        if context["scene_flags"]["require_entry_reachable_spawns"]:
+        if e.get("authored_box_direct"):
+            out.append("原手摆盒内直接布点；无实时落点检测，不跨盒补点")
+        elif context["scene_flags"]["require_entry_reachable_spawns"]:
             out.append("实际入门连通走面复核；合法落点不足时按运行规则补点或拒绝")
         if any(p.get("crt_start_powered") for p in parts):
             out.append("CRT 初始通电 active → idle")
@@ -314,7 +316,7 @@ def render_page(summary, capture, image_urls):
         flags = context["scene_flags"]
         intro = (f"远征00当前主路 {len(rooms)} 房的正式刷怪设计附件。采用00独立的编成与怪物属性，"
                  "正式静态美术由01共享。图面使用 L2 作者帧，不是整层实际旋转后的游戏实况。"
-                 f"新局固定种子 {flags['run_seed_override']}；实际落点以游戏连通走面和安全校验为准。")
+                 f"新局固定种子 {flags['run_seed_override']}；标记直刷的手摆盒直接使用盒内落点，踩点倒计时仍走安全校验。")
         metric_pairs = [("主路房间", len(rooms)), ("普通刷怪盒", total_boxes),
                         ("普通房预置总数", atlas.bounds_text(atlas.total_bounds(whole))),
                         ("一次预置房", len(ordinary))]

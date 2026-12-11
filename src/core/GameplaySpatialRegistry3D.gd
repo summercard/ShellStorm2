@@ -10,6 +10,7 @@ const KIND_ENEMY := "enemy"
 const KIND_LOCAL_LIGHT := "local_light"
 const KIND_SUN := "sun"
 const KIND_CONNECTOR := "connector"
+const EMPTY_BUCKET := {}
 
 var _records: Dictionary = {}
 var _buckets: Dictionary = {}
@@ -75,29 +76,27 @@ func query_radius(
 ) -> Array[Node3D]:
 	_query_count += 1
 	var result: Array[Node3D] = []
-	var seen: Dictionary = {}
-	# 桶坐标半径恰好覆盖查询半径即可：相邻桶心相距 BUCKET_SIZE_M，所以
-	# ceili(radius / BUCKET_SIZE_M) 个桶就够（半径 3m ⇒ 1 个桶 ⇒ 3×3×3）。
-	# 原来的 `+1` 会让 3m 的查询去扫 5×5×3 = 75 个桶，多扫的 48 个桶永远是空的。
+	# 半径 3m ⇒ 1 个桶偏移 ⇒ 至多 3×3×3 个桶。
 	var bucket_radius := maxi(1, ceili(maxf(0.0, radius) / BUCKET_SIZE_M))
 	var center := _bucket_coords(world_position)
 	var radius_squared := radius * radius
 	var width := bucket_radius * 2 + 1
 	# 小于半个打包周期时，每个桶只有一个偏移；按原 floor/x/z 顺序处理稀疏桶。
-	# 大半径保留原枚举，不能把 hash alias 或重复访问改成无界空间语义。
 	if bucket_radius < BUCKET_KEY_OFFSET and _buckets.size() <= 3 * width * width:
 		for ranked_key in _sparse_radius_bucket_keys(center, bucket_radius):
 			var key := ranked_key & 0x3FFFFFFF
-			var ids := _buckets.get(key, {}) as Dictionary
-			_query_radius_bucket(ids, world_position, radius_squared, kinds, room_ids, seen, result)
+			_query_radius_bucket(_buckets.get(key, EMPTY_BUCKET), world_position, radius_squared, kinds, room_ids, result)
 		return result
+	# 每个实例只有一个桶。大半径超过整个打包周期时只访问各桶的第一次出现，
+	# 等价于逐实例去重，但常规小半径查询不必再分配和填充 seen 字典。
+	var end_offset := -bucket_radius + mini(width, BUCKET_KEY_MASK + 1)
 	for floor_offset in range(-1, 2):
-		for x_offset in range(-bucket_radius, bucket_radius + 1):
-			for z_offset in range(-bucket_radius, bucket_radius + 1):
+		for x_offset in range(-bucket_radius, end_offset):
+			for z_offset in range(-bucket_radius, end_offset):
 				var key := _coords_key(center + Vector3i(x_offset, floor_offset, z_offset))
-				var ids := _buckets.get(key, {}) as Dictionary
+				var ids := _buckets.get(key, EMPTY_BUCKET) as Dictionary
 				if not ids.is_empty():
-					_query_radius_bucket(ids, world_position, radius_squared, kinds, room_ids, seen, result)
+					_query_radius_bucket(ids, world_position, radius_squared, kinds, room_ids, result)
 	return result
 
 
@@ -128,26 +127,24 @@ func _query_radius_bucket(
 	radius_squared: float,
 	kinds: Array[String],
 	room_ids: Array[String],
-	seen: Dictionary,
 	result: Array[Node3D]
 ) -> void:
-	# _resolve 会从共享桶删除失效项；快照保留原顺序，避免迭代中删除漏掉有效项。
+	# 清理失效记录时会改桶；按原登记顺序迭代键快照。
+	var candidates := 0
 	for instance_id_value in ids.keys():
 		var instance_id := int(instance_id_value)
-		if seen.has(instance_id):
-			continue
-		seen[instance_id] = true
-		var node := _resolve(instance_id)
+		var record := _records.get(instance_id, EMPTY_BUCKET) as Dictionary
+		var node := _resolve_record(instance_id, record)
 		if node == null:
 			continue
-		var record := _records.get(instance_id, {}) as Dictionary
-		if not kinds.is_empty() and not kinds.has(record.get("kind", "")):
+		if not kinds.is_empty() and not kinds.has(record["kind"]):
 			continue
-		if not room_ids.is_empty() and not room_ids.has(record.get("room_id", "")):
+		if not room_ids.is_empty() and not room_ids.has(record["room_id"]):
 			continue
-		_candidate_count += 1
+		candidates += 1
 		if _spatial_position(node).distance_squared_to(world_position) <= radius_squared:
 			result.append(node)
+	_candidate_count += candidates
 
 
 func query_kind(kind: String) -> Array[Node3D]:
@@ -210,7 +207,10 @@ func get_snapshot() -> Dictionary:
 
 
 func _resolve(instance_id: int) -> Node3D:
-	var record := _records.get(instance_id, {}) as Dictionary
+	return _resolve_record(instance_id, _records.get(instance_id, EMPTY_BUCKET))
+
+
+func _resolve_record(instance_id: int, record: Dictionary) -> Node3D:
 	if record.is_empty():
 		return null
 	var reference := record.get("ref") as WeakRef

@@ -8,9 +8,6 @@
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/access_console_a/access_console_a_root_top3d.tscn" id="6_gipjy"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/access_console_b/access_console_b_root_top3d.tscn" id="7_1g25x"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/crate/crate_root_top3d.tscn" id="8_kbpbt"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/hanging_cable_a/hanging_cable_a_root_top3d.tscn" id="9_ttmjn"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/hanging_cable_c/hanging_cable_c_root_top3d.tscn" id="10_i7y42"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/hanging_cable_e/hanging_cable_e_root_top3d.tscn" id="11_ga8ad"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/high_pipe_a/high_pipe_a_root_top3d.tscn" id="12_m0tq5"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/high_pipe_b/high_pipe_b_root_top3d.tscn" id="13_q68yn"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/high_pipe_c/high_pipe_c_root_top3d.tscn" id="14_gdll1"]
@@ -19,7 +16,7 @@
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/server_gallery/server_gallery_root_top3d.tscn" id="17_wlnyq"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/server_rack/server_rack_root_top3d.tscn" id="18_5qn61"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/service_cart_a/service_cart_a_root_top3d.tscn" id="19_oa74a"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/service_cart_b/service_cart_b_root_top3d.tscn" id="20_h1gxa"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/service_cart_a/service_cart_a_root_top3d.tscn" id="20_h1gxa"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/wall_label/wall_label_root_top3d.tscn" id="21_xiw1s"]
 
 [node name="ExpeditionRoomStaticLayout" type="Node3D" unique_id=764548117]
@@ -1579,66 +1576,6 @@ metadata/runtime_instantiation = "per_instance_prefab"
 metadata/authored_component_id = "ENV-EXPEDITION-L01-CORRIDOR-CRATE"
 metadata/authored_slot_role = "room_type_component"
 
-[node name="ROOM04_U_DECOR_03_HANGING_CABLE_A" type="Node3D" parent="." unique_id=1636770648 instance=ExtResource("9_ttmjn")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, 10)
-metadata/asset_id = "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_A"
-metadata/asset_version = "v012"
-metadata/room_type = "L_CORRIDOR"
-metadata/component_slug = "hanging_cable_a"
-metadata/display_name_zh = "hanging_cable_a"
-metadata/source_blend = "res://assets/art/environments/tower_zones/expedition/source/common_components/v012/component_packages/hanging_cable_a/hanging_cable_a.blend"
-metadata/origin_contract = "bottom_center"
-metadata/front_axis_blender = "+Y"
-metadata/up_axis = "+Y"
-metadata/bounds_size_m = Vector3(0.7848, 3.75, 0.8146)
-metadata/slot_role = "room_type_component"
-metadata/collision_owner = "none"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/runtime_instantiation = "per_instance_prefab"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_A"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="ROOM04_U_DECOR_04_HANGING_CABLE_C" type="Node3D" parent="." unique_id=416155100 instance=ExtResource("10_i7y42")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, -10)
-metadata/asset_id = "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_C"
-metadata/asset_version = "v012"
-metadata/room_type = "L_CORRIDOR"
-metadata/component_slug = "hanging_cable_c"
-metadata/display_name_zh = "hanging_cable_c"
-metadata/source_blend = "res://assets/art/environments/tower_zones/expedition/source/common_components/v012/component_packages/hanging_cable_c/hanging_cable_c.blend"
-metadata/origin_contract = "bottom_center"
-metadata/front_axis_blender = "+Y"
-metadata/up_axis = "+Y"
-metadata/bounds_size_m = Vector3(0.764, 4.18, 0.73)
-metadata/slot_role = "room_type_component"
-metadata/collision_owner = "none"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/runtime_instantiation = "per_instance_prefab"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_C"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="ROOM04_U_DECOR_05_HANGING_CABLE_E" type="Node3D" parent="." unique_id=1742838915 instance=ExtResource("11_ga8ad")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, 0)
-metadata/asset_id = "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_E"
-metadata/asset_version = "v012"
-metadata/room_type = "L_CORRIDOR"
-metadata/component_slug = "hanging_cable_e"
-metadata/display_name_zh = "hanging_cable_e"
-metadata/source_blend = "res://assets/art/environments/tower_zones/expedition/source/common_components/v012/component_packages/hanging_cable_e/hanging_cable_e.blend"
-metadata/origin_contract = "bottom_center"
-metadata/front_axis_blender = "+Y"
-metadata/up_axis = "+Y"
-metadata/bounds_size_m = Vector3(1.1, 2.3987, 1.58)
-metadata/slot_role = "room_type_component"
-metadata/collision_owner = "none"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/runtime_instantiation = "per_instance_prefab"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_E"
-metadata/authored_slot_role = "room_type_component"
-
 [node name="ROOM04_U_DECOR_06_HIGH_PIPE_A" type="Node3D" parent="." unique_id=349062736 instance=ExtResource("12_m0tq5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0, 10)
 metadata/asset_id = "ENV-EXPEDITION-L01-CORRIDOR-HIGH_PIPE_A"
@@ -1820,23 +1757,23 @@ metadata/authored_component_id = "ENV-EXPEDITION-L01-CORRIDOR-SERVICE_CART_A"
 metadata/authored_slot_role = "room_type_component"
 
 [node name="ROOM04_U_DECOR_15_SERVICE_CART_B" type="Node3D" parent="." unique_id=1164080587 instance=ExtResource("20_h1gxa")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 0, -10)
-metadata/asset_id = "ENV-EXPEDITION-L01-CORRIDOR-SERVICE_CART_B"
-metadata/asset_version = "v012"
+transform = Transform3D(-0, 1, 0, -1, 0, 0, -0, 0, 1, -14.5, 0, -10)
+metadata/asset_id = "ENV-EXPEDITION-L01-CORRIDOR-SERVICE_CART_A"
+metadata/asset_version = "atlas4_v002"
 metadata/room_type = "L_CORRIDOR"
-metadata/component_slug = "service_cart_b"
-metadata/display_name_zh = "service_cart_b"
-metadata/source_blend = "res://assets/art/environments/tower_zones/expedition/source/common_components/v012/component_packages/service_cart_b/service_cart_b.blend"
+metadata/component_slug = "service_cart_a"
+metadata/display_name_zh = "service_cart_a"
+metadata/source_blend = "res://assets/art/environments/tower_zones/expedition/source/common_components/v012/component_packages/service_cart_a/service_cart_a.blend"
 metadata/origin_contract = "bottom_center"
 metadata/front_axis_blender = "+Y"
 metadata/up_axis = "+Y"
-metadata/bounds_size_m = Vector3(1.1825, 1.69, 1.57)
+metadata/bounds_size_m = Vector3(1.57, 1.69, 1.1825)
 metadata/slot_role = "room_type_component"
 metadata/collision_owner = "self"
 metadata/collision_policy = "safe_box_proxy"
 metadata/collision_shape_count = 1
 metadata/runtime_instantiation = "per_instance_prefab"
-metadata/authored_component_id = "ENV-EXPEDITION-L01-CORRIDOR-SERVICE_CART_B"
+metadata/authored_component_id = "ENV-EXPEDITION-L01-CORRIDOR-SERVICE_CART_A"
 metadata/authored_slot_role = "room_type_component"
 
 [node name="ROOM04_U_DECOR_16_WALL_LABEL" type="Node3D" parent="." unique_id=1700831499 instance=ExtResource("21_xiw1s")]

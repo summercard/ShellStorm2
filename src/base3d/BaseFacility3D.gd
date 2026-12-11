@@ -58,6 +58,10 @@ var _player_in_range := false
 var _available := true
 var _snapshot: Dictionary = {}
 var _base_size_applied := false
+## 当前是否被交互系统聚焦（`set_interaction_focus` 写入）。
+## 与 `_player_in_range` 分开存：可见性还要看"有没有字"，
+## 三者在 `_apply_prompt_visibility()` 里统一判定。
+var _prompt_focused := false
 
 
 func configure_front_interaction_toward(world_target: Vector3) -> bool:
@@ -229,13 +233,15 @@ func get_interaction_candidate(_player: Player3D) -> Dictionary:
 		"interaction_id": "base_facility:%s" % facility_id,
 		"position": global_position,
 		"priority": 60,
-		"prompt": prompt_label.text if prompt_label != null else "[E] 使用 %s" % display_name,
+		# 不可用设施这里恒为空串（头顶不写锁定原因，见 `apply_snapshot`）；
+		# 原因本身仍可从 `get_snapshot()["availability_reason"]` 读到。
+		"prompt": prompt_label.text if prompt_label != null else "",
 	}
 
 
 func set_interaction_focus(_candidate: Dictionary, focused: bool) -> void:
-	if prompt_label != null:
-		prompt_label.visible = focused and _player_in_range
+	_prompt_focused = focused
+	_apply_prompt_visibility()
 
 
 func perform_interaction(_player: Player3D, _candidate: Dictionary) -> bool:
@@ -258,7 +264,7 @@ func _on_body_exited(body: Node3D) -> void:
 	if not body.is_in_group("player_3d"):
 		return
 	_player_in_range = false
-	prompt_label.visible = false
+	_apply_prompt_visibility()
 
 
 func _apply_material(mesh_instance: MeshInstance3D, color: Color, metallic: float, roughness: float, emission := false) -> void:
@@ -317,8 +323,34 @@ func apply_snapshot(snapshot: Dictionary) -> void:
 		FacilityCatalog.ACTION_INFO: verb = "查看"
 	if _available:
 		prompt_label.text = "[E] %s %s" % [verb, display_name]
+		_apply_prompt_visibility()
+	elif bool(snapshot.get("prompt_suppressed", false)):
+		# 2026-12-10 业主指令：**进度未达成的锁定原因不上世界空间提示牌**。
+		# 此前这里把 `availability_reason`（「远征情报室已锁定 · 击败首个Boss后开启」）
+		# 直接铺在 51 号全息平台正上方，正对镜头、横穿画面中央；业主截图圈掉并
+		# 要求「这个提示去掉，不用这个字」。
+		# 原因**仍留在 `_snapshot["availability_reason"]`**：离线验收、探针和将来
+		# 任何正式 UI 都能读，只是不再由世界空间的 Label3D 承担。
+		# 断电「请启动100层天台发电机」这类运行态原因不置 `prompt_suppressed`，
+		# 照旧上屏 —— 玩家需要知道为什么点不开。
+		prompt_label.text = ""
+		_apply_prompt_visibility()
 	else:
 		prompt_label.text = str(snapshot.get("availability_reason", "设施不可用"))
+		_apply_prompt_visibility()
+
+
+## 提示牌的可见性只由「聚焦 + 在范围内 + 有字」三者决定。
+## 抽出来是为了让 `apply_snapshot()` 也能立即生效：文字被清空时，
+## 如果只在 `set_interaction_focus()` 里判空，玩家站着不动的那一帧会留着空牌子。
+func _apply_prompt_visibility() -> void:
+	if prompt_label == null:
+		return
+	prompt_label.visible = (
+		_prompt_focused
+		and _player_in_range
+		and not prompt_label.text.is_empty()
+	)
 
 
 func get_snapshot() -> Dictionary:

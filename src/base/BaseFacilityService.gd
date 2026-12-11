@@ -51,6 +51,9 @@ static func get_snapshot(facility_id: String, data: BaseData) -> Dictionary:
 	snapshot["availability_reason"] = ""
 	snapshot["level"] = level
 	snapshot["attention"] = false
+	# 世界空间提示牌的屏蔽开关，缺省 false。语义见 `mission_operations` 分支与
+	# `BaseFacility3D.apply_snapshot()`：只有"进度未达成"这类长期状态才置位。
+	snapshot["prompt_suppressed"] = false
 
 	match facility_id:
 		"mission_operations":
@@ -58,6 +61,12 @@ static func get_snapshot(facility_id: String, data: BaseData) -> Dictionary:
 			if not is_mission_operations_unlocked(data):
 				snapshot["available"] = false
 				snapshot["availability_reason"] = "远征情报室已锁定 · 击败首个Boss后开启"
+				# 2026-12-10 业主指令：这条锁定原因**不上世界空间提示牌**。
+				# 原文案压在中央全息平台正上方、横穿画面中央（业主截了图）。
+				# 用结构化字段而不是让渲染层按字符串匹配：原因文字将来可以随便改，
+				# 屏蔽语义不会跟着失效。仅"进度未达成"这类长期状态置位；
+				# 断电/存档未就绪这类运行态提示仍然照常上屏（见下方总电源分支）。
+				snapshot["prompt_suppressed"] = true
 				snapshot["summary"] = "尚未完成首次首领挑战"
 				snapshot["attention"] = true
 		"training_range":
@@ -107,6 +116,8 @@ static func get_snapshot(facility_id: String, data: BaseData) -> Dictionary:
 	if facility_id in ["mission_operations", "weapon_workshop", "weapon_forge", "monster_archive", "base_vending", "base_recovery"] and not data.base_generator_enabled:
 		snapshot["available"] = false
 		snapshot["availability_reason"] = "基地断电，请启动100层天台发电机"
+		# 断电优先于"进度未达成"：这是玩家当场能处理的问题，必须提示。
+		snapshot["prompt_suppressed"] = false
 		snapshot["summary"] = "总电源已关闭"
 		snapshot["attention"] = true
 	return snapshot

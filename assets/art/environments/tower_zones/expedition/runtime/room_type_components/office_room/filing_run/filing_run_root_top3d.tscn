@@ -12,10 +12,12 @@ size = Vector3(0.765, 2.832, 4.53)
 size = Vector3(0.765, 2.832, 4.53)
 
 [node name="RoomTypeComponentFilingRun" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-OFFICE-FILING_RUN"
-metadata/asset_version = "v029"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "da699c6d612740494aac259f690fa3a1b95c226bdc74553cee028456fcb52cfe"
 metadata/optimized_path = "art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/filing_run/export/v029/filing_run_optimized_v029.blend"
-metadata/glb_sha256 = "7e2bf0e53f510f8b189506a1e6f046c0ba373bda5402ecc28dbf77968cd7c9bc"
+metadata/glb_sha256 = "4304a6470d5ab2f29ac745f8c3dab7a73b45425147673c51a93524eb5f5a4f87"
 metadata/room_type = "OFFICE_ROOM"
 metadata/component_slug = "filing_run"
 metadata/display_name_zh = "档案柜带"

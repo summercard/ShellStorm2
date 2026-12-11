@@ -8,8 +8,11 @@
 size = Vector3(1.41, 1.99, 4.4)
 
 [node name="RoomTypeComponentWorkbenchB" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-DB-WORKBENCH_B"
-metadata/asset_version = "v014"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "5cf362c1b8eed2e4ce54739fc1f73386e4a67371437405d4889f33f36956b4d0"
+metadata/glb_sha256 = "2d4874b37425d6505e8489e32e6a27503ac6c195c49b334456fa2cfe73e07f99"
 metadata/room_type = "DB_ROOM"
 metadata/component_slug = "workbench_b"
 metadata/display_name_zh = "workbench_b"

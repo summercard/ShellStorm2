@@ -1,0 +1,14 @@
+{
+  "narrative_id": "nar_main_003_1_east_door",
+  "schema_version": 1,
+  "priority": 28,
+  "trigger": {"kind": "manual"},
+  "duration": 1.9,
+  "presentation": { "dialogue": { "mode": "A" } },
+  "cues": [
+    {"at": 0.0, "do": "player.lock_input", "locked": true},
+    {"at": 0.0, "do": "story.prologue.east_door_light", "on": true},
+    {"at": 0.45, "do": "story.prologue.east_door_open", "duration": 1.0},
+    {"at": 1.9, "do": "flow.end"}
+  ]
+}

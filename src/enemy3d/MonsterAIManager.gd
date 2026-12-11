@@ -120,8 +120,14 @@ func update_enemy_spatial(enemy: Node3D) -> void:
 
 
 func evaluate_enemy(enemy: CharacterBody3D, force := false) -> Dictionary:
+	return evaluate_enemy_read_only(enemy, force).duplicate(true)
+
+
+## Physics consumers read the manager-owned, flat decision without copying it.
+## Public snapshots and decision_changed still return isolated copies.
+func evaluate_enemy_read_only(enemy: CharacterBody3D, force := false) -> Dictionary:
 	if enemy == null or not is_instance_valid(enemy):
-		return _empty_decision()
+		return _empty_read_only_decision()
 	var instance_id := enemy.get_instance_id()
 	if not _records.has(instance_id):
 		register_enemy(enemy)
@@ -134,14 +140,14 @@ func evaluate_enemy(enemy: CharacterBody3D, force := false) -> Dictionary:
 		force = true
 	if not force and now < int(record.get("next_update_msec", 0)):
 		_cache_hit_count += 1
-		return (record.get("decision", _empty_decision()) as Dictionary).duplicate(true)
+		return record["decision"] as Dictionary
 	# 统一限制每个16ms窗口的重感知数量；超额对象顺延到下一帧，
 	# 受击/灯光等 force 刷新仍保持即时，不牺牲玩法响应。
 	if not force and _current_tick_update_count(now) >= MAX_EVALUATIONS_PER_TICK:
 		record["next_update_msec"] = now + 1
 		_records[instance_id] = record
 		_cache_hit_count += 1
-		return (record.get("decision", _empty_decision()) as Dictionary).duplicate(true)
+		return record["decision"] as Dictionary
 	_track_update_budget(now)
 	_evaluation_count += 1
 	record["next_update_msec"] = now + UPDATE_INTERVAL_MSEC
@@ -154,11 +160,12 @@ func evaluate_enemy(enemy: CharacterBody3D, force := false) -> Dictionary:
 	decision["decision_sequence"] = int(record.get("decision_sequence", 0)) + 1
 	decision["decision_age"] = 0.0
 	record["decision_sequence"] = int(decision["decision_sequence"])
+	decision.make_read_only()
 	record["decision"] = decision
 	_records[instance_id] = record
 	if str(previous.get("awareness", "")) != str(decision.get("awareness", "")):
 		decision_changed.emit(instance_id, decision.duplicate(true))
-	return decision.duplicate(true)
+	return decision
 
 
 func force_refresh_enemy(enemy: CharacterBody3D) -> Dictionary:
@@ -719,6 +726,9 @@ func _target_is_legal(enemy: CharacterBody3D, target: Node3D, require_room := fa
 	var enemy_target := target.is_in_group("enemy_3d")
 	if not player_target and not enemy_target:
 		return false
+	# 相位迷雾期间普通敌人无法把玩家选作目标；物理碰撞和伤害结算不受影响。
+	if player_target and target.has_method("is_untargetable_for_enemies") and bool(target.call("is_untargetable_for_enemies")):
+		return false
 	if enemy_target and not _is_arms_taker(enemy):
 		return false
 	if enemy_target and target == enemy:
@@ -792,7 +802,7 @@ func clear_extended_pursuit(enemy: Node3D) -> void:
 	if int(record.get("pursuit_target_instance_id", 0)) <= 0:
 		return
 	_clear_pursuit_record(record)
-	record["decision"] = _empty_decision()
+	record["decision"] = _empty_read_only_decision()
 
 
 func _confirm_combat_contact(source: CharacterBody3D, record: Dictionary, target: Node3D, now: int, legacy_alert: bool) -> void:
@@ -1068,7 +1078,7 @@ func _new_record(enemy: Node3D) -> Dictionary:
 		"floor_index": int(round(-enemy.global_position.y / TOWER_GEOMETRY.FLOOR_HEIGHT_M)),
 		"stimuli": [],
 		"decision_sequence": 0,
-		"decision": _empty_decision(),
+		"decision": _empty_read_only_decision(),
 	}
 
 
@@ -1103,6 +1113,12 @@ func _decision(
 		"threat_score": threat_score,
 		"decision_age": 0.0,
 	}
+
+
+func _empty_read_only_decision() -> Dictionary:
+	var decision := _empty_decision()
+	decision.make_read_only()
+	return decision
 
 
 func _empty_decision() -> Dictionary:

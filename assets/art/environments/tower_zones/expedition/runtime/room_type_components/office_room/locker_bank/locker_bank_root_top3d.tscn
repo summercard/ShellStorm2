@@ -8,8 +8,11 @@
 size = Vector3(2.1, 2.56, 0.81)
 
 [node name="RoomTypeComponentLockerBank" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-OFFICE-LOCKER_BANK"
-metadata/asset_version = "v009"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "445d2fd4e4efe2c9153cd4b6fea81e1f3858dd01e07836a0c8f8163f5de69458"
+metadata/glb_sha256 = "7a81131cfd98f072e14302a97b009b588c7a65119b64a58dfa3dd99ce4812c3c"
 metadata/room_type = "OFFICE_ROOM"
 metadata/component_slug = "locker_bank"
 metadata/display_name_zh = "储物柜组"

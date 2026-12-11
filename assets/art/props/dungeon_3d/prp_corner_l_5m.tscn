@@ -20,9 +20,7 @@
 ;   +X 与 -Z 伸出。DungeonRoom3D._spawn_room_corner() 直接把模块摆到房间角点再
 ;   按 NW/NE/SW/SE 旋转，所以把模型重新居中会让所有房间的角错位。
 ;   （统一契约门禁为此新增识别 bottom_corner，见 verify_tower_module_prefabs.gd。）
-; preserve_authored_palette：禁止运行时用塔楼暖色 A/B 主题材质覆盖，保留美术自带的
-;   共享色盘 PaletteUV（01/02/04 三个角色，由
-;   tools/asset_pipeline/scene_facility_shared_palette_post_import.gd 绑定）。
+; preserve_authored_palette 是历史覆盖开关：保留 GLB 的外链 PBR 材质，禁止暖色主题覆盖。
 ;   （DungeonRoom3D._apply_module_material_variant() 见到本标记即 return；
 ;   直墙早已如此，本次让 L 角与直墙口径一致。）
 ; 碰撞留本 Prefab：两条墙臂各自一个 StaticBody3D，节点名 WallCollisionLong /
@@ -40,7 +38,11 @@ size = Vector3(0.3, 12, 5)
 
 [node name="PrpTowerCornerL5m" type="Node3D"]
 metadata/asset_id = "ENV-TOWER-CORNER-L-5M"
-metadata/asset_version = "v001"
+metadata/asset_version = "v002"
+metadata/material_pipeline = "pbr_texture_maps"
+metadata/glb_sha256 = "934e772d79416d04316c8ea5a95a3aa3a31740ed29d28d7b978b74377f406bf2"
+metadata/source_manifest = "res://art_source/environments/tower_descent_3d/source/wall_pbr/v001/asset_manifest_corner.json"
+metadata/source_blend = "res://art_source/environments/tower_descent_3d/source/wall_pbr/v001/env_tower_wall_armor_source_v001.blend"
 metadata/source_glb = "res://assets/art/environments/tower_descent_3d/components/env_tower_corner_l_5m_top3d.glb"
 metadata/grid_unit_m = 5.0
 metadata/logical_height_m = 12.0

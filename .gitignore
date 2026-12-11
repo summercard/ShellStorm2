@@ -25,6 +25,10 @@
 !assets/art/props/base_world_3d/components/**/*.glb.import
 !assets/art/items_weapons/props/**/components/*.glb.import
 !assets/art/environments/tower_zones/battle/components/**/*.glb.import
+!assets/art/environments/tower_zones/battle/components/entry_safe_room/textures/*.png.import
+!assets/art/environments/tower_zones/battle/components/common_components/floor_tile_5m/textures/tex_env_battle_floor_tile_5m_r01_*.png.import
+!assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_*.png.import
+!assets/art/environments/tower_descent_3d/components/textures/wall_armor/tex_env_tower_wall_armor_*.png.import
 !assets/art/environments/tower_zones/expedition/components/**/*.glb.import
 !assets/art/environments/open_world/components/**/*.glb.import
 !assets/art/environments/tower_zones/rooftop/components/*.glb.import

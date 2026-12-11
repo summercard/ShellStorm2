@@ -696,12 +696,19 @@ func _ready() -> void:
 		"只进入98层安全屋就提前提交了随机房间布局",
 		failures
 	)
+	# 98F 第四间门厅（安全区）按业主 2026-12-10 的要求**整房去掉房间灯与墙面开关**，
+	# 只保留第三间走廊的常亮灯。所以这里断的不再是「顶灯自动点亮」，而是
+	# 「安全区属性仍在 + 顶灯与开关都不存在」—— 反过来还能挡住「灯被谁加回来」。
+	# ⚠️ 本场景在到达门迁到 `verify_arrival_gate_floor_bundle_flow` 后会在断言前
+	# 打印 `TOWER_DESCENT_FLOW_MIGRATED` 并退出，这段当前不执行；保留是为了将来
+	# 重新启用这条旧链路时不会再出现「要求门厅亮灯」的反口径。
 	var entry_light := entry98.find_child("RoomCeilingLight", true, false) as WastelandLight3D
+	var entry_switch := entry98.find_child("RoomLightSwitch3D", true, false) as Node
 	_expect(
 		not tower.player.combat_enabled
-		and entry_light != null
-		and entry_light.is_light_enabled(),
-		"98层楼梯入口大厅没有保持安全区或自动点亮顶灯",
+		and entry_light == null
+		and entry_switch == null,
+		"98层楼梯入口大厅没有保持安全区，或门厅重新出现了顶灯/墙面开关",
 		failures
 	)
 	# 安全房曾有两件程序生成的地面标线：StairLobbyRouteGuide ×1（房间正中）与

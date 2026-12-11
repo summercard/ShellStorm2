@@ -8,8 +8,11 @@
 size = Vector3(5.8, 1.67, 2.44)
 
 [node name="RoomTypeComponentWorkCluster" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-OFFICE-WORK_CLUSTER"
-metadata/asset_version = "v009"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "e264a8ca8cb3f90271922fbac8c0b50531c7a4f8a2b243646f21bd504d91026c"
+metadata/glb_sha256 = "a959860d3a963434e64a6342872516fd2efd86ab5366b5cd8fa25b369da3a700"
 metadata/room_type = "OFFICE_ROOM"
 metadata/component_slug = "work_cluster"
 metadata/display_name_zh = "工位"

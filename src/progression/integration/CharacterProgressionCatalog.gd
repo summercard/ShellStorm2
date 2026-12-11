@@ -4,7 +4,7 @@ const CATALOG := preload("res://src/progression/domain/ProgressionCatalog.gd")
 const CONTENT := "res://data/progression/character_catalog.json"
 const MODIFIERS := [
 	"max_hp", "load_relief", "incoming_guard", "move", "light_drain",
-	"light_capacity", "repeat_recoil", "healing", "landing",
+	"light_capacity", "repeat_recoil", "healing", "landing", "reload_rate",
 ]
 const TRIGGERS := [
 	"low_hp_move", "light_start", "dash_cycle", "front_guard", "reverse_move",
@@ -14,10 +14,6 @@ const TRIGGERS := [
 	"patrol_drain", "critical_drain", "repeat_guard", "entry_guard", "dash_turn",
 	"battery_forecast", "dim_stabilizer", "battery_inspect", "recovery_move", "dash_guard",
 ]
-const CHARACTER_SKILL_IDS := [
-	"special_emergency_screen", "special_cryo_pulse", "special_scan_beacon",
-]
-
 static var _catalog: CATALOG
 static var _attempted := false
 
@@ -34,13 +30,27 @@ static func read() -> CATALOG:
 			}
 	# Skill execution stays with its own catalog/controller. Register only the
 	# character abilities that actually have an installed action implementation.
-	var skill_ids: Array[String] = CHARACTER_SKILL_IDS.duplicate()
+	var skill_ids: Array[String] = []
+	for value: Dictionary in SpecialItemCatalog.definitions():
+		var known_id := str(value.get("id", ""))
+		if not known_id.is_empty() and known_id not in skill_ids:
+			skill_ids.append(known_id)
 	for value: Dictionary in SpecialItemCatalog.design_definitions():
-		var skill_id := str(value.get("id", ""))
-		if not skill_id.is_empty() and skill_id not in skill_ids:
-			skill_ids.append(skill_id)
+		var design_id := str(value.get("id", ""))
+		if not design_id.is_empty() and design_id not in skill_ids:
+			skill_ids.append(design_id)
 	capabilities["special_skill_unlock"] = {"kind": "skill", "scopes": ["character"],
 		"params": {"skill_id": {"ids": skill_ids}}}
+	# 技能额度与效能是真实节点：数值由 ProgressionService.get_skill_tuning 汇总，
+	# 控制器据此换算本次行动的可用次数和持续时间。
+	capabilities["special_skill_uses"] = {"kind": "skill", "scopes": ["character"],
+		"params": {"skill_id": {"ids": skill_ids}, "amount": {"min": 1, "max": 2, "integer": true}}}
+	capabilities["special_skill_duration"] = {"kind": "skill", "scopes": ["character"],
+		"params": {"skill_id": {"ids": skill_ids}, "amount": {"min": 0.1, "max": 5}}}
+	capabilities["planned_skill_mastery"] = {"kind": "skill", "scopes": ["character"],
+		"params": {"skill_id": {"ids": skill_ids}, "amount": {"min": 0.1, "max": 20}}}
+	capabilities["planned_skill_evolution"] = {"kind": "skill", "scopes": ["character"],
+		"params": {"skill_id": {"ids": skill_ids}, "choice": {"ids": ["a", "b"]}}}
 	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(CONTENT))
 	if raw is Dictionary and raw.get("talents") is Array:
 		for node: Variant in raw.talents:

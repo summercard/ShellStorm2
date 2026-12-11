@@ -9,7 +9,7 @@
     "height_tolerance": 0.35,
     "once": "run"
   },
-  "duration": 32.3,
+  "duration": 31.4,
   "presentation": { "dialogue": { "mode": "A" } },
   "cues": [
     { "at": 0.0, "do": "player.lock_input", "locked": true },
@@ -27,8 +27,9 @@
     { "at": 10.65, "do": "actor.say", "who": "npc_base99_green", "text": "门锁了，出不去。楼上楼下都不对劲。", "hold": 3.3 },
     { "at": 14.2, "do": "actor.say", "text": "主人呢？你见过我的主人吗？", "hold": 3.0 },
     { "at": 17.45, "do": "actor.say", "who": "npc_base99_green", "text": "没见过。他走之前留了样东西给你。", "hold": 3.1 },
+    { "at": 20.85, "do": "story.prologue.restore_room_lighting" },
     { "at": 20.85, "do": "actor.say", "who": "npc_base99_green", "text": "一把枪。就放在情报室边上。", "hold": 3.0 },
-    { "at": 24.1, "do": "scene.spawn_item",
+    { "at": 23.95, "do": "scene.spawn_item",
       "item_id": "weapon_pistol",
       "bullet_module_id": "mod_bullet_standard",
       "forced_grade": "blue",
@@ -38,17 +39,17 @@
       "point_room": "facility",
       "point_anchor": "prologue_weapon",
       "spread": false },
-    { "at": 25.05, "do": "story.prologue.reveal_starter_pickup" },
-    { "at": 25.05, "do": "camera.slide", "target_anchor": "prologue_weapon",
+    { "at": 24.15, "do": "story.prologue.reveal_starter_pickup" },
+    { "at": 24.15, "do": "camera.slide", "target_anchor": "prologue_weapon",
       "target_offset": [0.0, 0.46, 0.0], "duration": 1.4 },
-    { "at": 27.45, "do": "camera.restore", "duration": 1.4, "release_on_finish": true },
-    { "at": 28.9, "do": "player.walk_to",
+    { "at": 26.55, "do": "camera.restore", "duration": 1.4, "release_on_finish": true },
+    { "at": 28.0, "do": "player.walk_to",
       "to_anchor": "prologue_gun_turn", "duration": 3.2, "speed": 3.0 },
-    { "at": 28.9, "do": "story.prologue.wait_for_walk" },
-    { "at": 29.05, "do": "player.walk_to",
+    { "at": 28.0, "do": "story.prologue.wait_for_walk" },
+    { "at": 28.15, "do": "player.walk_to",
       "to_anchor": "prologue_weapon", "duration": 4.8, "speed": 3.0 },
-    { "at": 29.05, "do": "story.prologue.wait_for_walk" },
-    { "at": 31.1, "do": "story.prologue.confirm_starter_weapon" },
-    { "at": 32.3, "do": "flow.end" }
+    { "at": 28.15, "do": "story.prologue.wait_for_walk" },
+    { "at": 30.2, "do": "story.prologue.confirm_starter_weapon" },
+    { "at": 31.4, "do": "flow.end" }
   ]
 }

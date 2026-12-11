@@ -8,8 +8,11 @@
 size = Vector3(1.21, 1.02, 0.9275)
 
 [node name="RoomTypeComponentCrate" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-CORRIDOR-CRATE"
-metadata/asset_version = "v012"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "b7128ab66b13a9206a4e7c42c3155f6486c7713d55496001e18dbdfe19983216"
+metadata/glb_sha256 = "816b91adcca014077566e0516ee80a93798c77821ef544023bdedafe3341670a"
 metadata/room_type = "L_CORRIDOR"
 metadata/component_slug = "crate"
 metadata/display_name_zh = "crate"

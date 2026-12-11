@@ -18,6 +18,17 @@ func _ready() -> void:
 	# 怪物已与玩家共用同一套重力/地面口径。验收台必须提供承重面，
 	# 否则被验证的怪会一路下坠，位置类断言全部失去意义。
 	add_child(_make_support(Vector3(0.0, -0.15, 0.0), Vector3(200.0, 0.30, 200.0)))
+	if "--spatial-ground-motion-only" in OS.get_cmdline_user_args():
+		await _verify_ground_motion_batch(failures)
+		await _verify_vertical_physics_and_separation(failures)
+		if failures.is_empty():
+			print("ENEMY_GROUND_MOTION_OK global cadence, full-speed fallbacks, vertical support and separation")
+			get_tree().quit(0)
+		else:
+			for failure in failures:
+				push_error(failure)
+			get_tree().quit(1)
+		return
 	var vfx_pool := get_tree().get_first_node_in_group("vfx_pool_3d") as VfxPool3D
 	if vfx_pool != null:
 		vfx_pool.clear_all()
@@ -432,6 +443,99 @@ func _make_support(position: Vector3, size: Vector3) -> StaticBody3D:
 	collision.shape = shape
 	body.add_child(collision)
 	return body
+
+
+func _verify_ground_motion_batch(failures: Array[String]) -> void:
+	# The real shared entry is driven with controlled velocity; no substitute solver.
+	var tree := get_tree()
+	var plain := _make_enemy("melee_chaser", Vector3(-35, 0.04, -62))
+	var other_room := _make_enemy("crt_lasher", Vector3(35, 0.04, -62))
+	other_room.room_id = "unrelated_layout"
+	other_room._crt_power_phase = "active"
+	var native := _make_enemy("melee_chaser", Vector3(0, 0.04, -62))
+	var orb := _make_enemy("crt_orb", Vector3(55, 0.04, -62))
+	for actor in [plain, other_room, native, orb]:
+		actor.set_physics_process(false)
+	for frame in range(8):
+		await tree.physics_frame
+		for actor in [plain, other_room, native, orb]:
+			actor.velocity = Vector3.ZERO
+			actor._commit_motion(1.0 / 60.0)
+	var plain_start := plain.global_position
+	var other_start := other_room.global_position
+	var native_start := native.global_position
+	var skipped := 0
+	var skipped_other := 0
+	var merged := 0
+	for frame in range(60):
+		await tree.physics_frame
+		for actor in [plain, other_room, native, orb]:
+			actor.velocity = Vector3(0, 0, 3)
+			actor._commit_motion(1.0 / 60.0, actor != native)
+		skipped += int(plain._ground_motion_skipped)
+		skipped_other += int(other_room._ground_motion_skipped)
+		if not plain._ground_motion_skipped and plain._ground_motion_scale < 0.99:
+			merged += 1
+			if absf(plain.velocity.z - 3.0) > 0.001 or absf(plain._last_move_speed - 3.0) > 0.02:
+				failures.append("Merged sweep exposed the double velocity to steering or facing")
+		if orb._ground_motion_skipped or orb._ground_motion_scale != 1.0:
+			failures.append("CRT rolling contact entered the cadence shortcut")
+			break
+	var native_distance := native.global_position.z - native_start.z
+	if skipped < 23 or skipped_other < 23 or merged < 23:
+		failures.append("Global cadence did not activate for both supported actors: %s" % [str([skipped, skipped_other, merged])])
+	if absf(plain.global_position.z - plain_start.z - native_distance) > 0.06 or absf(other_room.global_position.z - other_start.z - native_distance) > 0.06:
+		failures.append("Flat continuous movement lost more than one step of distance")
+	# No second sweep through a newly introduced obstacle. Reuse the real wall collision at the next submission.
+	var wall_z := plain.global_position.z + 1.6
+	add_child(_make_support(Vector3(plain.global_position.x, 1.0, wall_z), Vector3(4.0, 2.0, 0.08)))
+	for frame in range(45):
+		await tree.physics_frame
+		plain.velocity = Vector3(0, 0, 4)
+		plain._commit_motion(1.0 / 60.0, true)
+	if plain.global_position.z > wall_z - plain.get_world_body_radius() + 0.02 or not plain.is_on_wall():
+		failures.append("Ordinary ground motion crossed a solid wall or lost slide contact")
+	# A cached position must not carry old displacement after an external relocation/knockback.
+	await tree.physics_frame
+	other_room.global_position += Vector3.RIGHT * 0.4
+	other_room.apply_melee_knockback(Vector3.RIGHT, 5.0)
+	var before_push := other_room.global_position
+	other_room.velocity = other_room._external_velocity
+	other_room._commit_motion(1.0 / 60.0, true)
+	if other_room._ground_motion_skipped or other_room._ground_motion_scale != 1.0 or absf(other_room.global_position.x - before_push.x - 5.0 / 60.0) > 0.01 or absf(other_room.global_position.z - before_push.z) > 0.01:
+		failures.append("External relocation/knockback did not take the original single-step path")
+	for actor in [plain, other_room, native, orb]:
+		actor.queue_free()
+	await tree.process_frame
+
+	# Collapse support on the skipped step; shape/node invalidation must cancel the pending horizontal move.
+	var platform := _make_support(Vector3(0, -0.15, 125), Vector3(16, 0.30, 12))
+	add_child(platform)
+	var faller := _make_enemy("melee_chaser", Vector3(0, 0.04, 125))
+	faller.set_physics_process(false)
+	for frame in range(30):
+		await tree.physics_frame
+		faller.velocity = Vector3(2, 0, 0)
+		faller._commit_motion(1.0 / 60.0, true)
+		if faller._ground_motion_skipped:
+			break
+	if not faller._ground_motion_skipped:
+		failures.append("Support invalidation fixture never obtained a pending step")
+	var y := faller.global_position.y
+	platform.queue_free()
+	await tree.process_frame
+	for frame in range(15):
+		await tree.physics_frame
+		faller.velocity.x = 2.0
+		faller._commit_motion(1.0 / 60.0, true)
+		if faller._ground_motion_skipped:
+			failures.append("Lost support retained a deferred step")
+			break
+	if faller.is_on_floor() or faller.global_position.y > y - 0.4:
+		failures.append("A falling enemy hung on a removed support")
+	faller.queue_free()
+	await tree.process_frame
+	print("ENEMY_GROUND_MOTION_COUNTS plain=%d second_location=%d merged=%d native_m=%.3f" % [skipped, skipped_other, merged, native_distance])
 
 
 ## 重力、地面口径与「怪与怪不叠加」的联合专项。

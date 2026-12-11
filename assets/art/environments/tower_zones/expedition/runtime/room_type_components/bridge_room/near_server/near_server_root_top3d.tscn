@@ -8,10 +8,12 @@
 size = Vector3(1.515, 5.05, 2.68)
 
 [node name="RoomTypeComponentNearServer" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-BRIDGE-NEAR_SERVER"
-metadata/glb_sha256 = "b2c6db3a096c7855b302f4d3b3d678a000f9a737c66ec60e6960596f4d3fb705"
+metadata/glb_sha256 = "2a0d4427e12c3bdd4f9edd29fe95405e68e321bda57168b0b16803910ba66bf6"
 metadata/optimized_path = "art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/near_server/export/v032/near_server_optimized_v032.blend"
-metadata/asset_version = "v032"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "6ef8b44d8ed8a191d999c14798006a93aafea325f7097c7cb3e42a3721526663"
 metadata/room_type = "BRIDGE_ROOM"
 metadata/component_slug = "near_server"
 metadata/display_name_zh = "机房设备 1.51×2.68×5.05m"

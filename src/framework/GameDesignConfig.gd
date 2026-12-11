@@ -368,6 +368,57 @@ const BULLET_TRAIL_VISIBLE := false
 ## 结构与全部实现保留（Prefab、amount 分摊、曲线、快照字段），不做删除。
 const BULLET_ENCHANT_PARTICLES_VISIBLE := false
 
+## ── 子弹灯性能收敛（2026-12-10）───────────────────────────────────────────
+##
+## 现状：每发子弹恒 1 盏 `OmniLight3D`（`ProjectileLight`），无阴影、mask 3、
+## energy 1.15~1.65、range 1.75~2.4。中高射速同屏 20~35 发 ⇒ 20~35 盏动态点光。
+##
+## 本组只做**数量与像素代价**收敛，不动"一弹一灯"的观感设计（除超预算的那部分）：
+##
+## 1. `BULLET_LIGHT_SPECULAR` —— 子弹灯照的是地板墙面，高光项几乎不可见，
+##    但每个被覆盖像素都要跑一遍 GGX。房间灯早已用 0.15（`BaseFixtureGlow3D`），
+##    子弹链路此前漏设，用引擎默认 0.5。置 0 是本轮唯一零视觉损失项。
+##
+## 2. `BULLET_LIGHT_FADE_*` —— 引擎侧超距淡出。原值 55/15（70 m 才归零），
+##    而相机距玩家仅 21.8 m、fov 43°、720p ⇒ 41.9 px/m。55 m 外的子弹在屏幕上
+##    只有几个像素，却仍按满功率照亮。收到 24/10（34 m 归零）后近场观感不变。
+##
+## 3. `BULLET_LIGHT_BUDGET_*` —— 全局灯预算。池每帧按**相机距离**排序，只让最近的
+##    N 发真正点亮，其余把 `light_energy` 归零（节点保留，回收/复借语义不变）。
+##    这是唯一能减少一个数量级的项。预算按性能档位取值，`qual` 走
+##    `RuntimePerformanceManager.quality_profile`（high/balanced/low）。
+##
+## **回退**：`BULLET_LIGHT_BUDGET_ENABLED = false` ⇒ 预算退化为无上限（每发一盏），
+## 其余两项（specular / fade）仍生效 —— 那两项无观感代价，不需要回退。
+const BULLET_LIGHT_SPECULAR := 0.0
+const BULLET_LIGHT_FADE_BEGIN := 24.0
+const BULLET_LIGHT_FADE_LENGTH := 10.0
+const BULLET_LIGHT_BUDGET_ENABLED := true
+const BULLET_LIGHT_BUDGET_HIGH := 8
+const BULLET_LIGHT_BUDGET_BALANCED := 5
+const BULLET_LIGHT_BUDGET_LOW := 3
+
+
+## 当前生效的子弹灯预算（盏）。关闭预算时返回一个足够大的值而不是 `-1`：
+## 调用方统一按 `i < budget` 判定，不必再分支。
+static func bullet_light_budget() -> int:
+	if not BULLET_LIGHT_BUDGET_ENABLED:
+		return 1 << 20
+	var profile := "high"
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null:
+		var manager := tree.root.get_node_or_null("RuntimePerformanceManager")
+		if manager != null:
+			profile = str(manager.get("quality_profile"))
+	match profile:
+		"low":
+			return BULLET_LIGHT_BUDGET_LOW
+		"balanced":
+			return BULLET_LIGHT_BUDGET_BALANCED
+		_:
+			return BULLET_LIGHT_BUDGET_HIGH
+
+
 ## 敌方子弹**呈现方式**总开关（2026-11-10 业主要求回退）。
 ##   `false` = 3D 弹体 + 白金亮芯（默认；业主要的是「判定体积 = 被放大的模型体积」，
 ##             不是把弹丸换成一张公告板贴图）

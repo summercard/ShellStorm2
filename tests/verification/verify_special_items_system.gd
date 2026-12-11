@@ -1,5 +1,8 @@
 extends Node3D
 
+const TALENT_RULES := preload("res://src/progression/domain/TalentRules.gd")
+const CHARACTER_CATALOG := preload("res://src/progression/integration/CharacterProgressionCatalog.gd")
+
 class Actor extends Node3D:
 	var current_hp := 100
 	var input_locked := false
@@ -49,7 +52,11 @@ func _run() -> void:
 	var default_state := controller.get_snapshot()
 	_check(default_state.skill_id == SpecialItemCatalog.GRENADE and default_state.remaining == 1 and default_state.max_uses == 1, "without inventory, default grenade starts full at one use")
 	var choices := controller.get_skill_choices()
-	_check(choices.size() == 6, "默认显示三项基础技能和三项锁定角色技能")
+	var expected_choices := 0
+	for definition: Dictionary in SpecialItemCatalog.definitions():
+		if str(definition.unlock) != "weapon_talent":
+			expected_choices += 1
+	_check(choices.size() == expected_choices, "I 页列出全部已登记技能，未解锁枪械技能不出现")
 	for choice: Dictionary in choices:
 		_check(bool(choice.unlocked) != SpecialItemCatalog.is_character_ability(str(choice.skill_id)), "默认资格与技能类别相符：" + str(choice.skill_id))
 	_verify_character_qualification()
@@ -275,13 +282,16 @@ func _run() -> void:
 		var sound_set := AudioManager.get_sound_set("special_" + cue)
 		_check(not sound_set.is_empty() and int(audio_requests.get("special_" + cue, 0)) > 0, "actual authored audio cue routed " + cue)
 	await get_tree().process_frame
+	_verify_character_ability_state()
+	_verify_skill_tuning_source()
+	_verify_skill_tuning_contract()
 	if failures.is_empty():
 		print("SPECIAL_ITEMS_SYSTEM_OK: %d checks" % checks)
 	get_tree().quit(0 if failures.is_empty() else 1)
 
 func _verify_character_qualification() -> void:
 	var ids := SpecialItemCatalog.character_ability_ids()
-	_check(ids == ["special_emergency_screen", "special_cryo_pulse", "special_scan_beacon"], "只登记已实装的三项角色动作")
+	_check(ids.size() == 14 and "special_pulse_orb" in ids and "special_drive_boost" in ids and "special_echo_clone" not in ids, "只登记已接通的十四项角色动作，回声分身仍未启用")
 	var actor := Actor.new()
 	add_child(actor)
 	var controller := SpecialItemController3D.new()
@@ -306,6 +316,84 @@ func _verify_character_qualification() -> void:
 	_check(controller.get_snapshot().skill_id == SpecialItemCatalog.GRENADE and controller.get_snapshot().remaining == 0, "无角色资格的续档不能获得可施放额度")
 	controller.world.queue_free()
 	actor.queue_free()
+
+func _verify_character_ability_state() -> void:
+	var stub := AbilityStub.new()
+	add_child(stub)
+	var state := CharacterAbilityState3D.new()
+	var shell: Dictionary = SpecialItemCatalog.get_item(SpecialItemCatalog.CHARACTER_RESERVE_SHELL)
+	_check(state.apply_local(SpecialItemCatalog.CHARACTER_RESERVE_SHELL, shell, {}, stub).success and is_equal_approx(state.temp_hp, 25.0), "储能机壳按常态生命25%给临时槽")
+	_check(state.absorb(40) == 25 and is_equal_approx(state.temp_hp, 0.0), "临时槽先承受合格伤害且不溢出")
+	state.clear()
+	var nanite: Dictionary = SpecialItemCatalog.get_item(SpecialItemCatalog.CHARACTER_NANITE_RETURN)
+	state.apply_local(SpecialItemCatalog.CHARACTER_NANITE_RETURN, nanite, {}, stub)
+	_check(state.note_damage_dealt(100) == 8 and state.note_damage_dealt(100) == 8 and state.note_damage_dealt(100) == 4 and state.note_damage_dealt(100) == 0, "回流协议按8%修复并守住20点单次预算")
+	state.clear()
+	var stasis: Dictionary = SpecialItemCatalog.get_item(SpecialItemCatalog.CHARACTER_STASIS_SHELL)
+	stub.silenced = false
+	state.apply_local(SpecialItemCatalog.CHARACTER_STASIS_SHELL, stasis, {}, stub)
+	_check(state.is_stasis_active() and stub.silenced, "停机护体同时给出免疫窗口与攻击封锁")
+	state.tick(3.1, stub)
+	_check(not state.is_stasis_active(), "停机窗口自然结束")
+	state.clear()
+	var boost: Dictionary = SpecialItemCatalog.get_item(SpecialItemCatalog.CHARACTER_DRIVE_BOOST)
+	state.apply_local(SpecialItemCatalog.CHARACTER_DRIVE_BOOST, boost, {}, stub)
+	_check(is_equal_approx(state.move_speed_multiplier(), 1.3), "推进加速给出1.3倍地面移速")
+	state.tick(5.1, stub)
+	_check(is_equal_approx(state.move_speed_multiplier(), 1.0), "加速到期恢复原速")
+	var mist: Dictionary = SpecialItemCatalog.get_item(SpecialItemCatalog.CHARACTER_PHASE_MIST)
+	state.apply_local(SpecialItemCatalog.CHARACTER_PHASE_MIST, mist, {}, stub)
+	_check(state.is_untargetable(), "相位迷雾让普通敌人无法选取目标")
+	state.clear()
+	_check(not state.is_untargetable() and is_zero_approx(state.temp_hp) and is_equal_approx(state.move_speed_multiplier(), 1.0), "清理后不残留任何技能状态")
+	stub.queue_free()
+
+
+func _verify_skill_tuning_source() -> void:
+	var catalog = CHARACTER_CATALOG.read()
+	_check(catalog != null and catalog.get_talents().size() == 156, "正式角色目录可读取并含 156 节点")
+	if catalog == null:
+		return
+	var profile := {"allocations": {"talent_skill_drive_boost_uses": [{}, {}], "talent_skill_drive_boost_evolve_b": [{}]}}
+	var tuning: Dictionary = TALENT_RULES.skill_tuning(profile, catalog, "special_drive_boost")
+	_check(int(tuning.uses) == 2 and str(tuning.evolution) == "b", "储备扩充与机制选择按已购阶数汇总")
+	var other: Dictionary = TALENT_RULES.skill_tuning(profile, catalog, "special_emergency_screen")
+	_check(int(other.uses) == 0 and str(other.evolution).is_empty(), "其它技能不串用额度")
+
+
+func _verify_skill_tuning_contract() -> void:
+	var actor := Actor.new()
+	add_child(actor)
+	var controller := SpecialItemController3D.new()
+	actor.add_child(controller)
+	var skill := SpecialItemCatalog.CHARACTER_DRIVE_BOOST
+	var tuned := {"uses": 2, "duration": 2.0, "mastery": 0.0, "evolution": ""}
+	var handler_calls: Array = []
+	controller.configure(actor, func() -> bool: return true, func() -> bool: return true,
+		func() -> String: return skill, Callable(), Callable(),
+		func(_id: String) -> bool: return true,
+		func(_id: String, definition: Dictionary) -> Dictionary:
+			handler_calls.append(definition)
+			return {"success": true},
+		Callable(), func(_id: String) -> Dictionary: return tuned)
+	_check(controller.get_snapshot().max_uses == 3, "储备扩充把可用次数从1提到3")
+	controller.cooldown_remaining = 0.0
+	_check(controller.request_use().success and handler_calls.size() == 1 and is_equal_approx(float(handler_calls[0].duration), 7.0), "效能节点把本次持续时间加进技能参数")
+	controller.world.queue_free()
+	actor.queue_free()
+
+
+class AbilityStub extends Node:
+	var max_hp := 100
+	var healed := 0
+	var silenced := false
+
+	func heal(amount: int) -> void:
+		healed += amount
+
+	func apply_silence(_duration: float) -> void:
+		silenced = true
+
 
 func _box(at: Vector3, dimensions: Vector3) -> StaticBody3D:
 	var body := StaticBody3D.new()

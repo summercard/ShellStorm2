@@ -437,7 +437,8 @@ func _verify_grid_readout(picker: Control, controller: SpecialItemController3D) 
 	var grid := picker.find_child("SkillChoices", true, false) as GridContainer
 	var details := picker.find_child("SkillDetails", true, false) as Control
 	var close := picker.find_child("CloseButton", true, false) as Button
-	_check(grid != null and grid.get_child_count() == 6 and details != null and close != null, "三项基础和三项角色技能共用同一个六边网格与侧栏")
+	var expected_slots := controller.get_skill_choices().size()
+	_check(grid != null and grid.get_child_count() == expected_slots and details != null and close != null, "全部已登记技能共用同一个六边网格与侧栏")
 	if grid == null or grid.get_child_count() != 6 or details == null or close == null:
 		return
 	for skill_id: String in SpecialItemCatalog.character_ability_ids():

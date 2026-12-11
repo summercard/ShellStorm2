@@ -8,8 +8,11 @@
 size = Vector3(1.04, 0.9085, 0.84)
 
 [node name="RoomTypeComponentCableReel" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-DB-CABLE_REEL"
-metadata/asset_version = "v014"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "e932e63a1cce048646311a015bf224aebcf2021f4955e873f69323c76710366c"
+metadata/glb_sha256 = "c6643ccb8f194057ed9d6b84834fef3103696647ffd4897de3f187ce71442fc5"
 metadata/room_type = "DB_ROOM"
 metadata/component_slug = "cable_reel"
 metadata/display_name_zh = "cable_reel"

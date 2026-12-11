@@ -1,6 +1,7 @@
 extends Node3D
 
 const PLAYER := preload("res://scenes/Player3D.tscn")
+const TARGET := preload("res://scenes/enemies/fat_zombie03.tscn")
 const PANEL := preload("res://scenes/WeaponAssemblyTreePanel.tscn")
 const TILE := preload("res://src/ui/weapon_build/WeaponTalentTile.gd")
 const BOUNCE := "fate_bounce_bullet"
@@ -158,10 +159,18 @@ func _verify() -> void:
 	for _card in WeaponTalentTree.PER_TIER:
 		_check(_buy_card(), "wingman pistol earns its own first form")
 	_check(player.choose_weapon_talent(1, sibling.weapon_instance_id, "W"), "choose wingman after five cards")
+	player.set_physics_process(false)
+	player.set_combat_enabled(true)
+	var wing_target := TARGET.instantiate() as Enemy3D
+	add_child(wing_target)
+	wing_target.global_position = player.global_position + Vector3.BACK * 4.0
+	wing_target.set_physics_process(false)
+	var wing_ammo := player.weapon.current_ammo
 	_shots.clear()
-	_check(player.weapon.try_fire(Vector3.FORWARD, player) and _shots.size() == 2, "wingman shoots from independent point")
-	if _shots.size() == 2:
-		_check(_shots[0].position.distance_to(_shots[1].position) > 0.25 and _shots[1].generation == 1, "wingman shot has its own origin and lineage")
+	await get_tree().create_timer(0.30).timeout
+	_check(not _shots.is_empty() and player.weapon.current_ammo == wing_ammo, "selecting wingman in the real card flow enables autonomous fire")
+	_check(_shots.all(func(row: Dictionary) -> bool: return row.generation == 1 and row.position.distance_to(player.weapon.muzzle_global_position()) > 0.25), "wingman shots have their own origin and lineage")
+	wing_target.queue_free()
 	var third := WeaponInstance.ensure_weapon_item(pistol)
 	_check(bool(player.equip_weapon_item_to_slot(third, 1).get("success")), "equip an unmodified pistol")
 	var focus_id := player.get_equipped_weapon_instance_id_for_slot(1)

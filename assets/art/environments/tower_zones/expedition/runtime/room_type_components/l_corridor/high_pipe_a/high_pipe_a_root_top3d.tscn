@@ -5,8 +5,11 @@
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/high_pipe_a/high_pipe_a_visual_top3d.glb" id="1_visual"]
 
 [node name="RoomTypeComponentHighPipeA" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-CORRIDOR-HIGH_PIPE_A"
-metadata/asset_version = "v012"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "d3115ffea1e580a8a21c031ff06c076361162b744b3d2e39e3ed22b1549356be"
+metadata/glb_sha256 = "c63a7d24f920a7a886fed26457c66a8dd1245f1a3810650b0fe6aae60ecc3860"
 metadata/room_type = "L_CORRIDOR"
 metadata/component_slug = "high_pipe_a"
 metadata/display_name_zh = "high_pipe_a"

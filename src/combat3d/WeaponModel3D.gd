@@ -219,6 +219,8 @@ var fire_rate := 3.5
 var projectile_count := 1
 var spread := 0.03
 var reload_time := 1.5
+## 角色天赋「装填校准」只缩短换弹动作时长，不改变弹匣容量或备弹消耗。
+var reload_speed_multiplier := 1.0
 ## Character-authored reload owns the held weapon pose; retain recoil independently.
 var character_authored_reload := false
 var magazine_size := 12
@@ -819,7 +821,8 @@ func get_talent_aim(shooter: Player3D) -> Vector3:
 
 func build_initial_talent_context() -> Dictionary:
 	var shooter := _find_owner_player()
-	if shooter == null or not shooter.combat_enabled or shooter.current_hp <= 0:
+	if display_only or _firing_hostile or shooter == null or shooter.weapon != self \
+		or not shooter.combat_enabled or shooter.current_hp <= 0 or shooter.is_queued_for_deletion():
 		return {}
 	return {
 		"shooter": shooter, "direction": shooter.aim_direction, "damage": damage,
@@ -1214,7 +1217,7 @@ func request_reload() -> bool:
 	# 无限**备弹**武器不查余量（换弹照常走 1.4 s，完成时白拿满匣）。
 	if not infinite_reserve_ammo and _available_reserve() < get_reserve_cost_per_round():
 		return false
-	_active_reload_duration = maxf(0.01, reload_time)
+	_active_reload_duration = maxf(0.01, reload_time * clampf(reload_speed_multiplier, 0.35, 1.0))
 	_reload_remaining = _active_reload_duration
 	cancel_charge()
 	_perform_reload_explosion()

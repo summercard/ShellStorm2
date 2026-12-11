@@ -5,8 +5,11 @@
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/hanging_cable_c/hanging_cable_c_visual_top3d.glb" id="1_visual"]
 
 [node name="RoomTypeComponentHangingCableC" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_C"
-metadata/asset_version = "v012"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "6b0e022c3f8e06574e4abfa5ea996af848301497366d53f38974f35eb63517bc"
+metadata/glb_sha256 = "c3395a7e6e9fa7ff7bd77a2832778b4a65ae2116cf5fd650f5762a354671e7ab"
 metadata/room_type = "L_CORRIDOR"
 metadata/component_slug = "hanging_cable_c"
 metadata/display_name_zh = "hanging_cable_c"

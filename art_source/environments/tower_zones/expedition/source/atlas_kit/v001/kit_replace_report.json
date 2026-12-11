@@ -1,0 +1,399 @@
+{
+ "done": [
+  {
+   "slug": "access_console_a",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/access_console_a/access_console_a_visual_top3d.glb",
+   "sha256": "175791603f7a7ce6e8ac3e6af2da7acf8994d5f4de5849146d9a38e6083be4f7",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/access_console_a/access_console_a_root_top3d.tscn"
+  },
+  {
+   "slug": "access_console_b",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/access_console_b/access_console_b_visual_top3d.glb",
+   "sha256": "9654d3a846e84b8b40280f1862b2b6629ccddb060c980f0c91da98400516693c",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/access_console_b/access_console_b_root_top3d.tscn"
+  },
+  {
+   "slug": "bank_crate",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/bank_crate/bank_crate_visual_top3d.glb",
+   "sha256": "a23368117c2b367470c6ed72e7b4bdb2cbb49e5317ea81d1fc1dc723b98c7524",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/bank_crate/bank_crate_root_top3d.tscn"
+  },
+  {
+   "slug": "bridge_service_transom",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/bridge_service_transom/bridge_service_transom_visual_top3d.glb",
+   "sha256": "4965e2955b88982049ccdff9a4927143f6825013ecb90dd38b7f9a8e7b8c0327",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/bridge_service_transom/bridge_service_transom_root_top3d.tscn"
+  },
+  {
+   "slug": "cable_reel",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/cable_reel/cable_reel_visual_top3d.glb",
+   "sha256": "e85ad3ebcfe89833cd18927f718471168f5504c49826c3de331c8d29df30a4fb",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/cable_reel/cable_reel_root_top3d.tscn"
+  },
+  {
+   "slug": "coolant",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/coolant/coolant_visual_top3d.glb",
+   "sha256": "dce1ccda6fc2c3fb44b950f52ad3684443cd31c5478171fd3723a10cc6d1866b",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/coolant/coolant_root_top3d.tscn"
+  },
+  {
+   "slug": "crate",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/crate/crate_visual_top3d.glb",
+   "sha256": "fb067a1ceea80739768428a926e7043884e915aa55d3b6f23e15d99b3b6d4551",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/crate/crate_root_top3d.tscn"
+  },
+  {
+   "slug": "deep_trunk",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/deep_trunk/deep_trunk_visual_top3d.glb",
+   "sha256": "4f532464bf4ab57253f3d06f21eb67e8bd4002990878192c38827e380e257815",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/deep_trunk/deep_trunk_root_top3d.tscn"
+  },
+  {
+   "slug": "end_crate",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/end_crate/end_crate_visual_top3d.glb",
+   "sha256": "58a36cdc492d835c615067dbef918847cb9f1ef5714e595960ab75c5acde7d95",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/end_crate/end_crate_root_top3d.tscn"
+  },
+  {
+   "slug": "end_power",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/end_power/end_power_visual_top3d.glb",
+   "sha256": "801a9110f160fbd20858e8a8c5f5c52c1f961c95b4b8517e8310a3ddf79aa6d0",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/end_power/end_power_root_top3d.tscn"
+  },
+  {
+   "slug": "equipment_rack",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/equipment_rack/equipment_rack_visual_top3d.glb",
+   "sha256": "79df298e1b55acc3dace105e11151b001b77ea24c8436f667377dca9c0fb59e9",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/equipment_rack/equipment_rack_root_top3d.tscn"
+  },
+  {
+   "slug": "filing_run",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/filing_run/filing_run_visual_top3d.glb",
+   "sha256": "a6dcb53c2e8abcf3e3f24323fd7ccbc66162caab071301b6c4a5b545da2accde",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/filing_run/filing_run_root_top3d.tscn"
+  },
+  {
+   "slug": "half_partition",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/half_partition/half_partition_visual_top3d.glb",
+   "sha256": "02e4eb00721b5fe78ead9239ac00049656472d053f252b73d87ef90b7ed96a31",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/half_partition/half_partition_root_top3d.tscn"
+  },
+  {
+   "slug": "hanging_cable_a",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/hanging_cable_a/hanging_cable_a_visual_top3d.glb",
+   "sha256": "0b42afeba1da5f19a83c323bb955ce6b26640b3e01186a0bc2feb57082a315d3",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/hanging_cable_a/hanging_cable_a_root_top3d.tscn"
+  },
+  {
+   "slug": "hanging_cable_b",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/hanging_cable_b/hanging_cable_b_visual_top3d.glb",
+   "sha256": "d72c16834c636365bce7fb20efa229301cc3d8ce950c1fcb97f76f16dd89873f",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/hanging_cable_b/hanging_cable_b_root_top3d.tscn"
+  },
+  {
+   "slug": "hanging_cable_c",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/hanging_cable_c/hanging_cable_c_visual_top3d.glb",
+   "sha256": "9d6854732ffb3c2a6e9498b58ddb4738805f2b51d8049b1327934c3f8815eff0",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/hanging_cable_c/hanging_cable_c_root_top3d.tscn"
+  },
+  {
+   "slug": "hanging_cable_d",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/hanging_cable_d/hanging_cable_d_visual_top3d.glb",
+   "sha256": "eec5873679327413efe26407293a6a54c314215785680aa6d146bc89458fae12",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/hanging_cable_d/hanging_cable_d_root_top3d.tscn"
+  },
+  {
+   "slug": "hanging_cable_e",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/hanging_cable_e/hanging_cable_e_visual_top3d.glb",
+   "sha256": "31ef37f7e10c5ad0816370a0e5e27698895c450b4194c6902f6e3bf481780bdb",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/hanging_cable_e/hanging_cable_e_root_top3d.tscn"
+  },
+  {
+   "slug": "high_pipe_a",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/high_pipe_a/high_pipe_a_visual_top3d.glb",
+   "sha256": "bc9832868e298b14496b2a1d0897efc2d31163bd4ce9b12d783597108f7b1dfa",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/high_pipe_a/high_pipe_a_root_top3d.tscn"
+  },
+  {
+   "slug": "high_pipe_c",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/high_pipe_c/high_pipe_c_visual_top3d.glb",
+   "sha256": "b4725684b4d0fcfee37c43324b7d765e78ad7a696dad605c4380705626be2535",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/high_pipe_c/high_pipe_c_root_top3d.tscn"
+  },
+  {
+   "slug": "island_cart",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/island_cart/island_cart_visual_top3d.glb",
+   "sha256": "ec8294b12c171f557cb18392d6ea3a0f72ffd5429fd5c3b41131c0b3a663af68",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/island_cart/island_cart_root_top3d.tscn"
+  },
+  {
+   "slug": "locker_bank",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/locker_bank/locker_bank_visual_top3d.glb",
+   "sha256": "755862b341d4f9fbd116fa83c21e0b595be9390fc6e438dde8c0ff3e262a3d11",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/locker_bank/locker_bank_root_top3d.tscn"
+  },
+  {
+   "slug": "near_crate",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/near_crate/near_crate_visual_top3d.glb",
+   "sha256": "856c82e1dc0c50d823f8f8efcb7cbc7a166926c9dee4d803ce0643eca1f0506b",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/near_crate/near_crate_root_top3d.tscn"
+  },
+  {
+   "slug": "near_server",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/near_server/near_server_visual_top3d.glb",
+   "sha256": "dcc3894e0d683cafe4f5ed294602de29715efcd0997dc9d5ce6d46bc7f758357",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/near_server/near_server_root_top3d.tscn"
+  },
+  {
+   "slug": "partition_box",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/partition_box/partition_box_visual_top3d.glb",
+   "sha256": "8772db0987c592ed6910100b5c0c36aac627700ad15c0c5ceb52f7768ce2edbd",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/partition_box/partition_box_root_top3d.tscn"
+  },
+  {
+   "slug": "pipe_riser",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/pipe_riser/pipe_riser_visual_top3d.glb",
+   "sha256": "5a9b9f8cfcd3d22b4be5cfa373513e5ba095e2aeeb3605ba5234ac1db891dada",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/pipe_riser/pipe_riser_root_top3d.tscn"
+  },
+  {
+   "slug": "planter",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/planter/planter_visual_top3d.glb",
+   "sha256": "d22b0030aa724815be131b379f6a0c2f765808d749f5f54c842dee10e2123270",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/planter/planter_root_top3d.tscn"
+  },
+  {
+   "slug": "power_cabinet_bank",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/power_cabinet_bank/power_cabinet_bank_visual_top3d.glb",
+   "sha256": "73e7313596566293fe976f3f7cc2dd202cc80dd08f47dc9250964c23e42a4b12",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/power_cabinet_bank/power_cabinet_bank_root_top3d.tscn"
+  },
+  {
+   "slug": "prep_bench",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/prep_bench/prep_bench_visual_top3d.glb",
+   "sha256": "8a8961826f84fe65a63a2983ecfad5de1b5eca93f04fb43b720e2b9e3051552c",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/prep_bench/prep_bench_root_top3d.tscn"
+  },
+  {
+   "slug": "printer_station",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/printer_station/printer_station_visual_top3d.glb",
+   "sha256": "fc28fb109e3d72f4d9e28959c0915dbe77ca56c2cdbe13b025792d657639aa82",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/printer_station/printer_station_root_top3d.tscn"
+  },
+  {
+   "slug": "raised_service_b",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/raised_service_b/raised_service_b_visual_top3d.glb",
+   "sha256": "a8f7fb03582efea7a94df29223007287ed6889c3a01f54efa6255ce17c2edcc5",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/raised_service_b/raised_service_b_root_top3d.tscn"
+  },
+  {
+   "slug": "repair_island",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/repair_island/repair_island_visual_top3d.glb",
+   "sha256": "d1364f1218a57ee03f87e03fd92161117d139cceb1c8acf0a141b9fb4697f12d",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/repair_island/repair_island_root_top3d.tscn"
+  },
+  {
+   "slug": "server_gallery",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/server_gallery/server_gallery_visual_top3d.glb",
+   "sha256": "35e04dcfcb99bdb04ee15464a25700c723d57b599031862ad16fb63b3b78e897",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/server_gallery/server_gallery_root_top3d.tscn"
+  },
+  {
+   "slug": "server_rack",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room/server_rack/server_rack_visual_top3d.glb",
+   "sha256": "fe7c983e754a198dbcc9fa70d941b8a6c3f79649ed809f672cd553792e1fcfe8",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room/server_rack/server_rack_root_top3d.tscn"
+  },
+  {
+   "slug": "server_rack",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/server_rack/server_rack_visual_top3d.glb",
+   "sha256": "fe7c983e754a198dbcc9fa70d941b8a6c3f79649ed809f672cd553792e1fcfe8",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/server_rack/server_rack_root_top3d.tscn"
+  },
+  {
+   "slug": "server_rack_a",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/server_rack_a/server_rack_a_visual_top3d.glb",
+   "sha256": "36501eaaaee600bf1d11dfb0cf2a3837ddc81f045ae49701bc07597d8e32c6d8",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/server_rack_a/server_rack_a_root_top3d.tscn"
+  },
+  {
+   "slug": "server_rack_b",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/server_rack_b/server_rack_b_visual_top3d.glb",
+   "sha256": "77653701b3208ddc331c779d03c754013940e6560b234525525564e9bf074e8a",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/server_rack_b/server_rack_b_root_top3d.tscn"
+  },
+  {
+   "slug": "server_rack_c",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/server_rack_c/server_rack_c_visual_top3d.glb",
+   "sha256": "995246051be20ff2d97a7156dbd67cd65740676fb25f73717f63f52cba885b12",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/server_rack_c/server_rack_c_root_top3d.tscn"
+  },
+  {
+   "slug": "server_rack_d",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/server_rack_d/server_rack_d_visual_top3d.glb",
+   "sha256": "7e9e1a40757fd6c019eeae43743f46396fc135fc0a547132b60f80a2a6034769",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/server_rack_d/server_rack_d_root_top3d.tscn"
+  },
+  {
+   "slug": "service_cart",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/service_cart/service_cart_visual_top3d.glb",
+   "sha256": "80bef82ccd612caaee6fc4fab6890ba1fceb8884e2cb0d80c3a1608a4cd3c347",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/service_cart/service_cart_root_top3d.tscn"
+  },
+  {
+   "slug": "service_cart_a",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/service_cart_a/service_cart_a_visual_top3d.glb",
+   "sha256": "c0bc20858c2d781b6497e9007410304054ccc2670feeda2f7d3dd6e2fca8c05d",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/service_cart_a/service_cart_a_root_top3d.tscn"
+  },
+  {
+   "slug": "service_cart_b",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/service_cart_b/service_cart_b_visual_top3d.glb",
+   "sha256": "1fb00bd9cbdc780cba6ef87a9c39f7438bf55cfab0d1dcbe9539713a5ecf6873",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/service_cart_b/service_cart_b_root_top3d.tscn"
+  },
+  {
+   "slug": "service_terminal",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/service_terminal/service_terminal_visual_top3d.glb",
+   "sha256": "59a83f32a2f0454eb3cada298bccff39864fc62103eeb83d85d6390a83332e44",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/service_terminal/service_terminal_root_top3d.tscn"
+  },
+  {
+   "slug": "shelf",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/shelf/shelf_visual_top3d.glb",
+   "sha256": "3126d326515e1df45f3c9116b6472d39afccab5561beb8c8bc8c3df8d69c25f3",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/shelf/shelf_root_top3d.tscn"
+  },
+  {
+   "slug": "shelving",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/shelving/shelving_visual_top3d.glb",
+   "sha256": "d4b1a05676b3c71f0b3739fb52cd352bf50faa672ff503c7f144d626a2bc0c45",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/shelving/shelving_root_top3d.tscn"
+  },
+  {
+   "slug": "shelving",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/shelving/shelving_visual_top3d.glb",
+   "sha256": "d4b1a05676b3c71f0b3739fb52cd352bf50faa672ff503c7f144d626a2bc0c45",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/shelving/shelving_root_top3d.tscn"
+  },
+  {
+   "slug": "totem_column",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/totem_column/totem_column_visual_top3d.glb",
+   "sha256": "e72649a103d65ea93b38343f1ac4ddd795742aacc5a35fe776e98d2216af32b7",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/totem_column/totem_column_root_top3d.tscn"
+  },
+  {
+   "slug": "underbridge_service_bay",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/underbridge_service_bay/underbridge_service_bay_visual_top3d.glb",
+   "sha256": "5c47e45a704464aac30482ac3ee003c1178b8e41516101efec192254d7bbc02a",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/underbridge_service_bay/underbridge_service_bay_root_top3d.tscn"
+  },
+  {
+   "slug": "upper_bank_z5450",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/upper_bank_z5450/upper_bank_z5450_visual_top3d.glb",
+   "sha256": "4f0df38b6e46f12453160a2c57fac4170848f2f7b5c652c4ec0f4ad2d213d014",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/upper_bank_z5450/upper_bank_z5450_root_top3d.tscn"
+  },
+  {
+   "slug": "upper_bank_z6197",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/upper_bank_z6197/upper_bank_z6197_visual_top3d.glb",
+   "sha256": "977dcb95e6970bfe92f7720a4fe344d7eaf9859df916834c26642e0fbe3b6ba6",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/upper_bank_z6197/upper_bank_z6197_root_top3d.tscn"
+  },
+  {
+   "slug": "upper_console",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/upper_console/upper_console_visual_top3d.glb",
+   "sha256": "118d6eb6d2e58bf556b900deefdc14d6c3a3e23c0e8f8c311df461db78e0d86a",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/upper_console/upper_console_root_top3d.tscn"
+  },
+  {
+   "slug": "vertical_service",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/vertical_service/vertical_service_visual_top3d.glb",
+   "sha256": "0f76f92479edd8b2173f0340905406fd5f1bdc174ee90e9f62da668a6016b660",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/vertical_service/vertical_service_root_top3d.tscn"
+  },
+  {
+   "slug": "water_and_supply_corner",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/water_and_supply_corner/water_and_supply_corner_visual_top3d.glb",
+   "sha256": "2c03d58ba1a27e5ff43ba9d5bd664310e4b72fb7331ffcbe57d4d92541d17148",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/water_and_supply_corner/water_and_supply_corner_root_top3d.tscn"
+  },
+  {
+   "slug": "work_cluster",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/work_cluster/work_cluster_visual_top3d.glb",
+   "sha256": "d5451971f3778b34f51ce29a902204c6830ccfb9f3f200fefa816030b15a866e",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/work_cluster/work_cluster_root_top3d.tscn"
+  },
+  {
+   "slug": "workbench_a",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/workbench_a/workbench_a_visual_top3d.glb",
+   "sha256": "ac1e99864f146592a082b92fd8f2ec8895b750f6304c4a45e8b131f1a8e2164a",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/workbench_a/workbench_a_root_top3d.tscn"
+  },
+  {
+   "slug": "workbench_b",
+   "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/workbench_b/workbench_b_visual_top3d.glb",
+   "sha256": "568f8c700d8e0587903c5ff911e4cd67795aca48216fffc8d490756796013bc7",
+   "prefab": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/workbench_b/workbench_b_root_top3d.tscn"
+  }
+ ],
+ "skipped": [],
+ "missing": [
+  [
+   "backup_generator",
+   "no_manifest_record"
+  ],
+  [
+   "debris_papers",
+   "no_manifest_record"
+  ],
+  [
+   "east_repair_bay",
+   "no_manifest_record"
+  ],
+  [
+   "east_robot_arm",
+   "no_manifest_record"
+  ],
+  [
+   "industrial_water_tank",
+   "no_manifest_record"
+  ],
+  [
+   "maintenance_chair",
+   "no_manifest_record"
+  ],
+  [
+   "north_broken_core",
+   "no_manifest_record"
+  ],
+  [
+   "north_server_00",
+   "no_manifest_record"
+  ],
+  [
+   "north_server_01",
+   "no_manifest_record"
+  ],
+  [
+   "north_server_02",
+   "no_manifest_record"
+  ],
+  [
+   "north_server_03",
+   "no_manifest_record"
+  ],
+  [
+   "north_server_04",
+   "no_manifest_record"
+  ],
+  [
+   "north_server_05",
+   "no_manifest_record"
+  ],
+  [
+   "office_planter",
+   "no_manifest_record"
+  ]
+ ]
+}

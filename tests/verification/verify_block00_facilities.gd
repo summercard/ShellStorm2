@@ -55,7 +55,7 @@ func _ready() -> void:
 		var rid := ""
 		for binding in Block00MasterOfficeLayout3D.ROOM_BINDINGS:
 			if str(binding["authored_room_id"]) == id: rid = str(binding["id"])
-		room.configure({"room_id":rid,"room_type":"COMBAT","custom_dimensions":dims[id],"tower_module_shell":true,"authored_layout_shell":true,"authored_layout_asset_id":Block00MasterOfficeLayout3D.LAYOUT_ASSET_ID,"authored_layout_room_id":id,"authored_layout_peaceful":true,"search_facilities_enabled":false,"authored_layout_instances":Block00MasterOfficeLayout3D.room_shell_instances(shell,id,center[id])})
+		room.configure({"room_id":rid,"room_type":"COMBAT","custom_dimensions":dims[id],"tower_module_shell":true,"authored_layout_shell":true,"authored_layout_asset_id":Block00MasterOfficeLayout3D.LAYOUT_ASSET_ID,"authored_layout_room_id":id,"authored_layout_peaceful":true,"search_facilities_enabled":false,"authored_room_light_removed":id in Block00MasterOfficeLayout3D.ROOM_LIGHT_REMOVED_IDS,"authored_layout_instances":Block00MasterOfficeLayout3D.room_shell_instances(shell,id,center[id])})
 		room.position=Vector3(center[id].x,0,-center[id].y+5)
 		add_child(room)
 		room.ensure_shell_built()
@@ -75,7 +75,18 @@ func _ready() -> void:
 	check(absf(rug_top-.091)<.001,"rug_surface_8mm_above_visual_floor")
 	corridor.ensure_detail_built()
 	check(corridor.find_children("*","RoomLightSwitch3D",true,false).is_empty(),"third_room_switch_removed")
+	# 第三间（走廊）保留顶灯且**持续打开**（业主 2026-12-10：只保留第三间的灯）。
+	var corridor_lights := corridor.find_children("*","WastelandLight3D",true,false)
+	var corridor_lit := not corridor_lights.is_empty()
+	for value in corridor_lights:
+		var corridor_light := value as WastelandLight3D
+		corridor_lit = corridor_lit and corridor_light != null and corridor_light.is_light_enabled()
+	check(corridor_lit,"third_room_light_always_on")
 	var lobby: DungeonRoom3D=rooms["lobby"]
+	# 第四间（门厅）：顶灯与墙面开关整体去掉 —— 是「连灯都没有」，不是「有灯不亮」。
+	lobby.ensure_detail_built()
+	check(lobby.find_children("*","WastelandLight3D",true,false).is_empty(),"fourth_room_light_removed")
+	check(lobby.find_children("*","RoomLightSwitch3D",true,false).is_empty(),"fourth_room_switch_removed")
 	var mural:=lobby.get_node("AuthoredFacilities/constructivist_mural_014") as Node3D
 	var mural_min:=INF
 	for mi in meshes(mural):
@@ -165,6 +176,11 @@ func _ready() -> void:
 		var fourth: DungeonRoom3D=actual.get("floor_01_entry")
 		third.ensure_detail_built()
 		check(third.find_children("*","RoomLightSwitch3D",true,false).is_empty(),"tower_third_room_no_switch")
+		# 真塔楼路径（记录 → 两条 configure → DungeonRoom3D）也核一遍：
+		# 第四间门厅按业主 2026-12-10 的要求灯与开关整体去掉。
+		fourth.ensure_detail_built()
+		check(fourth.find_children("*","WastelandLight3D",true,false).is_empty(),"tower_fourth_room_no_light")
+		check(fourth.find_children("*","RoomLightSwitch3D",true,false).is_empty(),"tower_fourth_room_no_switch")
 		check(third.get_door_node("east")==null and fourth.get_door_node("west")==null,"tower_removed_door_both_sides")
 		var edges: Dictionary=tower.get("_open_edges")
 		check(bool(edges.get("floor_01_entry|floor_01_hub",false)),"tower_open_edge")

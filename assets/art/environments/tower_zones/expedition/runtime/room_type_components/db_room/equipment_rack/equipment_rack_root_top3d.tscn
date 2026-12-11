@@ -8,10 +8,12 @@
 size = Vector3(2.78, 3.05, 1.067)
 
 [node name="RoomTypeComponentEquipmentRack" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-DB-EQUIPMENT_RACK"
-metadata/glb_sha256 = "5032a74248e231385c2a8df8cf9ef14ddcda97d0064c680b4ea1d75474fe108e"
+metadata/glb_sha256 = "677413436318231ae632f4d15b930d358dff812e78a61e3d875f6a2b6af1fe8f"
 metadata/optimized_path = "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/equipment_rack/export/v034/equipment_rack_optimized_v034.blend"
-metadata/asset_version = "v034"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "516f6c4df2d7f927aab8871c1da3190f494cf23e7fc9300bc0e134b14f671d23"
 metadata/room_type = "DB_ROOM"
 metadata/component_slug = "equipment_rack"
 metadata/display_name_zh = "equipment_rack"

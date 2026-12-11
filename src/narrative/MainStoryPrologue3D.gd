@@ -29,10 +29,18 @@ const INTRO_ID := "nar_main_000_mask_wake"
 const CALL_ID := "nar_main_001_green_call"
 const TALK_ID := "nar_main_002_green_talk"
 const FAREWELL_ID := "nar_main_003_east_gate"
+const EAST_DOOR_ID := "nar_main_003_1_east_door"
 const TRAP_ID := "nar_main_004_lobby_trap"
 const STARTER_ID := "weapon_pistol"
 const AMBUSH_STEP_M := 0.15
 const AMBUSH_STEP_TIMEOUT_S := 2.5
+## 下椅跳跃时长（秒）。P1 的 `stand_up` 在 25.95s，收口 26.70s，落地必须早于收口。
+const SEAT_HOP_SECONDS := 0.38
+## 东门开门段：门灯亮到门开始抬升的间隔，以及抬升本身用掉的时长。
+const EAST_DOOR_LIGHT_LEAD_S := 0.45
+const EAST_DOOR_OPEN_SECONDS := 1.0
+## 接管黑幕后等 P1 起播的兜底时长（秒）。
+const VEIL_GUARD_SECONDS := 3.0
 const MOVIE_PATH := "res://assets/movie/opening_mv.ogv"
 # 影片映射在 MaskShell 的正面曲面（本地前轴 -Z），不使用零散的表情像素 UV。
 const MASK_MOVIE_SHADER := """
@@ -80,6 +88,15 @@ var _mask_shell_material: ShaderMaterial = null
 var _mask_movie_layer: CanvasLayer = null
 var _mask_movie_player: VideoStreamPlayer = null
 var _mask_movie_started := false
+## 黑幕期是否已经发起过影片预取（见 `preload_opening_movie()`）。
+var _movie_preload_started := false
+var _movie_preload_settled := false
+var _opening_stream: VideoStream
+const MOVIE_SKIP_HOLD_SECONDS := 1.0
+var _movie_skip_hint: Label
+var _movie_skip_layer: CanvasLayer
+var _movie_skip_pressed := false
+var _movie_skip_elapsed := 0.0
 var _mask_movie_verified := false
 var _mask_movie_diagnostic := ""
 var _mask_power_before := 1.0
@@ -91,9 +108,9 @@ var _intro_hud: CanvasLayer = null
 var _intro_hud_was_visible := false
 var _power_tween: Tween = null
 var _glass_tween: Tween = null
-var _screen_dim_layer: CanvasLayer = null
-var _screen_dim: ColorRect = null
-var _screen_dim_tween: Tween = null
+## 全屏遮幕（`ScreenVeil`）。塔楼在新档开场第一帧之前建好并移交给本控制器，
+## 重播/测试路径由 `set_screen_dim` 自建。两者是同一个类型，不存在按节点名查找。
+var _veil: ScreenVeil = null
 var _chair_tween: Tween = null
 var _seated := false
 var _stand_position := Vector3.INF
@@ -111,6 +128,12 @@ var _ambush_step := false
 var _opening_light_held := false
 var _opening_light_selection := {}
 var _last_ambush_outcome := ""
+## r5：P1 起抑制、P5 收口恢复的全局交互白点。`true` = 目前被本段关着。
+var _dots_suppressed := false
+## P4.1：本次开门段是否已经开完（`can_finish` 的唯一判据）。
+var _east_door_opened := false
+## 开场黑幕兜底守卫是否已布置（一局只布一次）。
+var _veil_guard_armed := false
 
 
 func setup(host: Node) -> void:
@@ -162,6 +185,7 @@ func _exit_tree() -> void:
 	_restore_intro()
 	apply_opening_light_stage(-1)
 	_green_release()
+	_set_interaction_dots_suppressed(false)
 
 
 func finish_stage(id: String, committed: bool) -> void:
@@ -169,6 +193,10 @@ func finish_stage(id: String, committed: bool) -> void:
 	match id:
 		INTRO_ID:
 			_restore_intro()
+			# 白点只压 P1（面罩特写里椅子那个白点入镜）。P1 一收口、也就是玩家
+			# 一进 P2 就加回来 —— 用户 2026-12-10 明确要的是"进 P2 就回来"，
+			# 不是等到 P5。中止同样恢复，绝不把全局白点长期关掉。
+			_set_interaction_dots_suppressed(false)
 			if not committed:
 				_intro_played = false
 				_intro_complete = false
@@ -183,6 +211,10 @@ func finish_stage(id: String, committed: bool) -> void:
 			_starter_confirmed = false
 		FAREWELL_ID:
 			_green_release()
+		EAST_DOOR_ID:
+			# 中止时门可能停在半开：不强制关（门态不存档，硬关会夹人），
+			# 但必须把输入占用与预热标记交还，并允许下次再按 E 重试。
+			_east_door_opened = false
 		TRAP_ID:
 			if not committed and is_instance_valid(_host) and _host.has_method("set_room_staged_ambush_released"):
 				_host.call("set_room_staged_ambush_released", LOBBY_ROOM_ID, true)
@@ -192,6 +224,8 @@ func finish_stage(id: String, committed: bool) -> void:
 			_ambush_turned = false
 			_ambush_released = false
 			_ambush_step = false
+			# r5：P1 起关掉的白点在这里加回来 —— 无论本段是正常收口还是中止。
+			_set_interaction_dots_suppressed(false)
 
 
 func can_finish_stage(id: String) -> bool:
@@ -202,6 +236,9 @@ func can_finish_stage(id: String) -> bool:
 			return _starter_confirmed and has_starter_weapon()
 		FAREWELL_ID:
 			return bool(BaseManager.get_main_story_snapshot().get("accepted", false))
+		EAST_DOOR_ID:
+			# 门没开完不允许收口：这一段的全部意义就是"玩家在门前等门开"。
+			return _east_door_opened and not _east_door_in_motion()
 		TRAP_ID:
 			return _ambush_released and (_ambush_step or _ambush_elapsed >= AMBUSH_STEP_TIMEOUT_S)
 	return true
@@ -247,6 +284,8 @@ func play_intro() -> bool:
 
 func call_instruction(action: String, params: Dictionary) -> Dictionary:
 	match action:
+		"restore_room_lighting":
+			return restore_room_lighting()
 		"seat":
 			return seat_player()
 		"mask_movie":
@@ -264,7 +303,13 @@ func call_instruction(action: String, params: Dictionary) -> Dictionary:
 		"chair_turn":
 			return turn_chair(float(params.get("degrees", 180.0)), float(params.get("duration", 0.9)))
 		"stand_up":
-			return stand_player()
+			return stand_player(float(params.get("hop", SEAT_HOP_SECONDS)))
+		"interaction_dots":
+			return _set_interaction_dots_suppressed(not bool(params.get("on", true)))
+		"east_door_light":
+			return east_door_light(bool(params.get("on", true)))
+		"east_door_open":
+			return east_door_open(float(params.get("duration", EAST_DOOR_OPEN_SECONDS)))
 		"light":
 			return set_spare_light(str(params.get("target", "")), bool(params.get("on", true)))
 		"green_standby":
@@ -387,19 +432,26 @@ func turn_chair(degrees: float, duration: float) -> Dictionary:
 	return _ok()
 
 
-func stand_player() -> Dictionary:
+func stand_player(hop_seconds := 0.0) -> Dictionary:
 	if _chair_tween != null and _chair_tween.is_valid():
 		_chair_tween.kill()
 	if _seated:
 		var player := _player() as Player3D
 		if is_instance_valid(player):
 			var checked: Variant = get_opening_spawn_point()
-			player.end_narrative_seat(checked if checked is Vector3 else _stand_position)
+			player.end_narrative_seat(
+				checked if checked is Vector3 else _stand_position,
+				maxf(0.0, hop_seconds)
+			)
 		_seated = false
 	return _ok()
 
 
 func _restore_intro() -> void:
+	var player := _player() as Player3D
+	if is_instance_valid(player) and player.has_method("cancel_seat_hop"):
+		# 中止时把跳跃就地落地，绝不让主角停在半空或保留关掉的碰撞层。
+		player.call("cancel_seat_hop")
 	stand_player()
 	_stop_mask_movie()
 	_restore_mask_state()
@@ -416,37 +468,90 @@ func _restore_intro_hud() -> void:
 ## P1 专用过渡：同一段影片仍在解码，黑幕只遮住全屏与曲面的机位切换。
 ## 独立于影片载体，所以 mask_reveal 隐藏影片层后仍能安全淡出。
 func set_screen_dim(alpha: float, duration: float) -> Dictionary:
-	if not is_instance_valid(_screen_dim):
-		_screen_dim_layer = CanvasLayer.new()
-		_screen_dim_layer.name = "PrologueTransition"
-		_screen_dim_layer.layer = 101
-		add_child(_screen_dim_layer)
-		_screen_dim = ColorRect.new()
-		_screen_dim.name = "BlackVeil"
-		_screen_dim.color = Color(0.0, 0.0, 0.0, 0.0)
-		_screen_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_screen_dim_layer.add_child(_screen_dim)
-		_screen_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	if _screen_dim_tween != null and _screen_dim_tween.is_valid():
-		_screen_dim_tween.kill()
-	var target := clampf(alpha, 0.0, 1.0)
-	if duration <= 0.0:
-		_screen_dim.color.a = target
-	else:
-		_screen_dim_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		_screen_dim_tween.tween_property(_screen_dim, "color:a", target, duration)
+	if not is_instance_valid(_veil):
+		_veil = ScreenVeil.raise(self)
+	if not is_instance_valid(_veil):
+		return _optional("prologue.screen_dim：无法建立全屏遮幕。")
+	_veil.fade_to(alpha, duration)
 	return _ok(_clear_screen_dim)
 
 
 func _clear_screen_dim() -> void:
-	if _screen_dim_tween != null and _screen_dim_tween.is_valid():
-		_screen_dim_tween.kill()
-	_screen_dim_tween = null
-	if is_instance_valid(_screen_dim_layer):
-		_screen_dim_layer.hide()
-		_screen_dim_layer.queue_free()
-	_screen_dim_layer = null
-	_screen_dim = null
+	if is_instance_valid(_veil):
+		_veil.queue_free()
+	_veil = null
+
+
+## 当前黑幕透明度（探针与兜底守卫用）。无幕时为 0。
+func screen_dim_alpha() -> float:
+	return _veil.alpha() if is_instance_valid(_veil) else 0.0
+
+
+## r5：接管 `TowerDescent3D` 在主场景第一帧之前就铺好的那块黑幕。
+##
+## 为什么不是本控制器自己建：启动页切场景时旧场景立刻释放，主场景 `_ready` 里还有
+## `await`，所以在 `setup()` 里建幕已经晚了一帧 —— 那一帧露出的就是"logo 之后
+## 闪一下场景再进 CG"。幕由塔楼在自己 `_ready` 顶部创建，走这里移交所有权：
+## 之后淡出、释放全部按本控制器原来的 `set_screen_dim` / `_clear_screen_dim` 语义走。
+func adopt_opening_veil(veil: ScreenVeil) -> bool:
+	if not is_instance_valid(veil):
+		return false
+	if is_instance_valid(_veil):
+		# 已经有自己的幕（重播路径）：把移交来的那块丢掉，避免两层黑幕互相盖。
+		veil.queue_free()
+		return true
+	_veil = veil
+	veil.cover_now()
+	# 冷启动的守卫从 Loading 放行开始计时，不在预热中途撤幕。
+	if not is_instance_valid(_host) or not _host.has_method("is_startup_gameplay_held") or not bool(_host.call("is_startup_gameplay_held")):
+		arm_veil_guard()
+	return true
+
+
+## 黑幕兜底：万一 P1 因为任何原因起不来，3 秒后必须把幕撤掉。
+## 这条守卫只在"从塔楼接管黑幕"的路径上arm —— 测试与重播路径本来就没有它。
+func arm_veil_guard() -> void:
+	if _veil_guard_armed or not is_inside_tree() or not is_instance_valid(_veil):
+		return
+	_veil_guard_armed = true
+	var timer := get_tree().create_timer(VEIL_GUARD_SECONDS)
+	timer.timeout.connect(_on_veil_guard_timeout)
+
+
+func _on_veil_guard_timeout() -> void:
+	if not is_instance_valid(_veil) or _intro_played or _intro_complete:
+		return
+	# P1 没起播却还盖着全屏黑：宁可让玩家先看到场景，也不能黑屏卡死。
+	push_warning("[Prologue] 开场黑幕 3 秒内未等到 P1，已自动撤幕。")
+	_clear_screen_dim()
+
+
+## P1 的第一拍：确保黑幕已满。移交路径下这是幂等的；重播/测试路径下就地新建。
+func raise_opening_veil() -> void:
+	set_screen_dim(1.0, 0.0)
+
+
+## P1 永远不会起播时的兜底：黑幕必须撤掉，不能让玩家停在黑屏上。
+func drop_opening_veil() -> void:
+	_clear_screen_dim()
+
+
+# -------------------------------------------------------------------------
+# 交互白点抑制（r5）
+# -------------------------------------------------------------------------
+
+## P1 起抑制、P5 收口恢复。椅子在面罩特写里那个白点就是全场的常驻交互圆点，
+## 它不是椅子的私有装饰，所以关的位置只能是全局交互控制器。
+func _set_interaction_dots_suppressed(suppressed: bool) -> Dictionary:
+	_dots_suppressed = suppressed
+	var player := _player() as Player3D
+	if is_instance_valid(player) and is_instance_valid(player.interaction_controller):
+		player.interaction_controller.call("set_dots_suppressed", suppressed)
+	return _ok()
+
+
+func are_interaction_dots_suppressed() -> bool:
+	return _dots_suppressed
 
 
 # -------------------------------------------------------------------------
@@ -454,6 +559,55 @@ func _clear_screen_dim() -> void:
 # -------------------------------------------------------------------------
 
 ## 同一个解码器和音轨，从全屏切到面罩曲面；不另开播放器，也不重新播放。
+## 黑幕期预取：把 P1 起播那一帧的同步成本拆走。
+##
+## ## 为什么必须有这一步（2026-12-10 主人报「开场的 CG 会卡顿」）
+##
+## 改动前 `set_mask_movie()` 在**同一帧**里做完全部四件事：
+##   ① `load("opening_mv.ogv")` —— 7.65 MB 整文件读盘 + Theora 头解析；
+##   ② `_ensure_mask_shell()` —— 建 Shader 与 ShaderMaterial，首次触发着色器编译；
+##   ③ 建 CanvasLayer / ColorRect / VideoStreamPlayer / TextureRect；
+##   ④ `play()` 并解出第一帧、上传 YUV 纹理。
+## 而这一刻恰好是 P1 的 0.10 s —— **黑幕 0.45 s 淡出刚开始**。
+## 于是玩家第一次看见画面时，主线程正被这四件事占着：CG 起播即顿。
+##
+## ① ② 是可以提前的纯加载：调用点在主场景落位之后、剧情起播之前，
+## 此刻黑幕还**全黑**（`_raise_opening_veil` 建的那块），玩家看不到任何东西。
+##
+## ③ ④ 故意不提前：影片必须精确在 0.0 s 起播（17.55 s 要渐黑、26.7 s 收口），
+## 提前 `play()` 会让整条时间轴与画面错位；而建那几个节点只有亚毫秒级成本，
+## 不值得为它冒时序风险。
+##
+## 幂等：重复调用无副作用；headless / 编辑器直接跳过（不解码 `.ogv`）。
+func preload_opening_movie() -> void:
+	if _movie_preload_started:
+		return
+	if DisplayServer.get_name() == "headless" or Engine.is_editor_hint():
+		return
+	_movie_preload_started = true
+	# ① `mask_glass`（P1 的 0.0 s cue）会用到这块 ShaderMaterial：先建好，
+	#    把首次编译挪出起播帧。面罩还没就绪时它会返回 false，0.0 s 再试一次即可。
+	_ensure_mask_shell()
+	_opening_stream = ResourceLoader.get_cached_ref(MOVIE_PATH) as VideoStream
+	_movie_preload_settled = _opening_stream != null or ResourceLoader.load_threaded_request(MOVIE_PATH) != OK
+
+
+## Loading 在起播前消费请求并持有结果；直接进入塔楼时仍保留原有首用路径。
+func opening_movie_preload_progress() -> float:
+	if not _movie_preload_started or _movie_preload_settled:
+		return 1.0
+	var progress: Array = []
+	var status := ResourceLoader.load_threaded_get_status(MOVIE_PATH, progress)
+	if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		return clampf(float(progress[0]), 0.0, 0.99) if not progress.is_empty() else 0.0
+	_movie_preload_settled = true
+	if status == ResourceLoader.THREAD_LOAD_LOADED:
+		_opening_stream = ResourceLoader.load_threaded_get(MOVIE_PATH) as VideoStream
+	if _opening_stream == null:
+		push_warning("[Prologue] 开场影片预取失败，保留首用回退。")
+	return 1.0
+
+
 func set_mask_movie(on: bool) -> Dictionary:
 	if not on:
 		_check_movie_playback()
@@ -471,7 +625,10 @@ func set_mask_movie(on: bool) -> Dictionary:
 	if DisplayServer.get_name() == "headless" or Engine.is_editor_hint():
 		_mask_movie_diagnostic = "headless：按完整时间轴运行，不解码影片。"
 		return _ok()
-	var stream := load(MOVIE_PATH) as VideoStream
+	opening_movie_preload_progress()
+	var stream := _opening_stream
+	if stream == null:
+		stream = load(MOVIE_PATH) as VideoStream
 	if stream == null:
 		return _movie_problem("开场影片加载失败。")
 	_mask_movie_layer = CanvasLayer.new()
@@ -499,7 +656,65 @@ func set_mask_movie(on: bool) -> Dictionary:
 	image.texture = _mask_movie_player.get_video_texture()
 	_mask_movie_layer.add_child(image)
 	image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_build_movie_skip_hint()
 	return _ok(_stop_mask_movie)
+
+
+func _build_movie_skip_hint() -> void:
+	_movie_skip_layer = CanvasLayer.new()
+	_movie_skip_layer.layer = 102 # Above the film and its cut-to-mask veil.
+	add_child(_movie_skip_layer)
+	_movie_skip_hint = Label.new()
+	_movie_skip_hint.name = "OpeningMovieSkipHint"
+	_movie_skip_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_movie_skip_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_movie_skip_hint.text = "长按空格跳过"
+	_movie_skip_hint.add_theme_color_override("font_shadow_color", Color.BLACK)
+	_movie_skip_hint.add_theme_constant_override("shadow_offset_y", 2)
+	UIStyleFactory.apply_prism_label(_movie_skip_hint, "value", 2, 17)
+	_movie_skip_layer.add_child(_movie_skip_hint)
+	_movie_skip_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_movie_skip_hint.offset_left = -280.0
+	_movie_skip_hint.offset_right = -30.0
+	_movie_skip_hint.offset_top = -56.0
+	_movie_skip_hint.offset_bottom = -26.0
+	_movie_skip_hint.hide()
+
+
+func _input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not is_instance_valid(_movie_skip_hint):
+		return
+	if key.keycode == KEY_ESCAPE or key.physical_keycode == KEY_ESCAPE:
+		if key.pressed and not key.echo:
+			_movie_skip_hint.show()
+		get_viewport().set_input_as_handled()
+	elif key.keycode == KEY_SPACE or key.physical_keycode == KEY_SPACE:
+		if not key.echo:
+			_movie_skip_pressed = key.pressed and _movie_skip_hint.visible
+			if not _movie_skip_pressed:
+				_movie_skip_elapsed = 0.0
+		get_viewport().set_input_as_handled()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_movie_skip_pressed = false
+		_movie_skip_elapsed = 0.0
+
+
+func _process(delta: float) -> void:
+	if not _movie_skip_pressed or not is_instance_valid(_movie_skip_hint):
+		return
+	_movie_skip_elapsed += delta
+	if _movie_skip_elapsed < MOVIE_SKIP_HOLD_SECONDS:
+		return
+	_movie_skip_pressed = false
+	if NarrativeDirector.skip_opening_movie():
+		_check_movie_playback()
+		_stop_mask_movie()
+		set_screen_dim(1.0, 0.0)
+		set_screen_dim(0.0, 0.20)
 
 
 func reveal_mask_movie() -> Dictionary:
@@ -538,6 +753,13 @@ func _movie_problem(reason: String) -> Dictionary:
 
 
 func _stop_mask_movie() -> void:
+	_movie_skip_pressed = false
+	_movie_skip_elapsed = 0.0
+	_movie_skip_hint = null
+	if is_instance_valid(_movie_skip_layer):
+		_movie_skip_layer.hide()
+		_movie_skip_layer.queue_free()
+	_movie_skip_layer = null
 	if _mask_movie_player != null:
 		_mask_movie_player.stop()
 		_mask_movie_player = null
@@ -681,6 +903,14 @@ func apply_opening_light_stage(stage: int) -> void:
 		_green_release()
 
 
+## P03 台词拍只归还灯光；绿苔、镜头和输入仍由本段持有。
+func restore_room_lighting() -> Dictionary:
+	_opening_light_held = false
+	_opening_light_selection.clear()
+	_refresh_opening_lights()
+	return _ok()
+
+
 func set_spare_light(target: String, on: bool) -> Dictionary:
 	if target not in OPENING_LIGHTS:
 		return _failed("prologue.light：未知灯位『%s』。" % target)
@@ -744,6 +974,87 @@ func _green_release() -> void:
 	var green := _resolve_npc() as NpcCharacter3D
 	if is_instance_valid(green):
 		green.end_scripted_appearance()
+
+
+# -------------------------------------------------------------------------
+# P4.1 东门开门（r5）
+# -------------------------------------------------------------------------
+
+## 实际东门节点。门的权限、位置与门灯都归它自己，本控制器只按一拍改状态。
+func east_door_node() -> RoomDoor3D:
+	var room := _resolve_room(FACILITY_ROOM_ID) as DungeonRoom3D
+	if not is_instance_valid(room):
+		return null
+	var door := room.get_door_node("east")
+	return door as RoomDoor3D if is_instance_valid(door) else null
+
+
+## 可以起播 P4.1 吗：门存在、关着、可开启、主角就在门内侧的触发框里。
+func can_stage_east_door_open() -> bool:
+	var door := east_door_node()
+	var player := _player()
+	if not is_instance_valid(door) or not is_instance_valid(player):
+		return false
+	if door.is_open or not door.is_openable() or door.is_in_motion():
+		return false
+	var gate: Variant = resolve_anchor("prologue_east_gate")
+	if not (gate is Vector3):
+		return false
+	# 只认门前矩形（含门前最后一米半），远处按 E 不该把剧情拖出来。
+	var local := (_resolve_room(FACILITY_ROOM_ID)).to_local(player.global_position)
+	var gate_local := (_resolve_room(FACILITY_ROOM_ID)).to_local(gate as Vector3)
+	return absf(local.x - gate_local.x) <= 3.2 and absf(local.z - gate_local.z) <= 2.6 and absf(local.y - gate_local.y) <= 0.8
+
+
+## 由 `TowerDescent3D.perform_interaction` 在玩家按 E 的那一刻调用。
+## 起播成功返回 true —— 交互被本段接管，门由时间轴打开而不是立刻弹开。
+func begin_east_door_open() -> bool:
+	if _east_door_opened:
+		return false
+	var director := _director()
+	if director == null:
+		return false
+	if not bool(director.call("play", EAST_DOOR_ID, {"priority": 28})):
+		return false
+	# 这一秒是留给 98F/97F 怪物链的真实加载窗口（只预热表现层，不改编成）。
+	if is_instance_valid(_host) and _host.has_method("prewarm_narrative_frontier"):
+		_host.call("prewarm_narrative_frontier")
+	return true
+
+
+func east_door_light(on: bool) -> Dictionary:
+	var door := east_door_node()
+	if not is_instance_valid(door):
+		return _optional("prologue.east_door_light：找不到东门。")
+	if not on:
+		door.show_status(RoomDoorStatus3D.SignalState.LOCKED, true, false)
+		return _ok()
+	# READY + 等待：门灯先亮，玩家一眼读出"这扇门马上要开"。
+	door.show_status(RoomDoorStatus3D.SignalState.READY, true, true)
+	return _ok()
+
+
+func east_door_open(duration := EAST_DOOR_OPEN_SECONDS) -> Dictionary:
+	var door := east_door_node()
+	if not is_instance_valid(door):
+		return _optional("prologue.east_door_open：找不到东门。")
+	var opened := is_instance_valid(_host) and _host.has_method("open_narrative_east_transit") \
+		and bool(_host.call("open_narrative_east_transit", door, duration))
+	# 离开等待态；失败时门和连接器保持原状态，交给导演按普通失败收口。
+	door.show_status(RoomDoorStatus3D.SignalState.NORMAL if door.is_openable() else RoomDoorStatus3D.SignalState.LOCKED, true, false)
+	if not opened:
+		return _failed("prologue.east_door_open：东门交通边未能开启。")
+	_east_door_opened = true
+	return _ok()
+
+
+func _east_door_in_motion() -> bool:
+	var door := east_door_node()
+	return is_instance_valid(door) and door.is_in_motion()
+
+
+func is_east_door_staged() -> bool:
+	return _east_door_opened
 
 
 # -------------------------------------------------------------------------

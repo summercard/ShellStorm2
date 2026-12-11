@@ -8,10 +8,12 @@
 size = Vector3(2.117, 3.944, 1.6603)
 
 [node name="RoomTypeComponentServerRackB" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-DB-SERVER_RACK_B"
-metadata/glb_sha256 = "218eab42db7efc7ce423bda6c264bb663cf42dc58dc12ae8a9915a352c860081"
+metadata/glb_sha256 = "9aba64039d48a1d9ba97c90d5f49656bcc27747dfc707d8652b53f7248b9a6ea"
 metadata/optimized_path = "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/server_rack_b/export/v033/server_rack_b_optimized_v033.blend"
-metadata/asset_version = "v033"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "1f795382e9df09834332dd63c11150d967553d49290ec49e231bae7b0e78837e"
 metadata/room_type = "DB_ROOM"
 metadata/component_slug = "server_rack_b"
 metadata/display_name_zh = "服务器机柜（标准设备层）"

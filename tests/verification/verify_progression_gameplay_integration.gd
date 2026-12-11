@@ -24,9 +24,9 @@ func _verify() -> void:
 	BaseManager.data = BaseData.new()
 	_check(BaseManager.save_base("live_growth_fixture"), "initialize isolated save")
 	var catalog := CATALOG.read()
-	_check(catalog != null and catalog.get_talents().size() == 72, "formal character-only strategy catalog")
+	_check(catalog != null and catalog.get_talents().size() == 156, "formal r11 character strategy catalog")
 	if catalog != null:
-		_check(catalog.get_curve_state(459).level == 59 and catalog.get_curve_state(460).level == 60 and catalog.get_curve_state(460).earned_points == 59, "60-level curve and finite budget at the exact threshold")
+		_check(catalog.get_curve_state(459).level == 59 and catalog.get_curve_state(460).level == 60 and catalog.get_curve_state(1000).level == 100 and catalog.get_curve_state(1000).earned_points == 99, "100-level curve and finite budget at the exact threshold")
 		_check(catalog.get_curve_state(6 * 49 + 18 * 2 + 42 + 14 * 9).at_cap, "conservative complete expedition composition reaches cap on extraction")
 	if catalog == null:
 		get_tree().quit(1)
@@ -242,7 +242,8 @@ func _verify_developed_network(tower: TowerDescent3D, catalog: RefCounted, retur
 	_check(result.success and int(result.character_xp) == 498, "floor fixture is a durable settlement")
 	tower._close_character_run()
 	var cap: Dictionary = growth.get_progression_view().snapshot
-	_check(cap.level == 60 and cap.earned_points == 59 and cap.available_points == 58, "full level budget is 59, retaining the paid entry")
+	var cap_curve: Dictionary = catalog.get_curve_state(int(cap.total_xp))
+	_check(cap.level == cap_curve.level and cap.earned_points == cap_curve.earned_points and cap.available_points == int(cap.earned_points) - int(cap.spent_points), "settled level and points follow the runtime r11 curve")
 	var controller := tower.player.get_special_item_controller()
 	var previous_skill := controller.export_state()
 	# Each independent two-lane route grants an active skill only after both
@@ -269,7 +270,7 @@ func _verify_developed_network(tower: TowerDescent3D, catalog: RefCounted, retur
 		_check(receipt.ok and growth.is_special_skill_unlocked(skill_id) and int(receipt.snapshot.available_points) == int(view.available_points) - 2, "committed bridge grants exact permanent skill eligibility: " + bridge_id)
 	_check(controller.export_state() == previous_skill, "unlocking character abilities never equips or refills the slot")
 	var developed: Dictionary = growth.get_progression_view().snapshot
-	_check(developed.spent_points == 36 and developed.available_points == 23 and catalog.get_talents().size() == 72 and developed.unlocked_special_skill_ids.size() == 3, "three skills cost 36 total points; retain a meaningful remaining budget")
+	_check(developed.spent_points == 36 and catalog.get_talents().size() == 156 and developed.unlocked_special_skill_ids.size() == 3, "three starter skills cost 36 total points inside the 156-node r11 tree")
 	# Continue some of the passive routes past the bridge; a skill is never a
 	# required gate for a deeper passive. Leave unlearned cells for inspection.
 	for i in 12:
@@ -279,7 +280,7 @@ func _verify_developed_network(tower: TowerDescent3D, catalog: RefCounted, retur
 			if node.unlock_code == "" and int(node.rank) == 0 and node.kind != "bridge" and int(node.r) >= 12:
 				if candidate.is_empty():
 					candidate = node
-				if str(node.topic) == ["生存", "机动", "照明续航"][i % 3]:
+				if str(node.topic) == ["生存", "机动探索", "输出"][i % 3]:
 					candidate = node
 					break
 		if candidate.is_empty():

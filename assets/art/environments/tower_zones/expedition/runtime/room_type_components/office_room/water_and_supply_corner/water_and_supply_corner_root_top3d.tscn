@@ -8,8 +8,11 @@
 size = Vector3(3.62, 1.88, 3.36)
 
 [node name="RoomTypeComponentWaterAndSupplyCorner" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-OFFICE-WATER_AND_SUPPLY_CORNER"
-metadata/asset_version = "v009"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "a75a5485b6ec3c04a889214cf07f334eb9acf2cbaab406c50ed1aa71581c3358"
+metadata/glb_sha256 = "0de9f5afc03d71006a8da1c3bc241d8f47792480e714a8b819c68c8028850c31"
 metadata/room_type = "OFFICE_ROOM"
 metadata/component_slug = "water_and_supply_corner"
 metadata/display_name_zh = "饮水与箱货区"

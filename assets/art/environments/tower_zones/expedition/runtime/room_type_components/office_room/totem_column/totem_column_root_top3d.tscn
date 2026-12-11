@@ -8,8 +8,11 @@
 size = Vector3(0.86, 2.98, 0.86)
 
 [node name="RoomTypeComponentTotemColumn" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-OFFICE-TOTEM_COLUMN"
-metadata/asset_version = "v009"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "a5fc63cd5737c31bc1e84eab6be1f14eb0ade57249aeec0f99498fd730934441"
+metadata/glb_sha256 = "cad5e87e016ebf1a08ed58264efdfc01fe0d49cd2f10a546ba66a5ef1df15877"
 metadata/room_type = "OFFICE_ROOM"
 metadata/component_slug = "totem_column"
 metadata/display_name_zh = "图腾立柱"

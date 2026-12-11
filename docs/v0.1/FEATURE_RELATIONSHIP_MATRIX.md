@@ -6,11 +6,11 @@
 
 | FeatureID | 上游 → Owner → 下游/交接 | 解耦跟踪 | 设计文档与事实状态 | 待补的关系/文档工作 | 优先级 | 跟进状态 |
 |---|---|---|---|---|---|---|
-| TALENT-PROGRESSION | 行动事实 → `RunExperienceLedger` → `ProgressionService` → 原结算事务或基地加点命令 | `BaseManager` 持长档，行动桥冻结效果；Y 键角色页只读投影并发确认意图 | [角色经验与天赋 r9](design/经验与天赋系统设计.md) · 39 节点／67 条有向边；中央保留全息，外围统一棱镜；M 键为大地图 | [2026-12-07 正式玩法及结算验收](development/2026-12-07_progression_completion.md)；[r9 外围 GUI 与输入回归](development/2026-12-08_character_talent_prism.md)双分辨率各 716 项通过 | P1 | 已接入 |
+| TALENT-PROGRESSION | 行动事实 → `RunExperienceLedger` → `ProgressionService` → 原结算事务或基地加点命令 | `BaseManager` 持长档，行动桥冻结效果；Y 键角色页只读投影并发确认意图 | [角色经验与天赋 r11](design/经验与天赋系统设计.md) · 156 节点／171 条有向边；Lv.100/99点；三主题15项主动技能，当前14项已实装、1项design_only（回声分身）；中央滚动全息，外围统一棱镜；M 键为大地图 | [2026-12-07 正式玩法及结算验收](development/2026-12-07_progression_completion.md)；[r9 外围 GUI 与输入回归](development/2026-12-08_character_talent_prism.md)双分辨率各 716 项通过；[r11 运行化](development/2026-12-09_character_talent_r11.md)领域295项、特殊技能186项、集成87项通过 | P1 | 核对中 |
 | PLAYER-STATE | 输入/伤害 → Player3D状态 → Avatar/HUD/存档 | 局部独立 | 独立设计待补/待审；03主设计已定位；原因码待补 | 写清状态变化原因、动作采样与快照字段 | P2 | 待处理 |
 | PLAYER-INTERACT | 玩家输入/空间查询 → InteractionController → 门/设施命令 | 链路清楚 | 独立设计待补/待审；03主设计已定位；正式仲裁已实装 | 列设施拒绝码与 Tower 适配边界 | P1 | 待处理 |
 | PLAYER-LIGHT | 物品使用 → Flashlight/Vision → 可见性/电量UI | 局部独立 | 独立设计待补/待审；03/15.1已定位；基地供电目标另列 | 对齐电池ID、耗能单位、存档与基地恢复交接 | P2 | 待处理 |
-| SPECIAL-ITEMS | 99F 物理权限／I 槽选择 → 技能控制器 → BaseManager 选项事务；合法施放 → 技能世界 → 余量／冷却快照 → 主画面图腾 | 局部独立 | [特殊技能 r11](design/特殊道具系统设计.md)；HUD 只读真实余量和冷却，无文字。列表侧栏和装备事务不变 | 天赋资格只读接口后续接入；不共享背包、经验或货币 | P1 | 持续维护 |
+| SPECIAL-ITEMS | 99F 物理权限／I 槽选择 → 技能控制器 → BaseManager 选项事务；合法施放 → 技能世界 → 余量／冷却快照 → 主画面图腾 | 局部独立 | [特殊技能 r13](design/特殊道具系统设计.md)；角色树登记15项主动技能，当前14项真实接入、回声分身design_only；HUD只读真实余量和冷却，无文字。列表侧栏和装备事务不变 | 回声分身需敌人目标代理；临时状态不进存档。不共享背包、经验或货币 | P1 | 持续维护 |
 | WEAPON-COMBAT | 玩家状态/武器实例 → Combat3D → 敌人/伤害事件/VFX | 关系待收口 | 独立设计页已补；04 §10已区分目标DamageContext与现行Projectile3D位置参数/远程hit_confirmed、近战hit_resolved事实 | 统一命中事件schema尚未实现；视觉反馈/旧池边界与真实表现仍待核 | P1 | 文档已标缺口/功能待修 |
 | WEAPON-OWNERSHIP | 背包/保险 → 装备事务 → 玩家槽/结算 | 局部独立 | 独立设计页已补；04/09已定位；换装同型不同实例过期命令拒绝、商人购买检查当前行动多位置归属 | 跨重载全局所有权账本与转移幂等键仍待补 | P1 | 持续维护 |
 | INVENTORY-SLOTS | 奖励/商店 → Inventory/Insurance → 装备/快捷栏/UI | 关系待收口 | 独立设计页已补；04 §9.5已按正式链补容量/溢出事实；InventoryModule管格位，Dungeon3D编排背包装备与地面化 | 单件溢出落地失败未逐项回滚，目标设计保留为未实现；UI只读和其他转移路径仍待核 | P1 | 文档已标缺口/功能待修 |

@@ -8,8 +8,11 @@
 size = Vector3(1.66, 2.39, 0.965)
 
 [node name="RoomTypeComponentPrinterStation" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-OFFICE-PRINTER_STATION"
-metadata/asset_version = "v009"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "876ca4d8aec3bc59bf0330d241f02f4422048197b92f8b5a0be5bf111ccc65d9"
+metadata/glb_sha256 = "0c2af409596b60bc8f83744c78f7c8c38e6dc904db47c58c9370ef414c847e30"
 metadata/room_type = "OFFICE_ROOM"
 metadata/component_slug = "printer_station"
 metadata/display_name_zh = "打印机与耗材位"

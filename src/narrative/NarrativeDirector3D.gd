@@ -703,6 +703,37 @@ func active_id() -> String:
 	return str(_active.get("id", ""))
 
 
+## Skip only P1's footage, not its normal wake-up, stand-up, or completion cues.
+func skip_opening_movie() -> bool:
+	if active_id() != "nar_main_000_mask_wake" or _dispatching or _finishing:
+		return false
+	var cues: Array[Dictionary] = _active["cues"]
+	for index in range(int(_active.get("index", 0)), cues.size()):
+		var cue := cues[index]
+		var verb := str(cue.get("do", ""))
+		if verb == "story.prologue.mask_reveal":
+			# Use the authored close-up at its final framing, without the skipped film tail.
+			var at := float(cue["at"])
+			var next := index
+			var cursor := int(_active["index"])
+			while next > cursor and is_equal_approx(float(cues[next - 1]["at"]), at):
+				next -= 1
+			if cues[next].get("do") != "story.prologue.screen_dim":
+				return false
+			# Dispatch this same-time camera cue under the cover, then resume at the movie-off cue.
+			for shot_index in range(next, index):
+				if cues[shot_index].get("do") == "camera.shot":
+					var shot := cues[shot_index].duplicate(true)
+					shot["duration"] = 0.0
+					_dispatch_cue(shot)
+			continue
+		if verb == "story.prologue.mask_movie" and not bool(cue.get("on", true)):
+			_active["index"] = index
+			_active["t"] = float(cue["at"])
+			return true
+	return false
+
+
 func is_camera_override_active() -> bool:
 	return _adapter.is_camera_override_active()
 

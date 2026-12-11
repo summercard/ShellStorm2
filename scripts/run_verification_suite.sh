@@ -269,6 +269,9 @@ core_scenes=(
   # 由 `verify_main_story_prologue`（剧本/登记/布怪数据契约）接替；
   # 镜头与面罩影片的真机验收仍需另建专项，本套件不代签。
   verify_main_story_prologue
+  # 2026-12-10 叙事固定关卡常驻预装：常驻声明派生、预装幂等、非当前房 AI 休眠、
+  # 可见性只归视野裁决。数据驱动（encounter.narrative_resident），不维护 id 清单。
+  verify_narrative_prestage
   verify_new_save_handoff
   verify_opening_movie_entry_flow
   verify_fate_resume_completion
@@ -276,6 +279,7 @@ core_scenes=(
   verify_arrival_gate_floor_bundle_flow
   verify_common_floor_tile_components_v004
   verify_grid_floor_tile_seamless
+  verify_floor_tile_pbr_material
   verify_common_wall_door_components_v004
   verify_battle_wall_floor_facility_kit
   verify_central_expedition_hologram_facility
@@ -439,6 +443,9 @@ core_scenes=(
   verify_base_optional_facilities_removed
   verify_base_overhaul_flow
   verify_block00_floor98_assembly
+  # 2026-12-10 98F 叙事固定关卡「接战追击」：四房 monster_ai 与 97F 长廊同口径、
+  # 参数真的落到怪身上、丢通视后走 pursuit_memory 而不是原地 unaware。
+  verify_floor98_pursuit
   verify_character_authoring_bundle
   verify_debug_camera_fog_panel
   verify_door_function_check

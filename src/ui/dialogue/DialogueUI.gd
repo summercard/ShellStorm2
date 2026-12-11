@@ -416,7 +416,7 @@ func current_text() -> String:
 # Only narrative-tagged lines opt in; ordinary UI messages stay on the original Label.
 const GUIDANCE_COLOR := Color("#FF2D7E")
 const GUIDANCE_TERMS := [
-	"主人留下的礼物", "找到主人", "按F开启手电", "打开房间的灯光",
+	"主人留下的礼物", "找到主人", "按F开启手电", "F打开手电", "打开房间的灯光",
 	"被困在中心大楼", "四把钥匙", "四把都齐了", "远征情报室的传送器",
 	"你是机器人，能用", "先去数据中心，打败守在那里的首领", "远征情报室：选择数据中心",
 	"高级宝箱里，有第一把稀土钥匙", "第一把稀土钥匙", "钥匙接入 1/4 · 无限公馆已解锁", "下一把，在无限公馆",

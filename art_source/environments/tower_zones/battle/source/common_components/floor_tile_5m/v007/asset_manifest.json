@@ -1,0 +1,264 @@
+{
+  "schema": "shellstorm2.scene_component_export",
+  "version": "v007",
+  "scope": "shared 5m floor tiles rebuilt as single-quad-panel PBR meshes; collision and snap offsets unchanged",
+  "supersedes": "v006",
+  "source_blend": "art_source/environments/tower_zones/battle/source/common_components/floor_tile_5m/v007/floor_tile_r01_pbr_source_v007.blend",
+  "builder_script": "scripts/blender/build_floor_tile_r01_pbr_v007.py",
+  "texture_externalizer": "tools/asset_pipeline/link_glb_textures_to_files.py",
+  "notes": [
+    "v006 的 20 个输出网格（底板 / 压边 / 自发光拼缝 / 标识 / 磨损）已全部退役，几何换成单块薄盒。",
+    "运行时 GLB 路径不变（去版本化）：assets/art/environments/tower_zones/battle/components/common_components/floor_tile_5m/，v006 产物已被覆盖，其 asset_manifest.json 仅作历史留档。",
+    "厚度 0.056 / 0.081 与 snap_to_walk_plane_offset_m −0.056 / −0.081 逐值未变：静态布局与安全房装配里硬摆了这两个 Y 值，改成零厚度面片要连带改 55+ 处场景。",
+    "两块共用同一套贴图 ⇒ 原来 C01/C02 的 A/B 花纹差消失，只剩厚度差（25mm）。",
+    "GLB 三图通过 images[].uri 引用 textures/ 中唯一运行副本；图片不内嵌，运行导入启用 VRAM 压缩和 mipmap。",
+    "GLB 的 .import 必须把 import_script/path 置空 —— scene_facility_shared_palette_post_import.gd 会把 baseColor 覆写成共享色盘。",
+    "albedo 已于 2026-12-10 按业主指令调色（压低对比、抬深灰、黄条降饱和）；结构/UV/尺寸逐像素不变，仅改色。原件留 albedo_source.png。",
+    "2026-12-10：albedo_source 与 metallic 留档从 assets/.../textures/ 移到 art_source/.../v007/source_textures/ —— assets/art/ 下的一切都会被 Godot 导入，实测白生成了 4 个 .ctex（约 1.9 MB）。",
+    "2026-12-10：三张贴图统一降到 256×256（albedo/normal/metallic_roughness 合计 247 KB，运行时一套 175 KB）；1024 母版归档在 v007/source_textures_1024/。",
+    "历史原始 Blend 不改写；旧图名退出运行目录后，请用 reexport_source_blend 所指的可重导制作副本，三张当前图已打包。旧新文件名见 runtime_texture_rename，1024 历史母版原名不变。"
+  ],
+  "texture_set": {
+    "name": "tex_env_battle_floor_tile_5m_r01",
+    "dir": "assets/art/environments/tower_zones/battle/components/common_components/floor_tile_5m/textures",
+    "resolution": 256,
+    "roughness_constant": 0.45,
+    "roughness_note": "本轮只交付金属度灰度图，没有粗糙度图；roughness 取常量 0.45 并烘焙进 metallic-roughness 图的 G 通道。",
+    "files": {
+      "albedo": {
+        "path": "textures/tex_env_battle_floor_tile_5m_r01_albedo.png",
+        "role": "baseColor",
+        "colorspace": "sRGB",
+        "bytes": 106944,
+        "sha256": "199f6792edceea49dbb6db4455f1517d784df38946c0091b5b35fc10972e81be",
+        "retone": {
+          "script": "tools/asset_pipeline/retone_floor_tile_albedo.py",
+          "date": "2026-12-10",
+          "reason": "业主：黄色太扎眼、削弱整体色彩对比、深灰提亮、臂外灰稍微亮一点、黄色降饱和",
+          "source_file": "art_source/environments/tower_zones/battle/source/common_components/floor_tile_5m/v007/source_textures/env_battle_floor_tile_r01_albedo_source.png",
+          "source_sha256": "b0baac90077b154277153fa30f10851d512fd57941f0f7de2cad84dffb0b6ee3",
+          "params": {
+            "global_sat": 0.62,
+            "yellow_sat_multiplier": 0.7,
+            "yellow_value_mul": 0.95,
+            "copper_sat_multiplier": 0.78,
+            "yellow_tone_hold": 0.85
+          },
+          "measured": {
+            "yellow_s_before": 0.64,
+            "yellow_s_after": 0.454,
+            "dark_gray_v_before": 0.347,
+            "dark_gray_v_after": 0.354,
+            "light_gray_v_before": 0.642,
+            "light_gray_v_after": 0.667,
+            "contrast_p95_p5_before": 0.573,
+            "contrast_p95_p5_after": 0.507
+          },
+          "source_note": "留档放 art_source（.gdignore 隔离），不占游戏包体"
+        },
+        "resolution": 256
+      },
+      "normal": {
+        "path": "textures/tex_env_battle_floor_tile_5m_r01_normal.png",
+        "role": "normal",
+        "colorspace": "Non-Color",
+        "bytes": 86807,
+        "sha256": "7b73cc12d59a6e7c8daae78d4b039827079a1e1cd689b87a13b71f8c9ce81cd0",
+        "resolution": 256
+      },
+      "metallic_roughness": {
+        "path": "textures/tex_env_battle_floor_tile_5m_r01_orm.png",
+        "role": "metallicRoughness (R=AO*1 / G=0.45 / B=金属度)",
+        "colorspace": "Non-Color",
+        "bytes": 53258,
+        "sha256": "cd8ed557706976af5246ad7c6ece491f056adde63e63bb47da280e42f0e1ff7c",
+        "resolution": 256
+      },
+      "metallic_source": {
+        "path": "art_source/environments/tower_zones/battle/source/common_components/floor_tile_5m/v007/source_textures/env_battle_floor_tile_r01_metallic.png",
+        "role": "美术交付原件（纯灰度金属度），不参与渲染；放 art_source 避免被 Godot 导入",
+        "colorspace": "Non-Color",
+        "bytes": 935762,
+        "sha256": "b4446c1a023d9e95a82af3da6f98d5648059050505adeb377c8026471525b81a"
+      }
+    },
+    "size_report": {
+      "resolution_px": 256,
+      "source_png_bytes": {
+        "albedo": 106944,
+        "normal": 86807,
+        "metallic_roughness": 53258,
+        "total": 247009
+      },
+      "runtime_vram_bytes_per_platform": {
+        "s3tc_bptc": 174972,
+        "etc2_astc": 174972
+      },
+      "previous_1024": {
+        "source_png_total": 2514300,
+        "runtime_vram_per_platform": 2796412
+      },
+      "saved_ratio": 0.9374,
+      "note": "降到 256 后运行时纹理从 2.67 MB 降到 175 KB（每平台一套），省 93.7%。"
+    },
+    "resolution_note": "业主 2026-12-10「全部改成256的」。1024 母版留在 v007/source_textures_1024/，可用 tools/asset_pipeline/downscale_texture_set.py 换档。"
+  },
+  "assets": [
+    {
+      "asset_id": "ENV-BATTLE-COMMON-FLOOR-TILE-R01-C01",
+      "slug": "floor_tile_r01_c01",
+      "block_id": "battle",
+      "version": "v007",
+      "design_doc": "docs/v0.1/design/远征关卡01设计.md",
+      "asset_ledger": "assets/registry/ledgers/ShellStorm2_场景账本_v001.xlsx#3D-场景通用",
+      "runtime_glb": "assets/art/environments/tower_zones/battle/components/common_components/floor_tile_5m/floor_tile_r01_c01_visual_top3d.glb",
+      "runtime_scene": "assets/art/environments/tower_zones/battle/runtime/common_components/floor_tile_5m/floor_tile_r01_c01_root_top3d.tscn",
+      "glb_bytes": 2732,
+      "glb_sha256": "3ab53fed8d598e54cdb354eae09376d4c8618ddb6481b68be328caec0b3010cb",
+      "runtime_scene_sha256": "b632f1855d9776ca1465bdb62f64f9daa1449a96b612398b785d97c772b29d5f",
+      "geometry": {
+        "shape": "single_box_panel",
+        "bounds_size_m": [
+          5.0,
+          0.056,
+          5.0
+        ],
+        "visual_bounds_size_m": [
+          5.0,
+          0.056,
+          5.0
+        ],
+        "triangles": 12,
+        "vertices": 24,
+        "faces": 6,
+        "uv_note": "顶/底铺满 0..1；4 个侧面取贴图最外圈像素（0.5, 0.0015）避免整板拉伸"
+      },
+      "origin_contract": "bottom_center",
+      "forward_axis": "-Z",
+      "up_axis": "+Y",
+      "snap_to_walk_plane_offset_m": -0.056,
+      "collision": {
+        "owner": "self",
+        "policy": "embedded_box_bottom_center",
+        "size_m": [
+          5.0,
+          0.056,
+          5.0
+        ],
+        "center_y_m": 0.028,
+        "unchanged_from": "v006"
+      },
+      "material": {
+        "name": "floor_tile_r01_pbr",
+        "roles": [
+          "baseColor",
+          "normal",
+          "metallicRoughness"
+        ],
+        "double_sided": false,
+        "embedded_images": 0,
+        "base_color_factor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic_factor": 1.0,
+        "roughness_factor": 1.0
+      },
+      "validation": "passed",
+      "exported": true,
+      "runtime_integrated": true,
+      "godot_triangles": 12,
+      "previous_glb_sha256": "ea7cd27d2c890d66ee01b903b995cdab3ef931c5b3fda6479cedd4cdc3fbf8fc",
+      "pre_texture_rename_glb_sha256": "794dc8e382b1efabe3b3818f111db06ef607dee108a6a5ea5a4cf7bfe4b103fd"
+    },
+    {
+      "asset_id": "ENV-BATTLE-COMMON-FLOOR-TILE-R01-C02",
+      "slug": "floor_tile_r01_c02",
+      "block_id": "battle",
+      "version": "v007",
+      "design_doc": "docs/v0.1/design/远征关卡01设计.md",
+      "asset_ledger": "assets/registry/ledgers/ShellStorm2_场景账本_v001.xlsx#3D-场景通用",
+      "runtime_glb": "assets/art/environments/tower_zones/battle/components/common_components/floor_tile_5m/floor_tile_r01_c02_visual_top3d.glb",
+      "runtime_scene": "assets/art/environments/tower_zones/battle/runtime/common_components/floor_tile_5m/floor_tile_r01_c02_root_top3d.tscn",
+      "glb_bytes": 2732,
+      "glb_sha256": "350a675614bf5694ba3c063933976b15d727ec7cc93c3f414844ed5feae6f4fd",
+      "runtime_scene_sha256": "749e6084173c08549bec6881a04cea0aba457af78b1cfa2d0500ebb850ca9f34",
+      "geometry": {
+        "shape": "single_box_panel",
+        "bounds_size_m": [
+          5.0,
+          0.081,
+          5.0
+        ],
+        "visual_bounds_size_m": [
+          5.0,
+          0.081,
+          5.0
+        ],
+        "triangles": 12,
+        "vertices": 24,
+        "faces": 6,
+        "uv_note": "顶/底铺满 0..1；4 个侧面取贴图最外圈像素（0.5, 0.0015）避免整板拉伸",
+        "note": "v006 的可视高度只到 0.056（格栅被拆成独立件），v007 补足到全厚 0.081，砖顶面正好落在行走面 Y=0。"
+      },
+      "origin_contract": "bottom_center",
+      "forward_axis": "-Z",
+      "up_axis": "+Y",
+      "snap_to_walk_plane_offset_m": -0.081,
+      "collision": {
+        "owner": "self",
+        "policy": "embedded_box_bottom_center",
+        "size_m": [
+          5.0,
+          0.081,
+          5.0
+        ],
+        "center_y_m": 0.0405,
+        "unchanged_from": "v006"
+      },
+      "material": {
+        "name": "floor_tile_r01_pbr",
+        "roles": [
+          "baseColor",
+          "normal",
+          "metallicRoughness"
+        ],
+        "double_sided": false,
+        "embedded_images": 0,
+        "base_color_factor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic_factor": 1.0,
+        "roughness_factor": 1.0
+      },
+      "validation": "passed",
+      "exported": true,
+      "runtime_integrated": true,
+      "godot_triangles": 12,
+      "previous_glb_sha256": "9eefd45e4f0e12ccd1413fa942f035244065adc3296b679430144e31d6d64401",
+      "pre_texture_rename_glb_sha256": "e7a4a5dfa5f3a4303deabb9e59439dcab88b53e6315f19cf71677afbd86e4c8a"
+    }
+  ],
+  "totals": {
+    "triangles_before": 4436,
+    "triangles_after": 24,
+    "saved_triangles": 4412,
+    "saved_ratio": 0.9946,
+    "glb_bytes_before": 352600,
+    "glb_bytes_after": 5464,
+    "texture_bytes": 247009
+  },
+  "runtime_texture_rename": {
+    "env_battle_floor_tile_r01_albedo.png": "tex_env_battle_floor_tile_5m_r01_albedo.png",
+    "env_battle_floor_tile_r01_normal.png": "tex_env_battle_floor_tile_5m_r01_normal.png",
+    "env_battle_floor_tile_r01_metallic_roughness.png": "tex_env_battle_floor_tile_5m_r01_orm.png"
+  },
+  "source_blend_sha256": "7a6229b76bb8f22ca68f187ba59bdf6b7cfb312ee2de1ae4d64276d81d140204",
+  "reexport_source_blend": "art_source/environments/tower_zones/battle/source/common_components/floor_tile_5m/v007/floor_tile_r01_pbr_source_v007_packed.blend",
+  "reexport_source_blend_sha256": "4e81a3e6f55aa74a62f9e98359b9d7b09cd3f0ed0e0f8be9c9016fdab3a55192"
+}

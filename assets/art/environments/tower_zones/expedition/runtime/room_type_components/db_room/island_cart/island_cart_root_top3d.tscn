@@ -8,8 +8,11 @@
 size = Vector3(0.82, 1.0885, 1.265)
 
 [node name="RoomTypeComponentIslandCart" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-DB-ISLAND_CART"
-metadata/asset_version = "v014"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "cdc89d9413ac389e1f7a81d0dc12f98c747cfc45466357b663134fc14fd1f9ee"
+metadata/glb_sha256 = "3a78ea26479ab3259d0f4e76b9dccfdb7037d8f11d7e8f593f8546952b2611e8"
 metadata/room_type = "DB_ROOM"
 metadata/component_slug = "island_cart"
 metadata/display_name_zh = "island_cart"

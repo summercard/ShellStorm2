@@ -56,6 +56,106 @@ const WARM_OFFSET := Vector3(0.0, -1200.0, 0.0)
 const AVATAR_SCRIPT := preload("res://src/enemy3d/EnemyAvatar3D.gd")
 const CRT := preload("res://src/enemy3d/CrtEnemyRules.gd")
 const CRT_DRAW_BUDGET_MS := 8000
+const NORMAL_DRAW_BUDGET_MS := 4000
+
+
+## The room plan is keyed by formal resource path, not by enemy count or alias.
+static func normal_first_draw_plan(routes: Dictionary) -> Dictionary:
+	var plan := {}
+	for path: String in routes:
+		for kind: String in routes[path]:
+			if not CRT.PROFILES.has(kind) and AVATAR_SCRIPT.formal_normal_scene_path_for(kind) == path:
+				plan[path] = kind
+				break
+	return plan
+
+
+## Stage A or the additional box preload must already hold the PackedScene.
+## Draw one avatar at a time; neither the room world nor its visual reserve is involved.
+static func warm_normal_first_draw(parent: Node, view_size: Vector2i, plan: Dictionary, keep_alive: Array[Resource], budget_ms := NORMAL_DRAW_BUDGET_MS) -> Dictionary:
+	var report := {"applicable": not plan.is_empty(), "completed": false, "reason": "not_applicable",
+		"planned_paths": plan.keys(), "rendered_frames": 0, "elapsed_ms": 0, "entries": [], "failures": []}
+	if plan.is_empty():
+		return report
+	if "--no-normal-first-draw" in OS.get_cmdline_user_args():
+		report["reason"] = "disabled"
+		return report
+	if DisplayServer.get_name() == "headless" or not is_instance_valid(parent) or not parent.is_inside_tree():
+		report["reason"] = "headless_no_render" if DisplayServer.get_name() == "headless" else "no_parent"
+		return report
+	var started := Time.get_ticks_msec()
+	var tree := parent.get_tree()
+	var viewport := SubViewport.new()
+	viewport.name = "NormalFirstDrawViewport"
+	viewport.own_world_3d = true
+	viewport.size = view_size
+	viewport.msaa_3d = tree.root.msaa_3d
+	viewport.use_taa = tree.root.use_taa
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	parent.add_child(viewport)
+	var stage := Node3D.new()
+	stage.process_mode = Node.PROCESS_MODE_DISABLED
+	viewport.add_child(stage)
+	var camera := Camera3D.new()
+	camera.position = Vector3(0, 2.9, -7.0)
+	stage.add_child(camera)
+	camera.look_at(Vector3(0, 0.9, 0))
+	camera.make_current()
+	var key := DirectionalLight3D.new()
+	key.rotation_degrees = Vector3(-50, 20, 0)
+	key.shadow_enabled = true
+	viewport.add_child(key)
+	var entries: Array = report["entries"]
+	var failures: Array = report["failures"]
+	for path: String in plan:
+		if budget_ms > 0 and Time.get_ticks_msec() - started >= budget_ms:
+			failures.append("budget")
+			break
+		if not (ResourceLoader.get_cached_ref(path) is PackedScene):
+			failures.append(path + ":not_loaded")
+			continue
+		var kind: String = plan[path]
+		var avatar := spawn_probe(stage, kind) as EnemyAvatar3D
+		if avatar == null or not avatar.has_formal_normal():
+			if is_instance_valid(avatar):
+				avatar.free()
+			failures.append(path + ":invalid_body")
+			continue
+		avatar.process_mode = Node.PROCESS_MODE_DISABLED
+		avatar.position = Vector3.ZERO
+		for state: String in ["normal", "damage_flash"]:
+			if budget_ms > 0 and Time.get_ticks_msec() - started >= budget_ms:
+				failures.append("budget")
+				break
+			if state == "damage_flash":
+				avatar.flash_hit(false, true)
+			var draws := await _draw_visual_probe(tree, viewport)
+			if not is_instance_valid(viewport):
+				report["reason"] = "interrupted"
+				return report
+			entries.append({"kind": kind, "path": path, "state": state, "draw_calls": draws})
+			if draws <= 0:
+				failures.append(path + ":" + state + "_not_drawn")
+			else:
+				report["rendered_frames"] += 1
+				for mesh: MeshInstance3D in avatar.find_children("*", "MeshInstance3D", true, false):
+					if not mesh.is_visible_in_tree() or mesh.mesh == null:
+						continue
+					for material: Material in [mesh.material_override, mesh.material_overlay]:
+						if material != null and not keep_alive.has(material):
+							keep_alive.append(material)
+					for surface in mesh.mesh.get_surface_count():
+						var material := mesh.get_active_material(surface)
+						if material != null and not keep_alive.has(material):
+							keep_alive.append(material)
+		avatar.free()
+		if failures.has("budget"):
+			break
+	report["completed"] = failures.is_empty() and report["rendered_frames"] == plan.size() * 2
+	report["reason"] = "" if report["completed"] else "budget" if failures.has("budget") else "incomplete"
+	report["elapsed_ms"] = Time.get_ticks_msec() - started
+	viewport.free()
+	return report
 
 
 ## Consume the already loaded, deduplicated room plan; never fall back to a cold
@@ -152,7 +252,7 @@ static func warm_crt_first_draw(parent: Node, view_size: Vector2i, resources: Di
 				if state != "break":
 					body_ok = false
 				continue
-			var draws := await _draw_crt_probe(tree, viewport)
+			var draws := await _draw_visual_probe(tree, viewport)
 			if not is_instance_valid(viewport):
 				report["reason"] = "interrupted"
 				return report
@@ -180,7 +280,7 @@ static func warm_crt_first_draw(parent: Node, view_size: Vector2i, resources: Di
 			icon.position = Vector3.UP
 			icon.show()
 			icon.pose()
-			var draws := await _draw_crt_probe(tree, viewport)
+			var draws := await _draw_visual_probe(tree, viewport)
 			if not is_instance_valid(viewport):
 				report["reason"] = "interrupted"
 				return report
@@ -203,7 +303,7 @@ static func warm_crt_first_draw(parent: Node, view_size: Vector2i, resources: Di
 				for style in range(1, 8):
 					CRT.marker_mesh(style)
 				CRT.marker_mesh(CRT.MARK_PENDING_REVIVE)
-				var draws := await _draw_crt_probe(tree, viewport)
+				var draws := await _draw_visual_probe(tree, viewport)
 				if not is_instance_valid(viewport):
 					report["reason"] = "interrupted"
 					return report
@@ -231,7 +331,7 @@ static func _crt_draw_budget_expired(started: int, budget_ms: int) -> bool:
 	return budget_ms > 0 and Time.get_ticks_msec() - started >= budget_ms
 
 
-static func _draw_crt_probe(tree: SceneTree, viewport: SubViewport) -> int:
+static func _draw_visual_probe(tree: SceneTree, viewport: SubViewport) -> int:
 	await tree.process_frame
 	await RenderingServer.frame_post_draw
 	if not is_instance_valid(viewport):
@@ -266,7 +366,12 @@ static func spawn_probe(stage: Node3D, kind: String) -> Node3D:
 ##
 ## `stage` 必须是一个**已经在场景树里、且它的 world_3d 是可见的**节点
 ## （加载页里传当前关卡场景根）。传 null 或未入树时会静默跳过。
-static func warm_avatars(stage: Node3D, kinds: Array = []) -> void:
+##
+## `frame_gap`：怪种之间额外空等的帧数。缺省 0 = 每个怪种紧挨着下一帧，
+## 这是加载页要的口径（那里就是要抢时间，玩家看不到）。
+## 传正数则把同样的总成本摊到更长的窗口里 —— 用于**玩家正在看演出**的场合
+## （开场 P1 收口后）：4 个怪种各 ~330 ms 连续四帧，落在对白/步行里就是四次顿。
+static func warm_avatars(stage: Node3D, kinds: Array = [], frame_gap := 0) -> void:
 	if kinds.is_empty():
 		kinds = AVATAR_SCRIPT.common_warmup_kinds()
 	if stage == null or not is_instance_valid(stage) or not stage.is_inside_tree():
@@ -282,6 +387,8 @@ static func warm_avatars(stage: Node3D, kinds: Array = []) -> void:
 		probe = spawn_probe(stage, str(value))
 		# 等一帧让它真正进入渲染场景（管线准备发生在这里，不是 `configure()` 返回时）。
 		await tree.process_frame
+		for _gap in maxi(0, frame_gap):
+			await tree.process_frame
 	if probe != null and is_instance_valid(probe):
 		# `free()` 而不是 `queue_free()`：后者排到帧末，加载页后面紧接着就是开圈，
 		# 留一个 1200 m 外的影子节点在树里没有必要。它没有任何外部引用，可以直接释放。

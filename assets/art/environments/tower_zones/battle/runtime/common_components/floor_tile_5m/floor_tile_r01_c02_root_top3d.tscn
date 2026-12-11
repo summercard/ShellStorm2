@@ -2,9 +2,18 @@
 
 ; Stable AssetID: ENV-BATTLE-COMMON-FLOOR-TILE-R01-C02
 ; 共享 5m 地砖 C02（棋盘格边中块）；底面中心原点。
-; 保持 5.00m 底板、4.94m 砖面细节和原碰撞；内嵌格栅及方盖从视觉几何拆出，不自动摆放。
-; 视觉高度不再由原格栅决定；承重高度和落位偏移仍为原契约。
+;
+; v007（2026-12-10）：几何简化为 5.00×5.00×0.081m 薄盒（12 三角 / 24 顶点），
+; 原「压边 / 拼缝 / 标识 / 自发光格栅」细节全部改由 PBR 贴图承担：
+;   baseColor  textures/env_battle_floor_tile_r01_albedo.png
+;   normal     textures/env_battle_floor_tile_r01_normal.png
+;   metal/rough textures/env_battle_floor_tile_r01_metallic_roughness.png（G=0.45 / B=金属度）
+; 厚度、碰撞盒、落位偏移**逐值不变**（静态布局与安全房装配硬摆 y=-0.081）。
+; 注意：C01/C02 现在共用同一套贴图，视觉差异只剩厚度，A/B 棋盘的花纹差已消失。
+;
+; 材质由 GLB 内嵌（materials/extract=0），不再走共享色盘后处理。
 ; 门禁：tests/verification/verify_grid_floor_tile_seamless.tscn
+;       tests/verification/verify_floor_tile_pbr_material.tscn
 
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/components/common_components/floor_tile_5m/floor_tile_r01_c02_visual_top3d.glb" id="1_visual"]
 
@@ -13,36 +22,43 @@ size = Vector3(5, 0.081, 5)
 
 [node name="BattleCommonFloorTileR01C02" type="Node3D"]
 metadata/asset_id = "ENV-BATTLE-COMMON-FLOOR-TILE-R01-C02"
-metadata/asset_version = "v006"
+metadata/asset_version = "v007"
+metadata/previous_glb_sha256 = "e7a4a5dfa5f3a4303deabb9e59439dcab88b53e6315f19cf71677afbd86e4c8a"
+metadata/glb_sha256 = "350a675614bf5694ba3c063933976b15d727ec7cc93c3f414844ed5feae6f4fd"
 metadata/library_id = "ENV-BATTLE-L01-COMMON-COMPONENT-LIBRARY"
 metadata/library_root = "res://assets/art/environments/tower_zones/battle"
 metadata/category = "09_floor_component"
 metadata/component = "floor_tile_r01_c02"
 metadata/logic_id = "floor_tile_r01_c02"
-metadata/display_name_zh = "战局通用地砖 R01_C02 5.00×5.00m 底板（砖面 4.94m，含压边/拼缝/标识）"
-metadata/source_blend = "res://art_source/environments/tower_zones/battle/source/common_components/floor_tile_5m/v006/floor_tile_r01_c02_source.blend"
+metadata/display_name_zh = "战局通用地砖 R01_C02 5.00×5.00m PBR 面片（厚度 0.081，细节走贴图）"
+metadata/source_blend = "res://art_source/environments/tower_zones/battle/source/common_components/floor_tile_5m/v007/floor_tile_r01_pbr_source_v007.blend"
+metadata/reexport_source_blend = "res://art_source/environments/tower_zones/battle/source/common_components/floor_tile_5m/v007/floor_tile_r01_pbr_source_v007_packed.blend"
 metadata/source_collection = "02_游戏输出_整合模型"
-metadata/source_manifest = "res://art_source/environments/tower_zones/battle/source/common_components/floor_tile_5m/v006/asset_manifest.json"
+metadata/source_manifest = "res://art_source/environments/tower_zones/battle/source/common_components/floor_tile_5m/v007/asset_manifest.json"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "-Z"
 metadata/up_axis = "+Y"
 metadata/bounds_size_m = Vector3(5, 0.081, 5)
-metadata/visual_bounds_size_m = Vector3(5, 0.056, 5)
-metadata/bounds_note = "bounds_size_m 是碰撞包围盒；visual_bounds_size_m 是移除格栅和方盖后的实测可视包围盒。"
+metadata/visual_bounds_size_m = Vector3(5, 0.081, 5)
+metadata/bounds_note = "bounds_size_m 是碰撞包围盒；visual_bounds_size_m 是实测可视包围盒。v006 的视觉只到 0.056（格栅被拆出），v007 起视觉等于厚度 0.081。"
 metadata/preserve_authored_palette = true
 metadata/collision_owner = "self"
 metadata/collision_policy = "embedded_box_bottom_center"
 metadata/collision_shape_count = 1
-metadata/collision_structure_note = "碰撞按原承重契约，不随格栅拆分调整。"
+metadata/collision_structure_note = "碰撞按原承重契约，v007 未改动尺寸与中心位置。"
 metadata/runtime_instantiation = "per_instance_prefab"
-metadata/supersedes = "v005"
+metadata/supersedes = "v006"
 metadata/carries_room_art_from = "entry_safe_room/v006"
 metadata/footprint_m = 5.0
 metadata/thickness_m = 0.081
-metadata/runtime_grid_unit_m = 5
-metadata/tile_gap_m = 0.0
-metadata/visual_tile_gap_m = 0.0
-metadata/geometry_fix_note = "v005：只把底板（主体_输出 的 FLOOR_TILE_R01_C0x_网格）四边顶点从 ±2.47 推到 ±2.5；砖面装饰/压边/自发光拼缝/UV/Z 与 v004 逐值相同（三角面数不变，c01 2608 / c02 3028）。4.94 的 6cm 缝曾按「房间壳体 FLOORSLOT 拼装口径」保留，但活代码中 FLOORSLOT 无任何消费者（仅注释），故按 5m 网格整格铺装的实际用法取消。修正几何取自 art_source/environments/tower_zones/expedition/source/common_components/floor_tile_flush/v001。"
+metadata/triangle_count = 12
+metadata/vertex_count = 24
+metadata/geometry_note = "v007：单块薄盒，6 个四边形面（顶/底各铺满 0..1 UV，4 个侧面取贴图最外圈像素避免拉伸）。v006 的 20 个输出网格（底板/压边/拼缝/标识/自发光）已退役。"
+metadata/pbr_texture_set = "tex_env_battle_floor_tile_5m_r01"
+metadata/pbr_texture_dir = "res://assets/art/environments/tower_zones/battle/components/common_components/floor_tile_5m/textures"
+metadata/pbr_roughness = 0.45
+metadata/pbr_roughness_note = "本轮只交付金属度图、没有粗糙度图，roughness 取常量 0.45 并烘焙进 metallic-roughness 图的 G 通道。"
+metadata/pbr_import_note = "GLB 贴图外链（images[].uri），非内嵌；.glb.import 的 import_script/path 必须为空。"
 metadata/runtime_owner = "TowerFloorStage3D"
 metadata/runtime_floor_composition = "multi_mesh_ab_chessboard"
 metadata/runtime_floor_thickness_m = 0.3
@@ -50,7 +66,7 @@ metadata/runtime_walk_plane_y = 0
 metadata/runtime_collision_owner = "TowerFloorStage3D._build_support"
 metadata/runtime_collision_note = "运行时地砖是整层矩形承重碰撞；本组件内嵌逐砖碰撞，接入前须与 _build_support() 去重。"
 metadata/snap_to_walk_plane_offset_m = -0.081
-metadata/snap_note = "底面中心原点；若要求地砖结构顶面与行走面 Y=0 齐平，实例另加 y=-0.081。"
+metadata/snap_note = "底面中心原点；若要求地砖结构顶面与行走面 Y=0 齐平，实例另加 y=-0.081（v007 未变）。"
 
 [node name="ImportedModel" parent="." instance=ExtResource("1_visual")]
 

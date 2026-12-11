@@ -1,0 +1,38 @@
+{
+  "asset_id": "ENV-EXPEDITION-L01-CORRIDOR-WALL_5M_D",
+  "slug": "wall_5m_d",
+  "version": "v013",
+  "runtime_glb": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/wall_5m_d/wall_5m_d_visual_top3d.glb",
+  "godot_bounds_m": [
+    [
+      -0.263,
+      0,
+      -2.5
+    ],
+    [
+      0.263,
+      11.9,
+      2.5
+    ]
+  ],
+  "origin_contract": "bottom_center",
+  "front_axis_blender": "-X",
+  "up_axis": "+Y",
+  "triangles_before": 60,
+  "triangles_after": 12,
+  "editable_faces": 12,
+  "glb_sha256": "28e8cfee1ae147180af5d2d5254bd7f023e707013f328d45ae76c14ec599cae9",
+  "glb_bytes": 3552,
+  "material": "MAT_TowerWallArmor_PBR",
+  "textures": [
+    "assets/art/environments/tower_descent_3d/components/textures/wall_armor/tex_env_tower_wall_armor_albedo.png",
+    "assets/art/environments/tower_descent_3d/components/textures/wall_armor/tex_env_tower_wall_armor_normal.png",
+    "assets/art/environments/tower_descent_3d/components/textures/wall_armor/tex_env_tower_wall_armor_orm.png"
+  ],
+  "source_blend": "art_source/environments/tower_zones/expedition/source/l_corridor_wall_pbr/v001/l_corridor_wall_cd_pbr_source_v001.blend",
+  "source_sha256_after": "e827a40a316eab6bca517b67a05d8950e6992d8f6ecfcbf3da42cd6393a1ff4a",
+  "optimized_blend": "art_source/environments/tower_zones/expedition/source/l_corridor_wall_pbr/v001/export/l_corridor_wall_cd_pbr_optimized_v001.blend",
+  "optimized_sha256": "ba031b34d3e7a7a7a54be97aeacda818775b1ae0d8c5efe43d3eab4fe6d6607f",
+  "change_note": "2026-12-12 原地把自发光板式墙换为与 wall_5m_a / 塔楼实墙同源的装甲 PBR 盒体；包络、原点、Prefab 与碰撞不变。",
+  "runtime_integrated": true
+}

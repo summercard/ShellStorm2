@@ -29,11 +29,13 @@ const FX01_DEATH_BLAST := "VFX-DEATH-BLAST-3D"
 ## 小僵尸 / 警察僵尸死亡「绿色方块爆开」特效（FX01-19）——由 `Enemy3D._die()`
 ## 经 `_spawn_goo_death_burst()` 借出。一次性、1.35s、纯视觉、无朝向契约。
 const FX01_ZOMBIE_GOO_DEATH := "VFX-ZOMBIE-GOO-DEATH-3D"
-## 僵尸命中爆点（FX01-20）——打中「僵尸三兄弟」（小僵尸 / 警察僵尸 / 胖子僵尸）时的受击反馈。
-## 由 `Projectile3D._spawn_hit_effect()` 与 `PlayerMeleeCombat3D._spawn_hit_feedback()` 借出。
-const FX01_GOO_HIT := "VFX-GOO-HIT-3D"
-## 金属打击火星（FX01-21）——击中**非**僵尸目标（墙面 / 掩体 / 地面 / 其它怪种）时的反馈。
+## 金属打击火星（FX01-21）——**所有**目标的命中反馈（墙面 / 掩体 / 地面 / 全部怪种）。
 ## 与 FX01-02 `VFX-IMPACT-3D` 刻意是两件：后者保留了「非僵尸怪种死亡爆点 / 护盾弹开」等用途。
+##
+## ⚠ 2026-12-10 业主「这个特效先去掉……退役这个」⇒ **FX01-20 `VFX-GOO-HIT-3D` 整件退役**，
+## 僵尸三兄弟不再有专属受击件，与其余目标同用本件。退役前它是本件的**绿色同形子类**
+## （`VfxGooHit3D` 只覆盖色板与资产身份），所以造型、件数、寿命、朝向契约一律不变，
+## 变的只有颜色（绿 → 白方块 + 金火星）和「打僵尸比打别的目标大 10%」这条派生尺寸。
 const FX01_METAL_SPARK_HIT := "VFX-METAL-SPARK-HIT-3D"
 const FX02_DAMAGE_NUMBER := "VFX-DAMAGE-NUMBER-3D"
 const FX02_HEAL_NUMBER := "VFX-HEAL-NUMBER-3D"
@@ -108,7 +110,6 @@ const _REGISTRY := {
 	FX01_SHELL_CASING: preload("res://assets/art/vfx/combat_3d/vfx_shell_casing_root_top3d.tscn"),
 	FX01_DEATH_BLAST: preload("res://assets/art/vfx/combat_3d/vfx_death_blast_root_top3d.tscn"),
 	FX01_ZOMBIE_GOO_DEATH: preload("res://assets/art/vfx/combat_3d/vfx_zombie_goo_death_root_top3d.tscn"),
-	FX01_GOO_HIT: preload("res://assets/art/vfx/combat_3d/vfx_goo_hit_root_top3d.tscn"),
 	FX01_METAL_SPARK_HIT: preload("res://assets/art/vfx/combat_3d/vfx_metal_spark_hit_root_top3d.tscn"),
 	FX02_DAMAGE_NUMBER: preload("res://assets/art/vfx/combat_3d/vfx_damage_number_root_top3d.tscn"),
 	FX02_HEAL_NUMBER: preload("res://assets/art/vfx/combat_3d/vfx_heal_number_root_top3d.tscn"),
@@ -253,7 +254,6 @@ func finish_prewarm() -> void:
 const COMBAT_PREWARM := [
 	FX01_IMPACT,
 	FX01_METAL_SPARK_HIT,
-	FX01_GOO_HIT,
 	FX02_DAMAGE_NUMBER,
 	FX01_MUZZLE_FLASH,
 	FX01_SHELL_CASING,

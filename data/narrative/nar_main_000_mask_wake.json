@@ -7,11 +7,14 @@
   "presentation": {"dialogue": {"mode": "A"}},
   "cues": [
     {"at": 0.0, "do": "player.lock_input", "locked": true},
+    {"at": 0.0, "do": "story.prologue.interaction_dots", "on": false},
     {"at": 0.0, "do": "story.prologue.seat"},
     {"at": 0.0, "do": "story.prologue.mask_power", "on": false, "duration": 0.0},
     {"at": 0.0, "do": "story.prologue.mask_glass", "strength": 0.48},
     {"at": 0.0, "do": "story.prologue.light", "target": "workstation", "on": true},
+    {"at": 0.0, "do": "story.prologue.screen_dim", "alpha": 1.0, "duration": 0.0},
     {"at": 0.0, "do": "story.prologue.mask_movie", "on": true},
+    {"at": 0.10, "do": "story.prologue.screen_dim", "alpha": 0.0, "duration": 0.45},
     {"at": 17.55, "do": "story.prologue.screen_dim", "alpha": 1.0, "duration": 0.45},
     {"at": 18.05, "do": "story.prologue.screen_dim", "alpha": 1.0, "duration": 0.0},
     {"at": 18.05, "do": "camera.shot", "position_anchor": "mask_screen", "position_from_offset": [0.0, 0.015, -0.48], "position_offset": [0.0, 0.10, -0.91], "target_anchor": "mask_screen", "target_from_offset": [0.0, 0.0, 0.0], "fov_from": 41.0, "fov": 38.0, "duration": 2.0, "precise_focus": true},
@@ -26,7 +29,7 @@
     {"at": 22.75, "do": "story.prologue.expression", "id": "neutral", "hold": 2.0},
     {"at": 23.65, "do": "camera.restore", "duration": 1.1},
     {"at": 24.85, "do": "story.prologue.chair_turn", "degrees": 180.0, "duration": 1.05},
-    {"at": 26.15, "do": "story.prologue.stand_up"},
+    {"at": 25.95, "do": "story.prologue.stand_up", "hop": 0.38},
     {"at": 26.70, "do": "story.prologue.complete"},
     {"at": 26.70, "do": "flow.end"}
   ]

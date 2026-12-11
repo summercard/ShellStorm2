@@ -1,0 +1,1682 @@
+[
+ {
+  "slug": "access_console_a",
+  "sheet": "B_console",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/access_console_a/access_console_a_visual_top3d.glb",
+  "faces": {
+   "front": 32,
+   "back": 32,
+   "side": 20,
+   "bottom": 20,
+   "top": 38
+  },
+  "box": [
+   0.7,
+   1.99,
+   0.768
+  ],
+  "glb_sha256": "a6ea387eef5eac532387a86b52399ac4bbec061a2a6389ce387e1d68208412eb",
+  "previous_glb_sha256": "b144c8fbede8cfa457b5c227396735c8f7018a726c7798806e3abb856976b067",
+  "glb_bytes": 3552,
+  "previous_glb_bytes": 1672892,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/access_console_a/access_console_a_root_top3d.tscn",
+  "prefab_sha256": "38f6347c294f06541537eaaed0d2043ebfdd649cf48b99e0e347857cf830dbe5",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "access_console_b",
+  "sheet": "B_console",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/access_console_b/access_console_b_visual_top3d.glb",
+  "faces": {
+   "front": 32,
+   "back": 33,
+   "side": 20,
+   "bottom": 20,
+   "top": 38
+  },
+  "box": [
+   1.0725,
+   2.265,
+   1.1
+  ],
+  "glb_sha256": "6de22edf9584ce01685e52a7348932ab1b44fa29fb7aae6db3c689f4351cac60",
+  "previous_glb_sha256": "9f300e067a02650a71b25713495ac20447be7750f486405dc7d6479f66c12c9f",
+  "glb_bytes": 3548,
+  "previous_glb_bytes": 1672888,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/access_console_b/access_console_b_root_top3d.tscn",
+  "prefab_sha256": "078d152555efe206a48330d6addb9df5ece1ac321f4bdb3cb8dad2174678e3a4",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "bank_crate",
+  "sheet": "C_box",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/bank_crate/bank_crate_visual_top3d.glb",
+  "faces": {
+   "front": 58,
+   "back": 58,
+   "side": 8,
+   "bottom": 75,
+   "top": 58
+  },
+  "box": [
+   1.6,
+   1.555,
+   1.675
+  ],
+  "glb_sha256": "3ef2835fd7c45c2eacd4f2d327bd4744c9b0b8940638abda9ef7cab8019987c0",
+  "previous_glb_sha256": "d29217fdc592c40bff649efe1f7b2e504c571807ebf8dd1f9191d2d9514c95ae",
+  "glb_bytes": 3328,
+  "previous_glb_bytes": 1475816,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/bank_crate/bank_crate_root_top3d.tscn",
+  "prefab_sha256": "41c62df0dc67861ab488f95dc28b07b918207ebd209682f4dceb072632f03805",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "bridge_service_transom",
+  "sheet": "D_detail",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/bridge_service_transom/bridge_service_transom_visual_top3d.glb",
+  "faces": {
+   "front": 53,
+   "back": 14,
+   "side": 14,
+   "bottom": 53,
+   "top": 53
+  },
+  "box": [
+   10.0,
+   0.36,
+   0.32
+  ],
+  "glb_sha256": "48873894e44908dada81a3a28081ec13f88c79c2417039e348483c5ca7498fde",
+  "previous_glb_sha256": "4b48a10d09697d79d330ea77115a465e73063b63a82c1dc454d0a9cd379d5be2",
+  "glb_bytes": 8840,
+  "previous_glb_bytes": 1724180,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/bridge_service_transom/bridge_service_transom_root_top3d.tscn",
+  "prefab_sha256": "b3e71784f9816cfc6e46fb1b45bd31503141ac5895d936a578af26307995b208",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "cable_reel",
+  "sheet": "D_detail",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/cable_reel/cable_reel_visual_top3d.glb",
+  "faces": {
+   "front": 22,
+   "back": 36,
+   "side": 14,
+   "bottom": 31,
+   "top": 15
+  },
+  "box": [
+   1.04,
+   0.9085,
+   0.84
+  ],
+  "glb_sha256": "e932e63a1cce048646311a015bf224aebcf2021f4955e873f69323c76710366c",
+  "previous_glb_sha256": "951d80bb100afbaa2ad50ab0eaa1aa4405508c6679a5671d256577aea03d8ea3",
+  "glb_bytes": 3328,
+  "previous_glb_bytes": 1718668,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/cable_reel/cable_reel_root_top3d.tscn",
+  "prefab_sha256": "8c8aec1da664f78417dbfff85c6d4470fa99423a7f80e72f5f0bffbb6ca0e82c",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "coolant",
+  "sheet": "D_detail",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/coolant/coolant_visual_top3d.glb",
+  "faces": {
+   "front": 25,
+   "back": 24,
+   "side": 53,
+   "bottom": 14,
+   "top": 14
+  },
+  "box": [
+   0.94,
+   2.47,
+   5.36
+  ],
+  "glb_sha256": "fcfb3e655a7af3b9ffa5914a21538baca71c3260289b1d332ba8d545aacf409d",
+  "previous_glb_sha256": "52a10b2e4ed53baf7909c7d747510de900646158165cc5dc467eab339570f849",
+  "glb_bytes": 5364,
+  "previous_glb_bytes": 1720704,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/coolant/coolant_root_top3d.tscn",
+  "prefab_sha256": "0001edf706496517f87cef2db2f85fe347d91fca7aa0d122a20050cc29f5a79c",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "crate",
+  "sheet": "C_box",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/crate/crate_visual_top3d.glb",
+  "faces": {
+   "front": 62,
+   "back": 73,
+   "side": 74,
+   "bottom": 62,
+   "top": 51
+  },
+  "box": [
+   1.21,
+   1.02,
+   0.9275
+  ],
+  "glb_sha256": "b7128ab66b13a9206a4e7c42c3155f6486c7713d55496001e18dbdfe19983216",
+  "previous_glb_sha256": "24402aea0b33c899579e520e1b55b3c0c5e2839e6a6eb99a7ea53aebdaea44d1",
+  "glb_bytes": 3728,
+  "previous_glb_bytes": 1476220,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/crate/crate_root_top3d.tscn",
+  "prefab_sha256": "4c7f28e0d4b576850fb0e005342b19a2c2d40bd224599a6df5d1afa837c35bf7",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "deep_trunk",
+  "sheet": "D_detail",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/deep_trunk/deep_trunk_visual_top3d.glb",
+  "faces": {
+   "front": 56,
+   "back": 23,
+   "side": 53,
+   "bottom": 14,
+   "top": 14
+  },
+  "box": [
+   1.79,
+   0.7,
+   28.0
+  ],
+  "glb_sha256": "a51df1c64685ed5d8d402bc3395da0974e178e8c7d7d9e64da070eb860678343",
+  "previous_glb_sha256": "6a75ed5218d15c92b0e3256055af6c277444433d8c5922bd2c604d24299c2c4d",
+  "glb_bytes": 9428,
+  "previous_glb_bytes": 1724768,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/deep_trunk/deep_trunk_root_top3d.tscn",
+  "prefab_sha256": "ed3488f9239a0b2e332f56ec5c619439842aed1b22f52e359cb8ee9ea2b3fa39",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "end_crate",
+  "sheet": "C_box",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/end_crate/end_crate_visual_top3d.glb",
+  "faces": {
+   "front": 63,
+   "back": 58,
+   "side": 66,
+   "bottom": 62,
+   "top": 62
+  },
+  "box": [
+   2.15,
+   1.555,
+   1.675
+  ],
+  "glb_sha256": "ba5722c1dbc27599e45990831a146a78f6fb1aab82b6312adad2bf49a4217181",
+  "previous_glb_sha256": "fa90d4bd29737ff22ef4562f1f921b79004c2ed44d7915b1a9ec5c7de6cf7969",
+  "glb_bytes": 3328,
+  "previous_glb_bytes": 1475816,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/end_crate/end_crate_root_top3d.tscn",
+  "prefab_sha256": "0868429c5521a7755ad74dd322ca61c89164164edc50a9afcc3eec841fd18cf2",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "end_power",
+  "sheet": "C_box",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/end_power/end_power_visual_top3d.glb",
+  "faces": {
+   "front": 3,
+   "back": 1,
+   "side": 1,
+   "bottom": 54,
+   "top": 64
+  },
+  "box": [
+   2.78,
+   5.2575,
+   1.535
+  ],
+  "glb_sha256": "06904ebbe2e097174e7765051bf48fd68b001cd99cb5f830114710643fd50c44",
+  "previous_glb_sha256": "ae5a43f227a76b81baa8198908cfbe021a2d47905499ae708f57a3dece95a4d5",
+  "glb_bytes": 3328,
+  "previous_glb_bytes": 1475816,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/end_power/end_power_root_top3d.tscn",
+  "prefab_sha256": "159b026695a51c4f16497bdb5fb3e572617452da27475e30f367f51b84f7a8c6",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "equipment_rack",
+  "sheet": "A_rack",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/equipment_rack/equipment_rack_visual_top3d.glb",
+  "faces": {
+   "front": 10,
+   "back": 71,
+   "side": 5,
+   "bottom": 6,
+   "top": 5
+  },
+  "box": [
+   2.78,
+   3.05,
+   1.067
+  ],
+  "glb_sha256": "516f6c4df2d7f927aab8871c1da3190f494cf23e7fc9300bc0e134b14f671d23",
+  "previous_glb_sha256": "85ecbf9d36e2ccdcc3f9e8594b8810c602e576f6ef41ec78f17937cac5a5a872",
+  "glb_bytes": 4548,
+  "previous_glb_bytes": 2701868,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/equipment_rack/equipment_rack_root_top3d.tscn",
+  "prefab_sha256": "46cab2233df733922c4ea2b76132866a7ab9fe1f8a3271b43cdc8d198a1ef1d1",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "filing_run",
+  "sheet": "C_box",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/filing_run/filing_run_visual_top3d.glb",
+  "faces": {
+   "front": 1,
+   "back": 54,
+   "side": 64,
+   "bottom": 1,
+   "top": 60
+  },
+  "box": [
+   0.7642,
+   3.049,
+   39.38
+  ],
+  "glb_sha256": "da699c6d612740494aac259f690fa3a1b95c226bdc74553cee028456fcb52cfe",
+  "previous_glb_sha256": "9d0aa2f98af773d19508adb536cd587882f7d242217ab51c30ab4b7dd7a2bbae",
+  "glb_bytes": 9664,
+  "previous_glb_bytes": 1482156,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/filing_run/filing_run_root_top3d.tscn",
+  "prefab_sha256": "8633912f113bd89163f0b7e001d62b91504f42f0dd798dee623f51fb4af50cd9",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "half_partition",
+  "sheet": "D_detail",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/half_partition/half_partition_visual_top3d.glb",
+  "faces": {
+   "front": 53,
+   "back": 14,
+   "side": 14,
+   "bottom": 53,
+   "top": 53
+  },
+  "box": [
+   8.8,
+   2.19,
+   0.6
+  ],
+  "glb_sha256": "e532650d34258d468bae19ead585c329b38746f67aa52fa9361b974ae16de02e",
+  "previous_glb_sha256": "da515441f42bd5c8115ab17a140f6d9043337888a688d6bf2ae2ef5c64229500",
+  "glb_bytes": 7016,
+  "previous_glb_bytes": 1722360,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/half_partition/half_partition_root_top3d.tscn",
+  "prefab_sha256": "95e0cd06b4b9441c1dcebc296fee5b48defa1d2fc0b2fb06ea36658e57d12473",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "hanging_cable_a",
+  "sheet": "D_detail",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/hanging_cable_a/hanging_cable_a_visual_top3d.glb",
+  "faces": {
+   "front": 11,
+   "back": 11,
+   "side": 11,
+   "bottom": 14,
+   "top": 14
+  },
+  "box": [
+   0.7848,
+   3.75,
+   0.8146
+  ],
+  "glb_sha256": "47348bde9953a3ca4dbe42ff4438d16fde0582fa03fa46e01936e744d3acf61c",
+  "previous_glb_sha256": "b8feb34b09125e264244a8b5241d3d4915e843aaf72d5dca9abd77b844e364c8",
+  "glb_bytes": 3940,
+  "previous_glb_bytes": 1719280,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/hanging_cable_a/hanging_cable_a_root_top3d.tscn",
+  "prefab_sha256": "1ce6b88ba6f9d7b269d7687c31fb98e037b873ae693a45bef47f76a672019fd4",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "hanging_cable_b",
+  "sheet": "D_detail",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/hanging_cable_b/hanging_cable_b_visual_top3d.glb",
+  "faces": {
+   "front": 11,
+   "back": 11,
+   "side": 11,
+   "bottom": 15,
+   "top": 15
+  },
+  "box": [
+   0.7844,
+   3.15,
+   0.7348
+  ],
+  "glb_sha256": "f009edd1e3e1b2718318b7eebffa37b722689c1d8063288d29e6aa7a524f2ffe",
+  "previous_glb_sha256": "2178515506fef624ab3091c921d078cff4e1fdc0e772e9c3aaf4daf476345ebd",
+  "glb_bytes": 3544,
+  "previous_glb_bytes": 1718884,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/hanging_cable_b/hanging_cable_b_root_top3d.tscn",
+  "prefab_sha256": "8e749979be4b312b1c334996b635f2ede43fbdfaab59ee40c441a30e148c4d7c",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "hanging_cable_c",
+  "sheet": "D_detail",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/hanging_cable_c/hanging_cable_c_visual_top3d.glb",
+  "faces": {
+   "front": 11,
+   "back": 11,
+   "side": 11,
+   "bottom": 15,
+   "top": 15
+  },
+  "box": [
+   0.764,
+   4.18,
+   0.73
+  ],
+  "glb_sha256": "6b0e022c3f8e06574e4abfa5ea996af848301497366d53f38974f35eb63517bc",
+  "previous_glb_sha256": "532ae8171afa3d1f31f446a1887635b62d5933eb9d84cdf69a49e042ab87381e",
+  "glb_bytes": 3952,
+  "previous_glb_bytes": 1719296,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/hanging_cable_c/hanging_cable_c_root_top3d.tscn",
+  "prefab_sha256": "5421fa6d2c18224d67d341ca6cd084e11b350ee2c13373d23df3d9f7afdde91d",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "hanging_cable_d",
+  "sheet": "D_detail",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/hanging_cable_d/hanging_cable_d_visual_top3d.glb",
+  "faces": {
+   "front": 11,
+   "back": 11,
+   "side": 12,
+   "bottom": 14,
+   "top": 14
+  },
+  "box": [
+   0.7946,
+   3.33,
+   0.93
+  ],
+  "glb_sha256": "73164a7c981b39fc73029c4eb92562fc0a579a5a14764a75947187f800142293",
+  "previous_glb_sha256": "0c46b1ea6d63dd115b45aeaa10349785685698984eb3d348cdc1772f49310665",
+  "glb_bytes": 3136,
+  "previous_glb_bytes": 1718476,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/hanging_cable_d/hanging_cable_d_root_top3d.tscn",
+  "prefab_sha256": "f2ae69a60f1ab6fba572f95042dfff785738e7a5417f765529432f8c6389253e",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "hanging_cable_e",
+  "sheet": "D_detail",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/hanging_cable_e/hanging_cable_e_visual_top3d.glb",
+  "faces": {
+   "front": 7,
+   "back": 49,
+   "side": 14,
+   "bottom": 14,
+   "top": 14
+  },
+  "box": [
+   1.1,
+   2.3987,
+   1.58
+  ],
+  "glb_sha256": "8bde4762faed6c8d4d9d38fcb0c0ab0c0362af226c236469ed559f50b919b330",
+  "previous_glb_sha256": "1302edcec4701f22d4d2c403fcd1d4c21718913fbdb05c0c745ce0d0be9853c1",
+  "glb_bytes": 3128,
+  "previous_glb_bytes": 1718472,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/hanging_cable_e/hanging_cable_e_root_top3d.tscn",
+  "prefab_sha256": "012d58f7c8993c289f40a1d5560fa6b0bac7e255b649732c43542f3d5b3b4681",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "high_pipe_a",
+  "sheet": "D_detail",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/high_pipe_a/high_pipe_a_visual_top3d.glb",
+  "faces": {
+   "front": 18,
+   "back": 23,
+   "side": 53,
+   "bottom": 14,
+   "top": 14
+  },
+  "box": [
+   0.415,
+   0.9,
+   4.76
+  ],
+  "glb_sha256": "d3115ffea1e580a8a21c031ff06c076361162b744b3d2e39e3ed22b1549356be",
+  "previous_glb_sha256": "f03530417a2da237af19b89500e852ba5f9643e9e64b84a1a0b177129e12465c",
+  "glb_bytes": 7828,
+  "previous_glb_bytes": 1723168,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/high_pipe_a/high_pipe_a_root_top3d.tscn",
+  "prefab_sha256": "6428f31c3eec06be811c3c83ab80b95404081d6ba2c55c3908b31861ce2d3dc3",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "high_pipe_c",
+  "sheet": "D_detail",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/high_pipe_c/high_pipe_c_visual_top3d.glb",
+  "faces": {
+   "front": 23,
+   "back": 55,
+   "side": 14,
+   "bottom": 53,
+   "top": 53
+  },
+  "box": [
+   4.76,
+   0.9,
+   0.44
+  ],
+  "glb_sha256": "58770125bc138a4ea2442168af20cda723f5d288c4d6ba0eca9fd024d68526a0",
+  "previous_glb_sha256": "2482f830a3333f02aa4a961924320e8abe31e52b7a4d93b414bbd0def2015581",
+  "glb_bytes": 5780,
+  "previous_glb_bytes": 1721120,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/high_pipe_c/high_pipe_c_root_top3d.tscn",
+  "prefab_sha256": "d035bf1cbfc4819a1599ca6a9f7676fb870ed17fc54fd807a6baf004a3988c0e",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "island_cart",
+  "sheet": "B_console",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/island_cart/island_cart_visual_top3d.glb",
+  "faces": {
+   "front": 28,
+   "back": 17,
+   "side": 20,
+   "bottom": 20,
+   "top": 34
+  },
+  "box": [
+   0.82,
+   1.0885,
+   1.265
+  ],
+  "glb_sha256": "cdc89d9413ac389e1f7a81d0dc12f98c747cfc45466357b663134fc14fd1f9ee",
+  "previous_glb_sha256": "3aa6207316ab5206ce4e97709a928a4ed2a7c631691dbeb6cd6f7bc0d6d25f08",
+  "glb_bytes": 3336,
+  "previous_glb_bytes": 1672676,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/island_cart/island_cart_root_top3d.tscn",
+  "prefab_sha256": "4817127e4c7e4216af223e880077dfea121b5725f7664c263ac72e10c721a8e0",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "locker_bank",
+  "sheet": "C_box",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/locker_bank/locker_bank_visual_top3d.glb",
+  "faces": {
+   "front": 68,
+   "back": 3,
+   "side": 1,
+   "bottom": 64,
+   "top": 64
+  },
+  "box": [
+   2.1,
+   2.56,
+   0.81
+  ],
+  "glb_sha256": "445d2fd4e4efe2c9153cd4b6fea81e1f3858dd01e07836a0c8f8163f5de69458",
+  "previous_glb_sha256": "b83888482fe8a6e9d6f1b90a6fcc2c5d0053b7bdf050eb7b39dc216b2206a262",
+  "glb_bytes": 3740,
+  "previous_glb_bytes": 1476232,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/locker_bank/locker_bank_root_top3d.tscn",
+  "prefab_sha256": "287c2762ac21f4fc408d852f7db6cad10d03b5e3a8df27bfdf9649e8c7d752cb",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "near_crate",
+  "sheet": "C_box",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/near_crate/near_crate_visual_top3d.glb",
+  "faces": {
+   "front": 65,
+   "back": 62,
+   "side": 8,
+   "bottom": 64,
+   "top": 64
+  },
+  "box": [
+   2.6124,
+   1.555,
+   1.7913
+  ],
+  "glb_sha256": "52d414b13049c7fe9eb4117a5add24920be6e215dffbcf18126c8c2f499892f7",
+  "previous_glb_sha256": "234ecb59e3ef63adca09a82d074ed82258724c3c2c5f99f5dd0801fa68eec2eb",
+  "glb_bytes": 3124,
+  "previous_glb_bytes": 1475616,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/near_crate/near_crate_root_top3d.tscn",
+  "prefab_sha256": "91158a8fdc365b563f35bff9adc21fc01e872b1a623d0362bceaaa476058aeea",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "near_server",
+  "sheet": "A_rack",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/near_server/near_server_visual_top3d.glb",
+  "faces": {
+   "front": 0,
+   "back": 72,
+   "side": 5,
+   "bottom": 5,
+   "top": 5
+  },
+  "box": [
+   1.515,
+   5.05,
+   2.68
+  ],
+  "glb_sha256": "6ef8b44d8ed8a191d999c14798006a93aafea325f7097c7cb3e42a3721526663",
+  "previous_glb_sha256": "7c4a910f9992820a59443cdff658c0f6f645d1c3fa604bc3761d58eaee4e54d6",
+  "glb_bytes": 4132,
+  "previous_glb_bytes": 2701452,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/near_server/near_server_root_top3d.tscn",
+  "prefab_sha256": "dc68161be3a4b6ed269b8168a4fecde60b745d0a06578566c65ed1100c5b90c0",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "partition_box",
+  "sheet": "C_box",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/partition_box/partition_box_visual_top3d.glb",
+  "faces": {
+   "front": 58,
+   "back": 58,
+   "side": 8,
+   "bottom": 59,
+   "top": 69
+  },
+  "box": [
+   1.65,
+   1.555,
+   1.675
+  ],
+  "glb_sha256": "bcdb24981b5c7efd9c52069845dff1181eef036883040b0fddcba745471be7eb",
+  "previous_glb_sha256": "88452af3d5d701e2a96e4e458d8514913cc5db6c28105a20c2281564089964cc",
+  "glb_bytes": 3128,
+  "previous_glb_bytes": 1475620,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/partition_box/partition_box_root_top3d.tscn",
+  "prefab_sha256": "51992edfbf8920b066e7e15f40efb024e3339172c73e3c30b1a1691a0746e958",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "pipe_riser",
+  "sheet": "D_detail",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/pipe_riser/pipe_riser_visual_top3d.glb",
+  "faces": {
+   "front": 25,
+   "back": 25,
+   "side": 14,
+   "bottom": 53,
+   "top": 53
+  },
+  "box": [
+   0.435,
+   3.65,
+   0.16
+  ],
+  "glb_sha256": "d52e6fe8ac8fc0b8e6c8393b2001200a16a0f78e2da7e87fa6495fe3b3081bd7",
+  "previous_glb_sha256": "cfd550be91c06510a6bf25180c34c5410415f25c21dd72b25d246263cef32f08",
+  "glb_bytes": 6804,
+  "previous_glb_bytes": 1722144,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/pipe_riser/pipe_riser_root_top3d.tscn",
+  "prefab_sha256": "0e1d7640f101cc69e460c6291209c6e525ae8a752e316f7727e67f6a6a796bff",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "planter",
+  "sheet": "C_box",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/planter/planter_visual_top3d.glb",
+  "faces": {
+   "front": 50,
+   "back": 52,
+   "side": 60,
+   "bottom": 60,
+   "top": 60
+  },
+  "box": [
+   1.0322,
+   1.6685,
+   1.0587
+  ],
+  "glb_sha256": "adeb65b63f59b18e9a12a8bfc4999d1ffccf35984be7c00da5cf1d5ce3e1b2c4",
+  "previous_glb_sha256": "8476ca2cb45a1d10d3445fea061e3826c022729eb8b7119d8f3493560b184870",
+  "glb_bytes": 3732,
+  "previous_glb_bytes": 1476224,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/planter/planter_root_top3d.tscn",
+  "prefab_sha256": "a086cac969f6bf9a57f51a3cc7d59c1d065f962f2dec4fdc1946d3b35f9ecc1a",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "power_cabinet_bank",
+  "sheet": "C_box",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/power_cabinet_bank/power_cabinet_bank_visual_top3d.glb",
+  "faces": {
+   "front": 67,
+   "back": 1,
+   "side": 1,
+   "bottom": 64,
+   "top": 64
+  },
+  "box": [
+   3.1,
+   3.82,
+   0.91
+  ],
+  "glb_sha256": "2c43792cb88b8f646e2efcd00e159ef426b608ce79ba2198adda42dcfecd2e56",
+  "previous_glb_sha256": "2bf43b2673829601d5f9e754b67aae26772d35dc3680a46044a1490bd89094df",
+  "glb_bytes": 3756,
+  "previous_glb_bytes": 1476248,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/power_cabinet_bank/power_cabinet_bank_root_top3d.tscn",
+  "prefab_sha256": "8f2fe8772b7443bbde57f166babd8e09e9a2c8c82b19f45d073a6de8da32d9be",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "prep_bench",
+  "sheet": "B_console",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/prep_bench/prep_bench_visual_top3d.glb",
+  "faces": {
+   "front": 32,
+   "back": 17,
+   "side": 20,
+   "bottom": 20,
+   "top": 32
+  },
+  "box": [
+   0.9,
+   1.91,
+   3.4
+  ],
+  "glb_sha256": "1cd560ba951dc7e6ee4c37d31cefb6cd9b2eb47edefa3ecf50ce3447542eaa93",
+  "previous_glb_sha256": "6f027f8cf9bac93dec3903da0c7506131e31265132817562deff33e4266c4d98",
+  "glb_bytes": 4764,
+  "previous_glb_bytes": 1674108,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/prep_bench/prep_bench_root_top3d.tscn",
+  "prefab_sha256": "b215b602742a6e747e60b0856764afec76f851e97b59cbedcc3b9b6ff0340aee",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "printer_station",
+  "sheet": "C_box",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/printer_station/printer_station_visual_top3d.glb",
+  "faces": {
+   "front": 13,
+   "back": 3,
+   "side": 3,
+   "bottom": 61,
+   "top": 64
+  },
+  "box": [
+   1.66,
+   2.39,
+   0.965
+  ],
+  "glb_sha256": "876ca4d8aec3bc59bf0330d241f02f4422048197b92f8b5a0be5bf111ccc65d9",
+  "previous_glb_sha256": "b36ab97e8a606e6a1384ea703849a43eb5997955937df5847050268b2cb107ce",
+  "glb_bytes": 3340,
+  "previous_glb_bytes": 1475832,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/printer_station/printer_station_root_top3d.tscn",
+  "prefab_sha256": "d69819ee708a0fd109a32baf760f1fa64c7e280625d69eb2e0ca13cd2fc82b1e",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "raised_service_b",
+  "sheet": "C_box",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/raised_service_b/raised_service_b_visual_top3d.glb",
+  "faces": {
+   "front": 54,
+   "back": 54,
+   "side": 64,
+   "bottom": 16,
+   "top": 57
+  },
+  "box": [
+   4.8,
+   1.32,
+   3.55
+  ],
+  "glb_sha256": "419dbb93b6d9a1d9204fac3a5b6b7da865e5c7a373baf91ad971077d901f5325",
+  "previous_glb_sha256": "9d1a9bc9d60a40518fdb68f626e49c6b67b4d1e2bc399eaf36c71fa7adb475d7",
+  "glb_bytes": 4364,
+  "previous_glb_bytes": 1476852,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/raised_service_b/raised_service_b_root_top3d.tscn",
+  "prefab_sha256": "c8ff48a301e0d954c45ae0474f9a89de8908ac31462779226b1d77bd110d1deb",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "repair_island",
+  "sheet": "B_console",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/repair_island/repair_island_visual_top3d.glb",
+  "faces": {
+   "front": 47,
+   "back": 38,
+   "side": 20,
+   "bottom": 20,
+   "top": 44
+  },
+  "box": [
+   6.8,
+   2.9,
+   3.02
+  ],
+  "glb_sha256": "53593e23bb43bafcd7afe41d7e756251c17180f468a2d58fb46d68ed27d99a96",
+  "previous_glb_sha256": "62fd926ea859763ebc10e3f969f3dc92e1e3d8937e2adb71f33f0ba3fc57229d",
+  "glb_bytes": 4160,
+  "previous_glb_bytes": 1673500,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/repair_island/repair_island_root_top3d.tscn",
+  "prefab_sha256": "efbf5239e8127010da8bc70d59b62eaa67db55c53b4a6b4d7dbb99a1d64e1a33",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "server_gallery",
+  "sheet": "A_rack",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/server_gallery/server_gallery_visual_top3d.glb",
+  "faces": {
+   "front": 30,
+   "back": 0,
+   "side": 5,
+   "bottom": 6,
+   "top": 5
+  },
+  "box": [
+   9.82,
+   2.675,
+   0.4
+  ],
+  "glb_sha256": "33e1c4f25e85faada487b877d9229dd85e72c0658e85895a47f020852d48a514",
+  "previous_glb_sha256": "9725c3319e41c771dec7bb66d0d7a1f6115764f218dcacf8567cc6e74abc0e39",
+  "glb_bytes": 10472,
+  "previous_glb_bytes": 2707796,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/server_gallery/server_gallery_root_top3d.tscn",
+  "prefab_sha256": "41d898a6a1bc2bcf152362b3d1c8c5ea1cc1c82cccb4d0e27765fd4f7c04eff0",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "server_rack",
+  "sheet": "A_rack",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room/server_rack/server_rack_visual_top3d.glb",
+  "faces": {
+   "front": 9,
+   "back": 30,
+   "side": 5,
+   "bottom": 5,
+   "top": 5
+  },
+  "box": [
+   3.17,
+   5.6,
+   2.995
+  ],
+  "glb_sha256": "abef2f1d26484be8dbfc892b98dd8940a77a1b794f76a2b98e81a5aa31025694",
+  "previous_glb_sha256": "9a89e3cc5400090d22aae516ce806274de9807aa4aed7df84ebbd5337e0eaf51",
+  "glb_bytes": 3720,
+  "previous_glb_bytes": 2701044,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room/server_rack/server_rack_root_top3d.tscn",
+  "prefab_sha256": "f4f12c62e7162741872778bb8354bb7e5cecbcdf63e589e29163e80f1993691d",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "server_rack",
+  "sheet": "A_rack",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/server_rack/server_rack_visual_top3d.glb",
+  "faces": {
+   "front": 27,
+   "back": 39,
+   "side": 5,
+   "bottom": 5,
+   "top": 5
+  },
+  "box": [
+   1.035,
+   3.185,
+   0.985
+  ],
+  "glb_sha256": "760c856ace2bd4113b987f28460040b1270dc9f58efbbdf726e0d5715167c69f",
+  "previous_glb_sha256": "ca7b96f4ff0dadf85df4cb8bbb65e20cf20f45be215e2b14dcc914116903d74c",
+  "glb_bytes": 4344,
+  "previous_glb_bytes": 2701668,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/server_rack/server_rack_root_top3d.tscn",
+  "prefab_sha256": "a3108a08f22a8cff1f53649d9519ec6cd332df34d4a431f9f32ab8dc49088754",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "server_rack_a",
+  "sheet": "A_rack",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/server_rack_a/server_rack_a_visual_top3d.glb",
+  "faces": {
+   "front": 42,
+   "back": 19,
+   "side": 5,
+   "bottom": 6,
+   "top": 5
+  },
+  "box": [
+   2.117,
+   3.944,
+   1.6603
+  ],
+  "glb_sha256": "5f509bf7f4a71a6767b4bf860e597a332a7b7df7101b76108b36798048960656",
+  "previous_glb_sha256": "aa587a0f004cbbbacd2130c1a09794f76e6dae9f23bb1586b08a1537fe0752b7",
+  "glb_bytes": 3520,
+  "previous_glb_bytes": 2700844,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/server_rack_a/server_rack_a_root_top3d.tscn",
+  "prefab_sha256": "2a5fd62596e36941f7e275afd124b298bc60169dbd7b607685ec0f250f538115",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "server_rack_b",
+  "sheet": "A_rack",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/server_rack_b/server_rack_b_visual_top3d.glb",
+  "faces": {
+   "front": 40,
+   "back": 2,
+   "side": 5,
+   "bottom": 6,
+   "top": 5
+  },
+  "box": [
+   2.117,
+   3.944,
+   1.6603
+  ],
+  "glb_sha256": "1f795382e9df09834332dd63c11150d967553d49290ec49e231bae7b0e78837e",
+  "previous_glb_sha256": "84aa84d9e1d4d777a06f497c12ab493be079b377319ccb2308326ee818257e0a",
+  "glb_bytes": 3520,
+  "previous_glb_bytes": 2700844,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/server_rack_b/server_rack_b_root_top3d.tscn",
+  "prefab_sha256": "ed005fc1c8795598d1fb35fc628f4d80afcb626c46f2062475b631514feab64d",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "server_rack_c",
+  "sheet": "A_rack",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/server_rack_c/server_rack_c_visual_top3d.glb",
+  "faces": {
+   "front": 41,
+   "back": 4,
+   "side": 5,
+   "bottom": 6,
+   "top": 5
+  },
+  "box": [
+   2.117,
+   3.944,
+   1.6603
+  ],
+  "glb_sha256": "b3f2dc9d18a2f40b98df6d9833bb591abdb3526ec32164cae0b3066c21cfceb8",
+  "previous_glb_sha256": "94bf6084b1d995a82bc94daa5cb697fb4f4494079e2b67398b5a51cc3c92e98b",
+  "glb_bytes": 3520,
+  "previous_glb_bytes": 2700844,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/server_rack_c/server_rack_c_root_top3d.tscn",
+  "prefab_sha256": "0696cbfe332fbde2cd05619ca070f892517481885cec42aa16c33dfab4930a56",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "server_rack_d",
+  "sheet": "A_rack",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/server_rack_d/server_rack_d_visual_top3d.glb",
+  "faces": {
+   "front": 43,
+   "back": 0,
+   "side": 5,
+   "bottom": 6,
+   "top": 5
+  },
+  "box": [
+   2.117,
+   3.944,
+   1.6603
+  ],
+  "glb_sha256": "27cb106f7121b844d9a98ae76cdf5e0e3ff6e2e26a1847ea8046170e337c5c53",
+  "previous_glb_sha256": "65c857cd8a0cba0738650497a0438a25d5ce117aa90760c7ef93bdae68be1ed5",
+  "glb_bytes": 3520,
+  "previous_glb_bytes": 2700844,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/server_rack_d/server_rack_d_root_top3d.tscn",
+  "prefab_sha256": "0e7af5a18923bcb9daca50df44067063dfe52a79c5c10813349820031f119a21",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "service_cart",
+  "sheet": "B_console",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/service_cart/service_cart_visual_top3d.glb",
+  "faces": {
+   "front": 26,
+   "back": 28,
+   "side": 20,
+   "bottom": 20,
+   "top": 17
+  },
+  "box": [
+   1.28,
+   1.1985,
+   0.935
+  ],
+  "glb_sha256": "b30998615e993b52e0721cb152f9c28a67d606822790c004fc1993536698c176",
+  "previous_glb_sha256": "c210df6ceb0ce18a0f8390a753a6ed10553038e53fb7983e576038f759408c09",
+  "glb_bytes": 3132,
+  "previous_glb_bytes": 1672476,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/service_cart/service_cart_root_top3d.tscn",
+  "prefab_sha256": "42c1e44f5234cb92b5752b34dfdea5fae126fbdd291ccef14bd6a68256160b89",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "service_cart_a",
+  "sheet": "B_console",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/service_cart_a/service_cart_a_visual_top3d.glb",
+  "faces": {
+   "front": 38,
+   "back": 34,
+   "side": 20,
+   "bottom": 20,
+   "top": 17
+  },
+  "box": [
+   1.57,
+   1.69,
+   1.1825
+  ],
+  "glb_sha256": "09f18530fe4da09bf07cda0e4aae8c924169423519720dfd503b1a651e1eceac",
+  "previous_glb_sha256": "704817fe2eb0e12a003b80483ba4c4d41238b2ded71846a86d5cd274c5943e53",
+  "glb_bytes": 3136,
+  "previous_glb_bytes": 1672480,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/service_cart_a/service_cart_a_root_top3d.tscn",
+  "prefab_sha256": "83303ec548608f032efee82d8affe1740b6512bbf69138136d0e58446123b09b",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "service_cart_b",
+  "sheet": "B_console",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/service_cart_b/service_cart_b_visual_top3d.glb",
+  "faces": {
+   "front": 34,
+   "back": 38,
+   "side": 20,
+   "bottom": 20,
+   "top": 34
+  },
+  "box": [
+   1.1825,
+   1.69,
+   1.57
+  ],
+  "glb_sha256": "5dc61733cae1d5a181a590ca00afcf7bfcd7186f186d24fb30a77acea359bde0",
+  "previous_glb_sha256": "241c389fe0bcc28063e26f575f89ad8f274f22705f83a5a017de5a1d6848265f",
+  "glb_bytes": 3136,
+  "previous_glb_bytes": 1672480,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/service_cart_b/service_cart_b_root_top3d.tscn",
+  "prefab_sha256": "281755a9228c1c1b2159fdd5b5e46e1bccf448b5107493fdc30de53ea096656b",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "service_terminal",
+  "sheet": "B_console",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/service_terminal/service_terminal_visual_top3d.glb",
+  "faces": {
+   "front": 48,
+   "back": 32,
+   "side": 20,
+   "bottom": 20,
+   "top": 17
+  },
+  "box": [
+   1.2,
+   1.44,
+   0.675
+  ],
+  "glb_sha256": "7c9bd1875e1e13a25a5d661f2d9cdcc4fe307ef92343e67fa18c1b681fd6c50f",
+  "previous_glb_sha256": "6574430afec912d9a8093ffde0203b6f6fe4b424fbb42a3001e2931b1b2cf06e",
+  "glb_bytes": 3960,
+  "previous_glb_bytes": 1673300,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/service_terminal/service_terminal_root_top3d.tscn",
+  "prefab_sha256": "65d2b6ed35bf1bb47670b23152f41b4458ec1ab8d37f3e972c316a699f1f97da",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "shelf",
+  "sheet": "C_box",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/shelf/shelf_visual_top3d.glb",
+  "faces": {
+   "front": 67,
+   "back": 1,
+   "side": 1,
+   "bottom": 64,
+   "top": 64
+  },
+  "box": [
+   1.72,
+   2.59,
+   0.76
+  ],
+  "glb_sha256": "bdbcfb41eb84508da280e15e792a5ac4c766d0ed69b21a73df0915fa063a74e9",
+  "previous_glb_sha256": "9bbe59666e8c9e1afa42b2c2ce6359356a385063619ca966c8525a5ee688a29b",
+  "glb_bytes": 3728,
+  "previous_glb_bytes": 1476220,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/shelf/shelf_root_top3d.tscn",
+  "prefab_sha256": "84d040fbd874791e7c699fd8c34abd68c38405085dd23e7b8720cbb5ba4459d6",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "shelving",
+  "sheet": "C_box",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/shelving/shelving_visual_top3d.glb",
+  "faces": {
+   "front": 21,
+   "back": 1,
+   "side": 1,
+   "bottom": 64,
+   "top": 64
+  },
+  "box": [
+   1.8,
+   2.68,
+   0.6
+  ],
+  "glb_sha256": "ebdc4bcf932f3e1d1d2042661e94cb541d82c2c301d003ff0d75d801aa572049",
+  "previous_glb_sha256": "6e28e21fca9ea98948821efdf696ec33655f1c403173592d34b4a030caafb1fa",
+  "glb_bytes": 4144,
+  "previous_glb_bytes": 1476636,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/shelving/shelving_root_top3d.tscn",
+  "prefab_sha256": "3b2fe51cf286480cabcfe44ceba761f30dbce053360aef67d5b266f7ca0c485c",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "shelving",
+  "sheet": "C_box",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/shelving/shelving_visual_top3d.glb",
+  "faces": {
+   "front": 70,
+   "back": 1,
+   "side": 1,
+   "bottom": 64,
+   "top": 64
+  },
+  "box": [
+   4.115,
+   3.2,
+   0.88
+  ],
+  "glb_sha256": "d5ba3165e490451fc7be0bce8e524d6184dd400769314f273d7c8681cc8af510",
+  "previous_glb_sha256": "e93e49f7a3f174471d8519c817750e0e1be3460ec6bc83f732f923d4eac5afb7",
+  "glb_bytes": 4556,
+  "previous_glb_bytes": 1477048,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/shelving/shelving_root_top3d.tscn",
+  "prefab_sha256": "2d68f1a120eb58f42088601e43b9deea6815068ab6575f598d9e2ac2200a532c",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "totem_column",
+  "sheet": "D_detail",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/totem_column/totem_column_visual_top3d.glb",
+  "faces": {
+   "front": 25,
+   "back": 25,
+   "side": 14,
+   "bottom": 15,
+   "top": 15
+  },
+  "box": [
+   0.86,
+   2.98,
+   0.86
+  ],
+  "glb_sha256": "a5fc63cd5737c31bc1e84eab6be1f14eb0ade57249aeec0f99498fd730934441",
+  "previous_glb_sha256": "62e9ece91a09e7f85b17a07b913c0e32c3490817b4f718fcd072e84e0550ba00",
+  "glb_bytes": 3944,
+  "previous_glb_bytes": 1719284,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/totem_column/totem_column_root_top3d.tscn",
+  "prefab_sha256": "1422bd2a37d45418e947d55f047d805a9505e87934c1c7e98753f469498c4fbd",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "underbridge_service_bay",
+  "sheet": "C_box",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/underbridge_service_bay/underbridge_service_bay_visual_top3d.glb",
+  "faces": {
+   "front": 1,
+   "back": 67,
+   "side": 67,
+   "bottom": 1,
+   "top": 60
+  },
+  "box": [
+   0.9925,
+   9.4,
+   6.3
+  ],
+  "glb_sha256": "071dc35e83be113e3e71e6c8bf3995e6e66ef353c56d85ab2d57a2bc97aaaedb",
+  "previous_glb_sha256": "8366058bc60365fabf1221a3a30d9942e63bd627a5f1ba657c31afd47855b5b9",
+  "glb_bytes": 6220,
+  "previous_glb_bytes": 1478708,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/underbridge_service_bay/underbridge_service_bay_root_top3d.tscn",
+  "prefab_sha256": "1cc230872af09a215913edb0b457758b2e549d77f946abc326a5d0a9fd047a36",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "upper_bank_z5450",
+  "sheet": "A_rack",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/upper_bank_z5450/upper_bank_z5450_visual_top3d.glb",
+  "faces": {
+   "front": 0,
+   "back": 46,
+   "side": 5,
+   "bottom": 5,
+   "top": 5
+  },
+  "box": [
+   1.5096,
+   5.4435,
+   2.63
+  ],
+  "glb_sha256": "16fd59aa99bacac5019617f1bcbeff32e0a32b0bd2d3f6a8f52c4b176cd68b1f",
+  "previous_glb_sha256": "ea6e251fe7a3f4aeb98d5afdc3b58dc623f3ac3aed7f73354e716555dd49bc9a",
+  "glb_bytes": 4136,
+  "previous_glb_bytes": 2701460,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/upper_bank_z5450/upper_bank_z5450_root_top3d.tscn",
+  "prefab_sha256": "ed863a65f0de06c0aaf7d06f3f3addba035387370da85d5b703ffcb1a0c93694",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "upper_bank_z6197",
+  "sheet": "A_rack",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/upper_bank_z6197/upper_bank_z6197_visual_top3d.glb",
+  "faces": {
+   "front": 0,
+   "back": 45,
+   "side": 5,
+   "bottom": 5,
+   "top": 5
+  },
+  "box": [
+   1.535,
+   6.1975,
+   2.63
+  ],
+  "glb_sha256": "1a129b00a4628787e2250c44dc9cf0f383846b6258c5241fd0fb1b7db8347a4a",
+  "previous_glb_sha256": "cda65c2f63df2aa6dd5fa42a88342ce873ada1e7a6c70de38f9ac80e63e0ebd4",
+  "glb_bytes": 4344,
+  "previous_glb_bytes": 2701668,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/upper_bank_z6197/upper_bank_z6197_root_top3d.tscn",
+  "prefab_sha256": "ee4ee6550406671701a3a193bf2bc0e508f6bc714b365ac633e2f35109b345f2",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "upper_console",
+  "sheet": "B_console",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/upper_console/upper_console_visual_top3d.glb",
+  "faces": {
+   "front": 32,
+   "back": 32,
+   "side": 20,
+   "bottom": 20,
+   "top": 38
+  },
+  "box": [
+   1.155,
+   2.4845,
+   1.12
+  ],
+  "glb_sha256": "92ac63a040a133ddadbee5de1ba04fd68b85cc1793019def94c8544a2d0794c9",
+  "previous_glb_sha256": "8d14ff929a5f04425a06a71acf5734c8e4709d48367353c85596af49d4fe5f4c",
+  "glb_bytes": 3544,
+  "previous_glb_bytes": 1672884,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/upper_console/upper_console_root_top3d.tscn",
+  "prefab_sha256": "c64d45761a30e15c9da55f839aa77a410825072b087f3fcb9c7d427fdf53016c",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "vertical_service",
+  "sheet": "D_detail",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/vertical_service/vertical_service_visual_top3d.glb",
+  "faces": {
+   "front": 25,
+   "back": 18,
+   "side": 14,
+   "bottom": 14,
+   "top": 14
+  },
+  "box": [
+   1.65,
+   6.05,
+   2.2
+  ],
+  "glb_sha256": "9d3524393aa8c8bcea807f9aeb573cf46328aa6c7466ea5fed8d5fbde69cfb71",
+  "previous_glb_sha256": "de0a00b4f42b1644c59f4a5047acbed991fcae6f4bbff8b51a1ca1ec45d32818",
+  "glb_bytes": 3540,
+  "previous_glb_bytes": 1718880,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/vertical_service/vertical_service_root_top3d.tscn",
+  "prefab_sha256": "9fea612b2f6016102dfcd383bddd91943c0ddaea3aaf33b28d15412360c57015",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "water_and_supply_corner",
+  "sheet": "A_rack",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/water_and_supply_corner/water_and_supply_corner_visual_top3d.glb",
+  "faces": {
+   "front": 6,
+   "back": 6,
+   "side": 6,
+   "bottom": 6,
+   "top": 5
+  },
+  "box": [
+   3.62,
+   1.88,
+   3.36
+  ],
+  "glb_sha256": "a75a5485b6ec3c04a889214cf07f334eb9acf2cbaab406c50ed1aa71581c3358",
+  "previous_glb_sha256": "e32ace3b86a196d43e6575301374fb690c0233bc35fb071d994f685934a96f14",
+  "glb_bytes": 3952,
+  "previous_glb_bytes": 2701272,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/water_and_supply_corner/water_and_supply_corner_root_top3d.tscn",
+  "prefab_sha256": "648db16f92dc3746f3efa1cc54f8c6d78bfb8027a2722980048bc9bb06d0f702",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "work_cluster",
+  "sheet": "B_console",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/work_cluster/work_cluster_visual_top3d.glb",
+  "faces": {
+   "front": 35,
+   "back": 17,
+   "side": 20,
+   "bottom": 20,
+   "top": 29
+  },
+  "box": [
+   5.8,
+   1.67,
+   2.44
+  ],
+  "glb_sha256": "e264a8ca8cb3f90271922fbac8c0b50531c7a4f8a2b243646f21bd504d91026c",
+  "previous_glb_sha256": "cf2decc64ba21780e1ef4c2b1ddad1fb1d1a91dab51c246b111c5f1a9725f420",
+  "glb_bytes": 4156,
+  "previous_glb_bytes": 1673500,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/work_cluster/work_cluster_root_top3d.tscn",
+  "prefab_sha256": "25a336205828ce7d36b28622da894ade6a33c9d06121432a9e73b222df49425f",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "workbench_a",
+  "sheet": "B_console",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/workbench_a/workbench_a_visual_top3d.glb",
+  "faces": {
+   "front": 37,
+   "back": 29,
+   "side": 20,
+   "bottom": 20,
+   "top": 29
+  },
+  "box": [
+   14.1,
+   3.565,
+   7.25
+  ],
+  "glb_sha256": "eed628318cd03daa88066457baa7db8f2a8ce795a4336ad98dd968c512884ce3",
+  "previous_glb_sha256": "4f2eb983bb4d5177e618dc054dab029153cf97394202c41cbc0dbbf328b29945",
+  "glb_bytes": 3716,
+  "previous_glb_bytes": 1673060,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/workbench_a/workbench_a_root_top3d.tscn",
+  "prefab_sha256": "87802d37e531c5a0f69ba65e50756c958617357397768b312e7e0bcbaa4c267c",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ },
+ {
+  "slug": "workbench_b",
+  "sheet": "B_console",
+  "dst": "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/workbench_b/workbench_b_visual_top3d.glb",
+  "faces": {
+   "front": 34,
+   "back": 29,
+   "side": 20,
+   "bottom": 20,
+   "top": 32
+  },
+  "box": [
+   1.41,
+   1.99,
+   4.4
+  ],
+  "glb_sha256": "5cf362c1b8eed2e4ce54739fc1f73386e4a67371437405d4889f33f36956b4d0",
+  "previous_glb_sha256": "7db6930b694bec0070dea79f79cc70164f60b701ce85a70246b8b818caff8112",
+  "glb_bytes": 4764,
+  "previous_glb_bytes": 1674108,
+  "runtime_textures": {
+   "normal": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_normal.png",
+   "albedo": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_albedo.png",
+   "orm": "assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_orm.png"
+  },
+  "prefab": "assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/workbench_b/workbench_b_root_top3d.tscn",
+  "prefab_sha256": "3b1151c969e28ce83e93d1e1b46193b6ec1e4e788af0e915963217a5f948ea7c",
+  "source_version": "atlas4_v001",
+  "previous_runtime_layout": "atlas4_v001_embedded_png"
+ }
+]

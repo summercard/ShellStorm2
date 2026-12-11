@@ -5,8 +5,11 @@
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/pipe_riser/pipe_riser_visual_top3d.glb" id="1_visual"]
 
 [node name="RoomTypeComponentPipeRiser" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-CORRIDOR-PIPE_RISER"
-metadata/asset_version = "v012"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "d52e6fe8ac8fc0b8e6c8393b2001200a16a0f78e2da7e87fa6495fe3b3081bd7"
+metadata/glb_sha256 = "59d8101caada24017686196a35ae1c5feb9ef27e02e364ba1ae7cfe734540df7"
 metadata/room_type = "L_CORRIDOR"
 metadata/component_slug = "pipe_riser"
 metadata/display_name_zh = "pipe_riser"

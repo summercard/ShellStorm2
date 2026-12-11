@@ -8,8 +8,11 @@
 size = Vector3(1.535, 6.197, 2.63)
 
 [node name="RoomTypeComponentUpperBankZ6197" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-BRIDGE-UPPER_BANK_Z6197"
-metadata/asset_version = "v010"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "1a129b00a4628787e2250c44dc9cf0f383846b6258c5241fd0fb1b7db8347a4a"
+metadata/glb_sha256 = "45aaa9a892ede4ee088d24d6025fe3706b8b40afbe8d36979b6b34cadf3e5381"
 metadata/room_type = "BRIDGE_ROOM"
 metadata/component_slug = "upper_bank_z6197"
 metadata/display_name_zh = "机房设备 1.53×2.63×6.20m"

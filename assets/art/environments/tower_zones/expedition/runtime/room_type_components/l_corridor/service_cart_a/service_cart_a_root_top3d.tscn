@@ -5,11 +5,14 @@
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/service_cart_a/service_cart_a_visual_top3d.glb" id="1_visual"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_proxy"]
-size = Vector3(1.57, 1.69, 1.1825)
+size = Vector3(1.57, 1.69, 1.12)
 
 [node name="RoomTypeComponentServiceCartA" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-CORRIDOR-SERVICE_CART_A"
-metadata/asset_version = "v012"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "09f18530fe4da09bf07cda0e4aae8c924169423519720dfd503b1a651e1eceac"
+metadata/glb_sha256 = "10d1118a8b345da30a7a90d58db463e03471f09ea30625a7fbc10892a3ff5288"
 metadata/room_type = "L_CORRIDOR"
 metadata/component_slug = "service_cart_a"
 metadata/display_name_zh = "service_cart_a"
@@ -17,7 +20,7 @@ metadata/source_blend = "res://art_source/environments/tower_zones/expedition/so
 metadata/origin_contract = "bottom_center"
 metadata/front_axis_blender = "+Y"
 metadata/up_axis = "+Y"
-metadata/bounds_size_m = Vector3(1.57, 1.69, 1.1825)
+metadata/bounds_size_m = Vector3(1.57, 1.69, 1.12)
 metadata/slot_role = "room_type_component"
 metadata/collision_owner = "self"
 metadata/collision_policy = "safe_box_proxy"

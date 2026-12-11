@@ -187,11 +187,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.12, -0.010000008, -6.5408)
 metadata/room_package_id = "north_server_01"
 
 [node name="SafeRoomPackage_north_server_02" parent="." unique_id=468858746 instance=ExtResource("11_mft62")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3561, -0.010000008, -6.2704)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2519896, -0.010000008, -6.2306027)
 metadata/room_package_id = "north_server_02"
 
 [node name="SafeRoomPackage_north_server_03" parent="." unique_id=1658929864 instance=ExtResource("12_sth28")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8239, -0.010000008, -6.2704)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8165287, -0.010000008, -6.2704)
 metadata/room_package_id = "north_server_03"
 
 [node name="SafeRoomPackage_north_server_04" parent="." unique_id=284201398 instance=ExtResource("13_7tsw3")]
@@ -199,11 +199,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.12, -0.010000008, -6.5408)
 metadata/room_package_id = "north_server_04"
 
 [node name="SafeRoomPackage_north_server_05" parent="." unique_id=846874190 instance=ExtResource("14_shkg4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.65, -0.010000008, -6.5408)
+transform = Transform3D(0.76871896, 0, -0.63958675, 0, 1, 0, 0.63958675, 0, 0.76871896, 6.1990933, -0.010000008, -6.210036)
 metadata/room_package_id = "north_server_05"
 
 [node name="SafeRoomPackage_east_repair_bay" parent="." unique_id=1687506693 instance=ExtResource("17_io8ky")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7184, 1.1920929e-08, -4.3675)
+transform = Transform3D(-0.78430796, 0, -0.6203717, 0, 1, 0, 0.6203717, 0, -0.78430796, -5.031022, 1.1920929e-08, 5.145118)
 metadata/room_package_id = "east_repair_bay"
 
 [node name="SafeRoomPackage_east_robot_arm" parent="." unique_id=987626760 instance=ExtResource("18_ujcw8")]
@@ -211,7 +211,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.26, 1.1920929e-08, 3.55)
 metadata/room_package_id = "east_robot_arm"
 
 [node name="SafeRoomPackage_office_planter" parent="." unique_id=1996049145 instance=ExtResource("19_i86jp")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0047, 0.08, 0.7192)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3859, 0.08, 2.3595297)
 metadata/room_package_id = "office_planter"
 
 [node name="SafeRoomPackage_maintenance_chair" parent="." unique_id=1338429088 instance=ExtResource("20_jee1a")]
@@ -260,7 +260,7 @@ collision_mask = 0
 metadata/top_cover_occluder = true
 
 [node name="Deck" parent="RoomRoof/RoofSection1" unique_id=669485167 instance=ExtResource("01_roof_visual")]
-transform = Transform3D(3, 0, 0, 0, 1, 0, 0, 0, 3, 0, 0, 0)
+transform = Transform3D(3, 0, 0, 0, 1, 0, 0, 0, 3, -1.9706674e-07, 0, 16.525679)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RoomRoof/RoofSection1" unique_id=1936356070]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)

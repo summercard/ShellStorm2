@@ -64,9 +64,9 @@ metadata/snap_note = "底面中心原点，直接放在目标地面 Y 上即可�
 metadata/visual_art_source = "ENV-TOWER-WALL-SOLID-5M"
 metadata/visual_art_source_path = "res://assets/art/environments/tower_descent_3d/components/env_tower_wall_solid_5m_top3d.glb"
 metadata/visual_art_source_prefab = "res://assets/art/props/dungeon_3d/prp_tower_wall_solid_5m.tscn"
-metadata/visual_art_source_blend = "res://art_source/environments/tower_descent_3d/source/wall_height12/env_tower_wall_solid_5m_source_v004.blend"
-metadata/visual_art_source_version = "v004"
-metadata/visual_art_revision = "2026-10-12 美术来源替换（battle 自绘白亮壁板 → 塔楼 A 套重装甲），结构/碰撞/尺寸契约未变"
+metadata/visual_art_source_blend = "res://art_source/environments/tower_descent_3d/source/wall_pbr/v001/env_tower_wall_armor_source_v001.blend"
+metadata/visual_art_source_version = "v005"
+metadata/visual_art_revision = "2026-12-11：同路径 PBR 视觉替换；本包装与碰撞不变。"
 metadata/visual_art_rotation_note = "源件装饰面在 Godot +Z，与本组件 forward_axis=-Z 相反；ImportedModel 绕竖轴 180° 后装饰面落于 -Z。"
 metadata/visual_art_collision_note = "碰撞仍由本组件自持（WallStandardCollision，1×BoxShape3D 5×11.9×0.3，layer=1）；未照搬源件 visual_only 口径。"
 

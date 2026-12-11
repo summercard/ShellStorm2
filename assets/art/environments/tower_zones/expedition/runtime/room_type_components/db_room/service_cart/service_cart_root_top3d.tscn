@@ -8,8 +8,11 @@
 size = Vector3(1.28, 1.1985, 0.935)
 
 [node name="RoomTypeComponentServiceCart" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-DB-SERVICE_CART"
-metadata/asset_version = "v014"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "b30998615e993b52e0721cb152f9c28a67d606822790c004fc1993536698c176"
+metadata/glb_sha256 = "0981f691b989ffb5998c530a69747a9ee4eea9b860cbbfd6143d6eeb89e7bd1f"
 metadata/room_type = "DB_ROOM"
 metadata/component_slug = "service_cart"
 metadata/display_name_zh = "service_cart"

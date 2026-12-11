@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.1.0",
-  "updated_at": "2026-12-05",
+  "updated_at": "2026-12-10",
   "source_index": "docs/v0.1/MODULE_INDEX.md",
   "note": "功能级机器可追溯真源；Owner 表示当前状态事实所有者，不等于完成度或人员分工。",
   "features": [
@@ -1276,6 +1276,8 @@
         "docs/v0.1/09_技术施工_存档结算与复活.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-10_coin_bank_sweep.md",
+        "docs/v0.1/development/2026-12-09_coin_bank_roll.md",
         "docs/v0.1/development/2026-09-12_e03_extraction_points_transaction.md",
         "docs/v0.1/development/2026-09-24_design_contract_backfill.md"
       ],
@@ -1287,6 +1289,10 @@
         {
           "kind": "scene",
           "id": "verify_extraction_points_spend_transaction"
+        },
+        {
+          "kind": "scene",
+          "id": "verify_coin_bank_roll"
         }
       ],
       "status": "partial"
@@ -1404,6 +1410,8 @@
         "docs/v0.1/09_技术施工_存档结算与复活.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-10_coin_bank_sweep.md",
+        "docs/v0.1/development/2026-12-09_coin_bank_roll.md",
         "docs/v0.1/development/2026-12-08_route_streaming.md",
         "docs/v0.1/development/2026-09-12_e03_extraction_points_transaction.md",
         "docs/v0.1/development/2026-09-24_design_contract_backfill.md",
@@ -1502,6 +1510,8 @@
         "docs/v0.1/09_技术施工_存档结算与复活.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-10_coin_bank_sweep.md",
+        "docs/v0.1/development/2026-12-09_coin_bank_roll.md",
         "docs/v0.1/development/2026-12-07_weapon_fate_talent_tree.md",
         "docs/v0.1/development/2026-11-26_cyber_void_fatal_design.md",
         "docs/v0.1/development/2026-09-12_e05_e06_run_settlement_transaction.md",
@@ -2526,9 +2536,11 @@
       "module_id": "PROGRESSION",
       "owner": "RunExperienceLedger (pending XP) / ProgressionService (rule orchestration) / BaseManager (profile)",
       "design_docs": [
-        "docs/v0.1/design/经验与天赋系统设计.md"
+        "docs/v0.1/design/经验与天赋系统设计.md",
+        "docs/v0.1/design/特殊道具系统设计.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-09_character_talent_r11.md",
         "docs/v0.1/development/2026-12-08_character_talent_prism.md",
         "docs/v0.1/development/2026-12-08_character_talent_ui.md",
         "docs/v0.1/development/2026-12-07_progression_completion.md",
@@ -2547,10 +2559,12 @@
       "feature_id": "SPECIAL-ITEMS",
       "owner": "SpecialItemController3D (action uses) / SpecialItemWorld3D (effects) / BaseManager (loadout)",
       "design_docs": [
+        "docs/v0.1/design/经验与天赋系统设计.md",
         "docs/v0.1/design/枪械命运天赋树设计.md",
         "docs/v0.1/design/特殊道具系统设计.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-09_character_talent_r11.md",
         "docs/v0.1/development/2026-12-07_weapon_fate_talent_tree.md",
         "docs/v0.1/development/CHANGELOG.md",
         "docs/v0.1/development/2026-12-03_special_skill_loadout.md",
@@ -2583,7 +2597,7 @@
           "id": "verify_special_items_props"
         }
       ],
-      "status": "complete"
+      "status": "partial"
     }
   ]
 }

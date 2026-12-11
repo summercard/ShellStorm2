@@ -9,15 +9,16 @@
     "height_tolerance": 0.6,
     "once": "run"
   },
-  "duration": 6.4,
-  "presentation": { "dialogue": { "mode": "A" } },
+  "duration": 9.0,
+  "presentation": { "dialogue": { "mode": "A" }, "guidance_highlight": true },
   "cues": [
     { "at": 0.0, "do": "player.lock_input", "locked": true },
     { "at": 0.2, "do": "story.prologue.green_wave" },
     { "at": 0.5, "do": "actor.say", "who": "npc_base99_green", "text": "寻找主人的任务就交给你了。", "hold": 2.4 },
-    { "at": 3.1, "do": "actor.face", "yaw_deg": 48.0, "relative": true, "duration": 0.5 },
-    { "at": 3.8, "do": "actor.face", "yaw_deg": -48.0, "relative": true, "duration": 0.6 },
-    { "at": 6.4, "do": "story.prologue.accept_task" },
-    { "at": 6.4, "do": "flow.end" }
+    { "at": 2.9, "do": "actor.say", "who": "npc_base99_green", "text": "外面黑，要打开手电（F打开手电）", "hold": 2.9 },
+    { "at": 6.0, "do": "actor.face", "yaw_deg": 48.0, "relative": true, "duration": 0.5 },
+    { "at": 6.7, "do": "actor.face", "yaw_deg": -48.0, "relative": true, "duration": 0.6 },
+    { "at": 9.0, "do": "story.prologue.accept_task" },
+    { "at": 9.0, "do": "flow.end" }
   ]
 }

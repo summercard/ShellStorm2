@@ -216,6 +216,15 @@ const BRIDGE_DARK_UPPER_TILE_ID := "ENV-EXPEDITION-L01-BRIDGE-TILE_UPPER"
 const BOSS_DARK_FLOOR_TILE_PREFIX := "ENV-EXPEDITION-L01-BOSS-FLOOR_TILE_5M"
 const DB_DARK_FLOOR_TILE_PREFIX := "ENV-EXPEDITION-L01-DB-FLOOR_TILE_5M"
 const CORRIDOR_DARK_FLOOR_TILE_PREFIX := "ENV-EXPEDITION-L01-CORRIDOR-FLOOR_TILE_5M"
+## 98F 区块00 的目标地砖套件：远征走廊房的三变体（业主 2026-12-10 指定）。
+## 三件共用同一套 5.00×5.00×0.397m 抛光深灰板几何，只有贴花位不同。
+const CORRIDOR_FLOOR_TILE_COMPONENT_IDS: Array[String] = [
+	"ENV-EXPEDITION-L01-CORRIDOR-FLOOR_TILE_5M_A",
+	"ENV-EXPEDITION-L01-CORRIDOR-FLOOR_TILE_5M_B",
+	"ENV-EXPEDITION-L01-CORRIDOR-FLOOR_TILE_5M_C",
+]
+## 区块00 授权布局的稳定 ID（98F 的四间作者房）。
+const BLOCK00_ART_LAYOUT_ID := "ENV-BATTLE-BLOCK00-ART-LAYOUT-3D"
 const BRIDGE_DOOR_VISUAL_WALL_ID := "ENV-EXPEDITION-L01-BRIDGE-WALL_X670"
 const GENERIC_SOLID_WALL_ID := "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 const CORNER_L_COMPONENT_ID := "ENV-TOWER-CORNER-L-5M"
@@ -697,6 +706,14 @@ var _spawn_entry_port: Dictionary = {}
 ## 🔴 只做「摘开关 + 亮灯」，**不动** `_room_lights` 的构成与数值：
 ##    灯型、能量、范围、阴影仍由房型公式或静态布局决定。
 var authored_room_light_switch := true
+## 本房**整房没有玩法房间灯**：既不建顶灯、也不认领静态布局里的灯，连墙面开关一并摘掉。
+##
+## 与 `authored_room_light_switch = false`（常亮房）不是一回事：
+##   · 常亮房 = 有灯、无开关、灯一直亮；
+##   · 无灯房 = 连灯都没有（灯具模型与自发光都不该挂在顶棚上）。
+## 先例：98F 区块00 第四间门厅（业主 2026-12-10 要求「第四间的灯去掉，包括灯光开关」）。
+## 声明源在房表 `authored_room_light_removed`（见 Block00MasterOfficeLayout3D）。
+var authored_room_light_removed := false
 ## 主通行层地砖格心（房间局部 Y=0，与装配吸附规则一致），不含多层坑底砖。
 ## 房间归属仍兼容无清单的旧矩形房；刷怪对 authored_layout_shell 空地板则拒绝回退。
 var _authored_tile_cells: Array[Vector3] = []
@@ -815,6 +832,9 @@ func configure(config: Dictionary) -> void:
 		config.get("procedural_furniture_enabled", procedural_furniture_enabled)
 	)
 	authored_room_light_on = bool(config.get("authored_room_light_on", authored_room_light_on))
+	authored_room_light_removed = bool(
+		config.get("authored_room_light_removed", authored_room_light_removed)
+	)
 	room_ceiling_light_only = bool(config.get("room_ceiling_light_only", false))
 	require_entry_reachable_spawn = bool(config.get("require_entry_reachable_spawn", false))
 	static_layout_scene_path = str(config.get("static_layout_scene_path", static_layout_scene_path))
@@ -1744,6 +1764,23 @@ func _release_light_switches() -> void:
 	_light_switch = null
 	if released > 0:
 		print("[DungeonRoom3D] %s 常亮房：摘除 %d 个墙面开关" % [room_id, released])
+
+
+## 无灯房：把已认领 / 已建的房间灯整体摘掉并清空登记，`_central_light` 归 null。
+##
+## 与 `_release_light_switches()` 同一口径：`queue_free()` 才是真的让它从场景消失。
+## 不能只 `set_light_enabled(false)` —— 那样灯具模型、自发光材质和影子仍在顶棚上，
+## 「灯去掉了」只是不发光而已。
+func _release_room_lights() -> void:
+	var released := 0
+	for light in _room_lights:
+		if light != null and is_instance_valid(light):
+			light.queue_free()
+			released += 1
+	_room_lights.clear()
+	_central_light = null
+	if released > 0:
+		print("[DungeonRoom3D] %s 无顶灯房：摘除 %d 盏房间灯" % [room_id, released])
 
 
 ## 建齐基地成对开关（西墙→100F、东墙→98F），全部直挂房间根、不走出现流程。
@@ -4895,9 +4932,36 @@ func _spawn_authored_layout_wall(
 	return true
 
 
-static func _runtime_floor_tile_component_id(
+## 授权布局里的「深色地砖」统一 remap 成运行时目标套件。
+##
+## ## 2026-12-10：98F 区块00 改铺走廊套件
+## 业主「98 层地板不要用这套，改成走廊的那一套」。原先所有深色砖（office / bridge /
+## boss / db / 走廊暗砖）都被压成战局通用棋盘砖 C01/C02；现在 98F 区块00 的四间房
+## 改用**远征走廊房那套三变体地砖**（`ENV-EXPEDITION-L01-CORRIDOR-FLOOR_TILE_5M_A/B/C`，
+## 与塔楼水平接驳走廊同一美术方向：抛光深灰板 + 缝线），其余层（99F 基地等）维持 C01/C02。
+##
+## 为什么用 `authored_layout_asset_id` 分支而不是楼层号：本类拿不到 `floor_index`，
+## 而区块00 的布局 ID 是本房唯一可靠的来源判据，且本文件已有 5 处同款先例。
+##
+## 三变体按 `(i + j) % 3` 轮换而不是 % 2 棋盘：走廊砖只有 A/B/C 三种花纹，
+## 用 % 2 会让第三件永不出现，且大房里出现明显的 2×2 重复纹理。
+func _runtime_floor_tile_component_id(
 	source_component_id: String, local_position: Vector3
 ) -> String:
+	# 与 RoomShellLayoutBuilder3D 相同的 5m 棋盘规则；只替换主层视觉，桥房坑底砖不经过此分支。
+	var grid_x := roundi((local_position.x - 2.5) / TOWER_GEOMETRY.GRID_UNIT_M)
+	var grid_z := roundi((local_position.z - 2.5) / TOWER_GEOMETRY.GRID_UNIT_M)
+	var parity := absi(grid_x + grid_z)
+	# 98F 区块00：清单里直接就是通用棋盘砖（builder 产出），它们本身不在「深色砖」名单里，
+	# 所以要在名单判定之前先截下来，否则永远换不成走廊套件。
+	var is_block00 := authored_layout_asset_id == BLOCK00_ART_LAYOUT_ID
+	var is_universal_checker := (
+		source_component_id == FLOOR_TILE_C01_COMPONENT_ID
+		or source_component_id == FLOOR_TILE_C02_COMPONENT_ID
+		or source_component_id.begins_with("ENV-SHARED-GENERIC-FLOOR-TILE")
+	)
+	if is_block00 and is_universal_checker:
+		return CORRIDOR_FLOOR_TILE_COMPONENT_IDS[parity % CORRIDOR_FLOOR_TILE_COMPONENT_IDS.size()]
 	var replaceable := (
 		source_component_id in [OFFICE_DARK_FLOOR_TILE_ID, BRIDGE_DARK_UPPER_TILE_ID]
 		or source_component_id.begins_with(BOSS_DARK_FLOOR_TILE_PREFIX)
@@ -4906,12 +4970,11 @@ static func _runtime_floor_tile_component_id(
 	)
 	if not replaceable:
 		return source_component_id
-	# 与 RoomShellLayoutBuilder3D 相同的 5m 棋盘规则；只替换主层视觉，桥房坑底砖不经过此分支。
-	var grid_x := roundi((local_position.x - 2.5) / TOWER_GEOMETRY.GRID_UNIT_M)
-	var grid_z := roundi((local_position.z - 2.5) / TOWER_GEOMETRY.GRID_UNIT_M)
+	if is_block00:
+		return CORRIDOR_FLOOR_TILE_COMPONENT_IDS[parity % CORRIDOR_FLOOR_TILE_COMPONENT_IDS.size()]
 	return (
 		FLOOR_TILE_C01_COMPONENT_ID
-		if absi(grid_x + grid_z) % 2 == 0
+		if parity % 2 == 0
 		else FLOOR_TILE_C02_COMPONENT_ID
 	)
 
@@ -6495,6 +6558,11 @@ func _build_content() -> void:
 		# 下游读取点均已做保护（get_debug_snapshot 的两个布尔位、_apply_light_state、
 		# _bind_facility_presentation_light_control 与 _bind_light_switch_signal）。
 		pass
+	elif authored_room_light_removed:
+		# 无灯房（98F 第四间门厅，业主 2026-12-10「第四间的灯去掉」）：整房不建玩法房间灯。
+		# 与天台同一口径 —— `_room_lights` 留空、`_central_light` 保持 null；
+		# 已认领的静态灯也一并摘掉：房表声明才是权威，否则美术层加一盏灯就复活。
+		_release_room_lights()
 	elif room_type == "FACILITY":
 		# 顶灯与开关已随壳体常驻（_ensure_facility_permanent_lighting）。
 		# detail 重建只重新登记常驻灯并绑定美术灯控，不重建实例。
@@ -6548,7 +6616,11 @@ func _build_content() -> void:
 		)
 		_room_lights.append(_central_light)
 
-	if size_class != "rooftop" and room_type == "FACILITY":
+	if authored_room_light_removed:
+		# 无灯房没有受控灯 ⇒ 墙面开关会退化成「永远点不亮」的假交互，一并摘掉。
+		# 业主原话是「包括灯光开关也去掉」，所以这里连节点都不留，而不是只禁交互。
+		_release_light_switches()
+	elif size_class != "rooftop" and room_type == "FACILITY":
 		# FACILITY 的开关已随壳体常驻；detail 重建只需把美术灯控
 		# （Art 节点此时已由 _install_facilities 装入）重新绑回开关。
 		# 🔴 必须跟随开关的**当前**状态，不能写死 true：开关自身状态在重建前后

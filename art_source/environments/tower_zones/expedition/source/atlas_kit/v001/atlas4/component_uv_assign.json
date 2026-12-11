@@ -1,0 +1,1390 @@
+{
+ "assign": {
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/access_console_a/access_console_a_visual_top3d.glb": {
+   "slug": "access_console_a",
+   "sheet": "B_console",
+   "faces": {
+    "front": 32,
+    "back": 32,
+    "side": 20,
+    "bottom": 20,
+    "top": 38
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/access_console_b/access_console_b_visual_top3d.glb": {
+   "slug": "access_console_b",
+   "sheet": "B_console",
+   "faces": {
+    "front": 32,
+    "back": 33,
+    "side": 20,
+    "bottom": 20,
+    "top": 38
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/bank_crate/bank_crate_visual_top3d.glb": {
+   "slug": "bank_crate",
+   "sheet": "C_box",
+   "faces": {
+    "front": 58,
+    "back": 58,
+    "side": 8,
+    "bottom": 75,
+    "top": 58
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/bridge_service_transom/bridge_service_transom_visual_top3d.glb": {
+   "slug": "bridge_service_transom",
+   "sheet": "D_detail",
+   "faces": {
+    "front": 53,
+    "back": 14,
+    "side": 14,
+    "bottom": 53,
+    "top": 53
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/cable_reel/cable_reel_visual_top3d.glb": {
+   "slug": "cable_reel",
+   "sheet": "D_detail",
+   "faces": {
+    "front": 22,
+    "back": 36,
+    "side": 14,
+    "bottom": 31,
+    "top": 15
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/coolant/coolant_visual_top3d.glb": {
+   "slug": "coolant",
+   "sheet": "D_detail",
+   "faces": {
+    "front": 25,
+    "back": 24,
+    "side": 53,
+    "bottom": 14,
+    "top": 14
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/crate/crate_visual_top3d.glb": {
+   "slug": "crate",
+   "sheet": "C_box",
+   "faces": {
+    "front": 62,
+    "back": 73,
+    "side": 74,
+    "bottom": 62,
+    "top": 51
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/deep_trunk/deep_trunk_visual_top3d.glb": {
+   "slug": "deep_trunk",
+   "sheet": "D_detail",
+   "faces": {
+    "front": 56,
+    "back": 23,
+    "side": 53,
+    "bottom": 14,
+    "top": 14
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/end_crate/end_crate_visual_top3d.glb": {
+   "slug": "end_crate",
+   "sheet": "C_box",
+   "faces": {
+    "front": 63,
+    "back": 58,
+    "side": 66,
+    "bottom": 62,
+    "top": 62
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/end_power/end_power_visual_top3d.glb": {
+   "slug": "end_power",
+   "sheet": "C_box",
+   "faces": {
+    "front": 3,
+    "back": 1,
+    "side": 1,
+    "bottom": 54,
+    "top": 64
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/equipment_rack/equipment_rack_visual_top3d.glb": {
+   "slug": "equipment_rack",
+   "sheet": "A_rack",
+   "faces": {
+    "front": 10,
+    "back": 71,
+    "side": 5,
+    "bottom": 6,
+    "top": 5
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/filing_run/filing_run_visual_top3d.glb": {
+   "slug": "filing_run",
+   "sheet": "C_box",
+   "faces": {
+    "front": 1,
+    "back": 54,
+    "side": 64,
+    "bottom": 1,
+    "top": 60
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/half_partition/half_partition_visual_top3d.glb": {
+   "slug": "half_partition",
+   "sheet": "D_detail",
+   "faces": {
+    "front": 53,
+    "back": 14,
+    "side": 14,
+    "bottom": 53,
+    "top": 53
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/hanging_cable_a/hanging_cable_a_visual_top3d.glb": {
+   "slug": "hanging_cable_a",
+   "sheet": "D_detail",
+   "faces": {
+    "front": 11,
+    "back": 11,
+    "side": 11,
+    "bottom": 14,
+    "top": 14
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/hanging_cable_b/hanging_cable_b_visual_top3d.glb": {
+   "slug": "hanging_cable_b",
+   "sheet": "D_detail",
+   "faces": {
+    "front": 11,
+    "back": 11,
+    "side": 11,
+    "bottom": 15,
+    "top": 15
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/hanging_cable_c/hanging_cable_c_visual_top3d.glb": {
+   "slug": "hanging_cable_c",
+   "sheet": "D_detail",
+   "faces": {
+    "front": 11,
+    "back": 11,
+    "side": 11,
+    "bottom": 15,
+    "top": 15
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/hanging_cable_d/hanging_cable_d_visual_top3d.glb": {
+   "slug": "hanging_cable_d",
+   "sheet": "D_detail",
+   "faces": {
+    "front": 11,
+    "back": 11,
+    "side": 12,
+    "bottom": 14,
+    "top": 14
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/hanging_cable_e/hanging_cable_e_visual_top3d.glb": {
+   "slug": "hanging_cable_e",
+   "sheet": "D_detail",
+   "faces": {
+    "front": 7,
+    "back": 49,
+    "side": 14,
+    "bottom": 14,
+    "top": 14
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/high_pipe_a/high_pipe_a_visual_top3d.glb": {
+   "slug": "high_pipe_a",
+   "sheet": "D_detail",
+   "faces": {
+    "front": 18,
+    "back": 23,
+    "side": 53,
+    "bottom": 14,
+    "top": 14
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/high_pipe_c/high_pipe_c_visual_top3d.glb": {
+   "slug": "high_pipe_c",
+   "sheet": "D_detail",
+   "faces": {
+    "front": 23,
+    "back": 55,
+    "side": 14,
+    "bottom": 53,
+    "top": 53
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/island_cart/island_cart_visual_top3d.glb": {
+   "slug": "island_cart",
+   "sheet": "B_console",
+   "faces": {
+    "front": 28,
+    "back": 17,
+    "side": 20,
+    "bottom": 20,
+    "top": 34
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/locker_bank/locker_bank_visual_top3d.glb": {
+   "slug": "locker_bank",
+   "sheet": "C_box",
+   "faces": {
+    "front": 68,
+    "back": 3,
+    "side": 1,
+    "bottom": 64,
+    "top": 64
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/near_crate/near_crate_visual_top3d.glb": {
+   "slug": "near_crate",
+   "sheet": "C_box",
+   "faces": {
+    "front": 65,
+    "back": 62,
+    "side": 8,
+    "bottom": 64,
+    "top": 64
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/near_server/near_server_visual_top3d.glb": {
+   "slug": "near_server",
+   "sheet": "A_rack",
+   "faces": {
+    "front": 0,
+    "back": 72,
+    "side": 5,
+    "bottom": 5,
+    "top": 5
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/partition_box/partition_box_visual_top3d.glb": {
+   "slug": "partition_box",
+   "sheet": "C_box",
+   "faces": {
+    "front": 58,
+    "back": 58,
+    "side": 8,
+    "bottom": 59,
+    "top": 69
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/pipe_riser/pipe_riser_visual_top3d.glb": {
+   "slug": "pipe_riser",
+   "sheet": "D_detail",
+   "faces": {
+    "front": 25,
+    "back": 25,
+    "side": 14,
+    "bottom": 53,
+    "top": 53
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/planter/planter_visual_top3d.glb": {
+   "slug": "planter",
+   "sheet": "C_box",
+   "faces": {
+    "front": 50,
+    "back": 52,
+    "side": 60,
+    "bottom": 60,
+    "top": 60
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/power_cabinet_bank/power_cabinet_bank_visual_top3d.glb": {
+   "slug": "power_cabinet_bank",
+   "sheet": "C_box",
+   "faces": {
+    "front": 67,
+    "back": 1,
+    "side": 1,
+    "bottom": 64,
+    "top": 64
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/prep_bench/prep_bench_visual_top3d.glb": {
+   "slug": "prep_bench",
+   "sheet": "B_console",
+   "faces": {
+    "front": 32,
+    "back": 17,
+    "side": 20,
+    "bottom": 20,
+    "top": 32
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/printer_station/printer_station_visual_top3d.glb": {
+   "slug": "printer_station",
+   "sheet": "C_box",
+   "faces": {
+    "front": 13,
+    "back": 3,
+    "side": 3,
+    "bottom": 61,
+    "top": 64
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/raised_service_b/raised_service_b_visual_top3d.glb": {
+   "slug": "raised_service_b",
+   "sheet": "C_box",
+   "faces": {
+    "front": 54,
+    "back": 54,
+    "side": 64,
+    "bottom": 16,
+    "top": 57
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/repair_island/repair_island_visual_top3d.glb": {
+   "slug": "repair_island",
+   "sheet": "B_console",
+   "faces": {
+    "front": 47,
+    "back": 38,
+    "side": 20,
+    "bottom": 20,
+    "top": 44
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/server_gallery/server_gallery_visual_top3d.glb": {
+   "slug": "server_gallery",
+   "sheet": "A_rack",
+   "faces": {
+    "front": 30,
+    "back": 0,
+    "side": 5,
+    "bottom": 6,
+    "top": 5
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room/server_rack/server_rack_visual_top3d.glb": {
+   "slug": "server_rack",
+   "sheet": "A_rack",
+   "faces": {
+    "front": 9,
+    "back": 30,
+    "side": 5,
+    "bottom": 5,
+    "top": 5
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/server_rack/server_rack_visual_top3d.glb": {
+   "slug": "server_rack",
+   "sheet": "A_rack",
+   "faces": {
+    "front": 27,
+    "back": 39,
+    "side": 5,
+    "bottom": 5,
+    "top": 5
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/server_rack_a/server_rack_a_visual_top3d.glb": {
+   "slug": "server_rack_a",
+   "sheet": "A_rack",
+   "faces": {
+    "front": 42,
+    "back": 19,
+    "side": 5,
+    "bottom": 6,
+    "top": 5
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/server_rack_b/server_rack_b_visual_top3d.glb": {
+   "slug": "server_rack_b",
+   "sheet": "A_rack",
+   "faces": {
+    "front": 40,
+    "back": 2,
+    "side": 5,
+    "bottom": 6,
+    "top": 5
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/server_rack_c/server_rack_c_visual_top3d.glb": {
+   "slug": "server_rack_c",
+   "sheet": "A_rack",
+   "faces": {
+    "front": 41,
+    "back": 4,
+    "side": 5,
+    "bottom": 6,
+    "top": 5
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/server_rack_d/server_rack_d_visual_top3d.glb": {
+   "slug": "server_rack_d",
+   "sheet": "A_rack",
+   "faces": {
+    "front": 43,
+    "back": 0,
+    "side": 5,
+    "bottom": 6,
+    "top": 5
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/service_cart/service_cart_visual_top3d.glb": {
+   "slug": "service_cart",
+   "sheet": "B_console",
+   "faces": {
+    "front": 26,
+    "back": 28,
+    "side": 20,
+    "bottom": 20,
+    "top": 17
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/service_cart_a/service_cart_a_visual_top3d.glb": {
+   "slug": "service_cart_a",
+   "sheet": "B_console",
+   "faces": {
+    "front": 38,
+    "back": 34,
+    "side": 20,
+    "bottom": 20,
+    "top": 17
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/service_cart_b/service_cart_b_visual_top3d.glb": {
+   "slug": "service_cart_b",
+   "sheet": "B_console",
+   "faces": {
+    "front": 34,
+    "back": 38,
+    "side": 20,
+    "bottom": 20,
+    "top": 34
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/service_terminal/service_terminal_visual_top3d.glb": {
+   "slug": "service_terminal",
+   "sheet": "B_console",
+   "faces": {
+    "front": 48,
+    "back": 32,
+    "side": 20,
+    "bottom": 20,
+    "top": 17
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/shelf/shelf_visual_top3d.glb": {
+   "slug": "shelf",
+   "sheet": "C_box",
+   "faces": {
+    "front": 67,
+    "back": 1,
+    "side": 1,
+    "bottom": 64,
+    "top": 64
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/shelving/shelving_visual_top3d.glb": {
+   "slug": "shelving",
+   "sheet": "C_box",
+   "faces": {
+    "front": 21,
+    "back": 1,
+    "side": 1,
+    "bottom": 64,
+    "top": 64
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/shelving/shelving_visual_top3d.glb": {
+   "slug": "shelving",
+   "sheet": "C_box",
+   "faces": {
+    "front": 70,
+    "back": 1,
+    "side": 1,
+    "bottom": 64,
+    "top": 64
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/totem_column/totem_column_visual_top3d.glb": {
+   "slug": "totem_column",
+   "sheet": "D_detail",
+   "faces": {
+    "front": 25,
+    "back": 25,
+    "side": 14,
+    "bottom": 15,
+    "top": 15
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/underbridge_service_bay/underbridge_service_bay_visual_top3d.glb": {
+   "slug": "underbridge_service_bay",
+   "sheet": "C_box",
+   "faces": {
+    "front": 1,
+    "back": 67,
+    "side": 67,
+    "bottom": 1,
+    "top": 60
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/upper_bank_z5450/upper_bank_z5450_visual_top3d.glb": {
+   "slug": "upper_bank_z5450",
+   "sheet": "A_rack",
+   "faces": {
+    "front": 0,
+    "back": 46,
+    "side": 5,
+    "bottom": 5,
+    "top": 5
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/upper_bank_z6197/upper_bank_z6197_visual_top3d.glb": {
+   "slug": "upper_bank_z6197",
+   "sheet": "A_rack",
+   "faces": {
+    "front": 0,
+    "back": 45,
+    "side": 5,
+    "bottom": 5,
+    "top": 5
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/upper_console/upper_console_visual_top3d.glb": {
+   "slug": "upper_console",
+   "sheet": "B_console",
+   "faces": {
+    "front": 32,
+    "back": 32,
+    "side": 20,
+    "bottom": 20,
+    "top": 38
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/vertical_service/vertical_service_visual_top3d.glb": {
+   "slug": "vertical_service",
+   "sheet": "D_detail",
+   "faces": {
+    "front": 25,
+    "back": 18,
+    "side": 14,
+    "bottom": 14,
+    "top": 14
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/water_and_supply_corner/water_and_supply_corner_visual_top3d.glb": {
+   "slug": "water_and_supply_corner",
+   "sheet": "A_rack",
+   "faces": {
+    "front": 6,
+    "back": 6,
+    "side": 6,
+    "bottom": 6,
+    "top": 5
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/work_cluster/work_cluster_visual_top3d.glb": {
+   "slug": "work_cluster",
+   "sheet": "B_console",
+   "faces": {
+    "front": 35,
+    "back": 17,
+    "side": 20,
+    "bottom": 20,
+    "top": 29
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/workbench_a/workbench_a_visual_top3d.glb": {
+   "slug": "workbench_a",
+   "sheet": "B_console",
+   "faces": {
+    "front": 37,
+    "back": 29,
+    "side": 20,
+    "bottom": 20,
+    "top": 29
+   }
+  },
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/workbench_b/workbench_b_visual_top3d.glb": {
+   "slug": "workbench_b",
+   "sheet": "B_console",
+   "faces": {
+    "front": 34,
+    "back": 29,
+    "side": 20,
+    "bottom": 20,
+    "top": 32
+   }
+  }
+ },
+ "sheet_files": {
+  "A_rack": {
+   "albedo": "art_source/environments/tower_zones/expedition/source/atlas_kit/v001\\atlas4/sheet_A_rack_albedo_1024.png",
+   "normal": "art_source/environments/tower_zones/expedition/source/atlas_kit/v001\\atlas4/sheet_A_rack_normal_1024.png",
+   "orm": "art_source/environments/tower_zones/expedition/source/atlas_kit/v001\\atlas4/sheet_A_rack_orm_1024.png"
+  },
+  "B_console": {
+   "albedo": "art_source/environments/tower_zones/expedition/source/atlas_kit/v001\\atlas4/sheet_B_console_albedo_1024.png",
+   "normal": "art_source/environments/tower_zones/expedition/source/atlas_kit/v001\\atlas4/sheet_B_console_normal_1024.png",
+   "orm": "art_source/environments/tower_zones/expedition/source/atlas_kit/v001\\atlas4/sheet_B_console_orm_1024.png"
+  },
+  "C_box": {
+   "albedo": "art_source/environments/tower_zones/expedition/source/atlas_kit/v001\\atlas4/sheet_C_box_albedo_1024.png",
+   "normal": "art_source/environments/tower_zones/expedition/source/atlas_kit/v001\\atlas4/sheet_C_box_normal_1024.png",
+   "orm": "art_source/environments/tower_zones/expedition/source/atlas_kit/v001\\atlas4/sheet_C_box_orm_1024.png"
+  },
+  "D_detail": {
+   "albedo": "art_source/environments/tower_zones/expedition/source/atlas_kit/v001\\atlas4/sheet_D_detail_albedo_1024.png",
+   "normal": "art_source/environments/tower_zones/expedition/source/atlas_kit/v001\\atlas4/sheet_D_detail_normal_1024.png",
+   "orm": "art_source/environments/tower_zones/expedition/source/atlas_kit/v001\\atlas4/sheet_D_detail_orm_1024.png"
+  }
+ },
+ "scales": {
+  "A_rack": 2.25,
+  "B_console": 2.4333,
+  "C_box": 2.064,
+  "D_detail": 2.7123
+ },
+ "semantics": {
+  "0": [
+   "RACK",
+   "服务器机柜整门（含托盘蓝光）",
+   "front"
+  ],
+  "1": [
+   "DOOR",
+   "素面平板门（浅灰）",
+   "front"
+  ],
+  "2": [
+   "RACK",
+   "开放式机架（含线缆）",
+   "front"
+  ],
+  "3": [
+   "DOOR",
+   "素面平板门（灰度）",
+   "front"
+  ],
+  "4": [
+   "RACK",
+   "服务器机柜整门（窄）",
+   "front"
+  ],
+  "5": [
+   "PANEL",
+   "方形素面板",
+   "top"
+  ],
+  "6": [
+   "DOOR",
+   "配电柜双开门（带警示标）",
+   "front"
+  ],
+  "7": [
+   "BAR",
+   "窄条立式面板",
+   "side"
+  ],
+  "8": [
+   "PANEL",
+   "方形素面板（深）",
+   "top"
+  ],
+  "9": [
+   "BAR",
+   "小竖条面板",
+   "side"
+  ],
+  "10": [
+   "RACK",
+   "机柜整门（窄，含托盘）",
+   "front"
+  ],
+  "11": [
+   "BAR",
+   "窄条（把手/立边）",
+   "side"
+  ],
+  "12": [
+   "BAR",
+   "窄条（把手/立边）",
+   "side"
+  ],
+  "13": [
+   "DOOR",
+   "柜门（双开，浅）",
+   "front"
+  ],
+  "14": [
+   "PANEL",
+   "方形小板（带黄边）",
+   "top"
+  ],
+  "15": [
+   "PANEL",
+   "方形素面板（亮）",
+   "top"
+  ],
+  "16": [
+   "DOOR",
+   "柜门（宽，浅）",
+   "front"
+  ],
+  "17": [
+   "CONSOLE",
+   "控制台（带屏幕与按钮）",
+   "front"
+  ],
+  "18": [
+   "VENT",
+   "通风百叶（密）",
+   "front"
+  ],
+  "19": [
+   "BAR",
+   "窄条（立边）",
+   "side"
+  ],
+  "20": [
+   "DOOR",
+   "柜门（双开，带屏）",
+   "front"
+  ],
+  "21": [
+   "DOOR",
+   "柜门（双开，素）",
+   "front"
+  ],
+  "22": [
+   "CONSOLE",
+   "台面/操作台（长条，带按钮）",
+   "top"
+  ],
+  "23": [
+   "VENT",
+   "通风百叶（窄）",
+   "front"
+  ],
+  "24": [
+   "VENT",
+   "通风百叶（小）",
+   "front"
+  ],
+  "25": [
+   "VENT",
+   "通风百叶（中）",
+   "front"
+  ],
+  "26": [
+   "CONSOLE",
+   "小控制盒（带屏）",
+   "front"
+  ],
+  "27": [
+   "RACK",
+   "机柜整门（窄，含托盘）",
+   "front"
+  ],
+  "28": [
+   "CONSOLE",
+   "控制台（带屏，窄）",
+   "front"
+  ],
+  "29": [
+   "CONSOLE",
+   "控制台台面（带键）",
+   "top"
+  ],
+  "30": [
+   "RACK",
+   "服务器机柜整门（竖）",
+   "front"
+  ],
+  "31": [
+   "RACK_TOP",
+   "机柜顶面/散热格",
+   "top"
+  ],
+  "32": [
+   "CONSOLE",
+   "斜面控制台（小）",
+   "front"
+  ],
+  "33": [
+   "CONSOLE",
+   "斜面控制台（小，带屏）",
+   "front"
+  ],
+  "34": [
+   "CONSOLE",
+   "操作椅/座椅",
+   "front"
+  ],
+  "35": [
+   "CONSOLE",
+   "长条控制台台面",
+   "top"
+  ],
+  "36": [
+   "VENT",
+   "大通风柜（带格栅与警示）",
+   "front"
+  ],
+  "37": [
+   "CONSOLE",
+   "控制台（带屏，宽）",
+   "front"
+  ],
+  "38": [
+   "CONSOLE",
+   "控制台（按钮阵列）",
+   "front"
+  ],
+  "39": [
+   "RACK",
+   "机柜整门（窄）",
+   "front"
+  ],
+  "40": [
+   "RACK",
+   "服务器机柜整门（含托盘）",
+   "front"
+  ],
+  "41": [
+   "RACK",
+   "服务器机柜整门（含托盘）",
+   "front"
+  ],
+  "42": [
+   "RACK",
+   "服务器机柜整门（含托盘）",
+   "front"
+  ],
+  "43": [
+   "RACK",
+   "服务器机柜整门（含托盘）",
+   "front"
+  ],
+  "44": [
+   "CONSOLE",
+   "长条台面（窄高）",
+   "top"
+  ],
+  "45": [
+   "RACK",
+   "机柜整门（窄，含托盘）",
+   "front"
+  ],
+  "46": [
+   "RACK",
+   "机柜整门（窄，含托盘）",
+   "front"
+  ],
+  "47": [
+   "CONSOLE",
+   "长条操作台（带屏）",
+   "top"
+  ],
+  "48": [
+   "CONSOLE",
+   "控制台（带小屏）",
+   "front"
+  ],
+  "49": [
+   "CONSOLE",
+   "控制台（带屏，短）",
+   "front"
+  ],
+  "50": [
+   "MISC",
+   "小方块（开关/接口）",
+   "front"
+  ],
+  "51": [
+   "PANEL",
+   "方形素面板（中）",
+   "top"
+  ],
+  "52": [
+   "MISC",
+   "小方块（指示灯组）",
+   "front"
+  ],
+  "53": [
+   "PANEL",
+   "方形素面板（浅）",
+   "top"
+  ],
+  "54": [
+   "DOOR",
+   "柜门（双开，带铭牌）",
+   "front"
+  ],
+  "55": [
+   "VENT",
+   "百叶柜门（宽）",
+   "front"
+  ],
+  "56": [
+   "VENT",
+   "百叶柜门（宽）",
+   "front"
+  ],
+  "57": [
+   "PANEL",
+   "方形素面板（深灰）",
+   "top"
+  ],
+  "58": [
+   "CRATE",
+   "木箱（深板条）",
+   "front"
+  ],
+  "59": [
+   "CRATE",
+   "木箱（深板条）",
+   "front"
+  ],
+  "60": [
+   "PANEL",
+   "方形素面板（中灰）",
+   "top"
+  ],
+  "61": [
+   "DOOR",
+   "双开门柜（素）",
+   "front"
+  ],
+  "62": [
+   "CRATE",
+   "方箱（钢铁色）",
+   "front"
+  ],
+  "63": [
+   "CRATE",
+   "手提箱（黄铜/皮箱）",
+   "front"
+  ],
+  "64": [
+   "PANEL",
+   "方形素面板（浅灰）",
+   "top"
+  ],
+  "65": [
+   "CRATE",
+   "木箱（小，横放）",
+   "front"
+  ],
+  "66": [
+   "PANEL",
+   "方形素面板（深）",
+   "top"
+  ],
+  "67": [
+   "DOOR",
+   "柜门（双开，带空调格栅）",
+   "front"
+  ],
+  "68": [
+   "DOOR",
+   "大柜门（双开，素面板）",
+   "front"
+  ],
+  "69": [
+   "PANEL",
+   "方形素面板（亮灰）",
+   "top"
+  ],
+  "70": [
+   "DOOR",
+   "大柜门（双开，素面板）",
+   "front"
+  ],
+  "71": [
+   "RACK",
+   "机柜整门（窄，双层）",
+   "front"
+  ],
+  "72": [
+   "RACK",
+   "机柜整门（窄，双层）",
+   "front"
+  ],
+  "73": [
+   "CRATE",
+   "木箱（交叉加固）",
+   "front"
+  ],
+  "74": [
+   "CRATE",
+   "木箱（交叉加固）",
+   "front"
+  ],
+  "75": [
+   "CRATE",
+   "木箱（交叉加固，窄）",
+   "front"
+  ]
+ },
+ "sheet_of_panel": {
+  "2": "A_rack",
+  "4": "A_rack",
+  "0": "A_rack",
+  "42": "A_rack",
+  "40": "A_rack",
+  "41": "A_rack",
+  "43": "A_rack",
+  "10": "A_rack",
+  "19": "A_rack",
+  "45": "A_rack",
+  "6": "A_rack",
+  "5": "A_rack",
+  "30": "A_rack",
+  "46": "A_rack",
+  "72": "A_rack",
+  "71": "A_rack",
+  "27": "A_rack",
+  "9": "A_rack",
+  "39": "A_rack",
+  "17": "B_console",
+  "28": "B_console",
+  "29": "B_console",
+  "20": "B_console",
+  "35": "B_console",
+  "34": "B_console",
+  "37": "B_console",
+  "33": "B_console",
+  "32": "B_console",
+  "26": "B_console",
+  "47": "B_console",
+  "38": "B_console",
+  "48": "B_console",
+  "44": "B_console",
+  "3": "C_box",
+  "1": "C_box",
+  "68": "C_box",
+  "67": "C_box",
+  "70": "C_box",
+  "69": "C_box",
+  "13": "C_box",
+  "73": "C_box",
+  "74": "C_box",
+  "21": "C_box",
+  "16": "C_box",
+  "75": "C_box",
+  "8": "C_box",
+  "58": "C_box",
+  "59": "C_box",
+  "60": "C_box",
+  "61": "C_box",
+  "57": "C_box",
+  "54": "C_box",
+  "51": "C_box",
+  "52": "C_box",
+  "64": "C_box",
+  "63": "C_box",
+  "50": "C_box",
+  "66": "C_box",
+  "62": "C_box",
+  "65": "C_box",
+  "36": "D_detail",
+  "22": "D_detail",
+  "11": "D_detail",
+  "12": "D_detail",
+  "24": "D_detail",
+  "25": "D_detail",
+  "18": "D_detail",
+  "7": "D_detail",
+  "15": "D_detail",
+  "14": "D_detail",
+  "56": "D_detail",
+  "55": "D_detail",
+  "31": "D_detail",
+  "53": "D_detail",
+  "49": "D_detail",
+  "23": "D_detail"
+ },
+ "boxes": {
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/access_console_a/access_console_a_visual_top3d.glb": [
+   0.7,
+   1.99,
+   0.768
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/access_console_b/access_console_b_visual_top3d.glb": [
+   1.0725,
+   2.265,
+   1.1
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/bank_crate/bank_crate_visual_top3d.glb": [
+   1.6,
+   1.555,
+   1.675
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/bridge_service_transom/bridge_service_transom_visual_top3d.glb": [
+   10.0,
+   0.36,
+   0.32
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/cable_reel/cable_reel_visual_top3d.glb": [
+   1.04,
+   0.9085,
+   0.84
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/coolant/coolant_visual_top3d.glb": [
+   0.94,
+   2.47,
+   5.36
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/crate/crate_visual_top3d.glb": [
+   1.21,
+   1.02,
+   0.9275
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/deep_trunk/deep_trunk_visual_top3d.glb": [
+   1.79,
+   0.7,
+   28.0
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/end_crate/end_crate_visual_top3d.glb": [
+   2.15,
+   1.555,
+   1.675
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/end_power/end_power_visual_top3d.glb": [
+   2.78,
+   5.2575,
+   1.535
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/equipment_rack/equipment_rack_visual_top3d.glb": [
+   2.78,
+   3.05,
+   1.067
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/filing_run/filing_run_visual_top3d.glb": [
+   0.7642,
+   3.049,
+   39.38
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/half_partition/half_partition_visual_top3d.glb": [
+   8.8,
+   2.19,
+   0.6
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/hanging_cable_a/hanging_cable_a_visual_top3d.glb": [
+   0.7848,
+   3.75,
+   0.8146
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/hanging_cable_b/hanging_cable_b_visual_top3d.glb": [
+   0.7844,
+   3.15,
+   0.7348
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/hanging_cable_c/hanging_cable_c_visual_top3d.glb": [
+   0.764,
+   4.18,
+   0.73
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/hanging_cable_d/hanging_cable_d_visual_top3d.glb": [
+   0.7946,
+   3.33,
+   0.93
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/hanging_cable_e/hanging_cable_e_visual_top3d.glb": [
+   1.1,
+   2.3987,
+   1.58
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/high_pipe_a/high_pipe_a_visual_top3d.glb": [
+   0.415,
+   0.9,
+   4.76
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/high_pipe_c/high_pipe_c_visual_top3d.glb": [
+   4.76,
+   0.9,
+   0.44
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/island_cart/island_cart_visual_top3d.glb": [
+   0.82,
+   1.0885,
+   1.265
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/locker_bank/locker_bank_visual_top3d.glb": [
+   2.1,
+   2.56,
+   0.81
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/near_crate/near_crate_visual_top3d.glb": [
+   2.6124,
+   1.555,
+   1.7913
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/near_server/near_server_visual_top3d.glb": [
+   1.515,
+   5.05,
+   2.68
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/partition_box/partition_box_visual_top3d.glb": [
+   1.65,
+   1.555,
+   1.675
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/pipe_riser/pipe_riser_visual_top3d.glb": [
+   0.435,
+   3.65,
+   0.16
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/planter/planter_visual_top3d.glb": [
+   1.0322,
+   1.6685,
+   1.0587
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/power_cabinet_bank/power_cabinet_bank_visual_top3d.glb": [
+   3.1,
+   3.82,
+   0.91
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/prep_bench/prep_bench_visual_top3d.glb": [
+   0.9,
+   1.91,
+   3.4
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/printer_station/printer_station_visual_top3d.glb": [
+   1.66,
+   2.39,
+   0.965
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/raised_service_b/raised_service_b_visual_top3d.glb": [
+   4.8,
+   1.32,
+   3.55
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/repair_island/repair_island_visual_top3d.glb": [
+   6.8,
+   2.9,
+   3.02
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/server_gallery/server_gallery_visual_top3d.glb": [
+   9.82,
+   2.675,
+   0.4
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room/server_rack/server_rack_visual_top3d.glb": [
+   3.17,
+   5.6,
+   2.995
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/server_rack/server_rack_visual_top3d.glb": [
+   1.035,
+   3.185,
+   0.985
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/server_rack_a/server_rack_a_visual_top3d.glb": [
+   2.117,
+   3.944,
+   1.6603
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/server_rack_b/server_rack_b_visual_top3d.glb": [
+   2.117,
+   3.944,
+   1.6603
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/server_rack_c/server_rack_c_visual_top3d.glb": [
+   2.117,
+   3.944,
+   1.6603
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/server_rack_d/server_rack_d_visual_top3d.glb": [
+   2.117,
+   3.944,
+   1.6603
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/service_cart/service_cart_visual_top3d.glb": [
+   1.28,
+   1.1985,
+   0.935
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/service_cart_a/service_cart_a_visual_top3d.glb": [
+   1.57,
+   1.69,
+   1.1825
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/service_cart_b/service_cart_b_visual_top3d.glb": [
+   1.1825,
+   1.69,
+   1.57
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/service_terminal/service_terminal_visual_top3d.glb": [
+   1.2,
+   1.44,
+   0.675
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/shelf/shelf_visual_top3d.glb": [
+   1.72,
+   2.59,
+   0.76
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/shelving/shelving_visual_top3d.glb": [
+   1.8,
+   2.68,
+   0.6
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/shelving/shelving_visual_top3d.glb": [
+   4.115,
+   3.2,
+   0.88
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/totem_column/totem_column_visual_top3d.glb": [
+   0.86,
+   2.98,
+   0.86
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/underbridge_service_bay/underbridge_service_bay_visual_top3d.glb": [
+   0.9925,
+   9.4,
+   6.3
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/upper_bank_z5450/upper_bank_z5450_visual_top3d.glb": [
+   1.5096,
+   5.4435,
+   2.63
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/upper_bank_z6197/upper_bank_z6197_visual_top3d.glb": [
+   1.535,
+   6.1975,
+   2.63
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/upper_console/upper_console_visual_top3d.glb": [
+   1.155,
+   2.4845,
+   1.12
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/vertical_service/vertical_service_visual_top3d.glb": [
+   1.65,
+   6.05,
+   2.2
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/water_and_supply_corner/water_and_supply_corner_visual_top3d.glb": [
+   3.62,
+   1.88,
+   3.36
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/work_cluster/work_cluster_visual_top3d.glb": [
+   5.8,
+   1.67,
+   2.44
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/workbench_a/workbench_a_visual_top3d.glb": [
+   14.1,
+   3.565,
+   7.25
+  ],
+  "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/workbench_b/workbench_b_visual_top3d.glb": [
+   1.41,
+   1.99,
+   4.4
+  ]
+ }
+}

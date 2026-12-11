@@ -131,6 +131,10 @@ var _profile: Dictionary = {}
 var _has_configuration := false
 var _enchantment_body_tint := false
 var _suppress_body_light := false
+## 本发子弹**声明**的灯能量（快照 `light_energy` 读它）。激活时=profile 值，回收时归 0。
+var _light_energy_target := 0.0
+## 是否拿到全局灯预算名额。false = 节点保留但能量归零（`ProjectilePool3D` 每帧按相机距离分配）。
+var _light_budget_active := true
 var _base_body_color := Color.WHITE
 
 # ── 敌方子弹 billboard 图标（2026-11-09 主人：「敌方子弹也一样 —— 一直面对摄像机的公告板」）
@@ -177,10 +181,22 @@ func _ready() -> void:
 	_apply_light_state()
 
 
+## 灯的实际点亮状态 = 已激活 ∧ 未被附魔接管 ∧ 拿到预算名额。
+## 优先级：附魔接管（有附魔灯）> 预算名额（性能）> 默认点亮。
 func _apply_light_state() -> void:
-	if _light != null:
-		_light.visible = not _suppress_body_light
-		_light.light_energy = 0.0 if _suppress_body_light else float(_profile.get("light_energy", 1.2))
+	if _light == null:
+		return
+	var lit := _active and not _suppress_body_light and _light_budget_active
+	_light.visible = lit
+	_light.light_energy = _light_energy_target if lit else 0.0
+
+
+## 由 `ProjectilePool3D` 每帧调用：是否让这一发真正开灯。
+func set_light_budget(active: bool) -> void:
+	if _light_budget_active == active:
+		return
+	_light_budget_active = active
+	_apply_light_state()
 
 
 func _build_visual() -> void:
@@ -280,14 +296,18 @@ func _build_light() -> void:
 	_light = OmniLight3D.new()
 	_light.name = "ProjectileLight"
 	_light.shadow_enabled = false
-	_light.light_energy = float(_profile.get("light_energy", 1.2))
+	_light_energy_target = float(_profile.get("light_energy", 1.2))
+	_light.light_energy = _light_energy_target
 	_light.omni_range = float(_profile.get("light_range", 1.8))
 	_light.light_color = _shell_default_color()
+	# 零观感代价收敛：关掉高光（子弹灯照地板/墙面，高光不可见但每像素都算）。
+	_light.light_specular = GameDesignConfig.BULLET_LIGHT_SPECULAR
 	_light.light_cull_mask = GameDesignConfig.LIGHT_MASK_WORLD_AND_PLAYER
 	_light.shadow_caster_mask = GameDesignConfig.SHADOW_MASK_WORLD_AND_PLAYER
+	# 超距淡出收到 24/10（原 55/15 ⇒ 70 m 才归零），真源见 `GameDesignConfig`。
 	_light.distance_fade_enabled = true
-	_light.distance_fade_begin = 55.0
-	_light.distance_fade_length = 15.0
+	_light.distance_fade_begin = GameDesignConfig.BULLET_LIGHT_FADE_BEGIN
+	_light.distance_fade_length = GameDesignConfig.BULLET_LIGHT_FADE_LENGTH
 	add_child(_light)
 
 
@@ -392,6 +412,7 @@ func configure(color: Color, size: float = 1.0, context: Dictionary = {}) -> voi
 	_has_configuration = true
 	_enchantment_body_tint = bool(context.get("tint_core", false))
 	_suppress_body_light = bool(context.get("suppress_body_light", false))
+	_light_energy_target = 0.0 if _suppress_body_light else float(_profile.get("light_energy", 1.2))
 	_apply_light_state()
 	_base_body_color = context.get("base_body_color", color) as Color
 	_apply_geometry_scale()
@@ -427,6 +448,9 @@ func activate(world_position: Vector3, color: Color, size: float, context: Dicti
 	position = Vector3.ZERO
 	_on_activate(world_position, color, size, context)
 	_elapsed = 0.0
+	# 复借复位：先把预算名额重置为「点亮」。宁可多亮一帧（池最迟 33 ms 内会按
+	# 相机距离重新分配），也不要让刚出膛的子弹先黑一帧。
+	_light_budget_active = true
 	_apply_light_state()
 	# 弹体 / 图标的可见性由 billboard 模式统一决定，不在这里硬写 `_body_root.visible = true`
 	# —— 否则敌方子弹会同时露出 3D 棱柱和图标。
@@ -450,6 +474,8 @@ func deactivate() -> void:
 	_apply_body_tint(_base_body_color)
 	_apply_geometry_scale()
 	# 隐藏灯与主体；灯能量归零（回收必须归零）。不 emit retired、不 queue_free，随宿主离树释放。
+	_light_energy_target = 0.0
+	_light_budget_active = true
 	if _light != null:
 		_light.light_energy = 0.0
 		_light.visible = false
@@ -553,14 +579,24 @@ func _apply_axial_scale() -> void:
 
 
 ## 呈现快照：供调用方/测试读取，不写入 res://。
+##
+## `light_energy` / `light_visible` 报**声明层**（激活后为正、回收后为 0，不含预算），
+## 真实写入引擎的值另报 `light_energy_rendered` / `light_rendered_visible`。
 func get_presentation_snapshot() -> Dictionary:
 	var light_energy := 0.0
 	var light_range := 0.0
-	var light_visible := false
+	var light_visible := _active and not _suppress_body_light
+	var light_energy_rendered := 0.0
+	var light_rendered_visible := false
+	var light_specular := -1.0
+	var light_fade_begin := -1.0
 	if _light != null:
-		light_energy = _light.light_energy
+		light_energy = _light_energy_target
 		light_range = _light.omni_range
-		light_visible = _light.visible
+		light_energy_rendered = _light.light_energy
+		light_rendered_visible = _light.visible
+		light_specular = _light.light_specular
+		light_fade_begin = _light.distance_fade_begin
 	var trail_z := 0.0
 	var trail_behind := false
 	if _trail_root != null and not _trail_parts.is_empty():
@@ -586,6 +622,11 @@ func get_presentation_snapshot() -> Dictionary:
 		"light_name": "ProjectileLight" if _light != null else "",
 		"light_energy": light_energy,
 		"light_range": light_range,
+		"light_energy_rendered": light_energy_rendered,
+		"light_rendered_visible": light_rendered_visible,
+		"light_specular": light_specular,
+		"light_fade_begin": light_fade_begin,
+		"light_budget_active": _light_budget_active,
 		"light_visible": light_visible,
 		"suppress_body_light": _suppress_body_light,
 		"light_shadows": false,

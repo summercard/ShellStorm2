@@ -168,6 +168,18 @@ const PEACEFUL_ZONE := true
 ## 这是独立于和平区门/刷怪/钥匙规则的显式内容开关，避免把家具整体误删。
 const SEARCH_FACILITIES_ENABLED := false
 
+## —— 房间灯（业主 2026-12-10 指定）——
+## 98F 第三间（走廊 `corridor`）与第四间（门厅 `lobby`）原先各有一盏玩法顶灯 + 墙面开关。
+## 业主现在只保留**第三间**的灯，且要求它**持续打开**；第四间的顶灯**连同墙面开关
+## 整体去掉**，整房不再有任何玩法房间灯。
+##
+## 第三间那条（拆开关 + 灯常亮）自 2026-10-10 起由 `DungeonRoom3D._build_content()`
+## 的 `authored_layout_room_id == "corridor"` 分支负责，本表不重复声明；这里只登记
+## 「连灯一起没有」的房间。字段名为 `authored_room_light_removed`，与
+## `authored_room_light_on` / `authored_room_light_switch` 同一族，逐层透传到
+## `DungeonRoom3D.configure()`。
+const ROOM_LIGHT_REMOVED_IDS: Array[String] = ["lobby"]
+
 ## 用户批准的第三/第四房拆门通道；保留房间与存档编号。
 static func is_removed_door_pair(a: String, b: String) -> bool:
 	return (a == "floor_01_entry" and b == "floor_01_hub") or (a == "floor_01_hub" and b == "floor_01_entry")
@@ -182,6 +194,37 @@ static func is_removed_door_pair(a: String, b: String) -> bool:
 ##
 ## `center_m` 为房间局部 [x,z]；声明 `anchor_node` 时改读实物局部偏移。
 ## 窄连接走廊没有敌群；五只小僵尸由 OfficeNorthRoute3D 放在真实北向通道。
+## —— 98F 叙事固定关卡的感知与接战口径（2026-12-10）——
+##
+## 与 `Floor97Encounter3D.CORRIDOR_AI` **同一套数值**：97F 附楼与 98F 四房同属
+## 一张一次性编成的叙事层，玩家走两步就跨层，感知尺度必须一致。
+##
+## ## 为什么必须显式声明
+##
+## 缺省（不写本段）时 `MonsterAIManager` 用全局常量：黑暗视距 **8.5 m**、
+## 失去目标后的记忆 **1.15 s**，且 `pursuit_range_m = 0` ⇒ **扩展追击整条关闭**
+## （设计见 `docs/v0.1/06A_怪物AI系统完整设计_评审稿.md` §「扩展感知」）。
+##
+## 98F 四房最小的一间也是 15×15（对角 21 m），玩家从东门进、怪在西侧墙边，
+## 直线就有 11~12 m —— **超出黑暗视距**。于是实测到「怪朝你走一段、然后停住」：
+## P5 释放时 `set_hunt_target` 给的 5 s 事件猎杀到期后，它们既看不见（>8.5 m）、
+## 又没有追击记忆（>1.15 s），只能落回 `unaware` 原地站着。
+##
+## 这不是寻路或碰撞问题（导航面与射线都已实测是通的），是**感知参数缺省**。
+## 写全本段后：初见仍按 8.5→16 m 的暗视野判定（潜行仍然成立），
+## 一旦真正确认过目标，就在 42 m 内按最后确认点持续推进 20 s，
+## 5 m 内的同房同伴同步接战 —— 也就是「接上就不再站着」。
+const NARRATIVE_ROOM_AI := {
+	"vision_range_dark_m": 16.0,
+	"vision_range_artificial_m": 20.0,
+	"vision_range_sunlight_m": 21.0,
+	"proximity_awareness_m": 6.0,
+	"engage_distance_m": 22.0,
+	"pursuit_range_m": 42.0,
+	"pursuit_memory_sec": 20.0,
+	"ally_combat_radius_m": 5.0,
+}
+
 const PROLOGUE_ENCOUNTERS := {
 	"lobby": [
 		# 靠西侧实际连通口，留开门槛；从东门入场只能看到小僵尸的背面。
@@ -363,13 +406,23 @@ static func build_plan_override(base_plan: Dictionary) -> Dictionary:
 			"authored_room_light_on": str(binding["key"]) == "exit",
 			"authored_layout_instances": room_shell_instances(manifest, room_id, planar_position),
 		}
+		# 整房无顶灯（第四间门厅，见 ROOM_LIGHT_REMOVED_IDS）。只在声明了才落字段 ⇒
+		# 其余三房的记录与改前逐字相同。
+		if room_id in ROOM_LIGHT_REMOVED_IDS:
+			spec["authored_room_light_removed"] = true
 		# 手摆敌人（见 PROLOGUE_ENCOUNTERS）。只写进声明了盒子的房间；
 		# 其余房间保持 `spawn_placements` 缺省 ⇒ 和平区的「立刻清房」路径逐字不变。
 		if PROLOGUE_ENCOUNTERS.has(room_id):
 			spec["spawn_placements"] = (PROLOGUE_ENCOUNTERS[room_id] as Array).duplicate(true)
 			var encounter := {"spawn_mode": "preplaced", "exact_roster": true,
 				"spawn_on_entry": room_id == "master_office", "lock_on_spawn": room_id == "master_office",
-				"staged_ambush": room_id == "lobby"}
+				"staged_ambush": room_id == "lobby",
+				# 一次性编成的叙事关房：开门即装好，不随流送休眠销毁。
+				# 声明点跟着编成一起留在这张表里，运行时不再维护第二份房间名单。
+				"narrative_resident": true,
+				# 感知与接战：缺省会退回 8.5 m 暗视野 + 1.15 s 记忆 + 无扩展追击，
+				# 大房里就是「走一段然后停住」。见 NARRATIVE_ROOM_AI 的注释。
+				"monster_ai": NARRATIVE_ROOM_AI.duplicate(true)}
 			if room_id == "master_office":
 				# 只给该批怪合法裂口外起步域。坐标与北向通道、原开口同源。
 				encounter["spawn_extension_rect"] = Rect2(-5.3, OFFICE_NORTH_WALL_Z_M - NORTH_PASSAGE_WIDTH_M + 0.35,

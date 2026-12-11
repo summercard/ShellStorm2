@@ -1,0 +1,237 @@
+{
+  "asset_id": "ENV-BATTLE-L01-SAFE-ENTRY",
+  "replacement_slot": "north_server_02/north_server_03",
+  "replacement_scope": "shared expedition_00 + expedition_01 start room",
+  "asset_version": "atlas4_v002",
+  "slug": "server_cabinet_wide",
+  "display_name_zh": "宽型服务器机柜",
+  "category": "room_facilities",
+  "source_blend": "art_source/environments/tower_zones/expedition/source/entry_furnishings/server_cabinet_wide/source/server_cabinet_wide_source.blend",
+  "optimized_blend": "art_source/environments/tower_zones/expedition/source/entry_furnishings/server_cabinet_wide/export/server_cabinet_wide_optimized.blend",
+  "source_role": "editable",
+  "optimized_role": "optimized",
+  "source_collection": "01_制作组件_可编辑",
+  "export_collection": "02_游戏输出_整合模型",
+  "source_sha256_before": "c21d85e6598ee1f86fa5b99e467891bebe4f663048d133bec62ae8b252403c00",
+  "source_sha256_after": "0cee29f6bb3377d8ca2ef225a38980a73b71b5d7b56061802e6ffa8d0823d310",
+  "optimized_sha256": "9a77b08a6bdc2735e952944253e9da4a4ec12157163bad89d26c714b32a306de",
+  "optimized_reopened_before_export": true,
+  "glb": "assets/art/environments/tower_zones/battle/components/entry_safe_room/north_server_02/north_server_02_visual_top3d.glb",
+  "glb_sha256": "0e61a77c9dbfdb1b34cbe448afa8fe80286cabd764bbfbf4931711fc909dd8d3",
+  "prefab": "assets/art/environments/tower_zones/battle/runtime/entry_safe_room/north_server_02/north_server_02_root_top3d.tscn",
+  "dimensions_godot_m": [
+    1.8878,
+    3.696,
+    1.8792
+  ],
+  "bounds_godot_m": {
+    "min": [
+      -0.9439,
+      0,
+      -0.9396
+    ],
+    "max": [
+      0.9439,
+      3.696,
+      0.9396
+    ]
+  },
+  "origin_contract": "bottom_center",
+  "front_godot": "+Z",
+  "axes_blender_to_godot": "(x,y,z) -> (x,z,-y)",
+  "collision": {
+    "type": "BoxShape3D",
+    "size_m": [
+      1.8878,
+      3.696,
+      1.8792
+    ],
+    "center_m": [
+      0,
+      1.848,
+      0
+    ],
+    "layer": 1,
+    "mask": 0
+  },
+  "chair_embedded": false,
+  "gameplay_script": null,
+  "triangles_before": 26,
+  "triangles_after": 26,
+  "triangles_glb": 26,
+  "reduction_ratio": 0.0066,
+  "triangle_budget": null,
+  "triangle_budget_source": null,
+  "cleanup": {
+    "zero_area_faces": 0,
+    "duplicate_faces": 0,
+    "loose_vertices_or_edges": 0,
+    "hidden_faces_deleted": 0,
+    "retained_faces_reason": "保留封闭板、台阶和机柜正反侧面，保障阴影与独立复用。",
+    "small_fasteners_radial_segments_before": 12,
+    "small_fasteners_radial_segments_after": 8,
+    "fasteners_simplified": 4,
+    "triangulated_on_optimized": true
+  },
+  "visual_mesh_count": 2,
+  "material_count": 2,
+  "pbr_external_images": [
+    {
+      "channel": "albedo",
+      "source": "art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/sheet_A_rack_albedo_1024.png",
+      "runtime": "assets/art/environments/tower_zones/battle/components/entry_safe_room/textures/tex_env_entry_furniture_rack_albedo.png",
+      "sha256": "a717182aa869c32e8eaec8713b48fe8f02a7c6ecbab4fd5d8e8f4f312bb127c1",
+      "dimensions_px": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "channel": "normal",
+      "source": "art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/sheet_A_rack_normal_1024.png",
+      "runtime": "assets/art/environments/tower_zones/battle/components/entry_safe_room/textures/tex_env_entry_furniture_rack_normal.png",
+      "sha256": "2bd7f067e597d97da3dcfa3b166b4e06da06f4ce92fbb4d5e1c020f9e6fa3714",
+      "dimensions_px": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "channel": "orm",
+      "source": "art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/sheet_A_rack_orm_1024.png",
+      "runtime": "assets/art/environments/tower_zones/battle/components/entry_safe_room/textures/tex_env_entry_furniture_rack_orm.png",
+      "sha256": "71902b552dd31644c6053cf3f6d678b78def627e7544ac6718e6738153c23468",
+      "dimensions_px": [
+        1024,
+        1024
+      ]
+    }
+  ],
+  "sheet": "A_rack",
+  "panel_map": "art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/panel_map.json",
+  "used_atlas_panels": {
+    "2": [
+      "箱体侧板与背板"
+    ],
+    "4": [
+      "前板衬底",
+      "铭牌下凹边",
+      "顶盖压力导轨",
+      "顶盖压力导轨右"
+    ],
+    "6": [
+      "顶盖"
+    ],
+    "10": [
+      "下段检修门"
+    ],
+    "19": [
+      "箱体侧板与背板"
+    ],
+    "30": [
+      "中段连梁",
+      "箱体侧板与背板",
+      "门把"
+    ],
+    "42": [
+      "上段托盘框"
+    ],
+    "45": [
+      "上段托盘框",
+      "下段检修门",
+      "下沉底座",
+      "侧窄检修带",
+      "前框",
+      "右侧下护轨",
+      "右侧散热肋1",
+      "右侧散热肋2",
+      "右侧散热肋3",
+      "右前护轨",
+      "右前框螺栓_0.241",
+      "右前框螺栓_3.294",
+      "左侧下护轨",
+      "左侧散热肋1",
+      "左侧散热肋2",
+      "左侧散热肋3",
+      "左前护轨",
+      "左前框螺栓_0.241",
+      "左前框螺栓_3.294",
+      "顶盖"
+    ]
+  },
+  "source_fidelity": "authored_geometry_reduced_to_boxes",
+  "reexport": {
+    "blender_version": "5.2.2",
+    "input_role": "optimized",
+    "output_options": {
+      "format": "GLB",
+      "y_up": true,
+      "tangents": true,
+      "animations": false
+    },
+    "external_texture_tool": "tools/asset_pipeline/link_glb_textures_to_files.py",
+    "external_texture_dir_relative_to_glb": "../textures"
+  },
+  "standalone_godot_qa": {
+    "version": "4.6.3",
+    "triangles": 1672,
+    "mesh_count": 2,
+    "external_pbr_collision_and_emission_verified": true
+  },
+  "runtime_integrated": true,
+  "shared_entry_rooms": [
+    "expedition_00/start",
+    "expedition_01/start"
+  ],
+  "runtime_instances_per_shared_entry": 2,
+  "additional_known_consumers": [
+    "expedition_00/room_01",
+    "expedition_01/room_01",
+    "expedition_00/room_04",
+    "expedition_01/room_04"
+  ],
+  "runtime_stable_path": "assets/art/environments/tower_zones/battle/components/entry_safe_room/north_server_02/north_server_02_visual_top3d.glb",
+  "runtime_glbs": [
+    {
+      "glb": "assets/art/environments/tower_zones/battle/components/entry_safe_room/north_server_02/north_server_02_visual_top3d.glb",
+      "glb_sha256": "c8251a3f0c20c25d8e138efc7320ad774f35d33e9fb4ffb90fe002dfd844a7e6",
+      "previous_glb_sha256": "1f110a603cfdd1aa49b21a2aae21bee067a161445a019ffecc8c8553ad5143f2",
+      "glb_bytes": 163356,
+      "previous_glb_bytes": 163288,
+      "runtime_textures": {
+        "albedo": "assets/art/environments/tower_zones/battle/components/entry_safe_room/textures/tex_env_entry_furniture_rack_albedo.png",
+        "normal": "assets/art/environments/tower_zones/battle/components/entry_safe_room/textures/tex_env_entry_furniture_rack_normal.png",
+        "orm": "assets/art/environments/tower_zones/battle/components/entry_safe_room/textures/tex_env_entry_furniture_rack_orm.png"
+      },
+      "prefab": "assets/art/environments/tower_zones/battle/runtime/entry_safe_room/north_server_02/north_server_02_root_top3d.tscn",
+      "prefab_sha256": "0693ae98db30da87d79050695d4f4551fb28df597ed9dd004caa243b056d438e"
+    },
+    {
+      "glb": "assets/art/environments/tower_zones/battle/components/entry_safe_room/north_server_03/north_server_03_visual_top3d.glb",
+      "glb_sha256": "c8251a3f0c20c25d8e138efc7320ad774f35d33e9fb4ffb90fe002dfd844a7e6",
+      "previous_glb_sha256": "1f110a603cfdd1aa49b21a2aae21bee067a161445a019ffecc8c8553ad5143f2",
+      "glb_bytes": 163356,
+      "previous_glb_bytes": 163288,
+      "runtime_textures": {
+        "albedo": "assets/art/environments/tower_zones/battle/components/entry_safe_room/textures/tex_env_entry_furniture_rack_albedo.png",
+        "normal": "assets/art/environments/tower_zones/battle/components/entry_safe_room/textures/tex_env_entry_furniture_rack_normal.png",
+        "orm": "assets/art/environments/tower_zones/battle/components/entry_safe_room/textures/tex_env_entry_furniture_rack_orm.png"
+      },
+      "prefab": "assets/art/environments/tower_zones/battle/runtime/entry_safe_room/north_server_03/north_server_03_root_top3d.tscn",
+      "prefab_sha256": "5980562a07300224f6dff24524ef8f040636ca03815a42c7f0ed3649e9118da4"
+    }
+  ],
+  "pbr_source_dependency_repair": {
+    "previous_source_sha256": "c21d85e6598ee1f86fa5b99e467891bebe4f663048d133bec62ae8b252403c00",
+    "source_sha256": "0cee29f6bb3377d8ca2ef225a38980a73b71b5d7b56061802e6ffa8d0823d310",
+    "previous_optimized_sha256": "4e67a8cc0ec25e135d4c7c643431502a1f889ae697e7f52ed80d64b9025f872b",
+    "mode": "packed_verified_runtime_png_bytes",
+    "note": "此前两个 Blend 引用了已不存在的 expedition/components/entry_furnishings/textures；现按规范命名打包同一批已核验的 PNG，六份文件重开通过。原 source_sha256_before/after 保留历史几何优化证据；仅修改图片路径、名称和打包状态。"
+  },
+  "previous_glb_sha256": "c8251a3f0c20c25d8e138efc7320ad774f35d33e9fb4ffb90fe002dfd844a7e6",
+  "slot_triangles": {
+    "north_server_02": 26,
+    "north_server_03": 26
+  },
+  "geometry_representation": "box volumes with atlas PBR; round tubes rebuilt at 6 sides"
+}

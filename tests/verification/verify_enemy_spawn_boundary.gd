@@ -29,10 +29,16 @@ func check(ok: bool, message: String) -> void:
 		failures.append(message)
 
 func _ready() -> void:
-	_verify_same_call_geometry_batch()
-	if "--batch-only" not in OS.get_cmdline_user_args():
-		await _geometry()
-		await _runtime()
+	var args := OS.get_cmdline_user_args()
+	if "--authored-box-direct-only" in args:
+		await _verify_authored_box_direct()
+	elif "--preplaced-budget-only" in args:
+		await _verify_preplaced_budget()
+	else:
+		_verify_same_call_geometry_batch()
+		if "--batch-only" not in args:
+			await _geometry()
+			await _runtime()
 	for failure in failures:
 		push_error(failure)
 	print("ENEMY_SPAWN_BOUNDARY_%s checks=%d failures=%d" % ["OK" if failures.is_empty() else "FAILED", checks, failures.size()])
@@ -123,6 +129,144 @@ func _verify_same_call_geometry_batch() -> void:
 	check(identity_room.scans == 2, "身份工厂改变碰撞后，下一普通盒必须重新采集")
 	identity_room.get_parent().free()
 	compiler.free()
+
+
+func _verify_authored_box_direct() -> void:
+	const VALIDATOR := preload("res://src/map/LevelPlanValidator.gd")
+	var policy := {"spawn_mode": "preplaced", "authored_box_direct": true}
+	check(VALIDATOR._validate_encounter({"encounter": policy}, "direct", 1).is_empty(), "valid untimed direct capability")
+	for patch: Dictionary in [{"trigger": {"shape": "circle"}}, {"duration_sec": 20.0}, {"hud_countdown": true}, {"min_player_distance_m": 6.0}, {"spawn_mode": ""}, {"authored_box_direct": "true"}, {"staged_ambush": true}]:
+		var invalid := policy.duplicate()
+		invalid.merge(patch, true)
+		check(not VALIDATOR._validate_encounter({"encounter": invalid}, "invalid", 1).is_empty(), "incompatible direct policy must reject: %s" % str(patch))
+	var host := preload("res://scenes/Dungeon3D.tscn").instantiate() as Dungeon3D
+	host.test_mode = true
+	host.run_seed_override = 701
+	add_child(host)
+	host.process_mode = Node.PROCESS_MODE_DISABLED
+	await get_tree().process_frame
+	var room := _make_batch_room(90.0)
+	var id := room.room_id
+	host._room_by_id[id] = room
+	host._current_room_id = id
+	room._stream_state = DungeonRoom3D.STREAM_ACTIVE
+	room.encounter = policy
+	_add_batch_blocker(room, Vector3(0, 1, 0), Vector3(20, 2, 20))
+	room.spawn_placements = [{"box": "box_corner_ambush", "center_m": [2.5, -2.5], "rotation_deg": 90, "size_m": [4.0, 3.0],
+		"spawn_overrides": [{"type": "melee_chaser", "count": 13, "delay_sec": 0.0}]}]
+	host.player.global_position = room.to_global(Vector3(2.5, 0, -2.5))
+	var waves := host._spawn_box_waves(room, 1, 0)
+	check(waves.size() == 1 and waves[0].size() == 13 and room.scans == 0, "direct box declaration compiles without scanning even inside a blocked fixture")
+	if waves.size() == 1 and waves[0].size() == 13:
+		var original: Array[Dictionary] = []
+		original.assign(waves[0])
+		check(waves == host._spawn_box_waves(room, 1, 0), "direct box positions and identities are deterministic")
+		for i in original.size():
+			var config := original[i]
+			var p := room.to_local(config["spawn_position"] as Vector3)
+			check(absf(p.x - 2.5) < 1.5 and absf(p.z + 2.5) < 2.0 and is_zero_approx(p.y) and config["persistent_id"] == "%s:box_0:unit_%d" % [id, i], "rotated direct position stays inside its own box")
+		var short_wave := original.slice(0, 2)
+		check(host._spawn_enemy_batch(room, short_wave, false) == 2 and room.scans == 0, "small direct wave commits synchronously without checking blocking geometry")
+		host._hibernate_room_entities(id)
+		host._segment_runtime_state.erase(id)
+		host._alive_by_room.erase(id)
+		await get_tree().process_frame
+		var scan_baseline := room.scans
+		var reserved := host._reserve_preplaced_wave(room, original, false)
+		check(reserved, "direct wave reserves whole roster without geometry")
+		if reserved:
+			await get_tree().process_frame
+			host._tick_preplaced_spawn_budget()
+			check(host.get_room_encounter_enemies(id).size() == 3 and host._reserved_spawn_count(id) == 10, "direct wave honors the per-frame budget")
+			host._hibernate_room_entities(id)
+			await get_tree().process_frame
+			host._segment_runtime_state = JSON.parse_string(JSON.stringify(host._segment_runtime_state)) as Dictionary
+			host._restore_room_runtime_state(id)
+			var requests: Array = host._reserved_room_spawns.get(id, [])
+			check(requests.size() == 1 and requests[0].get("authored_box_direct", false), "JSON round trip preserves direct reservation policy")
+			for _i in range(5):
+				await get_tree().process_frame
+				host._tick_preplaced_spawn_budget()
+			var live := host.get_room_encounter_enemies(id)
+			var ids := {}
+			for enemy in live:
+				ids[enemy.get_persistent_id()] = enemy.global_position
+			check(live.size() == 13 and ids.size() == 13 and host._reserved_spawn_count(id) == 0 and host._alive_by_room.get(id, 0) == 13 and not room.cleared, "direct save finishes without duplicating IDs or unlocking early")
+			check(scan_baseline == room.scans, "direct batches never scan the artificial blocker")
+			for config in original:
+				check((ids.get(config["persistent_id"], Vector3.INF) as Vector3).is_equal_approx(config["spawn_position"]), "resume delivers the original frozen position exactly")
+	host.queue_free()
+	room.get_parent().queue_free()
+	await get_tree().process_frame
+
+
+func _verify_preplaced_budget() -> void:
+	const TOTAL := 13
+	var host := preload("res://scenes/Dungeon3D.tscn").instantiate() as Dungeon3D
+	host.test_mode = true
+	host.run_seed_override = 701
+	add_child(host)
+	host.process_mode = Node.PROCESS_MODE_DISABLED
+	await get_tree().process_frame
+	var room := _make_batch_room(90.0)
+	var id := room.room_id
+	host._room_by_id[id] = room
+	host._current_room_id = id
+	room._stream_state = DungeonRoom3D.STREAM_ACTIVE
+	room.encounter = {"spawn_mode": "preplaced", "exact_roster": true}
+	host.player.global_position = room.to_global(Vector3(10, 0, 10))
+	var configs: Array[Dictionary] = []
+	for index in TOTAL:
+		var point := room.to_global(Vector3(-8.0 + float(index % 4) * 4.0, 0, -8.0 + float(index / 4) * 4.0))
+		configs.append({"enemy_type": "melee_chaser", "floor": 1, "hp": 30, "damage": 1,
+			"spawn_position": point, "spawn_preplaced_box": index, "spawn_safe_candidates": [point],
+			"spawn_min_player_distance_m": 2.0, "spawn_box_min_spacing_m": 2.0, "spawn_delay_sec": 0.0})
+	check(host._can_budget_preplaced_wave(room, configs), "Large ordinary roster did not qualify")
+	check(not host._can_budget_preplaced_wave(room, configs.slice(1)), "Small roster should stay synchronous")
+	room.encounter["activate_on_entry"] = true
+	check(not host._can_budget_preplaced_wave(room, configs), "Authored activation must stay synchronous")
+	room.encounter.erase("activate_on_entry")
+	if not host._commit_room_waves(room, [configs]):
+		check(false, "Could not reserve the full roster")
+	else:
+		check(host._reserved_spawn_count(id) == TOTAL and host.get_room_encounter_enemies(id).is_empty(), "The full wave must be reserved before any spawn")
+		host._flush_reserved_room_spawns(id)
+		host._mark_room_cleared(room, false)
+		check(not room.cleared and host.get_room_encounter_enemies(id).is_empty(), "Deferred flush or clear bypassed the budget")
+		await get_tree().process_frame
+		host._tick_preplaced_spawn_budget()
+		host._tick_preplaced_spawn_budget()
+		check(host.get_room_encounter_enemies(id).size() == 3 and host._reserved_spawn_count(id) == 10 and host._alive_by_room[id] == TOTAL, "One frame must commit exactly three and preserve the ledger")
+		var before_restore: Array[int] = []
+		for enemy in host.get_room_encounter_enemies(id):
+			before_restore.append(enemy.get_instance_id())
+		host._hibernate_room_entities(id)
+		room._stream_state = DungeonRoom3D.STREAM_DATA_ONLY
+		await get_tree().process_frame
+		host._tick_preplaced_spawn_budget()
+		check(not host._preplaced_staged_actors.has(id) and host.get_room_encounter_enemies(id).is_empty() and host._reserved_spawn_count(id) == 10, "Unloading must release staged nodes and keep only the reservation")
+		host._segment_runtime_state = JSON.parse_string(JSON.stringify(host._segment_runtime_state)) as Dictionary
+		room._stream_state = DungeonRoom3D.STREAM_ACTIVE
+		host._restore_room_runtime_state(id)
+		var live := host.get_room_encounter_enemies(id)
+		check(live.size() == 3 and live.all(func(actor: Enemy3D) -> bool: return actor.get_instance_id() not in before_restore), "Restore must reconstruct the three live actors")
+		check(host._reserved_spawn_count(id) == 10 and host._alive_by_room[id] == TOTAL, "JSON round trip lost the rest of the wave")
+		for _frame in 5:
+			await get_tree().process_frame
+			var prev := host.get_room_encounter_enemies(id).size()
+			host._tick_preplaced_spawn_budget()
+			var count := host.get_room_encounter_enemies(id).size()
+			check(count - prev <= 3 and count + host._reserved_spawn_count(id) == TOTAL and not room.cleared, "Post-load budget or room ledger drifted")
+		var ids := {}
+		for enemy in host.get_room_encounter_enemies(id):
+			ids[enemy.get_persistent_id()] = enemy.global_position
+		check(ids.size() == TOTAL and host._reserved_spawn_count(id) == 0, "Restored roster must finish without duplicate IDs")
+		for index in TOTAL:
+			var key := "%s:wave_1:%d" % [id, index]
+			check(ids.has(key) and (ids.get(key, Vector3.INF) as Vector3).is_equal_approx(configs[index]["spawn_position"]), "Stable spawn ID/position changed for %s" % key)
+	host.queue_free()
+	room.get_parent().queue_free()
+	await get_tree().process_frame
 
 
 func _geometry() -> void:

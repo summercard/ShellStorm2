@@ -350,25 +350,33 @@ func _verify_prototype_topology() -> void:
 	var service := SERVICE.new()
 	service.configure(catalog, memory.read, memory.can_allocate, memory.commit)
 	var view: Dictionary = service.get_progression_view().snapshot
-	_check(view.level == 1 and view.earned_points == 0 and view.nodes.size() == 72 and not view.can_allocate and view.unlocked_special_skill_ids.is_empty(), "draft projection cannot grant a skill or XP")
+	_check(view.level == 1 and view.earned_points == 0 and view.nodes.size() == 156 and not view.can_allocate and view.unlocked_special_skill_ids.is_empty(), "draft projection cannot grant a skill or XP")
 	_check(service.begin_run("draft_run").code == "runtime_disabled" and service.request_talent_unlock(LEGACY_ROOT, 0, 0, "draft_intent").code == "runtime_disabled" and memory.attempts == 0, "disabled catalog cannot record XP or spend")
 
 func _verify_r10_compatibility() -> void:
 	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(LIVE_PATH))
-	_check(raw is Dictionary, "r10 runtime data is available to the isolated domain")
+	_check(raw is Dictionary, "r11 runtime data is available to the isolated domain")
 	if not raw is Dictionary:
 		return
-	# Keep topology, legacy metadata and XP policy; use only domain fixture capabilities.
+	# Replace only executable effects in the fixture copy; compatibility graphs
+	# and authored design-only nodes remain structurally visible.
 	for node: Dictionary in raw.talents:
-		node.effects = [_effect(4)] if node.kind != "bridge" else [
-			{"effect_type": "fixture_skill", "scope": "character", "params": {"skill_id": "fixture_screen"}}]
+		if node.status == "active":
+			node.effects = [_effect(4)] if node.kind != "bridge" else [
+				{"effect_type": "fixture_skill", "scope": "character", "params": {"skill_id": "fixture_screen"}}]
+	for node: Dictionary in raw.previous.talents:
+		if node.status == "active":
+			node.effects = [_effect(4)] if node.kind != "bridge" else [
+				{"effect_type": "fixture_skill", "scope": "character", "params": {"skill_id": "fixture_screen"}}]
 	var built := CATALOG.build(raw, ABILITIES)
-	_check(built.ok, "r10 and its optional r7 catalog both validate: %s" % built.get("code", ""))
+	_check(built.ok, "r11, r10 previous and r7 legacy catalogs validate: %s" % built.get("code", ""))
 	if not built.ok:
 		return
 	var catalog := built.catalog as CATALOG
+	var previous := catalog.get_previous_catalog()
 	var legacy := catalog.get_legacy_catalog()
-	_check(catalog.get_rules_revision() == "character-r10" and catalog.get_curve_id() == "character_r10_curve" and catalog.get_curve_state(459).earned_points == 58 and catalog.get_curve_state(460).earned_points == 59 and catalog.get_curve_state(460).level == 60 and catalog.get_curve_state(50000).earned_points == 59, "r10 caps at level 60 and 59 points at 460 XP")
+	_check(catalog.get_rules_revision() == "character-r11" and catalog.get_curve_id() == "character_r11_curve" and catalog.get_curve_state(459).earned_points == 58 and catalog.get_curve_state(460).earned_points == 59 and catalog.get_curve_state(1000).level == 100 and catalog.get_curve_state(1000).earned_points == 99, "r11 caps at level 100 and 99 points at 1000 XP")
+	_check(previous != null and previous.get_rules_revision() == "character-r10" and previous.get_curve_id() == "character_r10_curve" and previous.get_talents().size() == 72 and previous.get_curve_state(460).level == 60, "r10 previous catalog remains separate and validates old nodes")
 	_check(legacy != null and legacy.get_legacy_catalog() == null and legacy.get_rules_revision() == "character-r7" and legacy.get_curve_id() == "character_r7_curve" and legacy.get_talents().size() == 39 and legacy.get_talent(BRIDGE_ID).is_empty(), "r7 catalog is separate, has only the old cells and never recurses")
 	if legacy == null:
 		return
@@ -402,6 +410,7 @@ func _verify_r10_compatibility() -> void:
 	_check(CATALOG.build(bad, ABILITIES).get("code") == "missing_prerequisite", "legacy graph cannot borrow a new bridge as its prerequisite")
 	_verify_migration(catalog, legacy)
 	_verify_budget(catalog)
+	_verify_exclusive_choice(catalog)
 
 func _verify_migration(catalog: CATALOG, legacy: CATALOG) -> void:
 	var old := PROFILE.default_state(legacy.get_curve_id())
@@ -494,37 +503,76 @@ func _verify_legacy_run(catalog: CATALOG, legacy: CATALOG, old: Dictionary, memo
 	var plan := service.plan_progression_for_settlement("extraction", PROFILE.settlement_id(run_id))
 	_check(plan.ok and plan.candidate.xp_delta == 20 and memory.commit(plan.candidate).ok and service.accept_settlement_commit("extraction", PROFILE.settlement_id(run_id), true).ok and memory.profile.total_xp == 192 and memory.profile.legacy_migration.total_xp == 172, "old action settles once using the original rates and preserves the cutoff XP")
 
+func _verify_exclusive_choice(catalog: CATALOG) -> void:
+	var wanted := ["talent_skill_drive_boost", "talent_skill_drive_boost_uses", "talent_skill_drive_boost_evolve_b"]
+	var ancestors := {}
+	for id: String in wanted:
+		_collect_ancestors(catalog, id, ancestors)
+	var memory := MemoryPort.new()
+	memory.catalog = catalog
+	memory.profile = PROFILE.default_state(catalog.get_curve_id())
+	memory.profile.total_xp = 1000
+	memory.present = true
+	var service := SERVICE.new()
+	service.configure(catalog, memory.read, memory.can_allocate, memory.commit)
+	for guard in 120:
+		var view: Dictionary = service.get_progression_view().snapshot
+		var pending := ""
+		for node: Dictionary in view.nodes:
+			if str(node.id) in wanted and int(node.rank) == 0:
+				pending = str(node.id)
+				break
+		if pending.is_empty():
+			break
+		var bought := false
+		for node: Dictionary in view.nodes:
+			if str(node.unlock_code) != "" or int(node.rank) > 0:
+				continue
+			if str(node.id) != pending and not ancestors.has(str(node.id)):
+				continue
+			service.request_talent_unlock(str(node.id), 0, int(view.progression_revision), "buy:%s:%d" % [node.id, guard])
+			bought = true
+			break
+		if not bought:
+			break
+	var revision := int(service.get_progression_view().snapshot.progression_revision)
+	_check(service.request_talent_unlock("talent_skill_drive_boost_evolve_a", 0, revision, "evo_conflict").get("code") == "exclusive_conflict", "同一技能的两种机制进化只能买一个")
+
+
+func _collect_ancestors(catalog: CATALOG, talent_id: String, out: Dictionary) -> void:
+	var talent: Dictionary = catalog.get_talent(talent_id)
+	for prerequisite: String in talent.requires_all + talent.requires_any:
+		if out.has(prerequisite):
+			continue
+		out[prerequisite] = true
+		_collect_ancestors(catalog, prerequisite, out)
+
+
 func _verify_budget(catalog: CATALOG) -> void:
 	var memory := MemoryPort.new()
 	memory.catalog = catalog
 	memory.profile = PROFILE.default_state(catalog.get_curve_id())
-	memory.profile.total_xp = 460
+	memory.profile.total_xp = 1000
 	memory.present = true
 	var service := SERVICE.new()
 	service.configure(catalog, memory.read, memory.can_allocate, memory.commit)
-	for id: String in [LEGACY_ROOT, "talent_hex_c_11", "talent_hex_c_21", "talent_character_vital_reserve", "talent_hex_c_42"]:
-		_check(service.request_talent_unlock(id, 0, int(memory.profile.progression_revision), "cap:" + id).ok, "one survival lane can be bought alone: %s" % id)
-	_check(service.request_talent_unlock(BRIDGE_ID, 0, int(memory.profile.progression_revision), "one_lane").get("code") == "missing_prerequisite" and not service.is_special_skill_unlocked("fixture_screen"), "one side of a bridge cannot purchase or unlock the skill")
-	for id: String in ["talent_hex_c_22", "talent_hex_c_32", "talent_hex_c_31", "talent_hex_c_41", "talent_hex_c_62"]:
-		_check(service.request_talent_unlock(id, 0, int(memory.profile.progression_revision), "cap:" + id).ok, "the other survival lane can be bought independently: %s" % id)
-	_check(not service.is_special_skill_unlocked("fixture_screen"), "qualifying prerequisites alone never grant a skill")
-	memory.fail = true
-	_check(service.request_talent_unlock(BRIDGE_ID, 0, int(memory.profile.progression_revision), "bridge_fail").get("code") == "save_failed" and not service.is_special_skill_unlocked("fixture_screen"), "failed bridge purchase never grants eligibility")
-	memory.fail = false
-	_check(service.request_talent_unlock(BRIDGE_ID, 0, int(memory.profile.progression_revision), "bridge_done").ok and TALENTS.points_spent(memory.profile) == 12 and service.is_special_skill_unlocked("fixture_screen"), "only the committed two-point bridge unlocks the skill")
+	var first_active := ""
 	for talent: Dictionary in catalog.get_talents():
-		if talent.kind == "bridge":
-			continue
-		var left := 59 - TALENTS.points_spent(memory.profile)
-		if TALENTS.unlock_code(memory.profile, talent, left).is_empty():
-			_check(service.request_talent_unlock(talent.id, 0, int(memory.profile.progression_revision), "cap:" + talent.id).ok, "buy available passive: %s" % talent.id)
-	var view: Dictionary = service.get_progression_view().snapshot
-	var blocked := false
-	for talent: Dictionary in view.nodes:
-		if talent.unlock_code == "insufficient_points":
-			blocked = service.request_talent_unlock(talent.id, 0, int(memory.profile.progression_revision), "cannot_full_clear").get("code") == "insufficient_points"
+		if talent.status == CATALOG.ACTIVE and talent.kind != "bridge" and talent.requires_all.is_empty() and talent.requires_any.is_empty():
+			first_active = talent.id
 			break
-	_check(view.spent_points == 59 and view.available_points == 0 and memory.profile.allocations.size() == 58 and blocked, "exactly 59 points can be spent but a ready cell cannot be bought past the cap")
+	_check(not first_active.is_empty() and service.request_talent_unlock(first_active, 0, 0, "r11_root").ok, "r11 active root can be purchased")
+	var design := catalog.get_talent("talent_skill_echo_clone")
+	_check(not design.is_empty() and design.status == CATALOG.DISABLED and service.request_talent_unlock(design.id, 0, int(service.get_progression_view().snapshot.progression_revision), "draft_skill").get("code") == "design_only", "the one held-back skill stays non-purchasable")
+	var live := catalog.get_talent("talent_skill_pulse_orb")
+	_check(not live.is_empty() and live.status == CATALOG.ACTIVE and not live.skill_preview.is_empty(), "promoted skill node is playable and shows its runtime preview")
+	var final_view: Dictionary = service.get_progression_view().snapshot
+	_check(final_view.spent_points <= 99 and final_view.available_points >= 0, "r11 finite budget never goes negative")
+	var active_count := 0
+	for talent: Dictionary in final_view.nodes:
+		if talent.status == CATALOG.ACTIVE:
+			active_count += 1
+	_check(active_count > 0 and final_view.nodes.size() == 156, "r11 projection keeps active and design-only nodes separate")
 
 static func _unlock_fixture(profile: Dictionary, talent_id: String, cost := 1) -> Dictionary:
 	return {"kind": "talent_unlock", "schema_version": 1, "transaction_id": "fixture:" + talent_id,

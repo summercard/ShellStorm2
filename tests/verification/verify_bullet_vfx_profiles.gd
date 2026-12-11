@@ -114,6 +114,7 @@ func _ready() -> void:
 	_check_shotgun_growth_envelope()
 	_check_face_budget()
 	_check_collision_free()
+	_check_light_budget()
 	_purge_transients()
 	_expect(_samples >= EXPECTED_MIN_SAMPLES,
 		"防假绿哨兵：样本数 %d 少于下限 %d" % [_samples, EXPECTED_MIN_SAMPLES])
@@ -539,6 +540,176 @@ func _check_collision_free() -> void:
 		var collisions := _count_collision_nodes(effect)
 		_expect(collisions == 0, "弹种 %s：弹体视觉 Prefab 内不得含碰撞体，实测 %d 个" % [label, collisions])
 		effect.free()
+
+
+## ⑩ 子弹灯预算（2026-12-10）——**跨文件契约的唯一断言**。
+##
+## 契约：`ProjectilePool3D` 每帧按相机距离只让最近 N 发开灯；未获名额的发
+## **只灭灯**，弹体 / 面片 / 碰撞 / 伤害 / 生命周期一律不变；快照的
+## `light_energy`（声明层）仍为正 —— 两者不得混为一谈。
+##
+## 反过来断言的三件事，任何一条失守都说明预算实现跑偏了：
+##   ① 裁掉后 `light_energy_rendered` 必须为 0 且灯不可见（真的省了着色）
+##   ② 裁掉后 `light_energy` 仍 > 0（声明值没被顺手抹掉，单发验收才有意义）
+##   ③ 恢复名额后必须重新点亮（池复借 / 相机移动都靠这条）
+func _check_light_budget() -> void:
+	# 无观感代价的收敛项：高光关闭 + 淡出收到 24/10。
+	var expected_begin := GameDesignConfig.BULLET_LIGHT_FADE_BEGIN
+	var expected_length := GameDesignConfig.BULLET_LIGHT_FADE_LENGTH
+	_expect(is_zero_approx(GameDesignConfig.BULLET_LIGHT_SPECULAR),
+		"子弹灯高光应为 0（零观感代价项），实测 " + str(GameDesignConfig.BULLET_LIGHT_SPECULAR))
+	_expect(expected_begin < 30.0 and expected_length > 0.0,
+		"子弹灯淡出起点应收敛到 30 m 内，实测 begin=%s length=%s" % [expected_begin, expected_length])
+	_samples += 1
+
+	# 预算档位单调：低档不得比高档还多。
+	var budget := GameDesignConfig.bullet_light_budget()
+	_expect(budget >= 1, "子弹灯预算必须为正，实测 " + str(budget))
+	_expect(GameDesignConfig.BULLET_LIGHT_BUDGET_LOW < GameDesignConfig.BULLET_LIGHT_BUDGET_BALANCED,
+		"低档预算必须小于均衡档")
+	_expect(GameDesignConfig.BULLET_LIGHT_BUDGET_BALANCED < GameDesignConfig.BULLET_LIGHT_BUDGET_HIGH,
+		"均衡档预算必须小于高档")
+	_samples += 1
+
+	# 逐弹种：裁掉 / 恢复的往返，声明层与渲染层必须各走各的。
+	var scenes: Array = []
+	for entry in PROFILES:
+		scenes.append({"label": String(entry["key"]), "scene": entry["scene"]})
+	scenes.append({"label": "shared", "scene": SHARED_SCENE})
+	for entry in scenes:
+		var label := String(entry["label"])
+		var effect := _instantiate(entry["scene"])
+		if effect == null:
+			_failures.append("灯预算 %s：Prefab 无法实例化" % label)
+			continue
+		add_child(effect)
+		effect.activate(Vector3.ZERO, Color.WHITE, 1.0, {})
+		_samples += 1
+		var lit: Dictionary = effect.call("get_presentation_snapshot")
+		var declared := float(lit.get("light_energy", 0.0))
+		_expect(declared > 0.0, "灯预算 %s：激活后声明能量应为正：%.2f" % [label, declared])
+		_expect(float(lit.get("light_energy_rendered", 0.0)) > 0.0,
+			"灯预算 %s：默认应真正点亮" % label)
+		_expect(bool(lit.get("light_budget_active", false)), "灯预算 %s：默认应持有名额" % label)
+		# 盯真身而不是只看常量：常量写对了但没设到灯上，属于本类最容易的假绿。
+		_expect(is_zero_approx(float(lit.get("light_specular", -1.0))),
+			"灯预算 %s：灯的 light_specular 必须真的为 0，实测 %s"
+				% [label, lit.get("light_specular", "缺失")])
+		_expect(absf(float(lit.get("light_fade_begin", -1.0)) - expected_begin) < 0.01,
+			"灯预算 %s：灯的淡出起点必须为 %.1f m，实测 %s"
+				% [label, expected_begin, lit.get("light_fade_begin", "缺失")])
+
+		effect.call("set_light_budget", false)
+		var cut: Dictionary = effect.call("get_presentation_snapshot")
+		_expect(is_zero_approx(float(cut.get("light_energy_rendered", 1.0))),
+			"灯预算 %s：裁掉名额后渲染能量必须为 0：%.3f" % [label, float(cut.get("light_energy_rendered", 1.0))])
+		_expect(not bool(cut.get("light_rendered_visible", true)),
+			"灯预算 %s：裁掉名额后灯必须不可见" % label)
+		_expect(bool(cut.get("light_budget_active", true)) == false,
+			"灯预算 %s：快照须反映「未持有名额」" % label)
+		# 声明层不得被预算改写：否则单发验收会因全局预算误判成「灯没亮」。
+		_expect(is_equal_approx(float(cut.get("light_energy", 0.0)), declared),
+			"灯预算 %s：预算不得改写声明能量（应仍为 %.3f，实测 %.3f）"
+				% [label, declared, float(cut.get("light_energy", 0.0))])
+
+		effect.call("set_light_budget", true)
+		var back: Dictionary = effect.call("get_presentation_snapshot")
+		_expect(float(back.get("light_energy_rendered", 0.0)) > 0.0,
+			"灯预算 %s：恢复名额后灯必须重新点亮" % label)
+		_expect(bool(back.get("light_rendered_visible", false)),
+			"灯预算 %s：恢复名额后灯必须重新可见" % label)
+		effect.free()
+
+	# 池层：造 12 发（> 高档预算 8），分配后点亮数必须被钳到预算。
+	var pool := ProjectilePool3D.new()
+	pool.name = "LightBudgetPool"
+	add_child(pool)
+	var spawned: Array = []
+	for index in 12:
+		# 距离递增：相机为 null 时回落池原点，排序仍有确定顺序。
+		var spot := Vector3(float(index) * 0.5, 0.0, 0.0)
+		spawned.append(pool.acquire({"projectile_collision_mask": 0}, spot))
+	pool.call("_assign_light_budget")
+	var pool_snap: Dictionary = pool.get_snapshot()
+	var lit_count := int(pool_snap.get("light_budget_lit", -1))
+	var expect_lit := mini(12, budget)
+	_samples += 1
+	_expect(lit_count == expect_lit,
+		"池灯预算：12 发同屏应只点亮 %d 发，实测 %d" % [expect_lit, lit_count])
+	_expect(int(pool_snap.get("light_budget", -1)) == budget,
+		"池灯预算：快照预算值与配置不一致")
+	# 裁掉的那几发必须真的灭灯，而不是只少记了一个计数。
+	var cut_count := 0
+	for projectile in spawned:
+		if is_instance_valid(projectile) and not projectile.call("is_light_budget_active"):
+			cut_count += 1
+	_expect(cut_count == 12 - expect_lit,
+		"池灯预算：应有 %d 发被裁掉，实测 %d" % [12 - expect_lit, cut_count])
+	pool.free()
+
+	_check_enchantment_light_budget()
+
+
+## 附魔灯也必须吃预算（2026-12-10 补）。
+##
+## 背景：附魔弹的主体灯被 `suppress_body_light` 熄掉、改由独立的 `EnchantmentLight`
+## 接管。预算若只下发给主体灯，会出现两个后果：
+##   ① 附魔弹的灯**整批漏网** —— 同屏附魔弹一多，实际光斑数超过预算上限；
+##   ② 附魔弹反而**空转占用**主体灯名额 —— 名额被"熄着的灯"消耗掉。
+## 这组断言盯住 ①，并顺带证明声明层没有被预算改写。
+func _check_enchantment_light_budget() -> void:
+	const ENCHANT_LIGHT_SCENE := "res://assets/art/vfx/combat_3d/vfx_projectile_enchant_light_fire_root_top3d.tscn"
+	var packed: PackedScene = load(ENCHANT_LIGHT_SCENE)
+	if packed == null:
+		_failures.append("附魔灯预算：附魔灯 Prefab 无法加载")
+		return
+	var host := Node3D.new()
+	add_child(host)
+	var light := packed.instantiate()
+	host.add_child(light)
+	_samples += 1
+
+	# 默认：附魔属性选中 + 未裁剪 ⇒ 真的在发光。
+	light.call("set_enabled", true, Color(1.0, 0.22, 0.06))
+	var lit: Dictionary = light.call("get_light_snapshot")
+	_expect(is_equal_approx(float(lit.get("energy", 0.0)), 1.15),
+		"附魔灯预算：默认声明能量应为 1.15，实测 " + str(lit.get("energy", 0.0)))
+	_expect(is_equal_approx(float(lit.get("energy_rendered", 0.0)), 1.15),
+		"附魔灯预算：默认渲染能量应为 1.15，实测 " + str(lit.get("energy_rendered", 0.0)))
+	_expect(bool(lit.get("visible", false)), "附魔灯预算：默认应可见")
+
+	# 裁掉名额：渲染能量归零、灯不可见，但**声明层不变**、附件本身也不消失。
+	light.call("set_budget_active", false)
+	var cut: Dictionary = light.call("get_light_snapshot")
+	_expect(is_zero_approx(float(cut.get("energy_rendered", 1.0))),
+		"附魔灯预算：裁掉名额后渲染能量必须为 0，实测 " + str(cut.get("energy_rendered", 1.0)))
+	_expect(not bool(cut.get("visible", true)),
+		"附魔灯预算：裁掉名额后灯必须不可见（附魔灯此前完全不受预算管）")
+	_expect(bool(cut.get("budget_active", true)) == false,
+		"附魔灯预算：快照须反映「未持有名额」")
+	_expect(is_equal_approx(float(cut.get("energy", 0.0)), 1.15),
+		"附魔灯预算：预算不得改写声明能量（应仍为 1.15，实测 "
+			+ str(cut.get("energy", 0.0)) + "）")
+	# 灯的 `visible` 只跟附魔属性走，节点不得因裁剪而离开树 —— 否则复借时会拿到空引用。
+	_expect(light.is_inside_tree() and light.get_parent() == host,
+		"附魔灯预算：裁掉名额后灯节点仍须挂在宿主下，不得离树")
+
+	# 恢复：重新点亮。
+	light.call("set_budget_active", true)
+	var back: Dictionary = light.call("get_light_snapshot")
+	_expect(is_equal_approx(float(back.get("energy_rendered", 0.0)), 1.15),
+		"附魔灯预算：恢复名额后必须重新点亮，实测 " + str(back.get("energy_rendered", 0.0)))
+	_expect(bool(back.get("visible", false)), "附魔灯预算：恢复名额后必须重新可见")
+
+	# 附魔视觉层必须有转发入口（`Projectile3D._apply_light_budget()` 靠它下发）。
+	var visuals_script := load("res://src/vfx/projectile_enchant/ProjectileEnchantmentVisuals3D.gd") as GDScript
+	_expect(visuals_script != null, "附魔灯预算：附魔视觉脚本无法加载")
+	if visuals_script != null:
+		var probe = visuals_script.new()
+		_expect(probe.has_method("set_light_budget"),
+			"附魔灯预算：附魔视觉层缺 set_light_budget 转发入口，主机名额下不到附魔灯")
+		probe.free()
+	host.free()
 
 
 ## 端到端开火会把投射物 / 枪口特效挂到 current_scene（=本测试根节点）。

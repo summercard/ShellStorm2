@@ -40,6 +40,10 @@ const ENTRIES := {
 	"nar_main_002_green_talk": ROOT + "nar_main_002_green_talk.json",
 	# P4 东门告别：绿苔把「找主人」这件事正式交出去。
 	"nar_main_003_east_gate": ROOT + "nar_main_003_east_gate.json",
+	# P4.1 东门开门：玩家按 E，门灯亮 → 门以 1.0s 抬升 → 归还输入。
+	# manual：由门交互经 `MainStoryChapter3D.begin_east_door_open()` 起播，
+	# 不挂顺序链 —— 见 `MainStoryChapter3D.should_end_narrative` 的兼容说明。
+	"nar_main_003_1_east_door": ROOT + "nar_main_003_1_east_door.json",
 	# P5 98F 门厅：三只背对门的小僵尸 + 壁画下伪装成电视的甩线怪，说完「你好」四只一起翻脸。
 	"nar_main_004_lobby_trap": ROOT + "nar_main_004_lobby_trap.json",
 	# —— 以下六段为**已作废**的旧开场（2026-12-07 由 P1—P5 取代）——

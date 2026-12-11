@@ -68,13 +68,16 @@ const HIT_EFFECT_SLAB_BAND_M := 0.30
 ## 咬这一点点保证落点确实在模型身上，同时小到不影响观感。
 const HIT_EFFECT_BITE_M := 0.03
 ## **僵尸三兄弟**：小僵尸（`melee_chaser`）/ 警察僵尸（`ranged_caster`）/ 胖子僵尸（`fat_zombie03`）。
-## 业主 2026-10-14 一次点名，**三条口径都挂在这一个名单上**（别拆成三份会漂的别名）：
-##   ① 被枪击 / 被近战打中 ⇒ FX01-20 `VFX-GOO-HIT-3D`（**v002 起 = 金属火星造型 + 僵尸绿**、
-##      比打其它物体的那件大 10%），见 `uses_goo_hit_burst()`；
-##   ② 死亡后**不再播倒地动画、不留尸体**（`_retire_goo_death_visual()`），见 `uses_no_corpse_death()`；
-##   ③ 死亡表现按体型分两支（见 `GOO_DEATH_KINDS` 与 `_spawn_fat_death_burst()`）。
+## 业主 2026-10-14 一次点名，**两条口径都挂在这一个名单上**（别拆成三份会漂的别名）：
+##   ① 死亡后**不再播倒地动画、不留尸体**（`_retire_goo_death_visual()`），见 `uses_no_corpse_death()`；
+##   ② 死亡表现按体型分两支（见 `GOO_DEATH_KINDS` 与 `_spawn_fat_death_burst()`）。
 ## 精英同族（如「巨大化 · 小僵尸」）一并适用 —— 它们本来就没有倒地动画（走压扁回收），
 ## 统一成一套表现，避免「同一只怪换个词缀就换一种死法」。
+##
+## ⚠ 2026-12-10 业主退役了僵尸专属受击件 FX01-20 `VFX-GOO-HIT-3D`（「这个特效先去掉……退役这个。」）
+## ⇒ 本条名单**不再管受击**：僵尸被枪击走 FX01-21、被近战走 FX01-05，与其它怪种同件。
+## 名单保留给死亡侧的 ①② 两条；粒子的「大一号」由 `hit_effect_size_scale()` 的 ×2.0 档位给，
+## 与选哪件资产无关。
 const ZOMBIE_KINDS: Array[String] = ["melee_chaser", "ranged_caster", "fat_zombie03", "fat_zombie21"]
 const LARGE_HIT_EFFECT_SIZE_SCALE := 2.0
 ## 死亡走 FX01-19 `VFX-ZOMBIE-GOO-DEATH-3D`（绿方块爆开 + 抛物线飞溅 + 地面液体 + 绿色冲击波）的怪种。
@@ -107,6 +110,9 @@ const GRAVITY_MPS2 := 24.0
 const TERMINAL_FALL_SPEED_MPS := 32.0
 ## 贴地时保留的极小向下速度，让 floor_snap 保持接触；不足以把怪沿坡推下去。
 const FLOOR_STICK_MPS := -0.01
+const GROUND_BATCH_MAX_M := 0.24
+const GROUND_BATCH_MIN_COS_SQUARED := 0.94 # About 14 degrees; sharp turns use a single sweep.
+const GROUND_BATCH_FLAT_DOT := 0.99999
 ## 怪与怪的水平分离（不重叠）。权重 = 1 - 距离/最小间距，贴得越近推得越狠，
 ## 刚好挨着几乎不推，所以一队怪不会互相弹开。
 ## 分离只写水平分量：垂直永远归重力独占 —— 被四只怪围挤时中间的怪只会被
@@ -915,6 +921,27 @@ var _last_move_direction := Vector3.ZERO
 var _last_move_speed := 0.0
 ## `_last_move_direction` 距今多久（秒）。超过 `FACE_MOVE_STALE_SEC` 视为过期。
 var _last_move_age := 999.0
+# These are short-lived movement caches, never part of the run snapshot.
+var _ground_batch_enabled := false
+var _ground_support: CollisionShape3D
+var _ground_support_body: StaticBody3D
+var _ground_support_index := -1
+var _ground_support_body_shape_frame := Transform3D.IDENTITY
+var _ground_support_box: BoxShape3D
+var _ground_support_frame := Transform3D.IDENTITY
+var _ground_support_half := Vector2.ZERO
+var _ground_support_size := Vector3.ZERO
+var _ground_support_inverse := Transform3D.IDENTITY
+var _ground_support_radius_scale := Vector2.ONE
+var _ground_support_y := 0.0
+var _ground_batch_phase := 0
+var _ground_cached_position := Vector3.ZERO
+var _ground_deferred_frame := -2
+var _ground_deferred_displacement := Vector3.ZERO
+var _ground_deferred_seconds := 0.0
+var _ground_batch_retry_frame := 0
+var _ground_motion_skipped := false
+var _ground_motion_scale := 1.0
 ## 当前朝向模式：`target`（盯玩家）/ `movement`（朝位移方向）。见 `_update_facing()`。
 var _face_mode := "target"
 ## `_face_mode` 已保持多久，用于切换迟滞。
@@ -1358,6 +1385,15 @@ func apply_profile(kind: String, build_visual := true, defer_body := false) -> v
 		avatar.scale = Vector3.ONE
 	enemy_kind = kind if known else "melee_chaser"
 	_active_profile = profile_for(enemy_kind)
+	_ground_batch_enabled = (
+		enemy_kind != "boss" and enemy_kind != "crt_orb" and not _is_egt_kind()
+		and not _active_profile.has("crt_support") and elite_id.is_empty()
+		and not bool(enemy_data.get("is_elite", false))
+		and not bool(enemy_data.get("narrative_spawned", false))
+		and not bool(enemy_data.get("narrative_stationary", false))
+	)
+	_ground_batch_phase = get_instance_id() & 1
+	_clear_ground_motion_cache()
 	if _active_profile.has("crt_support"):
 		add_to_group("crt_support_source")
 	# 体型 = 原怪的**物种层级** × 变种的**体型倍率**，两段分开乘。
@@ -1995,6 +2031,7 @@ func import_runtime_state(state: Dictionary) -> bool:
 	if ai_state == "death_warning":
 		# 同一实例重复应用旧快照不得重置预爆；终态也不能被读档复活。
 		return str(state.get("ai_state", "")) == "death_warning"
+	_clear_ground_motion_cache()
 	max_hp = maxi(1, int(state.get("max_hp", max_hp)))
 	current_hp = clampi(int(state.get("hp", current_hp)), 0, max_hp)
 	contact_damage = maxi(0, int(state.get("contact_damage", contact_damage)))
@@ -2117,6 +2154,8 @@ func import_runtime_state(state: Dictionary) -> bool:
 
 
 func set_runtime_active(active: bool, presentation_ready_when_inactive := false, requires_entry_activation := false) -> void:
+	if _runtime_ai_active != active:
+		_clear_ground_motion_cache()
 	_room_entry_activation_held = not active and requires_entry_activation
 	if chest_mimic_combat != null:
 		if not active:
@@ -2231,7 +2270,7 @@ func _sync_ordinary_body(delta: float) -> void:
 	if _body_attachment_pending:
 		return
 	var motion := get_real_velocity()
-	var speed := Vector2(motion.x, motion.z).length()
+	var speed := Vector2(motion.x, motion.z).length() * _ground_motion_scale
 	var pose_state := ai_state
 	if ai_state == "chase" and speed <= 0.05 and _uses_stationary_zombie_melee():
 		pose_state = "idle"
@@ -2649,7 +2688,7 @@ func _physics_process(delta: float) -> void:
 			return
 	if MonsterAIManager != null:
 		MonsterAIManager.update_enemy_spatial(self)
-	_ai_decision = MonsterAIManager.evaluate_enemy(self) if MonsterAIManager != null else {}
+	_ai_decision = MonsterAIManager.evaluate_enemy_read_only(self) if MonsterAIManager != null else {}
 	_apply_ai_decision(_ai_decision)
 	if chest_mimic_combat != null:
 		chest_mimic_combat.tick(delta, _target as Player3D if is_instance_valid(_target) else null)
@@ -3237,7 +3276,7 @@ func _tick_chase(to_target: Vector3, distance: float, delta: float) -> void:
 	desired = _apply_local_avoidance(desired, to_target)
 	_steer_planar(desired, minf(1.0, delta * 5.5))
 	_push_planar(_external_velocity)
-	_commit_motion(delta)
+	_commit_motion(delta, distance > attack_range + GROUND_BATCH_MAX_M)
 	_track_stuck_recovery(delta, desired)
 
 
@@ -3324,7 +3363,7 @@ func _tick_search(delta: float, extended_memory := false) -> void:
 			offset
 		)
 		_steer_planar(search_velocity, minf(1.0, delta * 4.0))
-		_commit_motion(delta)
+		_commit_motion(delta, true)
 		_track_stuck_recovery(delta, search_velocity)
 	else:
 		_brake_planar(delta * 8.0)
@@ -3350,7 +3389,7 @@ func _tick_return(delta: float) -> void:
 		offset
 	)
 	_steer_planar(desired, minf(1.0, delta * 4.0))
-	_commit_motion(delta)
+	_commit_motion(delta, true)
 	_track_stuck_recovery(delta, desired)
 	_update_facing(Vector3.ZERO, delta)
 
@@ -3365,7 +3404,7 @@ func _tick_patrol(delta: float) -> void:
 	var offset := _patrol_target - global_position
 	offset.y = 0.0
 	_steer_planar(offset.normalized() * get_effective_move_speed() * float(_active_profile.get("patrol_multiplier", 0.32)), minf(1.0, delta * 3.2))
-	_commit_motion(delta)
+	_commit_motion(delta, true)
 	_update_facing(Vector3.ZERO, delta)
 
 
@@ -5311,7 +5350,12 @@ func take_projectile_damage(
 				_damage_element = element
 				break
 	var batch_number := behavior.has("weapon_talent_attack") or bool(behavior.get("weapon_talent_damage_batch", false))
+	var before_hit_hp := current_hp
 	take_damage(amount, critical, hit_direction, hit_knockback, hit_knockback > 0.0, false, batch_number)
+	# 只为「真实生命损失」回报给玩家：护盾吸收、无敌与故事保护都不产生回流治疗。
+	var dealt := before_hit_hp - current_hp
+	if dealt > 0 and is_instance_valid(attacker) and attacker.has_method("notify_character_damage_dealt"):
+		attacker.call("notify_character_damage_dealt", dealt)
 	_damage_element = ""
 	_bypass_shield_once = false
 	var source: Variant = behavior.get("source_weapon_tree")
@@ -5496,6 +5540,7 @@ func transition_to(state_id: String, reason := "") -> bool:
 	if ai_state == state_id:
 		return true
 	var previous := ai_state
+	_clear_ground_motion_cache()
 	if state_id in ["dormant", "death_warning", "dead", "defeated"] and MonsterAIManager != null:
 		MonsterAIManager.clear_extended_pursuit(self)
 	# 启动过程是「可打断的过渡段」：离开 alert 一律收尾（死亡 / 硬直 / 房间停用 /
@@ -6144,8 +6189,10 @@ func _compute_separation_push() -> Vector3:
 ## 唯一真源，`_update_facing()` 靠它决定转身，见那里的说明。
 ## 记在 `move_and_slide()` **之后**（用位置差）而不是之前用 `velocity`：
 ## 撞墙时 `velocity` 指墙外、实际位移为零或沿墙，两者差得远。
-func _commit_motion(delta: float) -> void:
+func _commit_motion(delta: float, ordinary_ground := false) -> void:
+	_ground_motion_skipped = false
 	if not is_inside_tree() or get_world_3d() == null:
+		_clear_ground_motion_cache()
 		_last_move_speed = 0.0
 		_last_move_age = 0.0
 		return
@@ -6155,16 +6202,177 @@ func _commit_motion(delta: float) -> void:
 	velocity.z = planar.z
 	_apply_gravity(delta)
 	var before := global_position
+	var can_batch := (
+		ordinary_ground and _ground_batch_enabled and _external_timer <= 0.0
+		and _melee_stagger_remaining <= 0.0 and not _suicide_rush_active
+		and delta > 0.0001 and delta <= 1.0 / 55.0 and Engine.is_in_physics_frame()
+	)
+	var elapsed := delta
+	if can_batch:
+		elapsed = _plan_ground_motion(before, planar, delta)
+		if elapsed == 0.0:
+			_ground_motion_skipped = true
+			return
+	elif _ground_support != null or _ground_deferred_frame >= 0:
+		_clear_ground_motion_cache()
 	move_and_slide()
-	var moved := Vector3(global_position.x - before.x, 0.0, global_position.z - before.z)
+	_ground_motion_scale = 1.0
+	if elapsed > delta:
+		# The engine integrates this sweep over one fixed step. Never feed its
+		# temporary double-step velocity back into steering or animation.
+		_ground_motion_scale = delta / elapsed
+		if is_on_wall() or is_on_ceiling() or not is_on_floor() or get_floor_normal().y < GROUND_BATCH_FLAT_DOT:
+			velocity.x *= _ground_motion_scale
+			velocity.z *= _ground_motion_scale
+		else:
+			velocity.x = planar.x
+			velocity.z = planar.z
+	var after := global_position
+	if can_batch:
+		_refresh_ground_support(after)
+	var moved := Vector3(after.x - before.x, 0.0, after.z - before.z)
 	if moved.length_squared() > 0.000001:
 		_last_move_direction = moved.normalized()
-		_last_move_speed = moved.length() / maxf(delta, 0.0001)
+		_last_move_speed = moved.length() / maxf(elapsed, 0.0001)
 	else:
 		_last_move_speed = 0.0
 		_last_move_age = 0.0
 	if enemy_kind == "crt_orb":
 		_tick_crt_roll_contact(before, moved, intent, delta)
+
+
+func _clear_ground_motion_cache() -> void:
+	_ground_support = null
+	_ground_support_body = null
+	_ground_support_box = null
+	_ground_deferred_frame = -2
+
+
+func _plan_ground_motion(at: Vector3, planar: Vector3, delta: float) -> float:
+	var step := Engine.get_physics_frames()
+	var pending := _ground_deferred_frame == step - 1
+	_ground_deferred_frame = -2
+	if at != _ground_cached_position or not _ground_support_is_current():
+		_clear_ground_motion_cache()
+		return delta
+	var displacement := planar * delta
+	var distance_sq := displacement.length_squared()
+	if distance_sq <= 0.000001:
+		return delta
+	var radius := get_world_body_radius() + safe_margin
+	if pending:
+		var dot := displacement.dot(_ground_deferred_displacement)
+		var combined := displacement + _ground_deferred_displacement
+		if (
+			dot <= 0.0 or dot * dot < GROUND_BATCH_MIN_COS_SQUARED * distance_sq * _ground_deferred_displacement.length_squared()
+			or combined.length_squared() > GROUND_BATCH_MAX_M * GROUND_BATCH_MAX_M
+			or not _ground_support_contains(at + combined, radius)
+		):
+			return delta
+		velocity.x = combined.x / delta
+		velocity.z = combined.z / delta
+		return delta + _ground_deferred_seconds
+	if (step & 1) != _ground_batch_phase:
+		return delta
+	var projected := displacement * 2.0
+	if projected.length_squared() > GROUND_BATCH_MAX_M * GROUND_BATCH_MAX_M or not _ground_support_contains(at + projected, radius):
+		return delta
+	_ground_deferred_displacement = displacement
+	_ground_deferred_seconds = delta
+	_ground_deferred_frame = step
+	return 0.0
+
+
+func _ground_support_is_current() -> bool:
+	if not is_instance_valid(_ground_support) or not is_instance_valid(_ground_support_body):
+		return false
+	if (
+		_ground_support.is_queued_for_deletion() or _ground_support_body.is_queued_for_deletion()
+		or not _ground_support.is_inside_tree() or _ground_support.disabled
+		or (_ground_support_body.collision_layer & collision_mask) == 0
+		or not _ground_support_body.can_process()
+		or _ground_support_body.constant_linear_velocity != Vector3.ZERO
+		or _ground_support_body.constant_angular_velocity != Vector3.ZERO
+		or _ground_support.global_transform != _ground_support_frame
+		or _ground_support.shape != _ground_support_box or _ground_support_box.size != _ground_support_size
+	):
+		return false
+	# Void apertures can replace engine shapes while leaving the node's Shape3D
+	# untouched. Trust the live shape owner, not the authored resource alone.
+	var body_rid := _ground_support_body.get_rid()
+	return (
+		_ground_support.get_parent() == _ground_support_body
+		and _ground_support_index >= 0
+		and _ground_support_index < PhysicsServer3D.body_get_shape_count(body_rid)
+		and PhysicsServer3D.body_get_shape(body_rid, _ground_support_index) == _ground_support_box.get_rid()
+		and PhysicsServer3D.body_get_shape_transform(body_rid, _ground_support_index) == _ground_support_body_shape_frame
+	)
+
+
+func _ground_support_contains(at: Vector3, radius: float) -> bool:
+	var local := _ground_support_inverse * at
+	return (
+		absf(local.x) + radius * _ground_support_radius_scale.x < _ground_support_half.x
+		and absf(local.z) + radius * _ground_support_radius_scale.y < _ground_support_half.y
+		and absf(at.y - _ground_support_y) <= maxf(0.05, safe_margin * 1.25)
+	)
+
+
+func _refresh_ground_support(at: Vector3) -> void:
+	if not is_on_floor() or is_on_wall() or is_on_ceiling() or get_floor_normal().y < GROUND_BATCH_FLAT_DOT:
+		_clear_ground_motion_cache()
+		return
+	var radius := get_world_body_radius() + safe_margin
+	if _ground_support != null and _ground_support_contains(at, radius):
+		_ground_cached_position = at
+		return
+	_clear_ground_motion_cache()
+	var step := Engine.get_physics_frames()
+	if step < _ground_batch_retry_frame:
+		return
+	# Unsupported floors should not pay to inspect contact objects every step.
+	_ground_batch_retry_frame = step + 6
+	for index in get_slide_collision_count():
+		var collision := get_slide_collision(index)
+		for hit in collision.get_collision_count():
+			if collision.get_normal(hit).y < GROUND_BATCH_FLAT_DOT:
+				continue
+			var body := collision.get_collider(hit) as StaticBody3D
+			if not is_instance_valid(body) or body is AnimatableBody3D:
+				continue
+			var shape_node := collision.get_collider_shape(hit) as CollisionShape3D
+			if not is_instance_valid(shape_node) or shape_node.get_parent() != body or not (shape_node.shape is BoxShape3D):
+				continue
+			var box := shape_node.shape as BoxShape3D
+			var frame := shape_node.global_transform
+			var basis := frame.basis
+			var size := basis.get_scale().abs()
+			if (
+				minf(minf(size.x, size.y), size.z) < 0.0001
+				or basis.y.normalized().y < GROUND_BATCH_FLAT_DOT
+				or absf(basis.x.y) > 0.00001 or absf(basis.z.y) > 0.00001
+				or absf(basis.x.normalized().dot(basis.z.normalized())) > 0.00001
+			):
+				continue
+			_ground_support = shape_node
+			_ground_support_body = body
+			_ground_support_index = collision.get_collider_shape_index(hit)
+			var body_rid := body.get_rid()
+			if _ground_support_index < 0 or _ground_support_index >= PhysicsServer3D.body_get_shape_count(body_rid):
+				_clear_ground_motion_cache()
+				continue
+			_ground_support_body_shape_frame = PhysicsServer3D.body_get_shape_transform(body_rid, _ground_support_index)
+			_ground_support_box = box
+			_ground_support_size = box.size
+			_ground_support_frame = frame
+			_ground_support_inverse = frame.affine_inverse()
+			_ground_support_radius_scale = Vector2(1.0 / size.x, 1.0 / size.z)
+			_ground_support_half = Vector2(box.size.x, box.size.z) * 0.5
+			_ground_support_y = frame.origin.y + basis.y.y * box.size.y * 0.5
+			if _ground_support_is_current() and _ground_support_contains(at, radius):
+				_ground_cached_position = at
+				return
+			_clear_ground_motion_cache()
 
 
 func _crt_roll_collider(body: CharacterBody3D) -> CollisionShape3D:
@@ -6315,6 +6523,11 @@ func _apply_local_avoidance(desired_velocity: Vector3, target_offset: Vector3) -
 
 
 func _track_stuck_recovery(delta: float, intended_velocity: Vector3) -> void:
+	# No motion was submitted on the first half of a pair. Compare the real
+	# displacement against the same accumulated time on the next submission.
+	if _ground_motion_skipped:
+		return
+	delta /= _ground_motion_scale
 	var offset := global_position - _last_motion_position
 	var moved := Vector2(offset.x, offset.z).length()
 	_last_motion_position = global_position
@@ -6824,15 +7037,11 @@ func uses_no_corpse_death() -> bool:
 	return chest_mimic_combat == null and not CRT.WAKE_VISUALS.has(enemy_kind) and ZOMBIE_KINDS.has(_asset_kind())
 
 
-## 本怪是否为**战斗命中特效**的分流对象：打中它时用 FX01-20（`VFX-GOO-HIT-3D`，
-## v002 = 金属火星造型 + 僵尸绿）而不是 FX01-21（金色金属火星）。
-## 调用方是 `Projectile3D._spawn_hit_effect()` 与 `PlayerMeleeCombat3D._spawn_hit_feedback()`
-## —— 两边都读这一个入口，避免「枪击是一种读法、近战又是另一种」。
-func uses_goo_hit_burst() -> bool:
-	return ZOMBIE_KINDS.has(_asset_kind())
-
-
 ## 仅使用玩法怪种，强化种继承自己的基础档位。
+##
+## 这里只放大**粒子尺寸**，不选资产：僵尸三兄弟与炸弹果在各自的命中件档位上 ×2.0，
+## 其余为 1.0。2026-12-10 僵尸受击件 FX01-20 退役后本函数照旧生效 ——
+## 僵尸现在与其它怪种同用 FX01-21（枪击）/ FX01-05（近战），只是粒子更大。
 func hit_effect_size_scale() -> float:
 	var kind := _table_kind()
 	return LARGE_HIT_EFFECT_SIZE_SCALE if kind == "exploder" or ZOMBIE_KINDS.has(kind) else 1.0

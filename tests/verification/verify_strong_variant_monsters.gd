@@ -187,6 +187,26 @@ func _check_names() -> void:
 			str(DOC_NAMES[variant_id]).ends_with(MonsterVariants.DISPLAY_SUFFIX),
 			"%s 的正式名称未带「%s」后缀" % [variant_id, MonsterVariants.DISPLAY_SUFFIX]
 		)
+	# 守卫：「变种名必须字面等于 原怪正式名 + 后缀」（2026-12-10 补）。
+	#
+	# 抓的是当时真实存在的错位：`ranged_caster` 的原怪名还是旧程序名「孢子射手」，
+	# 变种却写死了「保安僵尸-强化怪」。上面两组断言**各自都过** —— 一组只比变种名，
+	# 一组只比编成名，谁都没验「变种名是不是从原怪名派生的」。于是账本 r7 写着
+	# 「保安僵尸」、游戏里却显示「孢子射手」，横跨两个版本都没人报红。
+	#
+	# 用 `BASE_ENEMY_TYPES`（注入器的正式名表）而不是 `DOC_NAMES`，避免拿被检查方自证。
+	for variant_id in DOC_NAMES:
+		var base_kind := MonsterVariants.base_of(variant_id)
+		var base_name := str(
+			(MonsterInjector.BASE_ENEMY_TYPES.get(base_kind, {}) as Dictionary).get("name", "")
+		)
+		_expect(
+			MonsterVariants.display_name_of(variant_id) == base_name + MonsterVariants.DISPLAY_SUFFIX,
+			"%s 的显示名应由原怪名派生为「%s%s」，实为「%s」"
+			% [variant_id, base_name, MonsterVariants.DISPLAY_SUFFIX,
+				MonsterVariants.display_name_of(variant_id)]
+		)
+		_samples += 1
 
 
 # ⑤ PROFILES 里**不允许**出现变种行 —— 数值必须是派生的，不能是抄的。

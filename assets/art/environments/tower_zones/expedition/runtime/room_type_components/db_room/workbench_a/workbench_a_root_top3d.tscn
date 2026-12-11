@@ -5,16 +5,18 @@
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/workbench_a/workbench_a_visual_top3d.glb" id="1_visual"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_back_arm"]
-size = Vector3(14.1, 3.565, 1.75)
+size = Vector3(14.1, 3.46, 1.75)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_side_arm"]
-size = Vector3(1.85, 3.565, 5.5)
+size = Vector3(1.85, 3.46, 5.5)
 
 [node name="RoomTypeComponentWorkbenchA" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-DB-WORKBENCH_A"
-metadata/glb_sha256 = "fa79d5d558282261af3697bc2a3b27108627df6900a20dbae2f5395310d30b3e"
+metadata/glb_sha256 = "47d1d4f2eb2debe7d659f42e9ca225965f5b9155db3e5b47698af8c0512dcd89"
 metadata/optimized_path = "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/workbench_a/export/v032/workbench_a_optimized_v032.blend"
-metadata/asset_version = "v032"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "eed628318cd03daa88066457baa7db8f2a8ce795a4336ad98dd968c512884ce3"
 metadata/room_type = "DB_ROOM"
 metadata/component_slug = "workbench_a"
 metadata/display_name_zh = "workbench_a"
@@ -22,7 +24,7 @@ metadata/source_blend = "res://art_source/environments/tower_zones/expedition/so
 metadata/origin_contract = "bottom_center"
 metadata/front_axis_blender = "+Y"
 metadata/up_axis = "+Y"
-metadata/bounds_size_m = Vector3(14.1, 3.565, 7.25)
+metadata/bounds_size_m = Vector3(14.1, 3.46, 7.25)
 metadata/slot_role = "room_type_component"
 metadata/collision_owner = "self"
 metadata/collision_policy = "safe_box_proxy"
@@ -36,9 +38,9 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="BackArm" type="CollisionShape3D" parent="CollisionBody"]
-position = Vector3(0, 1.7825, -2.75)
+position = Vector3(0, 1.73, -2.75)
 shape = SubResource("BoxShape3D_back_arm")
 
 [node name="SideArm" type="CollisionShape3D" parent="CollisionBody"]
-position = Vector3(6.125, 1.7825, 0.875)
+position = Vector3(6.125, 1.73, 0.875)
 shape = SubResource("BoxShape3D_side_arm")

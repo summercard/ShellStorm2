@@ -37,25 +37,16 @@ const BULLET_VISUAL_REGISTRY: Dictionary = {
 ## 爆炸弹命中特效统一走 VfxPool3D 的正式 AssetID；伤害半径与伤害结算仍由本脚本持有。
 const EXPLOSION_EFFECT_ASSET_ID := VfxPool3D.FX01_EXPLOSION
 
-## ── 命中特效路由（2026-10-14 业主「对击中特效进行区分」）────────────────────
-## 打中「僵尸三兄弟」（`Enemy3D.ZOMBIE_KINDS` = 小僵尸 / 警察僵尸 / 胖子僵尸）
-## ⇒ FX01-20 `VFX-GOO-HIT-3D`；打中**其余一切**（墙面 / 掩体 / 地面 / 非僵尸怪种）
+## ── 命中特效路由（2026-12-10 收拢为单件）──────────────────────────────────
+## 打中**任何**目标（墙面 / 掩体 / 地面 / 全部怪种，含僵尸三兄弟）
 ## ⇒ FX01-21 `VFX-METAL-SPARK-HIT-3D`（5 颗白方块 + 2 根金色长条火星）。
 ##
-## ⚠ 2026-10-14 第四轮业主：「小僵尸和警察僵尸的受击特效**太大了**，
-## **使用击中其它物体的那个特效**，然后**改成绿色**即可，放大大概 **10%**」
-## ⇒ FX01-20 升 v002：造型与 FX01-21 **逐字共用**（只换色板），尺寸改为**同档位 ×1.10**。
-## 所以僵尸那一组不再是独立定档值，而是**派生**自金属火星那一组 —— 以后调金属火星的档位，
-## 僵尸那条自动跟着走，不会又漂回「一个绿方块糊住半个怪」。
+## ⚠ 2026-12-10 业主：「这个特效先去掉……包含账本也删除。退役这个。」
+## ⇒ **FX01-20 `VFX-GOO-HIT-3D` 整件退役**，原「打僵尸走绿件、其余走金件」的分流随之取消。
+## 绿件退役前与金件**同形**（`VfxGooHit3D` 只覆盖色板），所以造型 / 件数 / 寿命 / 朝向契约不变；
+## 一并消失的只有两点：绿色色板，以及「打僵尸比打其它目标大 10%」的派生尺寸（本轮删除）。
 ##
-## 本口径**取代**再上一轮的「受击的特效也不要太大，我看到有点太大了，小一点」
-## （当时把首版的 0.85 / 1.00 压到 0.50 / 0.60）。
-##
-## ⚠ 2026-10-15 第五轮业主：「击中僵尸的受击特效，**放大 50%**，包括胖子僵尸的；
-## 击中普通物品的也**放大 50%**」⇒ 引入**唯一一个倍率旋钮** `HIT_EFFECT_SIZE_SCALE`。
-## 它写在**金属火星那组基准值上**，僵尸那组是「金属 ×1.10」的派生值 ⇒ 一次改动同时覆盖
-## 四条路（打僵尸 / 打普通物体 / 打墙面地面 / 链电反弹），不会漏掉某一路。
-##
+## 下面这组仍是**唯一**的尺寸旋钮：僵尸与其它目标、枪击与环境撞击全部从它取值。
 ## 要再调大小**只动下面这一组数**，别去改特效内部的几何常量（那会连死亡件一起带动）。
 const HIT_EFFECT_SIZE_SCALE := 1.5
 const METAL_SPARK_SIZE_TARGET := 0.34 * HIT_EFFECT_SIZE_SCALE
@@ -63,10 +54,6 @@ const METAL_SPARK_SIZE_ABSORB := 0.42 * HIT_EFFECT_SIZE_SCALE
 const METAL_SPARK_SIZE_SURFACE := 0.28 * HIT_EFFECT_SIZE_SCALE
 const METAL_SPARK_SIZE_BOUNCE := 0.20 * HIT_EFFECT_SIZE_SCALE
 const METAL_SPARK_SIZE_CHAIN := 0.26 * HIT_EFFECT_SIZE_SCALE
-## 僵尸受击件（FX01-20）的同档位尺寸 = 金属火星 ×1.10。只在这里派生，别再手写定档值。
-const ZOMBIE_HIT_SIZE_RATIO := 1.10
-const GOO_HIT_SIZE_TARGET := METAL_SPARK_SIZE_TARGET * ZOMBIE_HIT_SIZE_RATIO
-const GOO_HIT_SIZE_ABSORB := METAL_SPARK_SIZE_ABSORB * ZOMBIE_HIT_SIZE_RATIO
 # Only these enchantments add an animation over a target's material hit feedback.
 # Flight attachments and surface impacts still read the full fired configuration.
 const TARGET_IMPACT_ENCHANTS := ["ice", "poison", "homing"]
@@ -139,6 +126,9 @@ var _built := false
 var _active := true
 var _collision_shape: CollisionShape3D
 var _visual: VfxEffectBase3D
+## 全局子弹灯预算名额（`ProjectilePool3D` 每帧按相机距离分配）。false = 本发只关灯，
+## 弹体/面片/碰撞/伤害照常。见 `GameDesignConfig.BULLET_LIGHT_BUDGET_*`。
+var _light_budget_active := true
 var _enchantment_visuals: PROJECTILE_ENCHANT_VISUALS
 var _enchant_attributes: Array[String] = []
 var _returning := false
@@ -268,6 +258,9 @@ func activate(config: Dictionary, world_position: Vector3) -> void:
 		var resolved_visual_color := _bullet_visual_color()
 		_visual.activate(global_position, resolved_visual_color, _visual_scale_factor(), _bullet_visual_context())
 		_sync_original_visual_body_visibility()
+	# 新出膛的子弹先默认点亮；池最迟 33 ms 内按相机距离重新分配名额。
+	_light_budget_active = true
+	_apply_light_budget()
 	if _enchantment_visuals != null:
 		_enchantment_visuals.set_emitting(true)
 	if _collision_shape != null:
@@ -519,7 +512,7 @@ func _start_rock_hits(target: Node3D, collider: Node, hit_context: Dictionary) -
 	if target.has_method("can_absorb_projectile") and bool(target.call("can_absorb_projectile", bullet_tags)):
 		if target.has_method("on_projectile_absorbed"):
 			target.call("on_projectile_absorbed", _rock_tick_damage)
-		_spawn_hit_effect(collider, GOO_HIT_SIZE_ABSORB, METAL_SPARK_SIZE_ABSORB, hit_context)
+		_spawn_hit_effect(collider, METAL_SPARK_SIZE_ABSORB, hit_context)
 		_finish_flight()
 		return
 	_hit_any = true
@@ -533,7 +526,7 @@ func _start_rock_hits(target: Node3D, collider: Node, hit_context: Dictionary) -
 	_apply_fate_on_hit(target)
 	damage = outbound_damage
 	hit_confirmed.emit(target, _rock_tick_damage, critical)
-	_spawn_hit_effect(collider, GOO_HIT_SIZE_TARGET, METAL_SPARK_SIZE_TARGET, hit_context)
+	_spawn_hit_effect(collider, METAL_SPARK_SIZE_TARGET, hit_context)
 
 
 func _tick_rock_hits() -> void:
@@ -582,7 +575,7 @@ func _hit_target(collider: Node, hit_context: Dictionary = {}) -> void:
 		if collider.has_method("can_absorb_projectile") and bool(collider.call("can_absorb_projectile", bullet_tags)):
 			if collider.has_method("on_projectile_absorbed"):
 				collider.call("on_projectile_absorbed", damage)
-			_spawn_hit_effect(collider, GOO_HIT_SIZE_ABSORB, METAL_SPARK_SIZE_ABSORB, hit_context)
+			_spawn_hit_effect(collider, METAL_SPARK_SIZE_ABSORB, hit_context)
 			if bool(fate_behavior.get("rock_shatter", false)):
 				_shatter_rock()
 			_finish_flight()
@@ -624,7 +617,7 @@ func _hit_target(collider: Node, hit_context: Dictionary = {}) -> void:
 			_retire()
 			return
 		hit_confirmed.emit(collider, damage, critical)
-		_spawn_hit_effect(collider, GOO_HIT_SIZE_TARGET, METAL_SPARK_SIZE_TARGET, hit_context)
+		_spawn_hit_effect(collider, METAL_SPARK_SIZE_TARGET, hit_context)
 		if bool(fate_behavior.get("spawn_turret_on_land", false)):
 			_become_turret(true)
 			return
@@ -1069,6 +1062,32 @@ func _ensure_visual(scene: PackedScene) -> void:
 		_visual.queue_free()
 	_visual = scene.instantiate() as VfxEffectBase3D
 	add_child(_visual)
+	# 新实例默认点亮；换弹种后仍须服从当前预算名额（同帧切弹种不放大灯数）。
+	_apply_light_budget()
+
+
+## 全局子弹灯预算：`ProjectilePool3D` 每帧按相机距离分配，只让最近的 N 发真正开灯。
+## 只作用于灯的能量与可见性 —— 弹体、面片、碰撞、伤害、生命周期一律不变。
+func set_light_budget(active: bool) -> void:
+	if _light_budget_active == active:
+		return
+	_light_budget_active = active
+	_apply_light_budget()
+
+
+func _apply_light_budget() -> void:
+	if _visual != null and _visual.has_method("set_light_budget"):
+		_visual.call("set_light_budget", _light_budget_active)
+	# 附魔弹的主体灯被 `suppress_body_light` 熄掉、由附魔灯接管 ⇒ 名额必须同时下发到附魔层，
+	# 否则「预算 N 盏」只数得住主体灯，附魔弹的灯整批漏网（2026-12-10 修）。
+	# 下发后语义仍是「一发一个名额」，与「一弹一灯」的既有设计一致。
+	if _enchantment_visuals != null and _enchantment_visuals.has_method("set_light_budget"):
+		_enchantment_visuals.call("set_light_budget", _light_budget_active)
+
+
+## 查询：这一发当前是否持有灯预算名额。供验收/调试读取，不参与任何玩法判定。
+func is_light_budget_active() -> bool:
+	return _light_budget_active
 
 
 ## visual_id → 弹体视觉 Prefab；未登记的 id 一律回落通用弹体（不报错、不中断开火）。
@@ -1286,24 +1305,21 @@ func _target_impact_attributes() -> Array[String]:
 	return result
 
 
-## 命中特效分流：打中「僵尸三兄弟」⇒ FX01-20（金属火星造型 + 僵尸绿，尺寸 ×1.10）；
-## 其余 ⇒ FX01-21 金属火星。
-## `goo_size` / `metal_size` 是**同一档位下两件各自的尺寸**（FX01-20 比 FX01-21 大 10%，
-## 见 `ZOMBIE_HIT_SIZE_RATIO`）。
+## 命中特效：**所有**目标统一借 FX01-21 `VFX-METAL-SPARK-HIT-3D`。
+##
+## ⚠ 2026-12-10 此前这里是「打僵尸三兄弟走 FX01-20 绿件（尺寸 ×1.10）、其余走 FX01-21」的分流；
+## 业主当日退役了 FX01-20 整件，分流随之取消 —— 现在只剩一个尺寸入参。
 ## `world_position` 缺省取弹体自身位置；链电那种「在别的怪身上炸」的场景要显式传。
 ## ⚠ 命中点先经 `Enemy3D.hit_effect_anchor()` **收进模型 0.2m** —— 弹体是在碰撞壳表面判定
 ## 命中的，而壳比模型大一圈，直接用交点会让特效悬在怪旁边（业主 2026-10-14：「受击的盒子
 ## 没有贴着模型」）。只对怪收，墙面 / 掩体不收（那里收了会钻进墙里）。
+## 僵尸的「粒子更大」仍由 `Enemy3D.hit_effect_size_scale()` 的 ×2.0 档位给出，与选哪件资产无关。
 func _spawn_hit_effect(
 	collider: Node,
-	goo_size: float,
-	metal_size: float,
+	size: float,
 	hit_context: Dictionary = {},
 	world_position: Variant = null
 ) -> void:
-	var is_zombie := collider is Enemy3D and (collider as Enemy3D).uses_goo_hit_burst()
-	var asset_id: StringName = VfxPool3D.FX01_GOO_HIT if is_zombie else VfxPool3D.FX01_METAL_SPARK_HIT
-	var size: float = goo_size if is_zombie else metal_size
 	var spawn_position: Vector3 = global_position if world_position == null else world_position
 	if collider is Enemy3D:
 		var enemy := collider as Enemy3D
@@ -1314,7 +1330,7 @@ func _spawn_hit_effect(
 	elif collider is EnemyHitVolume3D and world_position == null:
 		# 骨骼受击盒贴着肢体，火花落在接触点，避免留在弹体中心外侧。
 		spawn_position = hit_context.get("position", spawn_position)
-	_spawn_effect(asset_id, spawn_position, bullet_color, size, hit_context, true)
+	_spawn_effect(VfxPool3D.FX01_METAL_SPARK_HIT, spawn_position, bullet_color, size, hit_context, true)
 
 
 func _tick_turret(delta: float) -> void:
@@ -1690,7 +1706,7 @@ func _spawn_effect(
 	effect_id: StringName, world_position: Vector3, color: Color, size: float,
 	context: Dictionary = {}, target_impact := false
 ) -> void:
-	if effect_id == VfxPool3D.FX01_METAL_SPARK_HIT or effect_id == VfxPool3D.FX01_GOO_HIT:
+	if effect_id == VfxPool3D.FX01_METAL_SPARK_HIT:
 		context = context.duplicate()
 		context["impact_attributes"] = _target_impact_attributes() if target_impact else _enchant_attributes
 		context["bullet_visual_id"] = _visual_id

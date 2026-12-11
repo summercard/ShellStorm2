@@ -20,5 +20,8 @@ metadata/collision_owner = "floor_support"
 metadata/collision_policy = "external_floor_support"
 metadata/collision_shape_count = 0
 metadata/runtime_instantiation = "per_instance_prefab"
+metadata/thickness_m = 0.397
+metadata/snap_to_walk_plane_offset_m = -0.397
+metadata/snap_note = "底面中心原点；砖顶面与行走面 Y=0 齐平时实例另加 y=-0.397。给 98F 等程序化房间复用时由消费端读本键落位（远征静态布局硬写坐标，不读本键）。"
 
 [node name="ImportedModel" parent="." instance=ExtResource("1_visual")]

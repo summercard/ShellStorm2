@@ -8,8 +8,11 @@
 size = Vector3(0.9, 1.91, 3.4)
 
 [node name="RoomTypeComponentPrepBench" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-OFFICE-PREP_BENCH"
-metadata/asset_version = "v009"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "1cd560ba951dc7e6ee4c37d31cefb6cd9b2eb47edefa3ecf50ce3447542eaa93"
+metadata/glb_sha256 = "28da09f7cdbd63d004aeba27f6de5075e001b3d4647e7fbad2ac474918d9b146"
 metadata/room_type = "OFFICE_ROOM"
 metadata/component_slug = "prep_bench"
 metadata/display_name_zh = "整备台"

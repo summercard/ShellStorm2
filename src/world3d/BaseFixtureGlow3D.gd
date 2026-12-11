@@ -42,14 +42,14 @@ var _startup_generation := 0
 var _authored_art_light_visible := {}
 var _presentation_lighting_enabled := true
 var _presentation_starting := false
-## 开场的真实照明与灯具表面分别绑定。五个原生灯由正式塔楼实例内的美术摆位持有，
+## 开场的真实照明与灯具表面分别绑定。四个原生灯由正式塔楼实例内的美术摆位持有，
 ## 不把 PaletteLightSpill 或临时生成的灯当成它们。墙面开关仍持有常规亮灭意图。
 const OPENING_ART_LIGHT_CHANNELS := {
 	"二楼电脑": "workstation",
 	"二楼床头灯": "bedside",
 	"二楼台灯": "bedside",
 	"西北紫色轮廓灯": "purple",
-	"东南暖色轮廓灯": "stair",
+	# 东南灯在正式塔楼照向远征情报台，只参加常规照明，不跟楼梯踏步亮。
 }
 # 正式 L 梯已有 2 跑 × 16 级 × 2 组发光面。只认这两类原生踏步材质，
 # 不将同一 Prefab 的标牌、扶手节点或应急灯并入开场楼梯提示。
@@ -197,7 +197,7 @@ func _apply_steady_lighting() -> void:
 			continue
 		var instance_id := spill_light.get_instance_id()
 		if _opening_lighting:
-			# 精确匹配五个手摆灯，避免把东南灯2/3或灯罩补光一起打开。
+			# 精确匹配四个手摆灯，避免把东南灯2/3或灯罩补光一起打开。
 			var channel := str(OPENING_ART_LIGHT_CHANNELS.get(str(spill_light.name), "")) if _authored_art_light_visible.has(instance_id) else ""
 			if channel.is_empty():
 				spill_light.hide()
@@ -205,7 +205,7 @@ func _apply_steady_lighting() -> void:
 			var on := bool(_opening_channels.get(channel, false))
 			if not _opening_light_energies.has(instance_id):
 				_opening_light_energies[instance_id] = spill_light.light_energy
-			# 只保留五个指定灯的渲染实例，熄灯用能量0；其它灯不得占 Compatibility 的灯位预算。
+			# 只保留四个指定灯的渲染实例，熄灯用能量0；其它灯不得占 Compatibility 的灯位预算。
 			spill_light.show()
 			spill_light.light_energy = float(_opening_light_energies[instance_id]) if on else 0.0
 		else:

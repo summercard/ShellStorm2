@@ -5,8 +5,11 @@
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/coolant/coolant_visual_top3d.glb" id="1_visual"]
 
 [node name="RoomTypeComponentCoolant" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-BRIDGE-COOLANT"
-metadata/asset_version = "v010"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "fcfb3e655a7af3b9ffa5914a21538baca71c3260289b1d332ba8d545aacf409d"
+metadata/glb_sha256 = "452dfa4291ddf6113377ee8ec4937152a9d715946e4851baf0f21cc4aa197e4c"
 metadata/room_type = "BRIDGE_ROOM"
 metadata/component_slug = "coolant"
 metadata/display_name_zh = "下层粗管弯头"

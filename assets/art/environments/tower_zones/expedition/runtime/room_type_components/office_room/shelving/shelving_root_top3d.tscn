@@ -8,10 +8,12 @@
 size = Vector3(1.8, 2.68, 0.6)
 
 [node name="RoomTypeComponentShelving" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-OFFICE-SHELVING"
-metadata/glb_sha256 = "93c32a475451640d0a063c29e7d4345a3838575b0ca85de1f224b2df41dc685d"
+metadata/glb_sha256 = "8e673a38026c687570fba74b7a244ef3afd61a4cdcfd1d3c3f5c32ddd4173a2a"
 metadata/optimized_path = "art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/shelving/export/v034/shelving_optimized_v034.blend"
-metadata/asset_version = "v034"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "6e28e21fca9ea98948821efdf696ec33655f1c403173592d34b4a030caafb1fa"
 metadata/room_type = "OFFICE_ROOM"
 metadata/component_slug = "shelving"
 metadata/display_name_zh = "置物架"

@@ -5,7 +5,7 @@
   "coordinate_frame": "L2_author_x_right_z_down",
   "scope": "main_route_static_room_art_and_declared_encounters",
   "floor_source": "art_source/design/whitebox/tower_zones/expedition_00/v001/data/floors/floor_00.json",
-  "floor_sha256": "593a2f74d82c0d3ecbe70e5a577072f38b1c96a9c7d022cfdd56f87315d540ae",
+  "floor_sha256": "8436ee7ddbc8e4de329a1d22bf9170e49920ac86bd23702a7bf57f31460c6175",
   "box_sha256": {
     "box_boss_arena": "1ac82089f3198d9ab7c4541cb9b8acbffe9b03e3184f59bbceb7687cbff7b8df",
     "box_bridge_center": "d6ca0ebf57e9a9260d337398c253ee6715fb5a481a1a1e810d637a68f55459e1",
@@ -13,7 +13,7 @@
     "box_room_spread": "7abab17a65d3785029e375e79e78ff0c1c4bb595210a1d758ddf25ce0372b307",
     "box_wall_arc": "92a2c55ebebc2d3969aa0032a6807e86ce1308ed0d333e8e855abccd80cee29b"
   },
-  "capture_manifest_digest": "d2f8f6d09afe8e453e2b83a3e6b284fd8ad66a1aef95f4f73810d8d779e00425",
+  "capture_manifest_digest": "61257bc917dc0b2b3ceb9f9526ff8bb23f75fc88e178ea62b05cd49fb4ee4b7a",
   "rooms": [
     {
       "key": "entry",
@@ -65,7 +65,7 @@
       },
       "topdown": "entry_topdown.png",
       "image": "entry_spawn.jpg",
-      "image_sha256": "be273d4d90549c595b830e9b2f2b9b1fbdcfc1eac8a3aba648e5e646e1ef0cb2"
+      "image_sha256": "cf7eb4795ce8790c2ac1a5798d1a40c917f8153bb1bceb7a814078c83c904d51"
     },
     {
       "key": "room_01",
@@ -415,7 +415,7 @@
       "encounter": {
         "intermission_sec": 0.0,
         "spawn_mode": "preplaced",
-        "min_player_distance_m": 6.0,
+        "authored_box_direct": true,
         "monster_ai": {
           "crt_wake_link_radius_m": 12.0,
           "alert_share_radius_m": 12.0
@@ -429,7 +429,7 @@
       },
       "topdown": "room_01_topdown.png",
       "image": "room_01_spawn.jpg",
-      "image_sha256": "87b438587b3f2fb4542a826031f003d215fe8af408c69a1dfcf820401857ae91"
+      "image_sha256": "24abbfc0cfdd08534bc1e6616f9e048315c5be5999b3addb200284a9a8a6a81c"
     },
     {
       "key": "room_02",
@@ -777,7 +777,7 @@
       "encounter": {
         "intermission_sec": 0.0,
         "spawn_mode": "preplaced",
-        "min_player_distance_m": 6.0
+        "authored_box_direct": true
       },
       "boss_reinforcement": {},
       "strong_variant": {
@@ -787,7 +787,7 @@
       },
       "topdown": "room_02_topdown.png",
       "image": "room_02_spawn.jpg",
-      "image_sha256": "a70b32065dff178e8e11b4cdeba6d9dde2cc627847caf96130f5a30e36f98ed1"
+      "image_sha256": "7c76ef8b7dad424e4775c0fb32c5e29663b7d352a9000c209997e4d9beee1d2c"
     },
     {
       "key": "room_03",
@@ -833,7 +833,7 @@
           "box_id": "box_room_spread",
           "c": [
             2.5,
-            -12.5
+            -7.5
           ],
           "s": [
             4.0,
@@ -959,7 +959,7 @@
       "encounter": {
         "intermission_sec": 0.0,
         "spawn_mode": "preplaced",
-        "min_player_distance_m": 6.0
+        "authored_box_direct": true
       },
       "boss_reinforcement": {},
       "strong_variant": {
@@ -969,7 +969,7 @@
       },
       "topdown": "room_03_topdown.png",
       "image": "room_03_spawn.jpg",
-      "image_sha256": "db268f201c7d82509d291d424d1cb57309a351d8413da33c1c2350c1cbf07c19"
+      "image_sha256": "d95d6549ccd1f64ce9233770affb3c15f156528bd6152a0581aca4143e22c1cc"
     },
     {
       "key": "room_04",
@@ -1396,7 +1396,7 @@
       "encounter": {
         "intermission_sec": 0.0,
         "spawn_mode": "preplaced",
-        "min_player_distance_m": 6.0
+        "authored_box_direct": true
       },
       "boss_reinforcement": {},
       "strong_variant": {
@@ -1406,7 +1406,7 @@
       },
       "topdown": "room_04_topdown.png",
       "image": "room_04_spawn.jpg",
-      "image_sha256": "19cf6e91d51ebb9a8e249bf8fea511885bacba53cee7ea33c56226a52b4057df"
+      "image_sha256": "7717db5d85c990f07e90982d84d77b6a801aa997fa4ea0138585b7e4f0f48c61"
     },
     {
       "key": "room_05",
@@ -1602,18 +1602,17 @@
           "parts": [
             {
               "t": "crt_lasher",
-              "n": 2,
+              "n": 1,
               "hi": null,
               "delay_sec": 0.0,
               "crt_start_powered": true,
               "effective_delay_sec": 0.0
             },
             {
-              "t": "crt_orb",
-              "n": 1,
+              "t": "melee_chaser",
+              "n": 2,
               "hi": null,
               "delay_sec": 0.0,
-              "crt_start_powered": true,
               "effective_delay_sec": 0.0
             }
           ],
@@ -1639,19 +1638,10 @@
           "count_multiplier": 1,
           "parts": [
             {
-              "t": "crt_lasher",
-              "n": 2,
+              "t": "melee_chaser",
+              "n": 3,
               "hi": null,
               "delay_sec": 0.0,
-              "crt_start_powered": true,
-              "effective_delay_sec": 0.0
-            },
-            {
-              "t": "crt_shooter",
-              "n": 1,
-              "hi": null,
-              "delay_sec": 0.0,
-              "crt_start_powered": true,
               "effective_delay_sec": 0.0
             }
           ],
@@ -1677,11 +1667,10 @@
           "count_multiplier": 1,
           "parts": [
             {
-              "t": "crt_lasher",
+              "t": "melee_chaser",
               "n": 2,
               "hi": null,
               "delay_sec": 0.0,
-              "crt_start_powered": true,
               "effective_delay_sec": 0.0
             },
             {
@@ -1716,18 +1705,17 @@
           "parts": [
             {
               "t": "crt_lasher",
-              "n": 2,
+              "n": 1,
               "hi": null,
               "delay_sec": 0.0,
               "crt_start_powered": true,
               "effective_delay_sec": 0.0
             },
             {
-              "t": "crt_shooter",
-              "n": 1,
+              "t": "melee_chaser",
+              "n": 2,
               "hi": null,
               "delay_sec": 0.0,
-              "crt_start_powered": true,
               "effective_delay_sec": 0.0
             }
           ],
@@ -1753,19 +1741,10 @@
           "count_multiplier": 1,
           "parts": [
             {
-              "t": "crt_lasher",
-              "n": 2,
+              "t": "melee_chaser",
+              "n": 3,
               "hi": null,
               "delay_sec": 0.0,
-              "crt_start_powered": true,
-              "effective_delay_sec": 0.0
-            },
-            {
-              "t": "crt_orb",
-              "n": 1,
-              "hi": null,
-              "delay_sec": 0.0,
-              "crt_start_powered": true,
               "effective_delay_sec": 0.0
             }
           ],
@@ -1791,11 +1770,10 @@
           "count_multiplier": 1,
           "parts": [
             {
-              "t": "crt_lasher",
+              "t": "melee_chaser",
               "n": 2,
               "hi": null,
               "delay_sec": 0.0,
-              "crt_start_powered": true,
               "effective_delay_sec": 0.0
             },
             {
@@ -1829,19 +1807,10 @@
           "count_multiplier": 1,
           "parts": [
             {
-              "t": "crt_lasher",
-              "n": 2,
+              "t": "melee_chaser",
+              "n": 3,
               "hi": null,
               "delay_sec": 0.0,
-              "crt_start_powered": true,
-              "effective_delay_sec": 0.0
-            },
-            {
-              "t": "crt_orb",
-              "n": 1,
-              "hi": null,
-              "delay_sec": 0.0,
-              "crt_start_powered": true,
               "effective_delay_sec": 0.0
             }
           ],
@@ -1867,11 +1836,10 @@
           "count_multiplier": 1,
           "parts": [
             {
-              "t": "crt_lasher",
+              "t": "melee_chaser",
               "n": 2,
               "hi": null,
               "delay_sec": 0.0,
-              "crt_start_powered": true,
               "effective_delay_sec": 0.0
             },
             {
@@ -1958,10 +1926,31 @@
             },
             {
               "t": "crt_lasher",
-              "n": 2,
+              "n": 1,
               "hi": null,
               "delay_sec": 0.0,
               "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
               "effective_delay_sec": 0.0
             },
             {
@@ -1974,10 +1963,31 @@
             },
             {
               "t": "crt_lasher",
-              "n": 2,
+              "n": 1,
               "hi": null,
               "delay_sec": 0.0,
               "crt_start_powered": true,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
+              "n": 2,
+              "hi": null,
+              "delay_sec": 0.0,
               "effective_delay_sec": 0.0
             },
             {
@@ -1989,91 +1999,17 @@
               "effective_delay_sec": 0.0
             },
             {
-              "t": "crt_lasher",
+              "t": "melee_chaser",
+              "n": 3,
+              "hi": null,
+              "delay_sec": 0.0,
+              "effective_delay_sec": 0.0
+            },
+            {
+              "t": "melee_chaser",
               "n": 2,
               "hi": null,
               "delay_sec": 0.0,
-              "crt_start_powered": true,
-              "effective_delay_sec": 0.0
-            },
-            {
-              "t": "crt_orb",
-              "n": 1,
-              "hi": null,
-              "delay_sec": 0.0,
-              "crt_start_powered": true,
-              "effective_delay_sec": 0.0
-            },
-            {
-              "t": "crt_lasher",
-              "n": 2,
-              "hi": null,
-              "delay_sec": 0.0,
-              "crt_start_powered": true,
-              "effective_delay_sec": 0.0
-            },
-            {
-              "t": "crt_shooter",
-              "n": 1,
-              "hi": null,
-              "delay_sec": 0.0,
-              "crt_start_powered": true,
-              "effective_delay_sec": 0.0
-            },
-            {
-              "t": "crt_lasher",
-              "n": 2,
-              "hi": null,
-              "delay_sec": 0.0,
-              "crt_start_powered": true,
-              "effective_delay_sec": 0.0
-            },
-            {
-              "t": "crt_orb",
-              "n": 1,
-              "hi": null,
-              "delay_sec": 0.0,
-              "crt_start_powered": true,
-              "effective_delay_sec": 0.0
-            },
-            {
-              "t": "crt_lasher",
-              "n": 2,
-              "hi": null,
-              "delay_sec": 0.0,
-              "crt_start_powered": true,
-              "effective_delay_sec": 0.0
-            },
-            {
-              "t": "crt_shooter",
-              "n": 1,
-              "hi": null,
-              "delay_sec": 0.0,
-              "crt_start_powered": true,
-              "effective_delay_sec": 0.0
-            },
-            {
-              "t": "crt_lasher",
-              "n": 2,
-              "hi": null,
-              "delay_sec": 0.0,
-              "crt_start_powered": true,
-              "effective_delay_sec": 0.0
-            },
-            {
-              "t": "crt_orb",
-              "n": 1,
-              "hi": null,
-              "delay_sec": 0.0,
-              "crt_start_powered": true,
-              "effective_delay_sec": 0.0
-            },
-            {
-              "t": "crt_lasher",
-              "n": 2,
-              "hi": null,
-              "delay_sec": 0.0,
-              "crt_start_powered": true,
               "effective_delay_sec": 0.0
             },
             {
@@ -2095,7 +2031,7 @@
       "encounter": {
         "intermission_sec": 0.0,
         "spawn_mode": "preplaced",
-        "min_player_distance_m": 6.0
+        "authored_box_direct": true
       },
       "boss_reinforcement": {},
       "strong_variant": {
@@ -2105,7 +2041,7 @@
       },
       "topdown": "room_05_topdown.png",
       "image": "room_05_spawn.jpg",
-      "image_sha256": "8c4d418dd08a3c525dfed3273b6c433016b9327d54b04e3eaaac699d3a0b6e9f"
+      "image_sha256": "25fafaf2e47f5c6989681dd083c2f476fe341a52d5487f347e2608f48f4ded21"
     },
     {
       "key": "room_06",
@@ -2417,7 +2353,7 @@
       "encounter": {
         "intermission_sec": 0.0,
         "spawn_mode": "preplaced",
-        "min_player_distance_m": 6.0
+        "authored_box_direct": true
       },
       "boss_reinforcement": {},
       "strong_variant": {
@@ -2427,7 +2363,7 @@
       },
       "topdown": "room_06_topdown.png",
       "image": "room_06_spawn.jpg",
-      "image_sha256": "1969287824d7304f020eef3f485ad08310e4b9e5a2405f10aec5a757b2a6b4b8"
+      "image_sha256": "cf6d364060d67c248595c4eaa26a8bb02f1d4d60d7c90aa77bda6c8dcfa957ba"
     },
     {
       "key": "room_07",
@@ -2665,7 +2601,7 @@
       "encounter": {
         "intermission_sec": 0.0,
         "spawn_mode": "preplaced",
-        "min_player_distance_m": 6.0
+        "authored_box_direct": true
       },
       "boss_reinforcement": {},
       "strong_variant": {
@@ -2675,7 +2611,7 @@
       },
       "topdown": "room_07_topdown.png",
       "image": "room_07_spawn.jpg",
-      "image_sha256": "05a8f6f5874cd6e4734226a8c1112bba7ef0439bfab02b97c72a38f25fc531a0"
+      "image_sha256": "60340ab73e2fdc6b09f81f4130eb6e204679960799e747289a5a044a742d44e4"
     },
     {
       "key": "room_08",
@@ -3036,7 +2972,7 @@
       "encounter": {
         "intermission_sec": 0.0,
         "spawn_mode": "preplaced",
-        "min_player_distance_m": 6.0
+        "authored_box_direct": true
       },
       "boss_reinforcement": {},
       "strong_variant": {
@@ -3046,7 +2982,7 @@
       },
       "topdown": "room_08_topdown.png",
       "image": "room_08_spawn.jpg",
-      "image_sha256": "c4201d34bda2e95b2c49a20c404b0120bf0945779935f76ffa328dacd6f091cc"
+      "image_sha256": "35b53e87e4dcec84219169b44441826ecfec35e670aef830264323569b1dcd09"
     },
     {
       "key": "room_09",
@@ -3216,7 +3152,7 @@
       "encounter": {
         "intermission_sec": 0.0,
         "spawn_mode": "preplaced",
-        "min_player_distance_m": 6.0,
+        "authored_box_direct": true,
         "requires_event_resolution": false
       },
       "boss_reinforcement": {},
@@ -3227,7 +3163,7 @@
       },
       "topdown": "room_09_topdown.png",
       "image": "room_09_spawn.jpg",
-      "image_sha256": "fec9d277669dcfff24c6b286385fcbee6540a61a2c1e6fc3e9761c82e4d54018"
+      "image_sha256": "fec0e5f1b673ac390607aed9d158cfe3c1a2ddf5eb2efd0e8ae166b42c93845c"
     },
     {
       "key": "room_10",
@@ -3569,7 +3505,7 @@
       "encounter": {
         "intermission_sec": 0.0,
         "spawn_mode": "preplaced",
-        "min_player_distance_m": 6.0
+        "authored_box_direct": true
       },
       "boss_reinforcement": {},
       "strong_variant": {
@@ -3579,7 +3515,7 @@
       },
       "topdown": "room_10_topdown.png",
       "image": "room_10_spawn.jpg",
-      "image_sha256": "42d3c85138d15421b61989b7deaac29d6b8162b2b0d48bcbd3422bd5c09d92bc"
+      "image_sha256": "81f4c2ca300c77fe0ba169b943614cc73cc3168c67bdf5b460e450300061457d"
     },
     {
       "key": "boss",
@@ -3751,7 +3687,7 @@
       },
       "topdown": "boss_topdown.png",
       "image": "boss_spawn.jpg",
-      "image_sha256": "39cd37d96410b16ef9153346a3428d86adc68133d61d86e8f9c3047b8ed521b2"
+      "image_sha256": "4ee0bbdd6539324c9aac91988210c23f8f4ad04d2cd05f11e95ecdaac37e0f26"
     },
     {
       "key": "extraction",
@@ -3796,7 +3732,7 @@
       },
       "topdown": "extraction_topdown.png",
       "image": "extraction_spawn.jpg",
-      "image_sha256": "092b404d455b6c892e70fea95781c3bd508f1f8ec91b231b78e90935d5d14840"
+      "image_sha256": "e89af86bfc3faa3043228ddbdb880be8e56f1dd4e56306dfa8550066a2698126"
     }
   ],
   "level_context": {

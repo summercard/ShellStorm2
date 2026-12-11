@@ -8,8 +8,11 @@
 size = Vector3(1.2, 1.44, 0.675)
 
 [node name="RoomTypeComponentServiceTerminal" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-DB-SERVICE_TERMINAL"
-metadata/asset_version = "v014"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "7c9bd1875e1e13a25a5d661f2d9cdcc4fe307ef92343e67fa18c1b681fd6c50f"
+metadata/glb_sha256 = "102cc1451f3723a0515b31b4abdc0cc9897e3a2c0a59d8e2b453b58025c3cd5f"
 metadata/room_type = "DB_ROOM"
 metadata/component_slug = "service_terminal"
 metadata/display_name_zh = "service_terminal"

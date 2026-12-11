@@ -34,6 +34,8 @@ var _active_light_key := ""
 var _selected: Array[String] = []
 var _emitting := false
 var _body_enabled := true
+## 全局灯预算名额（`ProjectilePool3D` 下发）。false = 附魔灯也灭，但附件与粒子照常。
+var _light_budget_active := true
 
 
 static func selected_attributes(behavior: Dictionary) -> Array[String]:
@@ -93,6 +95,8 @@ func configure(behavior: Dictionary, size: float, context: Dictionary) -> void:
 			var light = (LIGHT_PREFABS[_active_light_key] as PackedScene).instantiate()
 			light.name = "EnchantLight_" + _active_light_key
 			light.reset()
+			# 新灯默认点亮，必须立刻服从当前名额，否则换弹种/换属性时会漏出一盏。
+			light.set_budget_active(_light_budget_active)
 			_instances[_active_light_key].add_child(light)
 			_light_instances[_active_light_key] = light
 	_sync_light()
@@ -107,6 +111,16 @@ func _sync_light() -> void:
 		)
 
 
+## 由宿主 `Projectile3D` 经 `ProjectilePool3D` 下发：这一发是否拿到全局灯预算名额。
+##
+## 附魔弹的主体灯被 `suppress_body_light` 熄掉后由本类的附魔灯接管，所以名额必须
+## 传到这一层 —— 否则「预算 8 盏」只数得住主体灯，附魔弹的灯会整批漏网（2026-12-10 修）。
+func set_light_budget(active: bool) -> void:
+	_light_budget_active = active
+	for key in _light_instances:
+		_light_instances[key].set_budget_active(active)
+
+
 func set_emitting(enabled: bool) -> void:
 	_emitting = enabled and not _selected.is_empty()
 	for key in _selected:
@@ -119,6 +133,7 @@ func reset() -> void:
 	if not _active_light_key.is_empty():
 		_light_instances[_active_light_key].reset()
 	_active_light_key = ""
+	_light_budget_active = true
 	for key in _selected:
 		_instances[key].reset()
 	_selected.clear()

@@ -2511,51 +2511,6 @@
       "sha256": "66f41d634eb8ef8fd74fb5d9832a1a2488ba93de460524657c610bfa2de58cc0"
     },
     {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/hanging_cable_e/hanging_cable_e.blend",
-      "bytes": 96504,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/hanging_cable_e/hanging_cable_e.blend",
-      "version": [
-        12
-      ],
-      "sha256": "68bb46c81d7d818efa15eafdeaf5e238d2ddbbc40f30c6985b2f063c15dc2283"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/hanging_cable_d/hanging_cable_d.blend",
-      "bytes": 96086,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/hanging_cable_d/hanging_cable_d.blend",
-      "version": [
-        12
-      ],
-      "sha256": "9f5c2792c05a475dbc051cfa60f04c360478b61011818a4bf81418cb0987d070"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/hanging_cable_c/hanging_cable_c.blend",
-      "bytes": 97329,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/hanging_cable_c/hanging_cable_c.blend",
-      "version": [
-        12
-      ],
-      "sha256": "da735950a14157d5761469f51eb989a7407a9e2efe64fd5306583441440f2484"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/hanging_cable_b/hanging_cable_b.blend",
-      "bytes": 96803,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/hanging_cable_b/hanging_cable_b.blend",
-      "version": [
-        12
-      ],
-      "sha256": "443712fb61008f9c4c8b7fe1eb7b8cc6d95d13727b351d872780e7b4ae0fb88c"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/hanging_cable_a/hanging_cable_a.blend",
-      "bytes": 97028,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/hanging_cable_a/hanging_cable_a.blend",
-      "version": [
-        12
-      ],
-      "sha256": "5ad771524ed59e9f78ca44e292b83d7623e85689796619b4a99a7c269b6d3e8f"
-    },
-    {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/cutaway_reference_b/cutaway_reference_b.blend",
       "bytes": 90201,
       "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/cutaway_reference_b/cutaway_reference_b.blend",
@@ -7192,51 +7147,6 @@
         2
       ],
       "sha256": "a16cb4614bbad524a7fee720f57393af91254028b479e92811713627a9614cfe"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/hanging_cable_turn/hanging_cable_turn.blend",
-      "bytes": 95359,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/hanging_cable_turn/hanging_cable_turn.blend",
-      "version": [
-        2
-      ],
-      "sha256": "dd1f51f7c9db5a2d9be4ee9e2e1b7841666cbc733d58339d375e467151afe117"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/hanging_cable_south_b/hanging_cable_south_b.blend",
-      "bytes": 95109,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/hanging_cable_south_b/hanging_cable_south_b.blend",
-      "version": [
-        2
-      ],
-      "sha256": "f6d67e9a8e14dff6b6a112a38b6565d1d443125c991e2add5ead9633f7bb509f"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/hanging_cable_south_a/hanging_cable_south_a.blend",
-      "bytes": 95300,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/hanging_cable_south_a/hanging_cable_south_a.blend",
-      "version": [
-        2
-      ],
-      "sha256": "7d7554ca5a958b9ce4939d755ed7de6bc0650451ad1248895c66a45c1cc7be62"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/hanging_cable_gallery_b/hanging_cable_gallery_b.blend",
-      "bytes": 95187,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/hanging_cable_gallery_b/hanging_cable_gallery_b.blend",
-      "version": [
-        2
-      ],
-      "sha256": "1c7b3a05cf142dfbeac82939361241a4568d4e7af3a433a40462f26e01ae1b61"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/hanging_cable_gallery_a/hanging_cable_gallery_a.blend",
-      "bytes": 95242,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/hanging_cable_gallery_a/hanging_cable_gallery_a.blend",
-      "version": [
-        2
-      ],
-      "sha256": "a0781051d6e55f63080dd5d770518412200b160388cc56c4e6cded31b2f8b917"
     },
     {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/cutaway_wall_contract_1/cutaway_wall_contract_1.blend",

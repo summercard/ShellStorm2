@@ -1,12 +1,24 @@
 extends Node
 ## 战局区块通用组件库 09 地板组件（floor_tile_5m）契约验收（无渲染）。
-## 文件名沿用 v004 批次号。v006 将格栅/盖板拆为纯视觉独立组件；v005 的底板宽 5m、碰撞、落位不变。
-## C02 旧视觉高度的一部分来自格栅，不可用该高度判断承重；承重面仍是碰撞盒顶面。
-## 旧入口/撤离包装继续保有 4.94m 碰撞，视觉必须直接复用母版，不允许独立旧 GLB。
+## 文件名沿用 v004 批次号。
+##
+## ## v007（2026-12-10）改了本门禁的四组期望值
+## v007 把两块地砖从「20 个输出网格的细节几何 + 共享色盘」换成
+## 「单块薄盒 + 外链 PBR 贴图」，是业主指定的**形态推翻**，不是资产劣化。
+## 因此下面四组期望值随之改写，理由逐条写在对应位置：
+##   · `visual_thickness` 0.056/0.056 → 全厚 0.056/0.081（薄盒视觉=碰撞，见 _check_geometry）
+##   · `triangles` 2188/2248 → 12（细节进贴图，见 _check_visual）
+##   · 共享色盘断言只对独立装饰件保留（地砖改走 PBR 贴图，见 _count_triangles）
+##   · `supersedes` v005 → v006（版本链实际值）
+## 仍然有效的断言一律不动：元数据、原点/朝向、包围盒 XZ、自报尺寸与实测一致、
+## 碰撞盒尺寸与中心、旧包装复用母版 GLB、独立检修装饰无碰撞。
+##
+## 本门禁**不**验 PBR 贴图通道与外链（那是 `verify_floor_tile_pbr_material` 的职责），
+## 只验「承重、摆位、包装复用」这条老契约在换形态后依然成立。
 
 const PALETTE_PATH := "res://assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png"
 const EPS := 0.0015
-const VERSION := "v006"
+const VERSION := "v007"
 const RUNTIME_DIR := "res://assets/art/environments/tower_zones/battle/runtime/common_components/floor_tile_5m"
 const LEGACY_DIR := "res://assets/art/environments/tower_zones/expedition/runtime/common_components/floor_tile_flush"
 const DECOR_PATH := "res://assets/art/environments/tower_zones/battle/runtime/common_components/floor_service_decor/floor_service_decor_root_top3d.tscn"
@@ -17,18 +29,21 @@ const CASES := [
 		"asset_id": "ENV-BATTLE-COMMON-FLOOR-TILE-R01-C01",
 		"footprint": 5.0,
 		"thickness": 0.056,
+		# v007：薄盒视觉厚度等于结构厚度（v006 及以前是 0.056，装饰层另计）。
 		"visual_thickness": 0.056,
 		"legacy_slug": "floor_tile_flush_c01",
-		"triangles": 2188,
+		"triangles": 12,
 	},
 	{
 		"slug": "floor_tile_r01_c02",
 		"asset_id": "ENV-BATTLE-COMMON-FLOOR-TILE-R01-C02",
 		"footprint": 5.0,
 		"thickness": 0.081,
-		"visual_thickness": 0.056,
+		# v007：v006 的格栅被拆出后视觉只到 0.056（顶面比走面低 25mm），
+		# 薄盒补足到全厚，砖顶面正好落在行走面 Y=0。
+		"visual_thickness": 0.081,
 		"legacy_slug": "floor_tile_flush_c02",
-		"triangles": 2248,
+		"triangles": 12,
 	},
 ]
 
@@ -107,7 +122,8 @@ func _check_metadata(inst: Node3D, case: Dictionary, failures: Array[String]) ->
 	_expect_meta(inst, slug, "forward_axis", "-Z", failures)
 	_expect_meta(inst, slug, "collision_owner", "self", failures)
 	_expect_meta(inst, slug, "collision_policy", "embedded_box_bottom_center", failures)
-	_expect_meta(inst, slug, "supersedes", "v005", failures)
+	# v007：版本链实际值是 v006（v006 → v007）。
+	_expect_meta(inst, slug, "supersedes", "v006", failures)
 	# 地板把「整层拼装口径」放在 runtime_floor_composition，绝不能占用基线键 runtime_instantiation。
 	_expect_meta(inst, slug, "runtime_instantiation", "per_instance_prefab", failures)
 	_expect_meta(inst, slug, "runtime_floor_composition", "multi_mesh_ab_chessboard", failures)
@@ -158,22 +174,31 @@ func _check_geometry(inst: Node3D, case: Dictionary, failures: Array[String]) ->
 
 func _check_visual(inst: Node3D, case: Dictionary, failures: Array[String]) -> void:
 	var slug := str(case["slug"])
-	var substrate_found := false
+	# v007：细节几何（压边 / 拼缝 / 标识 / 磨损 / 格栅）全部改由 PBR 贴图承担，
+	# 可视几何只剩单块薄盒。这里断言「只允许一个可视网格」——
+	# v006 及以前有 20 个输出网格，任何一件回来都说明格栅/装饰被重新塞进了母版
+	# （它们该住在 floor_service_decor 里，那会造成双重细节与双重三角面）。
+	var mesh_count := 0
 	for value in inst.find_children("*", "MeshInstance3D", true, false):
-		var mesh_instance := value as MeshInstance3D
-		if mesh_instance.mesh == null:
-			continue
-		var box := _relative_transform(mesh_instance, inst) * mesh_instance.mesh.get_aabb()
-		if box.position.is_equal_approx(Vector3(-2.5, 0.0, -2.5)) and box.size.is_equal_approx(Vector3(5, 0.04, 5)):
-			substrate_found = true
-	if not substrate_found:
-		failures.append("%s 缺少原 5m×0.04m×5m 视觉底板" % slug)
-	var triangles := _count_triangles(inst.find_children("*", "MeshInstance3D", true, false), slug, failures)
+		if (value as MeshInstance3D).mesh != null:
+			mesh_count += 1
+	if mesh_count != 1:
+		failures.append("%s 可视网格数为 %d，v007 应为单块薄盒（1 个）" % [slug, mesh_count])
+	# 地砖改走 PBR 贴图，不再要求共享色盘（require_palette = false）。
+	var triangles := _count_triangles(
+		inst.find_children("*", "MeshInstance3D", true, false), slug, failures, false
+	)
 	if triangles != int(case["triangles"]):
-		failures.append("%s 清理后的网格三角面为 %d，期望 %d" % [slug, triangles, case["triangles"]])
+		failures.append("%s 清理后的网格三角面为 %d，期望 %d（细节已进贴图）" % [
+			slug, triangles, int(case["triangles"])
+		])
 
 
-func _count_triangles(meshes: Array[Node], label: String, failures: Array[String]) -> int:
+## `require_palette`：v007 起地砖材质换成外链 PBR 贴图，不再绑共享色盘；
+## 独立检修装饰件仍走色盘，所以这条断言改成按调用方决定，而不是整体删除。
+func _count_triangles(
+	meshes: Array[Node], label: String, failures: Array[String], require_palette := true
+) -> int:
 	var triangles := 0
 	for value in meshes:
 		var mesh := (value as MeshInstance3D).mesh as ArrayMesh
@@ -182,8 +207,13 @@ func _count_triangles(meshes: Array[Node], label: String, failures: Array[String
 			continue
 		for s in mesh.get_surface_count():
 			var m := mesh.surface_get_material(s) as BaseMaterial3D
-			if m == null or m.albedo_texture == null or m.albedo_texture.resource_path != PALETTE_PATH \
-					or m.texture_filter != BaseMaterial3D.TEXTURE_FILTER_NEAREST or m.texture_repeat:
+			if m == null or m.albedo_texture == null:
+				failures.append("%s 第 %d 面无 albedo 贴图" % [label, s])
+			elif require_palette and (
+				m.albedo_texture.resource_path != PALETTE_PATH
+				or m.texture_filter != BaseMaterial3D.TEXTURE_FILTER_NEAREST
+				or m.texture_repeat
+			):
 				failures.append("%s 第 %d 面材质未绑定最近邻公共色盘" % [label, s])
 			var count := mesh.surface_get_array_index_len(s)
 			if count == 0:

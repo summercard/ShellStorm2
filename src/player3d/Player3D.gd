@@ -192,6 +192,10 @@ var _last_damage_source_snapshot: Dictionary = {}
 var _last_damage_source_at_msec := 0
 var _character_guard_remaining := 0.0
 var _character_guard_multiplier := 1.0
+# 角色主动技能的本体状态：计时器和倍率只归这里，世界目标结算另有所有者。
+var _ability := CharacterAbilityState3D.new()
+var _overclock_remaining := 0.0
+var _overclock_attacks_left := 0
 var _death_animation_progress := 0.0
 var _death_animation_finished_emitted := false
 var _invincible_remaining := 0.0
@@ -240,6 +244,17 @@ var _seat_saved_collision_mask := 0
 var _seat_saved_camera_position := Vector3.ZERO
 var _seat_camera_drop_m := 0.0
 var _seat_exit_push_suppression := 0.0
+## 下椅跳跃（2026-12-10 r5）。原先 `end_narrative_seat` 直接把玩家瞬移到落脚点，
+## 画面是"闪一下到了椅子边"。这里改成位移式抛物线：仍用同一落脚锚点与同一姿势，
+## 不新增动画，只在 locked 状态里逐物理帧推进，落地才恢复世界碰撞。
+var _seat_hop_active := false
+var _seat_hop_from := Vector3.ZERO
+var _seat_hop_to := Vector3.ZERO
+var _seat_hop_elapsed := 0.0
+var _seat_hop_duration := 0.0
+## 抛物线中点抬升高度（米）。0.28 米约等于座面到地面的落差一半，
+## 读起来是"跳下来"而不是"飘下来"。
+const SEAT_HOP_LIFT_M := 0.28
 var _active_ladder: Base99TelescopicLadder3D = null
 var _ladder_progress := 0.0
 var _ladder_direction := 1.0
@@ -767,6 +782,11 @@ func is_melee_hit_stopped() -> bool:
 func _physics_process(delta: float) -> void:
 	_talent_clock += delta
 	_character_guard_remaining = maxf(0.0, _character_guard_remaining - delta)
+	_ability.tick(delta, self)
+	if _overclock_remaining > 0.0:
+		_overclock_remaining = maxf(0.0, _overclock_remaining - delta)
+		if _overclock_remaining <= 0.0:
+			_clear_overclock()
 	_seat_exit_push_suppression = maxf(0.0, _seat_exit_push_suppression - delta)
 	_update_invincibility(delta)
 	if _tick_mimic_capture(delta):
@@ -797,6 +817,7 @@ func _physics_process(delta: float) -> void:
 	var flashlight := get_node_or_null("PlayerFlashlight3D")
 	if flashlight != null:
 		flashlight.set_in_facility(is_player_inside_facility())
+		flashlight.set_ability_drain_multiplier(_ability.drain_ratio())
 
 
 func is_seated_on_chair(chair: PushableSeat3D = null) -> bool:
@@ -839,19 +860,64 @@ func tick_narrative_seat() -> bool:
 	return true
 
 
-func end_narrative_seat(exit_point: Vector3) -> void:
+func end_narrative_seat(exit_point: Vector3, hop_duration := 0.0) -> void:
 	if not _narrative_seat_active:
 		return
+	var from_position := global_position
 	_narrative_seat_active = false
 	if is_instance_valid(_narrative_chair):
 		_narrative_chair.finish_ride()
 		_narrative_chair.release_narrative_swivel()
 	_narrative_chair = null
-	global_position = exit_point
 	velocity = Vector3.ZERO
 	avatar.clear_narrative_pose()
+	# r5：有跳跃时长就交给 `tick_seat_hop` 逐帧走完，落地再恢复碰撞。
+	if hop_duration > 0.0 and is_inside_tree() and exit_point.is_finite():
+		_seat_hop_active = true
+		_seat_hop_from = from_position
+		_seat_hop_to = exit_point
+		_seat_hop_elapsed = 0.0
+		_seat_hop_duration = hop_duration
+		return
+	global_position = exit_point
 	collision_layer = _narrative_seat_layer
 	collision_mask = _narrative_seat_mask
+
+
+## 逐物理帧推进下椅跳跃。返回 true = 本帧位置由跳跃接管，状态机不再走移动逻辑。
+func tick_seat_hop(delta: float) -> bool:
+	if not _seat_hop_active:
+		return false
+	_seat_hop_elapsed += maxf(0.0, delta)
+	var ratio := 1.0 if _seat_hop_duration <= 0.0 else clampf(_seat_hop_elapsed / _seat_hop_duration, 0.0, 1.0)
+	var eased := ratio * ratio * (3.0 - 2.0 * ratio)
+	var point := _seat_hop_from.lerp(_seat_hop_to, eased)
+	point.y += sin(ratio * PI) * SEAT_HOP_LIFT_M
+	global_position = point
+	velocity = Vector3.ZERO
+	if ratio >= 1.0:
+		_finish_seat_hop()
+	return true
+
+
+## 中止路径专用：立刻落到终点并恢复碰撞，不留半空状态。
+func cancel_seat_hop() -> void:
+	if not _seat_hop_active:
+		return
+	_finish_seat_hop()
+
+
+func _finish_seat_hop() -> void:
+	_seat_hop_active = false
+	_seat_hop_elapsed = _seat_hop_duration
+	global_position = _seat_hop_to
+	velocity = Vector3.ZERO
+	collision_layer = _narrative_seat_layer
+	collision_mask = _narrative_seat_mask
+
+
+func is_seat_hop_active() -> bool:
+	return _seat_hop_active
 
 
 func try_start_ladder_climb(ladder: Base99TelescopicLadder3D, upward: bool) -> bool:
@@ -1425,8 +1491,9 @@ func get_weapon_move_penalty() -> float:
 
 
 func get_move_speed() -> float:
-	var base := maxf(MIN_MOVE_SPEED_MPS, SPEED - get_weapon_move_penalty() * (1.0 - character_talent("load_relief")))
-	return base * float(_character_fate.get("move_speed_multiplier", 1.0)) * (melee_combat.movement_multiplier() if melee_combat != null else 1.0)
+	var relief := clampf(character_talent("load_relief") + _ability.load_relief_bonus(), 0.0, 1.0)
+	var base := maxf(MIN_MOVE_SPEED_MPS, SPEED - get_weapon_move_penalty() * (1.0 - relief))
+	return base * float(_character_fate.get("move_speed_multiplier", 1.0)) * _ability.move_speed_multiplier() * (melee_combat.movement_multiplier() if melee_combat != null else 1.0)
 
 
 func apply_character_talent_amounts(amounts: Dictionary) -> void:
@@ -1438,6 +1505,14 @@ func apply_character_talent_amounts(amounts: Dictionary) -> void:
 	_talent_max_hp_bonus = bonus
 	current_hp = mini(max_hp, current_hp)
 	hp_changed.emit(current_hp, max_hp)
+	_apply_weapon_reload_speed()
+
+
+## 装填校准只缩短换弹动作本身，不改弹匣与备弹。
+func _apply_weapon_reload_speed() -> void:
+	if weapon == null or not is_instance_valid(weapon):
+		return
+	weapon.reload_speed_multiplier = 1.0 / (1.0 + maxf(0.0, character_talent("reload_rate")))
 
 
 func character_talent(id: String) -> float:
@@ -1733,6 +1808,9 @@ func take_damage(amount: int, _critical := false, hit_direction := Vector3.ZERO,
 	var overheat_multiplier := weapon_tree.get_overheat_penalty() if weapon_tree != null else 1.0
 	var fate_multiplier := float(_character_fate.get("damage_taken_multiplier", 1.0))
 	var hostile := not fate_health_loss and not wall_crushed and is_instance_valid(damage_source) and damage_source.has_method("get_enemy_data")
+	# 停机护体只免疫合格战斗伤害；环境、剧情与命运生命代价照常结算。
+	if hostile and _ability.is_stasis_active():
+		return
 	var repeated := hostile and _talent_clock - _talent_last_hit <= 0.9
 	if hostile:
 		var guard_bonus := character_talent("incoming_guard")
@@ -1763,9 +1841,14 @@ func take_damage(amount: int, _critical := false, hit_direction := Vector3.ZERO,
 	if not fate_health_loss:
 		_character_fate["room_hit_count"] = hit_index + 1
 	_last_damage_amount = current_hp if wall_crushed else amount if fate_health_loss else maxi(1, int(round(float(amount) * overheat_multiplier * fate_multiplier)))
+	# 储能机壳的独立临时槽先承受合格战斗伤害，再轮到命运护盾。
+	if hostile:
+		_last_damage_amount -= _ability.absorb(_last_damage_amount)
 	var absorbed := 0 if fate_health_loss or wall_crushed else mini(_last_damage_amount, int(_character_fate["shield"]))
 	_character_fate["shield"] = int(_character_fate["shield"]) - absorbed
 	_last_damage_amount -= absorbed
+	if hostile and _last_damage_amount > 0:
+		_last_damage_amount = roundi(float(_last_damage_amount) * _ability.hostile_multiplier())
 	if hostile and _character_guard_remaining > 0.0 and _last_damage_amount > 0:
 		_last_damage_amount = roundi(float(_last_damage_amount) * _character_guard_multiplier)
 	var actual_damage := mini(current_hp, _last_damage_amount)
@@ -2395,6 +2478,7 @@ func _sync_weapon_from_tree() -> void:
 			equipped_weapon_instance
 		)
 		_apply_named_damage_multipliers()
+		_apply_weapon_reload_speed()
 	_sync_equipped_weapon_instance()
 
 
@@ -3458,6 +3542,11 @@ func _on_weapon_shot_fired(projectile_count: int) -> void:
 	_fire_animation_remaining = _fire_animation_duration
 	_fire_animation_intensity = clampf(0.72 + float(projectile_count) * 0.12, 0.72, 1.35)
 	action_overlay_changed.emit(get_action_snapshot())
+	# 弹匣超频按「根攻击次数」发放，打满名额即结束，不赠送弹药。
+	if _overclock_attacks_left > 0:
+		_overclock_attacks_left -= 1
+		if _overclock_attacks_left <= 0:
+			_clear_overclock()
 
 
 func _on_melee_action_changed(snapshot: Dictionary) -> void:
@@ -4093,22 +4182,65 @@ func _init_melee_combat() -> void:
 	melee_combat.hit_resolved.connect(_on_melee_hit_resolved)
 
 
-func apply_character_ability(skill_id: String, definition: Dictionary) -> Dictionary:
+func apply_character_ability(skill_id: String, definition: Dictionary, tuning := {}) -> Dictionary:
+	var extra_duration := float(tuning.get("duration", 0.0))
 	match skill_id:
 		SpecialItemCatalog.CHARACTER_EMERGENCY_SCREEN:
-			_character_guard_remaining = float(definition.duration)
+			_character_guard_remaining = float(definition.duration) + extra_duration
 			_character_guard_multiplier = float(definition.guard_multiplier)
 			return {"success": true}
 		SpecialItemCatalog.CHARACTER_SCAN_BEACON:
 			var vision := get_node_or_null("PlayerVision3D") as PlayerVision3D
 			if vision == null:
 				return {"success": false, "reason": "vision_unavailable"}
-			return vision.apply_scan_beacon(float(definition.range_bonus), float(definition.duration))
-	return {"success": false, "reason": "unsupported_character_ability"}
+			return vision.apply_scan_beacon(float(definition.range_bonus), float(definition.duration) + extra_duration)
+		SpecialItemCatalog.CHARACTER_MAG_OVERCLOCK:
+			var attacks := int(definition.get("root_attack_count", 6)) + int(tuning.get("mastery", 0.0))
+			_overclock_remaining = float(definition.duration) + extra_duration
+			_overclock_attacks_left = maxi(1, attacks)
+			apply_damage_buff("character_mag_overclock", float(definition.get("output_bonus", 0.2)))
+			return {"success": true}
+	return _ability.apply_local(skill_id, definition, tuning, self)
+
+
+## 敌人对玩家造成有效伤害后回报；回流协议只按真实生命损失修复。
+func notify_character_damage_dealt(amount: int) -> void:
+	var repair := _ability.note_damage_dealt(amount)
+	if repair > 0:
+		heal(repair)
+
+
+func is_untargetable_for_enemies() -> bool:
+	return _ability.is_untargetable()
+
+
+## 技能给出的临时护层与保护窗口；不写存档，清场/死亡一并清除。
+func grant_character_temp_hp(amount: int, duration: float) -> void:
+	_ability.grant_temp_hp(float(amount), duration)
+
+
+func grant_character_guard(multiplier: float, duration: float) -> void:
+	_ability.grant_guard(multiplier, duration)
+
+
+func get_ability_snapshot() -> Dictionary:
+	var state := _ability.snapshot()
+	state["overclock_remaining"] = _overclock_remaining
+	state["overclock_attacks_left"] = _overclock_attacks_left
+	return state
+
+
+func _clear_overclock() -> void:
+	_overclock_remaining = 0.0
+	_overclock_attacks_left = 0
+	remove_damage_buff("character_mag_overclock")
+
 
 func clear_character_ability_states() -> void:
 	_character_guard_remaining = 0.0
 	_character_guard_multiplier = 1.0
+	_ability.clear()
+	_clear_overclock()
 	var vision := get_node_or_null("PlayerVision3D") as PlayerVision3D
 	if vision != null:
 		vision.clear_scan_beacon()

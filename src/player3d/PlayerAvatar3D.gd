@@ -55,6 +55,9 @@ const DEFAULT_CUSTOMIZATION := {
 const CHIBI_ANIME_HEAD_VARIANT := "chibi_anime"
 const BUNNY_EARS_HAT_VARIANT := "bunny_ears"
 const ELECTRONIC_MASK_VARIANT := "electronic_mask"
+## 朝向平滑速率（1/s）。常规 16；剧本步行提到 26，见 `_update_orientation`。
+const ORIENTATION_RATE := 16.0
+const NARRATIVE_ORIENTATION_RATE := 26.0
 const ELECTRONIC_MASK_SCENE: PackedScene = preload("res://assets/art/characters/player/chr_player_capsule01_3d/variants/bunny01/components/face/electronic_mask/runtime/chr_bunny01_electronic_mask_root.tscn")
 const CUSTOMIZATION_OPTIONS := {
 	"body": ["bunny_white", "cat_orange", "suit_olive", "suit_sand", "suit_cobalt", "suit_green"],
@@ -917,7 +920,11 @@ func _update_orientation(delta: float) -> void:
 	if _player == null:
 		return
 	var target_yaw := float(_player.get("aim_yaw"))
-	visual_root.rotation.y = lerp_angle(visual_root.rotation.y, target_yaw, minf(1.0, delta * 16.0))
+	# 剧本步行期间用更快的朝向速率（2026-12-10）：16/s 在 P3「说完话转身走向枪」
+	# 那一下会让角色先站半秒才起步，看起来像镜头卡住。只作用于叙事步行，
+	# 常规操作手感仍是 16/s。
+	var rate := NARRATIVE_ORIENTATION_RATE if float(_player.get("_narrative_walk_remaining")) > 0.0 else ORIENTATION_RATE
+	visual_root.rotation.y = lerp_angle(visual_root.rotation.y, target_yaw, minf(1.0, delta * rate))
 
 
 func _update_authored_motion_progress(delta: float) -> void:

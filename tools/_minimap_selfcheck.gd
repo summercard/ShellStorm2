@@ -57,6 +57,8 @@ func _initialize() -> void:
 		"玩家移动导致缩放变化"
 	)
 
+	_check_floor_isolation()
+
 	if _failures.is_empty():
 		print("MINIMAP SELFCHECK OK")
 		quit(0)
@@ -64,6 +66,51 @@ func _initialize() -> void:
 		for f in _failures:
 			printerr("FAIL: %s" % f)
 		quit(1)
+
+
+## 楼层隔离：99F 基地不得把 98F 的整层地形带进小地图。
+## 99F facility 在 y=-12（floor_index 1），98F 入口在 y=-24（floor_index 2）——
+## 层间距 12m 恰好等于旧的垂直通道容差，旧判据会把整层 98F 当成"贴着本层的通道"。
+func _check_floor_isolation() -> void:
+	var script = load("res://src/ui/DungeonMinimap3D.gd")
+	var panel: Control = script.new()
+	panel.size = REAL_SIZE
+	root.add_child(panel)
+	var records: Array[Dictionary] = [
+		_floor_room("facility", "FACILITY", Vector2(0, 0), 30, 30, 1),
+		_floor_room("floor_01_entry", "COMBAT", Vector2(40, 0), 15, 15, 2),
+		_floor_room("floor_01_hub", "COMBAT", Vector2(80, 0), 25, 25, 2),
+		_floor_room("start", "START", Vector2(0, 40), 30, 30, 0),
+	]
+	panel.configure(records, {})
+	for r in records:
+		panel.reveal_room(str(r["id"]))
+	panel.set_current_room("facility")
+	var snap: Dictionary = panel.get_snapshot()
+	_expect(str(snap.get("floor_isolation", "")) == "floor_index", "主塔数据没有按楼层索引隔离")
+	var ids: Array = panel.get_current_floor_room_ids()
+	_expect(
+		not ids.has("floor_01_entry") and not ids.has("floor_01_hub"),
+		"99F 基地的当前层混入了 98F 房间：%s" % str(ids)
+	)
+	_expect(
+		panel.get_room_screen_rect("floor_01_entry") == Rect2(),
+		"98F 房间仍能取到屏幕矩形"
+	)
+	_expect(panel.get_floor_label() == "99F", "99F 基地楼层标签错误：%s" % panel.get_floor_label())
+	panel.queue_free()
+
+
+func _floor_room(
+	id: String, type_id: String, center: Vector2, w: float, h: float, floor_index: int
+) -> Dictionary:
+	var record := _room(id, type_id, center, w, h, [], {})
+	record["position"] = Vector3(center.x, -12.0 * float(floor_index), center.y)
+	record["floor_index"] = floor_index
+	# 与 `Dungeon3D._record(...)` 的真实写法一致：塔楼把 -floor_index 写进 vertical_level。
+	# 少了这个字段，负向用例会"假通过"——旧判据正是靠它把邻层整层放进本层。
+	record["vertical_level"] = -floor_index
+	return record
 
 
 func _expect(condition: bool, message: String) -> void:

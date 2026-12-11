@@ -115,6 +115,10 @@ const FLOOR_HEIGHT := TOWER_GEOMETRY.FLOOR_HEIGHT_M
 const ROOFTOP_LOGOUT_SPAWN := Vector3(-17.5, 0.05, 2.5)
 const FACILITY_LOGOUT_SPAWN := Vector3(0.0, -FLOOR_HEIGHT + 0.05, 5.0)
 
+## r5：新开场路线前方（98F 四房 + 97F 手作附楼）实际用到的怪种。
+## 只用于表现层预热与缓存确认，不参与编成、不改刷新时机。
+const NARRATIVE_FRONTIER_KINDS: Array[String] = ["melee_chaser", "crt_lasher"]
+
 ## —— 新游戏开场位置（2026-09-20 主人要求）——
 ## 全新存档的第一次进场不再落 100F 天台，而是直接落进 **98F 区块00 最里面的房间**：
 ## 摆位源房间 `master_office`（主人的办公室），运行时房间 id 沿用原 98F 规划键
@@ -390,6 +394,15 @@ var _expedition_entry_gate_edges: Dictionary = {}
 ## 用成员态而不是每次查 `_floor_plan_snapshots`：`_door_policy_for_edge()` 是逐边
 ## 热路径，且建门时 plan 不一定已就位。
 var _flow_rules_active := false
+## r5：新档开场主场景第一帧之前的黑幕；随后移交给 `MainStoryPrologue3D`。
+var _opening_veil: ScreenVeil = null
+## r5：98F/97F 怪物表现层是否已预热过（一局只做一次）。
+var _narrative_cast_prewarm_started := false
+## 启动页是否还在覆盖「主场景首帧编译」（见 `hold_gameplay_for_startup_screen()`）。
+## 期间不许发 `gameplay_started`：那会让 P1 在 logo 底下空播，玩家错过 CG 开头。
+var _startup_gate_held := false
+var _startup_world_ready := false
+var _startup_prewarm_progress := 0.0
 
 ## 关卡计划声明的门策略（`door_policy` 段）。非空 ⇒ 本关**所有边**都按它开门。
 ##
@@ -654,6 +667,14 @@ func _setup_main_story_host() -> void:
 			_facility_art_layout.add_child(_main_story_pedestal)
 			_main_story_pedestal.call("setup", self)
 	_main_story_controller.setup(self, _main_story_run_profile() == "boss_test")
+	# r5：把第一帧之前建好的开场黑幕交给剧情控制器（同一个 `ScreenVeil` 实例）。
+	if is_instance_valid(_opening_veil) and _main_story_controller.has_method("adopt_opening_veil"):
+		var handover := _opening_veil
+		_opening_veil = null
+		if not bool(_main_story_controller.call("adopt_opening_veil", handover)):
+			# 剧情侧没接手（例如 boss_test 档）：幕归塔楼，直接撤掉，不能留黑屏。
+			if is_instance_valid(handover):
+				handover.queue_free()
 	_main_story_controller.set_process(false)
 	_main_story_host_ready = true
 
@@ -1459,11 +1480,21 @@ func _ready() -> void:
 			_remove_tower_base_art(base_art)
 		else:
 			base_art.visible = false
+	# r5：新档开场的第一帧之前就得有黑幕。
+	# 启动页切场景时旧场景立刻释放，而本场景 `_ready` 后面还有 `await`，
+	# 等到剧情控制器 `setup()` 再建幕就晚了一帧 —— 那一帧露出来的正是
+	# 「logo 之后闪一下场景再进 CG」。所以这里在第一个可能的 await 之前建好。
+	if _should_open_new_game_in_master_office():
+		_raise_opening_veil()
 	if _expedition_loading_active:
 		await get_tree().process_frame
 	await super._ready()
 	if _expedition_bootstrap_failed:
-		_fail_expedition_bootstrap("远征规划无效，拒绝启动")
+		_fail_expedition_bootstrap(
+			_expedition_bootstrap_failure_reason
+			if not _expedition_bootstrap_failure_reason.is_empty()
+			else "远征规划无效，拒绝启动"
+		)
 		return
 	_report_expedition_loading(0.75, "远征资源与规划已完成")
 	# Only decide once, before entering the base can change tutorial/checkpoint state.
@@ -1540,6 +1571,10 @@ func _ready() -> void:
 			starts_on_rooftop = true
 		elif new_game_opening and _place_player_at_new_game_opening():
 			starts_on_rooftop = false
+		elif new_game_opening:
+			# 开场落位失败（美术层缺椅子/落脚点）：P1 永远不会起播，黑幕必须撤掉。
+			_drop_opening_veil()
+			starts_on_rooftop = false
 		elif starts_on_rooftop:
 			player.global_position = ROOFTOP_LOGOUT_SPAWN
 		else:
@@ -1573,6 +1608,7 @@ func _ready() -> void:
 	# 救援演出排在装配末尾：它会把玩家按回归航点并锁输入，必须等出生点/房间事务
 	# 都已经落定，否则会被后面的 `_on_room_entered` 之类的复位顶掉。
 	_install_base_rescue()
+	_startup_world_ready = true
 	_defer_gameplay_started()
 	_announce_floor_arrival(_current_floor_number())
 	var first_entry := _room_by_id.get("floor_01_entry") as DungeonRoom3D
@@ -1609,10 +1645,17 @@ func _complete_expedition_loading(failed: bool, status: String) -> void:
 	super(failed, status)
 
 
+## 最近一次装配失败的真因（`_mark_expedition_bootstrap_failed` 写入）。
+## 过去 `_ready` 里发现失败只报固定串「远征规划无效，拒绝启动」，真因只进输出面板 ——
+## 实机截图看不出是缺资源、规划校验还是楼层提交，排查要回头翻日志。落一份给 UI 用。
+var _expedition_bootstrap_failure_reason := ""
+
+
 func _mark_expedition_bootstrap_failed(reason: String) -> void:
 	if _expedition_bootstrap_failed:
 		return
 	_expedition_bootstrap_failed = true
+	_expedition_bootstrap_failure_reason = reason
 	push_warning("[TowerDescent3D] 远征启动失败: %s" % reason)
 
 
@@ -1934,18 +1977,113 @@ func _should_open_new_game_in_master_office() -> bool:
 	)
 
 
+## r5：主场景第一帧之前的开场黑幕。
+##
+## 只在新档开场分支创建；旧档、远征、测试、死亡返城都不建 —— 他们的第一帧
+## 本来就该直接看到场景。所有权随后交给剧情控制器的 `adopt_opening_veil()`，
+## 由 P1 时间轴淡出并释放。组件是 `ScreenVeil`（与剧情侧同一个类型），
+## 不自己拼 CanvasLayer + ColorRect、也不靠节点名跨节点查找。
+func _raise_opening_veil() -> void:
+	if DisplayServer.get_name() == "headless" or Engine.is_editor_hint():
+		return
+	if is_instance_valid(_opening_veil):
+		return
+	_opening_veil = ScreenVeil.raise(self)
+
+
+## 黑幕永远等不到 P1 时的兜底。玩家绝不能被留在全黑画面上。
+func _drop_opening_veil() -> void:
+	if not is_instance_valid(_opening_veil):
+		return
+	_opening_veil.queue_free()
+	_opening_veil = null
+	if is_instance_valid(_main_story_controller) and _main_story_controller.has_method("drop_opening_veil"):
+		_main_story_controller.call("drop_opening_veil")
+
+
+## The opening's encounter visuals use the same formal resource/first-draw pipeline as expedition.
+func _narrative_frontier_resource_plan() -> Dictionary:
+	var routes := {}
+	for kind in NARRATIVE_FRONTIER_KINDS:
+		_add_enemy_and_recruits_resource_routes(routes, {}, kind)
+	return routes
+
+
+func startup_prewarm_progress() -> float:
+	return _startup_prewarm_progress
+
+
+func prepare_startup_assets() -> void:
+	if not is_new_game_opening_run() or test_mode or not is_instance_valid(_main_story_controller):
+		_startup_prewarm_progress = 1.0
+		return
+	while is_startup_gameplay_held():
+		var movie_progress := _main_story_controller.opening_movie_preload_progress()
+		_startup_prewarm_progress = movie_progress * 0.25
+		if movie_progress >= 1.0:
+			break
+		await get_tree().process_frame
+	if not is_startup_gameplay_held():
+		return
+	var routes := _narrative_frontier_resource_plan()
+	var entries: Array[Dictionary] = []
+	for path: String in routes:
+		var scene := await _load_narrative_frontier_resource(path)
+		if not is_startup_gameplay_held():
+			return
+		entries.append({"path": path, "kinds": routes[path], "state": "loaded" if scene != null else "failed"})
+		_startup_prewarm_progress = 0.25 + 0.35 * float(entries.size()) / float(routes.size())
+	var view_size := Vector2i(320, 180)
+	var normal := await EnemyWarmup.warm_normal_first_draw(self, view_size, EnemyWarmup.normal_first_draw_plan(routes), _loading_scene_resources)
+	_startup_prewarm_progress = 0.80
+	if not is_startup_gameplay_held():
+		return
+	var crt := await EnemyWarmup.warm_crt_first_draw(self, view_size, {"entries": entries}, _loading_scene_resources)
+	for report: Dictionary in [normal, crt]:
+		if report["applicable"] and not report["completed"]:
+			push_warning("[TowerDescent3D] 开场怪物首绘未全部完成，保留首用路径：%s %s" % [report["reason"], report["failures"]])
+	_narrative_cast_prewarm_started = true
+	_startup_prewarm_progress = 1.0
+
+
+func _load_narrative_frontier_resource(path: String) -> PackedScene:
+	var scene := ResourceLoader.get_cached_ref(path) as PackedScene
+	if scene == null:
+		scene = await _load_bootstrap_resource(path, "PackedScene", false) as PackedScene
+	if scene == null:
+		push_warning("[TowerDescent3D] 开场预热资源未就绪：%s" % path)
+	elif not _loading_scene_resources.has(scene):
+		_loading_scene_resources.append(scene)
+	return scene
+
+
+## Compatibility for tower entries that bypass the cold-start page (no render work at the door).
+func prewarm_narrative_frontier() -> void:
+	if _narrative_cast_prewarm_started or test_mode or DisplayServer.get_name() == "headless" or Engine.is_editor_hint():
+		return
+	_narrative_cast_prewarm_started = true
+	for path: String in _narrative_frontier_resource_plan():
+		await _load_narrative_frontier_resource(path)
+
+
 ## 先放到正式阁楼落脚点；P1 的第一拍通过同一个控制器完成碰撞安全的落座。
 func _place_player_at_new_game_opening() -> bool:
 	var facility := _room_by_id.get("facility") as DungeonRoom3D
 	if facility == null or not is_instance_valid(_main_story_controller):
+		# 开场本身演不出来 ⇒ 黑幕不能再留着，否则玩家进场即全黑。
+		_drop_opening_veil()
 		return false
 	set_meta("new_game_opening_run", true)
 	var point: Variant = _new_game_opening_seat_point()
+	if not (point is Vector3):
+		# 美术层缺椅子/落脚点时 P1 不会起播，同样撤幕。
+		_drop_opening_veil()
 	player.global_position = point as Vector3 if point is Vector3 else FACILITY_LOGOUT_SPAWN
 	player.velocity = Vector3.ZERO
 	_current_room_id = ""
 	_on_room_entered(facility)
 	_clear_new_game_opening_loadout()
+	_main_story_controller.preload_opening_movie()
 	return true
 
 
@@ -1960,6 +2098,7 @@ func complete_new_game_opening() -> void:
 	BaseManager.mark_tutorial_completed()
 	if not _runtime_persistence_active:
 		_activate_runtime_persistence()
+	# Cold startup has already finished its visual warmup; do not start it during gameplay.
 
 
 ## 本次进场是否走了「全新档开场」分支。开场剧情（`nar_main_000_mask_wake`）只在
@@ -4481,6 +4620,10 @@ func _append_plan_room_record(plan: Dictionary, spec: Dictionary, parent_id: Str
 		# 初始灯亮：只在房表声明了才落字段，未声明的房间一个字段都不多。
 		if bool(spec.get("authored_room_light_on", false)):
 			record["authored_room_light_on"] = true
+		# 整房无顶灯（98F 第四间门厅，业主 2026-12-10）：只在房表声明了才落字段。
+		# 漏了这一句就是「设计源写了却被静默丢弃」—— 门厅会照旧吊一盏顶灯并带开关。
+		if bool(spec.get("authored_room_light_removed", false)):
+			record["authored_room_light_removed"] = true
 		record["authored_layout_instances"] = (
 			spec.get("authored_layout_instances", []) as Array
 		).duplicate(true)
@@ -4901,9 +5044,10 @@ func _open_bound_simple_room_edge_door(
 	door: RoomDoor3D,
 	owner_room_id: String,
 	target_room_id: String,
-	edge: String
+	edge: String,
+	opening_seconds := 0.0
 ) -> bool:
-	if door == null or owner_room_id.is_empty() or target_room_id.is_empty():
+	if not is_instance_valid(door) or owner_room_id.is_empty() or target_room_id.is_empty():
 		return false
 	# 「不可开启」先于一切：不写 edge、不流送、不开门，只回一句拒绝理由。
 	# 放在 `_open_edges` 之前是必须的 —— 否则门没开、路线却被标成已开，
@@ -4916,12 +5060,24 @@ func _open_bound_simple_room_edge_door(
 		# 返回 true = 这次交互**被处理了**（有明确反馈），不是"玩家按错键"。
 		# 返回 false 会让上层（圆点/输入）当成没命中，玩家反而得不到任何回应。
 		return true
-	# start|facility是永久结构，门交互不得读写它；其他路线继续按各自流程。
-	if edge != _edge_key("start", "facility") and not bool(_open_edges.get(edge, false)):
+	if _simple_transit_component_for(door) == null:
+		return false
+	# start|facility 是永久结构；其它边先完成流送，再由当前实体门播放开启。
+	var opening_edge := edge != _edge_key("start", "facility") and not bool(_open_edges.get(edge, false))
+	if opening_edge:
 		_open_edges[edge] = true
 		minimap.set_edge_open(owner_room_id, target_room_id, true)
 		_update_room_streaming(owner_room_id)
-	if not _request_simple_transit_door_open(door):
+	if opening_seconds > 0.0:
+		door.set_narrative_open_duration(opening_seconds)
+	var opened := _request_simple_transit_door_open(door)
+	if opening_seconds > 0.0:
+		door.set_narrative_open_duration(0.0)
+	if not opened:
+		if opening_edge:
+			_open_edges[edge] = false
+			minimap.set_edge_open(owner_room_id, target_room_id, false)
+			_update_room_streaming(owner_room_id)
 		return false
 	# 水平边的两端门是同一条门洞上的两块门板（实测两端门世界坐标完全重合，
 	# 间距 0.0）。只放行玩家面前这一块会留下另一块继续挡路、表现为「门开了
@@ -7640,6 +7796,11 @@ func perform_interaction(
 	if interacting_player == null or interacting_player != player or _completed:
 		return false
 	var mode := str(candidate.get("mode", "room_door"))
+	# r5 P4.1：新开场走到东门按 E 时，门不由 `_try_open_room_door` 立刻弹开，
+	# 而是交给开场段的开门演出（门灯亮 → 1.0s 抬升 → 归还输入）。
+	# 只有在 P4 已完成、P4.1/P5 未完成、门就在门前框内时才接管；其余路径原样走旧逻辑。
+	if _try_stage_opening_east_door(candidate.get("door") as RoomDoor3D):
+		return true
 	match mode:
 		"configured_expedition_retreat":
 			# 独立副本没有 99F 基地房，退出战局必须另走“清空物品 + 回基地场景”，
@@ -7675,6 +7836,36 @@ func perform_interaction(
 				candidate.get("stair_candidate", {}) as Dictionary
 			)
 	return super(interacting_player, candidate)
+
+
+## P4.1 只拥有时序。提交仍走普通交通边，98F 到达门和 FloorBundle 仍由楼梯到达处理。
+func open_narrative_east_transit(door: RoomDoor3D, duration: float) -> bool:
+	var facility := _room_by_id.get("facility") as DungeonRoom3D
+	if not is_instance_valid(facility) or _current_room_id != facility.room_id or not is_instance_valid(door):
+		return false
+	if facility.get_door_node("east") != door or not door.is_openable():
+		return false
+	var target_id := door.target_room_id
+	var edge := _edge_key(facility.room_id, target_id)
+	if not is_instance_valid(_corridor_by_edge.get(edge)):
+		return false
+	return _open_bound_simple_room_edge_door(door, facility.room_id, target_id, edge, maxf(0.05, duration))
+
+
+## r5：把"在新开场东门按 E"转成 P4.1 开门段。返回 true = 已被本段接管。
+func _try_stage_opening_east_door(door: RoomDoor3D) -> bool:
+	if door == null or not is_instance_valid(door) or _completed or is_expedition():
+		return false
+	if not is_instance_valid(_main_story_controller):
+		return false
+	var facility := _room_by_id.get("facility") as DungeonRoom3D
+	if facility == null or not is_instance_valid(facility):
+		return false
+	if facility.get_door_node("east") != door:
+		return false
+	if not _main_story_controller.has_method("begin_east_door_open"):
+		return false
+	return bool(_main_story_controller.call("begin_east_door_open"))
 
 
 ## The authored 97F terminus is an interaction anchor, not a traversable edge.
@@ -8741,6 +8932,7 @@ func _instantiate_dynamic_room(record: Dictionary) -> void:
 		# 入口安全房中央五件固定易碎陈设：与上一条同一口径，记录里没有这个键 ⇒ true。
 		"fixed_lobby_clutter_enabled": bool(record.get("fixed_lobby_clutter_enabled", true)),
 		"authored_room_light_on": bool(record.get("authored_room_light_on", false)),
+		"authored_room_light_removed": bool(record.get("authored_room_light_removed", false)),
 		"room_ceiling_light_only": room_ceiling_light_only,
 		"require_entry_reachable_spawn": require_entry_reachable_spawns and (record.get("encounter", {}) as Dictionary).get("spawn_mode", "") == "preplaced" and str(record.get("type", "")) != "BOSS",
 		"authored_layout_instances": record.get("authored_layout_instances", []),
@@ -9557,7 +9749,7 @@ func is_opening_movie_active() -> bool:
 ## Dungeon3D 的统一输入锁裁决查询。主页面/开场影片展示期间，真实玩家的
 ## 移动、瞄准、开火等全部输入必须保持锁定；过渡完成后由覆盖层关闭并自动解除。
 func is_main_entry_input_locked() -> bool:
-	return (
+	return _startup_gate_held or (
 		_main_entry_screen != null
 		and is_instance_valid(_main_entry_screen)
 		and _main_entry_screen.has_method("is_camera_override_active")
@@ -9593,8 +9785,49 @@ func _defer_gameplay_started() -> void:
 		):
 			_main_entry_screen.connect("transition_finished", _on_entry_transition_finished)
 		return
+	# 启动页还在盖着：等它撤页时通过 `release_gameplay_after_startup_screen()` 放行。
+	# 这一步把「主场景首帧的着色器编译」藏在标题动画后面，玩家不会看到黑屏等待；
+	# 但**必须先扣住玩法**，否则 P1 在 logo 底下就开播了，撤页时 CG 已经播过一秒。
+	if _startup_gate_held:
+		return
 	# test_mode / headless / 非冷启动：没有开场页，玩法从本帧末起就正式开始。
 	call_deferred("_emit_gameplay_started")
+
+
+## 启动页在覆盖首帧编译期间扣住玩法开始。由 `StartupLoadingScreen` 显式调用。
+##
+## 为什么需要这条契约：`add_child(主场景)` 之后主场景会立刻 `_ready`，
+## 而 `gameplay_started` 是 `call_deferred` —— 它会在**首帧渲染那一帧的末尾**发出。
+## 首帧正是一次几百毫秒到数秒的着色器编译，于是 P1 会在加载页还盖着的时候起播，
+## 等加载页淡出，CG 已经过去一段了。扣住它，撤页后才从 0 秒开始。
+func hold_gameplay_for_startup_screen(screen: Node) -> void:
+	_startup_gate_held = true
+	# No wall-clock watchdog may start P1 under a valid loading overlay.
+	screen.tree_exiting.connect(release_gameplay_after_startup_screen, CONNECT_ONE_SHOT)
+
+
+func is_startup_gameplay_held() -> bool:
+	return _startup_gate_held
+
+
+func is_startup_world_ready() -> bool:
+	return _startup_world_ready
+
+
+## 启动页撤页时放行。重复调用安全（已经发过就只清标志）。
+func release_gameplay_after_startup_screen() -> void:
+	if not _startup_gate_held:
+		return
+	_startup_gate_held = false
+	if not is_inside_tree() or not _startup_world_ready or _main_story_gameplay_started:
+		return
+	# ⚠ 旧档会装开场页（主页菜单 / 全屏影片），它的 `transition_finished` 才是
+	# 正确的开播时机 —— 那条路径由 `_defer_gameplay_started()` 连好的信号负责。
+	# 这里抢先 `_emit_gameplay_started()` 会让剧情在开场页还没交回相机与输入时
+	# 就拿到输入锁，随后被开场页的收尾还原成"可操控"（见该函数的注释）。
+	if _main_entry_screen != null and is_instance_valid(_main_entry_screen):
+		return
+	_emit_gameplay_started()
 
 
 func _on_entry_transition_finished() -> void:
@@ -9603,6 +9836,10 @@ func _on_entry_transition_finished() -> void:
 
 
 func _emit_gameplay_started() -> void:
+	if _main_story_gameplay_started:
+		return
+	if is_instance_valid(_main_story_controller):
+		_main_story_controller.arm_opening_veil_guard()
 	_main_story_gameplay_started = true
 	_sync_main_story_processing()
 	gameplay_started.emit(str(_current_room_id))

@@ -91,6 +91,17 @@ func is_special_skill_unlocked(skill_id: String) -> bool:
 	var loaded := _read_authoritative_profile()
 	return loaded.ok and TALENTS.has_unlocked_special_skill(loaded.profile, _catalog, skill_id)
 
+## 汇总一项角色技能已购买的额度、效能与机制选择。只读权威档案，不写任何端口。
+func get_skill_tuning(skill_id: String) -> Dictionary:
+	var result := {"uses": 0, "duration": 0.0, "mastery": 0.0, "evolution": ""}
+	if not is_runtime_enabled() or not VALUE.is_id(skill_id):
+		return result
+	var loaded := _read_authoritative_profile()
+	if not loaded.ok:
+		return result
+	var profile: Dictionary = loaded.profile
+	return TALENTS.skill_tuning(profile, _catalog, skill_id)
+
 ## Only proposes a candidate for the existing settlement owner; never calls a write port.
 func plan_progression_for_settlement(outcome: String, transaction_id: String) -> Dictionary:
 	if not is_runtime_enabled():
@@ -173,6 +184,8 @@ func request_talent_unlock(talent_id: String, expected_rank: int, expected_progr
 	var before := _catalog.get_curve_state(int(profile.total_xp))
 	var talent := _catalog.get_talent(talent_id)
 	var code := TALENTS.unlock_code(profile, talent, int(before.earned_points) - TALENTS.points_spent(profile))
+	if code.is_empty() and _exclusive_conflict(profile, talent):
+		return _failure("exclusive_conflict")
 	if not code.is_empty():
 		return _failure(code)
 	if not _commit_talent.is_valid():
@@ -202,6 +215,19 @@ func request_talent_unlock(talent_id: String, expected_rank: int, expected_progr
 		progression_committed.emit(_event(request_id, "talent_unlock", before, snapshot, 0, talent_id))
 	return {"ok": true, "duplicate": duplicate, "transaction_id": request_id, "snapshot": snapshot}
 
+## 同一技能的两种机制进化只能选一个；已付费的那一项不会因再次请求被回退。
+func _exclusive_conflict(profile: Dictionary, talent: Dictionary) -> bool:
+	var group := str(talent.get("exclusive_group", ""))
+	if group.is_empty():
+		return false
+	for other_id: String in profile.allocations:
+		if other_id == str(talent.get("id", "")):
+			continue
+		var other := _catalog.get_talent(other_id)
+		if not other.is_empty() and str(other.get("exclusive_group", "")) == group:
+			return true
+	return false
+
 func _read_authoritative_profile() -> Dictionary:
 	if _catalog == null or not _read_profile.is_valid():
 		return _failure("profile_port_missing")
@@ -224,6 +250,8 @@ func _view(profile: Dictionary) -> Dictionary:
 	var nodes: Array[Dictionary] = []
 	for talent: Dictionary in _catalog.get_talents():
 		var reason := TALENTS.unlock_code(profile, talent, snapshot.available_points)
+		if reason.is_empty() and _exclusive_conflict(profile, talent):
+			reason = "exclusive_conflict"
 		if reason.is_empty() and not snapshot.can_allocate:
 			reason = "not_allowed"
 		talent["rank"] = TALENTS.rank_for(profile, talent.id)

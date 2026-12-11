@@ -8,8 +8,11 @@
 size = Vector3(3.17, 5.6, 2.995)
 
 [node name="RoomTypeComponentServerRack" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-BOSS-SERVER_RACK"
-metadata/asset_version = "v011"
+metadata/asset_version = "atlas4_v001"
+metadata/previous_glb_sha256 = "9a89e3cc5400090d22aae516ce806274de9807aa4aed7df84ebbd5337e0eaf51"
+metadata/glb_sha256 = "abef2f1d26484be8dbfc892b98dd8940a77a1b794f76a2b98e81a5aa31025694"
 metadata/room_type = "BOSS_ROOM"
 metadata/component_slug = "server_rack"
 metadata/display_name_zh = "服务器机柜 3.17×3.00×5.60m"

@@ -1,3 +1,249 @@
+### 2026-12-11 · 主线开场 r7
+
+- `NARRATIVE-TRIGGER / WORLD-ENTRY / WORLD-PLAN / PERFORMANCE-RUNTIME`，工程 `0.1.0`、基线 `62b88c52` 加本机既有改动。[开场主设计 r7](../design/主线开场重制_99F至98F.md)。启动页继续持有玩法门禁：后台资源到 70%，装配和两帧首绘到 80%，影片/面罩、固定遭遇资源及普通怪/CRT 首绘占最后 20%；完成后读条满、撤页再放行。实际怪物、编成、存档格式不变。P1 按 Esc 后长按空格 1 秒只跳影片，保留正式下椅、还控和一次完成记录。
+- P02 保留紫灯和踏步导光，远征情报台蓝光不亮；P03 第 7 句同拍只移交灯光，原供电和墙开关生效。P4.1 不再直开门板，改用塔楼普通交通边：先启用走廊墙、地板和碰撞，再执行同样的抬门演出，不先开 98F 到达门。
+- Godot 4.6.3、独立 `APPDATA`/`LOCALAPPDATA`：启动/影片专项无头、Forward+ 均退出 0，真实渲染复验读条单调、100% 才撤、期间锁控、实际影片帧、Esc 不暂停及短按不跳/长按跳后正常完成。主线无头初验 193/193，Forward+ 最终复验 215/215（含输入实走首次跨东门）；实际 P5 揭露并迈步完成。验证登记 349 场景、关卡解耦和运行资产命名通过。未发现非预期脚本/引擎错误；存在既有资源 UID 回退警告。文档检查仍有开工前既有 7 条断链。未跑全量套件、低配冷缓存对比或人工整线通关，不提升模块总状态。
+
+### 2026-12-12 · 远征01走廊墙 C/D 装甲化
+
+- `ASSET-PIPELINE / WORLD-PLAN`：`ENV-EXPEDITION-L01-CORRIDOR-WALL_5M_C` / `-5M_D` 由色盘平板墙（一条横梁 ＋ 一条短发光条）原位换成装甲 PBR 盒体，与塔楼实墙、L 转角、走廊 A 墙同一套 `tex_env_tower_wall_armor_{albedo,normal,orm}.png`（640×1536，外链，不内嵌）。三角面 72→12、60→12。
+- 稳定路径不变：GLB、Prefab、AssetID、`0.526 × 11.9 × 5.0m` 包络、底面中心原点与自持碰撞盒全部保留；房间摆位与门墙未动。两款 `.import` 的 `import_script/path` 由共用色盘后处理改为空，改为读取外链 PBR，与走廊 A 墙一致。Prefab 与 `runtime_manifest.json` 版本 `v012 → v013`，制作源改指 `art_source/environments/tower_zones/expedition/source/l_corridor_wall_pbr/v001/`。
+- 验收：三款走廊墙（A/C/D）无头复开均为 1 网格 / 12 三角面 / 碰撞盒正确 / 三通道外链贴图，`CD_WALL_QA PASS`；`room_01`、`room_08` 实拍可见装甲板缝与印字；场景账本补 `v0.1.114`。
+- 已知既有欠账（非本轮引入）：`verify_expedition_room_type_component_replay` 仍硬性要求所有表面绑定公共色盘，因此 PBR 组件一律报「色盘路径错误」（当前 59 件，含上一轮 atlas4 家具与 A/C/D 墙）；`verify_common_wall_door_components_v004` 的 3 条旧包络阈值告警同样在改动前已存在。
+
+### 2026-12-12 · 远征01家具 03/04 组顶面改用 D_detail 素面板
+
+- ASSET-PIPELINE · 业主裁定：03（安全房 7 件）与 04（A_rack 11 件）两组机柜的顶面不要用侧面贴图，改用 D_detail 面板 36 上半右块（带四角螺栓的方形素面板，绝对像素 163,3–318,216，uv 0.1592,0.7891,0.3105,0.9971）。查实原顶面贴的是 A_rack 面板 5，而面板 5 的画面是机柜托盘（蓝色服务器灯），所以机柜顶面看起来像一排机箱。
+- 顶面面板在 D_detail 图集，与这些件的 A_rack / B_console 材质不同图集（同一 uv 坐标在 A_rack 里是机柜托盘）。解法是给网格加第二个材质槽专贴顶面：图元 0 用本件图集、图元 1 用 D_detail。安全房贴图集原本只有 rack / console 两张，已补入 detail 三张（与远征那套逐字节相同）。
+- 共 31 个顶面改贴；AssetID、Prefab 与 GLB 稳定路径、包络与碰撞不变。验收：UV 断言 3,410 个三角面全部落在各自图集指定面板或实测子矩形内；`FURNITURE_IN_GAME instances=604 slugs=49 tris=132246 failures=0`；`FURNITURE_REBUILD checked=57 tris=9944 failures=0`；命名与解耦门禁通过；文档契约 7 条断链与改前逐条相同。见[开发记录](2026-12-12_exp01_furniture_rebuild.md)。
+
+### 2026-12-12 · 远征01家具游戏内加载验证 + office_room 货架漏改补齐
+
+- ASSET-PIPELINE · 新增 `tests/verification/verify_exp01_furniture_in_game.gd`：真实加载全部房间布局与安全房预制体，遍历实例化后的场景树读 Godot 实际建出的网格，核对图集材质绑定与三角面数，并断言布局不再引用已移除资产。此前验收只证明文件在磁盘上。
+- 首跑 `instances=604 slugs=48 failures=9`，9 条全指向 `shelving`（加载出 22 面）。查实该 slug 在工程里有两份：db_room（4.1×3.2×0.88，第三轮已重建 276 面）与 office_room（1.8×2.68×0.6，**仍是第二轮压成的 22 面方块**）。第二轮按 slug 覆盖时只改了 db_room 那份。已从 git HEAD 取出 office_room 原模型（564 面）单独重建：2 根立柱、5 层层板、2 个箱子、顶部装置与侧格栅全部保留。
+- 修正深色金属矩形跨图集：A_rack / C_box 原共用 B_console 面板 29 的矩形，改为各图集内实测深色块（A_rack 面板 46 / C_box 面板 69 / D_detail 面板 22）。
+- 验收：`FURNITURE_IN_GAME instances=604 slugs=49 tris=132246 failures=0`；`FURNITURE_REBUILD checked=57 tris=9944 failures=0`；UV 断言 3,472 个三角面零越界；命名与解耦门禁通过；文档契约 7 条断链与改前逐条相同。见[开发记录](2026-12-12_exp01_furniture_rebuild.md)。
+
+### 2026-12-12 · 远征01家具屏幕 UV 归位 + 推车深色金属 + 推车资产合并
+
+- ASSET-PIPELINE · 显示器屏幕改为外壳面上的一个矩形区域（按原模型自发光几何实测：`access_console_b` 朝 ±X、y 0.08–0.42 / z 1.73–2.13；`access_console_a` 朝 ±Y、x −0.175–0.175 / z 1.487–1.65；`upper_console` 朝 ±X、y −0.349–0.349 / z 1.787–2.213），面拆成四块边框 + 中间屏幕，边框用同图集素面板。
+- 抓到两处自身错误：① `console()` 把整个外壳正面标成屏幕（屏幕比外壳小得多，整面贴变成巨屏）；② 屏幕边框用了 A_rack 面板 5 而控制台是 B_console 图集，跨图集采样渲染成机柜门。改为按图集查素面板。
+- 推车栏杆（12 条）、立柱（4 根）、盘子底、层板底改贴深色金属。首版用 B_console 面板 37 顶部亮度 24 的带，渲染近乎全黑、推车糊成剪影；改按「亮度 42–62 且 std ≤ 6」筛选，选中面板 44 左侧 180×44 px 块（亮度 46、std 1.4），`DARK_METAL['B_console'] = (0.0127, 0.0059, 0.1885, 0.0488)`。
+- `service_cart_b` 经逐部件验证为 `service_cart_a` 绕 Z 轴转 90°（41 个部件旋转后全部匹配，仅顺序不同）。按业主裁定「删掉的那台用另一台替换」，6 个布局的 11 个 b 实例改为引用 a 并把节点变换预乘 Rz(+90)；布局里烘焙的 `asset_id` / `component_slug` / `bounds_size_m` 同步为 a 的值。
+- 验收：56 件 9,380 三角面；UV 断言 2,908 个三角面全部落在各自图集指定面板或实测子矩形内，零越界、零跨图集；`FURNITURE_REBUILD_QA PASS` 56/56；命名与解耦门禁通过；文档契约 7 条断链与改前逐条相同。见[开发记录](2026-12-12_exp01_furniture_rebuild.md)。
+
+### 2026-12-12 · 远征01家具保轮廓去细节 + 吊线缆移除
+
+- ASSET-PIPELINE · 业主逐条裁定：推车/货架/植物压成单块 box 属「结构脱离太过头」，改为保留全部实测大结构、只去薄板/闩锁/按钮/脚轮支架。`service_cart_a/_b` 由 1 个 box 回到 33 个（三层层板、围栏、立柱、抽屉块、轮子），`shelf`/`shelving` 回到 10/23 个 box，`island_cart`/`service_cart` 回到 13/14 个。轮子保留——9cm 轮子去掉后推车就看不出是推车。56 件 9,308 三角面。
+- 显示器面改贴本图集 B_console 面板 29 的真实屏幕。修掉两处错：① 第一版指向 D_detail 面板 23（另一套图集，UV 会采错贴图）；② 第二版把面板内偏移当全图坐标，采样落到屏幕下方深色区、渲染发黑。最终按像素反算 `MONITOR_SCREEN_B = (0.2256, 0.6885, 0.2910, 0.7402)`。
+- `crate` 由 C_box 面板 58（深色 X 加强筋钢箱）改面板 63（黄色带双扣箱）。植物保留原几何、叶片放大 1.25 倍（叶片是倾斜薄片，轴对齐 box 会把莲座变成扁十字），盆体贴面板 8、叶片贴面板 16。
+- 管道类 9 件保留原模型，圆截面直管重建为 6 边。`coolant` / `vertical_service` / `half_partition` / `bridge_service_transom` 未转换：其 12 边截面是带倒角的方管而非圆，正则度检查排除——业主要的是圆改 6 角，不是把方管变圆。
+- `hanging_cable_a..e` 五根从游戏内移除：6 个房间布局的 22 个实例节点与 ext_resource、2 份运行清单各 5 条、2 份目录索引各 5 条、房间运行清单 2 条。GLB 与 prefab 文件留在磁盘（仍在 git、布局不再引用），保留可逆。
+- 验收：落地零漂移；`planter` / `service_cart_a` / `service_cart_b` / `shelving` 占地收窄 4–6cm，prefab `bounds_size_m` 与碰撞盒同步下调；UV 断言 box 路径 2,836 个三角面全部落在各自图集指定面板内；`FURNITURE_REBUILD_QA PASS` 56/56；命名与解耦门禁通过；文档契约 7 条断链与改前逐条相同。见[开发记录](2026-12-12_exp01_furniture_rebuild.md)。
+
+### 2026-12-12 · 远征01家具降为 box 级几何 + 图集面板逐面核对
+
+- ASSET-PIPELINE · 业主裁定：抽屉、屏幕边框、托盘导轨、显示器支架等小结构全部去掉，只保留大结构 box，细节交给图集法线贴图；每件每个面的面板逐个核对图集实际画面，不得跨图集混用。61 件重画为 144 个 box、1,338 三角面（上一轮 48,336）。
+- 逐面核对修正：`island_cart` / `service_cart*` 正面由面板 20（带屏线缆控制盒）改面板 28（素门板）；`workbench_a` 台面由面板 44（深色把手窄条）改面板 35（素面台面）；`server_rack` 正面由面板 0 改面板 39（窄柜门）。侧面一律素面窄条按等密度裁切，避免门板画面被拉伸。
+- 结构修正：`workbench_a` 首版给成整块矩形台面，把 L 形改成板状；实测桌面为后排长条（y 1.88–3.58）加右侧回折（x 5.2–6.9，y -3.52–1.88），按此拆两个 box。
+- 包络与碰撞：`workbench_a` / `repair_island` / `raised_service_b` 的包络顶部原本只由屏幕发光条与角柱撑起，小结构去掉后 prefab `bounds_size_m` 与碰撞盒高度同步下调（3.565→3.46 / 2.9→1.92 / 1.32→1.07）。占地与落地零漂移（最大 0.0032m），房间布局不受影响。
+- 验收：UV 断言 1,338 个三角面全部落在各自图集指定面板内，零越界、零跨图集；`FURNITURE_REBUILD_QA PASS` 61/61；命名与解耦门禁通过；文档契约 7 条断链与改前逐条相同。见[开发记录](2026-12-12_exp01_furniture_rebuild.md)。
+
+### 2026-12-12 · 远征01 家具按原结构重建（修 PBR 批次的「东西都错掉了」）
+
+- ASSET-PIPELINE · 业主反馈十组家具结构全错：机柜并成方块、L 形工作台变直角台、维修岛变单面柜。核查根因是上一轮 `atlas4_v001` **按包围盒重新搭盒子**而不是从原模型减面（`rebuild_report.json` 的 `box` 字段即三围，GLB 从 1.6MB 掉到 3.5KB），结构/分件/比例全丢。
+- 重做管线：git HEAD 原 GLB → 焊点 → bmesh 按材质切自发光条 → 折叠减面（按双向表面偏差自适应选比例）→ 包络校正 → 共面聚类选面板 + 等密度 UV → 主体换图集 PBR、自发光条保留原材质 → 外链共享贴图集导出。**不使用 `dissolve_limit` 合并几何**——它把曲面弦化，coolant 实测厚度掉 10%。
+- 数据：61 件 112,596 → 48,336 三角面（-57.1%），包络最大漂移 0.00071 m。逐件减面比 0.12–0.85，容差 `min(tol_max, max(tol_min, min(tol_ratio×max尺寸, tol_ratio_thin×min尺寸)))`，细长件走厚度保护支。
+- 安全房 7 件（`north_server_00..05` / `east_repair_bay`）继续用 `tex_env_entry_furniture_*` 自己那套贴图，不混远征图集。
+- 门禁：新增 `tests/verification/verify_exp01_furniture_rebuild.gd`，逐件核对可加载 / 图集 albedo+normal 绑定 / 三角面数 / AABB 对 `bounds_size_m` ≤ 6cm；`FURNITURE_REBUILD_QA PASS`，61/61，failures=0。
+- 对照 Blender（70 组、9 场景）与全 70 组总图已用新模型重建。备份在 `ShellStorm2-backup/2026-12-12_exp01_furniture_rebuild/before_edits/`。见[开发记录](2026-12-12_exp01_furniture_rebuild.md)。
+
+### 2026-12-11 · 远征01装甲墙原位替换与PBR贴图规范
+
+- `ASSET-PIPELINE / WORLD-PLAN`：塔楼通用实墙 `v005`（5,319 → 12 三角）、通用 L 转角 `v002`（10,638 → 20）、走廊 A 墙 `v013`（108 → 12）原位换视觉。共用 640×1536 外链底色、法线和 ORM；装甲朝向、墙高 11.9m、原包络、原碰撞和房间布局保留，不改门墙。共享塔楼实墙 GLB 的战局标准墙也同步显示新材质。
+- 地砖、00/01 入口家具和远征01四图集家具的 21 张运行贴图统一命名为 `tex_<资产族>_<albedo|normal|orm>.png`，按资产族外链。65 个既有 GLB 的顶点、UV、原包装、布局和碰撞不改。四图集家具从逐件内嵌改为共享 12 张图。
+- 新建 `art_source/environments/tower_zones/expedition/source/pbr_component_library/expedition01_pbr_component_library.blend`，共 64 件：2 块地砖、3 款墙、56 件四图集家具、3 款入口家具（对应 7 个原槽位）。运行资产不引用该合辑。场景账本在既有条目及域日志 `v0.1.113` 登记，无新增 AssetID。
+- Godot 正式工程墙/地砖专项通过。远征01按正式启动种子 77001199 扫场景树，无加载错误；95 种非 PBR、7 种混合（合计 102 种／1,281 个实例），不含条件触发的监视者002。历史墙门墙通用专项仍有三条旧包络阈值不符；不修门墙或为通过旧门禁改动原墙厚。未做人工整关通关。
+
+### 2026-12-11 · 远征00/01入口安全房共享资产替换口径纠正
+
+- 上一轮误把共享入口安全房做成了 `expedition_00` 独立布局和 `ENV-EXPEDITION-L00-ENTRY-*` 三个独立运行资产。该方案已撤回：00 和 01 继续使用同一份 `f00_start_static_layout.tscn`、同一组稳定 Prefab 路径和同一批 AssetID。
+- 本次实际替换方式是：用新流程优化模型覆盖 `assets/art/environments/tower_zones/battle/components/entry_safe_room/` 下原有窄机柜、宽机柜、维修台的稳定 GLB 路径；不改入口静态布局、实例位置、旋转、Prefab 碰撞、门位、灯光或关卡路由。因此远征00和远征01都会看到同一套新视觉。
+- 可编辑 Blend、优化 Blend 和资产清单保留在工程内 `art_source/environments/tower_zones/expedition/source/entry_furnishings/`，记录原 `ENV-BATTLE-L01-SAFE-ENTRY` 的组件级 v008；整房布局仍为 v007。实际覆盖原 `north_server_00` 至 `05`、`east_repair_bay` 七个 GLB。每个入口的八个实例由 30,652 降至 11,456 三角面，减幅 62.63%；视觉包围盒边界最大偏差 <0.02 mm。复用相同组件的远征 `room_01`、`room_04`、97F 附楼和墙地设施套件也会显示新视觉，布局不变。
+- Godot 4.6.3 导入退出 0；隔离档案下远征00专项 1,654 项、0 失败，远征01入口与设施碰撞探针均退出 0，无非预期引擎或脚本错误。远征01的正式底图真实重拍，远征00复用同一套已核对的底图，刷怪标注仍分开生成。未做人工整关通关，不提升整关状态。
+- 未新增 AssetID 或账本资产行。正式场景账本未写入：可用表格通道只读到旧快照，组件级事实先由清单与开发记录保留，不能覆盖原登记或把整房版本记成 v008。
+
+### 2026-12-11 · 远征00手摆预置盒直刷
+
+- `WORLD-PLAN / ENCOUNTER-EVENT / PERFORMANCE-RUNTIME`。[手摆盒规则](../design/触发器刷怪设计.md#32-房间放置-spawn_placements)。远征00的01–10号普通预置房启用 `encounter.authored_box_direct`，按原盒内均布，取消落点几何、入门可达、玩家距离和活怪占位检测，不跨盒补位。保留编成、稳定 ID、分帧、清房账和普通物理碰撞；已有演员和旧预约继续按快照恢复。踩点倒计时、其他关卡、首领和增援不切换。03办公室#0原盒与地面工位交叠，作者数据沿原列挪一格到 `(2.5, -7.5)`，大小和3只小僵尸不变；其它盒位未改。复用核验过的正式底图，重生成并检查00图鉴。
+- Godot 4.7.2，Forward+／RTX 4060 Ti／720p，种子 `77032875`，隔离档走正式读取页并实跨 04→05。39 只原编成全到，13 批每批 3 只，预约归零、无账偏差。与同口径原检测采样对照：首轮盒编排 `28.613→1.618 ms`，分批回调中位 `8.735→3.243 ms`，因刷怪触发的批内阻挡扫描 `13→0`；导航仍有独立扫描。跨门加首波窗口峰值 `173.758→158.419 ms`，P95 `105.671→104.084 ms`，仅一组样本，不签稳定帧率提升或低配达标。引擎退出0，无脚本错误/退出泄漏；实渲仍有2条已知走廊吊线 `slot_role` 错误。逐帧记录位于工程外 `sessions/exp03_layout_20261211_authored_box_direct/`。
+- 隔离无头：直刷42/42、旧预约28/28、原检测几何16/16、远征00流程1728/1728（10普通房全实到并清房、首领/撤离脚本流程），均退出0；00流程保留既有吊线登记错误，不代签人工整关。倒计时 fixture 191/191；远征01正式倒计时综合改前改后均退出1、相同33条断言及52条错误记录（含旧60秒断言与当前40秒设计冲突），不认定全量倒计时已验收。数据投影、关卡解耦、运行资产命名通过；文档门禁仍有7条既有断链。
+
+### 2026-12-11 · 远征00 05通道桥修正小电视与小僵尸编成
+
+- `WORLD-PLAN / ENCOUNTER-EVENT`。按[远征00主设计](../design/远征关卡00设计.md#怪物刷新图)只修改 05 房作者编成，并同步运行投影与 SHA。8 个桥面原盒里的 24 只 CRT 留 5 只（2 甩线、2 黄眼、1 滚屏），分到 #4／#6／#7／#9／#11 各 1 只；其余 19 只原盒换普通小僵尸。全房 32 小僵尸＋5 CRT＋2 炸弹果＝39 只；12 个盒位、尺寸、每盒数量、开机规则与单阶段不变。未改其他房间、远征01、共享怪物、运行机制或存档文件。
+- Godot 4.7.2、隔离档、固定种子 `77032875`：05 生成计划专项 78/78，逐盒校验 12 个盒的数量与 5 个 CRT 盒号。Forward+／720p 走正式读取页，从 04 实际越门进入 05，实到 39 只且编成吻合；13 帧各 3 只、预约归零，无存活账偏差或提前清房。两项退出 0，均 0 脚本错误／0 退出泄漏；已有走廊吊线 `slot_role` 错误分别 4／2 条。早先无头整关跳转样本没等齐 05 首波，且报其它房的初始状态断言，退出 1；不签整关通过。没有对新旧编成做性能 A/B 结论。
+- 正式 00 刷新图更新；共享场景有并发资源更新，旧图不接受漂移哈希，重拍 13/13 后图鉴一致性检查通过。数据投影与关卡解耦检查通过；文档门禁仍为改前相同 7 条断链。独立实测证据位于工程外 `sessions/exp03_layout_20261211_exp00_room05_roster/`。
+
+### 2026-12-11 · 大编成普通预置首波分帧
+
+- `PERFORMANCE-RUNTIME / ENEMY-AI / WORLD-ENTRY`。按[施工契约 §13.2](../13_技术施工_性能优化与热管理.md#132-大编成普通预置房的提交预算)，只为具备条件的普通预置首波启用分帧，不按关卡或房号分流。整波先校验、记入同一预约账，再按每画面帧至多 3 只交付。保留稳定 ID、原编成和合法落点判据；跨帧重复进房通知不再覆盖真正的入站端口。未交付部分随现有房间快照保存；保留全局 60 Hz、碰撞、软分离和正式存档文件。内部 AI 使用只读决策，公开查询与通知仍是独立快照。
+- 远征00 `04→05`、同种子 `77032875`、RTX 4060 Ti／Godot 4.7.2／Forward+ 720p 高画质，前后各一轮独立档。原编成 39 只全部到齐：单帧 39 只变为 13 帧各 3 只，首只至末只 `72→1454 ms`。裸跨门峰值 `651.7→250.7 ms`；含门内首波窗口最大帧 `651.7→253.2 ms`（−61.2%），P95 `165.3→205.4 ms`，不能签成尾帧全面改善。相同 38 只战斗段中位 `137.6→143.9 ms`（50／12 帧，较短且分布不同），未认定稳态收益。实到＋在途计数一致、最后预约归零，未提前判清房。
+- 首波预算／卸载与 JSON 半波恢复专项 28/28、CRT 840 项、攻击姿态 56 项、原波次专项均退出 0；波次专项的 3 条非法落点错误为预期。实渲前后均退出 0，无脚本错误或退出泄漏；两轮各有相同的走廊吊线组件缺 `slot_role` 错误。AI 综合前后均退出 1，只报相同两条攻击令牌断言，未改断言；无新增缓存所有权失败。关卡解耦 0 违规，文档门禁仍有同 7 条既有断链。未做目标低配长测、整关或完整存档重启验收，保持 `partial`。逐帧数据与日志位于工程外 `sessions/exp03_layout_20261211_combat_budget_patch/`。
+
+### 2026-12-11 · 全局怪物常规地面推进降载
+
+- `ENEMY-AI / PERFORMANCE-RUNTIME`，工程 `0.1.0`。[通用移动契约](../design/怪物设计.md#通用地面移动碰撞预算)。`Enemy3D` 共用推进按能力合并相邻两步平面位移，仍以 `move_and_slide()` 扫掠提交；先验证真实盒状支撑及其边界，采用实例错峰。没有房号／关卡 ID 分支，不降全局物理频率，不改玩家、编成、命中盒或存档；外推、无有效支撑及特殊动作仍逐步处理。
+- 远征00 `04→05`，种子 `77032875`，Godot 4.7.2／RTX 4060 Ti／Forward+ 720p，高画质，独立档正反顺序各一组。两组门内 39 只窗口的滑动调用均减少约 28%–29%，求解耗时从 `2.897→2.175`、`3.202→2.614 ms/物理步`。反序轮同 38 只深入战斗窗口，从 `37.92→28.08 次/物理步`、`3.114→2.337 ms/物理步`；含筛选的整个移动从 `4.691→4.064 ms/物理步`。画面帧 P50 `142.40→142.57 ms`、P95 `240.43→168.57 ms`（仅 12／13 帧）；首轮深入窗口存活数不同，不用于比较净收益。整帧收益不稳定，跨门尖峰未闭环。四轮实渲退出 0，无脚本/引擎错误及退出泄漏。
+- 最终无头地面专项、攻击姿态 56 项、CRT 唤醒／滚撞 840 项均退出 0、无非预期错误；地面专项中无房号普通怪／另一房号的非滚动 CRT 各跳过 `29/60`、`30/60` 次求解，并过位移、墙阻、支撑撤掉、击退和坠落／分离检查。综合怪物专项仍退出 1：只报 `fat_zombie21`、`crt_orb` 缺两条既有碰撞期望。未做其他整关、低配或长时回归；模块保持 `partial`。原始证据位于工程外 `sessions/exp03_layout_20261211_enemy_ground/` 和 `sessions/exp03_layout_20261211_enemy_ground_repeat/`。
+
+### 2026-12-11 · 远征05怪物碰撞开销对照（未转正）
+
+- `PERFORMANCE-RUNTIME / ENEMY-AI`。本轮只改工程外隔离探针和隔离配置；正式物理频率、怪物运动、编成及存档未改。远征00 `04→05`、种子 `77032875`、Godot 4.7.2 / Vulkan Forward+、720p 高画质、两份新隔离档。两组首批均 39 只，取相同 38 只存活的约 4 秒战斗段，两轮实渲均退出 0、脚本/引擎错误 0、退出泄漏 0。
+- 全局 60→30 Hz：滑动求解 8,747→4,619 次，计时合计 648.06→345.56 ms（约 −47%）；敌人物理回调 1,905.2→1,140.8 ms（约 −40%，已包含滑动，不能相加）；画面帧 P50 134.49→63.77 ms、P95 165.13→85.78 ms（29／61 帧）。首次跨门分别仍有 702.7／655.3 ms 长帧，本次不认定进门尖峰有改善。静止候选在 60 Hz 稳态仅 722 次／68.94 ms；即使全部安全跳过，样本中的直接节省也只有滑动求解约 11%，未实现或转正。单独限制滑动次数的探索组同阶段每调用约 75.30→72.19 µs，存活轨迹不同，不作为可转正收益；`safe_margin` 探索设置被 `_ready()` 后续赋值覆盖，样本作废。
+- CRT 唤醒/滚撞 840 项、等模拟时间的落地与 15 m 坠落判定，两档均退出 0。原综合怪物专项两档均有两条旧怪种碰撞期望缺项；30 Hz 另有固定等待 30 步后访问已回收怪物的脚本错误，独立坠落专项通过但未证明所有实战时序等价。到达门楼板综合两档均退出 1，报相同 32 条断言；不代签门、操控、整关或低配长测。30 Hz 是已测运行成本最低的候选，未获正式验收，不改全局默认。原始样本与日志位于工程外 `sessions/exp03_layout_20261211_motion_count/`。
+
+### 2026-12-11 · 怪物同伴分离查询减负
+
+- `PERFORMANCE-RUNTIME / ENEMY-AI`，工程 `0.1.0`，基线 `62b88c52` 加本机既有改动。`GameplaySpatialRegistry3D.query_radius()` 取消重复的逐实例去重字典和二次记录查找；极大半径只访问打包桶第一次出现的位置。保留桶及登记顺序、三维半径、过滤、失效清理和统计口径。分离三步错峰、推力规则、碰撞形状与掩码、贴地、滚撞、刷怪编成和存档不变。契约见[性能施工 §3.8.6](../13_技术施工_性能优化与热管理.md#386-全局系统必须改为空间注册表)。
+- 远征00 `04→05`、种子 `77032875`、Forward+ 1280×720 高画质、隔离档前后各一轮（845／887 画面帧，两轮首批均 39 只）。38 只存活的正常更新窗口，同伴分离平均 `1.081→0.885 ms/物理步`，滑动碰撞 `2.746→2.766 ms/物理步`；画面帧 P50 `137.23→126.16 ms`、P95 `188.97→230.88 ms`（窗口仅 16／17 帧），不认定尾帧改善。首次跨门峰值 `637.82→616.39 ms`，仍未达标，不归功于本改动。两轮真渲染均退出 0，无脚本／引擎 ERROR 或退出泄漏；有资源 UID 回退警告。原始证据位于工程外 `sessions/exp03_layout_20261211_enemy_collision/`。
+- `--spatial-radius-only` 回归退出 0，覆盖稀疏、密集、打包桶边界、顺序、移动更新和失效清理；CRT 唤醒／滚撞专项 840 项退出 0。怪物行为与性能运行时综合专项退出 1：未改副本复现相同三条断言（`fat_zombie21`、`crt_orb` 缺碰撞期望，以及 JSON 检查点地面掉落不完全一致）；未改断言。未做单独窄门、全量或目标机长测；不提升模块状态。
+
+### 2026-12-11 · 远征普通怪加载期首绘与06复测
+
+- `WORLD-ENTRY / PERFORMANCE-RUNTIME`，工程 `0.1.0`，基线 `62b88c52` 加本机未提交工作。远征00的 `melee_chaser` 原本已由 A 阶段加载正式模型；本轮补的是 B 阶段按本局刷怪编成、按正式路径去重的可验证首绘，不重复读模型。`EnemyWarmup` 在私有视口绘制常态和实际伤害确认闪红，按路径保留材质引用并报告绘制计数，样本完成后释放。4 秒预算在样本之间检查；失败保留原首用行为，不改变布局、刷怪、AI、操作交接或存档。关卡间不分支。回退对照参数 `-- --no-normal-first-draw`。[预热契约](../design/关卡进入与冷启动预热设计.md#43-预热-b逐房渲染与关卡房间表相关)。
+- 隔离档案、Godot 4.7.2 / Vulkan Forward+ / RTX 4060 Ti、高画质 720p、种子 `77032875`、正式读取页和 05→06 入房触发。前后各一轮，均生成 12 只：跨门窗口峰值 `306.960 → 283.249 ms`、P95 `66.564 → 56.289 ms`；进房稳定段中位 `20.180 → 18.621 ms`、P95 `28.260 → 22.909 ms`。仍明显超预算，单组前后不能据此把变化归给首绘。改后正式读条为小僵尸、保安僵尸、胖子僵尸（含同路径强化种）、炸弹果实绘 **4 路径 × 2 状态 = 8 帧**，新增段自身 `107 ms`；加载交接总时长 `32.296 → 28.751 s` 仅记录环境波动，不作为收益。数据在工程外 `sessions/exp03_layout_20261211_room06_warm/`。
+- 最终进门前后、真实渲染专项和无头专项均退出 `0`、非预期脚本/引擎错误及退出泄漏 `0`；专项真渲染 **39/39**、无头 **32/32**，覆盖普通怪双态、缺缓存不得假报、无头不得报实绘、样本释放、CRT 路线不退化及不刷怪不改房间账。初次施工类型检查错误已修正并重跑，未计入最终通过。现有资产 UID 回退仍在。运行数据字节同步、关卡解耦、资产命名通过；文档门禁仍为既有 7 条断链。未跑人工整关、其它设备或全量套件；进房性能仍为 `partial`。
+
+### 2026-12-10 · 枪械僚机挂点与自主攻击
+
+- `WEAPON-COMBAT / FATE-RULES`，工程 `0.1.0`，工作区基线 `62b88c52`。[枪械命运天赋树 r7](../design/枪械命运天赋树设计.md#单体僚机)。原挂点依赖世界轴，普通僚机开火绑在主枪 `finish_round()`；现在依据角色模型真实水平朝向刷新左右后挂点，并在现行武器处理循环独立扫描角色 10 米内活敌。检测与出弹忽略角色自身碰撞，但尊重墙体；主枪弹药和击发计数不受影响。原武器天赋 ID、解锁卡数、存档与资产不变。
+- `WeaponTalentCombat3D` 持有空闲射击上下文、独立派生根、跟随与各机冷却；主枪开火分支仅保留原有落点布哨。`WeaponModel3D` 提供当前持枪和可战斗门禁。`data/fate/weapon_talents.json` 同步基础形态、双机和索敌分支的说明；炮塔仍走原部署与射击规则。
+- 验证（Godot 4.6.3，Autoload 前隔离 `APPDATA`／`LOCALAPPDATA`）：`verify_weapon_talent_terminals` 无头及 720p Vulkan Forward+ 各 **90 项 0 失败**；覆盖单机、双机转身、10 米含边界、10.1 米及离开范围不射击、无遮挡实弹伤害、主人碰撞体排除、墙/收枪/战斗禁用、换枪清理、终极自主齐射。`verify_weapon_talent_tree` 无头 **470 项 0 失败**；`verify_weapon_talent_encounters` 同真实渲染器 **46 项 0 失败**，正式房间九条终极路线；`verify_weapon_talent_return` 退出 0，主动注入一次保存失败并按预期回滚。最终专项无非预期脚本错误，现有资产 UID 警告仍在。
+- 功能追溯和测试登记通过。文档检查仍报告开工前已有的 7 条断链。未执行人工整关通关与全局套件；模块仍为 `partial`。
+
+### 2026-12-10 · 远征01摆件四图集补登记
+
+- `ASSET-PIPELINE / WORLD-PLAN`，工程 `0.1.0`。场景账本保留既有 AssetID 和资产行数：四个房型的《资产主表》备注追加 `atlas4_v001` 组件级追溯入口，《域变更日志》第 142 行新增 `v0.1.112`，保留第 141 行地面检修装饰记录。总目录、Prefab 专页、房型制作状态、版本、路径、哈希及查重公式不变。
+- 按正式 GLB 路径核对 56 个文件：均与本轮导出文件一致，且各自内嵌的三张图与所属 1024 图集文件逐字节一致。按远征01房间静态布局直接实例引用计，正式布局使用走廊 16、办公室 9、通道桥 15、数据库房 15 个组件（合计 55 种、285 个实例）；另 1 个旧 Boss 房机柜仅库文件替换，未在本轮核对的静态布局中引用。逐件分配表位于 `art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/component_uv_assign.json`。通用实墙、转角、门墙未替换；不提升整关验收状态。
+- 对照冻结副本：正式账本只变更 4 格备注和 6 格日志，1,040 条查重结果公式与校验规则未改写。基线只刷新本轮可对齐的 3 条行指纹与备注列指纹；走廊行的既有指纹差异不抹平。场景账本全量校验仍有 31 个既有问题、分账本拆分校验仍有 186 个既有失败、远征资产状态校验仍有 57 个既有不一致，改前改后无新增。资产运行命名及关卡解耦检查通过。本轮仅补登记，不重新跑游戏渲染或修改运行资产。
+
+### 2026-12-10 · 开场启动链：CG 卡顿与「logo 后黑屏久」实测与修复
+
+- `PERFORMANCE-RUNTIME / NARRATIVE-TRIGGER`，工程 `0.1.0`。主人原话：「开场的 cg 会卡顿，是加载资产过程吗？而且 logo 和开场的黑屏持续有点久」。设计口径见[主线开场重制 r6](../design/主线开场重制_99F至98F.md)，过程见[记录](2026-12-10_opening_startup_stutter.md)。
+- **先回答：不是加载资产。** 真渲染打点（隔离 `APPDATA`，`Time.get_ticks_msec`）拆成四段：引擎启动→启动页 `_ready` **5360 ms**（Autoload，管不到）／主场景后台加载 **4495 ms**（进度条走这段）／`change_scene`+`_ready` **1076 ms**（其中 `_ready` 仅 570 ms）／**主场景首帧渲染 ≈3000 ms**（冷缓存 18938 ms）。影片同步 `load()` 实测仅 **2~3 ms**，不是瓶颈。
+- **根因**：`change_scene_to_packed()` 是同步的，一返回启动页就没了，而首帧还没画出来 ⇒ 那 3 秒落在一张**空黑画面**上。且 `gameplay_started` 是 `call_deferred`，会在首帧那一帧末尾发出 ⇒ P1 在黑屏期间就起播，画面出来时 CG 已不是第一帧。
+- **逐项排除**（每条都单独验证）：去 `mask_movie` 仍 3343 ms、`mask_glass=0` 仍 3277 ms、去 `story.prologue.light` 仍 3266 ms ⇒ 与影片/面罩/灯光无关，是整场景首帧。
+- **修复三处**：① 启动页改为 `add_child` 主场景 + 等两次 `RenderingServer.frame_post_draw` + 0.18 s 淡出后才撤（`layer=128` 盖住编译期，玩家看到的是还在动的标题）；② 新增 `TowerDescent3D.hold_gameplay_for_startup_screen()` / `release_gameplay_after_startup_screen()` 门禁，首帧画完才放行 P1（旧档有开场页时不抢跑，另加 6 秒看门狗兜底）；③ 新增 `MainStoryPrologue3D.preload_opening_movie()`，黑幕期 `load_threaded_request` 预取 7.65 MB 影片并预建面罩 `ShaderMaterial`。
+- **顺带**：怪物预热原在落位时启动、4 个怪种各占满一帧（~330 ms），正好压在 P1 起播窗口上；改到 P1 收口触发，`EnemyWarmup.warm_avatars()` 新增 `frame_gap` 参数摊开 4×5 帧。该项在 headless/`test_mode` 早退，**历次验收都覆盖不到**，故一直未暴露。
+- 实测效果：P1 起播帧 18938→无 ≥300 ms 长帧；CG 播放期 ≥300 ms 长帧从密集（103/114/120/150/134/411/434 ms）降到 **2 次**；CG 期 1525 帧里仅 11 帧 ≥40 ms。
+- 验证：`verify_main_story_prologue` headless **182 项 0 失败**、真渲染 **201 项 0 失败**；`check_documentation_contracts` 仍为基线 7 条断链、新增 0。
+- **试过但撤回**：CG 期间 `disable_3d = true` —— CG 长帧确实降了，但恢复 3D 那一刻要重编译 **3272 ms**，反而拉长黑屏。
+- 未做：引擎启动 5360 ms（27 个 Autoload 的延迟初始化，会碰存档读取时序，独立课题）、主场景 4495 ms 加载（要拆场景）、真机复看。冷缓存 18.9 秒一档属引擎行为，本轮只保证它落在标题背后而非黑屏上。
+- **过程失误**：调试期误用 `git checkout -- src/vfx/VfxPool3D.gd`，还原掉了未提交的「FX01-20 `VFX-GOO-HIT-3D` 退役」改动。已按[原记录](2026-12-10_goo_hit_retire.md)逐处重建（删常量、`_REGISTRY` 条目、`COMBAT_PREWARM` 条目，改 `FX01_METAL_SPARK_HIT` 注释），重建后 blob 哈希与原 diff 一致（`8c04a9c9`）。
+
+
+### 2026-12-10 · 新加的 `monster_ai` 键白名单把远征00 整关拒启（已修）
+
+- `LEVEL-PLAN / ENEMY-AI`，工程 `0.1.0`，工作区基线 `62b88c52`（保留本机未提交改动）。业主截图「开编辑器启动进不去游戏，弹壳风暴2 · 远征启动失败」。
+- **根因**：14:22 那轮（[命名对齐](2026-12-10_monster_naming_alignment.md)）给 `LevelPlanValidator` 新增 `_validate_monster_ai()`，白名单按设计稿写了 9 个键，**漏了 3 个真实读点**：`preactivation_range_m`（`Dungeon3D:2659`）、`lost_sight_sec`（`Enemy3D:2801`）、`crt_wake_link_radius_m`（`Enemy3D:2479`）。远征00 `room_01.encounter.monster_ai` 正好在用 `crt_wake_link_radius_m`（2026-12-09 电视怪 12 m 联动）⇒ `encounter_monster_ai_unknown_key` ⇒ `plan.valid=false` ⇒ 拒启。**是门禁把合法数据判成非法，不是数据写错。**
+- **修**：白名单补齐 3 键并注明读点出处 + 段头钉死「本表必须等于真实读点集合」；`TowerDescent3D` 新增 `_expedition_bootstrap_failure_reason`，失败状态行改为显示真因（原来一律报固定串「远征规划无效，拒绝启动」，真因只进输出面板）。
+- **验证**：探针 `expedition_00` 两种旋转 `valid=false → true`；`verify_expedition_level00_flow` **checks=1629 failures=0**；`verify_level_plan_design_source` 仅剩 2 条既有 `room_overlap`（改前同集合）；解耦与资产命名门禁 exit 0。**编辑器内真跑未做，待业主确认**。详见[记录](2026-12-10_monster_ai_key_whitelist_blocking.md)。
+
+### 2026-12-10 · 僵尸受击件 FX01-20 退役（含账本两行删除）
+
+- `VFX-POOL / WEAPON-COMBAT`，工程 `0.1.0`，工作区基线 `62b88c52`（保留本机未提交改动）。业主口径：「这个特效先去掉　包含账本也删除。退役这个。」[现行设计 §3.5a](../14.6_特效系统与制作规范.md#35a-弹体附魔持续粒子附件2026-11-18修订)。
+- **运行侧删除**：`src/vfx/VfxGooHit3D.gd`（含 `.uid`）、`assets/art/vfx/combat_3d/vfx_goo_hit_root_top3d.tscn`、`VfxPool3D` 的 `FX01_GOO_HIT` 常量 / 注册表条目 / `COMBAT_PREWARM` 条目、`Enemy3D.uses_goo_hit_burst()`、`Projectile3D` 的僵尸分流与 `GOO_HIT_SIZE_TARGET/ABSORB`+`ZOMBIE_HIT_SIZE_RATIO`（`_spawn_hit_effect()` 由「goo_size/metal_size 双入参」收成单一 `size`）、`PlayerMeleeCombat3D` 的僵尸分支与 `ZOMBIE_HIT_BASE_SIZE`/`ZOMBIE_HIT_COMBO_STEP` 及只服务该分支的 `_hit_surface_normal()`。`Dungeon3D` 的渲染预热同步去掉这一件。
+- **路由收敛**：枪击（含目标吸收、炮台落点、链电、反弹）一律 FX01-21；近战一律 FX01-05。僵尸的「粒子大一档」保留在 `Enemy3D.hit_effect_size_scale()` 的 ×2.0，与选哪件资产无关 ⇒ 枪击尺寸 1.122 → 1.02、近战 1.26 → 1.76（FX01-05 基准不同，不是变小）。
+- **账本**：删除《资产主表》r39 与《3D-特效》FX01-20 两处登记，重写查重公式/S 列范围、自动筛选与两页数据校验范围；`asset_count` 1531 → 1530（特效 75 → 74）。`ledger_split_baseline.json` 摘除该 AssetID，开工前既有的 `ENV-EXPEDITION-L01-DOOR-LEAF` 漂移原样保留、不替它背书。⚠ 首次写盘把 xlsx 截断成 7.6 KB（条件格式原地改 sqref 导致 openpyxl 抛错），已从 `.before_fx0120_retire` 备份恢复，脚本改为「临时文件 + 回读校验 + 原子替换」。
+- **验证**（headless，隔离 `APPDATA`/`LOCALAPPDATA`）：`verify_hit_routing_vfx` exit 0、`HIT_ROUTING_VFX_OK` `samples=103`，新增三条反向门禁 —— 池里不许再借出该 AssetID、`VfxPool3D` 常量表不许再有 `FX01_GOO_HIT`、`Projectile3D`/`PlayerMeleeCombat3D` 源码不许再出现该标识符与 `uses_goo_hit_burst`；`verify_3d_melee_feedback_flow` exit 0，几何判据由「`MeshInstance3D` ≥ 10」（按已退役的程序几何件算的）改成按库件的绘制节点数（`GeometryInstance3D` 实测 14、下限 9）。`verify_ledger_split.py` 仍 exit 1，40 条既有失败全在 characters/enemies 两个域（`ArrayFormula` 读取差异 + 4 行内容漂移），与本轮 vfx 账本改动无关；本轮 `extra_assets` 为空、`column_digest_drift` 为空。
+- **未执行**：打僵尸新观感的真实渲染（绿火星 → 白方块+金火星是肉眼可辨的观感变化，必须亲眼看一次）；整局、重新打包、目标设备性能；其余账本的既有门禁问题不属本轮。
+
+### 2026-12-10 · 子弹灯性能收敛：关高光、收淡出、全局灯预算只留最近 8 盏
+
+- `VFX-POOL / WEAPON-COMBAT`，工程 `0.1.0`，工作区基线 `62b88c52`（保留本机未提交改动）。业主口径：「按照你刚才说的优化方案先优化一个版本」。前置讨论是「保留灯、不换贴地面片」还能怎么优化。
+- **现状与上限先钉死**：每发子弹恒 1 盏无阴影 `OmniLight3D`（`ProjectileLight`，energy 1.15~1.65 / range 1.75~2.4 / mask 3），中高射速同屏 20~35 盏。按相机 21.8 m、fov 43°、720p 折算 `41.9 px/m`，单灯亮区约 `1,660 px²`、35 发约全屏 6.3% ⇒ **整块开销的绝对上限约 0.10~0.16 ms**，占 16.6 ms 帧预算的 1%。所以本轮目标是挤掉这份开销里的浪费并给它一个可调上限，不是"大幅提速"。
+- **三项改动**：① 子弹灯 `light_specular = 0`（此前未设置、吃引擎默认 0.5；房间灯早已用 0.15）—— 本轮唯一零观感代价项；② 距离淡出 `55/15 → 24/10` 并把两处写死的值收敛进 `GameDesignConfig`（70 m 才归零 ⇒ 34 m）；③ 新增 `ProjectilePool3D` 全局灯预算：每帧 30 Hz 按**相机距离**排序，只让最近 N 发开灯（high 8 / balanced 5 / low 3），其余把 `light_energy` 归零而**不销毁节点**，弹体 / 面片 / 碰撞 / 伤害 / 池语义一律不动。另把电击弹灯闪烁从每帧写降到 20 Hz（全项目唯一违反"灯属性不每帧写"的地方）。
+- **快照拆两层**：`light_energy` / `light_visible` 报**声明层**（回收后为 0，被裁后仍为正），真实写入值另报 `light_energy_rendered` / `light_rendered_visible`，并新增 `light_budget_active`。优先级固定为「附魔接管 > 预算名额 > 默认点亮」。不这样拆，单发验收会被全局预算误判成"灯没亮"。
+- **同日补修：附魔灯此前完全不受预算管**（业主追问「我怎么感觉好像子弹的灯不止八个」，观察准确）。第一版名额只下发到 `_visual` 的主体灯，但**带附魔的子弹亮的是 `EnchantmentLight`**（主体灯已被 `suppress_body_light` 熄掉）⇒ 附魔灯整批漏网、同屏光斑可无限增长；而这些附魔弹又仍按距离**空转占用**主体灯名额，导致真正亮着的主体灯反而少于 8 盏。改法：`ProjectileEnchantLight3D` 拆 `_enabled`（附魔属性，语义不变）与 `_budget_active`（名额）两个维度，`ProjectileEnchantmentVisuals3D` 新增 `set_light_budget()` 转发、`Projectile3D._apply_light_budget()` 双路下发、新灯创建时立即服从当前名额。修完语义为「**预算 N = N 发子弹真正亮灯**」，无论亮的是主体灯／附魔灯／电击灯。附魔灯快照同样拆 `energy`（声明）与 `energy_rendered`（渲染），既有附魔验收的 `energy == 1.15` 硬编码据此不被误伤。
+- **"子弹的灯不止八个"的完整构成**：8 盏之外还有约 **2 盏 `MuzzleLight` 枪口灯**（energy **5.0**、range 3.5，是子弹灯的 4 倍亮、全场最亮，**刻意不进预算** —— 它是枪口的灯不是子弹上的）与场景灯。枪口灯若要压需单独议。
+- **显式不做**：不换贴地面片（多 35 个透明 draw call + 排序，且求地面高度需 35 次 raycast/帧，比灯还贵）；不缩 `omni_range`；**子弹灯不得加入 `gameplay_local_light_3d`、不得调 `notify_light_changed()`**（那是 `call_group` 广播全场敌人，机枪 12 发/秒会炸 AI 时序）；不动枪口灯与爆炸灯。
+- 验证（headless，隔离 `APPDATA`）：`verify_bullet_vfx_profiles` → `BULLET_VFX_PROFILES_OK` `samples=84`（改前 71，新增第 ⑩ 组五小节：配置层 / 9 个 Prefab 的裁掉-恢复往返 / **灯真身的 `light_specular` 与 `light_fade_begin`** / 池层 12 发钳到 8 / **附魔灯预算与转发入口**）；`verify_bullet_aim_alignment` → `BULLET_AIM_ALIGNMENT_OK` `samples=55`；`verify_projectile_enchant_visuals`（附魔回归）→ **18189 项 / 7 条失败**，与 2026-12-09 记录的既有状态同数量同文案（「标准弹可见主体来自首属性」×7），**未新增**。**反向对照三组**：临时去掉 `_apply_light_state()` 的 `_light_budget_active` → 精确红 16 条（8 弹种 × 2）；临时把 `light_specular` 写回 `0.5` → 精确红 8 条；临时去掉附魔灯 `_apply_state()` 的 `_budget_active` → 精确红 2 条（**精确复现业主发现的漏洞**）。均恢复后复绿，断言不是恒绿。
+- **未执行**：真实渲染与真机手感（"裁到 8 盏后地上光斑变少"看不看得出来，必须真机看一次）；帧时间收益未实测（0.10~0.16 ms 是像素量级折算）；预算抖动的滞回未做；`set_quality_profile()` 正式路径无调用者，实际生效恒为 high=8。另：工作区有**其他会话正在进行的 FX01-20 退役改动**（`Dungeon3D.gd:4471` 仍引用已删的 `VfxPool3D.FX01_GOO_HIT`），全局编译因此报错、全量套件跑不通，**非本轮引入**；本轮专项不加载 `Dungeon3D`，不受影响。详见[记录](2026-12-10_bullet_light_budget.md)。
+
+
+### 2026-12-10 · 98F 叙事固定关卡「接战追击」：四房统一感知参数，怪不再走一半停住
+
+- `ENEMY-AI / WORLD-PLAN`，工程 `0.1.0`。业主实机报障：「98层这里的两个小僵尸会过不来」。复述到的最准形态是**「会走一段然后停住」**。
+- **根因是感知参数缺省，不是寻路也不是碰撞**（两者都实测排除）：门厅导航面 472 个多边形、三只脚下 0.08 m 内就在面上；到玩家/房心的 `map_get_path` 全部连通；0.10→1.00 m 逐高度射线只打到玩家本体；整片地面高度 0.00。`narrative_stationary` 也已正确释放（三只全 `chase`）。
+- **真正的缺口**：98F 的 `encounter` 从未声明 `monster_ai`，于是走全局常量 —— 暗视野 **8.5 m**、失目标记忆 **1.15 s**、`pursuit_range_m = 0` 让 `MonsterAIManager` 的扩展追击**整条关闭**。门厅 15×15，玩家从东门进、怪在西侧墙边就是 11~12 m（对角 21 m）⇒ 看不见；P5 `set_hunt_target` 给的 5 s 事件猎杀一过期，既无视觉也无记忆，只能落回 `unaware` **原地站着**。
+- **改法（框架内、数据驱动）**：`Block00MasterOfficeLayout3D` 新增 `NARRATIVE_ROOM_AI`，四间叙事房（门厅 / 会议室 / 办公室 / 北向通道所在层）的 `encounter.monster_ai` 统一挂这组，数值与 97F `CORRIDOR_AI` **逐值相同**（16 / 20 / 21 / 6 / 22 / 42 m / 20 s / 5 m）—— 同层同一批量关卡，感知尺度必须一致。消费点仍是框架既有的 `_apply_room_monster_ai`（生成与恢复两条路都过），没有新增运行时代码路径。
+- **校验器补牙**：`LevelPlanValidator._validate_monster_ai` 只做两件事 —— 键名必须是被真正读取的 9 个之一（写错不会报错、只会静默回退常量，正是这次形态），值必须是有限正数（0/负会被 `_positive_ai_param` 当未启用）。
+- **口径边界**：初次发现仍走暗视野判定（16 m 对 15 m 见方的房等于"进门即被发现"，这是叙事关卡的预期）；确认过目标后 42 m 内按最后确认点推进 20 s、5 m 内同伴同步接战，超距或超时仍放弃。**玩家真的跑出房间仍会按既有 `_target_is_legal(require_room)` 清锁**，这条未被放松。
+- 验证（headless，隔离 `APPDATA`/`LOCALAPPDATA`）：新增 `verify_floor98_pursuit`（已注册 `core`）**48 项 0 失败** —— 四房参数逐值、参数真的落到生成出来的怪身上（不是只写在编成表里）、`_pursuit_memory_msec = 20000`、确认目标后追击锁指向玩家且 3 s 内不丢、追击期间持续逼近 3.14→1.90 m。回归：`verify_block00_floor98_assembly` **282 项 OK**、`verify_floor97_access` **312 项 OK**、`verify_narrative_prestage` **24 项 0 失败**；`check_verification_registry` 348 场景通过。
+- 未做：真机复看（需要业主再走一次 98F 门厅）；`verify_block00_facilities`（manual，真实渲染）未跑。探针过程与三条被否决的猜测见[记录](2026-12-10_floor98_pursuit.md)。
+
+
+### 2026-12-10 · 98F 房间灯：第三间保留常亮、第四间的灯与开关整体去掉
+
+- `WORLD-PLAN / SCENE-BUILD`，工程 `0.1.0`，工作区基线 `534541ab`（保留本机未提交改动）。业主原话：「98层第三间和第四间的房间的灯光 第四间的灯去掉。包括灯光开关也去掉。只保留第三间的灯。并且是持续打开的。」
+- **编号先钉死**（沿用旧上行编号，与 2026-12-02 拆墙同源）：第三间 = 走廊 `corridor` / `floor_01_hub`，**第四间 = 门厅 `lobby` / `floor_01_entry`**（依据 `design/refs/tower98_97/塔楼98-97层平面与刷怪示意.html:71`、`主线开场重制_99F至98F.md:33`，以及报障截图 HUD 本身就是 `STAIR_LOBBY`）。
+- **第三间本来就是对的**：2026-10-10（`301f0d69`）已拆走廊墙面开关并加「逐盏 `set_light_enabled(true)`」分支，本轮未改，只补断言盯住。
+- **第四间原来是运行时自建**：门厅静态布局 28 件里**没有灯也没有开关**，顶灯来自 `_create_room_light()`（`STAIR_LOBBY` ⇒ `starts_on=true`），开关来自 `LIGHT_SWITCH_SCENE`。现在由房表声明 `authored_room_light_removed`（`Block00MasterOfficeLayout3D.ROOM_LIGHT_REMOVED_IDS = ["lobby"]`）经 `TowerDescent3D._record_from_spec` → 两条 `configure` 路径 → `DungeonRoom3D`，消费点两条：`_build_content()` 首链 `_release_room_lights()`（灯节点 `queue_free`、`_central_light=null`）、次链 `_release_light_switches()`。**是「连灯都没有」，不是「有灯不亮」**——只 `set_light_enabled(false)` 的话灯具模型与自发光仍挂在顶棚上。
+- 连带：门厅（99F→98F 下行落点）**从楼梯下来即全黑**，只有手电；安全区属性 `combat_enabled=false`、门策略、刷怪、布局 id、存档格式均未改。若开场演出需要临时亮场，应走 `apply_narrative_light_state()` 那类剧情覆盖，不要把这盏灯加回来。
+- 验证（headless，隔离 `APPDATA`/`LOCALAPPDATA`）：`verify_block00_floor98_assembly` **282 项 0 失败**（新增 N 段 6 条：走廊有灯/全亮/无开关、门厅 `WastelandLight3D` 与 `RoomLightSwitch3D` 数为 0）。**反向对照**：把 `ROOM_LIGHT_REMOVED_IDS` 临时清空 → 精确红 2 条（「门厅仍挂着房间灯」「仍挂着墙面灯开关」），恢复后复跑 282/0，证明断言不是恒绿。
+- 未执行：`verify_block00_facilities`（manual，需真实渲染；三条新断言已写入）、真机取景、全量套件。`verify_tower_descent_flow` 实跑 exit 0 但已被 `verify_arrival_gate_floor_bundle_flow` 接管、不执行断言，不算验收。详见[记录](2026-12-10_floor98_room_lights.md)。
+
+### 2026-12-10 · 归航金币入账：惩罚先判、进基地即转，左上读数滚动
+
+- `RUN-BANK / SAVE-PROFILE / BASE-SHOP`，工程 `0.1.0`，工作区基线 `534541ab`（保留本机未提交改动）。[基地经济与存档结算设计](../design/基地经济与存档结算设计.md) r3「归航入账与数字滚动」、[UI 清单](../design/UI与UX全局设计及全界面清单.md) UI-07。业主口径：**死亡与中途退出仍在战局内按原规则清空局内金币；此后玩家任何方式进入 99F 基地，只要身上还有局内金币就整笔转进 `extraction_points`，不加其它条件。**
+- 新增 `Dungeon3D._forfeit_run_coins(reason)`：清 `GameManager.currency`、归零 `_run_value`、发 `currency_changed(0)`、刷右下读数。调用点三处：`_finish_run`（死亡，早于 `run_completed`）、`_confirm_initial_loop_retreat`（98F 撤退）、`_confirm_expedition_exit`（远征退出战局）。**后两条是本轮补齐的漏口**：此前 `_discard_run_carry_for_retreat()` 只清物品，局内金币一直留在身上。
+- 新增 `TowerDescent3D._maybe_sweep_run_coins_into_base()`：判据只有「非远征 + 人在基地壳体内 + `currency > 0`」，调 `BaseManager.sweep_run_coins_into_bank()` **先写盘成功再清局内账户**；写失败钱留身上，下次进基地再转。清 0 后立刻 `flush_runtime_checkpoint("run_coin_sweep")` —— 行动快照存 `run_currency`，只靠 0.45s 防抖，窗口内强杀进程会让旧金额复活、下次再入账一次。
+- 表现：新增 `CoinBankRoll.gd` 作为滚动规格唯一真源（时长 `clamp(0.75+0.0006×N,0.75,1.80)`s、ease-out cubic、逐帧取整、末帧定格权威值）；99F 左上金币从「入账前」滚到「入账后」并浮出 `＋N`。`BaseManager` 在写盘成功后盖**纯内存**回执（`before/delta`，`peek` 不消费、`take` 读即消费），不落 `BaseData`。滚动期间 `_refresh_tower_hud()` 不得写该行。顺手修掉关设施菜单后左上读数不刷新。
+- 成功撤离不会重复入账：那条路仍在结算事务里原子入库，随后把局内账户清 0，横扫拿到 0 直接 no-op。存档 schema、`extraction_points` 字段、结算拒绝码、物品/保险规则均未改。
+- 验证：`verify_coin_bank_roll`（新增，已注册 `core`）exit 0 —— 滚动时长/取值逐点、回执读即消费、0/负数不盖回执、横扫 0 不写盘且正数精确入账并还原，源码门禁覆盖「基地门、写盘先于清账户、先结账后播滚动、死亡作废早于 `run_completed`、两条 abandon 入口都作废」。`verify_run_settlement_transaction` exit 0；`check_feature_traceability` 48/48 且 0 issue；`check_verification_registry` 346 场景通过；`check_documentation_contracts` 仍为基线 7 条既有断链（新增 0）。`verify_workbench_menu_entry` 仍红于既有两条内容断言、`verify_arms_taker_roaming` 仍红于既有 `world_state` 夹具问题，均与本次无关。**真机三条动线（死亡丢钱／撤退丢钱／爬回 99F 入账并滚动）与真渲染未执行**，不提升整关验收状态。
+- 遗留：① 规则使「爬楼梯回 98F→99F」也算归航，撤离信标不再是金币入账必要条件，形成零成本刷钱回路（普通怪 4–12、精英 50+），要收只能加条件，与「没有其它条件」相冲，待业主裁决；② 99F 改造台只读 `GameManager.currency`，而新规则保证站基地时它恒为 0 ⇒ 该入口恒买不起，付款账户待裁决（见 [07.2 §1](../07.2_玩法系统_武器改造台.md) 标注）。详见[归航入账 r3 记录](2026-12-10_coin_bank_sweep.md)、[滚动与回执记录](2026-12-09_coin_bank_roll.md)。
+
+### 2026-12-10 · 98F 叙事固定关卡「可见即装好」：编成声明 + 框架既有预生成钩子
+
+- `WORLD-PLAN / ENEMY-AI / PERFORMANCE-RUNTIME`，工程 `0.1.0`。[设计](../design/叙事固定关卡可见即装好设计.md)。主人原话：「这套新手关卡的怪物是一次性刷新的……可以在游戏开头就直接加载缓存进来并且使用视觉范围加载可见性」；同一轮又要求「尽量在框架里进行开关的变动，不要用补丁的方式」。最终实现只加**一个编成布尔 + 一次既有钩子的放行**。
+- **改动前的真实缺口只有两个房**：门厅（`STAIR_LOBBY`，被 `HOSTILE_ROOM_TYPES` 挡在预生成外）与办公室（`spawn_on_entry`，要等进房）。会议室与 97F 附楼本来就在"门开即生成"，不需要动。
+- **`encounter.narrative_resident: true`** 写在 `Block00MasterOfficeLayout3D` 的手摆编成表里（声明点跟着编成，运行时代码无房号清单）。`Dungeon3D._prepare_revealed_hostile_room()` 是唯一消费点：对该声明的房取消"房型必须是战斗房"和"`spawn_on_entry` 不许提前"这两条排除；其余判据（已生成过、无编排战斗、`require_entry_reachable_spawn`）一条不动。`LevelPlanValidator` 加布尔校验。
+- **明确否决了「开局建好并常驻」**（同日首版实现后撤回）：常驻必须拦 `_hibernate_room_entities`，而它同时负责释放导航实例与不可见邻房实体 ⇒ 97F「关门不预刷」「休眠不遗留导航」两条断言立刻红；强行把远房钉在 `SHELL_READY` 还会让房间底板走另一套装配时序 ⇒「地砖内嵌碰撞必须禁用」也红。结论写进设计 §3.2：常驻不是本框架的开关，硬加就是补丁。
+- **状态栏收口**：刷怪路径的 `status_label` 写入统一走 `_set_spawn_status(room_id, text)`，非当前房一律不写 —— 预生成会在玩家还在 A 房时动 B 房，原先会跳出 B 房的波次/失败文案（既有瑕疵，这次路径用得更早才显眼）。
+- 验证（headless，隔离 `APPDATA`/`LOCALAPPDATA`）：新增 `verify_narrative_prestage`（`core`）**24 项 0 失败** —— 声明派生、门未开无实体、可见即装好且玩家未进房、预生成不激活 AI、可见实体全部由视野放行、重复调用幂等、清房不补刷、办公室 `spawn_on_entry` 同钩子生效、97F 三房关门仍无实体。回归：`verify_floor97_access` **312 项 0 失败**、`verify_block00_floor98_assembly` **276 项 0 失败**、`verify_main_story_prologue` **182 项 0 失败**；`check_verification_registry` 347 场景通过；`check_documentation_contracts` 仍为基线 7 条断链、新增 0。
+- 未做：真渲染帧级对比（进门那一帧实例化尖峰是否真的消失）、51 只提前生成的峰值耗时实测、全量套件。过程与撤回原因见[记录](2026-12-10_narrative_resident_prestage.md)。
+
+### 2026-12-10 · 主线开场 r5：七项实机反馈（黑幕/白点/跳跃下椅/P2 单段/P3 起镜/P4 手电/P4.1 开门）
+
+- `NARRATIVE-TRIGGER / PLAYER-CONTROL / WORLD-ENTRY`，工程 `0.1.0`，工作区基线 `534541ab`。[设计 r5](../design/主线开场重制_99F至98F.md#r5-落地边界2026-12-10-用户实机标注)。七条全部只改表现与起播时机，不动编成、存档与四钥匙业务。
+- **开场黑幕**：闪一帧场景的根因是启动页释放早于主场景 `_ready` 里的 `await`。`TowerDescent3D` 在第一个 await 之前建 `layer=101` 全屏黑幕（只在新档开场分支），经 `adopt_opening_veil()` 交给剧情侧，P1 在 0.10s 起用 0.45s 淡出；3 秒守卫与落位失败路径都会自动撤幕，不给黑屏卡死留口子。
+- **白点**：`PlayerInteractionController3D.set_dots_suppressed()` 全局关/开常驻圆点（按 E 交互不受影响）；**只在 P1 内抑制，P1 收口（进入 P2）即恢复**，卸载兜底。椅子那个入镜白点就是这套统一圆点。（初版做成到 P5 才恢复，2026-12-10 主人二次纠正：「进 P2 就要回来」。）
+- **下椅**：`Player3D.end_narrative_seat(exit, hop)` 新增抛物线位移（0.38s、中点 0.28m），落地才恢复碰撞；`stand_up` 提前到 25.95s 以赶在 26.70s 收口前站稳。无新增动画。
+- **P2**：删除 8.0s 那次 `camera.slide → prologue_stair_look`，楼梯只靠灯与 64 处踏步自发光提示；9.4s 直接回镜。
+- **P3**：台词 23.85 说完，道具生成 23.95、起镜 24.15（+0.30s），`duration` 32.3→31.4；叙事步行朝向速率 16/s→26/s（仅 `_narrative_walk_remaining>0`）。
+- **P4**：绿苔追加「外面黑，要打开手电（F打开手电）」，`guidance_highlight` 走既有词表（新增 `F打开手电`）；`duration` 6.4→9.0。
+- **P4.1**：新剧本 `nar_main_003_1_east_door`（manual/1.9s）—— 按 E → 门灯 `READY` → 0.45s 后门以 1.0s 抬升 → 开完才收口。`RoomDoor3D.set_narrative_open_duration()` 让升降门（原固定 0.42s）也能开一秒。该段**不进** `PROLOGUE_IDS` 顺序链，否则已完成 P4 的旧档会永远播不出 P5。预加载两层：开局 `EnemyWarmup.warm_avatars()` 逐帧挂影子怪，门前 `prewarm_narrative_frontier()` 缓存确认；只预热表现层，不预生成 `Enemy3D`、不改刷新数量。
+- 验证：`godot --headless` 全量启动 0 个 `SCRIPT ERROR`；`verify_main_story_prologue`（隔离 `APPDATA`/`LOCALAPPDATA`）**`checks=181 failures=0`、exit 0**，含 P4.1 六项（含门动作实测 0.98s）。探针顺带修了一处竞态：`play()` 之后 0.0 的 lock cue 要等下一次 tick，原断言查早了。详见[记录](2026-12-10_prologue_r5_feedback.md)。
+- 未做：真人整线走查、真渲染观感（黑幕渐隐/跳跃/等门/白点）、开门一秒前后的帧级卡顿对比、全量套件。
+
+### 2026-12-10 · 主线剧情编号补口：3.2 子段登记、04/05 补行与四份文档分工
+
+- `NARRATIVE-TRIGGER`，工程 `0.1.0`，工作区基线 `534541ab`。主人检查 2026-12-08 r4 开场后要求确认剧情文档是否同步、每个剧情是否有编号管理。核查结论：r3/r4 四份文档已在同一提交内同步、27 个剧情 JSON 全部在 `NarrativeCatalog.gd` 登记，但编号管理有三处未闭口。本轮只改文档，不动 JSON、代码、存档格式。
+- `nar_main_032_platform_takeover`（数据库核心接管，JSON 26.25s／21 cue／`priority=32`／`once=run`）此前只有[3.1—3.3 与四钥匙设计](../design/主线剧情3.1至3.3与四钥匙设计.md) §3.2.1 的正文，节点表无行、剧本无条目。现按既有「·子段」规则登记为 **3.2·平台接管**，返航通讯同步登记为 **3.2·返航通讯**；三段共用显示号 3.2，各有独立 `narrative_id`、触发与完成历史，不新造 3.4 等空号。
+- 节点表 §1 由「三份文档」改「四份」：新开场 P1—P5 的台词分镜**唯一主源**是[主线开场重制](../design/主线开场重制_99F至98F.md)，剧本不再被表述为独吞全部台词；剧本开头改口为四份关联，只保留编号对照与阅读路线入口。
+- 补齐 04/05 天台支路三段编号行（此前只有剧本正文与 §2.3 一句备注）。锚点、半径、优先级逐条按 JSON 核对：04 `base_west_exit` r=1.5 `priority=0`；05·天台怪群 `rooftop_stair_exit` r=3 `priority=0`（JSON 0.3s 仅刷怪占位）；05·吊桥前 `rooftop_bridge_approach` r=13.5 `priority=10`。
+- 节点表 §3 增「3.2 一主号挂三段」「运行 ID 流水号（000—004）与章节号（031—033）并存、005—030 空置留给新主线段」两条规则；§5 补 4/5/6 三条已知问题，其中 `nar_expedition_entry_hologram_scan` / `_materialize` 仍待补正式编号，补前不得按主线编号引用。
+- 验证：`check_documentation_contracts.py` 739 篇文档／4256 条本地链接，7 处断链与基线逐条一致（新增 0，且全在非剧情文档）；两张主表列数一致。未跑运行时与真人走查，本改动不涉及。
+
+### 2026-12-10 · 角色天赋 r11 运行化：十一项主动技能接入正式动作
+
+- `TALENT-PROGRESSION / SPECIAL-ITEMS`，工程 `0.1.0`。11 项设计技能转入正式运行目录并接上动作 Owner：回流协议、储能机壳、停机护体、相位迷雾、脉冲手雷、重装能量炮、谐振力场、电弧回路、弹匣超频、推进加速、相位闪步。**回声分身保持 `design_only`**：普通敌人只接受 `player_3d` 组目标，缺少可攻击的非玩家目标代理，强加会污染房间与拾取判定。
+- 新增 `CharacterAbilityState3D` 作为玩家本体技能的唯一状态所有者（回流预算、临时生命槽、停机免疫+攻击封锁、迷雾不可选、移速倍率）。`Player3D.take_damage` 增加停机免疫→临时槽→迷雾护层的结算顺序；`get_move_speed` 乘技能倍率；`Enemy3D.take_projectile_damage` 只回报真实生命损失，护盾/无敌/故事保护不产生回流治疗；`MonsterAIManager._target_is_legal` 拒绝不可选目标。
+- 技能升级成为真实数值：控制器读取 `ProgressionService.get_skill_tuning`，`行动上限 = 定义值 + 储备扩充`、`持续时间 = 定义值 + 效能`，伤害/名额按定义 `mastery` 推得；机制进化按 `exclusive_group` 强制二选一，第二次购买返回 `exclusive_conflict`。
+- 输出路线六格信息型节点（备匣读数/模块检视/换装复位/补给回执/主攻共鸣/命运接口）改为真实整备被动（3×`reload_rate`、3×`load_relief`），避免信息展示成为技能解锁门槛。`reload_rate` 接入 `WeaponModel3D.reload_speed_multiplier`，只缩短换弹动作。
+- 数据：156 节点中 151 active / 5 design_only，激活成本 268 点，15 个技能解锁节点 14 个可购买。验证：`PROGRESSION_DOMAIN_OK: 296 checks`、`SPECIAL_ITEMS_SYSTEM_OK: 189 checks`、`SPECIAL_SKILLS_INTEGRATION_OK: 87 checks`、领域边界 0、关卡解耦 0。人工场景 `verify_progression_gameplay_integration` 与双分辨率截图未跑。详见[角色天赋 r11开发记录](2026-12-09_character_talent_r11.md)。
+
 ### 2026-12-09 · 远征00 十房刷怪编成按批注重排
 
 - `WORLD-PLAN / ENCOUNTER-EVENT / ENEMY-AI`，工程 `0.1.0`，工作区基线 `534541ab`。[远征关卡00设计](../design/远征关卡00设计.md)与[怪物刷新图](../design/refs/expedition00/远征关卡00怪物刷新图.html)。按主人逐房批注重排 room_01–room_10：room_01 四台电视怪改为未通电 + 三个红框各 3 小僵尸；room_02 甩线怪改小僵尸、#3 只留 1 只并加三个红框；room_03/09 收缩为三盒；room_04 改红/绿/黄三色分区；room_05 与远征01 room_05 同盒位同数量；room_06 甩线怪全改小僵尸；room_07 改小僵尸 + 警察随机区间并中场补 1 只干扰者；room_08 四红两绿；room_10 三红两绿两黄。权威源仍是楼层 `floor_00.json`，运行投影字节同步，图鉴重新派生。
@@ -9,6 +255,13 @@
 - `VFX-POOL / WEAPON-COMBAT`，工程 `0.1.0`，工作区基线 `534541ab`。[特效规范 §3.5a](../14.6_特效系统与制作规范.md#35a-弹体附魔持续粒子附件2026-11-18修订)。主人原话「子弹上附着的粒子特效都帮我关掉 太卡了」。新增 `GameDesignConfig.BULLET_ENCHANT_PARTICLES_VISIBLE = false`，`ProjectileEnchantParticleBase3D.set_emitting()` 不 `restart`、`emitting=false`、粒子 `visible=false`、`speed_scale=0`，飞行粒子 0 次模拟 0 个 draw pass。
 - **附件根仍随本发可见**：七盏附魔灯是附件子节点，若连根一起关会顺手熄灯，已把粒子可见性与附件根可见性解耦；快照新增 `particles_enabled` / `attachment_visible`。弹芯染色、附魔灯、命中特效、特殊弹模块、力量滚石、v004 Prefab 与 amount 分摊全部未动，改回 `true` 即恢复。
 - 未实例化结构不做改造：每发弹仍持有附件节点（灯宿主），节点与粒子 buffer 内存不变；若实测仍卡再评估只留灯宿主。专项 `--logic` 18189 检查、7 条失败，与同日记录的主体路由旧断言同数量同文案，非本次引入；真实渲染、满屏帧预算、Android 与整局人工未执行。见[记录](2026-12-09_bullet_enchant_particles_off.md)。
+
+### 2026-12-09 · 角色天赋 r11：三主题十五项主动技能设计与百级成长模型
+
+- `TALENT-PROGRESSION / SPECIAL-ITEMS`，工作区基线 `534541ab`。基于当前主循环、枪械命运、特殊技能、玩家状态、手电与撤离/存档契约，完成 r11 深度设计：生存/输出/机动探索各5项主动技能，共15项；每项拆成基础解锁、次数扩充、效能调谐和二选一机制进化。输出路线包含脉冲手雷、重装能量炮、谐振力场、电弧回路和弹匣超频；生存路线包含无敌但不能攻击、伤害转治疗、临时HP和迷雾失目标；机动探索包含加速、闪步、分身、冷凝和扫描。
+- 成长曲线扩为 Lv.100 / 99点 / 1000 XP。前60级保留 r10 的460 XP，61—100级每10级门槛从12提高到15，总计 `460 + 10×(12+13+14+15)=1000`。全树156节点、171条边、理论成本280点；机制进化互斥后最大合法成本约250点，不能全点。
+- 数据已落 `data/progression/character_catalog.json`、`docs/v0.1/design/talent_hex_mesh.json` 与 `data/special_items/catalog.json`。r10和r7分别通过 `previous`/`legacy`兼容目录迁移。当前仅应急护幕、冷凝脉冲、扫描信标3项进入正式动作池；其余12项和全部技能升级节点明确为 `design_only`，不会进入I槽或右键施放。
+- 验证：`run_progression_domain_qa.py` 取得 `PROGRESSION_DOMAIN_OK: 294 checks`；领域边界、领域自测、关卡解耦均通过。r11真实角色页、I槽、技能动作和双分辨率实渲尚未执行，不能将整体功能标为验收完成。详见[角色天赋 r11开发记录](2026-12-09_character_talent_r11.md)。
 
 ### 2026-12-09 · 普通子弹固定垂直厚度碰撞
 
@@ -7104,7 +7357,6 @@ WORLD-ENTRY：入口楼最后阶段展开，标记和交互同步；01成功撤�
 - 2026-11-22 交付的 `floor_tile_flush` 变体标 `metadata/deprecated` 留档，零活引用。旧注释声称 6cm 是「房间壳体 `FLOORSLOT_*` 拼装留缝」，核实 `FLOORSLOT_*` 在活代码无任何消费者，该理由不成立。
 - 门禁：新增 `verify_grid_floor_tile_seamless`（core 套件）盯「注册表/常量指母版 + 无退役变体活引用 + XZ 恰好 5.00m + 相邻净缝 0 + 落位偏移 = 结构厚度」；`verify_common_floor_tile_components_v004` 同步到 v005 口径（`footprint 5.0` / `EXPECTED_TILE_GAP 0.0`）。
 - 验收：两门禁 exit 0；安全房探针 `bounds=(5.000, 0.056, 5.000)`；局内实测远征01 669 块 / 远征00 862 块全 v005、footprint 5.0（块数与修复前逐值相同）；命名/解耦门禁 exit 0；文档契约 11 条既有 broken link 与改前逐条相同。见[开发记录](2026-12-02_grid_floor_tile_seamless.md)。
-
 
 ### 2026-12-02 · 主界面 HUD 四项调整（快捷槽 / 右上地点时间 / 左上首行与种子 / 血条与电芯）
 

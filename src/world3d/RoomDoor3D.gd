@@ -101,6 +101,8 @@ var _motion_duration_s := DEFAULT_MOTION_DURATION_S
 var _collision_tracks_panel_motion := false
 var _manual_close_enabled := false
 var _prompt_override := ""
+## 叙事指定的一次性开门时长（0 = 不覆盖）。见 `set_narrative_open_duration()`。
+var _narrative_open_override_s := 0.0
 var _motion_tween: Tween
 var _transitioning := false
 var _target_open := false
@@ -171,6 +173,16 @@ func set_access_policy(policy: Dictionary) -> void:
 	requires_clear = bool(policy.get("requires_clear", true))
 	triggers_fate = bool(policy.get("triggers_fate", true))
 	_refresh_prompt()
+
+
+## 叙事专用的一次性开门时长（0 = 不覆盖，沿用原样式节奏）。
+##
+## 为什么需要它：基地东门是升降门（`OPENING_STYLE_LOWER`），它的动作时长被
+## `LOWER_OPEN_DURATION_S=0.42` 钉死，且还会按实际行程比例再缩短 ——
+## 主线 P4.1 要的是"门开一秒"，`set_motion_profile()` 对它无效。
+## 这里只覆盖**这一次开门**，不改任何其它门的既有节奏，也不写存档。
+func set_narrative_open_duration(seconds: float) -> void:
+	_narrative_open_override_s = maxf(0.0, seconds)
 
 
 func set_motion_profile(duration_s: float, collision_tracks_panel := false) -> void:
@@ -321,6 +333,9 @@ func set_open(opened: bool, immediate := false) -> void:
 		)
 	var travel_ratio := clampf(absf(target_y - _panel.position.y) / travel, 0.05, 1.0)
 	var motion_seconds := _motion_duration_for(opened) * travel_ratio
+	if opened and _narrative_open_override_s > 0.0:
+		# 叙事开门要的是"整段一秒"，不按行程比例缩短。
+		motion_seconds = _narrative_open_override_s
 	if lowers:
 		motion_seconds = maxf(0.055, motion_seconds)
 	_motion_tween = create_tween()

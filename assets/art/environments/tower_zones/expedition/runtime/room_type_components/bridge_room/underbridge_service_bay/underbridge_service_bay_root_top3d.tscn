@@ -5,8 +5,11 @@
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/underbridge_service_bay/underbridge_service_bay_visual_top3d.glb" id="1_visual"]
 
 [node name="RoomTypeComponentUnderbridgeServiceBay" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-BRIDGE-UNDERBRIDGE_SERVICE_BAY"
-metadata/asset_version = "v010"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "071dc35e83be113e3e71e6c8bf3995e6e66ef353c56d85ab2d57a2bc97aaaedb"
+metadata/glb_sha256 = "9f383878f9116603c78be68613e8238565655115ea9cae8f61def2de07b8dfcd"
 metadata/room_type = "BRIDGE_ROOM"
 metadata/component_slug = "underbridge_service_bay"
 metadata/display_name_zh = "桥下竖井设备背板"

@@ -79,6 +79,8 @@ var _enabled := false
 var _charge_ratio := 1.0
 var _module_id := "basic"
 var _drain_multiplier := 1.0
+## 角色主动技能给出的临时耗电倍率；角色侧每帧下发，技能结束自动回到 1。
+var _ability_drain_multiplier := 1.0
 var _reveal_multiplier := 1.0
 var _range_multiplier := 1.0
 var _energy_multiplier := 1.0
@@ -272,7 +274,11 @@ func _get_character_drain_per_second(ratio: float, include_start := true) -> flo
 		savings += _talent("low_light_drain")
 	if ratio <= 0.12:
 		savings += _talent("critical_drain")
-	return FLASHLIGHT_CHARGE_DRAIN_PER_SECOND * _drain_multiplier * maxf(0.1, 1.0 - savings) / (1.0 + _talent("light_capacity"))
+	return FLASHLIGHT_CHARGE_DRAIN_PER_SECOND * _drain_multiplier * _ability_drain_multiplier * maxf(0.1, 1.0 - savings) / (1.0 + _talent("light_capacity"))
+
+
+func set_ability_drain_multiplier(value: float) -> void:
+	_ability_drain_multiplier = clampf(value, 0.1, 1.0)
 
 
 func get_talent_battery_readout() -> String:

@@ -14,6 +14,14 @@ const FEED_SCENE := preload(MODULES + "standby_feed.tscn")
 const KILL_DEPLOY_NODES := ["W2M", "W3M", "W4M", "W5M", "W6M", "W7M", "W8M"]
 const SOLO_BOSS_HITS := 20
 const MAX_BLAST_VISUALS_PER_TICK := 3
+const WING_ENGAGE_RADIUS_M := 10.0
+const WING_SIDE_M := 0.82
+const WING_BACK_M := 0.65
+const WING_ROW_GAP_M := 0.55
+const WING_HEIGHT_M := 0.85
+const WING_AIM_HEIGHT_M := 0.55
+const WING_SCAN_INTERVAL := 0.15
+const WING_SHOT_REACH_M := 13.0
 
 ## Combat projection of one held firearm. Queues and units belong to its current equip epoch.
 var _weapon: WeaponModel3D
@@ -45,6 +53,7 @@ var _blast_visual_frame := -1
 var _blast_visual_count := 0
 var _pushes: Array[Dictionary] = []
 var _last_attack: WeaponTalentAttack
+var _wing_context: WeaponTalentAttack
 var _tracking_target: WeakRef
 var _weakpoint_marker: MeshInstance3D
 var _tracked_for := 0.0
@@ -82,6 +91,7 @@ func configure(weapon: WeaponModel3D, state: Dictionary, identity: String) -> bo
 	_nodes = nodes.duplicate()
 	_identity = identity
 	_last_attack = null
+	_wing_context = null
 	_hit_count = 0
 	_solo_boss = null
 	_solo_boss_hits = 0
@@ -264,11 +274,8 @@ func finish_round(attack: WeaponTalentAttack, primary_config: Dictionary, aim: V
 			_emit(attack, source, aim, 2.25 if rail_active else 1.65, 24, 35.0, false, 1, width, 2.9, replay)
 		if attack.full_charge and _has(["F6B", "F8B"]):
 			_queue(0.35, _emit.bind(attack, attack.origin, aim, 1.2, 7, 28.0))
-	elif attack.mode == "W":
-		_sync_drones(attack.origin)
-		_fire_drones(attack, aim)
-		if attack.allows("W1M") and _serial % 6 == 0:
-			_deploy(attack, _open_position(attack.origin, aim, 7.0))
+	elif attack.mode == "W" and attack.allows("W1M") and _serial % 6 == 0:
+		_deploy(attack, _open_position(attack.origin, aim, 7.0))
 
 
 func shot_socket(fallback: Marker3D) -> Marker3D:
@@ -576,13 +583,28 @@ func _deploy(attack: WeaponTalentAttack, at: Vector3) -> bool:
 	return true
 
 
-func _sync_drones(origin: Vector3) -> void:
+func _wing_forward(shooter: Player3D) -> Vector3:
+	# The avatar turns smoothly even when the CharacterBody and aim vector do not match it.
+	var facing := shooter.avatar.visual_root if is_instance_valid(shooter.avatar) else null
+	var forward := (-facing.global_basis.z if is_instance_valid(facing) else shooter.aim_direction).slide(Vector3.UP).normalized()
+	return forward if not forward.is_zero_approx() else Vector3.FORWARD
+
+
+func _wing_offset(forward: Vector3, index: int, orbit := false) -> Vector3:
+	var side := WING_SIDE_M if index % 2 == 0 else -WING_SIDE_M
+	var back := WING_BACK_M + (WING_ROW_GAP_M if index >= 2 else 0.0)
+	var offset := forward.cross(Vector3.UP) * side - forward * back
+	if orbit:
+		offset = offset.rotated(Vector3.UP, sin(_clock * 1.6) * 0.25)
+	return offset + Vector3.UP * WING_HEIGHT_M
+
+
+func _sync_drones(shooter: Player3D, forward: Vector3) -> void:
 	var count := WeaponTalentTree.wing_count(_nodes)
-	var current := _units.filter(func(unit: Dictionary) -> bool: return unit.kind == "drone").size()
-	for index in range(current, count):
-		_create_unit("drone", origin + Vector3(0.8 if index % 2 == 0 else -0.8, 0.2, 0.0), INF, index)
-	if _has(["W7B", "W8B"]) and not _units.any(func(unit: Dictionary) -> bool: return unit.kind == "mother"):
-		_create_unit("mother", origin + Vector3.UP * 0.65, INF)
+	for index in count:
+		_create_unit("drone", shooter.global_position + _wing_offset(forward, index, _has(["W4A"])), INF, index)
+	if _has(["W7B", "W8B"]):
+		_create_unit("mother", shooter.global_position - forward * WING_BACK_M + Vector3.UP * (WING_HEIGHT_M + 0.30), INF)
 
 
 func _create_unit(kind: String, at: Vector3, duration: float, index := 0) -> void:
@@ -628,32 +650,47 @@ func _ground_point(at: Vector3) -> Vector3:
 	return hit.get("position", at)
 
 
-func _fire_drones(attack: WeaponTalentAttack, aim: Vector3) -> void:
-	for unit in _units:
-		if unit.kind != "drone" or float(unit.ready) > _clock:
-			continue
-		var visual := unit.visual as Node3D
-		var at := visual.global_position
-		var target := _closest_target(at) if _has(["W1B", "W3B", "W4B"]) else null
-		if _has(["W1B"]) and target != null and at.distance_to(target.global_position) > 6.0:
-			continue
-		var direction := at.direction_to(target.global_position) if target != null else aim
-		var wing_pattern := _serial % 3
-		if attack.allows("W3A") or attack.allows("W8A") and wing_pattern == 1:
-			var converge := target.global_position if target != null else attack.origin + aim * 10.0
-			direction = at.direction_to(converge)
-		visual.rotation.y = atan2(-direction.x, -direction.z)
-		unit.ready = _clock + (0.32 if _has(["W2A", "W6A", "W8A"]) else 0.2)
-		var homing := _has(["W2B", "W6B", "W8B"])
-		var fan := attack.allows("W5A") and wing_pattern == int(unit.index) % 3 or attack.allows("W8A") and wing_pattern == 2
-		var count := 3 if fan else (2 if _has(["W1A", "W8A"]) else 1)
-		for index in count:
-			var socket := "MuzzleSocket" if count != 2 else ("LeftMuzzleSocket" if index == 0 else "RightMuzzleSocket")
-			var muzzle := _module_muzzle(visual, socket, at)
-			_emit(attack, muzzle, direction.rotated(Vector3.UP, float(index - 1) * 0.16 if count == 3 else 0.0), 0.43, 0, 12.0, homing)
-		if attack.allows("W3A") and not _has(["W2A", "W6A", "W8A"]):
-			var opposite := attack.origin - (at - attack.origin)
-			_emit(attack, opposite, opposite.direction_to(at + direction * 7.0), 0.42, 0, 12.0)
+func _fire_wing(unit: Dictionary, target: Node3D, shooter: Player3D, forward: Vector3, volley: bool) -> bool:
+	var visual := unit.visual as Node3D
+	var at := visual.global_position
+	var point := target.global_position + Vector3.UP * WING_AIM_HEIGHT_M
+	var direction := at.direction_to(point)
+	visual.rotation.y = atan2(-direction.x, -direction.z)
+	var muzzle := _module_muzzle(visual, "MuzzleSocket", at)
+	var exclude := shooter.get_rid()
+	if not _clear_line(muzzle, point, exclude):
+		return false
+	var shot := _independent_attack(_wing_context, muzzle)
+	shot.auxiliary_kind = str(unit.kind)
+	if unit.kind == "child":
+		_emit(shot, muzzle, muzzle.direction_to(point), 0.72, 0, WING_SHOT_REACH_M, true)
+		unit.ready = _clock + 0.4
+		return true
+	var wing_pattern := int(unit.get("round", 0)) % 3
+	unit["round"] = int(unit.get("round", 0)) + 1
+	var fan := volley or shot.allows("W5A") and wing_pattern == int(unit.index) % 3 or shot.allows("W8A") and wing_pattern == 2
+	var twin := not fan and _has(["W1A", "W8A"])
+	var homing := _has(["W2B", "W6B", "W8B"])
+	var damage_scale := 0.44 if volley else 0.43
+	var aim := muzzle.direction_to(point)
+	if fan:
+		var half_angle := 0.24 if volley else 0.16
+		for angle: float in [-half_angle, 0.0, half_angle]:
+			_emit(shot, muzzle, aim.rotated(Vector3.UP, angle), damage_scale, 0, WING_SHOT_REACH_M, homing)
+	elif twin:
+		for socket: String in ["LeftMuzzleSocket", "RightMuzzleSocket"]:
+			var exit := _module_muzzle(visual, socket, muzzle)
+			if _clear_line(exit, point, exclude):
+				var twin_aim := exit.direction_to(point) if shot.allows("W8A") and wing_pattern == 1 else aim
+				_emit(shot, exit, twin_aim, damage_scale, 0, WING_SHOT_REACH_M, homing)
+	else:
+		_emit(shot, muzzle, aim, damage_scale, 0, WING_SHOT_REACH_M, homing)
+	if shot.allows("W3A") and WeaponTalentTree.wing_count(_nodes) == 1:
+		var opposite := shooter.global_position + _wing_offset(forward, 1, shot.allows("W4A"))
+		if _clear_line(opposite, point, exclude):
+			_emit(shot, opposite, opposite.direction_to(point), 0.42, 0, WING_SHOT_REACH_M)
+	unit.ready = _clock + (0.32 if WeaponTalentTree.wing_count(_nodes) > 1 else 0.2)
+	return true
 
 
 func _process(delta: float) -> void:
@@ -682,11 +719,14 @@ func _process(delta: float) -> void:
 			_pods.remove_at(index)
 			_explode_pod(pod, 0)
 	_recent_blasts = _recent_blasts.filter(func(row: Dictionary) -> bool: return float(row.expires) > _clock)
-	if not _valid(_last_attack) and not _try_initialize_companion_context():
-		return
 	if _form == "W":
-		_tick_units(_last_attack, delta)
+		_tick_units(delta)
 	elif _form == "F" and _has(["F3B", "F5B", "F7B", "F8B"]):
+		if not _valid(_last_attack):
+			var context := _weapon.build_initial_talent_context()
+			if context.is_empty():
+				return
+			_last_attack = _make_idle_attack(context, "idle")
 		_tick_aim_lock(_last_attack, delta)
 
 
@@ -727,31 +767,38 @@ func get_locked_target() -> Node3D:
 	return target if _tracked_for >= 0.8 or target.enemy_kind != "boss" and not bool(target.enemy_data.get("is_elite", false)) else null
 
 
-func _try_initialize_companion_context() -> bool:
-	if _form != "W" and (_form != "F" or not _has(["F3B", "F5B", "F7B", "F8B"])):
-		return false
+func _make_idle_attack(context: Dictionary, kind: String) -> WeaponTalentAttack:
+	var attack := WeaponTalentAttack.new()
+	attack.resolver = weakref(self)
+	attack.owner_epoch = _epoch
+	attack.mode = _form
+	attack.nodes = _nodes
+	attack.config = context
+	attack.origin = _weapon.muzzle_global_position()
+	attack.root_attack_id = "%s:%d:%s" % [_identity, _epoch, kind]
+	return attack
+
+
+func _tick_units(delta: float) -> void:
 	var context := _weapon.build_initial_talent_context()
 	if context.is_empty():
-		return false
-	_last_attack = WeaponTalentAttack.new()
-	_last_attack.resolver = weakref(self)
-	_last_attack.owner_epoch = _epoch
-	_last_attack.mode = _form
-	_last_attack.nodes = _nodes
-	_last_attack.config = context
-	_last_attack.origin = _weapon.muzzle_global_position()
-	_last_attack.root_attack_id = "%s:%d:idle" % [_identity, _epoch]
-	if _form == "W":
-		_sync_drones(_last_attack.origin)
-	return true
-
-
-func _tick_units(attack: WeaponTalentAttack, delta: float) -> void:
-	var shooter := attack.config.shooter as Node3D
+		for unit in _units:
+			if unit.kind != "turret":
+				unit.visual.hide()
+		return
+	var shooter := context.shooter as Player3D
+	var center := shooter.global_position
+	var exclude := shooter.get_rid()
+	var forward := _wing_forward(shooter)
+	if _wing_context == null:
+		_wing_context = _make_idle_attack(context, "wing")
+		_sync_drones(shooter, forward)
+	else:
+		_wing_context.config = context
 	if _clock >= _next_children and _has(["W5B", "W7B", "W8B"]):
 		var children := _units.filter(func(unit: Dictionary) -> bool: return unit.kind == "child").size()
-		if children < (6 if attack.allows("W8B") else 2):
-			var at := shooter.global_position + Vector3.UP * 0.85
+		if children < (6 if _has(["W8B"]) else 2):
+			var at := center + Vector3.UP * WING_HEIGHT_M
 			for unit in _units:
 				if unit.kind == "mother":
 					at = unit.visual.global_position
@@ -759,9 +806,9 @@ func _tick_units(attack: WeaponTalentAttack, delta: float) -> void:
 			_create_unit("child", at, 6.0, children)
 		_next_children = _clock + (1.2 if _has(["W7B", "W8B"]) else 6.0)
 	var volley := _has(["W7A", "W8A"]) and _clock >= _next_volley
-	if volley:
-		_next_volley = _clock + 4.0
-	var covered := {}
+	var volley_fired := false
+	var wing_covered := {}
+	var turret_covered := {}
 	for index in range(_units.size() - 1, -1, -1):
 		var unit := _units[index]
 		var visual := unit.visual as Node3D
@@ -769,66 +816,104 @@ func _tick_units(attack: WeaponTalentAttack, delta: float) -> void:
 			visual.queue_free()
 			_units.remove_at(index)
 			continue
-		var at := visual.global_position
-		var shares_targets: bool = unit.kind == "turret" and _has(["W7M", "W8M"]) or unit.kind == "child" and attack.allows("W8B")
-		var target := _unit_target(unit, at, covered if shares_targets else {})
-		if shares_targets and target != null:
-			covered[target.get_instance_id()] = true
 		if unit.kind == "turret":
-			if _has(["W6M", "W8M"]) and at.distance_to(shooter.global_position) > 14.0:
-				visual.global_position = _ground_point(shooter.global_position + shooter.global_basis.x * 1.0)
-		else:
-			var offset := Vector3(0.82, 0.32, 0.0).rotated(Vector3.UP, float(unit.index) * PI / 2.0 + (_clock * 1.6 if attack.allows("W4A") else 0.0))
-			var destination := shooter.global_position + offset
-			var chases: bool = unit.kind == "child" or unit.kind == "drone" and _has(["W1B", "W6B"])
-			if chases and target != null:
-				destination = target.global_position + offset * (3.0 if _has(["W6B", "W8B"]) else 2.0)
-			visual.global_position = at.move_toward(destination, (7.5 if chases else 16.0) * delta)
-		if target == null or _clock < float(unit.ready) or unit.kind == "mother":
+			_tick_turret(unit, visual, shooter, turret_covered)
 			continue
-		var independent: bool = unit.kind == "child" or unit.kind == "turret" and _has(["W3M", "W4M", "W6M", "W7M", "W8M"]) or unit.kind == "drone" and _has(["W3B", "W4B"])
-		if not independent and not (volley and unit.kind == "drone") and not (unit.kind == "turret" and _clock - _attack_time < 0.3):
+		visual.show()
+		if unit.kind == "mother":
+			visual.global_position = center - forward * WING_BACK_M + Vector3.UP * (WING_HEIGHT_M + 0.30)
+			visual.rotation.y = atan2(-forward.x, -forward.z)
 			continue
+		var offset := _wing_offset(forward, int(unit.index), _has(["W4A"]))
+		var anchor := center + offset
+		var chases: bool = unit.kind == "child" or _has(["W1B", "W6B"])
+		if not chases:
+			visual.global_position = anchor
+		var shares_targets: bool = unit.kind == "drone" and _has(["W3B"]) or unit.kind == "child" and _has(["W8B"])
+		var target := _unit_target(unit, visual.global_position, wing_covered if shares_targets else {}, center, exclude)
+		if shares_targets and target != null:
+			wing_covered[target.get_instance_id()] = true
+		if chases:
+			var destination := anchor
+			if target != null:
+				var flank := offset.slide(Vector3.UP) * (3.0 if _has(["W6B", "W8B"]) else 2.0)
+				destination = target.global_position + flank + Vector3.UP * WING_HEIGHT_M
+			if _clear_line(visual.global_position, destination, exclude):
+				visual.global_position = visual.global_position.move_toward(destination, (7.5 if target != null else 16.0) * delta)
+			elif target == null:
+				visual.global_position = anchor
+		if target == null:
+			visual.rotation.y = atan2(-forward.x, -forward.z)
+			continue
+		var fire_volley: bool = volley and unit.kind == "drone"
+		if (fire_volley or _clock >= float(unit.ready)) and _fire_wing(unit, target, shooter, forward, fire_volley):
+			volley_fired = volley_fired or fire_volley
+	if volley_fired:
+		_next_volley = _clock + 4.0
+
+
+func _tick_turret(unit: Dictionary, visual: Node3D, shooter: Player3D, covered: Dictionary) -> void:
+	var at := visual.global_position
+	var shares_targets := _has(["W7M", "W8M"])
+	var target := _unit_target(unit, at, covered if shares_targets else {})
+	if shares_targets and target != null:
 		covered[target.get_instance_id()] = true
-		unit.ready = _clock + (0.4 if unit.kind == "child" else 0.62)
-		var direction := visual.global_position.direction_to(target.global_position + Vector3.UP * 0.35)
-		visual.rotation.y = atan2(-direction.x, -direction.z)
-		at = _module_muzzle(visual, "MuzzleSocket", visual.global_position)
-		var shot := _independent_attack(attack, at)
-		shot.auxiliary_kind = unit.kind
-		if volley and unit.kind == "drone":
-			for angle in [-0.24, 0.0, 0.24]:
-				_emit(shot, at, direction.rotated(Vector3.UP, angle), 0.44, 0, 12.0)
-		elif unit.kind == "turret" and _turret_mode == "scatter":
-			for angle in [-0.24, 0.0, 0.24]:
-				_emit(shot, at, direction.rotated(Vector3.UP, angle), 0.38, 0, 9.0)
-		elif unit.kind == "turret" and _turret_mode == "beam":
-			_emit(shot, at, direction, 1.05, 6, 17.0, false, 1, 1.6)
-		else:
-			_emit(shot, at, direction, 0.72, 0, 13.0, unit.kind == "child" or unit.kind == "drone" and attack.allows("W2B"))
+	if _has(["W6M", "W8M"]) and at.distance_to(shooter.global_position) > 14.0:
+		visual.global_position = _ground_point(shooter.global_position + shooter.global_basis.x * 1.0)
+	if target == null or _clock < float(unit.ready):
+		return
+	if not _has(["W3M", "W4M", "W6M", "W7M", "W8M"]) and _clock - _attack_time >= 0.3:
+		return
+	unit.ready = _clock + 0.62
+	var direction := visual.global_position.direction_to(target.global_position + Vector3.UP * 0.35)
+	visual.rotation.y = atan2(-direction.x, -direction.z)
+	at = _module_muzzle(visual, "MuzzleSocket", visual.global_position)
+	var shot := _independent_attack(_last_attack if _valid(_last_attack) else _wing_context, at)
+	shot.auxiliary_kind = "turret"
+	if _turret_mode == "scatter":
+		for angle in [-0.24, 0.0, 0.24]:
+			_emit(shot, at, direction.rotated(Vector3.UP, angle), 0.38, 0, 9.0)
+	elif _turret_mode == "beam":
+		_emit(shot, at, direction, 1.05, 6, 17.0, false, 1, 1.6)
+	else:
+		_emit(shot, at, direction, 0.72, 0, 13.0)
 
 
-func _unit_target(unit: Dictionary, at: Vector3, covered: Dictionary) -> Node3D:
+func _unit_target(unit: Dictionary, at: Vector3, covered: Dictionary, wing_center := Vector3.INF, exclude := RID()) -> Node3D:
 	var previous := unit.get("target") as WeakRef
 	var target := previous.get_ref() as Node3D if previous != null else null
-	if float(unit.get("scan_at", 0.0)) <= _clock or target != null and (not _live_target(target) or covered.has(target.get_instance_id())):
-		target = _closest_target(at, covered)
+	var is_wing := wing_center.is_finite()
+	var dead := previous != null and not _live_target(target)
+	var out_of_range := is_wing and not dead and target != null and not _inside_wing_range(wing_center, target)
+	if dead or out_of_range:
+		target = null
+		unit["target"] = null
+	var take_over: bool = dead and (not is_wing or _has(["W4B"]))
+	if float(unit.get("scan_at", 0.0)) <= _clock or take_over or out_of_range or target != null and covered.has(target.get_instance_id()):
+		target = _closest_target(at, covered, wing_center, exclude)
 		if target == null and not covered.is_empty():
-			target = _closest_target(at)
+			target = _closest_target(at, {}, wing_center, exclude)
 		unit["target"] = weakref(target) if target != null else null
-		unit["scan_at"] = _clock + 0.15
+		unit["scan_at"] = _clock + WING_SCAN_INTERVAL
 	return target
 
 
-func _closest_target(at: Vector3, covered: Dictionary = {}) -> Node3D:
-	var best := 15.0
+func _inside_wing_range(center: Vector3, target: Node3D) -> bool:
+	return center.distance_squared_to(target.global_position) <= WING_ENGAGE_RADIUS_M * WING_ENGAGE_RADIUS_M
+
+
+func _closest_target(at: Vector3, covered: Dictionary, wing_center: Vector3, exclude: RID) -> Node3D:
+	var is_wing := wing_center.is_finite()
+	var best_squared := INF if is_wing else 15.0 * 15.0
 	var result: Node3D
-	for target in get_tree().get_nodes_in_group(str(_last_attack.config.get("target_group", "enemy"))):
+	for target in get_tree().get_nodes_in_group(str(_wing_context.config.target_group)):
 		if not _live_target(target) or covered.has(target.get_instance_id()):
 			continue
-		var distance: float = at.distance_to(target.global_position)
-		if distance < best and _clear_line(at, target.global_position + Vector3.UP * 0.5):
-			best = distance
+		if is_wing and not _inside_wing_range(wing_center, target):
+			continue
+		var squared: float = at.distance_squared_to(target.global_position)
+		if squared < best_squared and _clear_line(at, target.global_position + Vector3.UP * (WING_AIM_HEIGHT_M if is_wing else 0.5), exclude):
+			best_squared = squared
 			result = target
 	return result
 
@@ -857,8 +942,13 @@ func _open_position(at: Vector3, direction: Vector3, reach: float) -> Vector3:
 	return (hit.position as Vector3) - direction * 0.15 if hit.has("position") else end
 
 
-func _clear_line(from: Vector3, to: Vector3) -> bool:
-	var query := PhysicsRayQueryParameters3D.create(from + Vector3.UP * 0.08, to + Vector3.UP * 0.08, 1)
+func _clear_line(from: Vector3, to: Vector3, exclude := RID()) -> bool:
+	# Wing rays match the actual muzzle path and ignore the owner, just like the projectile.
+	var lift := Vector3.ZERO if exclude.is_valid() else Vector3.UP * 0.08
+	var query := PhysicsRayQueryParameters3D.create(from + lift, to + lift, 1)
+	if exclude.is_valid():
+		query.exclude = [exclude]
+		query.hit_from_inside = true
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 

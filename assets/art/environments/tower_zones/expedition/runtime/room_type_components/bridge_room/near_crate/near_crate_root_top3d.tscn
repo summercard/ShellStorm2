@@ -8,8 +8,11 @@
 size = Vector3(2.612, 1.555, 1.791)
 
 [node name="RoomTypeComponentNearCrate" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-BRIDGE-NEAR_CRATE"
-metadata/asset_version = "v010"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "52d414b13049c7fe9eb4117a5add24920be6e215dffbcf18126c8c2f499892f7"
+metadata/glb_sha256 = "71d8daf89ef17a328fdc0faeacbf17fb1907287eafcac17dc1d38e1d482891fe"
 metadata/room_type = "BRIDGE_ROOM"
 metadata/component_slug = "near_crate"
 metadata/display_name_zh = "固定维护箱 2.61×1.79×1.55m"

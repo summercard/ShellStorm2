@@ -40,8 +40,8 @@ func _ready() -> void:
 		failures.append("One wide melee attack did not resolve exactly two target hits")
 	if int(feedback.get("swing_count", 0)) != 1 or int(feedback.get("impact_target_count", 0)) != 2:
 		failures.append("Melee feedback snapshot does not separate one swing from two target impacts")
-	if pool.active_count(VfxPool3D.FX01_BLADE_SWEEP) != 1 or pool.active_count(VfxPool3D.FX01_GOO_HIT) != 2 or pool.active_count(VfxPool3D.FX01_MELEE_IMPACT) != 0:
-		failures.append("Parameterized combat VFX kit did not emit one slash and two zombie goo impacts")
+	if pool.active_count(VfxPool3D.FX01_BLADE_SWEEP) != 1 or pool.active_count(VfxPool3D.FX01_MELEE_IMPACT) != 2:
+		failures.append("Parameterized combat VFX kit did not emit one slash and two melee impacts")
 	if int(audio.get("melee_swing", 0)) != 1 or int(audio.get("melee_impact", 0)) != 1:
 		failures.append("Multi-target melee audio is not layered as one swing plus one contact event")
 	for event_name in ["melee_swing", "melee_impact"]:
@@ -52,8 +52,17 @@ func _ready() -> void:
 			failures.append("Natural melee recording cannot decode as OGG: %s" % event_name)
 	if pool.find_children("*", "CollisionObject3D", true, false).size() != 0:
 		failures.append("Melee feedback VFX introduced gameplay collision")
-	if pool.find_children("*", "MeshInstance3D", true, false).size() < 10:
-		failures.append("Melee feedback VFX does not build readable slash/impact geometry")
+	# 「几何能读出来」的判据按当前资产形态给：近战两件都是库包装（FX01-04 挥砍 / FX01-05 命中），
+	# 几何由 LibraryVfxAdapter3D 在运行时生成成 GPUParticles3D 与该适配器自建的 MultiMeshInstance3D，
+	# **不含**手写 MeshInstance3D —— 原来的「MeshInstance3D ≥ 10」是按已退役的程序几何件算的，
+	# 对库件恒为 2，属判据失效而非资产退化。这里改数「真正的绘制节点」。
+	# `GeometryInstance3D` 在 Godot 4 里同时覆盖 MeshInstance3D / MultiMeshInstance3D / GPUParticles3D，
+	# 所以数它一个就等于「所有能画东西的节点」，不会重复计数。
+	var draw_nodes := pool.find_children("*", "GeometryInstance3D", true, false).size()
+	print("MELEE_FEEDBACK_DRAW_NODES %d" % draw_nodes)
+	# 实测 14（挥砍 1 件 + 命中 2 件，各含多枚粒子/网格绘制节点）。取 9：任一件丢失会跌破。
+	if draw_nodes < 9:
+		failures.append("Melee feedback VFX does not build readable slash/impact geometry (draw=%d)" % draw_nodes)
 
 	enemy_left.queue_free()
 	enemy_right.queue_free()

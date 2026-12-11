@@ -5,8 +5,11 @@
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/server_gallery/server_gallery_visual_top3d.glb" id="1_visual"]
 
 [node name="RoomTypeComponentServerGallery" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-CORRIDOR-SERVER_GALLERY"
-metadata/asset_version = "v012"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "33e1c4f25e85faada487b877d9229dd85e72c0658e85895a47f020852d48a514"
+metadata/glb_sha256 = "08e5dd3b1c45dade7eb4144ee1fa7a8ccef7296413a1ce2db3664ce052032623"
 metadata/room_type = "L_CORRIDOR"
 metadata/component_slug = "server_gallery"
 metadata/display_name_zh = "server_gallery"

@@ -5,8 +5,11 @@
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/deep_trunk/deep_trunk_visual_top3d.glb" id="1_visual"]
 
 [node name="RoomTypeComponentDeepTrunk" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-BRIDGE-DEEP_TRUNK"
-metadata/asset_version = "v010"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "a51df1c64685ed5d8d402bc3395da0974e178e8c7d7d9e64da070eb860678343"
+metadata/glb_sha256 = "29b447c62845b2e609ce300e0780e78da47831c15f2acebab8113ae927232005"
 metadata/room_type = "BRIDGE_ROOM"
 metadata/component_slug = "deep_trunk"
 metadata/display_name_zh = "坑底贯穿管束"

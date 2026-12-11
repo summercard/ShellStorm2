@@ -267,14 +267,14 @@ func _process(delta: float) -> void:
 		return
 	_elapsed += delta
 	_poll_target_load()
-	_update_ui()
-	if _load_failed:
-		# 预加载失败不等于游戏起不来：退回同步切换，让目的场景自己报错。
-		_transition_requested = true
-		call_deferred("_change_to_target_scene")
-		return
-	if _load_done and _elapsed >= MIN_DISPLAY_SECONDS:
+	_set_progress(_load_progress * 70.0)
+	if _load_failed or (_load_done and _elapsed >= MIN_DISPLAY_SECONDS):
 		_enter_game()
+
+
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause"):
+		get_viewport().set_input_as_handled()
 
 
 func _should_skip_delay() -> bool:
@@ -326,30 +326,98 @@ func _enter_game() -> void:
 	call_deferred("_change_to_target_scene")
 
 
+## 切入主场景，并在**它真正画出第一帧之后**才撤掉本页。
+##
+## ## 为什么不能直接 `change_scene_to_packed`
+##
+## 2026-12-10 实测（真渲染、隔离 APPDATA，打点 `Time.get_ticks_msec`）：
+##
+## | 阶段 | 耗时 |
+## |---|---:|
+## | 引擎启动到本页 `_ready` | **5360 ms**（在引擎里，本页管不到） |
+## | 主场景后台加载（进度条走这段） | **4495 ms** |
+## | `change_scene` + 主场景 `_ready`（同步） | **1076 ms** |
+## | **首帧渲染（着色器/材质首次编译）** | **≈3000 ms**（冷缓存实测 18938 ms） |
+## | 之后才轮到开场 CG | — |
+##
+## 原来的写法在装载完就 `change_scene_to_packed()`：这一句是**同步**的，
+## 它一返回，本页已经被释放 —— 而主场景的第一帧还没画出来。
+## 于是那 3 秒（冷缓存 18.9 秒）落在一张**空黑画面上**：
+## 玩家看到「logo 淡出 → 黑屏卡住 → CG」，正是主人说的
+## 「logo 和开场的黑屏持续有点久」。
+##
+## ## 现在的做法：本页留在最上层，等真正的第一帧
+##
+## 1. 实例化主场景并 `add_child` 到根（不立刻释放本页）；
+## 2. 等 `RenderingServer.frame_post_draw` —— 这一下包含全部首次编译；
+## 3. 再等一帧确认画面已连续输出，然后用 0.18 s 淡出本页。
+##
+## 因为本页 `layer = 128`（高于开场黑幕 101、影片层 100），
+## 整段编译期玩家看到的是**还在动的标题**，不是黑屏；淡出后直接接上 CG。
+## 主场景自己的黑幕仍然在（剧情侧 `adopt_opening_veil`），所以不会露出场景。
 func _change_to_target_scene() -> void:
 	if not _transition_requested or _failed:
 		return
 	_transition_requested = false
-	var error: Error = OK
+	var instance: Node = null
 	if _target_scene != null:
-		error = get_tree().change_scene_to_packed(_target_scene)
-	else:
-		error = get_tree().change_scene_to_file(TARGET_SCENE)
-	if error != OK:
+		instance = _target_scene.instantiate()
+	if _target_scene == null:
+		_target_scene = load(TARGET_SCENE) as PackedScene
+		if _target_scene != null:
+			instance = _target_scene.instantiate()
+	if instance == null:
 		_failed = true
-		if _status_label != null:
-			_status_label.text = "启动失败：%s" % error_string(error)
-			_status_label.visible = true
-		push_error("[StartupLoadingScreen] 进入主场景失败: %s" % error_string(error))
+		_status_label.text = "启动失败：无法装配主场景"
+		_status_label.show()
+		push_error("[StartupLoadingScreen] 进入主场景失败")
+		return
+	_set_progress(70.0)
+	if instance.has_method("hold_gameplay_for_startup_screen"):
+		instance.call("hold_gameplay_for_startup_screen", self)
+	get_tree().root.add_child(instance)
+	get_tree().current_scene = instance
+	_finish_startup(instance)
 
 
-func _update_ui() -> void:
-	var time_ratio := clampf(_elapsed / MIN_DISPLAY_SECONDS, 0.0, 1.0)
-	# 两个下限取大：加载慢时显示真实进度，加载快时按最短展示时间平滑推到 100%，
-	# 两者都单调不减，进度条不会回跳。
-	var ratio := maxf(_load_progress, time_ratio)
+## 70% 后按装配、两帧首绘和新档资产预热的实际回执推进。
+func _finish_startup(scene: Node) -> void:
+	if _should_skip_delay():
+		queue_free()
+		return
+	while is_instance_valid(scene) and get_tree().current_scene == scene \
+			and not bool(scene.call("is_startup_world_ready")):
+		await get_tree().process_frame
+	if not is_instance_valid(scene) or get_tree().current_scene != scene:
+		queue_free()
+		return
+	_set_progress(75.0)
+	for frame in 2:
+		await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		if not is_instance_valid(scene) or get_tree().current_scene != scene:
+			queue_free()
+			return
+		_set_progress(75.0 + (frame + 1) * 2.5)
+	scene.call("prepare_startup_assets")
+	while is_instance_valid(scene) and get_tree().current_scene == scene:
+		var progress := float(scene.call("startup_prewarm_progress"))
+		_set_progress(80.0 + progress * 20.0)
+		if progress >= 1.0:
+			break
+		await get_tree().process_frame
+	var fade_root := get_node_or_null("Root") as Control
+	if fade_root != null:
+		var fade := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		fade.tween_property(fade_root, "modulate:a", 0.0, 0.18)
+		await fade.finished
+	# tree_exiting hands control back after the overlay is gone, including early teardown.
+	queue_free()
+
+
+func _set_progress(percent: float) -> void:
 	if _progress != null:
-		_progress.value = ratio * 100.0
+		_progress.value = maxf(_progress.value, percent)
 
 
 # ========== 律动 ==========

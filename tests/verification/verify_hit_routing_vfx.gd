@@ -1,53 +1,36 @@
 extends Node
-## 专项验收：命中特效分流（业主 2026-10-14「对击中特效进行区分」）
+## 专项验收：命中特效（2026-12-10 起收敛为**单件** FX01-21）
 ##
-## 业主口径（历轮原话）：
-##   · 第一轮：「使用爆炸粒子 ×12 的这个特效，作为一个独立特效，作为打中小僵尸，警察僵尸，
-##     胖子僵尸的受到枪击的特效，原来那个特效缩小 60%，作为击中其它物体的特效」；
-##     追问「缩小 60% 的读数」与「近战是否复用」时，业主把后者改为：
-##     「**重新制作一个**，通过一个打击到金属的粒子反馈的特效，用白色方块粒子和 2 根长条的
-##      金色火星一样飞溅去替代，这个不要用太多粒子，**4-5 颗 + 2 根金色火星**即可」；
-##     近战：**枪击 + 近战都用**；
-##   · 第四轮（本版）：「**小僵尸和警察僵尸的受击特效太大了**，**使用击中其它物体的那个特效**，
-##     然后**改成绿色**即可，放大大概 **10%**」；同轮「受击的盒子**没有贴着模型**，
-##     碰撞盒里陷进去坐标大概 **0.2 米**」。
+## ## 当前契约
+## 打中**任何**目标 —— 墙面 / 掩体 / 地面 / 全部怪种（含僵尸三兄弟）—— 一律借
+## FX01-21 `VFX-METAL-SPARK-HIT-3D` v002：5 颗白方块 + 2 根金色长条火星，
+## 长条沿**切平面**擦出，消费 `context.normal`。
 ##
-## ⇒ 最终落到两件资产：
-##   · FX01-20 `VFX-GOO-HIT-3D` **v002**：5 颗绿方块 + 2 根绿色长条火星 —— 打中「僵尸三兄弟」；
-##     造型与 FX01-21 **逐字共用**（父类 `VfxMetalSparkHit3D`），只换色板；
-##     尺寸 = 金属火星同档位 ×1.10（由调用方给，见下）。
-##   · FX01-21 `VFX-METAL-SPARK-HIT-3D` v001：5 颗白方块 + 2 根金色长条火星 —— 打中其余一切。
+## ## 2026-12-10 业主裁决：FX01-20 退役
+## 原话「这个特效先去掉　包含账本也删除。退役这个。」⇒ `VFX-GOO-HIT-3D` 整件删除：
+## 脚本 `VfxGooHit3D.gd`、Prefab、池注册、账本登记行（《资产主表》r39 /《3D-特效》FX01-20）全部移除。
+## 它退役前是 FX01-21 的**绿色同形子类**，所以本文件原先那批「同形 / 绿色主导 / 僵尸专属尺寸
+## ×1.10 / 近战僵尸独立档」的断言已随资产一并删除 —— 留着只会是自印证。
 ##
-## 四条纪律（都按「反向对照」验，不只验正面）：
-##   ① **分流唯一**：同一只怪「枪击」与「近战」必须走到同一件特效（判据共用
-##      `Enemy3D.uses_goo_hit_burst()`），不允许出现「被枪打是一种、被刀砍是另一种」。
-##   ② **两件都无灯**：它们是**每一发子弹 / 每一次近战**都要生成的高频件，
-##      带灯会把同屏灯数拉起来。这条要**正面钉住**，否则以后有人「顺手加个灯」不会被发现。
-##   ③ **同形**：FX01-20 与 FX01-21 在**同一 size** 下几何逐项相等（这就是业主说的
-##      「使用击中其它物体的那个特效」）；差异只允许出现在颜色与资产身份上。
-##      「放大 10%」由调用方按档位给 ⇒ 另有一条静态门禁盯着调用点真的乘了 1.10。
-##   ④ **贴肉**：命中点必须先过 `Enemy3D.hit_effect_anchor()` 收进模型 0.2m
+## ## 保留的四条纪律（都按「反向对照」验，不只验正面）
+##   ① **单件**：池里不得再出现 `VFX-GOO-HIT-3D`；枪击和近战各自只引用自己那一件。
+##   ② **无灯**：它是每一发子弹 / 每一次近战都要生成的高频件，带灯会把同屏灯数拉起来。
+##   ③ **贴肉**：命中点必须先过 `Enemy3D.hit_effect_anchor()` 收进模型 0.2m
 ##      （否则弹体是在碰撞壳表面判命中的，特效会悬在怪旁边）。
+##   ④ **尺寸线性**：粒子尺寸随调用方给的 size 线性放大，倍率旋钮只有一个。
 ## 期望值一律硬编码在验收侧（不引用被测脚本常量，防自印证）；末尾有防假绿哨兵。
 
-const GOO_HIT_SCENE: PackedScene = preload("res://assets/art/vfx/combat_3d/vfx_goo_hit_root_top3d.tscn")
 const METAL_SCENE: PackedScene = preload("res://assets/art/vfx/combat_3d/vfx_metal_spark_hit_root_top3d.tscn")
 const PROJECTILE_SCRIPT := preload("res://src/combat3d/Projectile3D.gd")
 const ENEMY_SCENE: PackedScene = preload("res://assets/art/enemies/enemy_3d/enm_ecosystem_kit_root_top3d_v001.tscn")
-const MELEE_SCRIPT := preload("res://src/player3d/melee/PlayerMeleeCombat3D.gd")
 
-const GOO_HIT_ID := "VFX-GOO-HIT-3D"
 const METAL_ID := "VFX-METAL-SPARK-HIT-3D"
-## 两件各自的身份：FX01-20 在第四轮换了造型语言 ⇒ 升 v002；FX01-21 未动过
-const EXPECTED_GOO_HIT_VERSION := "v003"
+## 已退役的僵尸受击件。保留这个字符串**只用于反向断言**（池里不许再有它），
+## 不得用来借出或 preload —— 资产文件已删除。
+const RETIRED_GOO_HIT_ID := "VFX-GOO-HIT-3D"
 const EXPECTED_METAL_VERSION := "v002"
 
 ## 期望值硬编码（不引用被测常量）
-## FX01-20 v002 是 FX01-21 的**同形件**（只换色板）⇒ 件数与寿命与金属那件**完全一致**；
-## 差异只允许是「颜色」与「调用方按档位给的尺寸 ×1.10」。
-const EXPECTED_GOO_HIT_LIFETIME := 0.32
-const EXPECTED_GOO_HIT_CUBES := 5
-const EXPECTED_GOO_HIT_STREAKS := 2
 const EXPECTED_METAL_LIFETIME := 0.32
 const EXPECTED_METAL_CUBES := 5
 const EXPECTED_METAL_STREAKS := 2
@@ -55,17 +38,13 @@ const EXPECTED_METAL_STREAKS := 2
 const EXPECTED_STREAK_NORMAL_DOT_MAX := 0.20
 ## 长条确实在「拉长」：末端长度 / 起点长度
 const EXPECTED_STREAK_STRETCH_MIN := 1.5
-## 僵尸受击件比金属火星大多少（业主「放大大概 10%」）—— 静态门禁按这个数钉住调用点
-const EXPECTED_ZOMBIE_SIZE_RATIO := 1.10
-## 命中特效整体倍率（业主 2026-10-15「放大 50%」，打僵尸与打普通物品**同时**生效）
+## 命中特效整体倍率（业主 2026-10-15「放大 50%」；2026-12-10 起作用于全部目标，不再分僵尸路）
 const EXPECTED_HIT_EFFECT_SIZE_SCALE := 1.5
 ## 倍率作用前的金属火星基准档（业主 2026-10-14 那一轮定下来的原值）
 const BASE_METAL_SPARK_TARGET := 0.34
 const BASE_METAL_SPARK_SURFACE := 0.28
 const BASE_METAL_SPARK_BOUNCE := 0.20
 const BASE_METAL_SPARK_CHAIN := 0.26
-## 倍率作用前的近战僵尸档
-const BASE_MELEE_ZOMBIE_SIZE := 0.42
 ## 贴肉判据的容差（米）：落点允许距模型盒面这么远（含 0.03 咬入 + 浮点余量）
 const EXPECTED_HIT_INSET_BITE_TOLERANCE := 0.05
 ## **双向**判据的另一侧：贴肉**不许把落点推得比原来更深**。
@@ -84,8 +63,9 @@ const ZOMBIE_KINDS: Array[String] = ["melee_chaser", "ranged_caster", "fat_zombi
 const NON_ZOMBIE_KIND := "summoner"
 const DAMAGE_FLASH_SCRIPT := preload("res://src/enemy3d/DamageFlash3D.gd")
 
-## 实际会跑出 27 个样本（含循环展开）。留一点余量：真有整段用例没执行时必然跌破这里。
-const MIN_SAMPLES := 30
+## 2026-12-10 退役后实测 samples=103（目标附魔用例把 14 条 × 2 个怪种全算进去了）。
+## 取 90 作下限：整段用例没执行时必然跌破，正常波动（改 cases 条数）也留了余量。
+const MIN_SAMPLES := 90
 
 var _failures: Array[String] = []
 var _samples := 0
@@ -104,13 +84,10 @@ func _ready() -> void:
 	# 中途一处报错会跳过 `_report()` ⇒ headless 场景永远挂着（本仓验收的经典假死）。
 	_steps = [
 		_check_pool_registration,
-		_check_goo_hit_contract,
-		_check_goo_hit_green_twin,
 		_check_enemy_hit_anchor,
 		_check_hit_effect_size_scale,
-		_check_melee_zombie_size_scale,
-		_check_goo_hit_determinism,
 		_check_metal_contract,
+		_check_metal_determinism,
 		_check_metal_normal_frame,
 		_check_metal_streak_tangent,
 		_check_both_light_free,
@@ -165,7 +142,8 @@ func _check_enchant_hits() -> void:
 			elements.merge(cases[first].get("fate_elements", {}))
 			behavior["fate_elements"] = elements
 			var shot := rounds.acquire({"behavior": behavior}, Vector3.ZERO)
-			for kind in [METAL_ID, GOO_HIT_ID]:
+			# 2026-12-10 起命中件只剩 FX01-21，两件同形件的「双份自证」收缩为单件一轮。
+			for kind in [METAL_ID]:
 				shot._spawn_effect(kind, Vector3.ZERO, Color.WHITE, 0.55, {"normal": Vector3.UP})
 				var hits: Array = pool._active[kind]
 				if hits.is_empty():
@@ -237,12 +215,13 @@ func _check_target_enchant_hits() -> void:
 		["ricochet module + fire + poison", {"fate_elements": {"fire": {}, "poison": {}}}, [2], 8],
 		["plain", {}, [], -1],
 	]
+	# 2026-12-10 起僵尸与其它目标借**同一件**；`kind` 循环保留，是为了仍覆盖
+	# 「僵尸模型」与「非僵尸模型」两条目标路径（尺寸倍率、贴肉锚点都不同）。
 	for kind in ["melee_chaser", NON_ZOMBIE_KIND]:
-		var hit_id := GOO_HIT_ID if kind == "melee_chaser" else METAL_ID
-		var other_id := METAL_ID if hit_id == GOO_HIT_ID else GOO_HIT_ID
+		var hit_id := METAL_ID
 		var target := _spawn_enemy(kind)
 		for entry in cases:
-			pool.clear_kind(GOO_HIT_ID)
+			pool.clear_kind(RETIRED_GOO_HIT_ID)
 			pool.clear_kind(METAL_ID)
 			target.max_hp = 1000
 			target.current_hp = 1000
@@ -252,13 +231,13 @@ func _check_target_enchant_hits() -> void:
 				"target_group": "verify_target_enchant_no_chain_targets"}, target.global_position)
 			shot._hit_target(target, {"normal": Vector3.LEFT})
 			_expect(target.current_hp == 990, "%s 必须保持实际伤害" % label)
-			_expect(pool.active_count(other_id) == 0, "%s 不应串到其它材质表现" % label)
+			_expect(pool.active_count(RETIRED_GOO_HIT_ID) == 0, "%s 不应借出已退役的 FX01-20" % label)
 			_check_target_hit_visual(pool, hit_id, entry[2], entry[3], label)
 			if entry[0] == "fire":
 				_expect(pool.active_count(VfxPool3D.FX01_FATE_FIRE) == 1,
 					"取消命中面片不应影响持续燃烧特效")
 			shot.cancel()
-		pool.clear_kind(GOO_HIT_ID)
+		pool.clear_kind(RETIRED_GOO_HIT_ID)
 		pool.clear_kind(METAL_ID)
 		target.free()
 
@@ -269,16 +248,25 @@ func _check_target_enchant_hits() -> void:
 	var hp := zombie.current_hp
 	absorbed._hit_target(zombie)
 	_expect(zombie.current_hp == hp, "吸收应保持原结算")
-	_check_target_hit_visual(pool, GOO_HIT_ID, [], -1, "absorbed lightning")
-	pool.clear_kind(GOO_HIT_ID)
+	_check_target_hit_visual(pool, METAL_ID, [], -1, "absorbed lightning")
+	pool.clear_kind(METAL_ID)
 	zombie.elite_modifier_id = ""
 	var turret := rounds.acquire({"behavior": {"spawn_turret_on_land": true, "fate_elements": {"fire": {}}}}, Vector3.ZERO)
 	turret._hit_target(zombie)
 	_expect(turret._turret_active, "目标命中后应继续生成炮台")
-	_check_target_hit_visual(pool, GOO_HIT_ID, [], -1, "fire hit before turret")
-	_check_target_hit_visual(pool, METAL_ID, [], -1, "fire turret creation on target")
+	# 目标受击与炮台落点现在同走 FX01-21 ⇒ 同一个桶里可能出现两个实例；
+	# 判据退成「至少借出一个，且每个都不带附魔面片」，不再要求恰好 1 个。
+	var turret_hits: Array = pool._active.get(METAL_ID, [])
+	_samples += 1
+	_expect(turret_hits.size() >= 1, "炮台创建未借出 FX01-21 命中件")
+	for item in turret_hits:
+		var turret_fx := item as VfxEffectBase3D
+		if turret_fx != null:
+			var face := turret_fx.get_node_or_null("EnchantImpact") as Sprite3D
+			_expect(face == null or not face.visible,
+				"炮台落点不应补播已关闭的火焰命中动画")
 	turret.cancel()
-	pool.clear_kind(GOO_HIT_ID)
+	pool.clear_kind(RETIRED_GOO_HIT_ID)
 	pool.clear_kind(METAL_ID)
 	zombie.free()
 	_expect(rounds.get_snapshot().active == 0, "命中验证应归还所有子弹")
@@ -363,114 +351,30 @@ func _check_pool_registration() -> void:
 		_failures.append("VfxPool 缺失，命中特效分流用例未执行")
 		return
 	_samples += 1
-	_expect(VfxPool3D.has_effect(VfxPool3D.FX01_GOO_HIT), "池未注册 FX01-20 VFX-GOO-HIT-3D")
 	_expect(VfxPool3D.has_effect(VfxPool3D.FX01_METAL_SPARK_HIT), "池未注册 FX01-21 VFX-METAL-SPARK-HIT-3D")
-	_expect(VfxPool3D.FX01_GOO_HIT == GOO_HIT_ID,
-		"FX01_GOO_HIT 常量不是 %s：%s" % [GOO_HIT_ID, VfxPool3D.FX01_GOO_HIT])
+	# ⚠ 反向断言：退役必须**真的退掉**。少这一条的话，「常量删了但注册表还留着 preload」这类
+	# 半退状态会因为没人借而照样全绿，直到某天有人按老 AssetID 借出、才发现文件已被删。
+	_expect(not VfxPool3D.has_effect(RETIRED_GOO_HIT_ID),
+		"已退役的 FX01-20 `%s` 仍可从池借出 ⇒ 退役没做干净" % RETIRED_GOO_HIT_ID)
+	var pool_script: Script = load("res://src/vfx/VfxPool3D.gd")
+	var constants: Dictionary = pool_script.get_script_constant_map() if pool_script != null else {}
+	_expect(not constants.has("FX01_GOO_HIT"),
+		"VfxPool3D 仍保留 FX01_GOO_HIT 常量 ⇒ 退役没做干净")
 	_expect(VfxPool3D.FX01_METAL_SPARK_HIT == METAL_ID,
 		"FX01_METAL_SPARK_HIT 常量不是 %s：%s" % [METAL_ID, VfxPool3D.FX01_METAL_SPARK_HIT])
 
 
-# ---------------------------------------------------------------- A1 FX01-20 契约（v002）
-func _check_goo_hit_contract() -> void:
-	var fx := _make_manual(GOO_HIT_SCENE, Vector3.UP)
-	if fx == null:
-		_failures.append("FX01-20 Prefab 根节点不是 VfxEffectBase3D")
-		return
-	_samples += 1
-	var snapshot: Dictionary = fx.call("get_presentation_snapshot")
-	_expect(String(snapshot.get("asset_id", "")) == GOO_HIT_ID,
-		"AssetID 不正确：%s" % snapshot.get("asset_id", ""))
-	_expect(String(snapshot.get("asset_version", "")) == EXPECTED_GOO_HIT_VERSION,
-		"版本不是 %s：%s" % [EXPECTED_GOO_HIT_VERSION, snapshot.get("asset_version", "")])
-	_expect(is_equal_approx(float(snapshot.get("lifetime", 0.0)), EXPECTED_GOO_HIT_LIFETIME),
-		"寿命应为 %.2fs：%.3f" % [EXPECTED_GOO_HIT_LIFETIME, float(snapshot.get("lifetime", 0.0))])
-	# 业主「使用击中其它物体的那个特效」⇒ 件数必须与 FX01-21 一致（5 + 2），不再是 12 枚方块
-	_expect(int(snapshot.get("cube_count", 0)) == EXPECTED_GOO_HIT_CUBES,
-		"方块数应为 %d（与 FX01-21 同形）：%d"
-		% [EXPECTED_GOO_HIT_CUBES, int(snapshot.get("cube_count", 0))])
-	_expect(int(snapshot.get("streak_count", 0)) == EXPECTED_GOO_HIT_STREAKS,
-		"长条火星数应为 %d（与 FX01-21 同形）：%d"
-		% [EXPECTED_GOO_HIT_STREAKS, int(snapshot.get("streak_count", 0))])
-	for node_name in ["Cube0", "Cube4", "Streak0", "Streak1"]:
-		_expect(fx.get_node_or_null(node_name) != null, "缺少节点：%s" % node_name)
-	# 业主「改成绿色即可」⇒ **方块与长条两侧**都得绿主导
-	# （只改一侧会读成「金火星 + 绿方块」，那就不是「改成绿色」了）
-	_expect(_is_green_dominant(snapshot.get("cube_color", Color.BLACK)),
-		"方块不是绿色主导：%s" % str(snapshot.get("cube_color", Color.BLACK)))
-	_expect(_is_green_dominant(snapshot.get("streak_color", Color.BLACK)),
-		"长条火星不是绿色主导：%s" % str(snapshot.get("streak_color", Color.BLACK)))
-	# ⚠ 高频件**刻意无灯**：正面钉住，防止以后「顺手加个灯」
-	_expect(not bool(snapshot.get("has_light", true)), "FX01-20 不该带灯（高频件，见脚本头）")
-	# v002 起与 FX01-21 同形 ⇒ 同样消费 context.normal（贴合被击面）
-	_expect(bool(snapshot.get("consumes_normal", false)), "FX01-20 v002 必须消费 context.normal")
-	fx.free()
-
-
-## 「绿色主导」判据：直接看颜色通道，**不依赖**被测脚本自己报的 `green_dominant` 字段
-## （那个字段是可以被随手写死成 true 的，用它做断言等于自印证）。
-func _is_green_dominant(color: Variant) -> bool:
-	var value := color as Color
-	return value.g > value.r and value.g > value.b
-
-
-# ---------------------------------------------------------------- A2 FX01-20 ≡ FX01-21（同形）
-## 业主「**使用击中其它物体的那个特效**，然后改成绿色即可」⇒ 两件在**同一 size** 下几何必须
-## 逐项相等：件数、方块尺度过冲、方块外推量、长条长度、节点总数。差异只允许是颜色与资产身份。
-## ⚠ 这条是**双向**的：既钉「僵尸那件没被换成别的造型」，也钉「打其它物体的那件没被顺手改小」——
-## 只比一边的话，两件一起漂移（例如都缩 20%）不会被发现。
-func _check_goo_hit_green_twin() -> void:
-	var green := _make_manual(GOO_HIT_SCENE, Vector3.UP, 1.0)
-	var metal := _make_manual(METAL_SCENE, Vector3.UP, 1.0)
-	if green == null or metal == null:
-		_failures.append("同形对照用例实例化失败")
-		return
-	_samples += 1
-	var probe := EXPECTED_GOO_HIT_LIFETIME * 0.6
-	var g := _snap(green, probe, EXPECTED_GOO_HIT_LIFETIME)
-	var m := _snap(metal, probe, EXPECTED_METAL_LIFETIME)
-	for key in ["cube_count", "streak_count", "node_count"]:
-		_expect(int(g.get(key, -1)) == int(m.get(key, -2)),
-			"同形对照失败：%s 不一致（僵尸件 %s / 金属件 %s）"
-			% [key, str(g.get(key)), str(m.get(key))])
-	for key in ["cube_scale_max_x", "streak_length_max", "cube_pos_max_y"]:
-		_expect(absf(float(g.get(key, -1.0)) - float(m.get(key, -2.0))) < 0.0001,
-			"同形对照失败：同一 size 下 %s 不相等（僵尸件 %.5f / 金属件 %.5f）"
-			% [key, float(g.get(key, -1.0)), float(m.get(key, -2.0))])
-	# 反向对照：颜色**必须不同**（否则「同形」也可能是因为两件根本是同一套色）
-	_expect(not _same_color(g.get("cube_color", Color.BLACK), m.get("cube_color", Color.WHITE)),
-		"僵尸件与金属件的方块颜色相同 ⇒「改成绿色」没生效")
-	_expect(not _same_color(g.get("streak_color", Color.BLACK), m.get("streak_color", Color.WHITE)),
-		"僵尸件与金属件的长条颜色相同 ⇒「改成绿色」没生效")
-	# 长条确实在「拉长」（业主说的「2 根长条的火星」——短粗一截读不出「长条」）
-	var birth_streak := float(_snap(green, 0.0, EXPECTED_GOO_HIT_LIFETIME).get("streak_length_max", 0.0))
-	var end_streak := float(_snap(green, probe, EXPECTED_GOO_HIT_LIFETIME).get("streak_length_max", 0.0))
-	_expect(end_streak > birth_streak * EXPECTED_STREAK_STRETCH_MIN,
-		"僵尸受击件的长条没在拉长（%.3f → %.3f）" % [birth_streak, end_streak])
-	green.free()
-	metal.free()
-
-
-func _same_color(a: Variant, b: Variant) -> bool:
-	var left := a as Color
-	var right := b as Color
-	return (
-		is_equal_approx(left.r, right.r)
-		and is_equal_approx(left.g, right.g)
-		and is_equal_approx(left.b, right.b)
-	)
-
-
-# ---------------------------------------------------------------- A3 FX01-20 确定性
+# ---------------------------------------------------------------- B0 FX01-21 确定性
 ## 脚本内不得有 `randf()`：同一 elapsed 两次求值必须逐位相同（池化复借才不会漂）。
-func _check_goo_hit_determinism() -> void:
-	var fx := _make_manual(GOO_HIT_SCENE, null, 1.0)
+## 2026-12-10 之前这条验的是 FX01-20（已随账本一并退役）；同一条契约现在只落在唯一的命中件上。
+func _check_metal_determinism() -> void:
+	var fx := _make_manual(METAL_SCENE, null, 1.0)
 	if fx == null:
-		_failures.append("FX01-20 确定性用例实例化失败")
+		_failures.append("FX01-21 确定性用例实例化失败")
 		return
 	_samples += 1
-	var first := _snap(fx, 0.11, EXPECTED_GOO_HIT_LIFETIME)
-	var second := _snap(fx, 0.11, EXPECTED_GOO_HIT_LIFETIME)
+	var first := _snap(fx, 0.11, EXPECTED_METAL_LIFETIME)
+	var second := _snap(fx, 0.11, EXPECTED_METAL_LIFETIME)
 	_expect(
 		is_equal_approx(
 			float(first.get("cube_pos_max_y", 0.0)), float(second.get("cube_pos_max_y", 0.0))
@@ -484,7 +388,7 @@ func _check_goo_hit_determinism() -> void:
 		"同一 elapsed 两次求值不一致 ⇒ 脚本里混进了随机源（逐位可复现是硬契约）"
 	)
 	# 对照：不同 elapsed 必须**不同**（否则上一条可能是因为「怎么算都一样」而假绿）
-	var third := _snap(fx, 0.02, EXPECTED_GOO_HIT_LIFETIME)
+	var third := _snap(fx, 0.02, EXPECTED_METAL_LIFETIME)
 	_expect(
 		not is_equal_approx(
 			float(second.get("cube_pos_max_y", 0.0)), float(third.get("cube_pos_max_y", 0.0))
@@ -590,9 +494,10 @@ func _check_metal_streak_tangent() -> void:
 		fx.free()
 
 
-# ---------------------------------------------------------------- A4/B4 两件都无灯
+# ---------------------------------------------------------------- B4 无灯
 func _check_both_light_free() -> void:
-	for entry in [[GOO_HIT_SCENE, GOO_HIT_ID], [METAL_SCENE, METAL_ID]]:
+	# 2026-12-10 起只剩一件命中件；函数名沿用是为了不改 _steps 里那条记录的语义。
+	for entry in [[METAL_SCENE, METAL_ID]]:
 		var packed: PackedScene = entry[0]
 		var asset_id := String(entry[1])
 		var count := 0
@@ -612,9 +517,9 @@ func _walk(node: Node) -> Array[Node]:
 	return result
 
 
-# ---------------------------------------------------------------- A5 无碰撞体
+# ---------------------------------------------------------------- B5 无碰撞体
 func _check_collision_free() -> void:
-	for entry in [[GOO_HIT_SCENE, GOO_HIT_ID], [METAL_SCENE, METAL_ID]]:
+	for entry in [[METAL_SCENE, METAL_ID]]:
 		var packed: PackedScene = entry[0]
 		var asset_id := String(entry[1])
 		var effect := packed.instantiate()
@@ -629,13 +534,24 @@ func _check_routing_predicate() -> void:
 	if ENEMY_SCENE == null:
 		_failures.append("敌人场景未加载，分流判据用例未执行")
 		return
+	# ⚠ 反向钉住：FX01-20 退役后，**僵尸专属的受击入口必须已从 Enemy3D 删除**。
+	# 少这一条的话，以后有人恢复一个同名方法不会立刻变红 —— 而 `Projectile3D` 那边只要有人
+	# 顺手接回去，僵尸就会静默换回另一件，而其它断言（件数、寿命、尺寸）全都照样绿。
+	var enemy_script: Script = load("res://src/enemy3d/Enemy3D.gd")
+	var method_names: Array = []
+	if enemy_script != null:
+		for entry: Dictionary in enemy_script.get_script_method_list():
+			method_names.append(String(entry.get("name", "")))
+	_samples += 1
+	_expect(not method_names.has("uses_goo_hit_burst"),
+		"Enemy3D 仍保留 uses_goo_hit_burst() ⇒ 受击分流入口没退掉")
 	for kind in ZOMBIE_KINDS:
 		var enemy := _spawn_enemy(kind)
 		if enemy == null:
 			_failures.append("%s 实例化失败" % kind)
 			continue
 		_samples += 1
-		_expect(enemy.uses_goo_hit_burst(), "%s 应走 FX01-20（僵尸三兄弟）" % kind)
+		# 死亡侧口径不变（与本轮退役无关，一并守住）
 		_expect(enemy.uses_no_corpse_death(), "%s 死亡后不该留尸体 / 不该播倒地动画" % kind)
 		enemy.free()
 	# 反例：不属于三兄弟的怪种
@@ -644,7 +560,6 @@ func _check_routing_predicate() -> void:
 		_failures.append("%s 实例化失败" % NON_ZOMBIE_KIND)
 		return
 	_samples += 1
-	_expect(not other.uses_goo_hit_burst(), "对照失效：%s 被误判为僵尸三兄弟" % NON_ZOMBIE_KIND)
 	_expect(not other.uses_no_corpse_death(), "%s 不应在「无尸体」名单里（只有僵尸三兄弟）" % NON_ZOMBIE_KIND)
 	other.free()
 
@@ -869,19 +784,15 @@ func _outside_gap(box: AABB, point: Vector3) -> float:
 # ---------------------------------------------------------------- C1c 命中特效整体放大 50%
 ## 业主 2026-10-15：「**击中僵尸的受击特效，放大 50%**，包括胖子僵尸的；**击中普通物品的也放大 50%**」。
 ##
-## 这一条**不能只验一件**：倍率写在一个旋钮上（金属火星那组基准），僵尸那组是它的派生值 ——
-## 所以既要验「金属那组确实 ×1.5」，也要验「僵尸那组跟着走」。只验一边会漏掉
-## 「倍率只作用到一条路」这种错（那正是本轮最容易出的错：僵尸与普通物品是两条不同的调用路）。
-##
-## 胖子僵尸**不需要单独一条**：它在 `Enemy3D.ZOMBIE_KINDS` 里，与另外两只是同一个判据
-## （`uses_goo_hit_burst()`）⇒ 走同一份尺寸常量。所以这里额外钉一句「胖子确实在这个名单里」，
-## 保证「包括胖子僵尸的」不是靠巧合成立。
+## 2026-12-10 僵尸受击件退役后，这两句话合流成**同一个旋钮**：`HIT_EFFECT_SIZE_SCALE` 写在金属火星
+## 那组基准上，全部目标（含僵尸三兄弟）都从它派生 ⇒ 不再有「只放大了其中一条路」的可能。
+## 所以这里只需验「那一组基准确实 ×1.5」，外加一条「僵尸的粒子倍率仍生效」（`hit_effect_size_scale`）。
 func _check_hit_effect_size_scale() -> void:
 	_samples += 1
 	var scale_now := float(PROJECTILE_SCRIPT.HIT_EFFECT_SIZE_SCALE)
 	_expect(is_equal_approx(scale_now, EXPECTED_HIT_EFFECT_SIZE_SCALE),
 		"命中特效整体倍率应为 %.2f：%.4f" % [EXPECTED_HIT_EFFECT_SIZE_SCALE, scale_now])
-	# 金属火星那组（= 打普通物品 / 墙面 / 地面 / 反弹 / 链电）必须真的被倍率乘上。
+	# 金属火星那组（= 打普通物品 / 墙面 / 地面 / 反弹 / 链电 / 全部怪种）必须真的被倍率乘上。
 	# ⚠ 逐项直接读常量，**不用** `PROJECTILE_SCRIPT.get("名字")` —— GDScript 的 `get()` 是
 	# 非静态方法，对脚本类直接调用会解析失败（本用例第一版就栽在这）。
 	_check_scaled(
@@ -900,17 +811,16 @@ func _check_hit_effect_size_scale() -> void:
 		"METAL_SPARK_SIZE_CHAIN", PROJECTILE_SCRIPT.METAL_SPARK_SIZE_CHAIN,
 		BASE_METAL_SPARK_CHAIN, scale_now
 	)
-	# 僵尸那件（FX01-20）必须是「金属档位 ×1.10」的派生值 ⇒ 自动跟着放大
-	var goo_target := float(PROJECTILE_SCRIPT.GOO_HIT_SIZE_TARGET)
-	_expect(
-		is_equal_approx(
-			goo_target,
-			float(PROJECTILE_SCRIPT.METAL_SPARK_SIZE_TARGET) * EXPECTED_ZOMBIE_SIZE_RATIO
-		),
-		"僵尸受击件没有跟着金属档位派生（%.4f）⇒ 放大只作用到了一路"
-		% goo_target
-	)
-	# 胖子僵尸必须在受击件分流名单里（业主「包括胖子僵尸的」）
+	# 僵尸的「粒子大一档」仍在：`hit_effect_size_scale()` 对僵尸三兄弟返回 2.0。
+	# 这条与「选哪件资产」无关，退役后照旧要守住（否则僵尸的命中会突然变成和其它怪一样小）。
+	var zombie := _spawn_enemy("melee_chaser")
+	if zombie != null:
+		_samples += 1
+		_expect(is_equal_approx(zombie.hit_effect_size_scale(), 2.0),
+			"僵尸的命中粒子倍率不再是 2.0（实测 %.2f）⇒ 退役顺手把「大一号」也删掉了"
+			% zombie.hit_effect_size_scale())
+		zombie.free()
+	# 胖子僵尸必须在这个名单里（业主「包括胖子僵尸的」）
 	_expect(Enemy3D.ZOMBIE_KINDS.has("fat_zombie03"),
 		"胖子僵尸不在 ZOMBIE_KINDS 里 ⇒「包括胖子僵尸」不成立")
 
@@ -928,22 +838,11 @@ func _check_scaled(label: String, actual: float, base: float, _scale_now: float)
 		% [label, base, EXPECTED_HIT_EFFECT_SIZE_SCALE, wanted, actual])
 
 
-# ---------------------------------------------------------------- C1d 近战僵尸档同步放大
-## 近战那条的尺寸在 `PlayerMeleeCombat3D` 里**独立定档**（没有引用 `Projectile3D` 的常量），
-## 所以「枪击放大了、近战没放大」是**真实可能发生**的错 —— 那会让同一只怪被刀砍比被枪打小一圈。
-## 这里直接读近战脚本的常量，钉住它与枪击僵尸档位的关系。
-func _check_melee_zombie_size_scale() -> void:
-	_samples += 1
-	var melee_size := float(MELEE_SCRIPT.ZOMBIE_HIT_BASE_SIZE)
-	var wanted := BASE_MELEE_ZOMBIE_SIZE * EXPECTED_HIT_EFFECT_SIZE_SCALE
-	_expect(is_equal_approx(melee_size, wanted),
-		"近战僵尸档应为 %.2f × %.2f = %.4f，实测 %.4f ⇒ 近战没有跟着放大"
-		% [BASE_MELEE_ZOMBIE_SIZE, EXPECTED_HIT_EFFECT_SIZE_SCALE, wanted, melee_size])
-	# 近战比子弹「重一点」是本来的设计（1.0~1.5 倍区间）；越界说明两边漂了
-	var gun_target := float(PROJECTILE_SCRIPT.GOO_HIT_SIZE_TARGET)
-	var ratio := melee_size / maxf(0.0001, gun_target)
-	_expect(ratio >= 1.0 and ratio <= 1.5,
-		"近战僵尸档与枪击僵尸档的比例跑出设计区间（%.3f，期望 1.0~1.5）" % ratio)
+# ---------------------------------------------------------------- C1d（已退役）
+## 原先这里钉「近战僵尸档 `ZOMBIE_HIT_BASE_SIZE` 与枪击僵尸档的比例落在 1.0~1.5」。
+## 2026-12-10 僵尸受击件退役、近战改走 FX01-05 后，僵尸不再有独立尺寸档，
+## 这条判据失去对照物 ⇒ 整段删除。近战尺寸的正确性由 `_check_named_monster_hit_sizes`
+## 的硬编码期望值（僵尸 1.76 / 其它 0.88）继续守住。
 
 
 # ---------------------------------------------------------------- C2 枪击路由
@@ -960,23 +859,23 @@ func _check_projectile_routing() -> void:
 	projectile.set_physics_process(false)
 	projectile.bullet_color = Color(0.45, 0.88, 1.0)
 
-	# ① 打中小僵尸 ⇒ 绿方块爆开
+	# ① 打中小僵尸 ⇒ 与其它目标**同一件** FX01-21（僵尸专属件已退役）
 	var zombie := _spawn_enemy("melee_chaser")
-	var goo_before := pool.active_count(VfxPool3D.FX01_GOO_HIT)
+	var retired_before := pool.active_count(RETIRED_GOO_HIT_ID)
 	var metal_before := pool.active_count(VfxPool3D.FX01_METAL_SPARK_HIT)
-	projectile.call("_spawn_hit_effect", zombie, 0.85, 0.55, {"normal": Vector3.RIGHT})
+	projectile.call("_spawn_hit_effect", zombie, 0.55, {"normal": Vector3.RIGHT})
 	_samples += 1
-	_expect(pool.active_count(VfxPool3D.FX01_GOO_HIT) == goo_before + 1,
-		"打中小僵尸未借出 FX01-20（%d → %d）"
-		% [goo_before, pool.active_count(VfxPool3D.FX01_GOO_HIT)])
-	_expect(pool.active_count(VfxPool3D.FX01_METAL_SPARK_HIT) == metal_before,
-		"打中小僵尸误借了 FX01-21（金属火星）")
+	_expect(pool.active_count(VfxPool3D.FX01_METAL_SPARK_HIT) == metal_before + 1,
+		"打中小僵尸未借出 FX01-21（%d → %d）"
+		% [metal_before, pool.active_count(VfxPool3D.FX01_METAL_SPARK_HIT)])
+	_expect(pool.active_count(RETIRED_GOO_HIT_ID) == retired_before,
+		"打中小僵尸仍借出已退役的 FX01-20")
 	# 贴肉：借出的那件必须**落在僵尸的模型上**，而不是停在碰撞壳表面（业主：「没有贴着模型」）。
 	# ⚠ 判据是「在模型包围盒内」，不是「退了正好 0.2m」—— 退让量是按模型体型现算的，三只怪各不相同。
-	var goo_bucket: Array = pool._active.get(VfxPool3D.FX01_GOO_HIT, [])
-	_expect(not goo_bucket.is_empty(), "枪击路由用例：借出的僵尸命中件读不到")
-	if not goo_bucket.is_empty():
-		var pooled := goo_bucket.back() as VfxEffectBase3D
+	var metal_bucket: Array = pool._active.get(VfxPool3D.FX01_METAL_SPARK_HIT, [])
+	_expect(not metal_bucket.is_empty(), "枪击路由用例：借出的僵尸命中件读不到")
+	if not metal_bucket.is_empty():
+		var pooled := metal_bucket.back() as VfxEffectBase3D
 		if pooled == null:
 			_failures.append("枪击路由用例：借出的僵尸命中件不是 VfxEffectBase3D")
 		else:
@@ -995,30 +894,30 @@ func _check_projectile_routing() -> void:
 					"原始出生点在模型外 %.3f m，却完全没做贴肉收进" % raw_gap
 				)
 
-	# ② 对照：打中召唤者 ⇒ 金属火星，且**不得**再借 FX01-20
+	# ② 对照：打中召唤者 ⇒ 同一件 FX01-21（不再有第二件可借）
 	var other := _spawn_enemy(NON_ZOMBIE_KIND)
-	goo_before = pool.active_count(VfxPool3D.FX01_GOO_HIT)
+	retired_before = pool.active_count(RETIRED_GOO_HIT_ID)
 	metal_before = pool.active_count(VfxPool3D.FX01_METAL_SPARK_HIT)
-	projectile.call("_spawn_hit_effect", other, 0.85, 0.55, {})
+	projectile.call("_spawn_hit_effect", other, 0.55, {})
 	_samples += 1
 	_expect(pool.active_count(VfxPool3D.FX01_METAL_SPARK_HIT) == metal_before + 1,
 		"打中召唤者未借出 FX01-21（%d → %d）"
 		% [metal_before, pool.active_count(VfxPool3D.FX01_METAL_SPARK_HIT)])
-	_expect(pool.active_count(VfxPool3D.FX01_GOO_HIT) == goo_before,
-		"对照失效：打中召唤者也借了 FX01-20")
+	_expect(pool.active_count(RETIRED_GOO_HIT_ID) == retired_before,
+		"对照失效：打中召唤者借了已退役的 FX01-20")
 
-	# ③ 对照：打在墙面上（`_hit_surface` 那条路）⇒ 金属火星
-	goo_before = pool.active_count(VfxPool3D.FX01_GOO_HIT)
+	# ③ 对照：打在墙面上（`_hit_surface` 那条路）⇒ 同一件
+	retired_before = pool.active_count(RETIRED_GOO_HIT_ID)
 	metal_before = pool.active_count(VfxPool3D.FX01_METAL_SPARK_HIT)
 	projectile.call("_hit_surface", Vector3.UP, {})
 	_samples += 1
 	_expect(pool.active_count(VfxPool3D.FX01_METAL_SPARK_HIT) == metal_before + 1,
 		"打墙面未借出 FX01-21（%d → %d）"
 		% [metal_before, pool.active_count(VfxPool3D.FX01_METAL_SPARK_HIT)])
-	_expect(pool.active_count(VfxPool3D.FX01_GOO_HIT) == goo_before,
-		"对照失效：打墙面借了 FX01-20")
+	_expect(pool.active_count(RETIRED_GOO_HIT_ID) == retired_before,
+		"对照失效：打墙面借了已退役的 FX01-20")
 
-	pool.clear_kind(VfxPool3D.FX01_GOO_HIT)
+	pool.clear_kind(RETIRED_GOO_HIT_ID)
 	pool.clear_kind(VfxPool3D.FX01_METAL_SPARK_HIT)
 	zombie.free()
 	other.free()
@@ -1036,26 +935,30 @@ func _check_named_monster_hit_sizes() -> void:
 	add_child(player)
 	player.set_physics_process(false)
 	player.melee_combat._combo_index = 0
+	# 期望值硬编码（2026-12-10 起僵尸不再有专属档，全部从金属火星档派生）：
+	#   枪击 = 0.34 × 1.5（整体倍率）= 0.51；僵尸三兄弟与炸弹果再 × 2.0（`hit_effect_size_scale`）= 1.02。
+	#   近战 = (0.88 + 0.18 × 0) × 暴击 1.0 = 0.88；僵尸三兄弟与炸弹果再 × 2.0 = 1.76。
+	# ⚠ 僵尸那三行原来写的是 1.122 / 1.26（绿件的 ×1.10 与近战独立档），本轮随件退役一并改为 1.02 / 1.76。
 	var cases := [
-		["melee_chaser", true, 1.122, 1.26],
-		["ranged_caster", true, 1.122, 1.26],
-		["fat_zombie03", true, 1.122, 1.26],
-		["exploder", false, 1.02, 1.76],
-		["exploder_strong", false, 1.02, 1.76],
-		["summoner", false, 0.51, 0.88],
-		["egt_pinhead", false, 0.51, 0.88],
+		["melee_chaser", 1.02, 1.76],
+		["ranged_caster", 1.02, 1.76],
+		["fat_zombie03", 1.02, 1.76],
+		["exploder", 1.02, 1.76],
+		["exploder_strong", 1.02, 1.76],
+		["summoner", 0.51, 0.88],
+		["egt_pinhead", 0.51, 0.88],
 	]
 	for entry: Array in cases:
 		var enemy := _spawn_enemy(entry[0])
-		var gun_id := VfxPool3D.FX01_GOO_HIT if entry[1] else VfxPool3D.FX01_METAL_SPARK_HIT
-		var melee_id := VfxPool3D.FX01_GOO_HIT if entry[1] else VfxPool3D.FX01_MELEE_IMPACT
+		var gun_id := VfxPool3D.FX01_METAL_SPARK_HIT
+		var melee_id := VfxPool3D.FX01_MELEE_IMPACT
 		pool.clear_kind(gun_id)
-		projectile._spawn_hit_effect(enemy, PROJECTILE_SCRIPT.GOO_HIT_SIZE_TARGET, PROJECTILE_SCRIPT.METAL_SPARK_SIZE_TARGET)
-		_check_borrowed_hit_size(pool, gun_id, entry[2], "%s 枪击" % entry[0])
+		projectile._spawn_hit_effect(enemy, PROJECTILE_SCRIPT.METAL_SPARK_SIZE_TARGET)
+		_check_borrowed_hit_size(pool, gun_id, entry[1], "%s 枪击" % entry[0])
 		pool.clear_kind(gun_id)
 		pool.clear_kind(melee_id)
 		player.melee_combat._spawn_hit_feedback(enemy, {})
-		_check_borrowed_hit_size(pool, melee_id, entry[3], "%s 近战" % entry[0])
+		_check_borrowed_hit_size(pool, melee_id, entry[2], "%s 近战" % entry[0])
 		pool.clear_kind(melee_id)
 		enemy.free()
 	player.queue_free()
@@ -1164,39 +1067,37 @@ func _check_melee_routing() -> void:
 	var source := FileAccess.get_file_as_string(source_path)
 	_expect(not source.is_empty(), "读不到 %s，近战路由静态用例未执行" % source_path)
 	_samples += 1
-	# 静态门禁：近战命中件必须按 `uses_goo_hit_burst()` 分流到 FX01_GOO_HIT
-	_expect(source.contains("uses_goo_hit_burst"), "近战命中未按 uses_goo_hit_burst() 分流")
-	_expect(source.contains("VfxPool3D.FX01_GOO_HIT"), "近战命中未引用 VfxPool3D.FX01_GOO_HIT")
-	# 非僵尸仍走近战专属件（不能把 FX01-05 变成无人引用的孤儿）
+	# 静态门禁（2026-12-10 退役后）：近战**只**走近战专属件，不得再引用僵尸受击件。
 	_expect(source.contains("VfxPool3D.FX01_MELEE_IMPACT"),
-		"近战命中未保留 FX01_MELEE_IMPACT（非僵尸怪种仍该用它）")
-	# 静态门禁：`Projectile3D` 也必须走同一个判据（两条路一个入口）
+		"近战命中未引用 FX01_MELEE_IMPACT ⇒ FX01-05 会变成无人引用的孤儿资产")
+	_expect(not source.contains("FX01_GOO_HIT"),
+		"近战仍在引用已退役的 FX01_GOO_HIT")
+	_expect(not source.contains("uses_goo_hit_burst"),
+		"近战仍按已删除的 uses_goo_hit_burst() 分流")
+	_expect(not source.contains("ZOMBIE_HIT_BASE_SIZE"),
+		"近战仍保留僵尸专属尺寸档 ZOMBIE_HIT_BASE_SIZE ⇒ 退役没做干净")
+	# 静态门禁：`Projectile3D` 同样不得再碰僵尸件，且必须仍只有一个命中资产入口。
 	var proj_source := FileAccess.get_file_as_string("res://src/combat3d/Projectile3D.gd")
-	_expect(proj_source.contains("uses_goo_hit_burst"),
-		"Projectile3D 未按 uses_goo_hit_burst() 分流 ⇒ 枪击与近战会各走一套判据")
+	_expect(proj_source.contains("VfxPool3D.FX01_METAL_SPARK_HIT"),
+		"Projectile3D 未引用 FX01_METAL_SPARK_HIT ⇒ 命中件路由缺失")
+	_expect(not proj_source.contains("FX01_GOO_HIT"),
+		"Projectile3D 仍在引用已退役的 FX01_GOO_HIT")
+	_expect(not proj_source.contains("uses_goo_hit_burst"),
+		"Projectile3D 仍按已删除的 uses_goo_hit_burst() 分流")
+	_expect(not proj_source.contains("ZOMBIE_HIT_SIZE_RATIO"),
+		"Projectile3D 仍保留僵尸尺寸派生常量 ZOMBIE_HIT_SIZE_RATIO ⇒ 退役没做干净")
 	# 静态门禁：`VFX-IMPACT-3D` 不该再从命中路径出（它保留给非僵尸死亡爆点 / 护盾弹开）
 	_expect(not proj_source.contains("FX01_IMPACT"),
-		"Projectile3D 仍在借用 FX01_IMPACT ⇒ 命中特效分流没做干净")
-	# 静态门禁（第四轮口径）：命中点必须过 `hit_effect_anchor()` 收进模型，否则又会悬在壳外
+		"Projectile3D 仍在借用 FX01_IMPACT ⇒ 命中特效路由不干净")
+	# 静态门禁：命中点必须过 `hit_effect_anchor()` 收进模型，否则又会悬在壳外
 	_expect(proj_source.contains("hit_effect_anchor"),
 		"Projectile3D 命中特效没经过 Enemy3D.hit_effect_anchor() ⇒ 会重新悬在碰撞壳外")
-	# 静态门禁：僵尸那件的尺寸必须**派生**自金属火星档位（业主「放大大概 10%」）
-	_expect(proj_source.contains("ZOMBIE_HIT_SIZE_RATIO"),
-		"Projectile3D 未按 ZOMBIE_HIT_SIZE_RATIO 给僵尸那件定尺寸 ⇒「放大 10%」没落地")
-	_expect(proj_source.contains("%s" % EXPECTED_ZOMBIE_SIZE_RATIO),
-		"ZOMBIE_HIT_SIZE_RATIO 不再是 %.2f（业主定档值）" % EXPECTED_ZOMBIE_SIZE_RATIO)
-	# 静态门禁：近战僵尸分支不能沿用近战件那套 `size`（会把方块放大到糊住怪）
-	var melee_source := FileAccess.get_file_as_string(
-		"res://src/player3d/melee/PlayerMeleeCombat3D.gd"
-	)
-	_expect(melee_source.contains("ZOMBIE_HIT_BASE_SIZE"),
-		"近战僵尸分支未换用 ZOMBIE_HIT_BASE_SIZE 档位 ⇒ 又会变成「太大」")
 
 
 # ---------------------------------------------------------------- C4 尺寸线性
 func _check_size_linearity() -> void:
 	for entry in [
-		[GOO_HIT_SCENE, "cube_scale_max_x"], [METAL_SCENE, "cube_scale_max_x"]
+		[METAL_SCENE, "cube_scale_max_x"]
 	]:
 		var packed: PackedScene = entry[0]
 		var key := String(entry[1])
@@ -1303,7 +1204,7 @@ func _report() -> void:
 	if _samples < MIN_SAMPLES:
 		_failures.append("防假绿哨兵：实际样本数 %d 少于预期 %d，验收未真正执行" % [_samples, MIN_SAMPLES])
 	if _failures.is_empty():
-		print("HIT_ROUTING_VFX_OK: fx01-20 goo hit + fx01-21 metal spark + routing pass (samples=%d)" % _samples)
+		print("HIT_ROUTING_VFX_OK: fx01-21 metal spark single-kit + routing pass (samples=%d)" % _samples)
 		get_tree().quit(0)
 		return
 	for failure in _failures:

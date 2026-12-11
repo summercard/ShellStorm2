@@ -5,8 +5,11 @@
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/bridge_service_transom/bridge_service_transom_visual_top3d.glb" id="1_visual"]
 
 [node name="RoomTypeComponentBridgeServiceTransom" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-BRIDGE-BRIDGE_SERVICE_TRANSOM"
-metadata/asset_version = "v010"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "48873894e44908dada81a3a28081ec13f88c79c2417039e348483c5ca7498fde"
+metadata/glb_sha256 = "7c52e23526da7f9ef0ad7ab09726e1dd15bcd8fef2e8a9879b0f5d3abcf9b2cb"
 metadata/room_type = "BRIDGE_ROOM"
 metadata/component_slug = "bridge_service_transom"
 metadata/display_name_zh = "桥端设备支承横梁"

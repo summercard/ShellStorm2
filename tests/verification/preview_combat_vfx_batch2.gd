@@ -1,26 +1,20 @@
 extends Node3D
-## 真渲染预览：本批特效（业主 2026-10-14 命中分流 / 两件僵尸死亡 / 僵尸受击件改版 + 落点修正）。
+## 真渲染预览：僵尸死亡两件（业主 2026-10-14 两件僵尸死亡 / 受击件改版 + 落点修正）。
 ##
-## 分五组抓「游戏原生帧」，逐组存一个目录，供业主亲眼看节奏、配色与**落点**：
-##   A. `goo_hit`        FX01-20 v002 僵尸受击（绿）落在**贴肉点**（已经 `hit_effect_anchor()` 收 0.2m）
-##   B. `goo_hit_float`  同一件的**对照**：落在**碰撞壳表面**（未收）⇒ 直接看出差在哪
-##   C. `pair`           同屏对照：FX01-20（绿，0.374）与 FX01-21（金，0.34）同形、只差色板与 10%
+## 分两组抓「游戏原生帧」，逐组存一个目录，供业主亲眼看节奏与配色：
 ##   D. `death_blast`    FX01-17 胖子僵尸死亡 = 小僵尸死亡表现 ×2 + 3 层绿色冲击波
 ##   E. `goo_death`      FX01-19 小僵尸死亡（v001 未改版，无冲击波）
 ##
-## ⚠ A / B 用的是**真的怪**（`Enemy3D` + `configure_from_enemy_data`）与**真的**落点函数
-## （`Enemy3D.hit_effect_anchor()`）—— 不是摆一个坐标假装。碰撞壳半径也从怪的
-## `collision_shape.shape` 现读并画成半透明柱，所以「壳」与「贴肉点」是同一套几何。
-## 侧视角 + 两个线框标记（青 = 壳表面、品红 = 贴肉点）是刻意的：第一版用了斜前机位，
-## 0.2m 的深度差正好落在视线方向 ⇒ 两张图**肉眼看不出区别**（等于没验）。侧视把这条
-## 0.2m 摆到屏幕横轴上，差多少一眼可读。
+## ⚠ **2026-12-10 FX01-20 僵尸受击件整件退役**（业主「这个特效先去掉……包含账本也删除。退役这个。」）
+## ⇒ 本文件原先的 A `goo_hit` / B `goo_hit_float` / C `pair` 三组（贴肉落点、壳表面对照、
+## 绿金同形并排）全部删除 —— 那三组拍的就是已退役的绿件，留着只会给出与实机不符的画面。
+## 落点契约（`Enemy3D.hit_effect_anchor()`）仍在，只是现在由 FX01-21 承担；要复看贴肉效果，
+## 用 `preview_combat_vfx_batch2` 之外的金属火星预览，或直接看 `verify_hit_routing_vfx` 的断言。
 ##
 ## 只做「看」，不含任何断言；断言在 verify_hit_routing_vfx / verify_death_blast_vfx /
 ## verify_zombie_goo_death_vfx。
 
 const OUTPUT_ROOT := "res://outputs/combat_vfx_batch2"
-const GOO_HIT_SCENE: PackedScene = preload("res://assets/art/vfx/combat_3d/vfx_goo_hit_root_top3d.tscn")
-const METAL_SCENE: PackedScene = preload("res://assets/art/vfx/combat_3d/vfx_metal_spark_hit_root_top3d.tscn")
 const BLAST_SCENE: PackedScene = preload("res://assets/art/vfx/combat_3d/vfx_death_blast_root_top3d.tscn")
 const GOO_DEATH_SCENE: PackedScene = preload("res://assets/art/vfx/combat_3d/vfx_zombie_goo_death_root_top3d.tscn")
 const ENEMY_SCENE: PackedScene = preload("res://assets/art/enemies/enemy_3d/enm_ecosystem_kit_root_top3d_v001.tscn")
@@ -29,11 +23,6 @@ const ENEMY_SCENE: PackedScene = preload("res://assets/art/enemies/enemy_3d/enm_
 const GOO_DEATH_SIZE := 1.0
 ## 胖子僵尸死亡视觉尺寸：业主「把小僵尸的特效放大两倍给胖子僵尸用」⇒ 2.0
 const BLAST_SIZE := 2.0
-## 尺寸**现读调用方常量**，不手写 —— 业主每次调档（如「放大 50%」）都会让手写的数立刻过期，
-## 而预览图一旦过期就会给出与实机不符的判断（本项目已经吃过一次「读数对、画面错」的亏）。
-const PROJECTILE_SCRIPT := preload("res://src/combat3d/Projectile3D.gd")
-const ZOMBIE_HIT_SIZE := PROJECTILE_SCRIPT.GOO_HIT_SIZE_TARGET
-const METAL_HIT_SIZE := PROJECTILE_SCRIPT.METAL_SPARK_SIZE_TARGET
 const FLOOR_Y := 0.0
 const SPAWN_LIFT := 0.65
 const WALL_X := 2.2
@@ -64,25 +53,6 @@ func _ready() -> void:
 	await get_tree().process_frame
 
 	var plan: Array = [
-		{
-			"dir": "goo_hit", "scene": GOO_HIT_SCENE, "total": 0.32, "size": ZOMBIE_HIT_SIZE,
-			"times": [0.0, 0.06, 0.12, 0.22, 0.32],
-			"pos": _anchored_point, "normal": HIT_NORMAL, "stage": "body",
-			"cam_pos": SIDE_CAM_POS, "cam_at": SIDE_CAM_AT,
-		},
-		{
-			"dir": "goo_hit_float", "scene": GOO_HIT_SCENE, "total": 0.32, "size": ZOMBIE_HIT_SIZE,
-			"times": [0.0, 0.06, 0.12, 0.22, 0.32],
-			"pos": _raw_point, "normal": HIT_NORMAL, "stage": "body",
-			"cam_pos": SIDE_CAM_POS, "cam_at": SIDE_CAM_AT,
-		},
-		{
-			"dir": "pair", "scene": GOO_HIT_SCENE, "total": 0.32, "size": ZOMBIE_HIT_SIZE,
-			"times": [0.0, 0.06, 0.12, 0.22, 0.32], "pair": true,
-			"pos": Vector3(-0.62, 1.10, 0.0), "normal": Vector3(0.0, 0.0, -1.0),
-			"stage": "pair",
-			"cam_pos": Vector3(0.0, 1.42, -3.05), "cam_at": Vector3(0.0, 1.02, 0.0),
-		},
 		{
 			"dir": "death_blast", "scene": BLAST_SCENE, "total": 0.72, "size": BLAST_SIZE,
 			"times": [0.0, 0.08, 0.20, 0.36, 0.60], "normal": null, "stage": "none",
@@ -225,11 +195,6 @@ func _build_enemy() -> void:
 			_anchored_point.z, half, maxf(0.0, absf(_anchored_point.z) - half),
 		]
 	)
-	print(
-		"PREVIEW sizes metal=%.3f zombie=%.3f (scale=%.2f)"
-		% [METAL_HIT_SIZE, ZOMBIE_HIT_SIZE, PROJECTILE_SCRIPT.HIT_EFFECT_SIZE_SCALE]
-	)
-
 	_marker_hull = _build_marker(Color(0.30, 0.85, 1.0), _raw_point)
 	_marker_anchor = _build_marker(Color(1.0, 0.30, 0.85), _anchored_point)
 	var sink := (_raw_point - _anchored_point).length()
@@ -326,16 +291,10 @@ func _capture_group(entry: Dictionary) -> void:
 	# 标尺放在特效外侧（不挡镜头，也不与标记重叠）
 	if show_body:
 		_ruler.position = Vector3(0.0, 1.857 * 0.5, -1.60)
-	elif stage == "pair":
-		_ruler.position = Vector3(0.0, 1.857 * 0.5, 1.20)
 	else:
 		_ruler.position = Vector3(fx_pos.x - 1.30, 1.857 * 0.5, fx_pos.z + 1.30)
 	_camera.position = entry["cam_pos"]
 	_camera.look_at(entry["cam_at"])
-
-	if bool(entry.get("pair", false)):
-		await _capture_pair(entry)
-		return
 
 	var fx := _instantiate_fx(entry, fx_pos, float(entry["size"]))
 	if fx == null:
@@ -351,45 +310,6 @@ func _capture_group(entry: Dictionary) -> void:
 		print("saved %s frame %d at t=%.2f" % [dir_name, index, float(elapsed)])
 		index += 1
 	fx.queue_free()
-	await get_tree().process_frame
-
-
-## 同屏对照：左边 FX01-20（绿，0.374）、右边 FX01-21（金，0.34），同一时刻、同一机位。
-## 业主说的「使用击中其它物体的那个特效，然后改成绿色即可，放大大概 10%」——
-## 这一张就是那句话的字面读法：形状一模一样，颜色一绿一金，绿的那个大一圈。
-func _capture_pair(entry: Dictionary) -> void:
-	var left_pos: Vector3 = entry["pos"]
-	var right_pos := left_pos + Vector3(1.24, 0.0, 0.0)
-	var normal: Vector3 = entry["normal"]
-	var green := GOO_HIT_SCENE.instantiate() as VfxEffectBase3D
-	var metal := METAL_SCENE.instantiate() as VfxEffectBase3D
-	if green == null or metal == null:
-		push_error("pair prefabs failed to instantiate")
-		return
-	var pairs: Array = [
-		[green, left_pos, ZOMBIE_HIT_SIZE], [metal, right_pos, METAL_HIT_SIZE]
-	]
-	for pair in pairs:
-		var node := pair[0] as VfxEffectBase3D
-		add_child(node)
-		node.set_process(false)
-		node.activate(pair[1], Color(0.58, 0.19, 0.12), float(pair[2]), {
-			"floor_y": FLOOR_Y, "normal": normal,
-		})
-	await get_tree().process_frame
-	var total := float(entry["total"])
-	var index := 0
-	for elapsed in entry["times"]:
-		green.call("_on_tick", float(elapsed), total)
-		metal.call("_on_tick", float(elapsed), total)
-		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(
-			"%s/pair/frame_%02d_t%0.2f.png" % [OUTPUT_ROOT, index, float(elapsed)]
-		)
-		print("saved pair frame %d at t=%.2f" % [index, float(elapsed)])
-		index += 1
-	green.queue_free()
-	metal.queue_free()
 	await get_tree().process_frame
 
 

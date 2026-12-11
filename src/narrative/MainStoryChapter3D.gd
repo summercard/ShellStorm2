@@ -18,6 +18,7 @@ const INTRO_ID := PROLOGUE_SCRIPT.INTRO_ID
 const CALL_ID := PROLOGUE_SCRIPT.CALL_ID
 const TALK_ID := PROLOGUE_SCRIPT.TALK_ID
 const FAREWELL_ID := PROLOGUE_SCRIPT.FAREWELL_ID
+const EAST_DOOR_ID := PROLOGUE_SCRIPT.EAST_DOOR_ID
 const TRAP_ID := PROLOGUE_SCRIPT.TRAP_ID
 const PROLOGUE_IDS := [INTRO_ID, CALL_ID, TALK_ID, FAREWELL_ID, TRAP_ID]
 const BOOM_IDS := ["nar_tower_opening_02_3_aftershock", "nar_tower_opening_02_2_outside_boom"]
@@ -141,6 +142,52 @@ func can_start_prologue(id: String) -> bool:
 		return _current_room_id() == PROLOGUE_SCRIPT.LOBBY_ROOM_ID and room != null and player != null \
 			and room.contains_world_position(player.global_position) and _prologue.has_lobby_cast()
 	return _is_player_in_facility() and _current_room_id() == FACILITY_ROOM_ID
+
+
+## P4.1 开门段能否起播：P4 已完成、本段与 P5 都还没完成、门就在玩家面前。
+func can_stage_east_door() -> bool:
+	if not is_instance_valid(_prologue) or not is_instance_valid(_host):
+		return false
+	if _boss_test_only or _is_modal_or_unavailable():
+		return false
+	if not _completed(FAREWELL_ID) or _completed(EAST_DOOR_ID) or _completed(TRAP_ID):
+		return false
+	if _host.has_method("is_main_story_gameplay_started") and not bool(_host.call("is_main_story_gameplay_started")):
+		return false
+	if not _is_player_in_facility() or _current_room_id() != FACILITY_ROOM_ID:
+		return false
+	return _prologue.can_stage_east_door_open()
+
+
+## 由门交互转发进来。返回 true = 本段接管了这次按 E，门交给时间轴打开。
+func begin_east_door_open() -> bool:
+	if not can_stage_east_door():
+		return false
+	return _prologue.begin_east_door_open()
+
+
+## 黑幕所有权移交（见 `MainStoryPrologue3D.adopt_opening_veil`）。
+func adopt_opening_veil(layer: CanvasLayer) -> bool:
+	return is_instance_valid(_prologue) and bool(_prologue.adopt_opening_veil(layer))
+
+
+func drop_opening_veil() -> void:
+	if is_instance_valid(_prologue):
+		_prologue.drop_opening_veil()
+
+
+func preload_opening_movie() -> void:
+	if is_instance_valid(_prologue):
+		_prologue.preload_opening_movie()
+
+
+func opening_movie_preload_progress() -> float:
+	return _prologue.opening_movie_preload_progress() if is_instance_valid(_prologue) else 1.0
+
+
+func arm_opening_veil_guard() -> void:
+	if is_instance_valid(_prologue):
+		_prologue.arm_veil_guard()
 
 
 func _sync_prologue_lighting() -> void:
@@ -538,6 +585,11 @@ func get_snapshot() -> Dictionary:
 
 func should_end_narrative(narrative_id: String) -> bool:
 	if narrative_id in PROLOGUE_IDS:
+		return is_instance_valid(_prologue) and _prologue.can_finish_stage(narrative_id)
+	# P4.1 刻意**不进** `PROLOGUE_IDS`：那段是顺序链上的第 5 段，插进去会让
+	# 「旧档已完成 P4、未完成 P5」的玩家因为缺 P4.1 历史而永远播不出 P5。
+	# 它只在自己的门交互里起播，这里单独给一条完成判据。
+	if narrative_id == EAST_DOOR_ID:
 		return is_instance_valid(_prologue) and _prologue.can_finish_stage(narrative_id)
 	match narrative_id:
 		BRIEFING_ID:

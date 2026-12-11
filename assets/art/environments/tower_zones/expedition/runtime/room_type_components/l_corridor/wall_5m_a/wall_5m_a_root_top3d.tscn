@@ -9,11 +9,14 @@ size = Vector3(5, 11.9, 0.511)
 
 [node name="RoomTypeComponentWall5MA" type="Node3D"]
 metadata/asset_id = "ENV-EXPEDITION-L01-CORRIDOR-WALL_5M_A"
-metadata/asset_version = "v012"
+metadata/asset_version = "v013"
+metadata/material_pipeline = "pbr_texture_maps"
+metadata/glb_sha256 = "b2de5b244d13214eed9e9873cdb26955b62e30843e3e1e992eb48fc7c9cf16f1"
+metadata/source_manifest = "res://art_source/environments/tower_descent_3d/source/wall_pbr/v001/asset_manifest_corridor.json"
 metadata/room_type = "L_CORRIDOR"
 metadata/component_slug = "wall_5m_a"
 metadata/display_name_zh = "wall_5m_a"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/wall_5m_a/wall_5m_a.blend"
+metadata/source_blend = "res://art_source/environments/tower_descent_3d/source/wall_pbr/v001/env_tower_wall_armor_source_v001.blend"
 metadata/origin_contract = "bottom_center"
 metadata/front_axis_blender = "+Y"
 metadata/up_axis = "+Y"

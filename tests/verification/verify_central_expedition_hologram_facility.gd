@@ -46,8 +46,23 @@ func _verify_platform_permissions(platform: BaseFacility3D, failures: Array[Stri
 	_expect((candidate.get("position", Vector3.ZERO) as Vector3).is_equal_approx(platform.to_global(Vector3(5, 0, -1.72))), "交互距离排序未使用圆盘中心", failures)
 	var prompt := str(candidate.get("prompt", ""))
 	platform.set_interaction_focus(candidate, true)
-	_expect(prompt.contains("远征情报室已锁定") and prompt.contains("击败首个Boss"), "新档靠近平台未提示首胜解锁条件", failures)
-	_expect(platform.prompt_label != null and platform.prompt_label.visible and platform.prompt_label.text == prompt, "聚焦时未显示平台的实际锁定提示牌", failures)
+	# 2026-12-10 业主指令：锁定原因不再上世界空间提示牌。
+	# 原断言「靠近平台必须提示首胜解锁条件 + 聚焦时必须显示提示牌」已被该指令推翻，
+	# 这里改成它的反面，并额外守住「原因仍留在快照里」——只许不显示，不许丢数据。
+	_expect(prompt.is_empty(), "新档锁定平台仍在交互候选里带提示文案：%s" % prompt, failures)
+	_expect(
+		platform.prompt_label != null
+		and not platform.prompt_label.visible
+		and platform.prompt_label.text.is_empty(),
+		"聚焦时仍显示了平台的锁定提示牌",
+		failures
+	)
+	var locked_snapshot := BaseManager.get_facility_snapshot("mission_operations")
+	_expect(
+		str(locked_snapshot.get("availability_reason", "")).contains("击败首个Boss"),
+		"锁定原因从设施快照里丢失了",
+		failures
+	)
 	_expect(not bool(BaseManager.get_facility_snapshot("mission_operations").get("available", true)), "供电的新档不应开放情报室", failures)
 	_expect(platform.perform_interaction(null, candidate), "锁定交互应消费 E 键，不应由其它设施接管", failures)
 	_expect(int(activation_count[0]) == 0, "锁定平台发出了激活信号", failures)

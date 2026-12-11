@@ -14,7 +14,11 @@ const CRT := preload("res://src/enemy3d/CrtEnemyRules.gd")
 const BASE_ENEMY_TYPES := {
 	"fat_zombie03": {"name": "胖子僵尸", "hp_base": 100, "damage_base": 8, "speed": 20.5714286},
 	"melee_chaser": { "name": "小僵尸", "hp_base": 25, "damage_base": 5, "speed": 80 },
-	"ranged_caster": { "name": "孢子射手", "hp_base": 15, "damage_base": 8, "speed": 50 },
+	# 正式名「保安僵尸」（2026-12-10 由旧程序名「孢子射手」改）。三处真源必须同字：
+	# 账本 `ENM-RANGED-SPORESHOOTER01` 中文名、`MonsterVariants` 的 `ranged_caster_strong`
+	# 显示名、`Enemy3D` 的兜底名 —— 本行是最后一个没跟上的。AssetID 含 `SPORESHOOTER`
+	# 是**稳定字段**，只有中文名跟着改，ID 与路径永不动。
+	"ranged_caster": { "name": "保安僵尸", "hp_base": 15, "damage_base": 8, "speed": 50 },
 	"summoner": { "name": "蜂巢怪", "hp_base": 30, "damage_base": 0, "speed": 40 },
 	# 与 Enemy3D 的独立 Profile 入口分别提速 ×2，不叠乘。
 	"exploder": { "name": "炸弹果", "hp_base": 10, "damage_base": 15, "speed": 182 },

@@ -20,6 +20,7 @@ var _read_selection: Callable
 var _commit_selection: Callable
 var _unlocked_by_weapon_talent: Callable
 var _unlocked_by_character_talent: Callable
+var _read_skill_tuning: Callable
 var _character_ability_handler: Callable
 var _clear_character_abilities: Callable
 var _base_present := false
@@ -30,7 +31,7 @@ var _has_oil_position := false
 var _require_release := false
 var _last_pour_cue := -1.0
 
-func configure(player_node: Node3D, input_allowed: Callable, equip_allowed := Callable(), read_selection := Callable(), commit_selection := Callable(), unlocked_by_weapon_talent := Callable(), unlocked_by_character_talent := Callable(), character_ability_handler := Callable(), clear_character_abilities := Callable()) -> void:
+func configure(player_node: Node3D, input_allowed: Callable, equip_allowed := Callable(), read_selection := Callable(), commit_selection := Callable(), unlocked_by_weapon_talent := Callable(), unlocked_by_character_talent := Callable(), character_ability_handler := Callable(), clear_character_abilities := Callable(), read_skill_tuning := Callable()) -> void:
 	_player = player_node
 	_input_allowed = input_allowed
 	_equip_allowed = equip_allowed
@@ -38,6 +39,7 @@ func configure(player_node: Node3D, input_allowed: Callable, equip_allowed := Ca
 	_commit_selection = commit_selection
 	_unlocked_by_weapon_talent = unlocked_by_weapon_talent
 	_unlocked_by_character_talent = unlocked_by_character_talent
+	_read_skill_tuning = read_skill_tuning
 	_character_ability_handler = character_ability_handler
 	_clear_character_abilities = clear_character_abilities
 	if not is_instance_valid(world):
@@ -53,6 +55,26 @@ func can_equip() -> bool:
 
 func _is_skill_unlocked(skill_id: String) -> bool:
 	return SpecialItemCatalog.is_unlocked(skill_id, _unlocked_by_weapon_talent, _unlocked_by_character_talent)
+
+
+## 长期天赋给出的额度与效能。控制器只读取投影，不自行解释节点。
+func _skill_tuning() -> Dictionary:
+	if not _read_skill_tuning.is_valid() or _skill_id.is_empty():
+		return {}
+	var value: Variant = _read_skill_tuning.call(_skill_id)
+	return value if value is Dictionary else {}
+
+
+func _effective_max_uses() -> int:
+	return maxi(0, int(_definition.get("max_uses", 0)) + int(_skill_tuning().get("uses", 0)))
+
+
+func _tuned_definition() -> Dictionary:
+	var tuned := _definition.duplicate(true)
+	var tuning := _skill_tuning()
+	tuned["duration"] = float(tuned.get("duration", 0.0)) + float(tuning.get("duration", 0.0))
+	tuned["talent_tuning"] = tuning
+	return tuned
 
 func get_skill_choices() -> Array[Dictionary]:
 	var choices: Array[Dictionary] = []
@@ -131,7 +153,7 @@ func _set_state(skill: String, definition: Dictionary, amount: int, cooldown: fl
 	_stop_pouring(Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT))
 	_skill_id = skill
 	_definition = definition
-	_remaining = clampi(amount, 0, int(definition.get("max_uses", 0)))
+	_remaining = clampi(amount, 0, _effective_max_uses())
 	cooldown_remaining = clampf(cooldown if is_finite(cooldown) else 0.0, 0.0, float(definition.get("cooldown", 0.0)))
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -175,7 +197,7 @@ func request_use() -> Dictionary:
 			return {"success": false, "reason": "locked_skill"}
 		if not _character_ability_handler.is_valid():
 			return {"success": false, "reason": "ability_unavailable"}
-		var result: Variant = _character_ability_handler.call(_skill_id, _definition.duplicate(true))
+		var result: Variant = _character_ability_handler.call(_skill_id, _tuned_definition())
 		if not result is Dictionary or not bool((result as Dictionary).get("success", false)):
 			return {"success": false, "reason": str((result as Dictionary).get("reason", "ability_rejected")) if result is Dictionary else "ability_rejected"}
 		_consume_use()
@@ -250,7 +272,7 @@ func _stop_pouring(require_release: bool) -> void:
 func get_snapshot() -> Dictionary:
 	return {
 		"schema": RUN_SCHEMA, "skill_id": _skill_id, "name": str(_definition.get("name", "特殊技能")),
-		"remaining": _remaining, "max_uses": int(_definition.get("max_uses", 0)),
+		"remaining": _remaining, "max_uses": _effective_max_uses(),
 		"cooldown_remaining": cooldown_remaining, "cooldown_total": float(_definition.get("cooldown", 0.0)),
 		"pouring": pouring,
 	}

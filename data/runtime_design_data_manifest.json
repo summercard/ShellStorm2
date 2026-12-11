@@ -84,7 +84,7 @@
     {
       "source": "art_source/design/whitebox/tower_zones/expedition_00/v001/data/floors/floor_00.json",
       "runtime": "data/level_plans/expedition_00/floors/floor_00.json",
-      "sha256": "593a2f74d82c0d3ecbe70e5a577072f38b1c96a9c7d022cfdd56f87315d540ae"
+      "sha256": "8436ee7ddbc8e4de329a1d22bf9170e49920ac86bd23702a7bf57f31460c6175"
     },
     {
       "source": "art_source/design/whitebox/tower_zones/expedition_00/v001/data/level_plan.json",

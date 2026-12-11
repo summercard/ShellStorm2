@@ -184,7 +184,7 @@
       "branch": "output_a",
       "cost": 1,
       "max_rank": 3,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [],
       "requires_any": [],
       "description": "每阶使游戏换弹速度系数增加4%。",
@@ -210,7 +210,7 @@
       "branch": "output_b",
       "cost": 1,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [],
       "requires_any": [],
       "description": "每阶减轻持械移动惩罚5%。",
@@ -340,7 +340,7 @@
       "branch": "output_skill",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_r11_reload_calibration",
         "talent_r11_grip_balance"
@@ -437,7 +437,7 @@
       "branch": "survival_skill",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_hex_c_11",
         "talent_hex_c_32"
@@ -480,7 +480,7 @@
       "branch": "output_a",
       "cost": 2,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_pulse_orb"
       ],
@@ -510,7 +510,7 @@
       "branch": "output_a",
       "cost": 1,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_pulse_orb"
       ],
@@ -540,7 +540,7 @@
       "branch": "mobility_skill",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_hex_c_14",
         "talent_hex_c_34"
@@ -583,7 +583,7 @@
       "branch": "survival_a",
       "cost": 2,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_nanite_return"
       ],
@@ -613,7 +613,7 @@
       "branch": "survival_a",
       "cost": 1,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_nanite_return"
       ],
@@ -643,7 +643,7 @@
       "branch": "output_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_pulse_orb_uses"
       ],
@@ -674,7 +674,7 @@
       "branch": "output_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_pulse_orb_mastery"
       ],
@@ -705,7 +705,7 @@
       "branch": "mobility_a",
       "cost": 2,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_drive_boost"
       ],
@@ -735,7 +735,7 @@
       "branch": "mobility_a",
       "cost": 1,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_drive_boost"
       ],
@@ -765,7 +765,7 @@
       "branch": "survival_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_nanite_return_uses"
       ],
@@ -796,7 +796,7 @@
       "branch": "survival_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_nanite_return_mastery"
       ],
@@ -827,7 +827,7 @@
       "branch": "output_a",
       "cost": 1,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_r11_reload_calibration"
       ],
@@ -855,7 +855,7 @@
       "branch": "output_b",
       "cost": 2,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_r11_grip_balance"
       ],
@@ -884,7 +884,7 @@
       "branch": "mobility_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_drive_boost_uses"
       ],
@@ -915,7 +915,7 @@
       "branch": "mobility_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_drive_boost_mastery"
       ],
@@ -1000,7 +1000,7 @@
       "branch": "output_skill",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_r11_reload_memory",
         "talent_r11_basic_reserve"
@@ -1097,7 +1097,7 @@
       "branch": "survival_skill",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_hex_c_21",
         "talent_hex_c_31"
@@ -1140,7 +1140,7 @@
       "branch": "output_a",
       "cost": 2,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_heavy_energy"
       ],
@@ -1170,7 +1170,7 @@
       "branch": "output_a",
       "cost": 1,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_heavy_energy"
       ],
@@ -1254,7 +1254,7 @@
       "branch": "survival_a",
       "cost": 2,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_reserve_shell"
       ],
@@ -1284,7 +1284,7 @@
       "branch": "survival_a",
       "cost": 1,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_reserve_shell"
       ],
@@ -1314,7 +1314,7 @@
       "branch": "output_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_heavy_energy_uses"
       ],
@@ -1345,7 +1345,7 @@
       "branch": "output_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_heavy_energy_mastery"
       ],
@@ -1430,7 +1430,7 @@
       "branch": "survival_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_reserve_shell_uses"
       ],
@@ -1461,7 +1461,7 @@
       "branch": "survival_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_reserve_shell_mastery"
       ],
@@ -1487,23 +1487,23 @@
     },
     {
       "id": "talent_r11_reserve_display",
-      "name": "备匣读数",
+      "name": "备匣调度",
       "kind": "ordinary",
       "branch": "output_a",
       "cost": 1,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_r11_reload_memory"
       ],
       "requires_any": [],
-      "description": "装备页增加准确的剩余备匣与换弹前后比较，不新增弹药。",
+      "description": "每阶使游戏换弹速度改善3%；不改变弹匣、备弹或通行规则。",
       "effects": [
         {
-          "effect_type": "planned_equipment_rule",
+          "effect_type": "reload_rate",
           "scope": "character",
           "params": {
-            "rule_id": "reserve_display"
+            "amount": 0.03
           }
         }
       ],
@@ -1515,23 +1515,23 @@
     },
     {
       "id": "talent_r11_module_status",
-      "name": "模块检视",
+      "name": "模块配平",
       "kind": "ordinary",
       "branch": "output_b",
       "cost": 1,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_r11_basic_reserve"
       ],
       "requires_any": [],
-      "description": "显示当前枪械实际模块、条件和兼容状态，不改变枪械归属。",
+      "description": "每阶使游戏持械移动惩罚改善4%；不改变弹匣、备弹或通行规则。",
       "effects": [
         {
-          "effect_type": "planned_equipment_rule",
+          "effect_type": "load_relief",
           "scope": "character",
           "params": {
-            "rule_id": "module_status"
+            "amount": 0.04
           }
         }
       ],
@@ -1645,7 +1645,7 @@
       "branch": "output_skill",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_r11_reserve_display",
         "talent_r11_module_status"
@@ -1688,7 +1688,7 @@
       "branch": "mobility_a",
       "cost": 2,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_bridge_cryo_pulse"
       ],
@@ -1718,7 +1718,7 @@
       "branch": "mobility_a",
       "cost": 1,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_bridge_cryo_pulse"
       ],
@@ -1802,7 +1802,7 @@
       "branch": "output_a",
       "cost": 2,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_resonance_field"
       ],
@@ -1832,7 +1832,7 @@
       "branch": "output_a",
       "cost": 1,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_resonance_field"
       ],
@@ -1862,7 +1862,7 @@
       "branch": "mobility_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_cryo_pulse_uses"
       ],
@@ -1893,7 +1893,7 @@
       "branch": "mobility_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_cryo_pulse_mastery"
       ],
@@ -1967,7 +1967,7 @@
       "branch": "output_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_resonance_field_uses"
       ],
@@ -1998,7 +1998,7 @@
       "branch": "output_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_resonance_field_mastery"
       ],
@@ -2083,7 +2083,7 @@
       "branch": "survival_a",
       "cost": 2,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_bridge_emergency_screen"
       ],
@@ -2113,7 +2113,7 @@
       "branch": "survival_a",
       "cost": 1,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_bridge_emergency_screen"
       ],
@@ -2138,23 +2138,23 @@
     },
     {
       "id": "talent_r11_switch_recovery",
-      "name": "换装复位",
+      "name": "换装整备",
       "kind": "ordinary",
       "branch": "output_a",
       "cost": 1,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_r11_reserve_display"
       ],
       "requires_any": [],
-      "description": "自然完成换装后改善短时操作恢复，不取消现有动作锁。",
+      "description": "每阶使游戏换弹速度改善2%；不改变弹匣、备弹或通行规则。",
       "effects": [
         {
-          "effect_type": "planned_equipment_rule",
+          "effect_type": "reload_rate",
           "scope": "character",
           "params": {
-            "rule_id": "switch_recovery"
+            "amount": 0.02
           }
         }
       ],
@@ -2166,23 +2166,23 @@
     },
     {
       "id": "talent_r11_supply_ledger",
-      "name": "补给回执",
+      "name": "补给整备",
       "kind": "ordinary",
       "branch": "output_b",
       "cost": 1,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_r11_module_status"
       ],
       "requires_any": [],
-      "description": "快捷物品显示真实剩余数量和生效条件；不复制库存。",
+      "description": "每阶使游戏持械移动惩罚改善3%；不改变弹匣、备弹或通行规则。",
       "effects": [
         {
-          "effect_type": "planned_equipment_rule",
+          "effect_type": "load_relief",
           "scope": "character",
           "params": {
-            "rule_id": "supply_ledger"
+            "amount": 0.03
           }
         }
       ],
@@ -2281,7 +2281,7 @@
       "branch": "survival_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_emergency_screen_uses"
       ],
@@ -2312,7 +2312,7 @@
       "branch": "survival_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_emergency_screen_mastery"
       ],
@@ -2343,7 +2343,7 @@
       "branch": "output_skill",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_r11_switch_recovery",
         "talent_r11_supply_ledger"
@@ -2386,7 +2386,7 @@
       "branch": "mobility_skill",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_hex_c_45",
         "talent_character_dash_timing"
@@ -2483,7 +2483,7 @@
       "branch": "output_a",
       "cost": 2,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_arc_link"
       ],
@@ -2513,7 +2513,7 @@
       "branch": "output_a",
       "cost": 1,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_arc_link"
       ],
@@ -2543,7 +2543,7 @@
       "branch": "mobility_a",
       "cost": 2,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_phase_step"
       ],
@@ -2573,7 +2573,7 @@
       "branch": "mobility_a",
       "cost": 1,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_phase_step"
       ],
@@ -2685,7 +2685,7 @@
       "branch": "output_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_arc_link_uses"
       ],
@@ -2716,7 +2716,7 @@
       "branch": "output_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_arc_link_mastery"
       ],
@@ -2747,7 +2747,7 @@
       "branch": "mobility_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_phase_step_uses"
       ],
@@ -2778,7 +2778,7 @@
       "branch": "mobility_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_phase_step_mastery"
       ],
@@ -2809,7 +2809,7 @@
       "branch": "survival_skill",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_character_vital_frame",
         "talent_hex_c_73"
@@ -2847,23 +2847,23 @@
     },
     {
       "id": "talent_r11_root_feedback",
-      "name": "主攻共鸣",
+      "name": "主攻节奏",
       "kind": "ordinary",
       "branch": "output_a",
       "cost": 1,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_r11_switch_recovery"
       ],
       "requires_any": [],
-      "description": "有效根攻击触发独立且有上限的角色协同读数。",
+      "description": "每阶使游戏换弹速度改善2%；不改变弹匣、备弹或通行规则。",
       "effects": [
         {
-          "effect_type": "planned_equipment_rule",
+          "effect_type": "reload_rate",
           "scope": "character",
           "params": {
-            "rule_id": "root_feedback"
+            "amount": 0.02
           }
         }
       ],
@@ -2875,23 +2875,23 @@
     },
     {
       "id": "talent_r11_fate_connector",
-      "name": "命运接口",
+      "name": "命运整备",
       "kind": "ordinary",
       "branch": "output_b",
       "cost": 1,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_r11_supply_ledger"
       ],
       "requires_any": [],
-      "description": "显示已形成的角色与枪械能力协同，不赠送卡牌、层数或品质。",
+      "description": "每阶使游戏持械移动惩罚改善3%；不改变弹匣、备弹或通行规则。",
       "effects": [
         {
-          "effect_type": "planned_equipment_rule",
+          "effect_type": "load_relief",
           "scope": "character",
           "params": {
-            "rule_id": "fate_connector"
+            "amount": 0.03
           }
         }
       ],
@@ -2962,7 +2962,7 @@
       "branch": "survival_a",
       "cost": 2,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_stasis_shell"
       ],
@@ -2992,7 +2992,7 @@
       "branch": "survival_a",
       "cost": 1,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_stasis_shell"
       ],
@@ -3022,7 +3022,7 @@
       "branch": "output_skill",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_r11_root_feedback",
         "talent_r11_fate_connector"
@@ -3147,7 +3147,7 @@
       "branch": "survival_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_stasis_shell_uses"
       ],
@@ -3178,7 +3178,7 @@
       "branch": "survival_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_stasis_shell_mastery"
       ],
@@ -3209,7 +3209,7 @@
       "branch": "output_a",
       "cost": 2,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_mag_overclock"
       ],
@@ -3239,7 +3239,7 @@
       "branch": "output_a",
       "cost": 1,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_mag_overclock"
       ],
@@ -3366,7 +3366,7 @@
       "branch": "output_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_mag_overclock_uses"
       ],
@@ -3397,7 +3397,7 @@
       "branch": "output_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_mag_overclock_mastery"
       ],
@@ -3632,7 +3632,7 @@
       "branch": "survival_skill",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_character_vital_shell",
         "talent_character_guard_adapt"
@@ -3729,7 +3729,7 @@
       "branch": "survival_a",
       "cost": 2,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_phase_mist"
       ],
@@ -3759,7 +3759,7 @@
       "branch": "survival_a",
       "cost": 1,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_phase_mist"
       ],
@@ -3816,7 +3816,7 @@
       "branch": "survival_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_phase_mist_uses"
       ],
@@ -3847,7 +3847,7 @@
       "branch": "survival_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_phase_mist_mastery"
       ],
@@ -4297,7 +4297,7 @@
       "branch": "energy_a",
       "cost": 2,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_bridge_scan_beacon"
       ],
@@ -4327,7 +4327,7 @@
       "branch": "energy_a",
       "cost": 1,
       "max_rank": 2,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_bridge_scan_beacon"
       ],
@@ -4357,7 +4357,7 @@
       "branch": "energy_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_scan_beacon_uses"
       ],
@@ -4388,7 +4388,7 @@
       "branch": "energy_a",
       "cost": 2,
       "max_rank": 1,
-      "status": "design_only",
+      "status": "active",
       "requires_all": [
         "talent_skill_scan_beacon_mastery"
       ],

@@ -118,11 +118,27 @@ func _report(facility: BaseFacility3D, authored: Dictionary, failures: Array[Str
 			% [facility.name, prompt_label.position.y, float(baseline["name_y"])]
 		)
 
-	# 玩家进范围 + 聚焦后，黄色提示必须真的出现。
+	# 玩家进范围 + 聚焦后，可用设施的黄色提示必须真的出现。
+	# 2026-12-10 业主指令改了一条：**进度未达成的锁定原因不上提示牌**
+	# （「远征情报室已锁定 · 击败首个Boss后开启」原本压在 51 号全息平台正上方）。
+	# 判据跟着快照的 `prompt_suppressed` 走，不按设施 id 或可用性硬编码 ——
+	# 断电这类运行态原因仍要上屏（玩家需要知道为什么点不开）。
 	facility.set("_player_in_range", true)
 	facility.set_interaction_focus({}, true)
 	var focused_visible := prompt_label.visible
-	if not focused_visible:
+	var snapshot := facility.get_snapshot()
+	var suppressed := bool(snapshot.get("prompt_suppressed", false))
+	if suppressed:
+		if focused_visible:
+			failures.append("%s: suppressed facility still shows a prompt label" % facility.name)
+		if not prompt_label.text.is_empty():
+			failures.append(
+				"%s: suppressed facility renders a reason text: %s"
+				% [facility.name, prompt_label.text]
+			)
+		if str(snapshot.get("availability_reason", "")).is_empty():
+			failures.append("%s: availability_reason was lost from the snapshot" % facility.name)
+	elif not focused_visible:
 		failures.append("%s: prompt label does not appear when focused" % facility.name)
 	facility.set_interaction_focus({}, false)
 

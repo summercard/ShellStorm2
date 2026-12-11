@@ -167,6 +167,16 @@ func _verify_tower_location_and_ui(failures: Array[String]) -> void:
 		_expect(int(upper.get("floor_number", 0)) == 99, "基地阁楼内侧没有按基地壳体判定为99层", failures)
 		_expect(str(upper.get("room_id", "")) == "facility", "基地阁楼内侧楼层正确但房间仍停在100F start", failures)
 		_expect(tower.minimap.get_floor_label() == "99F", "基地阁楼内侧雷达楼层没有同步为99F", failures)
+		# 99F 基地的小地图只许画 99F。98F 入口（`floor_01_entry`）在基地初始化时
+		# 就进了 `_records`，类型是 STAIR_LOBBY、vertical_level=-2、y=-24；
+		# 旧判据「12m 垂直通道容差 + vertical_level != 0」把它当成本层通道，
+		# 连带整层 98F 地形画进 99F 基地小地图（2026-12-10 业主截图）。
+		var minimap_floor_ids: Array = tower.minimap.get_current_floor_room_ids()
+		_expect(
+			not minimap_floor_ids.has("floor_01_entry"),
+			"99F 基地小地图混入了 98F 房间：%s" % str(minimap_floor_ids),
+			failures
+		)
 		_expect(tower.room_label.text.begins_with("99层基地"), "基地阁楼内侧房间标签没有同步为99层基地", failures)
 		_expect(bool(upper.get("inside_base_safe_volume", false)) and not bool(upper.get("on_facility_ground_level", true)), "上层基地安全区或设施隔层规则错误", failures)
 		_expect(tower.can_return_player_to_base_center(), "基地上层脱困按钮不可用", failures)

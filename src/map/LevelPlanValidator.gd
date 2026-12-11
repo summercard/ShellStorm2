@@ -1318,6 +1318,59 @@ static func _placement_entries(
 
 
 ## 波次调用层（`encounter.stages`）。判据 C：下标不越界、不重复、每个实例都被排到。
+## `encounter.monster_ai` 是**怪物感知与接战**的关卡级覆盖
+## （见 `docs/v0.1/06A_怪物AI系统完整设计_评审稿.md`「扩展感知」）。
+##
+## 这里只做两件必须做的事，不猜数值：
+##   · **键名必须是被真正读取的那几个** —— 写错的键不会报错，只会静默回退全局常量，
+##     表现是「怪站在那儿不动」，而且几个月内没人会想到是拼写问题；
+##   · **值必须是有限正数** —— 0 或负数会被 `_positive_ai_param` 当成「未启用」。
+##
+## 不在本处限制数值区间：不同关卡的房间尺度差一个数量级，区间只能由设计定。
+##
+## **本表必须等于真实读点集合**，不能照设计稿抄。写多的键会被当成合法值放过去
+## （静默不生效），写少的键会把**合法关卡整关拒启**：
+## 2026-12-10 首次加本表时漏了 `crt_wake_link_radius_m`，远征00 的 room_01 当场
+## `encounter_monster_ai_unknown_key` ⇒ 规划 valid=false ⇒ 进游戏即「远征启动失败」。
+## 读点来源（改本表前逐个 grep 确认）：
+##   `Enemy3D._ai_param` / `MonsterAIManager.ai_param_for` 的第二参数字面量。
+const MONSTER_AI_NUMERIC_KEYS := [
+	# 视觉与感知（MonsterAIManager 感知分支）
+	"vision_range_dark_m", "vision_range_artificial_m", "vision_range_sunlight_m",
+	"proximity_awareness_m", "engage_distance_m",
+	# 追击与记忆
+	"pursuit_range_m", "pursuit_memory_sec",
+	# 群体接战与警报共享
+	"ally_combat_radius_m", "alert_share_radius_m",
+	# 预激活与丢失视野（Dungeon3D:2659 / Enemy3D:2801）
+	"preactivation_range_m", "lost_sight_sec",
+	# CRT 唤醒联动半径（Enemy3D:2479，远征00 room_01 在用）
+	"crt_wake_link_radius_m",
+]
+
+
+static func _validate_monster_ai(encounter: Dictionary, key: String) -> Array[String]:
+	var errors: Array[String] = []
+	var raw: Variant = encounter.get("monster_ai", null)
+	if raw == null:
+		return errors
+	if not (raw is Dictionary):
+		errors.append("encounter_monster_ai_not_object:%s" % key)
+		return errors
+	for ai_key in (raw as Dictionary).keys():
+		var name := str(ai_key)
+		if name not in MONSTER_AI_NUMERIC_KEYS:
+			errors.append("encounter_monster_ai_unknown_key:%s:%s" % [key, name])
+			continue
+		var value: Variant = (raw as Dictionary)[ai_key]
+		if not (value is int or value is float):
+			errors.append("encounter_monster_ai_not_number:%s:%s" % [key, name])
+			continue
+		if not is_finite(float(value)) or float(value) <= 0.0:
+			errors.append("encounter_monster_ai_not_positive:%s:%s" % [key, name])
+	return errors
+
+
 static func _validate_encounter(
 	room: Dictionary, key: String, placement_count: int
 ) -> Array[String]:
@@ -1333,10 +1386,24 @@ static func _validate_encounter(
 		errors.append("encounter_requires_event_resolution_not_boolean:%s" % key)
 	if encounter.has("activate_on_entry") and not encounter["activate_on_entry"] is bool:
 		errors.append("encounter_activate_on_entry_not_boolean:%s" % key)
+	# 叙事常驻（2026-12-10）：一次性编成的固定关房，实体在开场装好并随流送保留。
+	# 只接受布尔；非布尔会让运行时那三条消费点静默按 false 处理，等于白写。
+	if encounter.has("narrative_resident") and not encounter["narrative_resident"] is bool:
+		errors.append("encounter_narrative_resident_not_boolean:%s" % key)
+	errors.append_array(_validate_monster_ai(encounter, key))
 	var spawn_mode: Variant = encounter.get("spawn_mode", "")
 	if not (spawn_mode is String) or spawn_mode not in ["", "preplaced"]:
 		errors.append("encounter_spawn_mode_invalid:%s" % key)
 		return errors
+	if encounter.has("authored_box_direct") and not encounter["authored_box_direct"] is bool:
+		errors.append("encounter_authored_box_direct_not_boolean:%s" % key)
+	elif encounter.get("authored_box_direct", false) and (
+		spawn_mode != "preplaced" or encounter.has("trigger") or encounter.has("duration_sec")
+		or encounter.has("hud_countdown") or encounter.has("min_player_distance_m")
+		or bool(encounter.get("narrative_resident", false)) or bool(encounter.get("staged_ambush", false))
+		or str(room.get("room_type", "")) in ["BOSS_ROOM", "BOSS", "EXTRACTION_ROOM", "EXTRACTION"]
+	):
+		errors.append("encounter_authored_box_direct_requires_untimed_preplaced:%s" % key)
 	if spawn_mode == "preplaced":
 		if not ENCOUNTER_TRIGGER_SPEC.is_empty(encounter.get("trigger", null)):
 			errors.append("encounter_preplaced_trigger_forbidden:%s" % key)

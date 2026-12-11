@@ -12,9 +12,7 @@
 ;   GLB 根节点是恒等变换 —— 这点必须有：TowerDescent3D 直连裸 GLB 整树实例化，
 ;   会直接继承根节点变换。
 ; 默认朝向 +Z 方向；实例化时通过脚本设置 rotation 适配各方向。
-; preserve_authored_palette：禁止运行时用塔楼暖色 A/B 主题材质覆盖，保留美术自带的
-;   共享色盘 PaletteUV（01/02/04 三个角色，由
-;   tools/asset_pipeline/scene_facility_shared_palette_post_import.gd 绑定）。
+; preserve_authored_palette 是历史覆盖开关：保留 GLB 的外链 PBR 材质，禁止暖色主题覆盖。
 ; 本 Prefab 视觉专用（visual_only）。结构碰撞由 DungeonRoom3D 的
 ;   TowerWallCollision_*_Run 与 TowerFloorStage3D 的 OuterBoundaryCollision_*
 ;   按 0.30m 代理生成，避免美术替换影响玩法。
@@ -23,7 +21,11 @@
 
 [node name="PrpTowerWallSolid5m" type="Node3D"]
 metadata/asset_id = "ENV-TOWER-WALL-SOLID-5M"
-metadata/asset_version = "v004"
+metadata/asset_version = "v005"
+metadata/material_pipeline = "pbr_texture_maps"
+metadata/glb_sha256 = "0932b34425898906520b689706b880a719202f9bcbc4e22df0c4d1d52c052f6f"
+metadata/source_manifest = "res://art_source/environments/tower_descent_3d/source/wall_pbr/v001/asset_manifest_solid.json"
+metadata/source_blend = "res://art_source/environments/tower_descent_3d/source/wall_pbr/v001/env_tower_wall_armor_source_v001.blend"
 metadata/source_glb = "res://assets/art/environments/tower_descent_3d/components/env_tower_wall_solid_5m_top3d.glb"
 metadata/grid_unit_m = 5.0
 metadata/logical_height_m = 12.0

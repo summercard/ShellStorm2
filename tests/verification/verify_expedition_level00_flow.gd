@@ -70,6 +70,15 @@ func _run() -> void:
 		print("EXPEDITION00_CRT_PRELOAD checks=", checks, " failed=", failures)
 		get_tree().quit(0 if failures == 0 else 1)
 		return
+	if "--bridge-roster-plan-only" in args:
+		if expected_user_dir.is_empty():
+			printerr("EXPEDITION00_FAIL bridge plan test requires isolated user data")
+			get_tree().quit(2)
+			return
+		_verify_plan(FIXED_LAYOUT_SEED)
+		print("EXPEDITION00_BRIDGE_PLAN_", "OK" if failures == 0 else "FAILED", " checks=", checks, " failed=", failures)
+		get_tree().quit(0 if failures == 0 else 1)
+		return
 	check(GameDesignConfig.default_expedition_level_id() == BASE, "01 remains default")
 	check(BaseManager.is_expedition_level_unlocked(LEVEL), "00 is independently unlocked")
 	check(GameDesignConfig.select_expedition_level(LEVEL) and GameDesignConfig.consume_pending_expedition_level_id() == LEVEL, "00 routes from the expedition catalog")
@@ -104,6 +113,7 @@ func _run() -> void:
 		base.free()
 		var entry := tower._room_by_id["start"] as DungeonRoom3D
 		entry.ensure_detail_built()
+		_verify_entry_furnishings(entry)
 		_verify_room_lighting(entry, true)
 		check(entry.set_room_light_on(false), "entry switch accepts an explicit off state")
 		tower._capture_room_runtime_state(entry.room_id)
@@ -515,6 +525,34 @@ func _verify_crt_resource_preload() -> void:
 		check(not failed["completed"] and failed["bodies"] == 0 and failed["rendered_frames"] == 0
 			and host._loading_scene_resources.size() == size_before, "a failed preload is not replaced by an unreported first draw")
 	check(not has_node("CrtFirstDrawViewport"), "the private sample viewport is freed before player handoff")
+	var normal_plan := EnemyWarmup.normal_first_draw_plan(host._box_enemy_resource_plan(rooms, true))
+	var expected_normal: Array[String] = []
+	for kind: String in ["melee_chaser", "ranged_caster", "fat_zombie03_strong", "exploder"]:
+		var path := EnemyAvatar3D.formal_normal_scene_path_for(kind)
+		expected_normal.append(path)
+		# The standalone fixture bypasses stage A of the real loading screen.
+		check(EnemyAvatar3D._cached_scene(path) != null, "ordinary route is available for the render contract: " + kind)
+	check(normal_plan.size() == expected_normal.size() and expected_normal.all(func(path: String) -> bool: return normal_plan.has(path)),
+		"real plan deduplicates normal routes (including the small zombie and explicit strong fat zombie)")
+	var normal := await EnemyWarmup.warm_normal_first_draw(self, Vector2i(480, 270), normal_plan, host._loading_scene_resources)
+	if DisplayServer.get_name() == "headless":
+		check(not normal["completed"] and normal["reason"] == "headless_no_render" and normal["rendered_frames"] == 0,
+			"ordinary headless coverage never claims actual draw")
+	else:
+		check(normal["completed"] and normal["failures"].is_empty() and normal["rendered_frames"] == expected_normal.size() * 2,
+			"ordinary first draw completed both looks for every planned body: %s" % normal)
+		for path: String in expected_normal:
+			var looks: Array = []
+			for entry: Dictionary in normal["entries"]:
+				if entry["path"] == path and int(entry["draw_calls"]) > 0:
+					looks.append(entry["state"])
+			check(looks == ["normal", "damage_flash"], "actual draw in both states: " + path)
+		var missing := "res://__missing_normal_draw_probe__.tscn"
+		var skipped := await EnemyWarmup.warm_normal_first_draw(self, Vector2i(480, 270), {missing: "melee_chaser"}, host._loading_scene_resources)
+		check(not skipped["completed"] and skipped["rendered_frames"] == 0 and skipped["failures"] == [missing + ":not_loaded"],
+			"a missing ordinary preload never claims a draw or triggers a cold fallback")
+	check(not has_node("NormalFirstDrawViewport"), "ordinary viewport is freed before handoff")
+	print("EXPEDITION00_NORMAL_FIRST_DRAW ", normal)
 	check(get_tree().get_node_count_in_group("enemy_3d") == before_enemies and host._spawned_rooms.is_empty(), "preload did not spawn any actor or update the spawn ledger")
 	print("EXPEDITION00_CRT_RESOURCE_REPORT ", report)
 	print("EXPEDITION00_CRT_FIRST_DRAW ", first_draw)
@@ -537,15 +575,72 @@ func _verify_plan(seed_value: int) -> void:
 		var a := (source_rows[i] as Dictionary).duplicate(true)
 		var b := (rows[i] as Dictionary).duplicate(true)
 		var id := str(b.get("id", ""))
+		if id == "room_05":
+			_verify_bridge_roster_plan(b.get("spawn_placements", []))
 		if id.begins_with("room_"):
 			check(not (b.get("spawn_placements", []) as Array).is_empty(), "00 has authored CRT groups in %s" % id)
-			check(not (b.get("encounter", {}) as Dictionary).is_empty(), "00 has a direct/preplaced encounter in %s" % id)
+			var encounter := b.get("encounter", {}) as Dictionary
+			check(encounter.get("spawn_mode") == "preplaced" and encounter.get("authored_box_direct") == true
+				and not encounter.has("min_player_distance_m") and not encounter.has("trigger") and not encounter.has("duration_sec"),
+				"00 ordinary room uses authored boxes without dynamic detection: %s" % id)
+			check(not bool((a.get("encounter", {}) as Dictionary).get("authored_box_direct", false)), "01 does not inherit the 00 placement policy: %s" % id)
 			for key in ["spawn_placements", "encounter"]:
 				a.erase(key)
 				b.erase(key)
 		check(a == b, "same room geometry/content (outside spawn plan): seed=%d %s" % [seed_value, id])
 		check(TowerDescent3D.expedition_static_layout_path(LEVEL, id) == TowerDescent3D.expedition_static_layout_path(BASE, id), "same art route: %s" % id)
 	check(not (source_rows[1].get("spawn_placements", []) as Array).is_empty(), "01 retains ordinary monsters")
+
+
+func _verify_entry_furnishings(entry: DungeonRoom3D) -> void:
+	var art := entry._authored_static_layout_root()
+	var shared_path := TowerDescent3D.expedition_static_layout_path(BASE, "start")
+	check(art != null and entry.get_meta("static_layout_scene_path", "") == shared_path, "live 00 loads the same entrance layout as 01")
+	if art == null:
+		return
+	var compact := Vector3(1.42, 3.696, 1.3384)
+	var wide := Vector3(1.8878, 3.696, 1.8792)
+	var repair := Vector3(2.7533, 2.75, 4.375)
+	var slots := {
+		"SafeRoomPackage_north_server_00": compact,
+		"SafeRoomPackage_north_server_00/SafeRoomPackage_north_server_00": compact,
+		"SafeRoomPackage_north_server_01": compact,
+		"SafeRoomPackage_north_server_02": wide,
+		"SafeRoomPackage_north_server_03": wide,
+		"SafeRoomPackage_north_server_04": compact,
+		"SafeRoomPackage_north_server_05": compact,
+		"SafeRoomPackage_east_repair_bay": repair,
+	}
+	var asset_root := "res://assets/art/environments/tower_zones/battle/"
+	for path: String in slots:
+		var instance := art.get_node_or_null(path) as Node3D
+		var slug := path.get_file().trim_prefix("SafeRoomPackage_")
+		var expected := asset_root + "runtime/entry_safe_room/%s/%s_root_top3d.tscn" % [slug, slug]
+		check(instance != null and instance.scene_file_path == expected and instance.get_meta("asset_id", "") == "ENV-BATTLE-L01-SAFE-ENTRY", "entrance keeps the original prefab and AssetID: " + path)
+		if instance == null:
+			continue
+		var size: Vector3 = slots[path]
+		var blocker: StaticBody3D
+		for child in instance.get_children():
+			if child is StaticBody3D:
+				blocker = child as StaticBody3D
+				break
+		var shape := blocker.get_node_or_null("CollisionShape3D") as CollisionShape3D if blocker != null else null
+		check(shape != null and shape.shape is BoxShape3D and (shape.shape as BoxShape3D).size.is_equal_approx(size) and shape.position.is_equal_approx(Vector3(0.0, size.y / 2.0, 0.0)) and blocker.collision_layer == 1 and blocker.collision_mask == 0, "entrance retains its original blocker: " + path)
+		var visual := instance.get_node_or_null("ImportedModel") as Node3D
+		var has_pbr := false
+		if visual != null:
+			for mesh: MeshInstance3D in visual.find_children("*", "MeshInstance3D", true, false):
+				if mesh.mesh == null:
+					continue
+				for surface in mesh.mesh.get_surface_count():
+					var material := mesh.get_active_material(surface) as BaseMaterial3D
+					if material != null and material.albedo_texture != null and material.normal_enabled and material.normal_texture != null:
+						var texture_root := asset_root + "components/entry_safe_room/textures/"
+						if material.albedo_texture.resource_path.begins_with(texture_root) and material.normal_texture.resource_path.begins_with(texture_root):
+							has_pbr = true
+		check(has_pbr and instance.get_meta("asset_version", "") == "v008", "entrance loads v008 PBR at the shared path: " + path)
+
 
 func _verify_fixed_layout(tower: TowerDescent3D) -> void:
 	var plan := tower._floor_plan_snapshots.get(0, {}) as Dictionary
@@ -584,7 +679,7 @@ func _port_world(room: DungeonRoom3D, port: Dictionary) -> Vector3:
 	return room.to_global(Vector3(float(point[0]), float(port.get("height_m", 0.0)), float(point[1])))
 
 
-func _uses_formal_crt_body(enemy: Enemy3D) -> bool:
+func _uses_formal_crt_body(enemy: Enemy3D, check_initial_clip := true) -> bool:
 	var kind := enemy.enemy_kind
 	var avatar := enemy.avatar
 	var body := avatar.get("_crt_visual") as Node3D if is_instance_valid(avatar) else null
@@ -595,7 +690,9 @@ func _uses_formal_crt_body(enemy: Enemy3D) -> bool:
 	# 「未通电」是电源状态，不是省掉正式本体的理由。
 	var phase := str(enemy.get_state_snapshot().get("crt_power_phase", ""))
 	var expected_clip := &"crt_off" if phase == "off" else &"crt_idle"
-	if body == null or body.scene_file_path != expected_scene or not body.is_visible_in_tree() or avatar.get_crt_clip() != expected_clip:
+	if body == null or body.scene_file_path != expected_scene:
+		return false
+	if check_initial_clip and (not body.is_visible_in_tree() or avatar.get_crt_clip() != expected_clip):
 		return false
 	var rigs := body.find_children("*", "Skeleton3D", true, false)
 	if rigs.size() != 1 or (rigs[0] as Skeleton3D).get_bone_count() != CRT_BONE_COUNTS[kind]:
@@ -623,14 +720,37 @@ func _verify_rooms(tower: TowerDescent3D) -> void:
 			continue
 		var pos: Array = port["position_m"]
 		var outward: Array = port["outward"]
-		# Spawn distance is tested from the actual doorway, not by teleporting onto a spawn box.
-		var entrance := room.to_global(Vector3(float(pos[0]) - float(outward[0]) * 0.35,
-			float(port.get("height_m", 0.0)) + 0.12, float(pos[1]) - float(outward[1]) * 0.35))
+		# Enter at the doorway; placement is now authored inside each original box.
+		# Place the fixture well inside the threshold so closing doors and
+		# deferred physics callbacks cannot report the adjacent room instead.
+		var entrance := room.to_global(Vector3(float(pos[0]) - float(outward[0]) * 2.0,
+			float(port.get("height_m", 0.0)) + 0.12, float(pos[1]) - float(outward[1]) * 2.0))
+		check(room.contains_world_position(entrance), "test entry is owned by the target room: %s" % id)
+		# The level is teleported across closed edges in this fixture. Pause the
+		# player while observing the selected room so physics cannot push them
+		# back through the door mid-batch. The real cross-door test is separate.
+		var player_was_processing := tower.player.is_physics_processing()
+		tower.player.set_physics_process(false)
 		tower.player.global_position = entrance
 		tower.player.velocity = Vector3.ZERO
 		tower._on_room_entered(room)
+		var direct := tower._uses_authored_box_direct(room)
+		check(direct and not room.has_spawn_entry(), "ordinary 00 spawn must not construct an entry reachability probe: %s" % id)
+		var was_budgeted := tower._has_budgeted_preplaced(id)
+		if was_budgeted:
+			# This fixture jumps between rooms rather than walking the route. Keep
+			# transforms and AI at delivery time while pumping the real frame budget.
+			var previous_mode := tower.process_mode
+			tower.process_mode = Node.PROCESS_MODE_DISABLED
+			var budget_frames := 90
+			while tower._has_budgeted_preplaced(id) and budget_frames > 0:
+				budget_frames -= 1
+				await get_tree().process_frame
+				tower._tick_preplaced_spawn_budget()
+			tower.process_mode = previous_mode
+		tower.player.set_physics_process(player_was_processing)
+		check(not tower._has_budgeted_preplaced(id), "all authored batches have arrived: %s (current=%s, stream=%d, loading=%s, complete=%s, blocked=%s, pending=%d)" % [id, tower._current_room_id, room.get_stream_state(), tower._expedition_loading_active, tower._completed, tower._room_spawn_blocked.has(id), tower._reserved_spawn_count(id)])
 		_verify_room_lighting(room)
-		check(room.require_entry_reachable_spawn and room._spawn_reach_active and not room._spawn_reach_cells.is_empty(), "connected spawn filter enabled and rooted: %s" % id)
 		var workstations: Array[AABB] = []
 		if i == 3:
 			for node in room._authored_static_layout_root().find_children("work_cluster*", "Node3D", true, false):
@@ -674,13 +794,22 @@ func _verify_rooms(tower: TowerDescent3D) -> void:
 		for enemy: Enemy3D in spawned:
 			var kind := enemy.enemy_kind
 			check(STATS.has(kind), "%s authored kind: %s" % [id, kind])
-			check(room._safe_spawn_geometry_valid(enemy.global_position), "enemy is on supported reachable floor: %s" % id)
+			var box_id := enemy.get_persistent_id().get_slice(":", 1)
+			var box_index := box_id.trim_prefix("box_").to_int() if box_id.begins_with("box_") else -1
+			var placement := tower._box_placement_at(room.spawn_placements, box_index)
+			if placement.is_empty():
+				check(false, "actor is missing an authored box: %s/%s" % [id, enemy.get_persistent_id()])
+			else:
+				var local := room.to_local(enemy.global_position)
+				var center: Vector2 = placement["box_center"]
+				var half: Vector2 = placement["box_size"] * 0.5
+				var offset := (Vector2(local.x, local.z) - center).rotated(-deg_to_rad(float(placement["box_rotation"])))
+				check(absf(offset.x) < half.x and absf(offset.y) < half.y, "actual spawn stays within its original box: %s/%s" % [id, box_id])
 			if i == 3:
 				check(not workstations.any(func(bounds: AABB) -> bool:
 						return bounds.grow(0.34).has_point(enemy.global_position)), "03 enemy is outside authored desk volumes")
 			var stats: Vector2i = STATS.get(kind, Vector2i.ZERO)
 			check(Vector2i(enemy.max_hp, enemy.contact_damage) == stats, "%s actual HP/DMG: %s %d/%d" % [id, kind, enemy.max_hp, enemy.contact_damage])
-			check(Vector2(enemy.global_position.x, enemy.global_position.z).distance_to(Vector2(entrance.x, entrance.z)) >= 5.99, "spawn is at least 6m from doorway: %s" % id)
 			if kind == "exploder":
 				bomb_count += 1
 			else:
@@ -690,10 +819,10 @@ func _verify_rooms(tower: TowerDescent3D) -> void:
 					check(authored_off_kinds.has(kind), "%s off-phase %s is declared unpowered" % [id, kind])
 					check(enemy.ai_state in ["idle", "dormant", "patrol"], "%s off-phase %s does not chase" % [id, kind])
 				else:
-					check(state == "active" and enemy.ai_state in ["idle", "patrol"], "%s initial %s: %s/%s" % [id, kind, state, enemy.ai_state])
+					check(state == "active" and (was_budgeted or enemy.ai_state in ["idle", "patrol"]), "%s initial %s: %s/%s" % [id, kind, state, enemy.ai_state])
 			if CRT_BONE_COUNTS.has(kind):
 				crt_seen[kind] = true
-				check(_uses_formal_crt_body(enemy), "%s actual room spawn of %s uses its stable skinned body" % [id, kind])
+				check(_uses_formal_crt_body(enemy, not was_budgeted), "%s actual room spawn of %s uses its stable skinned body" % [id, kind])
 			if kind == "crt_orb":
 				check(is_equal_approx(enemy.get_world_body_radius(), 1.1088)
 					and is_equal_approx(enemy.get_world_body_height(), 1.7094)
@@ -722,11 +851,14 @@ func _verify_rooms(tower: TowerDescent3D) -> void:
 		for enemy: Enemy3D in spawned:
 			if is_instance_valid(enemy):
 				enemy.take_damage(enemy.max_hp * 10)
-		var time_left := 240
-		while not room.cleared and time_left > 0:
-			time_left -= 1
-			await get_tree().physics_frame
-		check(room.cleared and not tower._room_has_pending_combat(room), "real kills settle room: %s" % id)
+		# Death warnings tick on process delta, which can lag the physics clock
+		# in a headless fixture when several physics steps run per process frame.
+		var elapsed := 0.0
+		var clear_deadline := Time.get_ticks_msec() + 12000
+		while not room.cleared and elapsed < 4.0 and Time.get_ticks_msec() < clear_deadline:
+			await get_tree().process_frame
+			elapsed += tower.get_process_delta_time()
+		check(room.cleared and not tower._room_has_pending_combat(room), "real kills settle room: %s (alive=%d, pending=%d)" % [id, int(tower._alive_by_room.get(id, 0)), tower._reserved_spawn_count(id)])
 		await get_tree().process_frame # Clear rewards are queued with call_deferred.
 		# 清房**不许**新增或移除箱子：箱子的生杀只归进房那一次掷骰。
 		var chest_ledger := room.get_persistent_detail_state("treasure_chests") as Dictionary
@@ -735,7 +867,16 @@ func _verify_rooms(tower: TowerDescent3D) -> void:
 			and chest_ledger.has("drop_%s" % id) == entry_chest_present,
 			"clearing must not add or drop a chest: %s" % id
 		)
-		check(tower.try_open_room_door(next_id), "clear unlocks next door: %s" % id)
+		var opened := tower.try_open_room_door(next_id)
+		check(opened, "clear unlocks next door: %s" % id)
+		if opened:
+			# Open requests resolve asynchronously. Do not teleport into the next
+			# room while the previous door still owns the streaming handoff.
+			var edge := tower._edge_key(id, next_id)
+			var deadline := Time.get_ticks_msec() + 5000
+			while tower._pending_room_door_open_edges.has(edge) and Time.get_ticks_msec() < deadline:
+				await get_tree().process_frame
+			check(tower._open_edges.get(edge, false) and not tower._pending_room_door_open_edges.has(edge), "door handoff finishes before crossing: %s" % id)
 		print("EXPEDITION00_ROOM ", id, " spawned=", spawned.size(), " cleared=", room.cleared, " bombs=", bomb_count)
 	check(crt_seen.size() == CRT_BONE_COUNTS.size(), "actual Expedition 00 rooms exercise all six formal CRT content IDs: %s" % str(crt_seen.keys()))
 	await get_tree().process_frame
@@ -753,6 +894,36 @@ func _verify_rooms(tower: TowerDescent3D) -> void:
 	check(tower._current_room_id == probe.room_id and not tower._spawned_rooms.has(probe.room_id), "secret branch handles entry but skips combat")
 	tower._secret_branch_room_ids.erase(probe.room_id)
 	probe.free()
+
+func _verify_bridge_roster_plan(placements: Array) -> void:
+	var expected := {"melee_chaser": 32, "exploder": 2, "crt_lasher": 2, "crt_shooter": 2, "crt_orb": 1}
+	var expected_crt_by_box := {4: "crt_lasher", 6: "crt_orb", 7: "crt_lasher", 9: "crt_shooter", 11: "crt_shooter"}
+	var expected_box_counts := [4, 2, 4, 5, 3, 3, 3, 3, 3, 3, 3, 3]
+	var box_counts: Array[int] = []
+	var totals := {}
+	var crt_by_box := {}
+	for i in placements.size():
+		var box: Dictionary = placements[i]
+		var bonus := int(box.get("count_bonus", 0))
+		var box_count := 0
+		for entry: Dictionary in box.get("spawn_overrides", []):
+			var kind := str(entry.get("type", ""))
+			var count: Variant = entry.get("count")
+			check(expected.has(kind) and (count is int or count is float), "05 uses an explicit kind and fixed count in box %d" % i)
+			if not (count is int or count is float):
+				continue
+			var effective := int(count) * int(box.get("count_multiplier", 1)) + bonus
+			bonus = 0
+			box_count += effective
+			totals[kind] = int(totals.get(kind, 0)) + effective
+			if kind.begins_with("crt_"):
+				check(effective == 1 and not crt_by_box.has(i) and entry.get("crt_start_powered", false), "05 keeps one powered CRT in bridge box %d" % i)
+				crt_by_box[i] = kind
+		box_counts.append(box_count)
+	check(totals == expected, "05 declares all 39 actors with the corrected kinds: %s" % str(totals))
+	check(crt_by_box == expected_crt_by_box, "05 spreads its five CRTs across the assigned bridge boxes: %s" % str(crt_by_box))
+	check(box_counts == expected_box_counts, "05 retains the original occupancy of all twelve boxes: %s" % str(box_counts))
+
 
 func _verify_room_lighting(room: DungeonRoom3D, starts_on := false) -> void:
 	var id := room.room_id

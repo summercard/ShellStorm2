@@ -1,0 +1,1097 @@
+{
+ "textures": {
+  "albedo": "exp01_kit_albedo.jpg",
+  "normal": "exp01_kit_normal.jpg",
+  "orm": "exp01_kit_orm_packed.png"
+ },
+ "items": [
+  {
+   "slug": "access_console_a",
+   "size": [
+    0.7,
+    0.768,
+    1.99
+   ],
+   "family": "console",
+   "panels": {
+    "front": 28,
+    "side": 3,
+    "top": 28
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/access_console_a/access_console_a_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "access_console_b",
+   "size": [
+    1.072,
+    1.1,
+    2.265
+   ],
+   "family": "console",
+   "panels": {
+    "front": 28,
+    "side": 3,
+    "top": 22
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/access_console_b/access_console_b_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "backup_generator",
+   "size": [
+    2.264,
+    3.1,
+    1.735
+   ],
+   "family": "cabblue",
+   "panels": {
+    "front": 17,
+    "side": 3,
+    "top": 69
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/backup_generator/backup_generator_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "bank_crate",
+   "size": [
+    1.6,
+    1.675,
+    1.555
+   ],
+   "family": "crate",
+   "panels": {
+    "front": 66,
+    "side": 66,
+    "top": 60
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/bank_crate/bank_crate_visual_top3d.glb",
+   "kb": 395.7
+  },
+  {
+   "slug": "bridge_service_transom",
+   "size": [
+    10.0,
+    0.32,
+    0.36
+   ],
+   "family": "panel",
+   "panels": {
+    "front": 53,
+    "side": 50,
+    "top": 53
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/bridge_service_transom/bridge_service_transom_visual_top3d.glb",
+   "kb": 395.7
+  },
+  {
+   "slug": "cable_reel",
+   "size": [
+    1.04,
+    0.84,
+    0.908
+   ],
+   "family": "cable",
+   "panels": {
+    "front": 66,
+    "side": 3,
+    "top": 15
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/cable_reel/cable_reel_visual_top3d.glb",
+   "kb": 395.7
+  },
+  {
+   "slug": "coolant",
+   "size": [
+    0.94,
+    5.36,
+    2.47
+   ],
+   "family": "vent",
+   "panels": {
+    "front": 18,
+    "side": 3,
+    "top": 69
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/coolant/coolant_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "crate",
+   "size": [
+    1.21,
+    0.927,
+    1.02
+   ],
+   "family": "crate",
+   "panels": {
+    "front": 62,
+    "side": 58,
+    "top": 62
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/crate/crate_visual_top3d.glb",
+   "kb": 395.7
+  },
+  {
+   "slug": "debris_papers",
+   "size": [
+    11.782,
+    11.797,
+    0.02
+   ],
+   "family": "panel",
+   "panels": {
+    "front": 53,
+    "side": 53,
+    "top": 69
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/debris_papers/debris_papers_visual_top3d.glb",
+   "kb": 395.7
+  },
+  {
+   "slug": "deep_trunk",
+   "size": [
+    1.79,
+    28.0,
+    0.7
+   ],
+   "family": "vent",
+   "panels": {
+    "front": 38,
+    "side": 3,
+    "top": 69
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/deep_trunk/deep_trunk_visual_top3d.glb",
+   "kb": 396.9
+  },
+  {
+   "slug": "east_repair_bay",
+   "size": [
+    2.753,
+    4.375,
+    2.75
+   ],
+   "family": "cabinet",
+   "panels": {
+    "front": 68,
+    "side": 3,
+    "top": 69
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/east_repair_bay/east_repair_bay_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "east_robot_arm",
+   "size": [
+    1.64,
+    1.46,
+    3.02
+   ],
+   "family": "misc",
+   "panels": {
+    "front": 46,
+    "side": 46,
+    "top": 15
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/east_robot_arm/east_robot_arm_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "end_crate",
+   "size": [
+    2.15,
+    1.675,
+    1.555
+   ],
+   "family": "crate",
+   "panels": {
+    "front": 57,
+    "side": 66,
+    "top": 62
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/end_crate/end_crate_visual_top3d.glb",
+   "kb": 395.7
+  },
+  {
+   "slug": "end_power",
+   "size": [
+    2.78,
+    1.535,
+    5.258
+   ],
+   "family": "cabinet",
+   "panels": {
+    "front": 67,
+    "side": 1,
+    "top": 53
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/end_power/end_power_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "equipment_rack",
+   "size": [
+    2.78,
+    1.067,
+    3.05
+   ],
+   "family": "rack",
+   "panels": {
+    "front": 30,
+    "side": 1,
+    "top": 53
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/equipment_rack/equipment_rack_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "filing_run",
+   "size": [
+    0.765,
+    39.38,
+    3.05
+   ],
+   "family": "cabinet",
+   "panels": {
+    "front": 67,
+    "side": 3,
+    "top": 69
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/filing_run/filing_run_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "half_partition",
+   "size": [
+    8.8,
+    0.6,
+    2.19
+   ],
+   "family": "panel",
+   "panels": {
+    "front": 53,
+    "side": 1,
+    "top": 53
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/half_partition/half_partition_visual_top3d.glb",
+   "kb": 396.9
+  },
+  {
+   "slug": "hanging_cable_a",
+   "size": [
+    0.785,
+    0.815,
+    3.75
+   ],
+   "family": "cable",
+   "panels": {
+    "front": 66,
+    "side": 1,
+    "top": 69
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/hanging_cable_a/hanging_cable_a_visual_top3d.glb",
+   "kb": 396.9
+  },
+  {
+   "slug": "hanging_cable_b",
+   "size": [
+    0.784,
+    0.735,
+    3.15
+   ],
+   "family": "cable",
+   "panels": {
+    "front": 66,
+    "side": 1,
+    "top": 8
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/hanging_cable_b/hanging_cable_b_visual_top3d.glb",
+   "kb": 396.9
+  },
+  {
+   "slug": "hanging_cable_c",
+   "size": [
+    0.764,
+    0.73,
+    4.18
+   ],
+   "family": "cable",
+   "panels": {
+    "front": 66,
+    "side": 1,
+    "top": 8
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/hanging_cable_c/hanging_cable_c_visual_top3d.glb",
+   "kb": 396.9
+  },
+  {
+   "slug": "hanging_cable_d",
+   "size": [
+    0.795,
+    0.93,
+    3.33
+   ],
+   "family": "cable",
+   "panels": {
+    "front": 66,
+    "side": 1,
+    "top": 69
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/hanging_cable_d/hanging_cable_d_visual_top3d.glb",
+   "kb": 396.9
+  },
+  {
+   "slug": "hanging_cable_e",
+   "size": [
+    1.1,
+    1.58,
+    2.399
+   ],
+   "family": "cable",
+   "panels": {
+    "front": 66,
+    "side": 3,
+    "top": 69
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/hanging_cable_e/hanging_cable_e_visual_top3d.glb",
+   "kb": 396.9
+  },
+  {
+   "slug": "high_pipe_a",
+   "size": [
+    0.415,
+    4.76,
+    0.9
+   ],
+   "family": "vent",
+   "panels": {
+    "front": 18,
+    "side": 3,
+    "top": 69
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/high_pipe_a/high_pipe_a_visual_top3d.glb",
+   "kb": 396.9
+  },
+  {
+   "slug": "high_pipe_c",
+   "size": [
+    4.76,
+    0.44,
+    0.9
+   ],
+   "family": "vent",
+   "panels": {
+    "front": 23,
+    "side": 3,
+    "top": 53
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/high_pipe_c/high_pipe_c_visual_top3d.glb",
+   "kb": 396.9
+  },
+  {
+   "slug": "industrial_water_tank",
+   "size": [
+    1.988,
+    1.988,
+    2.233
+   ],
+   "family": "cabblue",
+   "panels": {
+    "front": 13,
+    "side": 3,
+    "top": 69
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/industrial_water_tank/industrial_water_tank_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "island_cart",
+   "size": [
+    0.82,
+    1.265,
+    1.088
+   ],
+   "family": "console",
+   "panels": {
+    "front": 28,
+    "side": 3,
+    "top": 28
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/island_cart/island_cart_visual_top3d.glb",
+   "kb": 396.9
+  },
+  {
+   "slug": "locker_bank",
+   "size": [
+    2.1,
+    0.81,
+    2.56
+   ],
+   "family": "cabinet",
+   "panels": {
+    "front": 67,
+    "side": 1,
+    "top": 53
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/locker_bank/locker_bank_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "maintenance_chair",
+   "size": [
+    0.998,
+    1.033,
+    1.812
+   ],
+   "family": "chair",
+   "panels": {
+    "front": 34,
+    "side": 34,
+    "top": 69
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/maintenance_chair/maintenance_chair_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "near_crate",
+   "size": [
+    2.612,
+    1.791,
+    1.555
+   ],
+   "family": "crate",
+   "panels": {
+    "front": 64,
+    "side": 66,
+    "top": 64
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/near_crate/near_crate_visual_top3d.glb",
+   "kb": 395.7
+  },
+  {
+   "slug": "near_server",
+   "size": [
+    1.515,
+    2.68,
+    5.05
+   ],
+   "family": "rack",
+   "panels": {
+    "front": 0,
+    "side": 3,
+    "top": 69
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/near_server/near_server_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "north_broken_core",
+   "size": [
+    2.15,
+    1.941,
+    9.656
+   ],
+   "family": "rack",
+   "panels": {
+    "front": 0,
+    "side": 1,
+    "top": 15
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/north_broken_core/north_broken_core_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "north_server_00",
+   "size": [
+    1.42,
+    1.338,
+    3.696
+   ],
+   "family": "rack",
+   "panels": {
+    "front": 0,
+    "side": 3,
+    "top": 8
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/north_server_00/north_server_00_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "north_server_01",
+   "size": [
+    1.42,
+    1.338,
+    3.696
+   ],
+   "family": "rack",
+   "panels": {
+    "front": 0,
+    "side": 3,
+    "top": 8
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/north_server_01/north_server_01_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "north_server_02",
+   "size": [
+    1.888,
+    1.879,
+    3.696
+   ],
+   "family": "rack",
+   "panels": {
+    "front": 40,
+    "side": 3,
+    "top": 69
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/north_server_02/north_server_02_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "north_server_03",
+   "size": [
+    1.888,
+    1.879,
+    3.696
+   ],
+   "family": "rack",
+   "panels": {
+    "front": 40,
+    "side": 3,
+    "top": 69
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/north_server_03/north_server_03_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "north_server_04",
+   "size": [
+    1.42,
+    1.338,
+    3.696
+   ],
+   "family": "rack",
+   "panels": {
+    "front": 0,
+    "side": 3,
+    "top": 8
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/north_server_04/north_server_04_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "north_server_05",
+   "size": [
+    1.42,
+    1.338,
+    3.696
+   ],
+   "family": "rack",
+   "panels": {
+    "front": 0,
+    "side": 3,
+    "top": 8
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/north_server_05/north_server_05_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "office_planter",
+   "size": [
+    1.029,
+    1.043,
+    1.83
+   ],
+   "family": "misc",
+   "panels": {
+    "front": 46,
+    "side": 49,
+    "top": 69
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/office_planter/office_planter_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "partition_box",
+   "size": [
+    1.65,
+    1.675,
+    1.555
+   ],
+   "family": "crate",
+   "panels": {
+    "front": 66,
+    "side": 66,
+    "top": 60
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/partition_box/partition_box_visual_top3d.glb",
+   "kb": 395.7
+  },
+  {
+   "slug": "pipe_riser",
+   "size": [
+    0.435,
+    0.16,
+    3.65
+   ],
+   "family": "vent",
+   "panels": {
+    "front": 25,
+    "side": 1,
+    "top": 53
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/pipe_riser/pipe_riser_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "planter",
+   "size": [
+    1.032,
+    1.059,
+    1.668
+   ],
+   "family": "misc",
+   "panels": {
+    "front": 49,
+    "side": 49,
+    "top": 69
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/planter/planter_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "power_cabinet_bank",
+   "size": [
+    3.1,
+    0.91,
+    3.82
+   ],
+   "family": "cabinet",
+   "panels": {
+    "front": 67,
+    "side": 1,
+    "top": 53
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/power_cabinet_bank/power_cabinet_bank_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "prep_bench",
+   "size": [
+    0.9,
+    3.4,
+    1.91
+   ],
+   "family": "console",
+   "panels": {
+    "front": 28,
+    "side": 3,
+    "top": 28
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/prep_bench/prep_bench_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "printer_station",
+   "size": [
+    1.66,
+    0.965,
+    2.39
+   ],
+   "family": "cabinet",
+   "panels": {
+    "front": 67,
+    "side": 3,
+    "top": 51
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/printer_station/printer_station_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "raised_service_b",
+   "size": [
+    4.8,
+    3.55,
+    1.32
+   ],
+   "family": "cabinet",
+   "panels": {
+    "front": 24,
+    "side": 3,
+    "top": 51
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/raised_service_b/raised_service_b_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "repair_island",
+   "size": [
+    6.8,
+    3.02,
+    2.9
+   ],
+   "family": "console",
+   "panels": {
+    "front": 29,
+    "side": 3,
+    "top": 29
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/repair_island/repair_island_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "server_gallery",
+   "size": [
+    9.82,
+    0.4,
+    2.675
+   ],
+   "family": "rack",
+   "panels": {
+    "front": 30,
+    "side": 1,
+    "top": 53
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/server_gallery/server_gallery_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "server_rack",
+   "size": [
+    1.035,
+    0.985,
+    3.185
+   ],
+   "family": "rack",
+   "panels": {
+    "front": 0,
+    "side": 1,
+    "top": 8
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/server_rack/server_rack_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "server_rack_a",
+   "size": [
+    2.117,
+    1.66,
+    3.944
+   ],
+   "family": "rack",
+   "panels": {
+    "front": 40,
+    "side": 3,
+    "top": 51
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/server_rack_a/server_rack_a_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "server_rack_b",
+   "size": [
+    2.117,
+    1.66,
+    3.944
+   ],
+   "family": "rack",
+   "panels": {
+    "front": 40,
+    "side": 3,
+    "top": 51
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/server_rack_b/server_rack_b_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "server_rack_c",
+   "size": [
+    2.117,
+    1.66,
+    3.944
+   ],
+   "family": "rack",
+   "panels": {
+    "front": 40,
+    "side": 3,
+    "top": 51
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/server_rack_c/server_rack_c_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "server_rack_d",
+   "size": [
+    2.117,
+    1.66,
+    3.944
+   ],
+   "family": "rack",
+   "panels": {
+    "front": 40,
+    "side": 3,
+    "top": 51
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/server_rack_d/server_rack_d_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "service_cart",
+   "size": [
+    1.28,
+    0.935,
+    1.198
+   ],
+   "family": "console",
+   "panels": {
+    "front": 22,
+    "side": 3,
+    "top": 22
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/service_cart/service_cart_visual_top3d.glb",
+   "kb": 396.9
+  },
+  {
+   "slug": "service_cart_a",
+   "size": [
+    1.57,
+    1.183,
+    1.69
+   ],
+   "family": "console",
+   "panels": {
+    "front": 28,
+    "side": 3,
+    "top": 22
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/service_cart_a/service_cart_a_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "service_cart_b",
+   "size": [
+    1.183,
+    1.57,
+    1.69
+   ],
+   "family": "console",
+   "panels": {
+    "front": 28,
+    "side": 3,
+    "top": 28
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/service_cart_b/service_cart_b_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "service_terminal",
+   "size": [
+    1.2,
+    0.675,
+    1.44
+   ],
+   "family": "terminal",
+   "panels": {
+    "front": 48,
+    "side": 3,
+    "top": 51
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/service_terminal/service_terminal_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "shelf",
+   "size": [
+    1.72,
+    0.76,
+    2.59
+   ],
+   "family": "cabinet",
+   "panels": {
+    "front": 67,
+    "side": 1,
+    "top": 53
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/shelf/shelf_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "shelving",
+   "size": [
+    1.8,
+    0.6,
+    2.68
+   ],
+   "family": "cabinet",
+   "panels": {
+    "front": 67,
+    "side": 1,
+    "top": 53
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/shelving/shelving_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "totem_column",
+   "size": [
+    0.86,
+    0.86,
+    2.98
+   ],
+   "family": "vent",
+   "panels": {
+    "front": 25,
+    "side": 1,
+    "top": 69
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/totem_column/totem_column_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "underbridge_service_bay",
+   "size": [
+    0.993,
+    6.3,
+    9.4
+   ],
+   "family": "cabinet",
+   "panels": {
+    "front": 67,
+    "side": 3,
+    "top": 69
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/underbridge_service_bay/underbridge_service_bay_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "upper_bank_z5450",
+   "size": [
+    1.515,
+    2.63,
+    5.45
+   ],
+   "family": "rack",
+   "panels": {
+    "front": 0,
+    "side": 3,
+    "top": 69
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/upper_bank_z5450/upper_bank_z5450_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "upper_bank_z6197",
+   "size": [
+    1.535,
+    2.63,
+    6.198
+   ],
+   "family": "rack",
+   "panels": {
+    "front": 0,
+    "side": 3,
+    "top": 69
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/upper_bank_z6197/upper_bank_z6197_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "upper_console",
+   "size": [
+    1.155,
+    1.12,
+    2.485
+   ],
+   "family": "console",
+   "panels": {
+    "front": 28,
+    "side": 3,
+    "top": 22
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/upper_console/upper_console_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "vertical_service",
+   "size": [
+    1.65,
+    2.2,
+    6.05
+   ],
+   "family": "vent",
+   "panels": {
+    "front": 25,
+    "side": 3,
+    "top": 69
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/vertical_service/vertical_service_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "water_and_supply_corner",
+   "size": [
+    3.62,
+    3.36,
+    1.88
+   ],
+   "family": "cabblue",
+   "panels": {
+    "front": 31,
+    "side": 3,
+    "top": 8
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/water_and_supply_corner/water_and_supply_corner_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "work_cluster",
+   "size": [
+    5.8,
+    2.44,
+    1.67
+   ],
+   "family": "console",
+   "panels": {
+    "front": 37,
+    "side": 3,
+    "top": 29
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/work_cluster/work_cluster_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "workbench_a",
+   "size": [
+    14.1,
+    7.25,
+    3.565
+   ],
+   "family": "console",
+   "panels": {
+    "front": 37,
+    "side": 3,
+    "top": 29
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/workbench_a/workbench_a_visual_top3d.glb",
+   "kb": 398.1
+  },
+  {
+   "slug": "workbench_b",
+   "size": [
+    1.41,
+    4.4,
+    1.99
+   ],
+   "family": "console",
+   "panels": {
+    "front": 28,
+    "side": 3,
+    "top": 28
+   },
+   "glb": "assets/art/environments/tower_zones/expedition/components_kit/workbench_b/workbench_b_visual_top3d.glb",
+   "kb": 398.1
+  }
+ ]
+}

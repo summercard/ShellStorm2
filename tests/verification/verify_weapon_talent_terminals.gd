@@ -32,6 +32,7 @@ func _verify() -> void:
 	await get_tree().process_frame
 	await _verify_scatter()
 	await _verify_focus()
+	await _verify_base_wing()
 	await _verify_wings()
 	_verify_mixed_routes()
 	_verify_solo_boss_deployment()
@@ -99,11 +100,116 @@ func _verify_focus() -> void:
 	_check(_count_shots(1, 7) >= 1, "F8B follows a fully charged shot with a delayed shot")
 
 
+func _verify_base_wing() -> void:
+	_player.avatar.set_process(false)
+	_player.avatar.visual_root.rotation.y = 0.0
+	_player.aim_direction = Vector3.BACK
+	_equip_route("W", "")
+	var center := _player.global_position
+	var outside := center + Vector3.BACK * 10.1
+	_place_target(4000)
+	_target.global_position = outside
+	await get_tree().create_timer(0.25).timeout
+	var drones := _drones()
+	_check(drones.size() == 1 and _is_at_rear_slot(drones, 0, Vector3.FORWARD), "base drone starts on the avatar's rear right, not the aim vector")
+	_check(_shots.is_empty() and _target.current_hp == 4000, "a target beyond 10 m is ignored even when close to the drone")
+	var ammo := _player.weapon.current_ammo
+	var rounds := _player.weapon.get("_fire_sequence") as int
+	_target.global_position = center + Vector3(0.0, 0.0, 10.0)
+	# Physics advances separately from the render-driven firing timer under load.
+	var impact_deadline := get_tree().create_timer(1.5)
+	while impact_deadline.time_left > 0.0 and (_count_shots(1) < 2 or _target.current_hp == 4000):
+		await get_tree().physics_frame
+	_check(_count_shots(1) >= 2 and _count_shots(0) == 0, "at exactly 10 m the base drone repeatedly fires without a main shot (%d shots, distance %.6f m)" % [_shots.size(), center.distance_to(_target.global_position)])
+	_check(_target.current_hp < 4000, "autonomous projectiles at the 10 m boundary apply real damage (HP %d)" % _target.current_hp)
+	_check(_player.weapon.current_ammo == ammo and int(_player.weapon.get("_fire_sequence")) == rounds, "autonomous attacks never consume main ammo or advance main rounds")
+	_target.global_position = outside
+	var before := _shots.size()
+	await get_tree().create_timer(0.35).timeout
+	_check(_shots.size() == before, "an already acquired target stops receiving fire after leaving 10 m")
+
+	# The line from the rear-right drone to this target crosses the player's capsule.
+	var hp_before := _target.current_hp
+	_target.global_position = center + Vector3(-4.0, 0.0, -3.0)
+	await get_tree().create_timer(0.55).timeout
+	_check(_shots.size() > before and _target.current_hp < hp_before, "the owner's own capsule does not block a drone firing forward")
+	_target.global_position = outside
+	before = _shots.size()
+
+	_player.avatar.visual_root.rotation.y = PI * 0.5
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(_is_at_rear_slot(drones, 0, Vector3.LEFT), "standing still and turning 90 degrees rotates the right rear slot")
+
+	var wall := StaticBody3D.new()
+	wall.collision_layer = 1
+	var collision := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.4, 4.0, 6.0)
+	collision.shape = box
+	wall.add_child(collision)
+	add_child(wall)
+	wall.global_position = center + Vector3(2.5, 1.0, 0.0)
+	_target.global_position = center + Vector3(5.0, 0.0, 0.0)
+	await get_tree().create_timer(0.35).timeout
+	_check(_shots.size() == before, "a wall inside the engagement radius prevents firing")
+	wall.queue_free()
+	await get_tree().create_timer(0.35).timeout
+	_check(_shots.size() > before, "the drone resumes firing when the wall is removed")
+	before = _shots.size()
+	_player.set_weapon_holstered(true)
+	await get_tree().create_timer(0.35).timeout
+	_check(_shots.size() == before, "holstering stops drone fire even after it has acquired a target")
+	_player.set_weapon_holstered(false)
+	await get_tree().create_timer(0.35).timeout
+	_check(_shots.size() > before, "drawing the gun reactivates autonomous attack")
+	before = _shots.size()
+	_player.set_combat_enabled(false)
+	await get_tree().create_timer(0.35).timeout
+	_check(_shots.size() == before, "leaving combat stops firing even after a target was acquired")
+	_player.set_combat_enabled(true)
+	_remove_target()
+
+	_equip_route("W", "AA")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	drones = _drones()
+	_check(drones.size() == 2 and _is_at_rear_slot(drones, 0, Vector3.LEFT) and _is_at_rear_slot(drones, 1, Vector3.LEFT), "two equipped drones use distinct left/right rear sockets")
+	_player.avatar.visual_root.rotation.y = PI
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(_is_at_rear_slot(drones, 0, Vector3.BACK) and _is_at_rear_slot(drones, 1, Vector3.BACK), "both rear slots follow a second turn without player input")
+	_equip_route("S", "")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(drones.all(func(unit: Dictionary) -> bool: return not is_instance_valid(unit.visual)) and _unit_count("drone") == 0, "switching weapon removes both old drones")
+	_player.aim_direction = Vector3.FORWARD
+	_player.avatar.visual_root.rotation.y = 0.0
+	_player.avatar.set_process(true)
+
+
+func _drones() -> Array:
+	var units: Array = _combat.get("_units")
+	return units.filter(func(unit: Dictionary) -> bool: return unit.kind == "drone")
+
+
+func _is_at_rear_slot(drones: Array, index: int, forward: Vector3) -> bool:
+	if index >= drones.size():
+		return false
+	var offset := (drones[index].visual as Node3D).global_position - _player.global_position
+	var expected_side := 0.82 if index % 2 == 0 else -0.82
+	return is_equal_approx(offset.dot(forward), -0.65) and is_equal_approx(offset.dot(forward.cross(Vector3.UP)), expected_side)
+
+
 func _verify_wings() -> void:
 	_equip_terminal("W", "A")
 	_combat._process(0.04)
 	_check(_unit_count("drone") == 4, "W8A assembles four drones before first fire")
-	_check(_fire() and _count_shots(1) >= 8, "W8A fires multiple real muzzle paths")
+	_check(_fire() and _count_shots(1) == 0, "a main round without targets does not trigger auxiliary fire")
+	_place_target(4000)
+	await get_tree().create_timer(0.62).timeout
+	_check(_count_shots(1) >= 8 and _count_shots(0) == 1, "W8A fires its volley and multiple real muzzle paths autonomously")
+	_remove_target()
 
 	_equip_terminal("W", "M")
 	_place_target(1)

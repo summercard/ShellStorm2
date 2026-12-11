@@ -1,0 +1,186 @@
+{
+  "asset_id": "ENV-TOWER-CORNER-L-5M",
+  "glb": "assets/art/environments/tower_descent_3d/components/env_tower_corner_l_5m_top3d.glb",
+  "prefab": "assets/art/props/dungeon_3d/prp_corner_l_5m.tscn",
+  "version_before": "v001",
+  "asset_version": "v002",
+  "node_name": "ENV_TOWER_CORNER_L_5M",
+  "godot_bounds_m": [
+    [
+      -0.15,
+      0,
+      -5
+    ],
+    [
+      5,
+      11.9,
+      0.15
+    ]
+  ],
+  "triangles_before": 10638,
+  "original_glb_sha256": "451ba73e82aa38fa4bf91e8421496b09488cd202c453aee2c749619146031c71",
+  "editable_faces": 8,
+  "triangles_after": 20,
+  "glb_sha256": "934e772d79416d04316c8ea5a95a3aa3a31740ed29d28d7b978b74377f406bf2",
+  "source_manifest": "art_source/environments/tower_descent_3d/source/wall_pbr/v001/asset_manifest_corner.json",
+  "source_blend": "art_source/environments/tower_descent_3d/source/wall_pbr/v001/env_tower_wall_armor_source_v001.blend",
+  "source_version": "v001",
+  "source_sha256_before": "ec4d4811a0fed532f483b441f7dd8b1ee6a4ed06c7e4caf6ae1f9c5547912997",
+  "source_sha256_after": "ec4d4811a0fed532f483b441f7dd8b1ee6a4ed06c7e4caf6ae1f9c5547912997",
+  "optimized_blend": "art_source/environments/tower_descent_3d/source/wall_pbr/v001/export/v001/env_tower_wall_armor_optimized_v001.blend",
+  "optimized_sha256": "69c8d4a5c140d8733a97b953e1a5aad9d326708196ec352f4ff2f27d1467f7d5",
+  "triangles_reduction_ratio": 0.998119947358526,
+  "role": "optimized",
+  "optimization": "20 triangle closed L prism: two boxes joined, no internal coplanar faces",
+  "removed_from_legacy": "surface detail moved to registered maps, silhouette envelope preserved",
+  "source_output_game_collection": "02_游戏输出_独立墙件",
+  "collision": "existing stable prefab or existing generated collider, unchanged",
+  "legacy_door_visuals_changed": false,
+  "textures": {
+    "tex_env_tower_wall_armor_albedo": {
+      "runtime_path": "assets/art/environments/tower_descent_3d/components/textures/wall_armor/tex_env_tower_wall_armor_albedo.png",
+      "source_path": "art_source/environments/tower_descent_3d/source/wall_pbr/v001/textures/tex_env_tower_wall_armor_albedo.png",
+      "sha256": "6fcb3e9014e61426864fb87f21b9a9389246648bcf46e9bee848aa6db3b6b0ba"
+    },
+    "tex_env_tower_wall_armor_normal": {
+      "runtime_path": "assets/art/environments/tower_descent_3d/components/textures/wall_armor/tex_env_tower_wall_armor_normal.png",
+      "source_path": "art_source/environments/tower_descent_3d/source/wall_pbr/v001/textures/tex_env_tower_wall_armor_normal.png",
+      "sha256": "3f22184216ac8d04f7c76098923189d6c54e36e8024a4295e42c8653c343a7e0"
+    },
+    "tex_env_tower_wall_armor_orm": {
+      "runtime_path": "assets/art/environments/tower_descent_3d/components/textures/wall_armor/tex_env_tower_wall_armor_orm.png",
+      "source_path": "art_source/environments/tower_descent_3d/source/wall_pbr/v001/textures/tex_env_tower_wall_armor_orm.png",
+      "sha256": "1cd251d14a8c66abc27a33ed12aaba524c0b6508cbaaa2ecd87c1fcec6884ed3"
+    }
+  },
+  "texture_channels": {
+    "albedo": "sRGB",
+    "normal": "OpenGL +Y tangent space, non-color",
+    "orm": "R=255 (no AO source), G=neutral roughness tuned by metal mask, B=provided metalness"
+  },
+  "source_map_alignment": {
+    "normal_x": [
+      [
+        0,
+        0
+      ],
+      [
+        53,
+        45
+      ],
+      [
+        97,
+        89
+      ],
+      [
+        333,
+        359
+      ],
+      [
+        529,
+        584
+      ],
+      [
+        570,
+        633
+      ],
+      [
+        639,
+        702
+      ]
+    ],
+    "normal_y": [
+      [
+        0,
+        0
+      ],
+      [
+        28,
+        30
+      ],
+      [
+        572,
+        576
+      ],
+      [
+        1151,
+        1151
+      ],
+      [
+        1504,
+        1500
+      ],
+      [
+        1535,
+        1535
+      ]
+    ],
+    "metallic_x": [
+      [
+        0,
+        0
+      ],
+      [
+        54,
+        51
+      ],
+      [
+        97,
+        91
+      ],
+      [
+        333,
+        317
+      ],
+      [
+        531,
+        510
+      ],
+      [
+        570,
+        550
+      ],
+      [
+        639,
+        635
+      ]
+    ],
+    "metallic_y": [
+      [
+        0,
+        0
+      ],
+      [
+        28,
+        29
+      ],
+      [
+        572,
+        574
+      ],
+      [
+        1151,
+        1151
+      ],
+      [
+        1504,
+        1504
+      ],
+      [
+        1535,
+        1535
+      ]
+    ]
+  },
+  "texture_size_px": [
+    640,
+    1536
+  ],
+  "input_hashes": {
+    "albedo": "bec43243ae47245564cabc1c74afecfd53886836b5fa93f72df058582eff9b81",
+    "normal": "0aebe97a4778eeb38b3e7a7a3fdfba09de82434c14e50664a733bafee26f5974",
+    "metallic": "15d1f720f9198c49803f71cc7a167dc0fd056babbff88187c4dfd6953baccbdf"
+  },
+  "runtime_integrated": true,
+  "verification": "Official Godot import, stable prefab PBR bindings, two original colliders, exact envelope and Expedition 01 runtime usage verified."
+}

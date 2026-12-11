@@ -8,8 +8,11 @@
 size = Vector3(1.6, 1.555, 1.675)
 
 [node name="RoomTypeComponentBankCrate" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-BRIDGE-BANK_CRATE"
-metadata/asset_version = "v010"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "3ef2835fd7c45c2eacd4f2d327bd4744c9b0b8940638abda9ef7cab8019987c0"
+metadata/glb_sha256 = "a3c1d4d9f0038ae42e9fdc832ee753fcfd93a0456ea570d84fe29e208defb015"
 metadata/room_type = "BRIDGE_ROOM"
 metadata/component_slug = "bank_crate"
 metadata/display_name_zh = "固定维护箱 1.60×1.68×1.55m"

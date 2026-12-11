@@ -8,8 +8,11 @@
 size = Vector3(1.65, 1.555, 1.675)
 
 [node name="RoomTypeComponentPartitionBox" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-BRIDGE-PARTITION_BOX"
-metadata/asset_version = "v010"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "bcdb24981b5c7efd9c52069845dff1181eef036883040b0fddcba745471be7eb"
+metadata/glb_sha256 = "dcdc64d5ffb097dfb9e183dcc19ad7109c67e34423d6492e481b2623a61652ae"
 metadata/room_type = "BRIDGE_ROOM"
 metadata/component_slug = "partition_box"
 metadata/display_name_zh = "固定维护箱 1.65×1.68×1.55m"

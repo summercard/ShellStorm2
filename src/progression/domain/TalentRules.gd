@@ -39,6 +39,31 @@ static func resolve_profile(raw: Variant, catalog: CATALOG) -> Dictionary:
 	var code := check_allocations(profile, catalog, points)
 	return {"ok": true, "profile": profile} if code.is_empty() else {"ok": false, "code": code}
 
+## 汇总一项技能已购买的额度、效能与机制选择。纯读取，不校验档案也不写端口。
+static func skill_tuning(profile: Dictionary, catalog: CATALOG, skill_id: String) -> Dictionary:
+	var result := {"uses": 0, "duration": 0.0, "mastery": 0.0, "evolution": ""}
+	if catalog == null:
+		return result
+	for talent_id: String in profile.allocations:
+		var talent := catalog.get_talent(talent_id)
+		if talent.is_empty() or talent.status != CATALOG.ACTIVE:
+			continue
+		var rank := rank_for(profile, talent_id)
+		for effect: Dictionary in talent.effects:
+			var params: Dictionary = effect.params
+			if str(params.get("skill_id", "")) != skill_id:
+				continue
+			match str(effect.effect_type):
+				"special_skill_uses":
+					result["uses"] = int(result["uses"]) + int(params.amount) * rank
+				"special_skill_duration":
+					result["duration"] = float(result["duration"]) + float(params.amount) * rank
+				"planned_skill_mastery":
+					result["mastery"] = float(result["mastery"]) + float(params.amount) * rank
+				"planned_skill_evolution":
+					result["evolution"] = str(params.choice)
+	return result
+
 static func rank_for(profile: Dictionary, talent_id: String) -> int:
 	var ranks: Array = profile.allocations.get(talent_id, [])
 	return ranks.size()

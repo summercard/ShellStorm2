@@ -19,6 +19,7 @@ func _ready() -> void:
 	var pursuit_only := OS.get_cmdline_user_args().has("--extended-pursuit-only")
 	await _verify_extended_pursuit(player, failures)
 	if not pursuit_only:
+		_verify_decision_cache_ownership(failures)
 		await _verify_memory_legality_and_alert(player, failures)
 		await _verify_target_hysteresis(player, failures)
 		await _verify_attack_tokens(player, failures)
@@ -35,6 +36,17 @@ func _ready() -> void:
 	for failure in failures:
 		push_error(failure)
 	get_tree().quit(1)
+
+
+func _verify_decision_cache_ownership(failures: Array[String]) -> void:
+	var enemy := _make_enemy("melee_chaser", Vector3(100, 0, 0), "cache_ownership", 0)
+	var first := MonsterAIManager.evaluate_enemy_read_only(enemy, true)
+	var cached := MonsterAIManager.evaluate_enemy_read_only(enemy)
+	var owned := MonsterAIManager.evaluate_enemy(enemy)
+	owned["awareness"] = "caller_mutation"
+	if not first.is_read_only() or not cached.is_read_only() or not is_same(first, cached) or cached["awareness"] == "caller_mutation":
+		failures.append("Decision cache ownership or snapshot isolation failed")
+	enemy.queue_free()
 
 
 func _verify_target_hysteresis(player: Player3D, failures: Array[String]) -> void:

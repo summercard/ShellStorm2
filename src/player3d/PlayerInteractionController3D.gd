@@ -33,6 +33,8 @@ const DOT_EXCLUDED_PROVIDER_SCRIPTS := [
 ]
 
 var player: Player3D
+## 全局白点抑制（主线开场 P1—P5）。`true` = 所有圆点不显示，按 E 仍可用。
+var _dots_suppressed := false
 var _focused_provider: Node
 var _focused_candidate: Dictionary = {}
 ## 常驻圆点表。键 = `"<provider instance_id>:<anchor index>"`。
@@ -366,6 +368,22 @@ func _dot_anchor(provider: Node) -> Vector3:
 
 
 func _dot_should_show(provider: Node) -> bool:
+	if _dots_suppressed:
+		# 全局抑制（主线开场 P1—P5）：椅子那个白点会出现在面罩特写里，
+		# 用户要求开场期间全部不要白点，P5 收口再加回来。
+		return false
 	if provider.has_method("is_interaction_dot_visible"):
 		return bool(provider.call("is_interaction_dot_visible"))
 	return true
+
+
+## 全局开关：`true` = 所有 provider 的常驻圆点一律不显示（不影响按 E 交互本身）。
+## 唯一调用方是主线开场的 P1 起播 / P5 收口与中止。
+func set_dots_suppressed(suppressed: bool) -> void:
+	if _dots_suppressed == suppressed:
+		return
+	_dots_suppressed = suppressed
+
+
+func are_dots_suppressed() -> bool:
+	return _dots_suppressed

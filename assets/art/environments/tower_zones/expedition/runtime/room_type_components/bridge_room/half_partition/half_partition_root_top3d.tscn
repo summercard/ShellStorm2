@@ -8,8 +8,11 @@
 size = Vector3(8.8, 2.19, 0.6)
 
 [node name="RoomTypeComponentHalfPartition" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-BRIDGE-HALF_PARTITION"
-metadata/asset_version = "v010"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "e532650d34258d468bae19ead585c329b38746f67aa52fa9361b974ae16de02e"
+metadata/glb_sha256 = "4b4ae656a61492507d8a268253b51563c56da3343ea5b90c1cb289c7169520b6"
 metadata/room_type = "BRIDGE_ROOM"
 metadata/component_slug = "half_partition"
 metadata/display_name_zh = "机房设备隔断"

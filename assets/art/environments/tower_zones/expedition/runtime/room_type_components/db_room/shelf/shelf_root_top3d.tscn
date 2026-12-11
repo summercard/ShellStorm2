@@ -8,8 +8,11 @@
 size = Vector3(1.72, 2.59, 0.76)
 
 [node name="RoomTypeComponentShelf" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-DB-SHELF"
-metadata/asset_version = "v014"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "bdbcfb41eb84508da280e15e792a5ac4c766d0ed69b21a73df0915fa063a74e9"
+metadata/glb_sha256 = "7cb264d6de90f4d1b7fba7862d0a0c933762041c9898ed2440b8de7c295193f8"
 metadata/room_type = "DB_ROOM"
 metadata/component_slug = "shelf"
 metadata/display_name_zh = "shelf"

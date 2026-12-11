@@ -1,14 +1,17 @@
 extends Node
-## `RUN-BANK` 归航入账滚动的回归入口。
+## `RUN-BANK` 归航入账的回归入口。
 ##
 ## 判据只钉**可量化的东西**：滚动时长/取值的逐点数值、回执"读即消费"、
-## 以及三条源码门禁（回执不落盘、写盘成功后才盖章、滚动期间不许被刷新覆盖）。
+## 入账横扫"写盘成功才清局内账户"、惩罚先于入账的源码顺序，
+## 以及四条源码门禁（回执不落盘、写盘成功后才盖章、滚动期间不许被刷新覆盖、
+## 死亡/中途退出必须先调用 `_forfeit_run_coins`）。
 ## "好不好看"不在这里下结论 —— 那要真渲染，属未执行项。
 
 const COIN_BANK_ROLL := preload("res://src/base/CoinBankRoll.gd")
 const BASE_MANAGER_SOURCE := "res://src/base/BaseManager.gd"
 const BASE_DATA_SOURCE := "res://src/base/BaseData.gd"
 const TOWER_SOURCE := "res://src/world3d/TowerDescent3D.gd"
+const DUNGEON_SOURCE := "res://src/world3d/Dungeon3D.gd"
 
 var failures: Array[String] = []
 
@@ -16,10 +19,12 @@ var failures: Array[String] = []
 func _ready() -> void:
 	_check_roll_spec()
 	_check_receipt_one_shot()
+	_check_sweep_contract()
 	_check_source_gates()
 	if failures.is_empty():
 		print(
 			"COIN_BANK_ROLL_OK: duration/value/one-shot receipt pinned; "
+			+ "sweep writes before clearing run coins; forfeit judged before banking; "
 			+ "receipt stays out of save, staged only after save, roll not overwritten"
 		)
 		get_tree().quit(0)
@@ -120,11 +125,48 @@ func _check_receipt_one_shot() -> void:
 	BaseManager.take_pending_bank_receipt()
 
 
+## 横扫入账的账目契约：**写盘成功才清局内账户**，且 0 金额不落盘。
+## 场景侧的"清 0 在成功之后"由源码门禁钉住（见 `_check_source_gates`）。
+func _check_sweep_contract() -> void:
+	if BaseManager == null:
+		failures.append("BaseManager 不在树上，无法验证横扫入账")
+		return
+	var before := BaseManager.get_extraction_points()
+	# 0 与负数：不写盘、不改余额、不盖回执。
+	var zero := BaseManager.sweep_run_coins_into_bank(0)
+	if bool(zero.get("success", true)):
+		failures.append("金额 0 竟然转账成功")
+	if BaseManager.get_extraction_points() != before:
+		failures.append("金额 0 改动了基地余额")
+	if not BaseManager.peek_pending_bank_receipt().is_empty():
+		failures.append("金额 0 盖了回执")
+	# 正数：余额精确增加、盖回执、回执 before 是转账前余额。
+	var swept := BaseManager.sweep_run_coins_into_bank(37)
+	if not bool(swept.get("success", false)):
+		failures.append("转账失败：%s" % str(swept))
+	if BaseManager.get_extraction_points() != before + 37:
+		failures.append(
+			"转账后余额不对：%d != %d" % [BaseManager.get_extraction_points(), before + 37]
+		)
+	var receipt := BaseManager.peek_pending_bank_receipt()
+	if int(receipt.get("before", -1)) != before:
+		failures.append("横扫回执的 before 不是转账前余额：%s" % str(receipt))
+	if int(receipt.get("delta", -1)) != 37:
+		failures.append("横扫回执的 delta 不对：%s" % str(receipt))
+	if int(receipt.get("after", -1)) != before + 37:
+		failures.append("横扫回执的 after 不是 before+delta：%s" % str(receipt))
+	BaseManager.take_pending_bank_receipt()
+	# 还原：本用例是隔离用户目录，但也不留余额漂移给后续断言。
+	if not BaseManager.spend_extraction_points(37):
+		failures.append("无法还原转账，后续断言余额会漂移")
+
+
 func _check_source_gates() -> void:
 	var tower := _read_source(TOWER_SOURCE)
 	var manager := _read_source(BASE_MANAGER_SOURCE)
 	var data := _read_source(BASE_DATA_SOURCE)
-	if tower.is_empty() or manager.is_empty() or data.is_empty():
+	var dungeon := _read_source(DUNGEON_SOURCE)
+	if tower.is_empty() or manager.is_empty() or data.is_empty() or dungeon.is_empty():
 		failures.append("读不到源码，源码门禁未执行")
 		return
 	# ① 回执不得进长期档：BaseData 里出现回执字段 = 读档重播入账。
@@ -154,6 +196,45 @@ func _check_source_gates() -> void:
 			failures.append("归航滚动没有远征场景的门")
 		elif take_at >= 0 and gate_at > take_at:
 			failures.append("远征门在消费回执之后才判（远征会把回执吃掉）")
+	# ⑤ 横扫入账：必须"人在基地"才转，且**写盘成功之后**才清局内账户。
+	var sweep_body := _function_body(tower, "_maybe_sweep_run_coins_into_base")
+	if sweep_body.is_empty():
+		failures.append("找不到 _maybe_sweep_run_coins_into_base")
+	else:
+		if not sweep_body.contains("is_player_inside_facility()"):
+			failures.append("横扫入账没有「人在基地」的门")
+		var commit_at := sweep_body.find("sweep_run_coins_into_bank(coins)")
+		var clear_at := sweep_body.find("GameManager.currency = 0")
+		if commit_at < 0 or clear_at < 0:
+			failures.append("横扫入账缺少转账或清账户语句")
+		elif clear_at < commit_at:
+			failures.append("横扫入账先清局内账户再写盘（写失败就白丢）")
+	# ⑥ 进基地先结账，再看有没有待播滚动。
+	if refresh_body.contains("_maybe_sweep_run_coins_into_base()"):
+		var sweep_call := refresh_body.find("_maybe_sweep_run_coins_into_base()")
+		var play_call := refresh_body.find("_try_play_pending_coin_bank()")
+		if play_call >= 0 and sweep_call > play_call:
+			failures.append("_refresh_tower_hud 先播滚动再结账（本帧看不出入账）")
+	elif not refresh_body.is_empty():
+		failures.append("_refresh_tower_hud 没有调用归航入账")
+	# ⑦ 死亡：惩罚必须在 `run_completed` 之前落地。
+	var death_body := _function_body(dungeon, "_finish_run")
+	if death_body.is_empty():
+		failures.append("找不到 Dungeon3D._finish_run")
+	else:
+		var forfeit_at := death_body.find("_forfeit_run_coins(\"death\")")
+		var emit_at := death_body.find("run_completed.emit(")
+		if forfeit_at < 0:
+			failures.append("死亡路径没有作废局内金币")
+		elif emit_at >= 0 and forfeit_at > emit_at:
+			failures.append("死亡作废发生在 run_completed 之后")
+	# ⑧ 中途退出的两条入口都必须先作废，否则玩家会带着钱走进基地。
+	for entry in ["_confirm_initial_loop_retreat", "_confirm_expedition_exit"]:
+		var body := _function_body(tower, entry)
+		if body.is_empty():
+			failures.append("找不到 %s" % entry)
+		elif not body.contains("_forfeit_run_coins("):
+			failures.append("%s 没有作废局内金币（中途退出会当成成功撤离）" % entry)
 
 
 func _read_source(path: String) -> String:

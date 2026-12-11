@@ -8,8 +8,11 @@
 size = Vector3(0.7, 1.99, 0.768)
 
 [node name="RoomTypeComponentAccessConsoleA" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-CORRIDOR-ACCESS_CONSOLE_A"
-metadata/asset_version = "v012"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "a6ea387eef5eac532387a86b52399ac4bbec061a2a6389ce387e1d68208412eb"
+metadata/glb_sha256 = "e9103122d5b19d200350610bcbafe5f343a7ba3acb5f6afa0727d4637fc0a486"
 metadata/room_type = "L_CORRIDOR"
 metadata/component_slug = "access_console_a"
 metadata/display_name_zh = "access_console_a"

@@ -161,7 +161,7 @@
       "topic": "输出",
       "q": 8,
       "r": 0,
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶使游戏换弹速度系数增加4%。"
     },
     {
@@ -189,7 +189,7 @@
       "topic": "输出",
       "q": 12,
       "r": 0,
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶减轻持械移动惩罚5%。"
     },
     {
@@ -346,7 +346,7 @@
         "status": "design_only",
         "skill_id": "special_pulse_orb"
       },
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "投出虚构电子能量球。一次范围脉冲的游戏结算值为100，同一对象不重复计算。"
     },
     {
@@ -449,7 +449,7 @@
         "status": "design_only",
         "skill_id": "special_nanite_return"
       },
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "6秒内，真实主攻击造成的有效生命损失×8%转为修复；每次修复预算上限为常态HP的20%。"
     },
     {
@@ -481,7 +481,7 @@
       "q": 6,
       "r": 4,
       "upgrade_skill_id": "special_pulse_orb",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶增加该技能1次行动额度，最多3次。"
     },
     {
@@ -513,7 +513,7 @@
       "q": 10,
       "r": 4,
       "upgrade_skill_id": "special_pulse_orb",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶增加10点结算值（100/110/120）。"
     },
     {
@@ -558,7 +558,7 @@
         "status": "design_only",
         "skill_id": "special_drive_boost"
       },
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "5秒内地面移动速度乘1.30，不改变冲刺、地形或关卡通行判定。"
     },
     {
@@ -590,7 +590,7 @@
       "q": -2,
       "r": 6,
       "upgrade_skill_id": "special_nanite_return",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶增加该技能1次行动额度，最多3次。"
     },
     {
@@ -622,7 +622,7 @@
       "q": 2,
       "r": 6,
       "upgrade_skill_id": "special_nanite_return",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶延长回流1秒（6/7/8秒）。"
     },
     {
@@ -655,7 +655,7 @@
       "r": 6,
       "exclusive_group": "evolution_pulse_orb",
       "upgrade_skill_id": "special_pulse_orb",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "将同一次脉冲分为70%和30%的两个可见反馈阶段，总结算值保持不变。"
     },
     {
@@ -688,7 +688,7 @@
       "r": 6,
       "exclusive_group": "evolution_pulse_orb",
       "upgrade_skill_id": "special_pulse_orb",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "本次存在有效游戏命中时获得15点临时护层，持续4秒，每次施放仅一次。"
     },
     {
@@ -720,7 +720,7 @@
       "q": 12,
       "r": 6,
       "upgrade_skill_id": "special_drive_boost",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶增加该技能1次行动额度，最多3次。"
     },
     {
@@ -752,7 +752,7 @@
       "q": 16,
       "r": 6,
       "upgrade_skill_id": "special_drive_boost",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶延长1秒（5/6/7秒）。"
     },
     {
@@ -785,7 +785,7 @@
       "r": 8,
       "exclusive_group": "evolution_nanite_return",
       "upgrade_skill_id": "special_nanite_return",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每次修复预算由常态HP的20%增至30%，修复比例仍为8%。"
     },
     {
@@ -818,7 +818,7 @@
       "r": 8,
       "exclusive_group": "evolution_nanite_return",
       "upgrade_skill_id": "special_nanite_return",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "本次溢出修复转换为5秒临时护层，与真实治疗共同消耗20%修复预算。"
     },
     {
@@ -848,7 +848,7 @@
       "topic": "输出",
       "q": 4,
       "r": 8,
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶使游戏换弹速度系数再增加3%。"
     },
     {
@@ -879,7 +879,7 @@
       "topic": "输出",
       "q": 8,
       "r": 8,
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶增加基础手雷1次行动额度，独立于角色专属技能。"
     },
     {
@@ -912,7 +912,7 @@
       "r": 8,
       "exclusive_group": "evolution_drive_boost",
       "upgrade_skill_id": "special_drive_boost",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "加速期间持械移动惩罚再乘0.6；保留速度总上限。"
     },
     {
@@ -945,7 +945,7 @@
       "r": 8,
       "exclusive_group": "evolution_drive_boost",
       "upgrade_skill_id": "special_drive_boost",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "加速期间随身灯耗电乘0.5，不补充电量。"
     },
     {
@@ -1048,7 +1048,7 @@
         "status": "design_only",
         "skill_id": "special_heavy_energy"
       },
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "火箭筒式的虚构重型能量发射器手感；一次游戏重击150点，独立于普通枪弹。"
     },
     {
@@ -1151,7 +1151,7 @@
         "status": "design_only",
         "skill_id": "special_reserve_shell"
       },
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "8秒内增加常态HP的25%作为独立临时生命槽，不被普通治疗补充；到期仅移除剩余临时HP。"
     },
     {
@@ -1183,7 +1183,7 @@
       "q": 2,
       "r": 12,
       "upgrade_skill_id": "special_heavy_energy",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶增加该技能1次行动额度，最多3次。"
     },
     {
@@ -1215,7 +1215,7 @@
       "q": 6,
       "r": 12,
       "upgrade_skill_id": "special_heavy_energy",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶增加15点虚构重击值（150/165/180）。"
     },
     {
@@ -1305,7 +1305,7 @@
       "q": -6,
       "r": 14,
       "upgrade_skill_id": "special_reserve_shell",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶增加该技能1次行动额度，最多3次。"
     },
     {
@@ -1337,7 +1337,7 @@
       "q": -2,
       "r": 14,
       "upgrade_skill_id": "special_reserve_shell",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶延长2秒（8/10/12秒）。"
     },
     {
@@ -1370,7 +1370,7 @@
       "r": 14,
       "exclusive_group": "evolution_heavy_energy",
       "upgrade_skill_id": "special_heavy_energy",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "将一次重击表现为两个各65%的能量反馈，总值130%，同一对象上限100%。"
     },
     {
@@ -1403,7 +1403,7 @@
       "r": 14,
       "exclusive_group": "evolution_heavy_energy",
       "upgrade_skill_id": "special_heavy_energy",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "本次游戏重击值乘1.25，但追加1秒自身操作恢复。"
     },
     {
@@ -1494,7 +1494,7 @@
       "r": 16,
       "exclusive_group": "evolution_reserve_shell",
       "upgrade_skill_id": "special_reserve_shell",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "临时HP上限由常态HP的25%增至35%，不修改永久生命上限。"
     },
     {
@@ -1527,7 +1527,7 @@
       "r": 16,
       "exclusive_group": "evolution_reserve_shell",
       "upgrade_skill_id": "special_reserve_shell",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "自然结束时将剩余临时HP转为常态修复，最多为常态HP的10%。"
     },
     {
@@ -1557,7 +1557,7 @@
       "topic": "输出",
       "q": 0,
       "r": 16,
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "装备页增加准确的剩余备匣与换弹前后比较，不新增弹药。"
     },
     {
@@ -1587,7 +1587,7 @@
       "topic": "输出",
       "q": 4,
       "r": 16,
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "显示当前枪械实际模块、条件和兼容状态，不改变枪械归属。"
     },
     {
@@ -1735,7 +1735,7 @@
         "status": "design_only",
         "skill_id": "special_resonance_field"
       },
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "生成5秒数字力场，每个有效游戏目标每秒24点结算，同源力场不叠加。"
     },
     {
@@ -1767,7 +1767,7 @@
       "q": 6,
       "r": 18,
       "upgrade_skill_id": "special_cryo_pulse",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶增加该技能1次行动额度，最多3次。"
     },
     {
@@ -1799,7 +1799,7 @@
       "q": 10,
       "r": 18,
       "upgrade_skill_id": "special_cryo_pulse",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶延长0.5秒（2.5/3/3.5秒）。"
     },
     {
@@ -1889,7 +1889,7 @@
       "q": -2,
       "r": 20,
       "upgrade_skill_id": "special_resonance_field",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶增加该技能1次行动额度，最多3次。"
     },
     {
@@ -1921,7 +1921,7 @@
       "q": 2,
       "r": 20,
       "upgrade_skill_id": "special_resonance_field",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶增加1秒（5/6/7秒），单目标理论总值120/144/168。"
     },
     {
@@ -1954,7 +1954,7 @@
       "r": 20,
       "exclusive_group": "evolution_cryo_pulse",
       "upgrade_skill_id": "special_cryo_pulse",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "自然结束时给仍处于本次影响中的普通虚构单位1秒较弱冷凝（0.8倍率），不重选目标。"
     },
     {
@@ -1987,7 +1987,7 @@
       "r": 20,
       "exclusive_group": "evolution_cryo_pulse",
       "upgrade_skill_id": "special_cryo_pulse",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "冷凝倍率由0.6改为0.5，仍与已有减速取较强者；首领规则不变。"
     },
     {
@@ -2065,7 +2065,7 @@
       "r": 22,
       "exclusive_group": "evolution_resonance_field",
       "upgrade_skill_id": "special_resonance_field",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每0.5秒结算12点，持续时间与总预算相同。"
     },
     {
@@ -2098,7 +2098,7 @@
       "r": 22,
       "exclusive_group": "evolution_resonance_field",
       "upgrade_skill_id": "special_resonance_field",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每次结算值由24降为18，同时为合格普通游戏单位附加0.8移速倍率。"
     },
     {
@@ -2188,7 +2188,7 @@
       "q": -11,
       "r": 24,
       "upgrade_skill_id": "special_emergency_screen",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶增加该技能1次行动额度，最多3次。"
     },
     {
@@ -2220,7 +2220,7 @@
       "q": -7,
       "r": 24,
       "upgrade_skill_id": "special_emergency_screen",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶延长护幕1秒（4/5/6秒）。"
     },
     {
@@ -2250,7 +2250,7 @@
       "topic": "输出",
       "q": -4,
       "r": 24,
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "自然完成换装后改善短时操作恢复，不取消现有动作锁。"
     },
     {
@@ -2280,7 +2280,7 @@
       "topic": "输出",
       "q": 0,
       "r": 24,
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "快捷物品显示真实剩余数量和生效条件；不复制库存。"
     },
     {
@@ -2401,7 +2401,7 @@
       "r": 26,
       "exclusive_group": "evolution_emergency_screen",
       "upgrade_skill_id": "special_emergency_screen",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "自然结束后获得常态HP的10%作为5秒临时护层，不叠加新的护幕。"
     },
     {
@@ -2434,7 +2434,7 @@
       "r": 26,
       "exclusive_group": "evolution_emergency_screen",
       "upgrade_skill_id": "special_emergency_screen",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "合格战斗伤害倍率从0.5变为0.35；环境死亡和命运代价仍不减免。"
     },
     {
@@ -2479,7 +2479,7 @@
         "status": "design_only",
         "skill_id": "special_arc_link"
       },
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "一次虚构电弧连接最多3个合格游戏对象，各结算45点，每个对象只记一次。"
     },
     {
@@ -2524,7 +2524,7 @@
         "status": "design_only",
         "skill_id": "special_phase_step"
       },
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "一次短距游戏闪步，落点由现有房间和移动规则验证；不能穿越墙、门闸、虚空或楼层。"
     },
     {
@@ -2614,7 +2614,7 @@
       "q": -6,
       "r": 28,
       "upgrade_skill_id": "special_arc_link",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶增加该技能1次行动额度，最多3次。"
     },
     {
@@ -2646,7 +2646,7 @@
       "q": -2,
       "r": 28,
       "upgrade_skill_id": "special_arc_link",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶增加1个连接名额（3/4/5个）。"
     },
     {
@@ -2678,7 +2678,7 @@
       "q": 1,
       "r": 28,
       "upgrade_skill_id": "special_phase_step",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶增加该技能1次行动额度，最多3次。"
     },
     {
@@ -2710,7 +2710,7 @@
       "q": 5,
       "r": 28,
       "upgrade_skill_id": "special_phase_step",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "落点恢复时间每阶减少0.1秒（0.6/0.5/0.4秒）。"
     },
     {
@@ -2831,7 +2831,7 @@
       "r": 30,
       "exclusive_group": "evolution_arc_link",
       "upgrade_skill_id": "special_arc_link",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "连接名额再加2个，每个对象的结算值由45变为34。"
     },
     {
@@ -2864,7 +2864,7 @@
       "r": 30,
       "exclusive_group": "evolution_arc_link",
       "upgrade_skill_id": "special_arc_link",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "连接名额固定2个，每个对象的结算值变为72。"
     },
     {
@@ -2897,7 +2897,7 @@
       "r": 30,
       "exclusive_group": "evolution_phase_step",
       "upgrade_skill_id": "special_phase_step",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "一次施放允许在2秒内返回原合法锚点一次，取消后本次额度不返还。"
     },
     {
@@ -2930,7 +2930,7 @@
       "r": 30,
       "exclusive_group": "evolution_phase_step",
       "upgrade_skill_id": "special_phase_step",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "完成合法闪步后获得1秒普通受击保护；不扩大通行权限。"
     },
     {
@@ -2975,7 +2975,7 @@
         "status": "design_only",
         "skill_id": "special_stasis_shell"
       },
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "3秒内免疫合格战斗伤害，不能产生新的玩家及辅助攻击；仍可移动，环境结算不变。"
     },
     {
@@ -3005,7 +3005,7 @@
       "topic": "输出",
       "q": -8,
       "r": 32,
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "有效根攻击触发独立且有上限的角色协同读数。"
     },
     {
@@ -3035,7 +3035,7 @@
       "topic": "输出",
       "q": -4,
       "r": 32,
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "显示已形成的角色与枪械能力协同，不赠送卡牌、层数或品质。"
     },
     {
@@ -3125,7 +3125,7 @@
       "q": -16,
       "r": 34,
       "upgrade_skill_id": "special_stasis_shell",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶增加该技能1次行动额度，最多3次。"
     },
     {
@@ -3157,7 +3157,7 @@
       "q": -12,
       "r": 34,
       "upgrade_skill_id": "special_stasis_shell",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶延长0.5秒（3/3.5/4秒）。"
     },
     {
@@ -3202,7 +3202,7 @@
         "status": "design_only",
         "skill_id": "special_mag_overclock"
       },
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "8秒内为绑定的当前枪最多6次主攻击附加20%游戏输出；换枪结束，不赠送普通弹药。"
     },
     {
@@ -3323,7 +3323,7 @@
       "r": 36,
       "exclusive_group": "evolution_stasis_shell",
       "upgrade_skill_id": "special_stasis_shell",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "自然结束后修复常态HP的8%，不复活、不恢复技能次数。"
     },
     {
@@ -3356,7 +3356,7 @@
       "r": 36,
       "exclusive_group": "evolution_stasis_shell",
       "upgrade_skill_id": "special_stasis_shell",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "自然结束后地面移动速度提升20%，持续2秒；不增加冲刺次数。"
     },
     {
@@ -3388,7 +3388,7 @@
       "q": -10,
       "r": 36,
       "upgrade_skill_id": "special_mag_overclock",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶增加该技能1次行动额度，最多3次。"
     },
     {
@@ -3420,7 +3420,7 @@
       "q": -6,
       "r": 36,
       "upgrade_skill_id": "special_mag_overclock",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶增加2个根攻击名额（6/8/10个）。"
     },
     {
@@ -3556,7 +3556,7 @@
       "r": 38,
       "exclusive_group": "evolution_mag_overclock",
       "upgrade_skill_id": "special_mag_overclock",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "技能持续时间由8秒增至10秒，根攻击名额不变。"
     },
     {
@@ -3589,7 +3589,7 @@
       "r": 38,
       "exclusive_group": "evolution_mag_overclock",
       "upgrade_skill_id": "special_mag_overclock",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "自然结束时若仍有未消费名额，下一次合法换弹时长乘0.8，只生效一次。"
     },
     {
@@ -3852,7 +3852,7 @@
         "status": "design_only",
         "skill_id": "special_phase_mist"
       },
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "5秒相位全息外观，改变普通游戏敌人的目标识别；主动攻击即结束，物理碰撞保持。"
     },
     {
@@ -3942,7 +3942,7 @@
       "q": -21,
       "r": 44,
       "upgrade_skill_id": "special_phase_mist",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶增加该技能1次行动额度，最多3次。"
     },
     {
@@ -3974,7 +3974,7 @@
       "q": -17,
       "r": 44,
       "upgrade_skill_id": "special_phase_mist",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶延长1秒（5/6/7秒）。"
     },
     {
@@ -4036,7 +4036,7 @@
       "r": 46,
       "exclusive_group": "evolution_phase_mist",
       "upgrade_skill_id": "special_phase_mist",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "迷雾期间随身灯游戏耗电乘0.5，不补充电量。"
     },
     {
@@ -4069,7 +4069,7 @@
       "r": 46,
       "exclusive_group": "evolution_phase_mist",
       "upgrade_skill_id": "special_phase_mist",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "自然结束后获得2秒30%合格战斗伤害减免；主动攻击取消不触发。"
     },
     {
@@ -4550,7 +4550,7 @@
       "q": -16,
       "r": 62,
       "upgrade_skill_id": "special_scan_beacon",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶增加该技能1次行动额度，最多3次。"
     },
     {
@@ -4582,7 +4582,7 @@
       "q": -12,
       "r": 62,
       "upgrade_skill_id": "special_scan_beacon",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "每阶增加2秒（8/10/12秒）。"
     },
     {
@@ -4615,7 +4615,7 @@
       "r": 64,
       "exclusive_group": "evolution_scan_beacon",
       "upgrade_skill_id": "special_scan_beacon",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "扫描期间在已探索、合法可见范围标注实际未领取资源类别；不生成奖励。"
     },
     {
@@ -4648,7 +4648,7 @@
       "r": 64,
       "exclusive_group": "evolution_scan_beacon",
       "upgrade_skill_id": "special_scan_beacon",
-      "runtime_status": "design_only",
+      "runtime_status": "active",
       "concept": "扫描期间随身灯耗电乘0.5，不直接产生电池或额外电量。"
     },
     {
@@ -5067,8 +5067,8 @@
     "edge_count": 171,
     "full_cost": 280,
     "max_legal_cost": 250,
-    "active_cost": 89,
-    "active_nodes": 74,
+    "active_cost": 268,
+    "active_nodes": 151,
     "skill_minimum_costs": {
       "talent_skill_pulse_orb": 4,
       "talent_skill_nanite_return": 6,
@@ -5106,7 +5106,7 @@
       "subtype": "nanite_return",
       "unlock": "talent",
       "action_kind": "character_ability",
-      "status": "design_only",
+      "status": "active",
       "mastery_description": "每阶延长回流1秒（6/7/8秒）。",
       "evolutions": [
         {
@@ -5142,7 +5142,7 @@
       "subtype": "reserve_shell",
       "unlock": "talent",
       "action_kind": "character_ability",
-      "status": "design_only",
+      "status": "active",
       "mastery_description": "每阶延长2秒（8/10/12秒）。",
       "evolutions": [
         {
@@ -5212,7 +5212,7 @@
       "subtype": "stasis_shell",
       "unlock": "talent",
       "action_kind": "character_ability",
-      "status": "design_only",
+      "status": "active",
       "mastery_description": "每阶延长0.5秒（3/3.5/4秒）。",
       "evolutions": [
         {
@@ -5247,7 +5247,7 @@
       "subtype": "phase_mist",
       "unlock": "talent",
       "action_kind": "character_ability",
-      "status": "design_only",
+      "status": "active",
       "mastery_description": "每阶延长1秒（5/6/7秒）。",
       "evolutions": [
         {
@@ -5281,7 +5281,7 @@
       "subtype": "pulse_orb",
       "unlock": "talent",
       "action_kind": "character_ability",
-      "status": "design_only",
+      "status": "active",
       "mastery_description": "每阶增加10点结算值（100/110/120）。",
       "evolutions": [
         {
@@ -5316,7 +5316,7 @@
       "subtype": "heavy_energy",
       "unlock": "talent",
       "action_kind": "character_ability",
-      "status": "design_only",
+      "status": "active",
       "mastery_description": "每阶增加15点虚构重击值（150/165/180）。",
       "evolutions": [
         {
@@ -5351,7 +5351,7 @@
       "subtype": "resonance_field",
       "unlock": "talent",
       "action_kind": "character_ability",
-      "status": "design_only",
+      "status": "active",
       "mastery_description": "每阶增加1秒（5/6/7秒），单目标理论总值120/144/168。",
       "evolutions": [
         {
@@ -5387,7 +5387,7 @@
       "subtype": "arc_link",
       "unlock": "talent",
       "action_kind": "character_ability",
-      "status": "design_only",
+      "status": "active",
       "mastery_description": "每阶增加1个连接名额（3/4/5个）。",
       "evolutions": [
         {
@@ -5423,7 +5423,7 @@
       "subtype": "mag_overclock",
       "unlock": "talent",
       "action_kind": "character_ability",
-      "status": "design_only",
+      "status": "active",
       "mastery_description": "每阶增加2个根攻击名额（6/8/10个）。",
       "evolutions": [
         {
@@ -5459,7 +5459,7 @@
       "subtype": "drive_boost",
       "unlock": "talent",
       "action_kind": "character_ability",
-      "status": "design_only",
+      "status": "active",
       "mastery_description": "每阶延长1秒（5/6/7秒）。",
       "evolutions": [
         {
@@ -5529,7 +5529,7 @@
       "subtype": "phase_step",
       "unlock": "talent",
       "action_kind": "character_ability",
-      "status": "design_only",
+      "status": "active",
       "mastery_description": "落点恢复时间每阶减少0.1秒（0.6/0.5/0.4秒）。",
       "evolutions": [
         {

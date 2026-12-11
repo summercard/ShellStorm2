@@ -5,13 +5,15 @@
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/repair_island/repair_island_visual_top3d.glb" id="1_visual"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_proxy"]
-size = Vector3(6.8, 2.9, 3.02)
+size = Vector3(6.8, 1.92, 3.02)
 
 [node name="RoomTypeComponentRepairIsland" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-DB-REPAIR_ISLAND"
-metadata/glb_sha256 = "8f2ead679b8d9a34a188708de335532263d0850c46e6f4f2574da76012f53472"
+metadata/glb_sha256 = "f9f18edfdf0f68ce4cf0108dfa4acc0062236bb90cbffec9235bb50e3f4fe945"
 metadata/optimized_path = "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/repair_island/export/v032/repair_island_optimized_v032.blend"
-metadata/asset_version = "v032"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "53593e23bb43bafcd7afe41d7e756251c17180f468a2d58fb46d68ed27d99a96"
 metadata/room_type = "DB_ROOM"
 metadata/component_slug = "repair_island"
 metadata/display_name_zh = "repair_island"
@@ -19,7 +21,7 @@ metadata/source_blend = "res://art_source/environments/tower_zones/expedition/so
 metadata/origin_contract = "bottom_center"
 metadata/front_axis_blender = "+Y"
 metadata/up_axis = "+Y"
-metadata/bounds_size_m = Vector3(6.8, 2.9, 3.02)
+metadata/bounds_size_m = Vector3(6.8, 1.92, 3.02)
 metadata/slot_role = "room_type_component"
 metadata/collision_owner = "self"
 metadata/collision_policy = "safe_box_proxy"
@@ -33,5 +35,5 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="CollisionShape" type="CollisionShape3D" parent="CollisionBody"]
-position = Vector3(0, 1.45, 0)
+position = Vector3(0, 0.96, 0)
 shape = SubResource("BoxShape3D_proxy")

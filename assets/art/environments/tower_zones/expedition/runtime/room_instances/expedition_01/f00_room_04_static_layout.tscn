@@ -9,7 +9,6 @@
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/access_console_a/access_console_a_root_top3d.tscn" id="6_7ste2"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/access_console_b/access_console_b_root_top3d.tscn" id="7_e45vi"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/crate/crate_root_top3d.tscn" id="8_hp6y2"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/hanging_cable_c/hanging_cable_c_root_top3d.tscn" id="10_bbqkw"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/high_pipe_a/high_pipe_a_root_top3d.tscn" id="12_osrbj"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/high_pipe_c/high_pipe_c_root_top3d.tscn" id="14_hw58j"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/entry_safe_room/north_server_03/north_server_03_root_top3d.tscn" id="14_wdn42"]
@@ -19,7 +18,7 @@
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/server_gallery/server_gallery_root_top3d.tscn" id="17_k8ntl"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/server_rack/server_rack_root_top3d.tscn" id="18_55umh"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/service_cart_a/service_cart_a_root_top3d.tscn" id="19_mu2b1"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/service_cart_b/service_cart_b_root_top3d.tscn" id="20_xdlw3"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/service_cart_a/service_cart_a_root_top3d.tscn" id="20_xdlw3"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/server_rack_a/server_rack_a_root_top3d.tscn" id="26_hp6y2"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/service_cart/service_cart_root_top3d.tscn" id="27_3byo6"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/shelving/shelving_root_top3d.tscn" id="28_bbqkw"]
@@ -792,11 +791,6 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -10.
 metadata/authored_component_id = "ENV-EXPEDITION-L01-CORRIDOR-CRATE"
 metadata/authored_slot_role = "room_type_component"
 
-[node name="ROOM04_U_DECOR_04_HANGING_CABLE_C" parent="." unique_id=2114858546 instance=ExtResource("10_bbqkw")]
-transform = Transform3D(-0.68013257, -0.73308915, -5.9459076e-08, -0.73308915, 0.68013257, -6.408869e-08, 8.742278e-08, 0, -1, -8.909592, 0, -0.63636684)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_C"
-metadata/authored_slot_role = "room_type_component"
-
 [node name="中央冷色主灯2" type="OmniLight3D" parent="." unique_id=555165778]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.973967, 1.8217232, 12.555252)
 light_color = Color(0.71727926, 0.4402505, 0.09558355, 1)
@@ -890,18 +884,18 @@ metadata/authored_component_id = "ENV-EXPEDITION-L01-CORRIDOR-SERVICE_CART_A"
 metadata/authored_slot_role = "room_type_component"
 
 [node name="ROOM04_U_DECOR_15_SERVICE_CART_B3" parent="." unique_id=1410862384 instance=ExtResource("20_xdlw3")]
-transform = Transform3D(-0.015585542, 0, 0.9998785, 0, 1, 0, -0.9998785, 0, -0.015585542, 16.028631, 0, 18.90072)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-CORRIDOR-SERVICE_CART_B"
+transform = Transform3D(-0, -0.0155855, 0.999879, -1, 0, 0, -0, -0.999879, -0.0155855, 16.0286, 0, 18.9007)
+metadata/authored_component_id = "ENV-EXPEDITION-L01-CORRIDOR-SERVICE_CART_A"
 metadata/authored_slot_role = "room_type_component"
 
 [node name="ROOM04_U_DECOR_15_SERVICE_CART_B2" parent="." unique_id=1799389673 instance=ExtResource("20_xdlw3")]
-transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, -8.600975, 0, 4.147929)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-CORRIDOR-SERVICE_CART_B"
+transform = Transform3D(-0, 1, 1.74846e-07, -1, 0, 0, -0, -1.74846e-07, 1, -8.60098, 0, 4.14793)
+metadata/authored_component_id = "ENV-EXPEDITION-L01-CORRIDOR-SERVICE_CART_A"
 metadata/authored_slot_role = "room_type_component"
 
 [node name="ROOM04_U_DECOR_15_SERVICE_CART_B" parent="." unique_id=571729270 instance=ExtResource("20_xdlw3")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 21.643822, 0, 8.814962)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-CORRIDOR-SERVICE_CART_B"
+transform = Transform3D(-0, -1, -8.74228e-08, -1, 0, 0, -0, 8.74228e-08, -1, 21.6438, 0, 8.81496)
+metadata/authored_component_id = "ENV-EXPEDITION-L01-CORRIDOR-SERVICE_CART_A"
 metadata/authored_slot_role = "room_type_component"
 
 [node name="ConnectionPorts" type="Node3D" parent="." unique_id=865228029]

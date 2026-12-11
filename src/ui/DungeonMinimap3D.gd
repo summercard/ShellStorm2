@@ -19,6 +19,15 @@ const TOWER_GEOMETRY := preload("res://src/world3d/TowerGeometry3D.gd")
 ##
 ## 信息层照原作：房型用图标表达（底下一律同色，不靠底色区分房型）、
 ## 未探索只给问号、已清理给绿色弹夹标记。
+##
+## **楼层隔离（2026-12-10 修正，别再退回 y 容差）**：主塔每层是
+## `position.y = -FLOOR_HEIGHT_M × floor_index`，层间距恰好 12m；而
+## `VERTICAL_CHANNEL_EPSILON_M` 也是 12m。旧判据「abs(y-当前层) ≤ 12m
+## 且该高度上有楼梯/电梯房 ⇒ 整层算本层」在塔楼里必然把**邻层整层**
+## 当成"贴着本层的垂直通道"——99F 基地因此画出 98F 的地形。
+## 现在：带 `floor_index` 的数据集（主塔/远征）**严格按层隔离**，
+## y 不在本层就不是本层；跨层放行只按"这一间房自身是垂直通道"判，
+## 且只在没有楼层索引的旧数据集里生效。
 
 # ---------------------------------------------------------------------------
 # 显示模式（对应原作 OPTIONS_MINIMAPSTYLE 三档）
@@ -35,8 +44,8 @@ var display_mode: int = DisplayMode.ALWAYS
 # 战术信息不参与瞄准判定；15Hz 足以保持移动/红点连续。
 const REDRAW_INTERVAL := 1.0 / 15.0
 
-# 同层房间用严格容差；楼梯/电梯等垂直通道的 position.y 跟玩家脚底差几米，
-# 用更宽的容差避免它们被当层过滤掉而消失。
+# 同层房间用严格容差；楼梯/电梯只在"没有楼层索引"的旧数据集里跨层显示，
+# 且按**单间房**判定（见 `_is_current_floor`）。
 const FLOOR_EPSILON_M := 0.45
 const VERTICAL_CHANNEL_EPSILON_M := 12.0
 
@@ -99,6 +108,9 @@ var _record_by_id: Dictionary = {}
 var _dimensions_by_id: Dictionary = {}
 var _floor_heights: Array[float] = []
 var _has_multiple_floors := false
+## 数据集是否带 `floor_index`（主塔/远征都有）。带索引即按层严格隔离，
+## 不再用 12m 容差把邻层拉进来。
+var _has_floor_index := false
 var _current_floor_y := 0.0
 var _player_world_position := Vector3.ZERO
 var _player_aim_direction := Vector3.FORWARD
@@ -133,12 +145,15 @@ func configure(records: Array[Dictionary], edge_states: Dictionary) -> void:
 	_record_by_id.clear()
 	_dimensions_by_id.clear()
 	_floor_heights.clear()
+	_has_floor_index = false
 	for record in _records:
 		var room_id := str(record.get("id", ""))
 		var position := record.get("position", Vector3.ZERO) as Vector3
 		_position_by_id[room_id] = position
 		_record_by_id[room_id] = record
 		_dimensions_by_id[room_id] = _room_dimensions(record)
+		if record.has("floor_index"):
+			_has_floor_index = true
 		var floor_y := snappedf(position.y, 0.01)
 		if not _contains_floor_height(floor_y):
 			_floor_heights.append(floor_y)
@@ -192,6 +207,7 @@ func copy_state_from(source: DungeonMinimap3D) -> void:
 	_dimensions_by_id = source._dimensions_by_id.duplicate(true)
 	_floor_heights = source._floor_heights.duplicate()
 	_has_multiple_floors = source._has_multiple_floors
+	_has_floor_index = source._has_floor_index
 	_current_floor_y = source._current_floor_y
 	_player_world_position = source._player_world_position
 	_player_aim_direction = source._player_aim_direction
@@ -279,6 +295,10 @@ func get_snapshot() -> Dictionary:
 		),
 		"current_floor_y": _current_floor_y,
 		"floor_count": _floor_heights.size(),
+		# 楼层隔离判据：带 floor_index 的数据集按层严格隔离（主塔/远征），
+		# 否则退回 y 容差。断言点：99F 基地的当前层房间数不得包含 98F 房。
+		"floor_isolation": "floor_index" if _has_floor_index else "world_y",
+		"current_floor_room_count": get_current_floor_room_ids().size(),
 		"realtime_player_state": _has_realtime_player_state,
 		"realtime_update_hz": int(round(1.0 / REDRAW_INTERVAL)),
 		"player_marker": true,
@@ -381,7 +401,7 @@ func _draw_corridors() -> void:
 		if not _revealed.has(room_id):
 			continue
 		var room_pos := record.get("position", Vector3.ZERO) as Vector3
-		if not _is_current_floor_y(room_pos.y):
+		if not _is_current_floor(record):
 			continue
 		var rect_world := _room_world_rect(room_pos, _dimensions_by_id.get(room_id, Vector2(20.0, 18.0)))
 		var door_targets: Dictionary = record.get("door_targets", {})
@@ -393,7 +413,7 @@ func _draw_corridors() -> void:
 			if not _revealed.has(neighbor_id):
 				continue
 			var neighbor_pos := _position_by_id.get(neighbor_id, Vector3.ZERO) as Vector3
-			if not _is_current_floor_y(neighbor_pos.y):
+			if not _is_current_floor(_record_by_id.get(neighbor_id, {}) as Dictionary):
 				continue
 			var opened := _is_door_opened(room_id, str(side))
 			var other_side := _opposite_side(str(side))
@@ -419,8 +439,7 @@ func _draw_rooms() -> void:
 		var room_id := str(record.get("id", ""))
 		if not _revealed.has(room_id):
 			continue
-		var room_pos := record.get("position", Vector3.ZERO) as Vector3
-		if not _is_current_floor_y(room_pos.y):
+		if not _is_current_floor(record):
 			continue
 		_draw_room_tile(record, room_id)
 
@@ -496,8 +515,7 @@ func _draw_room_icons() -> void:
 		var room_id := str(record.get("id", ""))
 		if not _revealed.has(room_id):
 			continue
-		var room_pos := record.get("position", Vector3.ZERO) as Vector3
-		if not _is_current_floor_y(room_pos.y):
+		if not _is_current_floor(record):
 			continue
 		# —— 房型 → 图标 ——
 		var kind := _icon_kind_for_type(get_visible_room_type(room_id))
@@ -585,8 +603,7 @@ func _draw_unexplored_marks() -> void:
 		var room_id := str(record.get("id", ""))
 		if _revealed.has(room_id):
 			continue
-		var room_pos := record.get("position", Vector3.ZERO) as Vector3
-		if not _is_current_floor_y(room_pos.y):
+		if not _is_current_floor(record):
 			continue
 		# 只有"贴着已探索房间"的未知房才画问号 —— 远处的未知不提前暴露
 		var exposed := false
@@ -708,8 +725,7 @@ func _draw_full_map_labels() -> void:
 		var room_id := str(record.get("id", ""))
 		if not _revealed.has(room_id):
 			continue
-		var room_pos := record.get("position", Vector3.ZERO) as Vector3
-		if not _is_current_floor_y(room_pos.y):
+		if not _is_current_floor(record):
 			continue
 		var visible_type := get_visible_room_type(room_id)
 		if visible_type.is_empty():
@@ -746,7 +762,7 @@ func _floor_bounds_world() -> Rect2:
 	var any := false
 	for record in _records:
 		var position := record.get("position", Vector3.ZERO) as Vector3
-		if not _is_current_floor_y(position.y):
+		if not _is_current_floor(record):
 			continue
 		any = true
 		var rect := _room_world_rect(position, _room_dimensions(record))
@@ -879,30 +895,43 @@ func _is_door_opened(room_id: String, side: String) -> bool:
 # 杂项
 # ---------------------------------------------------------------------------
 
-func _is_current_floor_y(value: float) -> bool:
-	if absf(value - _current_floor_y) <= FLOOR_EPSILON_M:
+## 房间是否属于**当前这一层**。楼层是渲染的第一道过滤，所有绘制/包围盒/
+## 屏幕矩形查询都必须走这里，不许再各自比 y。
+func _is_current_floor(record: Dictionary) -> bool:
+	var position := record.get("position", Vector3.ZERO) as Vector3
+	if absf(position.y - _current_floor_y) <= FLOOR_EPSILON_M:
 		return true
-	return _is_vertical_channel_y(value)
-
-
-func _is_vertical_channel_y(value: float) -> bool:
-	if absf(value - _current_floor_y) > VERTICAL_CHANNEL_EPSILON_M:
+	# 主塔/远征带 `floor_index`，层间距 = FLOOR_HEIGHT_M(12m)，与旧的
+	# 垂直通道容差同值。带索引时 y 不符就**不是本层**：这里再放宽一次，
+	# 98F 整层就会在 99F 基地的小地图上出现（2026-12-10 业主截图）。
+	if _has_floor_index:
 		return false
+	# 没有楼层索引的旧数据集（普通地牢 / 合成用例）：只放行**这一间**
+	# 垂直通道房，绝不因为"这个高度上有楼梯房"把整层都算进来。
+	return _is_vertical_channel_record(record)
+
+
+func _is_vertical_channel_record(record: Dictionary) -> bool:
+	var type_id := str(record.get("type", ""))
+	if not (type_id in ["STAIRS_UP", "STAIRS_DOWN", "STAIR_LOBBY", "BASEMENT", "ELEVATOR"]):
+		return false
+	var position := record.get("position", Vector3.ZERO) as Vector3
+	return absf(position.y - _current_floor_y) <= VERTICAL_CHANNEL_EPSILON_M
+
+
+## 世界坐标（敌人红点等没有房间记录的对象）是否在本层。
+## 只认严格容差：跨层通道房是**房间**的概念，不是位置的概念。
+func _is_current_floor_y(value: float) -> bool:
+	return absf(value - _current_floor_y) <= FLOOR_EPSILON_M
+
+
+## 当前层参与绘制的房间 ID（探针与渲染共用同一判据，避免各写一套过滤）。
+func get_current_floor_room_ids() -> Array[String]:
+	var ids: Array[String] = []
 	for record in _records:
-		var position := record.get("position", Vector3.ZERO) as Vector3
-		if not is_equal_approx_snapped(position.y, value):
-			continue
-		var type_id := str(record.get("type", ""))
-		if type_id in ["STAIRS_UP", "STAIRS_DOWN", "STAIR_LOBBY", "BASEMENT", "ELEVATOR"]:
-			return true
-		var vertical_level := int(record.get("vertical_level", 0))
-		if vertical_level != 0:
-			return true
-	return false
-
-
-static func is_equal_approx_snapped(a: float, b: float) -> bool:
-	return is_equal_approx(snappedf(a, 0.01), snappedf(b, 0.01))
+		if _is_current_floor(record):
+			ids.append(str(record.get("id", "")))
+	return ids
 
 
 func _contains_floor_height(value: float) -> bool:
@@ -930,8 +959,7 @@ func get_room_screen_rect(room_id: String) -> Rect2:
 	if not _record_by_id.has(room_id):
 		return Rect2()
 	var record := _record_by_id[room_id] as Dictionary
-	var world_position := record.get("position", Vector3.ZERO) as Vector3
-	if not _is_current_floor_y(world_position.y):
+	if not _is_current_floor(record):
 		return Rect2()
 	return _room_screen_rect_by_record(record)
 

@@ -8,8 +8,11 @@
 size = Vector3(1.155, 2.485, 1.12)
 
 [node name="RoomTypeComponentUpperConsole" type="Node3D"]
+metadata/atlas_kit = "expedition/atlas_kit/v001"
 metadata/asset_id = "ENV-EXPEDITION-L01-BRIDGE-UPPER_CONSOLE"
-metadata/asset_version = "v010"
+metadata/asset_version = "atlas4_v002"
+metadata/previous_glb_sha256 = "92ac63a040a133ddadbee5de1ba04fd68b85cc1793019def94c8544a2d0794c9"
+metadata/glb_sha256 = "098646b03acba99a959cfc79979b8f3a30991e64becd3a84699a5d9b8d34a56e"
 metadata/room_type = "BRIDGE_ROOM"
 metadata/component_slug = "upper_console"
 metadata/display_name_zh = "机房操作站"
