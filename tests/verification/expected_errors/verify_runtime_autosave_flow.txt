@@ -1,0 +1,2 @@
+# external_writer commits one revision ahead of the intentionally stale test manager.
+^ERROR: \[BaseManager\] Refusing stale save: memory revision 10 < disk revision 11 \(world_time_interval\)$

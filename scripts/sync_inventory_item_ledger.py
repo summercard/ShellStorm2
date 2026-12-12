@@ -76,13 +76,16 @@ def definitions():
         fields['pools'] = re.findall(r'"([^"]+)"\s*:', pools[1]) if pools else []
         result[item_id] = fields
     catalog = json.loads((ROOT / SPECIAL_CATALOG).read_text(encoding='utf-8'))
-    if catalog['schema'] != 'special_item_catalog_v1':
+    if catalog['schema'] != 'special_skill_catalog_v2':
         raise ValueError('Invalid special item catalog schema')
     for n, item in enumerate(catalog['items']):
+        # Same compatibility projection as SpecialItemCatalog.legacy_item_definitions().
+        if 'legacy_sell_price' not in item:
+            continue
         item_id = item['id']
         if item_id in result:
             raise ValueError(f'Duplicate special item: {item_id}')
-        result[item_id] = {**item, 'source': link(SPECIAL_CATALOG, f'items[{n}]'), 'pools': []}
+        result[item_id] = {**item, 'type': 'special_item', 'source': link(SPECIAL_CATALOG, f'items[{n}]'), 'pools': []}
     if retired & result.keys():
         raise ValueError(f'Retired item registered: {sorted(retired & result.keys())}')
     return result, retired
@@ -166,11 +169,8 @@ def expected():
             use = link('src/world3d/Dungeon3D.gd', '_on_inventory_item_clicked')
             model = 'beacon；程序几何'
         elif item['type'] == 'special_item':
-            use = link('src/special_items/SpecialItemController3D.gd', 'request_use')
-            model = '特殊槽物品；双模型由共用工厂选择'
-        elif item_id == 'item_ammo_pack':
-            use = link('src/world3d/Dungeon3D.gd', '_on_inventory_item_clicked')
-            model = 'ammo；程序罐体'
+            use = link('src/base/BaseManager.gd', 'sell_base_shop_item')
+            model = '旧物资；背包可持有，在基地回收'
         else:
             use = link('src/game/ItemUseHandler.gd', f'apply / {action}')
             model = {'heal': 'heal；程序罐体', 'refill_ammo': 'ammo；程序罐体'}.get(action, 'crate；通用箱体，尚无专用外观')
@@ -187,7 +187,7 @@ def expected():
         occurrences = [f'{DROP_CSV}#CSV行{n} / {r["怪物ID"]}' for n, r in enumerate(csv_rows, 2) if r['物品ID'] == item_id]
         note = '已注册；本表只导航，堆叠/数值/掉落概率由原定义拥有'
         if item['type'] == 'special_item':
-            note += '；99F固定货架，不注入随机掉落'
+            note += '；兼容旧物资，可回收；技能次数由特殊技能控制器持有'
         elif not occurrences:
             note += '；远征01作者掉落表未列此项（不可视为无其他产出）'
         if item_id not in content_rows:
@@ -234,7 +234,7 @@ def expected():
         ['内容定义', 'ItemRegistry', link(REGISTRY, 'get_item'), '物品字段/堆叠/使用动作与池成员的唯一运行定义'],
         ['掉落编译', 'MonsterDropTable', link('src/rewards/MonsterDropTable.gd', 'compile'), '关卡掉落配置校验；整表失败拒绝部分生效'],
         ['击杀调度', 'RuntimeRewardCoordinator', link('src/rewards/RuntimeRewardCoordinator.gd', 'resolve_kill'), '关卡作者表优先；未配置怪/精英/Boss按RewardService既有路由'],
-        ['通用池', 'MonsterInjector', link('src/map/MonsterInjector.gd', 'drop_spec_for'), '备弹使用item_ammo_pack；不得为本账本建立新掉落ID'],
+        ['通用池', 'MonsterInjector', link('src/map/MonsterInjector.gd', 'drop_spec_for'), '备弹随枪保存，返回基地补满；通用弹药实物已退役'],
         ['池成员', 'RewardPoolRegistry', link('src/rewards/RewardPoolRegistry.gd', 'declared_chance'), '成员来自ItemRegistry；废弃combat/spawn池不可当作可达性证明'],
         ['地面发放', 'RewardSink', link('src/rewards/RewardSink.gd', 'apply_ground'), '发放口确认生成结果；不持有背包规则'],
         ['地面实例', 'Dungeon3D', link('src/world3d/Dungeon3D.gd', '_spawn_loot_items'), '按既有房间边界、支撑面和散布规则落地'],
@@ -316,7 +316,7 @@ def main():
             assert_function_link(row[column])
     if args.write:
         wb = openpyxl.Workbook(); wb.remove(wb.active)
-        format_sheet(wb.create_sheet('物品道具'), '物品道具账本', '可掉落到地面、拾取进入背包的物品；内容ID唯一。子弹模块、配件及成品武器归武器账本；通用弹药归道具。', HEADERS, rows['物品道具'], 'InventoryItems')
+        format_sheet(wb.create_sheet('物品道具'), '物品道具账本', '可掉落到地面、拾取进入背包的物品；内容ID唯一。子弹模块、配件及成品武器归武器账本；备弹随枪保存。', HEADERS, rows['物品道具'], 'InventoryItems')
         format_sheet(wb.create_sheet('掉落归属导航'), '怪物掉落归属导航', '每行对应原CSV一行，仅指向登记所有者与运行投影。概率、数量与权重仍以原作者表及运行配置为准。',
                      ['作者表行', '关卡ID', '怪物ID', '内容ID', '名称', '归属', '登记位置', '运行投影', '编译入口', '调度入口'], rows['掉落归属导航'], 'DropNavigation')
         format_sheet(wb.create_sheet('非背包与待设计'), '非背包产出与待设计', '货币与未注册设计条目显式排除，不冒充当前可入包物品。',

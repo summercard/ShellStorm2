@@ -27,7 +27,8 @@ func _verify() -> void:
 	_check(catalog != null and catalog.get_talents().size() == 156, "formal r11 character strategy catalog")
 	if catalog != null:
 		_check(catalog.get_curve_state(459).level == 59 and catalog.get_curve_state(460).level == 60 and catalog.get_curve_state(1000).level == 100 and catalog.get_curve_state(1000).earned_points == 99, "100-level curve and finite budget at the exact threshold")
-		_check(catalog.get_curve_state(6 * 49 + 18 * 2 + 42 + 14 * 9).at_cap, "conservative complete expedition composition reaches cap on extraction")
+		var expedition := catalog.get_curve_state(6 * 49 + 18 * 2 + 42 + 14 * 9)
+		_check(expedition.level > 60 and expedition.level < 100 and not expedition.at_cap, "498 XP is past level 60 and below the 100-level cap")
 	if catalog == null:
 		get_tree().quit(1)
 		return
@@ -38,6 +39,7 @@ func _verify() -> void:
 	tower.set_process(false)
 	tower.player.set_physics_process(false)
 	tower._configure_character_progression()
+	tower._configure_special_skill_controller(true)
 	var player := tower.player
 	var no_talents_hp := player.max_hp
 	var growth := tower._character_progression
@@ -136,11 +138,11 @@ func _verify_panel(tower: TowerDescent3D, original_hp: float) -> void:
 		return
 	await _wait(0.32)
 	var initial := panel.get_visual_snapshot()
-	_check(initial.graph.nodes.size() == 72 and initial.graph.edges == 75, "complete graph uses all 72 nodes and 75 real prerequisites")
+	_check(initial.graph.nodes.size() == 156 and initial.graph.edges == 171, "complete graph uses all 156 nodes and 171 real prerequisites")
 	_check(initial.portrait.mesh_count > 0, "profile projects the real avatar in its own viewport")
 	_check(initial.appear > 0.99, "entry animation settles while paused")
 	_check(panel.find_child("CloseButton", true, false).has_focus(), "initial safe focus is the close button")
-	_check(initial.topic_counts == {"生存": Vector2i(0, 24), "机动": Vector2i(0, 24), "照明续航": Vector2i(0, 24)}, "real counts in each of the three independent themes")
+	_check(initial.topic_counts == {"生存": Vector2i(0, 49), "机动探索": Vector2i(0, 72), "输出": Vector2i(0, 35)}, "real counts in each of the three independent themes")
 	_verify_prism_chrome(panel)
 	var entry := "talent_hex_c_13"
 	var locked_id := "talent_hex_c_11"
@@ -150,7 +152,7 @@ func _verify_panel(tower: TowerDescent3D, original_hp: float) -> void:
 		if node.kind == "entry":
 			roots += 1
 			_check(node.requires_all.is_empty() and node.requires_any.is_empty() and node.unlock_code == "", "independent starting talent: " + str(node.id))
-	_check(roots == 6 and nodes.has(entry) and nodes.has(locked_id), "six entries, original vitality entry and its next node exist")
+	_check(roots == 8 and nodes.has(entry) and nodes.has(locked_id), "eight entries, original vitality entry and its next node exist")
 	if not nodes.has(entry) or not nodes.has(locked_id):
 		return
 	_verify_geometry(panel, nodes)
@@ -167,7 +169,7 @@ func _verify_panel(tower: TowerDescent3D, original_hp: float) -> void:
 	_check(inspect.message.contains("前置") and BaseManager.get_character_progression_snapshot() == profile_before, "inspection shows reason and never writes profile")
 	var topic_button := panel.find_child("Topic_VITALITY", true, false) as Button
 	await _click(topic_button)
-	_check(panel.get_visual_snapshot().topic == "生存" and panel.get_visual_snapshot().graph.nodes.size() == 72, "topic highlight never changes graph membership")
+	_check(panel.get_visual_snapshot().topic == "生存" and panel.get_visual_snapshot().graph.nodes.size() == 156, "topic highlight never changes graph membership")
 	await _click(topic_button)
 	_check(panel.get_visual_snapshot().topic.is_empty(), "click topic twice returns to all")
 	# Actual GUI input: stable hex hit, mouse hover/press, native directional focus.
@@ -198,7 +200,7 @@ func _verify_panel(tower: TowerDescent3D, original_hp: float) -> void:
 	var accepted := panel.get_visual_snapshot()
 	_check(player.max_hp == original_hp + 4 and growth.get_progression_view().snapshot.available_points == initial.available_points - 1, "paid node applies through Player3D")
 	_check(accepted.graph.nodes[entry].state == HEX.State.LEARNED and accepted.graph.nodes[entry].burst > 0.0 and accepted.graph.burst_id == entry and accepted.point_flash > 0.0, "real confirmed rank change launches node and link effects")
-	_check(accepted.graph.frontier_edges > 0 and accepted.topic_counts["生存"] == Vector2i(1, 24) and unlock.disabled, "frontier and branch counts refresh from committed state")
+	_check(accepted.graph.frontier_edges > 0 and accepted.topic_counts["生存"] == Vector2i(1, 49) and unlock.disabled, "frontier and branch counts refresh from committed state")
 	_check(panel.find_child(entry, true, false) == root and root.get_global_rect() == rect_before and root.get_hexagon() == shape_before, "pointing and keyboard identity survive the same snapshot update · rect %s -> %s; shape_equal=%s" % [rect_before, root.get_global_rect(), root.get_hexagon() == shape_before])
 	await _capture("ignite")
 	unlock.pressed.emit()
@@ -277,7 +279,7 @@ func _verify_developed_network(tower: TowerDescent3D, catalog: RefCounted, retur
 		var view: Dictionary = growth.get_progression_view().snapshot
 		var candidate := {}
 		for node: Dictionary in view.nodes:
-			if node.unlock_code == "" and int(node.rank) == 0 and node.kind != "bridge" and int(node.r) >= 12:
+			if node.unlock_code == "" and int(node.rank) == 0 and node.kind != "bridge":
 				if candidate.is_empty():
 					candidate = node
 				if str(node.topic) == ["生存", "机动探索", "输出"][i % 3]:
@@ -297,7 +299,7 @@ func _verify_developed_network(tower: TowerDescent3D, catalog: RefCounted, retur
 		return
 	await _wait(0.3)
 	var check := panel.get_visual_snapshot()
-	_check(check.graph.lit_edges >= 18 and check.topic_counts["生存"].x > 0 and check.topic_counts["机动"].x > 0 and check.topic_counts["照明续航"].x > 0, "all three themes include real learned nodes")
+	_check(check.graph.lit_edges >= 18 and check.topic_counts["生存"].x > 0 and check.topic_counts["机动探索"].x > 0 and check.topic_counts["输出"].x > 0, "all three themes include real learned nodes")
 	var nodes: Dictionary = panel.get("_nodes")
 	_verify_geometry(panel, nodes)
 	var chosen := ""
@@ -317,13 +319,13 @@ func _verify_developed_network(tower: TowerDescent3D, catalog: RefCounted, retur
 		panel.call("_select", str(node.id))
 		var preview: Dictionary = panel.get_visual_snapshot().preview
 		var effect: Dictionary = node.effects[0]
-		_check(preview.selected_id == node.id and preview.effect_type == effect.effect_type and preview.effect_params == effect.params and not str(preview.value).is_empty(), "preview reads the catalog effect: " + str(node.id))
+		_check(preview.selected_id == node.id and preview.effect_type == effect.effect_type and preview.effect_params == effect.params and not str(preview.description).is_empty() and preview.description == node.get("skill_preview", {}).get("description", node.description), "preview reads the catalog effect: " + str(node.id))
 		if OS.get_environment("SHELLSTORM_CHARACTER_TALENT_CAPTURE_STATES") == "1" and str(node.glyph) in ["急转", "稳光"]:
 			await _wait(0.2)
 			await _capture("preview_" + str(node.topic))
 		await get_tree().process_frame
 		_verify_detail_fit(panel, node)
-	_check(BaseManager.get_character_progression_snapshot() == before, "all 39 previews leave the durable state untouched")
+	_check(BaseManager.get_character_progression_snapshot() == before, "all 156 previews leave the durable state untouched")
 	# Accessibility mode uses the same snapshot, snaps every visual state, and
 	# closes synchronously even while a previous effect was animating.
 	ProjectSettings.set_setting("accessibility/reduce_motion", true)
@@ -337,6 +339,62 @@ func _verify_developed_network(tower: TowerDescent3D, catalog: RefCounted, retur
 	_check(not panel.visible and get_tree().paused and not Global.has_pause_reason("character_talents") and Global.has_pause_reason("verification_other_pause"), "close never releases a different pause owner")
 	Global.release_pause("verification_other_pause")
 	ProjectSettings.set_setting("accessibility/reduce_motion", false)
+
+
+func _verify_scroll(panel: PANEL) -> void:
+	var view := panel.get_visual_snapshot()
+	var scroll := panel.get("_tree_scroll") as ScrollContainer
+	var before := scroll.scroll_vertical
+	var limit := int(view.scroll.max)
+	_check(limit > 0, "talent tree exposes vertical overflow")
+	scroll.scroll_vertical = limit
+	await get_tree().process_frame
+	_check(absf(panel.get_visual_snapshot().scroll.offset - limit) <= 1, "last talent row is reachable")
+	scroll.scroll_vertical = before
+	await get_tree().process_frame
+	_check(scroll.scroll_vertical == before, "original position restored")
+
+
+func _buy_route(growth: Object, catalog: Object, id: String, path: Array = []) -> bool:
+	if id in path:
+		return false
+	var spec: Dictionary = catalog.get_talent(id)
+	if spec.is_empty():
+		return false
+	for node: Dictionary in growth.get_progression_view().snapshot.nodes:
+		if node.id == id and int(node.rank) > 0:
+			return true
+	for parent in spec.get("requires_all", []):
+		if not _buy_route(growth, catalog, str(parent), path + [id]):
+			return false
+	var options: Array = spec.get("requires_any", [])
+	if not options.is_empty() and not _buy_route(growth, catalog, str(options[0]), path + [id]):
+		return false
+	var revision := int(growth.get_progression_view().snapshot.progression_revision)
+	var result: Dictionary = growth.request_talent_unlock(id, 0, revision, "route:" + id)
+	return bool(result.get("ok", false))
+
+
+func _verify_character_skill_loadout(tower: TowerDescent3D) -> void:
+	var controller := tower.player.get_special_item_controller()
+	var unlocked: Array = tower._character_progression.get_progression_view().snapshot.unlocked_special_skill_ids
+	_check(unlocked.size() == 4 and unlocked.has("special_grenade") and unlocked.has("special_cryo_pulse") and unlocked.has("special_emergency_screen") and unlocked.has("special_scan_beacon"), "all bridge rewards reach the loadout: " + str(unlocked))
+	for frame in 60:
+		if controller.can_equip():
+			break
+		await get_tree().process_frame
+	_check(controller.can_equip(), "equipment allowed after closing panel, paused=%s modal=%s base=%s" % [get_tree().paused, tower._has_exclusive_modal(), tower._is_special_skill_base()])
+	for id in unlocked:
+		var result := controller.equip(str(id))
+		_check(bool(result.success), "equip unlocked bridge " + str(id) + str(result))
+		await get_tree().process_frame
+		var equipped := []
+		for entry in controller.get_skill_choices():
+			if entry.equipped:
+				equipped.append(entry.skill_id)
+		_check(equipped == [id], "skill selection remains exclusive")
+		var previous := controller.export_state()
+		_check(bool(controller.equip(str(id)).get("duplicate", false)) and controller.export_state() == previous, "repeat selection cannot refill")
 
 
 func _verify_modal_handoff(tower: TowerDescent3D) -> void:
@@ -416,7 +474,7 @@ func _verify_detail_fit(panel: PANEL, node: Dictionary) -> void:
 	var prerequisites := panel.get("_prerequisites") as Label
 	var status := panel.get("_message") as Label
 	var confirm := panel.get("_unlock") as Button
-	_check(title.text == str(node.name) and description.text == str(node.description), "no catalog text lost: " + str(node.id))
+	_check(title.text == str(node.name) and description.text == str(node.get("skill_preview", {}).get("description", node.description)), "no catalog text lost: " + str(node.id))
 	for key: String in ["_detail_name", "_detail_topic", "_detail_rank"]:
 		var label := panel.get(key) as Label
 		var font := label.get_theme_font("font")
@@ -432,9 +490,8 @@ func _verify_geometry(panel: PANEL, nodes: Dictionary) -> void:
 	var graph_rect := graph.get_global_rect()
 	var viewport_rect := get_viewport().get_visible_rect()
 	var visual := panel.get_visual_snapshot()
-	# The r8 graph's exact layout rectangle is locked across the reskin.
-	var console: Vector2 = visual.console
-	_check(graph.position.is_equal_approx(Vector2(270, 127)) and graph.size.is_equal_approx(Vector2(console.x - 600, console.y - 175)), "approved central graph rectangle is unchanged")
+	var scroll: Rect2 = visual.scroll.viewport_rect
+	_check(viewport_rect.encloses(scroll) and scroll.size.x > 0 and scroll.size.y > 0 and graph.size.y > scroll.size.y and absf(graph.size.x - scroll.size.x) < 1.0, "scrolling graph fits the center column")
 	var centers: Dictionary = visual.graph.centers
 	var edges := 0
 	for id: String in nodes:

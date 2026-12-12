@@ -14,6 +14,7 @@ func _ready() -> void:
 	_verify_transactions_and_restart(failures)
 	_verify_save_failure_rollback(failures)
 	_verify_stale_writer_guard(failures)
+	_verify_shop_rollback_matrix(failures)
 	_verify_runtime_inventory_transactions(failures)
 	await _verify_interface_and_model(failures)
 	_cleanup()
@@ -394,6 +395,101 @@ func _verify_stale_writer_guard(failures: Array[String]) -> void:
 	if manager.data.extraction_points != 99 or manager.data.save_revision != 5:
 		failures.append("拒绝旧revision写入后没有重新加载磁盘权威档")
 	manager.free()
+
+
+func _verify_shop_rollback_matrix(failures: Array[String]) -> void:
+	for operation in ["buy_vault", "sell_loadout", "buy_inventory", "sell_inventory",
+			"transfer_storage", "transfer_inventory", "insurance_return", "insurance_handoff"]:
+		for stale in [false, true]:
+			_verify_shop_rollback_case(operation, stale, failures)
+
+
+func _verify_shop_rollback_case(operation: String, stale: bool, failures: Array[String]) -> void:
+	_cleanup()
+	var manager := MANAGER_SCRIPT.new()
+	manager.save_path = TEST_PATH
+	manager.data = BaseData.new()
+	manager.data.base_generator_enabled = true
+	manager.data.extraction_points = 1000
+	var good := BaseShopService.make_item_instance(ItemRegistry.get_instance().get_item("weapon_baseball_bat"), "seed")
+	manager.data.pending_loadout_items = [good.duplicate(true)]
+	manager.data.pending_insurance_slots = [{"item": good.duplicate(true), "count": 1, "insurance_slot": 0}]
+	for index in BaseShopService.MAX_TRANSACTION_LOG:
+		manager.data.completed_transaction_ids.append("prior_%d" % index)
+	var inventory := InventoryModule.new()
+	inventory.add_item(good, 1)
+	var old_slots := inventory.get_slots_snapshot()
+	if not manager.save_base("rollback_seed"):
+		failures.append("无法建立回滚测试档：" + operation)
+		manager.free()
+		return
+	manager.load_base()
+	var expected := BaseData.from_dict(manager.data._to_dict().duplicate(true))
+	if stale:
+		expected.extraction_points = 2750
+		expected.completed_transaction_ids.append("other_writer")
+		expected.completed_transaction_ids.pop_front()
+		expected.vault_items = expected.pending_loadout_items.duplicate(true)
+		expected.pending_loadout_items.clear()
+		expected.pending_insurance_slots.clear()
+		expected.active_run_snapshot = {"writer": "newer"}
+		var write := ProfileSaveService.write_profile(TEST_PATH, expected._to_dict(), expected.save_revision, "other_writer", false)
+		if not write.success:
+			failures.append("无法建立较新版本：" + operation)
+			manager.free()
+			return
+	else:
+		manager.force_save_failure_for_test = true
+
+	var result: Dictionary
+	match operation:
+		"buy_vault":
+			result = manager.purchase_base_shop_item(good.id, "attempt", "vault")
+		"sell_loadout":
+			result = manager.sell_base_shop_item(good.item_instance_id, "attempt", "loadout")
+		"buy_inventory":
+			result = manager.purchase_base_shop_item_to_inventory(good.id, inventory, "attempt")
+		"sell_inventory":
+			result = manager.sell_runtime_inventory_item(inventory, 0, "attempt")
+		"transfer_storage":
+			result = manager.transfer_base_storage_item("loadout", 0, "vault")
+		"transfer_inventory":
+			result = manager.transfer_runtime_inventory_item("inventory", 0, inventory)
+		"insurance_return":
+			var incoming := BaseShopService.make_item_instance(good, "additional")
+			incoming["weapon_instance_id"] = "second-insured-weapon"
+			result = manager.store_insurance_return_items([incoming], "attempt")
+		"insurance_handoff":
+			result = {"success": manager.commit_pending_insurance_to_runtime({"valid": true})}
+	var label := "%s, stale=%s" % [operation, stale]
+	if result.get("success", true) or inventory.get_slots_snapshot() != old_slots:
+		failures.append("交易未拒绝或背包未还原：" + label)
+	manager.force_save_failure_for_test = false
+	_verify_shop_rollback_fields(manager.data, expected, label, failures)
+	var persisted := MANAGER_SCRIPT.new()
+	persisted.save_path = TEST_PATH
+	persisted.load_base()
+	_verify_shop_rollback_fields(persisted.data, expected, label + " disk", failures)
+	persisted.free()
+	var oldest := expected.completed_transaction_ids[0]
+	var replay := manager.purchase_base_shop_item_to_inventory(good.id, inventory, oldest)
+	if not replay.get("duplicate", false) or inventory.get_slots_snapshot() != old_slots:
+		failures.append("最早事务被重复执行：" + label)
+	if not manager.save_base("rollback_followup"):
+		failures.append("后续正常保存失败：" + label)
+	manager.free()
+	var restarted := MANAGER_SCRIPT.new()
+	restarted.save_path = TEST_PATH
+	restarted.load_base()
+	_verify_shop_rollback_fields(restarted.data, expected, label + " reload", failures)
+	restarted.free()
+
+
+func _verify_shop_rollback_fields(actual: BaseData, expected: BaseData, label: String, failures: Array[String]) -> void:
+	for field in ["extraction_points", "completed_transaction_ids", "vault_items", "pending_loadout_items",
+			"pending_insurance_slots", "active_run_snapshot"]:
+		if actual.get(field) != expected.get(field):
+			failures.append("%s 回滚错误：%s" % [label, field])
 
 
 func _verify_runtime_inventory_transactions(failures: Array[String]) -> void:

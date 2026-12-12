@@ -7,11 +7,12 @@
   B. 该 AssetID 由账本推出的级别，必须出现在同一行的「账本制作状态」列里；
   B2. 该行的「级别」列（房型整体）必须等于「账本制作状态」列里出现过的**最低**级
       —— 对应设计页 §3 规则 3「一房多源取最低」；
-  C. 账本里所有「远征相关行」都必须被文档表收录（漏写即失败）；
+  C. 远征01的相关行在本关核对，远征03专属行在公馆设计页核对版本和状态；
   D. 远征的房间种类源目录，必须「已在账本登记」或「已在文档里标为未登记」——
      防止出现第三处账本缺口却没人知道。
 
 级别推导（唯一实现，文档只描述口径）：
+  ⬛ 退役登记      —— 资产主表明确标为弃用
   ✅ 已接入        —— 制作状态含「已接入」
   🟩 已导出未接入  —— GLB 或 Prefab 列已填且非「未制作」
   🟦 已登记未导出  —— 制作状态含「已完成」，且 GLB/Prefab 均未制作
@@ -30,17 +31,19 @@ from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
 from openpyxl import load_workbook
+from ledger_registry import LedgerIndex
 
 ROOT = Path(__file__).resolve().parents[1]
 DESIGN_MD = ROOT / "docs/v0.1/design/远征关卡01设计.md"
-LEDGER = ROOT / "assets/registry/ledgers/ShellStorm2_场景账本_v001.xlsx"
-EXPEDITION_DIR = ROOT / "assets/art/environments/tower_zones/expedition"
+MANOR_MD = ROOT / "docs/v0.1/design/远征03复古公馆组件制作规范.md"
+LEDGER = LedgerIndex.load(ROOT).domain_for_key("scenes").path
+EXPEDITION_DIR = ROOT / "art_source/environments/tower_zones/expedition"
 ROOM_TYPES_DIR = EXPEDITION_DIR / "source/room_types"
 
 DOC_TABLE_MARKER = "#### 3.1.1"
-LEVELS = ("✅", "🟩", "🟦", "🟨", "⬜")
+LEVELS = ("⬛", "✅", "🟩", "🟦", "🟨", "⬜")
 # 由高到低。房型整体级别取「账本制作状态」列里出现过的**最低**级（设计页 §3 规则 3）。
-LEVEL_ORDER = {"⬜": 0, "🟨": 1, "🟦": 2, "🟩": 3, "✅": 4}
+LEVEL_ORDER = {"⬛": -1, "⬜": 0, "🟨": 1, "🟦": 2, "🟩": 3, "✅": 4}
 ID_RE = re.compile(r"`(ENV-[A-Z0-9][A-Z0-9-]*)`")
 
 
@@ -48,6 +51,8 @@ ID_RE = re.compile(r"`(ENV-[A-Z0-9][A-Z0-9-]*)`")
 
 def derive_level(status, prefab, glb):
     s = str(status or "")
+    if s == "弃用":
+        return "⬛"
     if "已接入" in s:
         return "✅"
     filled = lambda v: bool(str(v or "").strip()) and "未制作" not in str(v)
@@ -94,6 +99,9 @@ def read_ledger():
             usage=ws2.cell(row=r, column=10).value,
             level=derive_level(status, None, None),
         ))
+        out[aid]["asset_status"] = status
+        out[aid]["version"] = ws2.cell(row=r, column=13).value
+    wb.close()
     return out
 
 
@@ -137,22 +145,73 @@ def read_doc_table():
 
 # ---------------------------------------------------------------- 检查
 
+def check_manor_table(path, ledger):
+    """远征03的场景记录在所属设计页核对，覆盖漏行、重行、版本和制作状态。"""
+    text = path.read_text(encoding="utf-8")
+    section = text.partition("## 组件清单\n")[2].split("\n## ", 1)[0]
+    seen = set()
+    failures = []
+    for line in section.splitlines():
+        cells = [part.strip() for part in line.strip().strip("|").split("|")]
+        aid = cells[0]
+        if not aid.startswith("ENV-EXP03-"):
+            continue
+        if aid in seen:
+            failures.append(f"C03｜公馆设计页重复登记 {aid}")
+        seen.add(aid)
+        rec = ledger.get(aid, {})
+        if len(cells) != 6 or cells[-2:] != [rec.get("version"), rec.get("asset_status")]:
+            failures.append(f"B03｜{aid} 的版本或制作状态与场景主表不一致")
+    for aid in sorted(k for k in ledger if k.startswith("ENV-EXP03-") and k not in seen):
+        failures.append(f"C03｜公馆设计页缺少 {aid}")
+    return failures
+
+
+def check_shell_catalog(root: Path) -> list[str]:
+    """Align the generator's component lookup with the authored room layouts."""
+    catalog = root / "assets/art/environments/tower_zones/shared/runtime/shell_component_catalog.json"
+    data = json.loads(catalog.read_text(encoding="utf-8-sig"))
+    entries = data["components"]
+    issues = []
+    if data["component_count"] != len(entries):
+        issues.append(f"组件登记数量不符 {len(entries)} / {data['component_count']}")
+    ids = set()
+    for entry in entries:
+        key = entry.get("component_id", "")
+        if not key or key in ids or not entry.get("slot_role"):
+            issues.append(f"组件 ID 重复、缺失或未登记 slot_role {key}")
+        ids.add(key)
+        prefab = entry.get("prefab_path", "")
+        if prefab and (not prefab.startswith("res://") or not (root / prefab[6:]).is_file()):
+            issues.append(f"组件 Prefab 不存在 {key} {prefab}")
+    layout = root / "data/layouts/expedition/v012/component_instances.json"
+    instances = json.loads(layout.read_text(encoding="utf-8-sig"))["instances"]
+    aliases = {alias for entry in entries for alias in entry.get("aliases", [])}
+    for key in sorted({item["component_id"] for item in instances} - ids - aliases):
+        issues.append(f"远征走廊组件未登记 {key}")
+    return issues
+
+
 def main():
     global DESIGN_MD
+    manor_md = MANOR_MD
     argv = sys.argv[1:]
     for i, a in enumerate(argv):
         if a == "--doc" and i + 1 < len(argv):
             DESIGN_MD = Path(argv[i + 1])
+        elif a == "--manor-doc" and i + 1 < len(argv):
+            manor_md = Path(argv[i + 1])
 
     ledger = read_ledger()
     doc = read_doc_table()
-    failures = []
+    failures = check_manor_table(manor_md, ledger)
+    failures.extend(check_shell_catalog(ROOT))
 
     doc_ids = set()
     for row in doc:
         for aid in row["ids"]:
             doc_ids.add(aid)
-            if aid not in ledger:
+            if aid not in ledger or "asset_status" not in ledger[aid]:
                 failures.append("A｜文档写了 %s，但账本里查无此行" % aid)
                 continue
             rec = ledger[aid]
@@ -178,16 +237,17 @@ def main():
                            lowest, row["level_cell"][:60]))
 
     # C：账本里的远征相关行有没有被文档漏写
-    ledger_exp = {aid for aid, rec in ledger.items() if is_expedition_row(rec, aid)}
+    ledger_exp = {
+        aid for aid, rec in ledger.items()
+        if not aid.startswith("ENV-EXP03-") and is_expedition_row(rec, aid)
+    }
     for aid in sorted(ledger_exp - doc_ids):
         rec = ledger[aid]
         failures.append("C｜账本里有远征相关行 %s（%s 第 %d 行）但文档表没收录"
                         % (aid, rec["sheet"], rec["row"]))
 
     # D：房间种类源目录必须「已登记」或「已标未登记」
-    room_type_dirs = []
-    if ROOM_TYPES_DIR.is_dir():
-        room_type_dirs = sorted(p for p in ROOM_TYPES_DIR.iterdir() if p.is_dir())
+    room_type_dirs = sorted(p for p in ROOM_TYPES_DIR.iterdir() if p.is_dir())
     registered_blob = " ".join(
         "%s %s" % (str(rec.get("source") or ""), str(rec.get("glb") or ""))
         for rec in ledger.values())
@@ -210,10 +270,11 @@ def main():
         room_type_dirs=[d.name for d in room_type_dirs],
         failures=failures,
     )
+    result["manor_assets"] = sum(aid.startswith("ENV-EXP03-") for aid in ledger)
     if "--json" in sys.argv:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
-        print("=== 远征关卡01 资产状态 × 账本 同步校验 ===")
+        print("=== 远征关卡01、03 资产状态 × 账本 同步校验 ===")
         print("账本资产总数      : %d" % len(ledger))
         print("账本远征相关行    : %s" % (", ".join(sorted(ledger_exp)) or "（无）"))
         print("文档表收录 AssetID: %s" % (", ".join(sorted(doc_ids)) or "（无）"))

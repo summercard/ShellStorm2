@@ -4,7 +4,7 @@
 覆盖设计页 §3.1.1 的 A / B / B2 / C 四类判据 + 一个对照组。
 文档用真实设计页的临时副本改坏；账本只读、不动。
 """
-import re
+import json
 import subprocess
 import sys
 import tempfile
@@ -16,36 +16,44 @@ CHECKER = ROOT / "scripts/check_expedition_room_asset_status.py"
 DESIGN_MD = ROOT / "docs/v0.1/design/远征关卡01设计.md"
 
 
-def run(mutated: str) -> int:
+def run(mutated: str, manor: str) -> list[str]:
     with tempfile.TemporaryDirectory() as temp_dir:
         doc = Path(temp_dir) / "expedition01.md"
         doc.write_text(mutated, encoding="utf-8")
-        return subprocess.run(
-            [sys.executable, str(CHECKER), "--doc", str(doc)],
+        manor_doc = Path(temp_dir) / "manor.md"
+        manor_doc.write_text(manor, encoding="utf-8")
+        result = subprocess.run(
+            [sys.executable, str(CHECKER), "--doc", str(doc), "--manor-doc", str(manor_doc), "--json"],
             capture_output=True,
-        ).returncode
+        )
+        errors = json.loads(result.stdout)["failures"]
+        assert result.returncode == int(bool(errors)), result.stderr
+        return errors
 
 
 orig = DESIGN_MD.read_text(encoding="utf-8")
 
-# 对照：原样必须通过
-assert run(orig) == 0, "原样设计页被误判为不一致"
+manor = (DESIGN_MD.parent / "远征03复古公馆组件制作规范.md").read_text(encoding="utf-8")
+assert not run(orig, manor), "原样设计页被误判为不一致"
 
-# A｜文档写了账本里查无此行的 AssetID
-bad = orig.replace("ENV-EXPEDITION-L01-L-CORRIDOR", "ENV-EXPEDITION-L01-NOT-EXIST")
-assert run(bad) == 1, "A 类（幽灵 AssetID）没有报红"
 
-# B｜「账本制作状态」列里的级别 emoji 与账本推出的级别不符
-bad = orig.replace("| 🟦 房间种类源已完成；QA PASS |", "| ✅ 房间种类源已完成；QA PASS |")
-assert run(bad) == 1, "B 类（状态列级别不符）没有报红"
+def expect_error(code, doc, manor_doc=manor):
+    assert doc != orig or manor_doc != manor, "测试未改到真实表格"
+    errors = run(doc, manor_doc)
+    assert any(error.startswith(code + "｜") for error in errors), (code, errors)
 
-# B2｜「级别」列（房型整体）没按规则 3 取最低级
-bad = orig.replace("| 🟦 房间种类源已完成；QA PASS | 🟦 已登记·未导出 |",
-                   "| 🟦 房间种类源已完成；QA PASS | ✅ 已接入 |")
-assert run(bad) == 1, "B2 类（房型整体级别未取最低）没有报红"
 
-# C｜账本里的远征行被文档漏写
-bad = re.sub(r"^\| 8 \| Boss竞技场.*$", "", orig, flags=re.M)
-assert run(bad) == 1, "C 类（漏写账本已有的远征行）没有报红"
+# 按稳定 ID 定位，排版和房号调整后仍能验证两列的职责。
+door = next(line for line in orig.splitlines() if line.startswith("|") and "`ENV-EXPEDITION-L01-DOOR-LEAF`" in line)
+expect_error("A", orig.replace(door, door.replace("L01-DOOR-LEAF", "L01-NOT-EXIST")))
+expect_error("C", orig.replace(door, ""))
+for column, code in [(5, "B"), (6, "B2")]:
+    cells = door.split("|")
+    cells[column] = " 🟦 已登记·未导出 "
+    expect_error(code, orig.replace(door, "|".join(cells)))
 
-print("EXPEDITION_ASSET_STATUS_CHECKER_OK: 对照 + A/B/B2/C 四类不一致均按预期判定")
+rug = next(line for line in manor.splitlines() if line.startswith("| ENV-EXP03-MANOR-RUG-LOUNGE |"))
+expect_error("C03", orig, manor.replace(rug, ""))
+expect_error("B03", orig, manor.replace(rug, rug.replace("v021", "v999")))
+expect_error("B03", orig, manor.replace(rug, rug.replace("正式美术已接入", "待制作")))
+print("EXPEDITION_ASSET_STATUS_CHECKER_OK: 原表通过，A/B/B2/C、远征03漏行、版本和状态错误均被捕获")

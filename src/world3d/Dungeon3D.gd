@@ -244,8 +244,7 @@ var _flow_barks: Array = []
 var _flow_barks_fired: Dictionary = {}
 var _flow_bark_text := ""
 var _flow_bark_first_run := false
-var _room_wave_remaining: Dictionary = {}
-var _room_wave_deadlines: Dictionary = {}
+var _wave_schedule := preload("res://src/world3d/RoomWaveSchedule.gd").new()
 
 ## 已购买卡的整体缩小倍率（业主 2026-10-14 指定 70%）。
 ## ⚠️ 这一档是**基准缩放**，不是悬停反馈 —— `_tween_fate_card_scale` 收到的所有 target
@@ -477,8 +476,6 @@ var _phase_anchor_until_msec := 0
 var _room_wave_queues: Dictionary = {}
 var _room_wave_numbers: Dictionary = {}
 var _room_wave_totals: Dictionary = {}
-var _wave_spawn_pending: Dictionary = {}
-var _room_wave_intermission_tokens: Dictionary = {}
 var _reserved_room_spawns: Dictionary = {}
 var _preplaced_budget_frame := -1
 var _preplaced_retry_after: Dictionary = {}
@@ -492,7 +489,6 @@ var _pending_delayed_spawns: Dictionary = {}
 var _delayed_spawn_serial := 0
 ## 本房波间隙秒数。缺省沿用 ROOM_WAVE_INTERMISSION_SECONDS；
 ## `encounter.intermission_sec` 可逐房覆盖（触发器刷怪设计 §3.3）。
-var _room_intermission_seconds: Dictionary = {}
 var _room_fate_wave_queued: Dictionary = {}
 var _room_spawn_blocked: Dictionary = {}
 ## —— 踩点触发式遭遇（`docs/v0.1/design/触发器刷怪设计.md` §3.3 调用层扩展）——
@@ -1043,7 +1039,7 @@ func _exit_tree() -> void:
 		get_tree().paused = false
 	if _encounter_event_director != null:
 		_encounter_event_director.cancel_all("scene_unloaded")
-	for room_id in _wave_spawn_pending.keys():
+	for room_id in _wave_schedule.pending_ids():
 		_cancel_room_wave_intermission(str(room_id))
 	# Children have already exited here. The exit guard performs the final live capture.
 	_unregister_runtime_persistence(false)
@@ -5658,7 +5654,7 @@ func _on_room_entered(room: DungeonRoom3D) -> void:
 			_ensure_boss_chest_drop(room.room_id)
 		# 房间钥匙已退役；清房只结算保留的奖励。
 		_repair_room_progress(room)
-		if not _wave_spawn_pending.has(room.room_id):
+		if not (get_pending_wave_token(room.room_id) >= 0):
 			status_label.text = _return_room_status(room)
 		return
 	_spawned_rooms[room.room_id] = true
@@ -6462,10 +6458,6 @@ func _spawn_box_waves(room: DungeonRoom3D, floor: int, floor_level: int) -> Arra
 	var stages := _resolve_encounter_stages(room.encounter, placements.size())
 	if stages.is_empty():
 		return []
-	# 波间隙：`encounter.intermission_sec` 可逐房覆盖，缺省沿用全局常量。
-	_room_intermission_seconds[room.room_id] = maxf(
-		0.0, float(room.encounter.get("intermission_sec", ROOM_WAVE_INTERMISSION_SECONDS))
-	)
 	# 盒内数量区间（count.min/max）与「半钉死」编成同口径：本函数私有 rng，
 	# 种子 = run_seed ^ 房 id 派生 ⇒ 同局同房每次调用恒定、不同局/不同房不同。
 	var rng := RandomNumberGenerator.new()
@@ -6948,76 +6940,15 @@ func _repair_restored_enemy_room_position(enemy: Enemy3D, room: DungeonRoom3D) -
 
 ## ==================== 编成外增援（远征） ====================
 ##
-## 业主口径 2026-10-18：「可以加怪，但是不要影响卡片价格和本身逻辑」。
-##
-## **不能加进关卡编成**：门后报价基准 `B_k` 直接由 `spawn_placements` /
-## `encounter.stages` 的编成收益算出（`FateEconomyService.configure_from_runtime`）。
-## 往编成里加 25% 的怪，参考收益涨 25%、卡价也涨 25%，玩家买到的张数一张不多
-## （整条主路模拟：x1.25 → 10 张，x1.5 → 10 张，与不加怪完全相同）。
-##
-## 所以这里在**编成之外**追加一波：它在 `_commit_room_waves` 之后才进队列，
-## 关卡计划里没有它 ⇒ 参考收益、冻结报价、抽牌规则全部一个字都不变；玩家实际
-## 多杀一批怪、多拿金币（走同一条击杀记账通道），同样三张卡于是更容易买得起。
-##
-## 比例按**该房第一波的怪数**算，不按金币算 —— 收益表以后改了也不用重调。
-const EXPEDITION_SURPLUS_RATIO := 0.25
-const EXPEDITION_SURPLUS_MIN := 1
-const EXPEDITION_SURPLUS_MAX := 8
-## 指定房固定总量（业主 2026-10-19：「room1改成15只 room2改成12只」）。
-## 口径是**该房第一波的总怪数**（含延迟在途预约），即玩家实际要清掉的只数。
-## 写法仍是「编成外补齐」：第一波先按设计源刷出来，再把差额补进同一波 ⇒
-## 卡价与抽牌完全看不到这些怪（见上方说明）。
-const EXPEDITION_ROOM_ENEMY_TOTALS := {
-	"room_01": 15,
-	"room_02": 12,
-}
-## 只给**有战斗的内容房**加。Boss 战不该被增援放大难度；交通房（撤离 / 安全屋 /
-## 楼梯厅 / 起点）没有战斗编成，也就没有金币可加。
-const EXPEDITION_SURPLUS_EXCLUDED_ROOM_TYPES := [
-	"BOSS", "EXTRACTION", "SAFE_ROOM", "STAIR_LOBBY", "START",
-]
-## 增援开关。**生产恒为 true**；只为「只测波次记账 / 时序」的老专项提供隔离手段，
-## 免得它们的「实体 1 + 在途 1」这类精确计数被多出来的小怪打红 —— 那些用例测的是
-## 记账口径，不是怪量。增援本身由 `verify_expedition_fate_surplus` 独立验证。
+## 编成外增援只影响当前波，卡价与抽牌继续使用原关卡计划。
+const SURPLUS_POLICY = preload("res://data/level_plans/expedition_surplus.tres")
 var expedition_surplus_enabled := true
 
 
-## 该房应该补多少只怪。返回 0 = 不补。
-##
-## 已指定总量的房按「目标 − 现有」算；其余战斗房沿用 25% 比例。
-## 入参是该房**当前存活账**（= 已实到 + 延迟在途预约），所以差额是精确的 ——
-## 补完之后 `_alive_by_room` 恰好等于目标值，不受延迟出怪影响。
 func _expedition_surplus_deficit(room: DungeonRoom3D, alive: int) -> int:
-	if not expedition_surplus_enabled:
+	if not expedition_surplus_enabled or room == null or not get_runtime_map_id().begins_with("expedition"):
 		return 0
-	if not get_runtime_map_id().begins_with("expedition"):
-		return 0
-	if room == null or alive <= 0:
-		return 0
-	# 「只认盒子」的关卡**不做编成外补齐**（2026-10-29）。
-	#
-	# 补齐的本意是「设计源只写了大致规模时，按比例多塞几只让房间别太空」。
-	# 但 `spawn_boxes_only` 层恰恰相反：那一层的编成是**逐房手作的精确敌群**
-	# （远征03 照《挺进地牢》第一层摆的族群搭配），按比例加怪会：
-	#   ① 打破精确编成 —— 每房多出 30% 的怪，难度曲线失控；
-	#   ② 补出来的是 `MonsterInjector` 的原生怪（melee_chaser 等），
-	#      于是「全 egt_* 的复刻房」里混进原生僵尸，复刻目标当场失效。
-	# 实测：hub_01 编成 7 只，被补齐成 9 只（多出 2 只 melee_chaser）。
-	#
-	# 判据用 `spawn_boxes_only` 而不是关卡 ID —— 与其余字段一致：
-	# 任何关卡写这一层都同样生效，不写就一个字节都不变。
-	if room.spawn_boxes_only:
-		return 0
-	if str(room.room_type) in EXPEDITION_SURPLUS_EXCLUDED_ROOM_TYPES:
-		return 0
-	var target := alive + clampi(
-		int(round(float(alive) * EXPEDITION_SURPLUS_RATIO)),
-		EXPEDITION_SURPLUS_MIN,
-		EXPEDITION_SURPLUS_MAX
-	)
-	if EXPEDITION_ROOM_ENEMY_TOTALS.has(room.room_id):
-		target = int(EXPEDITION_ROOM_ENEMY_TOTALS[room.room_id])
-	return maxi(0, target - alive)
+	return SURPLUS_POLICY.deficit(room.room_id, str(room.room_type), room.spawn_boxes_only, alive)
 
 
 ## 把差额补进**当前这一波**（additive=true，不新增波次）。
@@ -8455,7 +8386,7 @@ func _room_has_pending_combat(room: DungeonRoom3D) -> bool:
 		return true
 	if not (_room_wave_queues.get(room.room_id, []) as Array).is_empty():
 		return true
-	return _wave_spawn_pending.has(room.room_id)
+	return (get_pending_wave_token(room.room_id) >= 0)
 
 
 func _can_advance_room_wave(room_id: String) -> bool:
@@ -8474,17 +8405,14 @@ func _schedule_room_wave_intermission(room_id: String) -> void:
 	if not _can_advance_room_wave(room_id):
 		return
 	var queue := _room_wave_queues.get(room_id, []) as Array
-	if queue.is_empty() or _wave_spawn_pending.has(room_id):
+	if queue.is_empty() or (get_pending_wave_token(room_id) >= 0):
 		return
-	var token := int(_room_wave_intermission_tokens.get(room_id, 0)) + 1
-	_room_wave_intermission_tokens[room_id] = token
-	_wave_spawn_pending[room_id] = token
+	var intermission := _room_wave_time_remaining(room_id)
+	var token := _wave_schedule.begin(room_id, intermission, Time.get_ticks_msec())
+	if token < 0:
+		return
 	var wave_number := int(_room_wave_numbers.get(room_id, 1))
 	var total := int(_room_wave_totals.get(room_id, 1))
-	var intermission := maxf(0.0, float(_room_wave_remaining.get(room_id,
-		_room_intermission_seconds.get(room_id, ROOM_WAVE_INTERMISSION_SECONDS))))
-	_room_wave_remaining.erase(room_id)
-	_room_wave_deadlines[room_id] = Time.get_ticks_msec() + int(intermission * 1000.0)
 	status_label.text = "波次 %d/%d 已清空 · %.0f秒后生成下一整波" % [wave_number, total, intermission]
 	_update_wave_hud(room_id, "间歇中 · %.0f秒后下一波" % intermission)
 	get_tree().create_timer(intermission, false).timeout.connect(
@@ -8492,28 +8420,21 @@ func _schedule_room_wave_intermission(room_id: String) -> void:
 	)
 
 
+func get_pending_wave_token(room_id: String) -> int:
+	return _wave_schedule.token(room_id)
+
+
 func _room_wave_time_remaining(room_id: String) -> float:
-	if _room_wave_deadlines.has(room_id):
-		return maxf(0.0, float(int(_room_wave_deadlines[room_id]) - Time.get_ticks_msec()) / 1000.0)
 	var room := _room_by_id.get(room_id) as DungeonRoom3D
-	return float(_room_wave_remaining.get(room_id, (room.encounter.get("intermission_sec", ROOM_WAVE_INTERMISSION_SECONDS) if room != null else ROOM_WAVE_INTERMISSION_SECONDS)))
+	var seconds := float(room.encounter.get("intermission_sec", ROOM_WAVE_INTERMISSION_SECONDS)) if room != null else ROOM_WAVE_INTERMISSION_SECONDS
+	return _wave_schedule.remaining(room_id, seconds, Time.get_ticks_msec())
 
 
 func _cancel_room_wave_intermission(room_id: String) -> void:
-	if room_id.is_empty():
-		return
-	if _room_wave_deadlines.has(room_id):
-		_room_wave_remaining[room_id] = _room_wave_time_remaining(room_id)
-		_room_wave_deadlines.erase(room_id)
-	_room_wave_intermission_tokens[room_id] = int(_room_wave_intermission_tokens.get(room_id, 0)) + 1
-	_wave_spawn_pending.erase(room_id)
+	_wave_schedule.pause(room_id, Time.get_ticks_msec())
 
 
 func _on_room_wave_intermission_timeout(room_id: String, token: int) -> void:
-	if int(_room_wave_intermission_tokens.get(room_id, 0)) != token:
-		return
-	if int(_wave_spawn_pending.get(room_id, -1)) != token:
-		return
 	_spawn_next_room_wave(room_id, token)
 
 
@@ -8527,8 +8448,8 @@ func _update_wave_hud(room_id: String, suffix := "") -> void:
 		var room := _room_by_id.get(room_id) as DungeonRoom3D
 		if room != null and room.cleared:
 			suffix = "房间肃清"
-		elif _wave_spawn_pending.has(room_id):
-			suffix = "间歇中 · 2秒后下一波"
+		elif (get_pending_wave_token(room_id) >= 0):
+			suffix = "间歇中 · %.0f秒后下一波" % ceilf(_room_wave_time_remaining(room_id))
 	var current := int(_room_wave_numbers.get(room_id, 0))
 	var total := int(_room_wave_totals.get(room_id, 0))
 	if current <= 0 or total <= 0:
@@ -8540,10 +8461,8 @@ func _update_wave_hud(room_id: String, suffix := "") -> void:
 
 
 func _spawn_next_room_wave(room_id: String, token := -1) -> void:
-	if token < 0 or int(_wave_spawn_pending.get(room_id, -1)) != token:
+	if not _wave_schedule.consume(room_id, token):
 		return
-	_cancel_room_wave_intermission(room_id)
-	_room_wave_remaining.erase(room_id)
 	if not _can_advance_room_wave(room_id) or not _room_wave_queues.has(room_id):
 		return
 	var queue := _room_wave_queues[room_id] as Array
@@ -13703,7 +13622,6 @@ func _restore_room_runtime_state(room_id: String) -> void:
 		return
 	_cancel_room_wave_intermission(room_id)
 	var state := _segment_runtime_state[room_id] as Dictionary
-	_room_intermission_seconds[room_id] = float(room.encounter.get("intermission_sec", ROOM_WAVE_INTERMISSION_SECONDS))
 	if bool(state.get("boss_defeated", false)):
 		# 只回灌事实，不重发首领死亡信号和首领箱。
 		_boss_defeated_rooms[room_id] = true
@@ -13751,7 +13669,7 @@ func _restore_room_runtime_state(room_id: String) -> void:
 		_alive_by_room[room_id] = maxi(0, int(state.get("alive_count", _alive_by_room.get(room_id, 0))))
 		_room_wave_queues[room_id] = _flow_unpack(state.get("wave_queue", []))
 		if state.has("wave_intermission_remaining_sec"):
-			_room_wave_remaining[room_id] = float(state["wave_intermission_remaining_sec"])
+			_wave_schedule.restore(room_id, float(state["wave_intermission_remaining_sec"]))
 		if state.has("pending_delayed_spawns") and (_pending_delayed_spawns.get(room_id, []) as Array).is_empty():
 			for request: Dictionary in state["pending_delayed_spawns"]:
 				_queue_delayed_spawn(room, _flow_unpack(request["config"]), _flow_unpack(request["position"]), float(request["remaining_sec"]))
@@ -14035,7 +13953,9 @@ func _on_insurance_item_move_requested(
 					)
 				)
 		"weapon_0", "weapon_1", "backpack":
-			var staging_slot := _find_empty_inventory_slot()
+			var placement := _inventory.find_valid_placement(item)
+			var staging_slot := int(placement.get("slot", -1))
+			item["grid_rotation"] = int(placement.get("grid_rotation", 0))
 			if staging_slot >= 0 and _inventory.put_item_in_empty_slot(staging_slot, item, count):
 				moved = (
 					_equip_weapon_from_inventory(staging_slot, item, int(target_kind.trim_prefix("weapon_")))
@@ -14043,7 +13963,9 @@ func _on_insurance_item_move_requested(
 					else _equip_backpack_from_inventory(staging_slot, item)
 				)
 		_ when target_kind.begins_with("attachment_"):
-			var staging_slot := _find_empty_inventory_slot()
+			var placement := _inventory.find_valid_placement(item)
+			var staging_slot := int(placement.get("slot", -1))
+			item["grid_rotation"] = int(placement.get("grid_rotation", 0))
 			var parts := target_kind.split("_")
 			if staging_slot >= 0 and parts.size() >= 3 and _inventory.put_item_in_empty_slot(staging_slot, item, count):
 				moved = _install_attachment_from_inventory(
@@ -14207,25 +14129,21 @@ func _equip_backpack_from_inventory(slot_index: int, item: Dictionary) -> bool:
 	if str(item.get("type", "")) != "equipment" or str(item.get("subtype", "")) != "backpack":
 		status_label.text = "只能把背包装备拖入背包栏"
 		return false
+	var source := _inventory.get_slot(slot_index)
+	if int(source.get("count", 0)) != 1 or str(source.item.get("id", "")) != str(item.get("id", "")):
+		return false
 	var target_capacity := BASE_INVENTORY_CAPACITY + int(item.get("extra_slots", 0))
 	var old_item := get_equipped_backpack_item()
-	var predicted_used := _inventory.get_used_slots() - 1 + (0 if old_item.is_empty() else 1)
-	if predicted_used > target_capacity and not _can_spawn_overflow_in_current_room():
-		status_label.text = "更换背包失败：当前房间无法生成溢出物"
-		return false
-	if not _inventory.remove_from_slot(slot_index, 1):
+	var plan := _inventory.plan_backpack_change(target_capacity, slot_index, old_item)
+	if plan.is_empty() or (not plan.overflow.is_empty() and not _can_spawn_overflow_in_current_room()):
+		status_label.text = "更换背包失败：当前房间无法安置物品"
 		return false
 	var equip_result := player.call("equip_backpack_item", item) as Dictionary
 	if not bool(equip_result.get("success", false)):
-		_inventory.put_item_in_empty_slot(slot_index, item, 1)
 		status_label.text = str(equip_result.get("reason", "背包装备失败"))
 		return false
-	if not old_item.is_empty() and not _inventory.put_item_in_empty_slot(slot_index, old_item, 1):
-		player.call("equip_backpack_item", old_item)
-		_inventory.put_item_in_empty_slot(slot_index, item, 1)
-		status_label.text = "更换背包失败：旧背包无法返回来源格，已回滚"
-		return false
-	var overflow := _inventory.resize_capacity_collect_overflow(target_capacity)
+	var overflow: Array[Dictionary] = plan.overflow
+	_inventory.commit_backpack_change(plan)
 	_drop_backpack_capacity_overflow(overflow)
 	_emit_backpack_equipment_changed()
 	status_label.text = "已装备%s · 背包容量%d格%s" % [
@@ -14241,27 +14159,24 @@ func _on_equipped_backpack_to_inventory_requested(target_slot_index: int) -> voi
 	if target_slot_index < 0 or target_slot_index >= BASE_INVENTORY_CAPACITY:
 		status_label.text = "卸下背包时请选择基础%d格内的空格" % BASE_INVENTORY_CAPACITY
 		return
-	if not _inventory.get_slot(target_slot_index).is_empty():
-		status_label.text = "卸下背包失败：目标格已有物品"
+	var current := get_equipped_backpack_item()
+	if current.is_empty() or not _inventory.can_place_item_at(current, target_slot_index, int(current.get("grid_rotation", 0))):
+		status_label.text = "卸下背包失败：目标区域不足"
 		return
-	var predicted_used := _inventory.get_used_slots() + 1
-	if predicted_used > BASE_INVENTORY_CAPACITY and not _can_spawn_overflow_in_current_room():
-		status_label.text = "卸下背包失败：当前房间无法生成溢出物"
+	var plan := _inventory.plan_backpack_change(BASE_INVENTORY_CAPACITY, -1, current, target_slot_index)
+	if plan.is_empty() or (not plan.overflow.is_empty() and not _can_spawn_overflow_in_current_room()):
+		status_label.text = "卸下背包失败：基础格或落地空间不足"
 		return
 	var result := player.call("unequip_backpack_item") as Dictionary
 	if not bool(result.get("success", false)):
 		status_label.text = str(result.get("reason", "卸下背包失败"))
 		return
-	var old_item := result.get("old_item", {}) as Dictionary
-	if not _inventory.put_item_in_empty_slot(target_slot_index, old_item, 1):
-		player.call("equip_backpack_item", old_item)
-		status_label.text = "卸下背包失败：目标格写入失败，已回滚"
-		return
-	var overflow := _inventory.resize_capacity_collect_overflow(BASE_INVENTORY_CAPACITY)
+	var overflow: Array[Dictionary] = plan.overflow
+	_inventory.commit_backpack_change(plan)
 	_drop_backpack_capacity_overflow(overflow)
 	_emit_backpack_equipment_changed()
 	status_label.text = "已卸下%s%s" % [
-		old_item.get("name", "背包"),
+		current.get("name", "背包"),
 		" · %d格物品已落地" % overflow.size() if not overflow.is_empty() else "",
 	]
 
@@ -14272,8 +14187,8 @@ func _on_equipped_backpack_drop_requested() -> void:
 	var current := get_equipped_backpack_item()
 	if current.is_empty():
 		return
-	var predicted_overflow := maxi(0, _inventory.get_used_slots() - BASE_INVENTORY_CAPACITY)
-	if predicted_overflow > 0 and not _can_spawn_overflow_in_current_room():
+	var plan := _inventory.plan_backpack_change(BASE_INVENTORY_CAPACITY, -1, {})
+	if not _can_spawn_overflow_in_current_room():
 		status_label.text = "丢弃背包失败：当前房间无法生成溢出物"
 		return
 	var result := player.call("unequip_backpack_item") as Dictionary
@@ -14284,7 +14199,8 @@ func _on_equipped_backpack_drop_requested() -> void:
 		player.call("equip_backpack_item", old_item)
 		status_label.text = "丢弃背包失败：已恢复装备"
 		return
-	var overflow := _inventory.resize_capacity_collect_overflow(BASE_INVENTORY_CAPACITY)
+	var overflow: Array[Dictionary] = plan.overflow
+	_inventory.commit_backpack_change(plan)
 	_drop_backpack_capacity_overflow(overflow)
 	_emit_backpack_equipment_changed()
 	status_label.text = "已丢弃%s · 容量恢复%d格%s" % [
@@ -15626,7 +15542,7 @@ func _finish_run(success: bool) -> void:
 		VfxPool.clear_active()
 	if _encounter_event_director != null:
 		_encounter_event_director.cancel_all("run_finished")
-	for room_id in _wave_spawn_pending.keys():
+	for room_id in _wave_schedule.pending_ids():
 		_cancel_room_wave_intermission(str(room_id))
 	var inventory_before := _inventory.get_slots_snapshot()
 	var insurance_before := _insurance.get_slots_snapshot()

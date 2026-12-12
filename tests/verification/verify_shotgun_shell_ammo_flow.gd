@@ -49,6 +49,8 @@ func _make_weapon(assembly_id: String) -> WeaponModel3D:
 	add_child(weapon)
 	_weapons.append(weapon)
 	var tree := BlueprintRegistry.build_weapon_tree(assembly_id, "mod_bullet_standard")
+	if tree != null:
+		weapon.add_child(tree)
 	if tree == null or not weapon.configure_from_tree(tree):
 		_failures.append("%s：装配树构建或配置失败" % assembly_id)
 		return null

@@ -1,0 +1,2 @@
+# Explicit negative control, followed by persisted-state assertions.
+^ERROR: \[BaseManager\] Refusing stale save: memory revision 0 < disk revision \d+ \(stale_should_not_overwrite\)$

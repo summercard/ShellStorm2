@@ -5,29 +5,38 @@ const SCENE: PackedScene = preload("res://scenes/ExpeditionLevel01_3D.tscn")
 const SEED_VALUE := 77001199
 const BOX_ROOMS := ["room_01", "room_02", "room_05", "room_07", "room_08", "boss"]
 const EXPECTED_BONUS := {
-	"room_01": [0, 0, 0, 0], "room_02": [0, 0, 0, 0],
+	"room_01": [0, 0, 0, 0, 0], "room_02": [0, 0, 0, 0],
 	"room_05": [1, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0], "room_07": [0, 0, 0, 0, 0, 0, 0],
-	"room_08": [0, 0], "boss": [0, 0, 0, 0],
+	"room_08": [0, 0], "boss": [0],
 }
 const EXPECTED_MULTIPLIER := {
-	"room_01": [1, 1, 1, 1], "room_02": [1, 1, 1, 1],
+	"room_01": [1, 1, 1, 1, 1], "room_02": [1, 1, 1, 1],
 	"room_05": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "room_07": [1, 1, 1, 1, 1, 1, 1],
-	"room_08": [1, 1], "boss": [1, 1, 1, 1],
+	"room_08": [1, 1], "boss": [1],
 }
 const WAVE_BOUNDS := {
-	"room_01": [[8, 8]], "room_02": [[9, 10]],
+	"room_01": [[11, 11]], "room_02": [[9, 10]],
 	"room_05": [[39, 39]], "room_07": [[20, 20]],
-	"room_08": [[25, 25]], "boss": [[4, 4], [5, 5], [1, 2]],
+	"room_08": [[25, 25]], "boss": [[1, 1]],
 }
 # 历史证据：跨高度整体AABB误封平台时的旧测量，不要求修复后继续偏移。
 const LEGACY_DRIFT_EVIDENCE := {"room_08": {4: 20.0}, "boss": {0: 11.07, 3: 4.81}}
 # 仅08#4保留已登记20m例外；Boss#1允许现有生产就近足量策略在一格内落地。
-const PINNED_DRIFT := {}
+# 保留手调原点和吸附后的砖心两套独立预期。吸附后禁止因容量再次移动。
+const SNAP_PAIRS := {
+	"room_05": [
+		[Vector2(7.5, 17.5), Vector2(7.5, 22.5)], [Vector2(-7.5, 17.5), Vector2(-7.5, 22.5)],
+		[Vector2(7.5, -17.5), Vector2(7.5, -22.5)], [Vector2(-7.5, -17.5), Vector2(-7.5, -22.5)],
+	],
+	"room_08": [
+		[Vector2(5, 7.5), Vector2(5, 12.5)], [Vector2(-10, -7.5), Vector2(-15, -7.5)],
+	],
+}
 const BOSS_LOCAL_SHIFT_LIMIT_M := 5.0
 const TRIGGER_EXPECTED := {
-	"room_03": {"shape": "door_entries", "cap": 8, "waves": [
+	"room_03": {"shape": "box", "cap": 12, "waves": [
 		{"ranged_caster": 1, "melee_chaser": 4}, {"fat_zombie03": 1, "ranged_caster": 2, "melee_chaser": 4},
-		{"fat_zombie03_strong": 1, "fat_zombie03": 2, "ranged_caster": 2, "melee_chaser": 4}, {"fat_zombie03": 2, "ranged_caster": 2, "melee_chaser": 4}]},
+		{"fat_zombie03_strong": 1, "fat_zombie03": 2, "ranged_caster": 2, "melee_chaser": 4}, {"fat_zombie03": 3, "ranged_caster": 3, "melee_chaser": 6}]},
 	"room_04": {"shape": "door_entries", "cap": 6, "waves": [
 		{"ranged_caster": 2, "melee_chaser": 4}, {"ranged_caster": 2, "melee_chaser": 4},
 		{"fat_zombie03_strong": 1, "fat_zombie03": 2, "ranged_caster": 2, "melee_chaser": 4}, {"ranged_caster": 2, "melee_chaser": 4}]},
@@ -327,7 +336,7 @@ func _verify_preplaced_no_kills() -> void:
 			enemy.free()
 		await get_tree().create_timer(2.1).timeout
 		_check(room.cleared and int(tower._alive_by_room.get(key, -1)) == 0, "%s整群清完正式清房" % key)
-		_check((tower._enemy_nodes_by_room.get(key, []) as Array).is_empty() and (tower._room_wave_queues.get(key, []) as Array).is_empty() and not tower._wave_spawn_pending.has(key), "%s清完不出现第二波实体或波次预约" % key)
+		_check((tower._enemy_nodes_by_room.get(key, []) as Array).is_empty() and (tower._room_wave_queues.get(key, []) as Array).is_empty() and not (tower.get_pending_wave_token(key) >= 0), "%s清完不出现第二波实体或波次预约" % key)
 		_check(tower._reserved_spawn_count(key) == 0 and (tower._pending_delayed_spawns.get(key, []) as Array).is_empty() and int(tower._room_wave_totals.get(key, 0)) == 1, "%s清完仍无延迟或预约且只有一波" % key)
 		print("SPAWN_RAMP_PREPLACED_CLEAR room=%s cleared=%s second_wave=false checks=%d" % [key, room.cleared, checks])
 
@@ -372,7 +381,8 @@ func _verify_multiplier_field() -> void:
 			var resolved := tower._box_placement_at(room.spawn_placements, i)
 			_check(int(raw.get("count_multiplier", 1)) == expected[i], "%s#%d数据倍率漂移" % [key, i])
 			_check(int(resolved.get("box_count_multiplier", -1)) == expected[i], "%s#%d生产倍率映射断裂" % [key, i])
-			_check(_box_has_grunt(_expected_box(raw)), "%s#%d无倍率承载条目" % [key, i])
+			if key != "boss" or expected[i] != 1:
+				_check(_box_has_grunt(_expected_box(raw)), "%s#%d无倍率承载条目" % [key, i])
 
 func _box_has_grunt(box: Dictionary) -> bool:
 	for spawn: Dictionary in box.get("spawns", []):
@@ -437,7 +447,7 @@ func _verify_strong_squad_overrides() -> void:
 	for entry in entries:
 		var kind := str(entry.get("enemy_type", entry.get("type", "")))
 		actual[kind] = int(actual.get(kind, 0)) + 1
-	_check(actual == {"boss": 1, "melee_chaser_strong": 1, "ranged_caster_strong": 1, "summoner": 1}, "Boss显式编成必须保持：%s" % actual)
+	_check(actual == {"boss": 1}, "Boss显式编成必须保持：%s" % actual)
 	print("SPAWN_RAMP_STRONG_SQUAD ordinary_explicit=0 boss=" + str(actual))
 
 # E/F：旧快照只作历史说明；修复后的契约按真实需求、足量、承重和有限授权域验收。
@@ -454,7 +464,13 @@ func _verify_drift() -> void:
 			var recess := int(box.get("wall_recess_tiles", SpawnBoxCatalog.DEFAULT_WALL_RECESS_TILES))
 			var required := int(_design_bounds(box, int(raw.get("count_bonus", 0)), int(raw.get("count_multiplier", 1)))["hi"])
 			var resolved := room.resolve_spawn_box_center_local(center, p["box_size"], required, p["box_rotation"], spacing, recess)
-			var drift := center.distance_to(resolved)
+			var snapped := room.snap_box_center_to_tile(center, recess)
+			var pairs: Array = SNAP_PAIRS.get(key, [])
+			if i < pairs.size():
+				_check(center.is_equal_approx(pairs[i][0]) and snapped.is_equal_approx(pairs[i][1]), "%s#%d手调坐标或吸附砖心漂移" % [key, i])
+			else:
+				_check(center.is_equal_approx(snapped), "%s#%d意外吸附" % [key, i])
+			var drift := snapped.distance_to(resolved)
 			_check(resolved.is_finite(), "%s#%d落地盒心非有限" % [key, i])
 			if drift > 0.001:
 				if not drifted.has(key):
@@ -474,8 +490,6 @@ func _verify_drift() -> void:
 				else:
 					_check(drift <= 0.001, "boss#%d修复后必须保持原盒心，实测%.3fm" % [i, drift])
 				_verify_boss_supported_domain(room, p, resolved, points, i)
-			elif PINNED_DRIFT.has(key) and (PINNED_DRIFT[key] as Dictionary).has(i):
-				_check(absf(drift - float(PINNED_DRIFT[key][i])) <= 0.01, "%s#%d已登记漂移变化：%.3fm" % [key, i, drift])
 			else:
 				_check(drift <= 0.001, "%s#%d未授权新增漂移%.3fm" % [key, i, drift])
 			print("SPAWN_RAMP_CAPACITY room=%s box=%d required=%d finite=%d declared=%s landed=%s drift=%.3f" % [key, i, required, finite, center, resolved, drift])
@@ -519,7 +533,7 @@ func _verify_boss_supported_domain(room: DungeonRoom3D, p: Dictionary, resolved:
 	var angle := deg_to_rad(float(p["box_rotation"]))
 	var radius := room._spawn_clearance()
 	var pool := room._box_sample_points(resolved, half, cos(angle), sin(angle), radius)
-	_check(not room._spawn_support_triangles.is_empty(), "boss#%d缺实际承重三角形，禁止仅按平面包围盒放行" % index)
+	_check(room._narrative_floor_supported(room.to_global(Vector3(resolved.x, 0.0, resolved.y))), "boss#%d盒心及四角无物理承重" % index)
 	_check(not pool.is_empty(), "boss#%d落地盒域无合法候选" % index)
 	for candidate: Vector3 in pool:
 		_verify_boss_supported_point(room, candidate, resolved, half, angle, radius, index)
@@ -533,8 +547,18 @@ func _verify_boss_supported_point(room: DungeonRoom3D, local: Vector3, resolved:
 	var offset := room._box_local_point(local, resolved, cos(angle), sin(angle))
 	_check(absf(offset.x) <= half.x + 0.001 and absf(offset.y) <= half.y + 0.001, "boss#%d候选/容量点越出resolved授权盒域" % index)
 	_check(room._spawn_floor_contains(local, radius) and room._spawn_obstacle_free(local), "boss#%d候选几何/障碍判定非法" % index)
-	_check(room._spawn_surface_contains(local, radius), "boss#%d完整敌人足迹缺同标高承重" % index)
+	if room._spawn_support_triangles.is_empty():
+		var footprint := Rect2(Vector2(local.x - radius, local.z - radius), Vector2.ONE * radius * 2.0)
+		_check(room._tile_footprint_covered(footprint), "boss#%d地砖未覆盖完整足迹" % index)
+	else:
+		_check(room._spawn_surface_contains(local, radius), "boss#%d完整敌人足迹缺同标高承重" % index)
+	# 组合地板没有三角缓存时仍逐点核验物理碰撞，中心、四角和四边均需承重。
 	_check(room._narrative_floor_supported(room.to_global(local)), "boss#%d物理射线未找到同层真实支撑" % index)
+	for axis in [Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
+		var at: Vector3 = room.to_global(local + axis * radius)
+		var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.35, at + Vector3.DOWN * 0.35, 1)
+		var hit := room.get_world_3d().direct_space_state.intersect_ray(ray)
+		_check(not hit.is_empty() and hit.normal.y >= 0.7 and absf(hit.position.y - at.y) <= 0.15, "boss#%d足迹边缘缺少支撑" % index)
 
 func _verify_box_domain(room: DungeonRoom3D, raw: Dictionary, entries: Array[Dictionary], required: int) -> void:
 	var p := tower._box_placement_at([raw], 0)
@@ -782,7 +806,23 @@ func _verify_legacy_trigger_compatibility() -> void:
 	_check(amount == 7, "旧编成解析丢怪")
 	print("SPAWN_RAMP_LEGACY_COMPAT_DONE")
 
-func _verify_trigger_shape(key: String, room: DungeonRoom3D, trigger: Dictionary, expected: Dictionary) -> void:
+func _verify_trigger_shape(key: String, room: DungeonRoom3D, raw: Variant, expected: Dictionary) -> void:
+	if raw is Array:
+		var ports := {}
+		for box in raw:
+			var port_id := str(box.get("origin_port_id", ""))
+			var center := room._placement_vec2(box.get("center_m", []))
+			var size := room._placement_vec2(box.get("size_m", []))
+			_check(box.get("shape") == "box" and size.x > 0 and size.y > 0, key + " 触发盒几何异常")
+			var hit := tower._encounter_trigger_hit(room, room.to_global(Vector3(center.x, 0.5, center.y)))
+			_check(hit.hit and hit.origin_port_id == port_id, key + " 触发盒入口映射错误 " + port_id)
+			ports[port_id] = true
+		_check(raw.size() == 2 and ports.has("A") and ports.has("B"), key + " 手调双入口不完整")
+		return
+	if not raw is Dictionary:
+		_check(false, key + " 无效触发配置")
+		return
+	var trigger: Dictionary = raw
 	var shape := str(trigger.get("shape", "circle"))
 	_check(shape == expected["shape"], "%s触发形状漂移" % key)
 	_check(trigger.get("port_ids", []) == ["A", "B"], "%s必须按运行时A/B门位触发" % key)

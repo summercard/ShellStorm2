@@ -10,6 +10,8 @@ var _fire: LampFirePatch3D
 
 func _ready() -> void:
 	super._ready()
+	if DisplayServer.get_name() == "headless":
+		return
 	# Only the glowing shade receives this local material override; brass stays intact.
 	for node in _visual.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D

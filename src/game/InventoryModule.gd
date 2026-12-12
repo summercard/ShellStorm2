@@ -84,6 +84,42 @@ func resize_capacity_collect_overflow(cap: int) -> Array[Dictionary]:
 	capacity_changed.emit(get_used_slots(), _capacity)
 	return overflow
 
+## 换包先在独立棋盘试排，旧包优先保留。指定卸包落点不可用时不改变原背包。
+func plan_backpack_change(cap: int, source: int, returned: Dictionary, target := -1) -> Dictionary:
+	var next := InventoryModule.new(cap)
+	var overflow: Array[Dictionary] = []
+	if not returned.is_empty():
+		var rotation := int(returned.get("grid_rotation", 0))
+		var anchor := target if target >= 0 else source
+		if target < 0 and not next.can_place_item_at(returned, anchor, rotation):
+			var placement := next._find_placement_for_entry(returned, rotation)
+			anchor = int(placement.get("slot", -1))
+			rotation = int(placement.get("grid_rotation", 0))
+		if not next._write_entry_at(anchor, returned, 1, rotation):
+			return {}
+	for entry in get_occupied_slots():
+		var index := int(entry.slot)
+		if index == source:
+			continue
+		var rotation := int(entry.get("grid_rotation", 0))
+		if cap >= _capacity and next._write_entry_at(index, entry.item, entry.count, rotation):
+			continue
+		var place := next._find_placement_for_entry(entry.item, rotation)
+		if place.is_empty():
+			overflow.append(entry)
+		else:
+			next._write_entry_at(place.slot, entry.item, entry.count, place.grid_rotation)
+	return {"board": next, "overflow": overflow}
+
+
+func commit_backpack_change(plan: Dictionary) -> void:
+	var next := plan.board as InventoryModule
+	_capacity = next._capacity
+	_slots = next._slots
+	inventory_changed.emit()
+	capacity_changed.emit(get_used_slots(), _capacity)
+
+
 ## 获取容量
 func get_capacity() -> int:
 	return _capacity

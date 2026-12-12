@@ -56,6 +56,8 @@ func _ready() -> void:
 	for root in roots:
 		_collect_glbs(root, glbs)
 	if not local_only:
+		for tile in PBR_TILES:
+			_expect(glbs.has(tile), "缺少通用棋盘地砖: " + tile, failures)
 		_expect(glbs.size() >= MINIMUM_GLB_COUNT, "场景/设施GLB数量异常: %d" % glbs.size(), failures)
 	var expected_f97 := F97_WALL_DAMAGE_FILES if walls_only else F97_ARMOR_FILES
 	if not local_only:
@@ -78,7 +80,10 @@ func _ready() -> void:
 			continue
 		var instance := packed.instantiate()
 		var asset_failures: Array[String] = []
-		material_count += _validate_materials(instance, path, asset_failures)
+		var checked := _validate_materials(instance, path, asset_failures)
+		if PBR_TILES.has(path):
+			_expect(checked > 0, "地砖缺少 PBR 材质: " + path, asset_failures)
+		material_count += checked
 		if path.get_base_dir() == F97_ARMOR_ROOT:
 			if F97_ARMOR_FILES.has(path.get_file()):
 				_validate_f97_armor_materials(instance, path, asset_failures)
@@ -133,6 +138,24 @@ func _validate_runtime_palette(failures: Array[String]) -> void:
 
 ## 每个组件 GLB 必须留下 .glb.import，且该文件本身要能进版本控制，
 ## 否则换机器后色盘后处理会静默失效，模型退化成未绑定贴图。
+# 远征通用棋盘砖 v007 共享一套三通道 PBR 贴图。
+const FLOOR_ROOT := "res://assets/art/environments/tower_zones/battle/components/common_components/floor_tile_5m/"
+const PBR_TILES := [
+	FLOOR_ROOT + "floor_tile_r01_c01_visual_top3d.glb",
+	FLOOR_ROOT + "floor_tile_r01_c02_visual_top3d.glb",
+]
+
+
+func _validate_floor_material(material: BaseMaterial3D, asset_path: String, failures: Array[String]) -> void:
+	var prefix := FLOOR_ROOT + "textures/tex_env_battle_floor_tile_5m_r01_"
+	var albedo := material.albedo_texture
+	var normal := material.normal_texture
+	var orm: Texture2D = material.get("orm_texture" if material is ORMMaterial3D else "roughness_texture")
+	_expect(albedo != null and albedo.resource_path == prefix + "albedo.png", "地砖颜色贴图不符: " + asset_path, failures)
+	_expect(material.normal_enabled and normal != null and normal.resource_path == prefix + "normal.png", "地砖法线不符: " + asset_path, failures)
+	_expect(orm != null and orm.resource_path == prefix + "orm.png", "地砖 ORM 不符: " + asset_path, failures)
+
+
 func _validate_glb_import_contract(glb_path: String, failures: Array[String]) -> void:
 	var import_path := glb_path + ".import"
 	if not FileAccess.file_exists(import_path):
@@ -141,6 +164,9 @@ func _validate_glb_import_contract(glb_path: String, failures: Array[String]) ->
 	var params := _read_import_params(import_path)
 	if params.is_empty():
 		failures.append("GLB 导入契约无法解析: %s" % import_path)
+		return
+	if PBR_TILES.has(glb_path):
+		_expect(str(params.get("import_script/path", "")).is_empty(), "地砖不应被色盘覆盖: " + glb_path, failures)
 		return
 	if not ALLOWED_PALETTE_POST_IMPORT_SCRIPTS.has(str(params.get("import_script/path", ""))):
 		failures.append("GLB 未绑定公共色盘后处理: %s" % import_path)
@@ -186,6 +212,9 @@ func _validate_materials(root: Node, asset_path: String, failures: Array[String]
 				if material == null:
 					continue
 				count += 1
+				if PBR_TILES.has(asset_path):
+					_validate_floor_material(material, asset_path, failures)
+					continue
 				_expect(material.albedo_texture != null, "材质缺少公共色盘: %s" % asset_path, failures)
 				if material.albedo_texture != null:
 					_expect(material.albedo_texture.resource_path == SHARED_PALETTE_PATH, "材质仍指向模型私有贴图: %s -> %s" % [asset_path, material.albedo_texture.resource_path], failures)

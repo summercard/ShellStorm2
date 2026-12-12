@@ -110,22 +110,16 @@ func _ready() -> void:
 func _verify_inventory_and_insurance(dungeon: Dungeon3D, failures: Array[String]) -> void:
 	var inventory := dungeon.get_inventory_module()
 	var insurance := dungeon.get_insurance_module()
-	if inventory.get_capacity() != 12 or insurance.get_max_slots() != 2:
-		failures.append("12-slot inventory / 2-slot insurance contract missing")
-	var all_items := ItemRegistry.get_instance().get_all_items()
-	var added_ids: Dictionary = {}
-	for item in all_items:
-		var item_id := str(item.get("id", ""))
-		if item_id.is_empty() or added_ids.has(item_id):
-			continue
-		var single := item.duplicate(true)
-		single["stack_max"] = 1
-		if inventory.add_item(single, 1) > 0:
-			added_ids[item_id] = true
-		if inventory.get_used_slots() == 12:
+	if inventory.get_capacity() != InventoryModule.DEFAULT_CAPACITY or insurance.get_max_slots() != InsuranceModule.DEFAULT_INSURANCE_SLOTS:
+		failures.append("Default inventory or insurance capacity mismatch")
+	inventory.clear_all()
+	for i in inventory.get_capacity():
+		var item := {"id": "parity_single_%d" % i, "name": "单格", "stack_max": 1}
+		if inventory.add_item(item, 1) != 1:
+			failures.append("Single-cell inventory fill failed at %d" % i)
 			break
-	if inventory.get_used_slots() != 12:
-		failures.append("Inventory could not fill all 12 slots")
+	if inventory.get_used_area() != inventory.get_capacity():
+		failures.append("Inventory did not fill all cells")
 	var overflow := {"id": "parity_overflow", "name": "溢出测试", "stack_max": 1}
 	if inventory.add_item(overflow, 1) != 0:
 		failures.append("Full inventory accepted overflow loot")
@@ -270,8 +264,17 @@ func _verify_multi_wave_room(dungeon: Dungeon3D, generation: Dictionary, failure
 	if target_id.is_empty():
 		failures.append("Generated layout has no deep combat room for wave parity")
 		return
-	dungeon.force_enter_room_for_test(target_id)
+	var target_room := dungeon._room_by_id[target_id] as DungeonRoom3D
+	# 等旧房物理回调落完，再绑定目标房，避免旧区域回调把目标重新流送出场。
+	dungeon.player.global_position = target_room.global_position + Vector3.UP * 0.1
+	await get_tree().physics_frame
 	await get_tree().process_frame
+	dungeon.force_enter_room_for_test(target_id)
+	dungeon._update_room_streaming(target_id)
+	await get_tree().process_frame
+	if not target_room.is_streamed():
+		failures.append("Wave target inactive: %s current=%s at=%s target=%s" % [target_room.get_stream_state_name(), dungeon._current_room_id, dungeon.player.global_position, target_room.global_position])
+		return
 	var before := dungeon.get_runtime_snapshot()
 	if int((before.get("wave_totals", {}) as Dictionary).get(target_id, 1)) < 2:
 		failures.append("Medium/deep combat room did not split into multiple 3D waves")
@@ -292,7 +295,7 @@ func _verify_multi_wave_room(dungeon: Dungeon3D, generation: Dictionary, failure
 				enemy.take_damage(999999, false, Vector3.FORWARD)
 	var after := dungeon.get_runtime_snapshot()
 	if int((after.get("wave_numbers", {}) as Dictionary).get(target_id, 1)) < 2:
-		failures.append("Clearing a wave did not schedule the next 3D reinforcement wave")
+		failures.append("Wave stalled in %s alive=%s reserved=%s pending=%s actors=%s" % [target_id, dungeon._alive_by_room.get(target_id), dungeon._reserved_spawn_count(target_id), dungeon.get_pending_wave_token(target_id), dungeon._has_room_clear_actor(target_id)])
 
 
 func _verify_extraction_interruption(dungeon: Dungeon3D, failures: Array[String]) -> void:

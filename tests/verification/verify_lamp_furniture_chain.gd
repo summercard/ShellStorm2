@@ -28,7 +28,13 @@ func settle(frames := 3) -> void:
 func _ready() -> void:
 	out = OS.get_environment("LAMP_QA_DIR").replace("\\", "/")
 	print("USER_DATA ", OS.get_user_data_dir())
-	if out.is_empty() or not OS.get_user_data_dir().begins_with(out + "/userdata/"):
+	# 标准套件在 Autoload 前配置独立用户目录；也兼容专项工具的 userdata 目录。
+	var run_id := OS.get_environment("SHELLSTORM_VERIFICATION_USER_DIR_NAME")
+	var evidence := OS.get_environment("SHELLSTORM_VERIFICATION_OUTPUT")
+	if run_id.begins_with("ShellStorm2Verification_") and OS.get_user_data_dir().replace("\\", "/").ends_with("/" + run_id) and not evidence.is_empty():
+		out = evidence.path_join("lamp_furniture_chain")
+		DirAccess.make_dir_recursive_absolute(out)
+	elif out.is_empty() or not OS.get_user_data_dir().begins_with(out + "/userdata/"):
 		push_error("LAMP_CHECK isolate APPDATA before Autoload")
 		get_tree().quit(1)
 		return

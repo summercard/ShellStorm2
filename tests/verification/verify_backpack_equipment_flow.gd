@@ -39,7 +39,7 @@ func _ready() -> void:
 	_check(ui.equipment_backpack_slot != null, "角色装备栏没有独立背包槽", failures)
 	_check(str(ui.equipment_backpack_slot.get_meta("slot_kind", "")) == "backpack", "背包槽类型错误", failures)
 
-	# 左键装备8格包：物品离开普通格，容量扩为20，背部挂点实例化正式背包。
+	# 左键装备8格包：物品离开普通格，容量扩为48，背部挂点实例化正式背包。
 	var expedition := registry.get_item("equipment_backpack_8")
 	_check(inventory.add_item(expedition, 1) == 1, "无法放入8格背包", failures)
 	var expedition_slot := _find_item_slot(inventory, "equipment_backpack_8")
@@ -48,7 +48,7 @@ func _ready() -> void:
 	var equipped := dungeon.get_equipped_backpack_item()
 	var presentation := dungeon.get_backpack_equipment_snapshot()
 	_check(str(equipped.get("id", "")) == "equipment_backpack_8", "左键没有装备8格背包", failures)
-	_check(inventory.get_capacity() == 20 and ui._slots.size() == 20, "8格背包没有把12格扩为20格", failures)
+	_check(inventory.get_capacity() == 48 and ui._slots.size() == 48, "8格背包没有把40格扩为48格", failures)
 	_check(
 		str(presentation.get("socket_name", "")) == "BackpackSocket"
 		and bool(presentation.get("model_visible", false))
@@ -68,50 +68,42 @@ func _ready() -> void:
 		_has_item(extraction_preview, "equipment_backpack_8"),
 		"成功撤离结算没有包含已装备背包本体", failures
 	)
-	for slot_index in range(12, 20):
+	for slot_index in range(40, 48):
 		_check(bool(ui._slots[slot_index].get_meta("backpack_bonus_slot", false)), "扩展格%d没有特殊框标记" % slot_index, failures)
 	var base_style := ui._slots[0].get_theme_stylebox("normal") as StyleBoxFlat
-	var bonus_style := ui._slots[12].get_theme_stylebox("normal") as StyleBoxFlat
+	var bonus_style := ui._slots[40].get_theme_stylebox("normal") as StyleBoxFlat
 	_check(base_style != null and bonus_style != null and base_style.border_color != bonus_style.border_color, "扩展格没有使用不同颜色边框", failures)
 
-	# 填充18个互不堆叠物，再放入2格包。换装后总量20=装备1+包内14+落地5。
-	for index in range(18):
-		var filler := {
-			"id": "test_backpack_filler_%02d" % index,
-			"name": "测试物资%02d" % index,
-			"type": "material",
-			"rarity": "common",
-			"stack_max": 1,
-		}
-		_check(inventory.add_item(filler, 1) == 1, "无法填充测试物资%d" % index, failures)
+	# 先把小包放在起点，留够换回大包的连续区域，再填满其余格。
 	var light_pack := registry.get_item("equipment_backpack_2")
 	_check(inventory.add_item(light_pack, 1) == 1, "无法放入2格背包", failures)
 	var light_slot := _find_item_slot(inventory, "equipment_backpack_2")
+	var fillers := inventory.get_capacity() - inventory.get_used_area()
+	for index in fillers:
+		var filler := {"id": "test_backpack_filler_%02d" % index, "name": "测试物资", "type": "material", "stack_max": 1}
+		_check(inventory.add_item(filler, 1) == 1, "无法填充测试物资%d" % index, failures)
 	var ground_before := get_tree().get_nodes_in_group("ground_loot_3d").size()
 	ui.call("_on_slot_drop_received", light_slot, 0, "inventory", "backpack")
 	await get_tree().process_frame
-	var ground_after_replace := get_tree().get_nodes_in_group("ground_loot_3d").size()
+	var landed := get_tree().get_nodes_in_group("ground_loot_3d").size() - ground_before
 	_check(str(dungeon.get_equipped_backpack_item().get("id", "")) == "equipment_backpack_2", "拖拽没有换装2格背包", failures)
-	_check(inventory.get_capacity() == 14 and inventory.get_used_slots() == 14, "换成2格包后容量/保留格错误", failures)
-	_check(ground_after_replace - ground_before == 5, "换包缩容没有把5个溢出格逐项丢到地面", failures)
-	_check(
-		1 + inventory.get_used_slots() + (ground_after_replace - ground_before) == 20,
-		"换包事务发生物品复制或丢失", failures
-	)
-
-	# 卸回基础格：先腾出一个基础格，背包本体进入该格，另外2个溢出格落地。
-	inventory.clear_slot(0)
+	_check(inventory.get_capacity() == 42 and inventory.has_item("equipment_backpack_8"), "换包后旧包或容量错误", failures)
+	_check(landed == 18 and inventory.get_used_area() == 42 and inventory.get_used_slots() + landed == fillers + 1, "换包溢出数量不守恒", failures)
+	# 已占用目标必须拒绝并保持所有权。腾出 2×2 后再卸包，42→40 多出的两件落地。
+	var before_reject := inventory.get_slots_snapshot()
+	ui.call("_on_slot_drop_received", 0, 0, "backpack", "inventory")
+	_check(inventory.get_slots_snapshot() == before_reject and inventory.get_capacity() == 42 and not dungeon.get_equipped_backpack_item().is_empty(), "重叠目标未回滚", failures)
+	inventory.clear_all()
+	for index in 42:
+		if index not in [0, 1, 8, 9]:
+			_check(inventory.put_item_in_empty_slot(index, {"id": "unload_%d" % index, "type": "material", "stack_max": 1}), "卸包前置占格失败", failures)
 	var ground_before_unequip := get_tree().get_nodes_in_group("ground_loot_3d").size()
 	ui.call("_on_slot_drop_received", 0, 0, "backpack", "inventory")
+	_check(get_tree().get_nodes_in_group("ground_loot_3d").size() == ground_before_unequip + 2 and inventory.get_used_area() == 40 and inventory.get_used_slots() == 37, "卸包溢出数量不守恒", failures)
 	await get_tree().process_frame
-	var ground_after_unequip := get_tree().get_nodes_in_group("ground_loot_3d").size()
-	_check(dungeon.get_equipped_backpack_item().is_empty(), "背包没有从装备位卸下", failures)
-	_check(inventory.get_capacity() == 12 and inventory.get_used_slots() == 12, "卸下后没有恢复基础12格", failures)
+	_check(dungeon.get_equipped_backpack_item().is_empty() and inventory.get_capacity() == 40, "卸包后没有恢复40格", failures)
 	_check(str((inventory.get_slot(0).get("item", {}) as Dictionary).get("id", "")) == "equipment_backpack_2", "卸下的背包没有进入指定基础格", failures)
-	_check(ground_after_unequip - ground_before_unequip == 2, "卸下缩容没有把2个溢出格丢到地面", failures)
 	_check(not bool(dungeon.get_backpack_equipment_snapshot().get("model_visible", true)), "卸下后背部背包Mesh仍然存在", failures)
-
-	# 装备背包也可直接拖到红区；先重新装备来源格中的2格包，此时没有缩容溢出。
 	ui.call("_on_slot_drop_received", 0, 0, "inventory", "backpack")
 	var ground_before_backpack_drop := get_tree().get_nodes_in_group("ground_loot_3d").size()
 	ui.call("_on_slot_drop_received", 0, -1, "backpack", "drop")

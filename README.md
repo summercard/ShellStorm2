@@ -11,6 +11,8 @@ Godot 4.6 顶视角 3D 搜打撤肉鸽。当前项目版本为 `0.1.0`。
 
 ## 开始开发
 
+[12 月 12 日 P0 / P1 修复与复测](docs/v0.1/development/2026-12-12_p0_p1_repair.md)
+
 先阅读 [工程文档入口](docs/README.md)、[文档驱动开发规范](docs/DOCUMENTATION_STANDARD.md)与[功能契约索引](docs/v0.1/MODULE_INDEX.md)。设计规范和开发记录已分离；当前风险与验证基线见[工程健康审计](docs/v0.1/audits/2026-09-12_engineering_audit.md)。
 
 1. 使用 Godot 4.6.x 打开仓库根目录。

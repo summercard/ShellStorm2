@@ -21,6 +21,7 @@ func _ready() -> void:
 	_check_receipt_one_shot()
 	_check_sweep_contract()
 	_check_source_gates()
+	await _check_label()
 	if failures.is_empty():
 		print(
 			"COIN_BANK_ROLL_OK: duration/value/one-shot receipt pinned; "
@@ -127,6 +128,10 @@ func _check_receipt_one_shot() -> void:
 
 ## 横扫入账的账目契约：**写盘成功才清局内账户**，且 0 金额不落盘。
 ## 场景侧的"清 0 在成功之后"由源码门禁钉住（见 `_check_source_gates`）。
+func build_runtime_save_snapshot() -> Dictionary:
+	return {"valid": true, "checkpoint_id": "coin_test", "run_currency": 37, "run_value": 37}
+
+
 func _check_sweep_contract() -> void:
 	if BaseManager == null:
 		failures.append("BaseManager 不在树上，无法验证横扫入账")
@@ -141,7 +146,19 @@ func _check_sweep_contract() -> void:
 	if not BaseManager.peek_pending_bank_receipt().is_empty():
 		failures.append("金额 0 盖了回执")
 	# 正数：余额精确增加、盖回执、回执 before 是转账前余额。
+	BaseManager.register_runtime_checkpoint_provider(self)
+	var original := BaseManager.get_active_run_checkpoint()
+	BaseManager.force_save_failure_for_test = true
+	var rejected := BaseManager.sweep_run_coins_into_bank(37)
+	BaseManager.force_save_failure_for_test = false
+	if rejected.get("reason") != "save_failed" or BaseManager.get_extraction_points() != before or BaseManager.get_active_run_checkpoint() != original or not BaseManager.peek_pending_bank_receipt().is_empty():
+		failures.append("写盘失败未完整回滚余额、行动快照和回执")
 	var swept := BaseManager.sweep_run_coins_into_bank(37)
+	BaseManager.unregister_runtime_checkpoint_provider(self, false)
+	BaseManager.load_base()
+	var restored := BaseManager.get_active_run_checkpoint()
+	if int(restored.get("run_currency", -1)) != 0 or int(restored.get("run_value", -1)) != 0:
+		failures.append("入账后读档仍可重复领取局内金币")
 	if not bool(swept.get("success", false)):
 		failures.append("转账失败：%s" % str(swept))
 	if BaseManager.get_extraction_points() != before + 37:
@@ -159,6 +176,27 @@ func _check_sweep_contract() -> void:
 	# 还原：本用例是隔离用户目录，但也不留余额漂移给后续断言。
 	if not BaseManager.spend_extraction_points(37):
 		failures.append("无法还原转账，后续断言余额会漂移")
+
+
+func _check_label() -> void:
+	var label := preload("res://src/ui/CoinBankLabel.gd").new()
+	add_child(label)
+	label.show_balance(9)
+	label.play_roll(9, 5, 14)
+	label.show_balance(99)
+	label.play_roll(9, 7, 16)
+	if label.text != "金币：◈ 9" or label.get_roll_state() != {"active": true, "delta": 5}:
+		failures.append("滚动首帧被刷新或重复回执覆盖")
+	var tag := label.get_node_or_null("CoinBankDeltaTag") as Label
+	if tag == null or tag.text != "＋5":
+		failures.append("入账浮字缺失或金额错误")
+	await get_tree().create_timer(2.0).timeout
+	if label.is_rolling() or label.text != "金币：◈ 14" or is_instance_valid(tag):
+		failures.append("滚动未正确结束或浮字未清理")
+	label.show_balance(99)
+	if label.text != "金币：◈ 99":
+		failures.append("动画结束后不能刷新余额")
+	label.queue_free()
 
 
 func _check_source_gates() -> void:
@@ -179,11 +217,11 @@ func _check_source_gates() -> void:
 		failures.append("结算提交里找不到写盘或盖章语句")
 	elif stage_at < save_at:
 		failures.append("盖章早于写盘成功判断")
-	# ③ 滚动期间不许被 `_refresh_tower_hud` 覆盖成本。
+	# ③ 滚动期间不得覆盖显示值。
 	var refresh_body := _function_body(tower, "_refresh_tower_hud")
 	if refresh_body.is_empty():
 		failures.append("找不到 _refresh_tower_hud")
-	elif not refresh_body.contains("if _coin_bank_roll_active:"):
+	elif not refresh_body.contains("_tower_base_currency_label.is_rolling()"):
 		failures.append("_refresh_tower_hud 没有滚动期间的写入守卫")
 	# ④ 远征不消费回执：跳过要早于 take。
 	var play_body := _function_body(tower, "_try_play_pending_coin_bank")

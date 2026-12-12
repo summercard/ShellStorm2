@@ -266,6 +266,8 @@ func _verify_damage_number_presentation(failures: Array[String]) -> void:
 ## 必须逐种钉死具体数值。
 const EXPECTED_COLLISION_PROFILES := {
 	"fat_zombie03": {"radius": 0.88, "height": 3.142857},
+	"fat_zombie21": {"radius": 0.88, "height": 3.142857},
+	"crt_orb": {"radius": 1.20, "height": 1.85},
 	"melee_chaser": {"radius": 0.816, "height": 1.30},
 	"ranged_caster": {"radius": 0.88, "height": 1.62},
 	"summoner": {"radius": 1.22, "height": 1.82},

@@ -4,6 +4,20 @@ set -euo pipefail
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 project_root="$(cd "${script_dir}/.." && pwd)"
 godot_bin="${GODOT_BIN:-godot}"
+# Windows Store aliases may resolve to an unrelated embedded Python.
+python_bin="${PYTHON_BIN:-}"
+if [[ -z "$python_bin" ]]; then
+  for candidate in python3 python; do
+    if "$candidate" -c 'import sys, pathlib; sys.exit(sys.version_info < (3, 12))' >/dev/null 2>&1; then
+      python_bin="$candidate"
+      break
+    fi
+  done
+fi
+if [[ -z "$python_bin" ]]; then
+  echo 'Set PYTHON_BIN to a working Python 3.12+ interpreter' >&2
+  exit 2
+fi
 suite="${1:-smoke}"
 aggregate_mode=false
 # 临时工作区基址：默认落在工程外的 ShellStorm2-work/verification。
@@ -49,22 +63,8 @@ verification_scene_sequence=0
 # 启动自清：套件被 watchdog 强杀时 EXIT trap 不触发，整份工作区（每轮约 5 GB）会留在
 # 盘上。这里在开工前先扫掉**陈旧**残留（默认 6 小时以上，避免误删并行实例的工作区），
 # 让「跑一轮漏一个」不再累积。只清 shellstorm-verification.*，护栏详见同目录
-# purge_stale_verification_workspaces.py（含"遇 reparse point 即整体拒绝"的反穿透保护）。
-purge_stale_verification_workspaces() {
-  local purge_script="${script_dir}/purge_stale_verification_workspaces.py"
-  [[ -f "${purge_script}" ]] || return 0
-  local interpreter
-  for interpreter in python3 python; do
-    command -v "${interpreter}" >/dev/null 2>&1 || continue
-    echo "[verify] 清理陈旧验证工作区（mtime > ${SHELLSTORM_VERIFY_PURGE_AGE_HOURS:-6}h）"
-    "${interpreter}" "${purge_script}" \
-      --base "${verification_tmp_base}" \
-      --max-age-hours "${SHELLSTORM_VERIFY_PURGE_AGE_HOURS:-6}" || true
-    return 0
-  done
-  echo "[verify] 未找到 python3/python，跳过陈旧工作区清理" >&2
-}
-python3 "${script_dir}/verification_workspace.py" stale "${verification_tmp_base}"
+# verification_workspace.py（清理时仅移除链接本身，不遍历链接目标）。
+"$python_bin" "${script_dir}/verification_workspace.py" stale "${verification_tmp_base}"
 
 mkdir -p "${isolated_project_root}" "${verification_log_dir}"
 
@@ -88,8 +88,8 @@ seed_isolated_import_cache() {
 
 # Early failures must also remove the workspace. Windows uses native junctions,
 # never Git Bash's directory-copy fallback; cleanup removes links without traversal.
-trap 'python3 "${script_dir}/verification_workspace.py" cleanup "${verification_tmp_root}"' EXIT
-python3 "${script_dir}/verification_workspace.py" create "${verification_tmp_root}"
+trap '"$python_bin" "${script_dir}/verification_workspace.py" cleanup "${verification_tmp_root}"' EXIT
+"$python_bin" "${script_dir}/verification_workspace.py" create "${verification_tmp_root}"
 seed_isolated_import_cache
 if [[ "${SHELLSTORM_VERIFICATION_FORCE_COLD_CLASS_CACHE:-0}" == "1" ]]; then
   rm -f "${isolated_project_root}/.godot/global_script_class_cache.cfg"
@@ -108,23 +108,23 @@ write_isolated_project_settings() {
 }
 write_isolated_project_settings "${verification_user_dir_name}"
 export SHELLSTORM_VERIFICATION_USER_DIR_NAME="${verification_user_dir_name}"
-if ! python3 "${project_root}/scripts/export_monster_drop_table.py" --check; then
+if ! "$python_bin" "${project_root}/scripts/export_monster_drop_table.py" --check; then
   printf 'MONSTER_DROP_TABLE_DRIFT_FAILED\n' >&2
   exit 2
 fi
-if ! python3 "${project_root}/scripts/sync_runtime_design_data.py" --check; then
+if ! "$python_bin" "${project_root}/scripts/sync_runtime_design_data.py" --check; then
   printf 'RUNTIME_DESIGN_DATA_PROJECTION_FAILED\n' >&2
   exit 2
 fi
 # 白盒房间契约：文本自洽 + EGT 房型谱齐全。纯标准库、秒级，放在 preflight 里
 # 让「手改 TSCN 忘了重跑生成器」在套件第一分钟就红，而不是等场景跑到一半。
-if ! python3 "${project_root}/scripts/check_expedition03_room_layouts.py" > /dev/null; then
-  python3 "${project_root}/scripts/check_expedition03_room_layouts.py" >&2
+if ! "$python_bin" "${project_root}/scripts/check_expedition03_room_layouts.py" > /dev/null; then
+  "$python_bin" "${project_root}/scripts/check_expedition03_room_layouts.py" >&2
   printf 'EXPEDITION03_ROOM_LAYOUTS_FAILED\n' >&2
   exit 2
 fi
-if ! python3 "${project_root}/scripts/check_egt_room_types.py" > /dev/null; then
-  python3 "${project_root}/scripts/check_egt_room_types.py" >&2
+if ! "$python_bin" "${project_root}/scripts/check_egt_room_types.py" > /dev/null; then
+  "$python_bin" "${project_root}/scripts/check_egt_room_types.py" >&2
   printf 'EGT_ROOM_TYPES_FAILED\n' >&2
   exit 2
 fi
@@ -135,7 +135,7 @@ if ! "${godot_bin}" --headless --path "${isolated_project_root}" --fixed-fps 100
   printf 'VERIFICATION_IMPORT_FAILED\n' >&2
   exit 2
 fi
-if ! python3 "${project_root}/scripts/check_verification_log.py" \
+if ! "$python_bin" "${project_root}/scripts/check_verification_log.py" \
   "${verification_import_log}" /dev/null; then
   cat "${verification_import_log}"
   printf 'VERIFICATION_IMPORT_LOG_FAILED\n' >&2
@@ -170,7 +170,7 @@ cleanup_active_test() {
 cleanup_verification_workspace() {
   cleanup_active_test
   # rm 失败不能中断清理流程（set -e 下裸 rm 会中止 trap）；失败由下面的断言兜住。
-  python3 "${script_dir}/verification_workspace.py" cleanup "${verification_tmp_root}" || true
+  "$python_bin" "${script_dir}/verification_workspace.py" cleanup "${verification_tmp_root}" || true
   local isolated_name
   for isolated_name in "${verification_user_dir_names[@]}"; do
     rm -rf "${HOME}/Library/Application Support/Godot/app_userdata/${isolated_name}"
@@ -702,7 +702,7 @@ run_scene() {
     return 2
   fi
   cat "${preflight_log}"
-  if ! python3 "${project_root}/scripts/check_verification_log.py" "${preflight_log}" "${expected_errors}"; then
+  if ! "$python_bin" "${project_root}/scripts/check_verification_log.py" "${preflight_log}" "${expected_errors}"; then
     printf 'PREFLIGHT_LOG_FAILURE %s\n' "${scene_name}" >&2
     return 3
   fi
@@ -750,7 +750,7 @@ run_scene() {
   wait "${active_watchdog_pid}" 2>/dev/null || true
   active_watchdog_pid=""
   cat "${scene_log}"
-  if python3 "${project_root}/scripts/check_verification_log.py" "${scene_log}" "${expected_errors}"; then
+  if "$python_bin" "${project_root}/scripts/check_verification_log.py" "${scene_log}" "${expected_errors}"; then
     log_result=0
   else
     log_result=$?
@@ -838,6 +838,13 @@ case "${suite}" in
     ;;
 esac
 
+# Run the same production checks for local delivery and the integrated suites.
+case "${suite}" in
+  core|aggregate|full)
+    "$python_bin" "${project_root}/scripts/check_production.py" || exit 1
+    ;;
+esac
+
 failed_scenes=()
 for scene_name in "${scenes[@]}"; do
   if run_scene "${scene_name}"; then
@@ -864,7 +871,7 @@ fi
 case "${suite}" in
   core|aggregate|full)
     naming_status=0
-    python3 "${project_root}/scripts/check_asset_runtime_naming.py" --quiet || naming_status=$?
+    "$python_bin" "${project_root}/scripts/check_asset_runtime_naming.py" --quiet || naming_status=$?
     if (( naming_status != 0 )); then
       if (( naming_status == 2 )); then
         printf '\nVERIFICATION_SUITE_FAILED suite=%s reason=asset_runtime_naming_debt_stale\n' \
@@ -884,7 +891,7 @@ esac
 case "${suite}" in
   core|aggregate|full)
     fade_status=0
-    python3 "${project_root}/scripts/check_label3d_fade.py" --quiet || fade_status=$?
+    "$python_bin" "${project_root}/scripts/check_label3d_fade.py" --quiet || fade_status=$?
     if (( fade_status != 0 )); then
       printf '\nVERIFICATION_SUITE_FAILED suite=%s reason=label3d_fade_modulate_alpha\n' \
         "${suite}" >&2
@@ -896,7 +903,7 @@ esac
 # Runtime texture budgets and external shared image references are export contracts.
 case "${suite}" in
   core|aggregate|full)
-    python3 "${project_root}/scripts/check_runtime_texture_policy.py" || exit 1
+    "$python_bin" "${project_root}/scripts/check_runtime_texture_policy.py" || exit 1
     ;;
 esac
 

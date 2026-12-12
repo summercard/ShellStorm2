@@ -22,13 +22,7 @@ GATES={
 }
 def run(item):
     name,args=item
-    if name=='documentation':
-        # Its child gates say `python3`; resolve that to the same known runtime,
-        # without changing the checked source or relying on Windows store aliases.
-        wrapper="import runpy,subprocess,sys; original=subprocess.run\ndef invoke(args,*a,**k):\n if isinstance(args,list) and args and args[0] in ['python3','python']: args=[sys.executable,*args[1:]]\n return original(args,*a,**k)\nsubprocess.run=invoke\nrunpy.run_path(sys.argv[1],run_name='__main__')"
-        command=[sys.executable,'-c',wrapper,*args]
-    else:
-        command=[sys.executable,*args]
+    command=[sys.executable,*args]
     environment=os.environ.copy();environment['PYTHONIOENCODING']='utf-8'
     process=subprocess.run(command,cwd=ROOT,env=environment,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=180)
     output=process.stdout.decode('utf-8',errors='replace')
@@ -37,6 +31,20 @@ def run(item):
     result={'gate':name,'exit_code':process.returncode,'markers':markers[-4:],'log':str(path)}
     print(json.dumps(result,ensure_ascii=False),flush=True)
     return result
-with ThreadPoolExecutor(max_workers=3) as executor:
-    results=list(executor.map(run,GATES.items()))
-work_path('sessions/2026-11-03_special_items/gate_results.json').write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf-8')
+
+
+def main():
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        results = list(executor.map(run, GATES.items()))
+    work_path('sessions/2026-11-03_special_items/gate_results.json').write_text(
+        json.dumps(results, ensure_ascii=False, indent=2), encoding='utf-8')
+    failed = [gate['gate'] for gate in results if gate['exit_code'] != 0]
+    if failed:
+        print('SPECIAL_ITEM_DELIVERY_FAILED', ', '.join(failed))
+        return 1
+    print(f'SPECIAL_ITEM_DELIVERY_OK gates={len(results)}')
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

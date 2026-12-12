@@ -97,7 +97,7 @@
 | # | 问题 | 证据 |
 |---|---|---|
 | 1 | 测试被复制到无关功能名下 | `verify_pistol_fate_capacity`（豌豆槽容量）被同时登记进 `WEAPON-COMBAT`、`FATE-RULES`、`NARRATIVE-TRIGGER`、`DIALOGUE-UI` 四个 feature 的 `verification`。容量测试与对话 UI、剧情触发无关，属复制粘贴式归属。 |
-| 2 | 索引断链（孤儿条目） | `CHANGELOG.md` 与 `development/README.md` 均新增链接 `[小僵尸v007抬头与双红眼](2026-11-17_small_zombie_v007_eyes_head.md)`，但该文件**不存在**（目录内只有 `2026-11-16_small_zombie_v006_integration.md`）。另一个并发会话写了索引却没有落记录文件。 |
+| 2 | 索引断链（孤儿条目） | `CHANGELOG.md` 与 `development/README.md` 均新增链接 `[小僵尸v007抬头与双红眼](../development/2026-11-17_small_zombie_v007_eyes_head.md)`，但该文件**不存在**（目录内只有 `2026-11-16_small_zombie_v006_integration.md`）。另一个并发会话写了索引却没有落记录文件。 |
 | 3 | 跨功能合写同一节 | `09_技术施工_存档结算与复活.md` 的节标题被改成「命运教学完成历史与豌豆容量兼容」，把叙事完成历史与武器槽容量两条无关规则塞进一节；该文档 FeatureID 为 `SAVE-PROFILE / WORLD-LOOT / NARRATIVE-TRIGGER / WORLD-ENTRY`，**不含** `FATE-RULES / WEAPON-OWNERSHIP`。 |
 | 4 | 表现章节承载数值规则 | `04_技术施工_战斗与局内成长.md` §13.0 标题改为「接线与护枪收口」，正文塞入 §5.1 豌豆 4/6/8 容量规则与 `RewardService` 改动顺序。容量规则本应只留在 §5.1 与玩法设计页。 |
 

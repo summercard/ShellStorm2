@@ -1,5 +1,7 @@
 # 主塔100F跨塔天桥
 
+**塔楼 02 当前版本**　正式路线使用 v003 完整模型。场景账本的 96 项包括建筑根、3 个塔吊组合及 92 个组件。92 个 GLB 共 406,088 三角面，路径与逐件摘要见[运行清单](../../../assets/art/environments/open_world/runtime/tower_02/asset_manifest.json)。v004 优化版保留在 [v004 组件目录](../../../art_source/environments/open_world/source/tower_02/v004/catalog.json)，历史导出文件位于 `assets/art/environments/open_world/components/tower_02_v004/`。独立天际线景观 SKYLINE08 单独维护版本。
+
 功能归属：WORLD-BLOCKS / ASSET-PIPELINE。来源：2026-09-30 用户示意图及明确制作要求。
 
 场景唯一摆位所有者为 `open_world/runtime/cross_tower_route/env_cross_tower_route_root_top3d.tscn`，正式挂在主场景 `Blocks/Rooftop/CrossTowerRoute`；不创建房型、新关卡或远征拓扑；塔3入口及来源存档契约见下方WORLD-ENTRY r5。

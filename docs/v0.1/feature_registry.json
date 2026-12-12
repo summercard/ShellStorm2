@@ -2125,9 +2125,14 @@
       "owner": "RuntimePerformanceManager",
       "design_docs": [
         "docs/v0.1/13_技术施工_性能优化与热管理.md",
+        "docs/v0.1/13.2_性能优化统一规范.md",
         "docs/v0.1/11_测试与发布.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-12_performance_improvement_plan.md",
+        "docs/v0.1/development/2026-12-12_performance_audit.md",
+        "docs/v0.1/development/2026-12-12_spawn_furniture_audit.md",
+        "docs/v0.1/development/2026-12-12_fate_popup_performance.md",
         "docs/v0.1/development/2026-12-08_route_streaming.md",
         "docs/v0.1/development/history/13_性能优化与热管理_历史记录.md",
         "docs/v0.1/development/2026-11-08_expedition03_frame_budget.md",

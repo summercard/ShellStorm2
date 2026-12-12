@@ -1,9 +1,9 @@
 extends Node3D
-## 验收：远征「编成外增援」——怪变多，但卡片价格与抽牌逻辑一个字不变。
+## 验收：远征「编成外增援」——手调编成不补怪，卡片价格与抽牌逻辑不变。
 ##
 ## 业主口径 2026-10-18：「可以加怪，但是不要影响卡片价格和本身逻辑」。
 ## 本门禁把两件事同时钉住：
-##   ① 战斗房存活账真的按 25% 变多（否则「加怪」是空承诺）；
+##   ① 手调房按关卡设计验收，普通房单独检查 25% 增援；
 ##   ② 参考收益 / 逐门价表在开关前后**完全相同**（否则加怪会同步抬高卡价，等于白干）。
 ##
 ## 关键机制：增援在 `_commit_room_waves` 里并入第一波，**不写回关卡计划**，
@@ -11,9 +11,7 @@ extends Node3D
 
 const SCENE := preload("res://scenes/ExpeditionLevel01_3D.tscn")
 const SEED_VALUE := 77100118
-const RATIO := 0.25
-const SURPLUS_MIN := 1
-const SURPLUS_MAX := 8
+const POLICY = preload("res://data/level_plans/expedition_surplus.tres")
 
 var failures: Array[String] = []
 var checks := 0
@@ -31,6 +29,14 @@ func _ready() -> void:
 
 
 func run() -> void:
+	for item in [[0, 0], [1, 1], [6, 2], [8, 2], [100, 8]]:
+		_check(POLICY.deficit("ordinary", "COMBAT", false, item[0]) == item[1], "比例边界 %s" % item[0])
+	for kind in ["BOSS", "EXTRACTION", "SAFE_ROOM", "STAIR_LOBBY", "START"]:
+		_check(POLICY.deficit("room_01", kind, false, 8) == 0, "非增援房型 " + kind)
+	_check(POLICY.deficit("room_01", "COMBAT", true, 11) == 0, "手调房优先于固定总量")
+	_check(POLICY.deficit("room_01", "COMBAT", false, 11) == 4, "普通首房补齐")
+	_check(POLICY.deficit("room_02", "SCAVENGE", false, 10) == 2, "普通次房补齐")
+	_check(POLICY.deficit("room_02", "SCAVENGE", false, 14) == 0, "超额不扣减")
 	var off := await _probe_room(false)
 	var on := await _probe_room(true)
 	var on_again := await _probe_room(true)
@@ -40,19 +46,12 @@ func run() -> void:
 	_check(bool(probe.expedition_surplus_enabled), "增援默认未开启")
 	probe.free()
 
-	# ② 指定房总量必须精确：room_01 = 15、room_02 = 12（业主 2026-10-19 口径）。
-	#    其余战斗房沿用 25% 比例，Boss 与交通房不加。
-	var totals := {"room_01": 15, "room_02": 12}
-	for room_id in totals.keys():
+	# ② 正式预置房按手调编成验收，不用旧的 15 / 12 补怪目标覆盖。
+	for room_id in ["room_01", "room_02"]:
 		var base: int = int(off["alive"].get(room_id, -1))
 		var plus: int = int(on["alive"].get(room_id, -1))
-		print(
-			"ROOM %s type=%s base=%d plus=%d target=%d" % [
-				room_id, str(on["types"].get(room_id, "")), base, plus, int(totals[room_id])
-			]
-		)
-		_check(base > 0, "%s 关闭增援后没有敌人，用例前提不成立" % room_id)
-		_check(plus == int(totals[room_id]), "%s 总量应为 %d，实得 %d" % [room_id, int(totals[room_id]), plus])
+		var allowed := [11] if room_id == "room_01" else [9, 10]
+		_check(base in allowed and plus == base, "%s 手调编成异常 base=%d plus=%d" % [room_id, base, plus])
 
 	# ③ Boss 房不加：前后完全一致
 	var boss_base: int = int(off["alive"].get("boss", -1))
@@ -97,6 +96,12 @@ func _probe_room(enabled: bool) -> Dictionary:
 	add_child(dungeon)
 	for i in range(6):
 		await get_tree().process_frame
+	var ordinary := DungeonRoom3D.new()
+	ordinary.room_type = "COMBAT"
+	ordinary.room_id = "surplus_probe"
+	ordinary.spawn_boxes_only = false
+	_check(dungeon._expedition_surplus_deficit(ordinary, 8) == (2 if enabled else 0), "普通战斗房增援比例错误")
+	ordinary.free()
 	var economy: RefCounted = dungeon.get("_fate_economy")
 	var snapshot: Dictionary = economy.get_snapshot()
 	var alive: Dictionary = {}
@@ -107,7 +112,18 @@ func _probe_room(enabled: bool) -> Dictionary:
 		if room == null:
 			continue
 		types[room_id] = str(room.room_type)
-		dungeon.player.global_position = room.global_position + Vector3.UP * 0.1
+		if room_id == "boss":
+			dungeon.player.global_position = room.global_position + Vector3.UP * 0.1
+		else:
+			var previous_id := "start" if room_id == "room_01" else "room_01"
+			var door := room.get_door_node_towards(previous_id)
+			var previous := rooms.get(previous_id) as DungeonRoom3D
+			if door == null and previous != null:
+				door = previous.get_door_node_towards(room.room_id)
+			_check(door != null, "%s 缺少入口" % room_id)
+			if door == null:
+				continue
+			dungeon.player.global_position = door.global_position.move_toward(room.global_position, 1.0)
 		dungeon.force_enter_room_for_test(room_id)
 		for i in range(4):
 			await get_tree().process_frame

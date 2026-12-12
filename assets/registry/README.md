@@ -6,7 +6,7 @@
 
 ## 物品道具账本与武器物品归属
 
-[物品道具账本](ledgers/ShellStorm2_物品道具账本_v001.xlsx)按 `item_id` 导航可进入背包的物品，如药水、电池、电芯包、通用弹药、信标、背包、手电模块及基地固定货架的特殊道具。九种蓝图碎片与普通房间钥匙不再是有效内容；相应的历史资产标记弃用，不删除追溯 ID。该账本不含《资产主表》，不新增 AssetID。子弹模块、枪械配件及成品武器唯一登记在武器账本《背包物品调用索引》；同名 `bp_` 枪械装配引用保留。命运卡世界凭据单列，不计入背包物品。
+[物品道具账本](ledgers/ShellStorm2_物品道具账本_v001.xlsx)按 `item_id` 导航可进入背包的物品，如药水、电池、电芯包、信标、背包及手电模块。备弹随枪保存，通用弹药实物已退役。特殊技能目录使用 `special_skill_catalog_v2`。仅带 `legacy_sell_price` 的三种旧物资经 `SpecialItemCatalog.legacy_item_definitions()` 投影为可回收背包物品，技能次数由技能控制器管理。九种蓝图碎片与普通房间钥匙不再是有效内容；相应的历史资产标记弃用，不删除追溯 ID。该账本不含《资产主表》，不新增 AssetID。子弹模块、枪械配件及成品武器唯一登记在武器账本《背包物品调用索引》；同名 `bp_` 枪械装配引用保留。命运卡世界凭据单列，不计入背包物品。
 
 机器入口是 `ledger_index.json` 的 `content_ledgers.inventory_items`，与 `domains` 的美术资产注册职责分开。《物品道具》每行指向 ItemRegistry 内容定义、原内容数据库行、怪物掉落 CSV 行、背包接收接口、使用/装配接口、共用模型工厂及现有 AssetID。原表未登记、运行专用模型缺失和设计未注册均显式标明；资产与内容ID不能因同名或同前缀被当成同物。
 
@@ -15,7 +15,7 @@
 只读核对：`python scripts/sync_inventory_item_ledger.py`。审查源码变更后可使用 `--write` 刷新导航（先按工作区规范备份两本工作簿）；工具不修改现有资产行、其他分页、掉落表或游戏代码。
 
 自 2026-09-23 起，登记结构为「**总目录 + 9 个分账本**」：角色、敌人、场景、道具、武器、特效、UI、音效、音乐九条生产线可以**并行编辑各自的账本**。
-2026-09-18 的初始拆分由 `ledger_split_baseline.json` 保留；2026-09-23 受控媒体迁移另由 `media_domain_split_manifest.json` 声明，除「账本归属/大类」外不改 AssetID、路径、哈希、状态或授权。
+`ledger_split_baseline.json` 保存受控更新后的逐行、逐列与专页指纹，变更范围见 `targeted_updates`；2026-09-23 受控媒体迁移另由 `media_domain_split_manifest.json` 声明，除「账本归属/大类」外不改 AssetID、路径、哈希、状态或授权。
 
 ## 1. 目录结构
 
@@ -32,7 +32,7 @@
 | `ledgers/ShellStorm2_音效账本_v001.xlsx` | 分账本 | 短时 SFX、事件键、运行 OGG 与源母版 |
 | `ledgers/ShellStorm2_音乐账本_v001.xlsx` | 分账本 | BGM、A/B 曲目、循环与场景触发 |
 | `ledger_index.json` | **单一真源**（机器可读） | 「域 → 文件 → 大类 → AssetID 前缀 → Prefab 分页 → 责任 Skill」的唯一映射 |
-| `ledger_split_baseline.json` | 拆分无损基线 | 拆分前单体账本的逐格快照，供无损证明比对 |
+| `ledger_split_baseline.json` | 拆分无损基线 | 分账本的已核对内容指纹，供检查丢行、串列与未经登记的变化 |
 | `*.xlsx.bak_*` | 备份 | 历史批次与拆分前的快照，只作回溯，不参与任何流程 |
 
 每个分账本的资产行**只落在《资产主表》**；`3D-场景通用` / `3D-设施` / `3D-武器` 等分页只是 Prefab 分类视图，

@@ -1,5 +1,5 @@
 {
- "asset_count": 1530,
+ "asset_count": 1608,
  "assets": {
   "ART-PALETTE-FACILITY-LOWLIGHT-DOPAMINE": {
    "c": "场景",
@@ -1594,7 +1594,7 @@
   "CHR-PLY-BUNNY01-FACE-ELECTRONIC-MASK": {
    "c": "角色",
    "d": "characters",
-   "v": "edb7f9d6685d513f36eedc60006f60ba88c9740ff2a0903e9f9b889182e5f931"
+   "v": "847c1f7bd8f2f09b150306dc5a324004659e554d9e100372f0ef2166603d0d59"
   },
   "CHR-PLY-BUNNY01-HEAD-CHIBI-ANIME-3D": {
    "c": "角色",
@@ -1610,6 +1610,11 @@
    "c": "角色",
    "d": "characters",
    "v": "fb9c7766773b1d6a335de6bfe8c9fff37124a233527dad83b2c87933016bfb59"
+  },
+  "CHR-PLY-CAPSULE01-3D": {
+   "c": "角色",
+   "d": "characters",
+   "v": "8ed50bd83423bef272bb3af3acc3987cf34a2cf9689e7e4ba250439e9e39ec5b"
   },
   "CHR-PLY-CAPSULE01-3D-BUNNY01": {
    "c": "角色",
@@ -1689,7 +1694,7 @@
   "ENM-BOMBER-FRUIT01": {
    "c": "敌人",
    "d": "enemies",
-   "v": "907fba01cb19fa7cc8589c353764546f30b57d5cd6376818bbbd788a90310d5b"
+   "v": "905e68302f0cc6474f714c267ef5df97235eb344e778d87a01ac8a9542d8d200"
   },
   "ENM-BOMBER-GRENAT01": {
    "c": "敌人",
@@ -1749,32 +1754,32 @@
   "ENM-BOSS-PLATFORM-SENTINEL-3D": {
    "c": "敌人",
    "d": "enemies",
-   "v": "540ad62c49fe659c7dcf80ba76a755812cce628119c2c80c86fecfeb44a21d9b"
+   "v": "11655e97f761bbb9c539198ddf3868f0ed59eb7a0fb33e30a744858cf87e8252"
   },
   "ENM-BOSS-PLATFORM-SENTINEL-ARTICULATED-GRAPPLE": {
    "c": "敌人",
    "d": "enemies",
-   "v": "44edb6bce4b51b620fef14f62a0b033434983b64911bdbdc04f33314ab00b5a0"
+   "v": "25112fb11eeae1ddad9e01f843a89403fef35e5f5abf29cbbc8edd5e68f034ea"
   },
   "ENM-BOSS-PLATFORM-SENTINEL-CORNER-BEACON": {
    "c": "敌人",
    "d": "enemies",
-   "v": "004d7fc049099d3465bfbd5a46be1ee5ef5df5bcf056f24ee5cb8f5f6c1b61a8"
+   "v": "74cf832194c037561a9d66ac3b869570e72b2ed78605b266df1e99c9ed75e83d"
   },
   "ENM-BOSS-PLATFORM-SENTINEL-DECK-GIRDER-5M": {
    "c": "敌人",
    "d": "enemies",
-   "v": "e529b7e8151c2692743462e11ccc91d48c1bcc10836756ae9a7100fe6841ebe4"
+   "v": "ef639b8f9a2692b7200382e5c968ceb5227ffc045f137dea878cdf30b8793ac6"
   },
   "ENM-BOSS-PLATFORM-SENTINEL-DISPLAY-COMMAND-5M": {
    "c": "敌人",
    "d": "enemies",
-   "v": "a747902c0c12729116d2e59aeda5102ec467595576743446bb86123ed5379e14"
+   "v": "5e829b2e32523c0725df6f6772176fd100dac95b24316099e36be146f5d40741"
   },
   "ENM-BOSS-PLATFORM-SENTINEL-DISPLAY-TILE-5M": {
    "c": "敌人",
    "d": "enemies",
-   "v": "e5bb3ddb784d73092b3e4d8c30ecea836471687cb62c47dd1c2dd03a34b43e79"
+   "v": "8f1f9095a64c57e46944436b2d51296d3bf3c5fec0f3fd471ac1cd166e9b2c66"
   },
   "ENM-BOSS-PLATFORM-SENTINEL-GUARDRAIL-5M": {
    "c": "敌人",
@@ -1784,22 +1789,22 @@
   "ENM-BOSS-PLATFORM-SENTINEL-KEEL-CRADLE-5M": {
    "c": "敌人",
    "d": "enemies",
-   "v": "1baaad3e44020566ca3e231fb3a4387990220c65762da3942ed605e4558bd946"
+   "v": "09aed7488f92c3454171a0546ad6429e12e102e2bdd4c0036f4446895ba43a1d"
   },
   "ENM-BOSS-PLATFORM-SENTINEL-PERIMETER-SENTRY": {
    "c": "敌人",
    "d": "enemies",
-   "v": "5eaf0e4be5ccae84ae185dba95cd70d63f5a26c82142fe7431b081dbd3a9afb0"
+   "v": "67d4f1d5e7533074ce4d0275d7065a076786c7a9ffe377e1dcdd878e867c1ad3"
   },
   "ENM-BOSS-PLATFORM-SENTINEL-REACTOR-FASCIA-5M": {
    "c": "敌人",
    "d": "enemies",
-   "v": "3960d24359efca1672e95489324923ba37956245bc4f6c18c5dc0e2b16ec35e7"
+   "v": "2b01991500296afe23fc4a1254a1852f2726e2f00ddf8bf171d907876aebd633"
   },
   "ENM-CRT-LASHER": {
    "c": "敌人",
    "d": "enemies",
-   "v": "08a8ee73923e47180a227844bd8b76d05956af1f66035b81ab688a729d457821"
+   "v": "d27cb6b12db372d2ed1ade6789ed8e600fd658abed2d8c7c81991a71666cb279"
   },
   "ENM-CRT-ORB": {
    "c": "敌人",
@@ -1809,7 +1814,7 @@
   "ENM-CRT-SHOOTER": {
    "c": "敌人",
    "d": "enemies",
-   "v": "e702404ecf6ef66b9ca3397ef359bd0c2a8d93696f2880cd700d2fc8da1b51d4"
+   "v": "bebded58cd73bc34a4f7f76d30c117b3c68d3dce3011fbfc5b0d23c1c4cefb9d"
   },
   "ENM-ECOSYSTEM-KIT-3D": {
    "c": "敌人",
@@ -1819,7 +1824,7 @@
   "ENM-ELITE-ARMS-TAKER-3D": {
    "c": "敌人",
    "d": "enemies",
-   "v": "5b63de8d11ff2f9ded71d00ce12253092e51f2fc14273369257c848838d9fe69"
+   "v": "0ef215e96f51191b86b56543a3c8189cc3151172a0d83a5616fdc4ee109abce4"
   },
   "ENM-ELITE-RIFT-BOAR-ARMED-3D": {
    "c": "敌人",
@@ -1874,7 +1879,7 @@
   "ENM-MELEE-FUNGBOAR01": {
    "c": "敌人",
    "d": "enemies",
-   "v": "3512aa1e4aa60a78c5895adf3fc704d1b63161fe416a63e567a6d8d36e90defc"
+   "v": "b0ba6c38fe6b1b2324ff2af867be8862b33d5250d5f54a8b5a96c94e1fe08586"
   },
   "ENM-MELEE-KEYBULLET01": {
    "c": "敌人",
@@ -1899,7 +1904,7 @@
   "ENM-NORMAL-FAT-ZOMBIE21": {
    "c": "敌人",
    "d": "enemies",
-   "v": "7b0779e90ada0e3833f235a8836cf64ffb4a5b4f2965a1c6fed940757249dccd"
+   "v": "5a8941db94aae5fac7a114a65332148c4fcb101703874133c400f990858f37d5"
   },
   "ENM-NORMAL-GUNNUT01": {
    "c": "敌人",
@@ -1954,7 +1959,7 @@
   "ENM-RANGED-SPORESHOOTER01": {
    "c": "敌人",
    "d": "enemies",
-   "v": "afb4f53e4ef5c1c85786371118f8b3454cec8512e61283ff90d9961300ed3a1e"
+   "v": "2a09c29e6595822940dc60f82968b04481f4fc29a4ce1c8be3d63a960076e4ff"
   },
   "ENM-RANGED-VETERANKIN01": {
    "c": "敌人",
@@ -2041,10 +2046,15 @@
    "d": "scenes",
    "v": "221186cd9c9c6b9b1d080266aaf8c488265e0572d2a33fcdb0ac7f948a7a4522"
   },
+  "ENV-BASE100-UPPER-SHELL-30X30-H9": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "f23539adec7e2ff008d3030fcbb98ba4e43a948af6a2fdced258dd02ceba52f6"
+  },
   "ENV-BASE99-ART-LAYOUT-3D": {
    "c": "场景",
    "d": "scenes",
-   "v": "d118f9f24ef2f6c6fdde182543f09855db2aba4455ad1a1ad5c1dec0eafbd21f"
+   "v": "7e932c1194ce77dc2a63cc952cd66043c299b5d3cf57be3290575c9a948b67e5"
   },
   "ENV-BASE99-DOOR-LIFT-22X25": {
    "c": "场景",
@@ -2079,7 +2089,7 @@
   "ENV-BASE99-MEZZANINE-20X10-Z5": {
    "c": "场景",
    "d": "scenes",
-   "v": "468d210e9a27d402c033482095de75adb82e6da1ecc505d1679520b15ba4ac25"
+   "v": "fade5494fa26b596f3c9cdc78a974a6aeb512fcbefb8503d7d9d09c67c7be18d"
   },
   "ENV-BASE99-MEZZANINE-20X10-Z7": {
    "c": "场景",
@@ -2099,7 +2109,7 @@
   "ENV-BASE99-REMAINING-FACILITIES-V021": {
    "c": "场景",
    "d": "scenes",
-   "v": "db77ee8bbc2336d52e99592214d0bc74713ae9a3695b32152877223fda57ce90"
+   "v": "9b56110a925510e8283f4edf8fda8f2416ed8de008b5bb5e05542b2b0a0f5799"
   },
   "ENV-BASE99-STAIR-EXTERIOR-H2": {
    "c": "场景",
@@ -2114,7 +2124,7 @@
   "ENV-BASE99-STAIR-L-Z5": {
    "c": "场景",
    "d": "scenes",
-   "v": "c169fc1c536072e8211bad987356e6e81d527c2504b1ea10196c7c287937ab57"
+   "v": "b0fb45580a8073b758e551080be9b30ed23656bafb2cecb93ed64756b2d1c864"
   },
   "ENV-BASE99-STAIR-L-Z7": {
    "c": "场景",
@@ -2124,7 +2134,7 @@
   "ENV-BASE99-WALL-CONTENTS-V021": {
    "c": "场景",
    "d": "scenes",
-   "v": "aebbcaf9cf306e50e315d433188f2d51a56fe2cd541f990b85a01391586c0c1b"
+   "v": "e57c6873eb39b159fd0f5560311fdc09fd2fca57e1ff3ae455eb60ccf80d9033"
   },
   "ENV-BASE99-WALL-DOOR-5X12": {
    "c": "场景",
@@ -2146,10 +2156,35 @@
    "d": "scenes",
    "v": "6fb230603001e6dfd15efc11193bc8e4002655a1cad7261176c91325ce837fd5"
   },
+  "ENV-BATTLE-COMMON-DOOR-5M": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "ddbdfa69e5edd1724069e3eb65772b8da673a9002ab017b2703d3baf3446908b"
+  },
   "ENV-BATTLE-COMMON-FLOOR-SERVICE-DECOR": {
    "c": "场景",
    "d": "scenes",
    "v": "7a8e16b9abaeae3f649f457f3a74b8c0b46244aa57adaf52e0bb32a739024751"
+  },
+  "ENV-BATTLE-COMMON-FLOOR-TILE-R01-C01": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "caee2054ec3536e3b08a2b774ead689c055f730bed1588f351ab7cb82b1c1c64"
+  },
+  "ENV-BATTLE-COMMON-FLOOR-TILE-R01-C02": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "86b135e2aa8c7fa870a74c2fdf1d8295fe4d9b35ebdfa90944c2e19404e3956e"
+  },
+  "ENV-BATTLE-COMMON-WALL-DOOR-5M": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "7663537a072ced57009efedcde1877cbcf97459ffff35b3533500a1f776ce2b7"
+  },
+  "ENV-BATTLE-COMMON-WALL-STANDARD-5M": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "f88e6f1daba2e5de0f383596d457defc9406d444857e5e492e7afe6b6030fb3e"
   },
   "ENV-BATTLE-EXIT-NEON-SIGN": {
    "c": "场景",
@@ -2186,6 +2221,106 @@
    "d": "scenes",
    "v": "a6e5ff156c07a2a59622e87c7ae21c16326c0e0e025d2cfbadb5b05288c02550"
   },
+  "ENV-BATTLE-L01-BOSS-ARENA": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "25f26c3ec1ddbea1d56990307383580621e6364ce13ded29ab8a63cbcb85493e"
+  },
+  "ENV-BATTLE-L01-COMMON-COMPONENT-LIBRARY": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "e1c45cb26abb85531a76e51cfed83557ecf00b69e76fbea915006a4aacc5e4aa"
+  },
+  "ENV-BATTLE-L01-CORRIDOR-FLOOR-5M": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "2c3b9082a9c7f452d3afea489fd3acf16d0cd2efa53891b3c36e4b7e11afc93f"
+  },
+  "ENV-BATTLE-L01-CORRIDOR-WALL-5M": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "5a4d321cd7c94295d75973d125b3cf8718cd2707b7d8e416a6d1b5c67b221b12"
+  },
+  "ENV-BATTLE-L01-ROOM-BRANCH-01": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "6b920e28878715136b9e1a6f3f36ac012a0fabebac6d17272e5df7f15fc43842"
+  },
+  "ENV-BATTLE-L01-ROOM-BRANCH-02": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "926bc361ac89752a7b80b00fa016acdfaf7bd78a9f211a4ff555e0369c7915fd"
+  },
+  "ENV-BATTLE-L01-ROOM-BRANCH-03": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "08748dfec3551b09c26e7bfed96bdaed33d9bbf6ab4a1fede712d163241702dc"
+  },
+  "ENV-BATTLE-L01-ROOM-BRANCH-04": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "71aea55b068d00643f9f9491be414ac59d8675c5c4c46a6b1aa8f29415eba866"
+  },
+  "ENV-BATTLE-L01-ROOM-MAIN-01-HUB": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "e9774130ebd64a81d6ed5280eb5d588b299e4d59fd920673aea37c03b6836742"
+  },
+  "ENV-BATTLE-L01-ROOM-MAIN-02": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "599b9e8f2d6f939930dacda19a177d5a2df24d9f406cce0d8a9bea3a12dfc2f2"
+  },
+  "ENV-BATTLE-L01-ROOM-MAIN-03": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "3d5b1c9c16477d6d4da4791019788ef76f72c3c84b373c561727fd37c4d02de9"
+  },
+  "ENV-BATTLE-L01-ROOM-MAIN-04": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "d5d1acaeddec7ea851b35ef55e8ef638588e6185a8a28c9a2d5af60708f4c4d2"
+  },
+  "ENV-BATTLE-L01-ROOM-MAIN-05": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "40548866e49f60caee738950b18e64bd49799d4b282fc8d58804517f701c33ec"
+  },
+  "ENV-BATTLE-L01-ROOM-MAIN-06": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "8f87276cba24e6ecbf3c44709865cc1ed5a949d18cf6d988985e79c82120acb5"
+  },
+  "ENV-BATTLE-L01-ROOM-MAIN-07": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "e0a39034dd054746f2c9dd4e05be4fdc7133b33ecdd54ff179a6ac9ddb6a6661"
+  },
+  "ENV-BATTLE-L01-ROOM-MAIN-08": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "7c2926b55248b13d22b4071e8cc3852394857fff5ed9cd36948e1119af5110a8"
+  },
+  "ENV-BATTLE-L01-ROOM-MAIN-09": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "ab73c4cdfc7360febfd46d7b48056ac92fc5d0927eff46f23db4484676096d7f"
+  },
+  "ENV-BATTLE-L01-ROOM-MAIN-10": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "4959bd7cf24d73f5d60f211775fb9f68ea5a6ca14944ebffb51689d92c6aaa7e"
+  },
+  "ENV-BATTLE-L01-SAFE-ENTRY": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "331d8069ca479b41d54b0cccbab5b5d4691116e7a7a58afc68c16ca1e52f6be3"
+  },
+  "ENV-BATTLE-L01-SAFE-EXIT": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "931e35d82ba099635240d20255b529ebdadb7666c61b96ba8cb8e32e719d37cf"
+  },
   "ENV-BLOCK00-CORRIDOR-FACILITY-LAYOUT": {
    "c": "场景",
    "d": "scenes",
@@ -2199,7 +2334,7 @@
   "ENV-BLOCK00-MASTER-OFFICE-FACILITY-LAYOUT": {
    "c": "场景",
    "d": "scenes",
-   "v": "35cfed7d16c72df0d72b7f8d6d1c89b95e07eb68c253ff860a558620faa28136"
+   "v": "189731f45aa6f7288741c510c8f13a62185b448b5a321498a823be845a2c836c"
   },
   "ENV-BLOCK00-MEETING-ROOM-FACILITY-LAYOUT": {
    "c": "场景",
@@ -2414,7 +2549,7 @@
   "ENV-EXP03-MANOR-ARMCHAIR": {
    "c": "场景",
    "d": "scenes",
-   "v": "5ab251a5ab52d53b2068930b7e33e8f49214143939026ab09382cddd6ffcb0ea"
+   "v": "40b21456bd5c795ee26e250c77ae375a6a5d45ab37aa054e334d9a748c27d777"
   },
   "ENV-EXP03-MANOR-BATH-SCREEN": {
    "c": "场景",
@@ -2429,12 +2564,12 @@
   "ENV-EXP03-MANOR-BED": {
    "c": "场景",
    "d": "scenes",
-   "v": "4cc640ea796c53988a558ff3e7aa4a8f609af5354f1c5b71c634dcb160a8f6fc"
+   "v": "3b14b6b7a7b263763271080105fb3b32d1df023988734df2eac7dffe21028070"
   },
   "ENV-EXP03-MANOR-BENCH": {
    "c": "场景",
    "d": "scenes",
-   "v": "122fddccb8deb1c795912e645194ca8bd62067ee02fa225f1019e60345af8882"
+   "v": "7bbaf0a2b3ca30f2602e1b9e0eb3c44c6044ef2fa33389ac7dbcb781e71275cd"
   },
   "ENV-EXP03-MANOR-BOOKCASE": {
    "c": "场景",
@@ -2474,7 +2609,7 @@
   "ENV-EXP03-MANOR-ENTRANCE-MAT": {
    "c": "场景",
    "d": "scenes",
-   "v": "67d9a237aeb57094a9b9301d523df95161a15295161aef225a9e84243b76898a"
+   "v": "b4bfcaacb8d55463f25ecb7bcb2adeb4b8bfe098d2fca42485a0aac0f21e8942"
   },
   "ENV-EXP03-MANOR-FLOOR-BATH": {
    "c": "场景",
@@ -2484,22 +2619,22 @@
   "ENV-EXP03-MANOR-FLOOR-STONE": {
    "c": "场景",
    "d": "scenes",
-   "v": "617044b4e72456ae141fa4c9eec91e290eb85e5e7e89f573a52b8c13c77e2af6"
+   "v": "64f4cd21b89af7a319da6529bd6bc272d7e7e21f6cad065ad47b9f9ceb797670"
   },
   "ENV-EXP03-MANOR-FLOOR-WOOD": {
    "c": "场景",
    "d": "scenes",
-   "v": "316e3fe07160594152ba1ffc0ebea105a72826c785ceb0e94a6bb3aad5b87c5b"
+   "v": "b6fbe8853cfa948bdbfa21fcbd7cb200af29d5ce1836ccc7b9d5f265436aad98"
   },
   "ENV-EXP03-MANOR-FLOWER-ARRANGEMENT": {
    "c": "场景",
    "d": "scenes",
-   "v": "68e547a8ef7d593927d7420d545e43d4093c5d62410619588c19a686792e1977"
+   "v": "aed8ef4d546f423c849fb976156454d5ee9701dc7b8136db6975902361c0f03f"
   },
   "ENV-EXP03-MANOR-LUGGAGE-CART": {
    "c": "场景",
    "d": "scenes",
-   "v": "8eb2131ca64ab813558346b5ef63c7461bc413a2e238290d06d62becd340fecc"
+   "v": "b52907083dc1198c929d2a05a4df409a81f44c37a466cf40e2362a3f55aa0994"
   },
   "ENV-EXP03-MANOR-MIRROR": {
    "c": "场景",
@@ -2514,12 +2649,12 @@
   "ENV-EXP03-MANOR-OFFICE-CHAIR": {
    "c": "场景",
    "d": "scenes",
-   "v": "512f06b6d4d0ec8c4ad55c89f953a159cac225564b118e5226540951d45d93cc"
+   "v": "ac6fbdc71cd33d34f36b9fd5442410d3f17e80fbe414210c0182d93b3ef39406"
   },
   "ENV-EXP03-MANOR-PAINTING": {
    "c": "场景",
    "d": "scenes",
-   "v": "89dfc144fd14de34fa8ad28db4b36bc08efa03ffe8273b9000f20cd54bd0d101"
+   "v": "270e9da0a0dec0ce97b2915b3b10a7332a5eb37c57f06512d70dfb941977e9ee"
   },
   "ENV-EXP03-MANOR-PLANT-COMPACT": {
    "c": "场景",
@@ -2534,22 +2669,22 @@
   "ENV-EXP03-MANOR-RECEPTION-DESK": {
    "c": "场景",
    "d": "scenes",
-   "v": "5d43a0e56a349a1dba1919bf05d45242c259f87f880856209cf188dbe400c4b9"
+   "v": "8c5a1170c2e7cbe9792f4cde68ba2b95f82c0b2091b1e0a7169a223ced2c8807"
   },
   "ENV-EXP03-MANOR-RUG-BEDROOM": {
    "c": "场景",
    "d": "scenes",
-   "v": "cee2b4bbc32d29f8b29beac93997b664d5a00993146769724ed36ab5da76eb29"
+   "v": "48672f6371635ed183eef83ac048a7169a646e2b511a703cfdaa8dd8d020498f"
   },
   "ENV-EXP03-MANOR-RUG-LOUNGE": {
    "c": "场景",
    "d": "scenes",
-   "v": "30d5d912b87775007a58bed12abbe3d826aff895b2d1e3ee241e4fd5e3175063"
+   "v": "46d1a6ed31bc20819e5ef48b5626d15a71c9c01880e312e496f429ea9b90200d"
   },
   "ENV-EXP03-MANOR-RUG-RUNNER": {
    "c": "场景",
    "d": "scenes",
-   "v": "db40b0f055e56fb57715652ff7a2f594af2a2e71cc7c296a45c2de2aef4a7f64"
+   "v": "828b1f9252d6fb1cfdde3d165e428b0a285d41d789c11ca3fcabbfbcc6e1d2a9"
   },
   "ENV-EXP03-MANOR-SIDE-TABLE": {
    "c": "场景",
@@ -2559,7 +2694,7 @@
   "ENV-EXP03-MANOR-SOFA": {
    "c": "场景",
    "d": "scenes",
-   "v": "786bcf7a874568a445d0d8a44202e6f1df70247fba2fe1c1696fe6db19ccc153"
+   "v": "e7e20cc9f3c49a3ca48c88b1af01c4a18fbb83b22619fdde4a83ee3015b569ff"
   },
   "ENV-EXP03-MANOR-TABLE-LAMP": {
    "c": "场景",
@@ -2584,7 +2719,7 @@
   "ENV-EXP03-MANOR-WALL-DOOR": {
    "c": "场景",
    "d": "scenes",
-   "v": "c99a6f22e0c651288be446fc0fdaf4b1823d1f7b5f2fbfd0b4602bab80c2732d"
+   "v": "fa9b765fce8b9c100ae231515deb925356b82b1cad9cfe05c4ef46b15430c1d4"
   },
   "ENV-EXP03-MANOR-WALL-DOOR-BOSS": {
    "c": "场景",
@@ -2599,22 +2734,22 @@
   "ENV-EXP03-MANOR-WALL-LAMP": {
    "c": "场景",
    "d": "scenes",
-   "v": "9cd30ea1da28a08be6cadb6086a021219416647757173085b03448158ec05478"
+   "v": "1dfcab8653aa1d79cce281bc09cbb452b17d0554a050bb3536813d5c27702de0"
   },
   "ENV-EXP03-MANOR-WALL-STANDARD": {
    "c": "场景",
    "d": "scenes",
-   "v": "3988d3cf61f3ba273f31f2f3f0829afd5adfc57687b766429e3189d0723484db"
+   "v": "0613c85d80b106377ff59a844b35421b3943ce555f2f56f20a2a03316cdb6f95"
   },
   "ENV-EXP03-MANOR-WALL-WINDOW": {
    "c": "场景",
    "d": "scenes",
-   "v": "17dc892080273702112b1e6028aa46062136c4b38fd8640fbc85e51665e7b5b3"
+   "v": "de4610564327847beb6251eae8170e652ab5170ae7a0bd8463f522ff1a8dbb49"
   },
   "ENV-EXP03-MANOR-WARDROBE": {
    "c": "场景",
    "d": "scenes",
-   "v": "a52351a95532572d9ffac9ba2ac081897f37c49afe6cfb05cc6a14b1172864ca"
+   "v": "3ed5ee5f7ccd56b95fe614bc4fd29332f2855af0f54bdf82777ff034005cb3f0"
   },
   "ENV-EXP03-ROOM-REWARD-15X15": {
    "c": "场景",
@@ -2739,12 +2874,12 @@
   "ENV-EXPEDITION-BOSS-B-EXIT-LEAF-A": {
    "c": "场景",
    "d": "scenes",
-   "v": "6a20fa9b3b8a8dcd440ae7173460459ee3762c0007d67caefc33487447a4658b"
+   "v": "cd29d8ba61c563d95fd0e8a8f412a946742e8db8f97a8dde63fdbfbdd5038f68"
   },
   "ENV-EXPEDITION-BOSS-B-EXIT-LEAF-B": {
    "c": "场景",
    "d": "scenes",
-   "v": "8679ebe27ddc6cceeecae33be03e51011bec620de709397eff7b77af9f8019fe"
+   "v": "660a1b2d8a23e1df109bf0bd2ea63111f8ba73ff5fc5f15344d75eeb1f2f1a47"
   },
   "ENV-EXPEDITION-BOSS-B-EXIT-PASSAGE": {
    "c": "场景",
@@ -2909,7 +3044,7 @@
   "ENV-EXPEDITION-L01-BOSS-ROOM-02": {
    "c": "场景",
    "d": "scenes",
-   "v": "bb73b96254892727aac2a5b2ef2220e3fb47f27b96c1c142f198488c53951fd1"
+   "v": "1df58187dca3a6a55f7ad3a2b1898a13be2252978939bb3af94eacba0468f7ce"
   },
   "ENV-EXPEDITION-L01-BRIDGE-ROOM": {
    "c": "场景",
@@ -2924,7 +3059,7 @@
   "ENV-EXPEDITION-L01-L-CORRIDOR": {
    "c": "场景",
    "d": "scenes",
-   "v": "74db9a3149e9a142c3202cec58aff1e0fc32e7ff150ea8373faceda0c2d65834"
+   "v": "5ba12a16c63d96303643ce43d8acab268f88c601ef28e129815e8d50a7d2f3b0"
   },
   "ENV-EXPEDITION-L01-OFFICE-ROOM": {
    "c": "场景",
@@ -2954,7 +3089,7 @@
   "ENV-EXPEDITION-SECRET-DOOR-LEAF": {
    "c": "场景",
    "d": "scenes",
-   "v": "3950d669f9cfcd9785160f0bbf4793a631bb96d39962862aba16368fb9b817bb"
+   "v": "7e07c0f953b77bacc61cb0ed6079ae7d605ded947795a5ffdfb90d4764ee94fd"
   },
   "ENV-FAR-BUILDING-001": {
    "c": "场景",
@@ -3094,7 +3229,7 @@
   "ENV-OPENWORLD-LANDSCAPE-FOUNDATION": {
    "c": "场景",
    "d": "scenes",
-   "v": "7ba78e9b12c86c3c31d34a2b3dc42b21698ad394efe07034d5375d322891b2ac"
+   "v": "a1eab5d49ecc2d1a206ea0b9ee72aa1a136f02d6818c9960bba89c561ae1e657"
   },
   "ENV-OPENWORLD-LANDSCAPE-SKYLINE20": {
    "c": "场景",
@@ -4439,482 +4574,482 @@
   "ENV-OPENWORLD-TOWER02": {
    "c": "场景",
    "d": "scenes",
-   "v": "ad98e0f937b8e325571202c4c67b3640416e210137cb6e43793b7142e0bc5cc2"
+   "v": "32e7c0c087dd173be3073c020711a643efccec647566f23b87e2b32a028a672f"
   },
   "ENV-OPENWORLD-TOWER02-CLIMBING-SCREEN-00": {
    "c": "场景",
    "d": "scenes",
-   "v": "fc66f37649a4126cd3e2df0002fecba05c8800f3e3575cdd4a871f57636581b9"
+   "v": "640f95d82a8146970aa36a18757484886483ad673a05a8ec9eab116293ce32f8"
   },
   "ENV-OPENWORLD-TOWER02-CLIMBING-SCREEN-01": {
    "c": "场景",
    "d": "scenes",
-   "v": "83dabab101e77d810ab8f39da6cb6f9649b8fa50860ac2e5955d5bd73e35dd3b"
+   "v": "a38ff4036e48bf02b4e98b887f36585da24fb1322e76f2e75f6b1c48c1403d2f"
   },
   "ENV-OPENWORLD-TOWER02-CLIMBING-SCREEN-02": {
    "c": "场景",
    "d": "scenes",
-   "v": "3c919cdcd02b70d513612ea9e8eb7f4c8d21a9ce8cbace363a185568f52fe06c"
+   "v": "3dd3749873575a699d716acf9ca6f54c2a1ae714ad439c17ba00466bd24b068c"
   },
   "ENV-OPENWORLD-TOWER02-CLIMBING-SCREEN-03": {
    "c": "场景",
    "d": "scenes",
-   "v": "f47f88ad17a46f0d850016d99d39ffa74403bd5fe547a7d2fbb52501cb554555"
+   "v": "3a801c78049875f8a22a3973acfa6162661b69ba5559eab98eb11ff5ad2b16a1"
   },
   "ENV-OPENWORLD-TOWER02-CLIMBING-SCREEN-04": {
    "c": "场景",
    "d": "scenes",
-   "v": "652c15efc8413760d2618acf2e88af574bb77c341f10471565ef271d64e6c2be"
+   "v": "9c6c78865eb3345cfc847a33a8f45edb7a0fe698fe8212657a292012adc58edc"
   },
   "ENV-OPENWORLD-TOWER02-CLIMBING-SCREEN-05": {
    "c": "场景",
    "d": "scenes",
-   "v": "f2eb7637a7b57d6221635506492c65f504b40b8277598a26fac459e7b9d10d4d"
+   "v": "9699a537e20e4889a6d39918476abe231defa55b32c08c06cad3c1d218c4f5c6"
   },
   "ENV-OPENWORLD-TOWER02-CLIMBING-SCREEN-06": {
    "c": "场景",
    "d": "scenes",
-   "v": "4e7e728132a1101b820ee2363624b7e9c52a71deac2a9815c6db2af18b6e2012"
+   "v": "5a5cbb7493040b51531a7088d22d8929acd6a4adca6e2b24ab757029af3c5f71"
   },
   "ENV-OPENWORLD-TOWER02-CLIMBING-SCREEN-07": {
    "c": "场景",
    "d": "scenes",
-   "v": "80a62ae566901820063cf1de54f507ca36aa49493be9ce3648153e775d5ad57a"
+   "v": "a658691319e910e3f73bc7f2bc29f57de0e010db5ef527fa86ee48a1f9ad1f88"
   },
   "ENV-OPENWORLD-TOWER02-CONSTRUCTION-ELEVATOR": {
    "c": "场景",
    "d": "scenes",
-   "v": "872bdf22afbc8294b87d19b33043bb4c008f1d451ee6de638f4e43efb888337f"
+   "v": "0e6433ac21eba27079cfbf02928bbe9dd754b9b5b14d57785e856748d9d1c39d"
   },
   "ENV-OPENWORLD-TOWER02-CORE-0": {
    "c": "场景",
    "d": "scenes",
-   "v": "b24712796b4b8a88cf760082d76fcc7b14cc8d9b5501596ab7569700610acb9e"
+   "v": "7f4a539236bc2c28d25deb492d8fb5456300a0043d61b7803c3726708646f767"
   },
   "ENV-OPENWORLD-TOWER02-CORE-1": {
    "c": "场景",
    "d": "scenes",
-   "v": "65f19a096ca7178ba3c125015106e949c496c3d779421af1b57dd393204119ab"
+   "v": "6da94cc271827c356227c8fa114f9f59ab7a922ba2e9b91eba28afeca1c99550"
   },
   "ENV-OPENWORLD-TOWER02-CRANE-00": {
    "c": "场景",
    "d": "scenes",
-   "v": "7052a7c637861e416cb212ef040d37d9e6c1c1d64718a0aa5f3ff2b161f8576d"
+   "v": "42b69e59e2862d1512bdd5fd41615a62de8bd25258a2b3a4f59b7a8dc9c0edbd"
   },
   "ENV-OPENWORLD-TOWER02-CRANE-00-APEX": {
    "c": "场景",
    "d": "scenes",
-   "v": "193375c35311e1fac04ff7d05a3bea7a0a3a2d4f5f905049b713eaf1b8c58f67"
+   "v": "5acedd446ea6eff081b21463199dee8cfbb2fe3a2951f6fcfb137df2687a1126"
   },
   "ENV-OPENWORLD-TOWER02-CRANE-00-COUNTER-JIB": {
    "c": "场景",
    "d": "scenes",
-   "v": "0d1d3e8005f291e037ecdb21238566aa5c88a78b603f105cb95e098e396b2ee5"
+   "v": "c18d2d4148ff4a922e30e229f366b3484fe3897969a75245dfb650bded0d249d"
   },
   "ENV-OPENWORLD-TOWER02-CRANE-00-HOOK": {
    "c": "场景",
    "d": "scenes",
-   "v": "f84b9f9732bf0ac8a391ca73a2a00fbc296c8809785cb83abec70a65072a1721"
+   "v": "8a62da37eeba6cdd2b66c8ba0810d99f0ccf6bcf0dcfc5c9c3f50336bd931be0"
   },
   "ENV-OPENWORLD-TOWER02-CRANE-00-JIB": {
    "c": "场景",
    "d": "scenes",
-   "v": "5eb289a47a0d4e789528fc6d748ee0c452d53e4e7ec107d32c190fa9c529d525"
+   "v": "c67ce240255de9b7f0dc771f7ccf74045f7f01855f643422dafde31d45000479"
   },
   "ENV-OPENWORLD-TOWER02-CRANE-00-MAST": {
    "c": "场景",
    "d": "scenes",
-   "v": "2ceaf725d81c6d61089cffbd8b1d79c11146906aa47bf94e4349342c22fb697a"
+   "v": "0ffa94bb8d419764d8534ba97e90749fcae3b43ae5e64c908ff7ed570e1c8214"
   },
   "ENV-OPENWORLD-TOWER02-CRANE-00-SLEW-CAB": {
    "c": "场景",
    "d": "scenes",
-   "v": "dc8172cc70d92477722d5d7974f206929166e7149c13d3f3cd8aba60dfc96794"
+   "v": "277ce0731193cf00d5248a3f61022d5243937382a31ccdb3bff2ef2e16491424"
   },
   "ENV-OPENWORLD-TOWER02-CRANE-00-TROLLEY": {
    "c": "场景",
    "d": "scenes",
-   "v": "6c82ec77bd2a3a981a15288fde5fece832c10644c60dfd0601aabae561626d99"
+   "v": "65bc053945a011d1689a2675bb97a6fbd00391b9eb960671f3c0d60221bed2a4"
   },
   "ENV-OPENWORLD-TOWER02-CRANE-01": {
    "c": "场景",
    "d": "scenes",
-   "v": "9d87eb21d3f34dda8262adb0ca49f862bf6af3949804d65f89ae0131eeac9b69"
+   "v": "a877cf31077d27ef7c37149fb8105406116c6945cdbc27b47f5ab66648d017c6"
   },
   "ENV-OPENWORLD-TOWER02-CRANE-01-APEX": {
    "c": "场景",
    "d": "scenes",
-   "v": "87d4ee712eb7ffee060ffd67965b671688c171aed3f04fb1f4d8a76daadd7a59"
+   "v": "e250550d7ae542ce1af0aa9dcc6f2b23167f94e2f2f53559d9babc674765b948"
   },
   "ENV-OPENWORLD-TOWER02-CRANE-01-COUNTER-JIB": {
    "c": "场景",
    "d": "scenes",
-   "v": "3e317063a78c02358b6930fc007eb28e1c4581c848f3a29a8443377b4451fdfc"
+   "v": "fc911ec88903fe6e9f4e12d6ecd8ac5bc5977fe0d18a1ddfbd5e4247f11ce82a"
   },
   "ENV-OPENWORLD-TOWER02-CRANE-01-HOOK": {
    "c": "场景",
    "d": "scenes",
-   "v": "32d280e2b771158998ad606c377d858c0e8feb8230fc8448041545e3a8c9ddbc"
+   "v": "6eb6a4fee5f8e9308f4212089b75c01a3b814d92ebfa8d88ebf8fe0ec7238a19"
   },
   "ENV-OPENWORLD-TOWER02-CRANE-01-JIB": {
    "c": "场景",
    "d": "scenes",
-   "v": "5e1a540f53e4c935761b0595fecfb0a040dd79557b0e3685036d6898092f14da"
+   "v": "ea37ac570221b07bd230959b63b5d28e414e37ee202aa879a4e43060bab4a6ec"
   },
   "ENV-OPENWORLD-TOWER02-CRANE-01-MAST": {
    "c": "场景",
    "d": "scenes",
-   "v": "5245007806117f671ade036f2af2ba360457c8e9f2fccf755d59ba67e2abcc4d"
+   "v": "1e9bc7985cf301db0f49bf8305f80af54f0b3f2c34e4896593ea2bb6cb4d9a54"
   },
   "ENV-OPENWORLD-TOWER02-CRANE-01-SLEW-CAB": {
    "c": "场景",
    "d": "scenes",
-   "v": "13bbf7d018a9572441c01cb3838f37af9c825b5809568d7f36b35b8b1e1871dc"
+   "v": "059e93372430fcaa5c247884aa5dc6fe15dc978a0bcaa6329aaa9da490731f80"
   },
   "ENV-OPENWORLD-TOWER02-CRANE-01-TROLLEY": {
    "c": "场景",
    "d": "scenes",
-   "v": "1ab07acf440bd71f889668cf61d6698aae3cda99afb89bb3a7f8e7ba68881a97"
+   "v": "6120e7550d623b45d58a8702df0093d0d015a3a33705500e19707b2af69fcc3e"
   },
   "ENV-OPENWORLD-TOWER02-CRANE-02": {
    "c": "场景",
    "d": "scenes",
-   "v": "03d234c0675cc02075ff78db373b0564e38b61e171e654999fe73a7356b2a569"
+   "v": "0d262c98a1ae58a9ec71ce003d3736eb7c3905875a800c52b9528e863ea54e15"
   },
   "ENV-OPENWORLD-TOWER02-CRANE-02-APEX": {
    "c": "场景",
    "d": "scenes",
-   "v": "f44e60595a284c1cd12575e35928618c750b058496cc588acfa21875f16abb5c"
+   "v": "57450ddb28e7d8c4d2e54bf5610dbd8c77fbea64d935e6bcd3ef1daf8aa38041"
   },
   "ENV-OPENWORLD-TOWER02-CRANE-02-COUNTER-JIB": {
    "c": "场景",
    "d": "scenes",
-   "v": "a9736d077377144e848e1c97858290b5ef45e3da3c6bc09c11f6e2ec1dcb1a3e"
+   "v": "f32e5ac1f786eba89ce1f9bb5fb80fb460b56e2318a83a096f0d60f624124954"
   },
   "ENV-OPENWORLD-TOWER02-CRANE-02-HOOK": {
    "c": "场景",
    "d": "scenes",
-   "v": "354dae890de2196009b44043694c4bd6dd23cf6c4ab195811b35ccd0d9984c53"
+   "v": "c801cfeb3a0738b1ff2cc8f9c0aef3370344b21cd3248894dde7a6d0e4d705d4"
   },
   "ENV-OPENWORLD-TOWER02-CRANE-02-JIB": {
    "c": "场景",
    "d": "scenes",
-   "v": "16448a0964ec9e6d546a8f6cc771719bf3b8eeea30a9fb3d9516923a77e6739b"
+   "v": "835b5e11cae6546ebb7f69686771c60b4b608b3334ac6bbf5b4f263a068fce65"
   },
   "ENV-OPENWORLD-TOWER02-CRANE-02-MAST": {
    "c": "场景",
    "d": "scenes",
-   "v": "904d2b01522b4d7d1c3498c4d2b033cf7c01837ad5ef7054ecd49898e48eec7c"
+   "v": "acf3dbbdcc8321948008795560137d5f460311cef930e719747ce24316beba3e"
   },
   "ENV-OPENWORLD-TOWER02-CRANE-02-SLEW-CAB": {
    "c": "场景",
    "d": "scenes",
-   "v": "1a15cae79d507f71bba8d91798dfabdd0563ad3aa5cfcb4593c547dc786bf796"
+   "v": "fe63d54b038f815e13690a099ffb822977cdb04d9ee19b69af33343ec9d78c09"
   },
   "ENV-OPENWORLD-TOWER02-CRANE-02-TROLLEY": {
    "c": "场景",
    "d": "scenes",
-   "v": "cc8e19ca0315102b231ebe36957b008c4b3467a80b57a5ea334d2a136f86b59e"
+   "v": "1530127ebc80928838fe878d0bca97a72a02381c7de04291b8d4220f3191b40e"
   },
   "ENV-OPENWORLD-TOWER02-FLOOR-00": {
    "c": "场景",
    "d": "scenes",
-   "v": "cb5c44d4697ced82fec19fb238c015cc037d98b4a83a9f546389169483a267e3"
+   "v": "ec51c9ead9796af1f9c5838fdb1e86ee1521e87d76909faa74a4d1a4ef869f21"
   },
   "ENV-OPENWORLD-TOWER02-FLOOR-01": {
    "c": "场景",
    "d": "scenes",
-   "v": "6edf31a11dba4746e9c922c97edb352a4f8d6ed38374a49dcd4e7a3c54edeecf"
+   "v": "c6c27f26eadfcd70fae7069d2d72df2a46d65ec213b620b59733c920f992bc5e"
   },
   "ENV-OPENWORLD-TOWER02-FLOOR-02": {
    "c": "场景",
    "d": "scenes",
-   "v": "ccee9ec1bd3726797836f61a7301965b2c2ea4fca9a5e12ba43219e510b1ff01"
+   "v": "0b73b417ccaf993f827fcc1f6da0d5390a80ae32182a4804d5624a3f049c9fb9"
   },
   "ENV-OPENWORLD-TOWER02-FLOOR-03": {
    "c": "场景",
    "d": "scenes",
-   "v": "04920c176a042ebba4854df4c558e3b34bca4069370348719273bef6a0bb00bd"
+   "v": "dc438d8ab59cb9c3b0e3a6a0bad3da7f39a17f28ade6f6967131dbde43d1226a"
   },
   "ENV-OPENWORLD-TOWER02-FLOOR-04": {
    "c": "场景",
    "d": "scenes",
-   "v": "4af1525865035e27588f62745f33d047f648da1d49e9f49c1055dd313f293fe9"
+   "v": "d5c2411cebab660235d545a577146af3d7171d2cc1a2b5befc0cdfb7b0565fb3"
   },
   "ENV-OPENWORLD-TOWER02-FLOOR-05": {
    "c": "场景",
    "d": "scenes",
-   "v": "b1126dd08918da4be22a88fe878ac43d015f6ede4d1e5624f229d6794aa0650a"
+   "v": "7fa4cfe40d6c1581a74ff56c086a49882d3f83838fd52d7ee02640ffecf80adc"
   },
   "ENV-OPENWORLD-TOWER02-FLOOR-06": {
    "c": "场景",
    "d": "scenes",
-   "v": "541ae740e1d0e0827b23934a86b957ef94f4bd52005b01c67c802a071224d4c7"
+   "v": "4a726d37774294a24e74abb8aca1d2a4933a700e1e015fefb366759475c58e0b"
   },
   "ENV-OPENWORLD-TOWER02-FLOOR-07": {
    "c": "场景",
    "d": "scenes",
-   "v": "541efb55cb77c053823c6ee88dc11b522104f1b942025178638f37ed125c4eee"
+   "v": "36cc390cffafa05e5105525898ecf4b050704349f51659a559422ca948e039ac"
   },
   "ENV-OPENWORLD-TOWER02-FLOOR-08": {
    "c": "场景",
    "d": "scenes",
-   "v": "5d7bc17ad1ed5f5423c475e69f7bbaa7d392b3a131cc923c07f4d5fad3d62f3d"
+   "v": "621182646b89ff0da64ece44447f82a0285abe1a5ad14255af14c9d5ad57b228"
   },
   "ENV-OPENWORLD-TOWER02-FLOOR-09": {
    "c": "场景",
    "d": "scenes",
-   "v": "e16e790d78e9e4105800adf7fa91565fa7ac65c1d6ebe1cdf2f4af8e90d14468"
+   "v": "ab8e047ab369c80081be44fe62eb04d4a40fd9dbb6e9e03d452e8e44576a89bc"
   },
   "ENV-OPENWORLD-TOWER02-FLOOR-10": {
    "c": "场景",
    "d": "scenes",
-   "v": "cc2b75ecde94586b3245d7e7eec27792cabaaaafc7239ba9da9984a11b6847f0"
+   "v": "472accbf210b3f2bec88d0fd55b6dd1ac2a6015a7278d64b5bad85f8bfdf900e"
   },
   "ENV-OPENWORLD-TOWER02-FLOOR-11": {
    "c": "场景",
    "d": "scenes",
-   "v": "fa4e6c9ecd33f64e4af0fda9a051bf2c89d05e6c6b7df221e23f65ae81908118"
+   "v": "d237b502c087234c899cecc90cc3d3fbc04f687a074087d126a1cb6cb00d9a37"
   },
   "ENV-OPENWORLD-TOWER02-FLOOR-12": {
    "c": "场景",
    "d": "scenes",
-   "v": "b11dd92aada1a8644cae8d277be74050c4956721df2e93791f3c3000a7be221a"
+   "v": "07ebd02d2301abea5c5eee27c6d188a76f47b0c4c2e4d52ccc8d3357cc72da09"
   },
   "ENV-OPENWORLD-TOWER02-FLOOR-13": {
    "c": "场景",
    "d": "scenes",
-   "v": "d71e85eecfb079245df8ff3ee045f8b2407a9acee1fb3a5ad2d0604cf7f626d2"
+   "v": "9ca3b034a1b93d84ad9e43a8f5e67282f4080209e72af41e8aa688c6097ec1f1"
   },
   "ENV-OPENWORLD-TOWER02-FLOOR-14": {
    "c": "场景",
    "d": "scenes",
-   "v": "9a385023ca3d55796332f0bb18ee1e3c872f85056ed44fa13ef18ef886c853f7"
+   "v": "26d5c0d8c4a1e950d70905a0d738b40fcaa9f6c63cb27196485fb2e8e5e7c057"
   },
   "ENV-OPENWORLD-TOWER02-FLOOR-15": {
    "c": "场景",
    "d": "scenes",
-   "v": "98d3b8eca8dd131d1658e96a5b9ce312cd37d074899450719930e007bc89381e"
+   "v": "9777c574bd7f44b47affdfc7913885e7ba195674f1d9cc31d8fb569a17ae4775"
   },
   "ENV-OPENWORLD-TOWER02-FLOOR-16": {
    "c": "场景",
    "d": "scenes",
-   "v": "409f4b933923314854c294093d1cbe21e3be1ecbe871152d4ba74674be4a02c6"
+   "v": "24e384b83da615dbff0f4ca00b64dcbbe314dc9cb71614ec6f1ee0214e54763c"
   },
   "ENV-OPENWORLD-TOWER02-FLOOR-17": {
    "c": "场景",
    "d": "scenes",
-   "v": "cbd2c8d81c046348b6cca16527e99db81f082594ab3874925393c800cf5b12be"
+   "v": "17815a5f96c5ecf390895bf7f447d66e9b1fa041d726ed167f4c404039cdac09"
   },
   "ENV-OPENWORLD-TOWER02-FLOOR-18": {
    "c": "场景",
    "d": "scenes",
-   "v": "8cb9f26ad1733241ad41599403ae915135f93b987d2be4f999b7024933100d37"
+   "v": "588993bffab964378f180b7701a7b50a796c4434bc4ea458c23e5288a70e0721"
   },
   "ENV-OPENWORLD-TOWER02-FLOOR-19": {
    "c": "场景",
    "d": "scenes",
-   "v": "b061757e9372b5db1a5986e57ecbbf117d1b8e80f39bbc5565f391f7b08decfd"
+   "v": "c06919e6c06f34477ba03fb1b188ac8eadf49f232d2ef1c5e8f6bf6c4a332ffe"
   },
   "ENV-OPENWORLD-TOWER02-FLOOR-20": {
    "c": "场景",
    "d": "scenes",
-   "v": "516ab9ba9881676974b62c703846ad53096e9a5d00502148d16165c7a943ebd2"
+   "v": "d9e5c40ef7f6d99c357cc522c2435be2720f14cbc7e04b1009928a45bbbf7a1a"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-00": {
    "c": "场景",
    "d": "scenes",
-   "v": "2c268012ebee6886f312a58a1dac99d17148348557b1409b0af99c1371f7149d"
+   "v": "37d5b390a1c2c967670dec38f686b204795022d01cd68ef08a55307a5296fbaa"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-01": {
    "c": "场景",
    "d": "scenes",
-   "v": "10d46557f44deaab70a6aad7bee9644964bb5ebb91036e279a9b5d9451de2bb1"
+   "v": "8b453e5023bca3dee30bed8281c94792fc32a7577f1e9555a12b8dcb851c2930"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-02": {
    "c": "场景",
    "d": "scenes",
-   "v": "4b5991bbc0a0a8ac7d1bee8fa95e82cbf2bf1756d48263bdd1f8f39c41410f37"
+   "v": "ac36602e3d48042d2a24551dfa1286e90bec24341791964cc2ace728f6679b43"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-03": {
    "c": "场景",
    "d": "scenes",
-   "v": "d621d810b42a611313fe41696bdafa6d2c3362488bed233350b9c42ca1c5c69a"
+   "v": "5e6eba9888635d681d9853054ccb0324bc91f9506164fce8e761ff37b6f32a7f"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-04": {
    "c": "场景",
    "d": "scenes",
-   "v": "4486efe81ca8a8fd43954a276b73243c0db47f2668c8d7a32d3281a1a6491d72"
+   "v": "f00e9620733690ba29dfb4d37a9a57b2c1bfab78e07278988e421485dd15c667"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-05": {
    "c": "场景",
    "d": "scenes",
-   "v": "f47cc6bb004f961a808248ee7d23a2830340bd0ddadb220e161ef443def51903"
+   "v": "4384b392309bb45ee8298bf2b6faad207b7d990d04e2321435042bfdddb74bb3"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-06": {
    "c": "场景",
    "d": "scenes",
-   "v": "496cb392d79f918d8fb09610002e2285b26c7ffd1514b2845401176f5ed0ef5d"
+   "v": "ee1a9511bb1567ea2a09bbc5fe8e7a430424ac945a67673afea370c86c667c49"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-07": {
    "c": "场景",
    "d": "scenes",
-   "v": "ad148ecc23ee651d8282175f1ee2a391143a3f8dd41a655b8347c2e1b09f0a87"
+   "v": "85988e49221a3765b8895b969e2716bdde5dcb04b9814de232b4aafb9f0fa165"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-08": {
    "c": "场景",
    "d": "scenes",
-   "v": "a634a2fc3c28c8c48ab988f4d5c4abd811b50f4363e0307b886354b1acd95f3b"
+   "v": "f8af80eaa79ac6c78abed77a6bd6e163c1a68c4ff445a2213536509919c0e903"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-09": {
    "c": "场景",
    "d": "scenes",
-   "v": "d6181684f7d8bfd64a6838f3b00ef8f74500b39466247b8b01b180abcd5abedb"
+   "v": "b0bb8d96f390cc328118faedade2b51e3b6e79b77c518de7cd7f45d90fd3ec79"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-10": {
    "c": "场景",
    "d": "scenes",
-   "v": "cf36c994337d3e0008ca73ae76bfc2ac8c13f4d60d600456e14bb244a6785c82"
+   "v": "d38558f6c086735b872e0c7bcb82586649c78225c2432304f7f414e9bca3b047"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-11": {
    "c": "场景",
    "d": "scenes",
-   "v": "37162d449758e57ec5fd86b2d680dbcb445f96aede3887354727718e4c13c6c3"
+   "v": "c172011f2c28dc7d1691ad65021dbe9035c011de4195d87019bfd7c234adcb9d"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-12": {
    "c": "场景",
    "d": "scenes",
-   "v": "8869aa47c3494de48eacae6b700b367587221027b03ce1d33ed1744ac12b5b63"
+   "v": "42660bfdcdb98a75fd6c04b8faf1a97fa0201cc9769bf48e8ed5a44c6c104db5"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-13": {
    "c": "场景",
    "d": "scenes",
-   "v": "97909af2d9a838b73a28727d7250bf157019c2ca1c2c3296f584502c873558be"
+   "v": "6a142c18867804b4a22dde76c5a6ae44b8800304344568d4e8014d07dcd20593"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-14": {
    "c": "场景",
    "d": "scenes",
-   "v": "56a2dc791d5113e41780d73f6cde3e80de189f96de7622d14e59455737375f90"
+   "v": "dced30e50ae62a1651378afc15a7d5cb243d9b8f08c9464cf6104dac8c2d1120"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-FORMWORK-0": {
    "c": "场景",
    "d": "scenes",
-   "v": "26c70d76bd93fa73ca67c83a2a2f56b2e4db77f3db13dd5c152808175faf4c54"
+   "v": "49f2481275433d1440209bf1fb5ffaf32f32501f6ae6a1c31ab7b19b7bc7f11e"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-FORMWORK-1": {
    "c": "场景",
    "d": "scenes",
-   "v": "2ca7bd4492dce5fd2fe29be5c7e713e00d8bba866e53e5222e42e78cae0149d7"
+   "v": "6cab9af82d74ae393c8a1ac993ceb7f2900cab1f23e5942a2cc1c8c8583b8c5c"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-FORMWORK-2": {
    "c": "场景",
    "d": "scenes",
-   "v": "0cb273e9abdcd6d6fe2be3a3c5df03941b8fda8c35a4772694b4dcdaa59bac28"
+   "v": "970985d5b52fb807202d6e4d47b2aad05f9c73447cd9f49463e8f8e66f511321"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-SHORING-00": {
    "c": "场景",
    "d": "scenes",
-   "v": "bd519c7921677cbc48180192232e5bcd576cc1b37a87f41abaa59e05c5a9a1a9"
+   "v": "d1d6c67b8aab5226c8db5bd4da531ffd41a2d26345cd1faac7871fe0401b82f8"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-SHORING-01": {
    "c": "场景",
    "d": "scenes",
-   "v": "f394ae56816cd2699e444730101b74be5d7de3f0f15db1629d926275c0be628a"
+   "v": "59b6e26910f7c95e47562232439eaa1945151b7ea715d0b227cbad545b8ee56a"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-SHORING-02": {
    "c": "场景",
    "d": "scenes",
-   "v": "d52e7203c05bb1de3d603606e720e697986b2d3d0603f8fba74a9b7b61a41475"
+   "v": "bf8c8ef9b5de9cbe00e17c568c1e4dda8ef43db765d3f2e800eea0c89896bead"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-SHORING-03": {
    "c": "场景",
    "d": "scenes",
-   "v": "4d0687a917bd8e480d605bdfe912e3c821a56b3768ebc72a22d6329344f5e5a9"
+   "v": "2908b348f87a1a1b32cd5d726c4bfd32e02192d00e552185fec0f3b358f9db20"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-SUPPLY-00": {
    "c": "场景",
    "d": "scenes",
-   "v": "e5bb87a623dda2a6e5d37b082afac59f6e5c810fc07db10c9e05fc90c26c69e1"
+   "v": "a13847d949829a705cc068e6c161c388b70b4002ee8f35f9925f5b7eddc4a198"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-SUPPLY-01": {
    "c": "场景",
    "d": "scenes",
-   "v": "b7a01dd6b8f6c84e97ceac520b9220654ac311503caf4f96fedabf4eb58611a8"
+   "v": "1b3e545225a411e98ae31cab97cb05a72157327ea67830c77391582ef83e802d"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-SUPPLY-02": {
    "c": "场景",
    "d": "scenes",
-   "v": "9ae84d013dc35b7fa3425bd0b7a323d94cafdaf1ece2ce13969ee9489c63d65d"
+   "v": "228d02fdd31d01d36754e0b0bdb190b05d2d391d6a17c0e5b192d17c75241594"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-SUPPLY-03": {
    "c": "场景",
    "d": "scenes",
-   "v": "6747236e1bb3f5394026e852614932afb6cf055d9bf148b6ce405cf1c2fcac7a"
+   "v": "787fb8a24370f1a7c28d10e0b92c166620379353624c3acc1f1e0af09ffd2e84"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-SUPPLY-04": {
    "c": "场景",
    "d": "scenes",
-   "v": "795031a9e06993a82e1dab6b8e51d099b41fa45a56dd5585fcb9770c4ca2057d"
+   "v": "80e771dcef2655a340e1ab68ac3122626e94fe81248dfa942192ab9085b0a892"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-SUPPLY-05": {
    "c": "场景",
    "d": "scenes",
-   "v": "45c379941e9f91696d0cd6af91363b6c17792f9bfce2a1d4450ff860d4376ab3"
+   "v": "231582412eb904e3b5fd6b3fdeb124681849620da8e652aa53c6ce6c79b5efb3"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-SUPPLY-06": {
    "c": "场景",
    "d": "scenes",
-   "v": "4a4f0f58b1669d14e4d9ad2264eae666a9e054280efe42ae55fa74f340fa748e"
+   "v": "702b31b5a4a361ff88dbe4d302a9c4ba9aa399b34275d5e72052fa739a22f379"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-SUPPLY-07": {
    "c": "场景",
    "d": "scenes",
-   "v": "f98a5c478e33a50bbd5092a8704235dfe0fb509df839281db3374d261c888933"
+   "v": "ef8a6ec243075ccee600acdb2b2108fc19991f61e420f32ad31bd5b7592a810e"
   },
   "ENV-OPENWORLD-TOWER02-ROOF-WARNING": {
    "c": "场景",
    "d": "scenes",
-   "v": "6cd94660b0061f8ff211e7e82dc8d4ff5f0b976cb108559a198f8ab097e33fc6"
+   "v": "26572c468c69dc898d5ab02d9b570f52edc720f48c888ac39007320f5bf9a869"
   },
   "ENV-OPENWORLD-TOWER02-SCAFFOLD-00": {
    "c": "场景",
    "d": "scenes",
-   "v": "3629837cc36e3c18edfdfa56bafe4d5f2fbb970209f9e9380a417821dfac92a6"
+   "v": "25d6e0a193142d0b88ef059e4c2376c183faa7fe0c6f64766ee7b89a250d19aa"
   },
   "ENV-OPENWORLD-TOWER02-SCAFFOLD-01": {
    "c": "场景",
    "d": "scenes",
-   "v": "1f6d47997df5dcdbbe244586612cef0501d19843efbc0307ff8580171465884f"
+   "v": "35517d5ddc7b002cd1f47897ac848720ba406d24b15bda0123f79ab86a3dc670"
   },
   "ENV-OPENWORLD-TOWER02-SCAFFOLD-02": {
    "c": "场景",
    "d": "scenes",
-   "v": "7023acf5541aa9675612e494bbe71ac275703bdadc5901c9d0a442d33d3906fe"
+   "v": "19689ac246f86d26b10ded8e446c96ab66cb7b2a4bcaef1c2adb8881fbe79f29"
   },
   "ENV-OPENWORLD-TOWER02-SCAFFOLD-03": {
    "c": "场景",
    "d": "scenes",
-   "v": "56eb14393388772d1c203be2011f71adfea0fd1fc62331e139b5bfc16a780810"
+   "v": "61fd9568108594cf620985cad0119cb39407ed76e64bb5336e91c5c1d553a1fe"
   },
   "ENV-OPENWORLD-TOWER02-SCAFFOLD-04": {
    "c": "场景",
    "d": "scenes",
-   "v": "49d5b97301ef7339f81a4f3145049cca313d0032ab15cb524aa66ac8dca258fb"
+   "v": "f829ea3ac2a76e60f31c8392d5eaff80aadb43fbb343b8af56ec1a8c6c0ccd8f"
   },
   "ENV-OPENWORLD-TOWER02-SCAFFOLD-05": {
    "c": "场景",
    "d": "scenes",
-   "v": "dcde0a361c61543e5e5a55050c0711f812b46b2620996c109f8c1e0d0a9fc37f"
+   "v": "113842eb7a1420af3bc947c24c6d478fe01d5d85f922fbcd5279f57524780444"
   },
   "ENV-OPENWORLD-TOWER02-SCAFFOLD-06": {
    "c": "场景",
    "d": "scenes",
-   "v": "a931276bdb9110b0563bbd39735e0a31ec47afac2dc1269e23d30a402d9e186a"
+   "v": "45dfd7f93d9b8d22d60b8bee8dec69fa706c58693d0182d4d7664f65a7c45c96"
   },
   "ENV-OPENWORLD-TOWER02-SCAFFOLD-07": {
    "c": "场景",
    "d": "scenes",
-   "v": "0570d3c6630ca834c630122a37a201e34d35a0860b967b5327dc9aa064472e9c"
+   "v": "3f399c50fce0708ccecb964c7b79d8f5b86393300bc7c140ef576d9e70f2c3d1"
   },
   "ENV-OPENWORLD-TOWER03": {
    "c": "场景",
@@ -6024,7 +6159,7 @@
   "ENV-OPENWORLD-UNDERGROUND-STREET": {
    "c": "场景",
    "d": "scenes",
-   "v": "987c328aae9804f104908ac8a823dd5ab43ca8e20fb4a1c826f641318f1d4ec2"
+   "v": "17add303b3bd959b95bdf8273fa2e2dc7c0a324c84ed732d3f34d21b0fc8dafc"
   },
   "ENV-OPENWORLD-UNDERGROUND-STREET-02": {
    "c": "场景",
@@ -6095,6 +6230,251 @@
    "c": "场景",
    "d": "scenes",
    "v": "e8cc396eaa3b9afbaf137fdb4427beb9934ea881e49c547cb8834acc5ecef004"
+  },
+  "ENV-ROOFTOP-REF-CANOPY": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "cb134fb05a01cbd46750c30cce62588ced2dd5d6814bf8adc272bdf2dc8520ae"
+  },
+  "ENV-ROOFTOP-REF-DETAIL-DRAIN": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "c72eb3873e03290d26d49a6e66e0cc3ef6bf2dbc92918685f8756e30263fd602"
+  },
+  "ENV-ROOFTOP-REF-DETAIL-MAT": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "935ea9b373eeeaed002a378f51612f74ea38a4f1fc631710f40209ee610d95da"
+  },
+  "ENV-ROOFTOP-REF-DETAIL-VENT": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "2a6e371b0ba25e04ed8eabc90d6bbe8ea563157b2e13d2f35cfd09635e4c8dd8"
+  },
+  "ENV-ROOFTOP-REF-DOOR-LAMP": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "7b89e80c6575a7a93bd73339e5629b2a64ae9c5d0b5a8986b3de4490cd954456"
+  },
+  "ENV-ROOFTOP-REF-FACADE-SOLID": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "6b26cc4fb038b508b17fe466002c51b8c06c0b26297e4aa6ecb94a5f1c3710bd"
+  },
+  "ENV-ROOFTOP-REF-FACADE-SOLID-IVY": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "aa75cd75d45c6358a18f9074ba6ce0c46784f5b0209afaa195a7099e3edd82c1"
+  },
+  "ENV-ROOFTOP-REF-FACADE-WINDOW": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "8ef1953d93cccae4be43350c17088a151a11d83552ad4c32d1c19f3c945abab3"
+  },
+  "ENV-ROOFTOP-REF-FACADE-WINDOW-IVY": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "61fe698ec64737247e4a995efdc46c3bd4e6280e863e332dc33ebd4cee691268"
+  },
+  "ENV-ROOFTOP-REF-FLOOR-CORNER": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "34e60b814dbc15f5d72c26c875b94e324b98d7902f583b8702f8e3591c1a16da"
+  },
+  "ENV-ROOFTOP-REF-FLOOR-EDGE": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "b2b7b8ee6befdc44baf260b4f82e0ea4a3c1cff79077d8f1251103aec575b8d8"
+  },
+  "ENV-ROOFTOP-REF-FLOOR-FULL": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "4298f01eaad16f3c1e9dcff5743bab394ae0168e00b8f322df93fe8ce93e5a7b"
+  },
+  "ENV-ROOFTOP-REF-FLOOR-HALF": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "cf2368af03a3ed826a105572420603ba89111eb9284968fbc25932f532a81819"
+  },
+  "ENV-ROOFTOP-REF-FLOOR-INNER": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "791879aa1987e6b53684605bf2f8ddb76556d44b369a6b636c615237924022ae"
+  },
+  "ENV-ROOFTOP-REF-FLOWERBOX": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "818ff301e84393a64a617aee4826c6b68c5eadb087d239f0f58bac9b062cdc99"
+  },
+  "ENV-ROOFTOP-REF-HVAC-CABINET": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "1bef8dc6d6c3b8e42e5cb4404759d4c641eca94bac6b9f38922123b82fa04c92"
+  },
+  "ENV-ROOFTOP-REF-HVAC-ELECTRIC": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "3d7e07f3136f5eb13f2a8b3c78e9a02d451ddbf8fbadc45f2f8834173a1c13f8"
+  },
+  "ENV-ROOFTOP-REF-HVAC-FAN": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "dc0d3e1c5fba7a63167e8575db4e9c58af68ce09b1fe6e14470a15579fb090eb"
+  },
+  "ENV-ROOFTOP-REF-HVAC-LARGE": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "32598301b7b124c3298fdf9a8aeff445f4e977f5058a9dc17a7434237f4c3f74"
+  },
+  "ENV-ROOFTOP-REF-HVAC-SMALL": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "41c5829277d97ccf53bcb64df9e31176de30893a7b5bf34b93796278edcf564a"
+  },
+  "ENV-ROOFTOP-REF-HVAC-VENT": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "0b8f3d771a1791680a3d95da42c29a7af90a3d65d254187dcea5174c7ee3850d"
+  },
+  "ENV-ROOFTOP-REF-IVY": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "1a4fb885c4d58def1a5c3f3c5cef9530516c8f451a4aad54c4b6c6ddd1ff7fde"
+  },
+  "ENV-ROOFTOP-REF-PARAPET": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "f2acd56d2514d2db431dd40ca1e4d74a693a351a6f3018651172a37d23026237"
+  },
+  "ENV-ROOFTOP-REF-PARAPET-DMG-A": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "e12cca17844e31cd2884fc22dd023248a70545643c8824c333c0e501ff815ea5"
+  },
+  "ENV-ROOFTOP-REF-PARAPET-DMG-B": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "c643b0cdf1a8c4a645d0a7edf67be1e66c05e2c2d2c9faf15d781222d802c117"
+  },
+  "ENV-ROOFTOP-REF-PARAPET-DMG-C": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "99ba4ac7d723ebbb8f4d9a15d2560ef4ee2cbcb1140b64cb10ca7768bcd4688f"
+  },
+  "ENV-ROOFTOP-REF-PARAPET-INNER": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "409d262ca194f8065e2633ae8ee02ed37c71915507d83e8491626c2edff2e557"
+  },
+  "ENV-ROOFTOP-REF-PARAPET-INNER-IVY": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "46ad494e0a812fbf6f99426ff7473b98541e247f6b29971ae85efe7da29b197d"
+  },
+  "ENV-ROOFTOP-REF-PARAPET-IVY": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "f43fa79e1feac759d1f47ae05df32de5b9eba8697f3eea9550b4d0ff0b29b1c1"
+  },
+  "ENV-ROOFTOP-REF-PARAPET-OUTER": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "f638e17289ddd0d7f1e56047bff761211c48d37d5c9b249cc5a1790167c90d14"
+  },
+  "ENV-ROOFTOP-REF-PARAPET-OUTER-IVY": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "5483959204df1fbc669a7e9e3fc5e73a7c5b36a558892c103adadb575dae10c8"
+  },
+  "ENV-ROOFTOP-REF-PIPE-BRACKET": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "24fa384a22621e13b473b06a7217d801729e436a0620b6080d4217615afd69de"
+  },
+  "ENV-ROOFTOP-REF-PIPE-ELBOW": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "f2d4decda9ec850bb23afdab85833ec2fcdfcc0528cfda2a52235bba7fe94f4b"
+  },
+  "ENV-ROOFTOP-REF-PIPE-RISER": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "979356490aa72ec2a32c23c964e0025084df2b63086b4204c9c2f358e0271bc9"
+  },
+  "ENV-ROOFTOP-REF-PIPE-STRAIGHT": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "8cc57763e53d6d85257f61dba2cc88a85b4db2fef704e5d2aeaa7063b3f2e58a"
+  },
+  "ENV-ROOFTOP-REF-PIPE-TEE": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "d994acd5a55932053762c6ab5be8c50d1f7fe127a3da891cd120d73b3bed36e2"
+  },
+  "ENV-ROOFTOP-REF-PLANT-LARGE": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "6f156759f554307f4e4b0b534f7b58d890154cd9de078a37b1bdf4a1e4dfd06e"
+  },
+  "ENV-ROOFTOP-REF-PLANT-SMALL": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "b9d89f13cdc4a082a5a31f75bf330c1e56af658dc63de7230f06bf3ca0219629"
+  },
+  "ENV-ROOFTOP-REF-ROOF-CORNER": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "06bc92479b76c72c94837e2d0e162bfdd5bead863b1ec368b1937ca73f4d20de"
+  },
+  "ENV-ROOFTOP-REF-ROOF-EDGE": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "aa7b8d092358caca34a39eaa063c4237ff42b725981b25a13c45b2e0c9d292fd"
+  },
+  "ENV-ROOFTOP-REF-ROOF-FULL": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "2d5677dd40cc67ec5255c993a8b2581e2f99e885a015f9016b6d1aa18b6a39d7"
+  },
+  "ENV-ROOFTOP-REF-ROOM-DOOR": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "694723694a7e786dcfa34f7508bfba2cfc0cedfa4dd05afceaa18704b7cc9907"
+  },
+  "ENV-ROOFTOP-REF-ROOM-DOOR-LEAF": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "a818ab92f7f6ca1ca368997f1175299a2aee330e4819dd55462f12f8aa650135"
+  },
+  "ENV-ROOFTOP-REF-ROOM-DOORWALL": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "0bbd425740bf50c3ca1a4b8af4cbfe8a3f42a32b633f1a0562e23d4108b13c58"
+  },
+  "ENV-ROOFTOP-REF-ROOM-DOORWALL-IVY": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "5297bda4db3c0fd52fa843f3b0542da07defe1a73f2268318ab4084d3c0eeba4"
+  },
+  "ENV-ROOFTOP-REF-ROOM-WALL": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "a709883862acdab0824c55a349c9cbcb38bb835dab7e4bd9bfa0b12af646dcef"
+  },
+  "ENV-ROOFTOP-REF-ROOM-WALL-IVY": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "3aeca3a7b5c067d11d213075c08e6b9759cc4db56daefb55a06d5bab3e0f9df8"
+  },
+  "ENV-ROOFTOP-REF-ROOM-WINDOW": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "e3c1a8aef3af06de2abec49a45475ea5836f351d2dd3da6aa26c36355419ca6b"
+  },
+  "ENV-ROOFTOP-REF-ROOM-WINDOW-IVY": {
+   "c": "场景",
+   "d": "scenes",
+   "v": "701152133fa7447ae53c811b972590a875473e9f6cffd99b8bf2b6ee892cfbd3"
   },
   "ENV-ROOFTOP-REFERENCE-COMPONENT-LIBRARY": {
    "c": "场景",
@@ -6244,12 +6624,12 @@
   "ENV-TOWER-DOOR-LEAF-5M": {
    "c": "场景",
    "d": "scenes",
-   "v": "d070b530b041b9f39e64ce05bce23e99d152a95967dd3b40bf546c74ac95983b"
+   "v": "5f99845a37b631e2cafb329d67782ad533a22baaa864706450b9043bef9db66f"
   },
   "ENV-TOWER-F97-CABLE-ANNEX": {
    "c": "场景",
    "d": "scenes",
-   "v": "6c0dbc03b6e77f0958dba03234258a3e7cd91f42fa9f14a121e50ae90551a873"
+   "v": "1bec0a2094011b3c7ffa03b6549eefbead3707a0b86a8a8bdc1d0b53df2ee925"
   },
   "ENV-TOWER-F98-F97-OFFICE-STAIR-ROUTE": {
    "c": "场景",
@@ -6309,22 +6689,22 @@
   "ENV-TOWER-STAIR-FLIGHT-ADJUSTABLE": {
    "c": "场景",
    "d": "scenes",
-   "v": "6dd1417ee87dd9970ffabe93d276ae6a913e6865406afabd1b0528054a3168f5"
+   "v": "050bed76eda3027f0aa6410ad1517884b15aaac89d05f301a16411c3bd899832"
   },
   "ENV-TOWER-STAIR-FLOOR-LOWER": {
    "c": "场景",
    "d": "scenes",
-   "v": "fc4e7291fea4884eb806badaecdbecb28a58801e855ccd731c847f047198ced0"
+   "v": "d9c83a6add7bc790bee612e48cd6281ed2abf2e26b1b365ebfca7bc4ca99a0e1"
   },
   "ENV-TOWER-STAIR-FLOOR-MID": {
    "c": "场景",
    "d": "scenes",
-   "v": "68aace58b5eda2e6e3d4af61f860c6f9c475f38a9fd9e5b70272eb4e0b315b98"
+   "v": "aaad8832c12cc79c77aa50728da01cb35c0eb59818fdd77edc3710f5f0552401"
   },
   "ENV-TOWER-STAIR-FLOOR-UPPER": {
    "c": "场景",
    "d": "scenes",
-   "v": "d1cf7a1230b66d3ead92ecda85261204f25202d94803350e1d49d91b3c50df61"
+   "v": "2c52ab6fff604b86d4bb9c34eeacd8204bad571ed0bb97c2a7a8ccc482f3d9e5"
   },
   "ENV-TOWER-STAIRWELL-GENERIC-12M": {
    "c": "场景",
@@ -6339,17 +6719,17 @@
   "ENV-TOWER-WALL-DAMAGE-BREACHED-5M": {
    "c": "场景",
    "d": "scenes",
-   "v": "330aae64088448337b1a9d0dc3ef3ea788a01ad473bf4f225a55f4c341e82e81"
+   "v": "3054789f4ccb9ce016a1e90e691b72a98b2b659562eae5c8903bb758dd7b2294"
   },
   "ENV-TOWER-WALL-DAMAGE-PEELED-5M": {
    "c": "场景",
    "d": "scenes",
-   "v": "8c17850ae6be665c926fb2df07e4c02fe95b4a457fd6f199af2a4917e83338ef"
+   "v": "f6ee9fb639f82ac43d895380f5c0f96c23eac8ddf9a928aff25a2311fd9f5fe1"
   },
   "ENV-TOWER-WALL-DAMAGE-RUPTURED-5M": {
    "c": "场景",
    "d": "scenes",
-   "v": "05340ec010bcb9496fbfe1f1de446d888d0ccc3ce112a71946704437da6ffb2a"
+   "v": "a43d77ef179c698b5c8a49ccff31979625f80f1c32b19f2eb180531d6ad610e9"
   },
   "ENV-TOWER-WALL-DOOR-5M": {
    "c": "场景",
@@ -6499,7 +6879,7 @@
   "ITM-PICKUP-BASE-GROUND-ITEM": {
    "c": "道具",
    "d": "props",
-   "v": "03e19901e1c9c46420ab646088f784e3441ea82b90366adc911194ab817b0b02"
+   "v": "07627ecbf49c175d367a0f30f9fc665a4ccbf398014bdab6cee3eebc1dc3be78"
   },
   "ITM-PICKUP-ROOM-KEY-PICKUP": {
    "c": "道具",
@@ -6529,12 +6909,12 @@
   "PRP-3D-REWARD-CHEST-ADVANCED": {
    "c": "道具",
    "d": "props",
-   "v": "d58e9c1c2b5a0303d126cc54a847ee5ac556f498df011aa8b9e17acb6bf10d76"
+   "v": "7312921f9950c288c4b57be17888c3215624293046832fe65ad2c85383c35c2a"
   },
   "PRP-3D-REWARD-CHEST-NORMAL": {
    "c": "道具",
    "d": "props",
-   "v": "b2cb0b9fa2d04c32c3915a12a6cb12a6c60b2c7a476ebdfd2ae6c8457c0b924c"
+   "v": "c5018f57723b2a125053ce9a3057f4ed12765e408c08174c6be57eb422f7ac6d"
   },
   "PRP-BASE-AVATAR-WARDROBE-001": {
    "c": "场景道具",
@@ -6544,7 +6924,7 @@
   "PRP-BASE-BRIEFING": {
    "c": "道具",
    "d": "props",
-   "v": "6f0b1fd398cce17210ac26ac7461f3511b1d7ca334a7b136f416a1c23add3b06"
+   "v": "1fd56773cc725b6b153fd9b9b6ab36a89ac91be5b32a6e354aa4ea4a5aa5a92a"
   },
   "PRP-BASE-CARD-COLLECTION": {
    "c": "场景道具",
@@ -6574,7 +6954,7 @@
   "PRP-BASE-MISSION-COMMAND-CHAIR-3D": {
    "c": "道具",
    "d": "props",
-   "v": "0033847604946a81eb89adb14d6d63ca92a938881f8b4f57ebf24a640061a72f"
+   "v": "0d3cdcd2d807b9c9aa00c3347bdb655239a40d95582fe15648bb0b493ca9eb09"
   },
   "PRP-BASE-MONSTER-ARCHIVE": {
    "c": "场景道具",
@@ -6619,17 +6999,17 @@
   "PRP-BASE99-EAST-SUPPLY-24H-STATION-FACILITY-3D": {
    "c": "道具",
    "d": "props",
-   "v": "e1d726d39ae898d97af79a04766ba8a5ffd9f502bfd52f4c37cf1bf485467602"
+   "v": "ab5a53a051b46ab75f8bff0f658dd467c14e1d91e287b48872488f93ca8608bc"
   },
   "PRP-BASE99-LOFT-COMPUTER-WORKSTATION-FACILITY-3D": {
    "c": "道具",
    "d": "props",
-   "v": "095c60be04aa174f5720f5e895868c664872bf4fe28527a577c1bd996807fcf0"
+   "v": "423236650010cb687f9fd29b13e6e63a68892d926d07a37a0743f8cf8668fdfb"
   },
   "PRP-BASE99-LOFT-LOUNGE-SOFA-FACILITY-3D": {
    "c": "道具",
    "d": "props",
-   "v": "f3449dcba594fbb9450022d29a0fa5f3ae36602f8a366c17bdda9985eb80d8ed"
+   "v": "01970398a6e081a6484b665acd5fbce90938a06ee714ee5d649945cfb33ea3dc"
   },
   "PRP-BASE99-MAIN-STORY-KEY-INSERT": {
    "c": "场景道具",
@@ -6644,12 +7024,12 @@
   "PRP-BASE99-MEDICAL-CABINET-FACILITY-3D": {
    "c": "道具",
    "d": "props",
-   "v": "60bee56d5a2b0aaeebe9e67974a9d87ba2d52200fbaf823fd89c1fa1b86d9fff"
+   "v": "cba7af3d5cccd588e324e5517a5d414cd15163ea86234b4db901b6349263a76f"
   },
   "PRP-BASE99-NARROW-BATTERY-CABINET-FACILITY-3D": {
    "c": "道具",
    "d": "props",
-   "v": "b88274b9eb24df55c1ace4073bfd8e5a85422230a96d73a6348d579be633993f"
+   "v": "929d1d98e106617a3a105be667939bdb344e1082e923c70dd393c3b636c74c90"
   },
   "PRP-BASE99-RADIO-3D": {
    "c": "道具",
@@ -6664,7 +7044,7 @@
   "PRP-BASE99-WEAPON-WORKSHOP-STATION-FACILITY-3D": {
    "c": "道具",
    "d": "props",
-   "v": "f368ceb7c5aa3c18bfd9e30fb040f3232532f085f1a606e8ad54f86e3093e465"
+   "v": "e5b51d26f3e46fc0343b30827f15375dc5dfa25ec22ed89d8cdae94e7647a167"
   },
   "PRP-BLOCK00-BOOK-STACK": {
    "c": "场景道具",
@@ -6864,7 +7244,7 @@
   "PRP-WASTELAND-LIGHT-3D": {
    "c": "场景道具",
    "d": "scenes",
-   "v": "12230aeb2a17acf54eaea07842d609c480d98c71054564c176912ba86edcf57f"
+   "v": "652d804d10fd6b95b0a29b51f26a208b7bf322e57446063778041f3fcad343c4"
   },
   "PRP-WORKBENCH": {
    "c": "场景道具",
@@ -6894,7 +7274,7 @@
   "UI-FATE-HOLOGRAM-PRESENTATION": {
    "c": "UI",
    "d": "ui",
-   "v": "6a0831ef9ad25772470060978fb840ddf5097bb1c2604bc40c9fcf7796186030"
+   "v": "05d7fcffa62417b5886e7d5be2502f4875ea794358bd71ea4386a048ccc8cf30"
   },
   "UI-ICON-ITEM-MODEL-3D": {
    "c": "UI",
@@ -6904,7 +7284,7 @@
   "UI-PANEL-FATE-SOURCE": {
    "c": "UI",
    "d": "ui",
-   "v": "420221f7c0480b4943f38a11a73e44c1d62d445d68eb71be0373cfdcb4c1ba64"
+   "v": "022026674a8dfcc4399474627d3cab51cee7edcdc03b1706df82cf9232ae6584"
   },
   "UI-SCREEN-BASE-MENU": {
    "c": "UI",
@@ -6914,7 +7294,7 @@
   "UI-SCREEN-BASE-VENDING": {
    "c": "UI",
    "d": "ui",
-   "v": "a8dd3fac241b5368d77b577318de5440992071a7e1e9085b014dd00542efa4de"
+   "v": "b458ec2c973e2f447bdff52aa4f821bb89d006e877dc59c920bcc1ac60bae277"
   },
   "UI-SCREEN-DIALOGUE-BAR": {
    "c": "UI",
@@ -6934,12 +7314,12 @@
   "UI-SCREEN-HUD": {
    "c": "UI",
    "d": "ui",
-   "v": "315dcd1d0fce1d52e4833a6b25b109c6abc6d4c68755efd9d78b695b028a45df"
+   "v": "0c6588658c1c614d988513673934d3dde84096f0d18cd3b5950976f6d77bb43b"
   },
   "UI-SCREEN-INVENTORY-3D": {
    "c": "UI",
    "d": "ui",
-   "v": "a3da52fb8fd455db0ccf562e63a4082937069a6a7cdabae2881b69f50025d5a6"
+   "v": "7725b7a4527118ce51d965e62bf0fc9b0527da07bd346c7b8fbf4781dacd346e"
   },
   "UI-SCREEN-LEVEL-SELECT": {
    "c": "UI",
@@ -6964,17 +7344,17 @@
   "UI-SCREEN-PAUSE-3D": {
    "c": "UI",
    "d": "ui",
-   "v": "41ad469bb1aa9f97174958091bc45a4170f8c96f606402ec9f4c6f4ba0dc8dad"
+   "v": "26e5d1fbcc65acaefdbc95182045e41448611c48b5ea933a006203a902e20216"
   },
   "UI-SCREEN-VAULT": {
    "c": "UI",
    "d": "ui",
-   "v": "ba900c4cab498ee3a39f723e22d2d68105413127896bed87a11ce251b3eae8f2"
+   "v": "cfb7de0b710696f18b906ea17a42887b2fb24c47263774ebd85c7b86d263f299"
   },
   "UI-SCREEN-WEAPON-TREE": {
    "c": "UI",
    "d": "ui",
-   "v": "e6a724c721f1826def7b8a8e326156795fa4e2668db390a9420ee3aabe5803c4"
+   "v": "983bf6dc9590344e174201fd7a811ab25eebc3bfb9f3630bfd73141601312a94"
   },
   "UI-SCREEN-WORKBENCH": {
    "c": "UI",
@@ -7084,7 +7464,7 @@
   "VFX-DAMAGE-NUMBER-3D": {
    "c": "特效",
    "d": "vfx",
-   "v": "a7a7f8df922074cbe471388936c82446f8b00042f9c968714f35e74a8c6c6114"
+   "v": "7273e2775ce47bc0544b5b6e865e46caaa6720eb4aecf3e702dbf32854566f71"
   },
   "VFX-DEATH-BLAST-3D": {
    "c": "特效",
@@ -7094,7 +7474,7 @@
   "VFX-ELITE-RENT-TRANSFER-TRAIL-3D": {
    "c": "特效",
    "d": "vfx",
-   "v": "1bafa7b431aa50d92b9c0af144ed28cdd55360e4438dbeb39822f0ae1331d2bc"
+   "v": "435f47f96b1cc221966d1872664afdad4da9c9a127e2135b3c0222b3fd242b20"
   },
   "VFX-ENV-BIRDS-FLYBY-3D": {
    "c": "特效",
@@ -7114,17 +7494,17 @@
   "VFX-ENV-CYBER-SPACE-3D": {
    "c": "特效",
    "d": "vfx",
-   "v": "cafcb44c58d5e268332ffaf029a7c45c9e291d58932e869527939a44b7cdf070"
+   "v": "f5914248813b13bde1fde67de848dfe7684a10d9633b3846d92b6dc02cbf98b2"
   },
   "VFX-ENV-CYBER-SPACE-BLUE-3D": {
    "c": "特效",
    "d": "vfx",
-   "v": "b130e12061c24498ad31b3d5c6a6938cea9b976e330ae0a586cf11732d4db8b2"
+   "v": "74336a62cd798cd2f195c8fc542d56c90279cc31927c2772d7bb2110d1dfe663"
   },
   "VFX-ENV-CYBER-SPACE-GREEN-3D": {
    "c": "特效",
    "d": "vfx",
-   "v": "5efa0579044f24c7449945147778c2ee68dd7440ba00af261fb7cf2da7406c56"
+   "v": "bd3f95329bf4cb023b08a438ee34f96210c6e45b2e8fdbc494d9c6f7716b4bc2"
   },
   "VFX-ENV-VOID-EROSION-3D": {
    "c": "特效",
@@ -7164,17 +7544,17 @@
   "VFX-FATE-FROST-3D": {
    "c": "特效",
    "d": "vfx",
-   "v": "8bcda0d1dfc389e5bb5189ab42cf4e36c8e89fa6f5926414f5c581149a61b88f"
+   "v": "c5286d9a1349ce892bc161c17e47d4a1ed06ee70e8d982242f6b0def7c677bd1"
   },
   "VFX-FATE-LIGHTNING-3D": {
    "c": "特效",
    "d": "vfx",
-   "v": "dc091d04d07fb89b79450344298d886e3ea108c526a2792d2fa83afdf4ac4c03"
+   "v": "53ce96db1228bd5e6004dab46ac41a2dcfd5f84c6a734b7c9edc6734c352b4ec"
   },
   "VFX-FATE-POISON-3D": {
    "c": "特效",
    "d": "vfx",
-   "v": "2c48376a7187c1a2a208f6660f04d241fb79712c7f0686cdcf3cf8f32729abfe"
+   "v": "d6fe4d59adccba8e4ab6a3c10808317aa13d11c569fd8282b8d7c1e037abefa9"
   },
   "VFX-FATE-ROCK-3D": {
    "c": "子弹特效",
@@ -7191,6 +7571,11 @@
    "d": "vfx",
    "v": "e5cbc157044dd7c496ef80346cdf7f5e2a0806d583a8de71d9159b39a14cae34"
   },
+  "VFX-HEAL-NUMBER-3D": {
+   "c": "特效",
+   "d": "vfx",
+   "v": "9e8770d11eeec0d148585f9b4062c5168585427be1cc803d363edc55a65fc32c"
+  },
   "VFX-HOLOGRAM-ENTRY-MATERIALIZE-3D": {
    "c": "特效",
    "d": "vfx",
@@ -7200,6 +7585,11 @@
    "c": "特效",
    "d": "vfx",
    "v": "1aeb75bfc249cf184523f1b38e0b759990c87f581301c4fe86ab7cdaae0528c3"
+  },
+  "VFX-IMPACT-3D": {
+   "c": "特效",
+   "d": "vfx",
+   "v": "1a14ac3a5b31aa7a37a9325b6cea413c1d3278feee44a6ae893936884f14715a"
   },
   "VFX-MELEE-AXE-CHARGE-3D": {
    "c": "特效",
@@ -7239,7 +7629,7 @@
   "VFX-METAL-SPARK-HIT-3D": {
    "c": "特效",
    "d": "vfx",
-   "v": "6eabde97d717a4afa26d0fec12a3de52dafc8c3f8b3d34f6b5edbc65f81d6e5b"
+   "v": "62346fad7bd1e39c41b7fbeaf4dad6062379477c9d9593c70c3561cb68f1fc15"
   },
   "VFX-MONSTER-ROAR-ICON-3D": {
    "c": "特效",
@@ -7254,7 +7644,7 @@
   "VFX-MUZZLE-FLASH-3D": {
    "c": "特效",
    "d": "vfx",
-   "v": "f9207ed0d7cc0de2eb9a1706c31d7e005e8b1e39f15b344087bc0c9c669bf006"
+   "v": "fc722abcd03e0a2d4313dae2084908206cafc2bb8ebb861723e95ab3595ae90f"
   },
   "VFX-PLAYER-AIM-BEAM-3D": {
    "c": "特效",
@@ -7299,7 +7689,7 @@
   "VFX-PROJECTILE-ENCHANT-HOMING-3D": {
    "c": "特效",
    "d": "vfx",
-   "v": "d4d386fce7706a5ec172af23c2dcb8c4b38eb71c5d08025462bc4412f0a5ea1f"
+   "v": "0d495f6fdb47fc98d31943983291fad50fc6d5ed59ef3519473a2096993f9fe8"
   },
   "VFX-PROJECTILE-ENCHANT-ICE-3D": {
    "c": "特效",
@@ -7394,12 +7784,12 @@
   "VFX-TELEPORT-IN-3D": {
    "c": "特效",
    "d": "vfx",
-   "v": "93579d225213daeb65e816a69262678d054dfe46d03363af2f686e4ea987ae24"
+   "v": "4b5baebfef94893dd4c637be83b6fce714b3b9f9ab86c4803c0d6ac3a15decb7"
   },
   "VFX-TELEPORT-OUT-3D": {
    "c": "特效",
    "d": "vfx",
-   "v": "22fb9cab261957c674c395de419253eea952d5566faa21fbc8001315ae1f7f16"
+   "v": "6bd394f548174731b30e45c0e06ebe9cd93d81e8c1816ebb16f988c16b02f6b4"
   },
   "VFX-TOWER-CABLE-ARC-3D": {
    "c": "特效",
@@ -7409,7 +7799,7 @@
   "VFX-VISIBILITY-FIELD-3D": {
    "c": "特效",
    "d": "vfx",
-   "v": "367750b4d7ea2472787d1318c00b47ad704cd77a856b80984453f9fd3e36dd0f"
+   "v": "0dc7e2d2ac17b59c7ef2805045d1c721eb035ab79c317f456f354be6883f97f1"
   },
   "VFX-VISIBILITY-LIGHT": {
    "c": "特效",
@@ -7559,17 +7949,17 @@
   "WPN-GUN-BP-PISTOL": {
    "c": "武器",
    "d": "weapons",
-   "v": "b2e5d2939775c33984e8dd8adf567cd9758e201caaccaf3570cc9af0adf72ca2"
+   "v": "717c772e0ca187cc339f63752c38c9c2c1df1b0b9d6c06e3f3af003b8ee47ea0"
   },
   "WPN-GUN-BP-RIFLE": {
    "c": "武器",
    "d": "weapons",
-   "v": "d87d419e24825d539c9492ee7da5abe8b1ad1e8aadad8c1fabf15137721ed2db"
+   "v": "f7b3b9f4cdaebc69182e70a87252370103fdc6ddd428b04bc7d9d817205df963"
   },
   "WPN-GUN-BP-SHOTGUN": {
    "c": "武器",
    "d": "weapons",
-   "v": "57727ebc57947070998aa7368f6a5e9d07063274a1190d009f58178a7534c434"
+   "v": "21f2252455be1249a22d521bc558c371d442048f0fceedec50ca17cfbe66b89d"
   },
   "WPN-GUN-BP-SNIPER": {
    "c": "武器",
@@ -7655,42 +8045,42 @@
  "captured_at": "2026-12-10T13:33:49",
  "category_counts": {
   "UI": 26,
-  "场景": 875,
+  "场景": 950,
   "场景道具": 52,
   "基地资产包": 114,
   "子弹特效": 11,
   "敌人": 68,
   "武器": 45,
-  "特效": 74,
-  "角色": 26,
+  "特效": 76,
+  "角色": 27,
   "道具": 45,
   "音乐": 9,
   "音效": 185
  },
  "column_digests": {
-  "1": "d3b994c0e74e250e86e066d7fc4400274efd7c20a6c55f39e4042dc4f8b7a649",
-  "10": "9bb5249b0e0b06b0ebe93c8a844530bc723a41fdb6375812a7d07107916fce6d",
-  "11": "5b155e298dae3448383c654a92987908489cb6893b4774bf358f8f798c5e06c9",
-  "12": "05c1127d538611e7fda40bdbaa4cb9e7bc9361cb3a3e3c75c8c36271ae381a1e",
-  "13": "124c91c1a26ac5af96241d04665a64bd011bb46d3b94f7ed44db916ae64de024",
-  "14": "7eaef0796d6fe5e3ce654cc50c912e0f32eabfe7df05443c20cd8dbf109d2670",
-  "15": "68f32b362d28ee7108545175ed83c3392e41edb524b3c7817c2b04ea4ef20f2f",
-  "16": "780186e049b735fbfdebf68dd99c84463c8da739af4150f9dd6f2f6e765b65eb",
-  "17": "34410a4ca3997c18111ae2faecbe76232431eff1da7bf8ef0540c8ee67212b18",
-  "2": "6d40d01ed574d5a0fef0da1fe37858388a58cf59e31fc47cb474cb6dc06e184a",
-  "20": "f8252e04e98b46d5be19a7783b230bf40d491796a3011c36bcd23086249f1051",
-  "21": "524fe3d817d1bd92c9fbde4ddaa9844f0f7f9f7c8371c67768c0e12b88801664",
-  "22": "545241c5664ec61d8a79d2f0359fc69f5222de50a0bf63222ce7cd1dc55132a2",
-  "23": "df12a82da3e9a86e33b2a7f901e60ba09e7047855e08032254435d96f4036524",
-  "24": "cdf161eb27e49af2b2094a445b648b7abeb0cf9bcff9a0cdf0965bd259a1ec56",
-  "25": "d2893ff105ca93d21c2cb14155938bef252b2091c35445d9e7e56a679e111aac",
-  "3": "9cbf358bda957d3445d30ae1698ca4be04f99084f0c0b416b9a2b653d14d4429",
-  "4": "93f7620dd0bb9d3c01389f0c89662b86631ec66ed7e71b7603a6277f9eddc21d",
-  "5": "a62136f4d47c24385f6d8e6fd0755aa3b453c31369592a3df7890f3770cea7b6",
-  "6": "c9a8f5a64470f00222ad1e5da605cc442bdbcd8e7a036a55f413ee859f9c2e5b",
-  "7": "392a4b5ddf851fe323a6d6684343d69cc9691b05c1c463fbd174915ef2b8ab9f",
-  "8": "ca0b7e59379bddea9716c9587d8cf1e3c6dcd3aef84decde8b057caf257e3660",
-  "9": "df95487105f6d48b63e04d6c43220a1ead2e4f3f23bdeb51ee9ce3f2850d610f"
+  "1": "bbb3ea2fe8e51f161a991f6ce5cc360f668d958c5ba6caeb8ef3842ea9c00251",
+  "10": "d0ea48aa648c0942a7e7620a06d0445205a2728e809f2f548a12c9f68ff47699",
+  "11": "b5a3ba3d8008c95fddca82f29a3a6026ffd8c53fe9096372d149100cf429957f",
+  "12": "8b0f3700a17757143f4e4eb07e369577a503c4b8d9fd374ec7eb2b553959e5e3",
+  "13": "c96661b47c6fa2093b00d15dd0e0ad9f6390a707eeab7fc96b13a9f128e8f2e5",
+  "14": "6256b98335e138d0881401f994420a85c1812e794ed24f52f2974378f88fd2a1",
+  "15": "9c250e2c027f582b790f6dca2a3d9061b9c8eeeead89c85148f9412fccd326e1",
+  "16": "e921f71327c9c946404fdd2c3a6df62015b23f77ed5423160f9ba16db32d87b2",
+  "17": "641b9d60e349d514c2f34ae6a9070d2e1f77d5dc8eef03a94625e628c44b9167",
+  "2": "7e31237ead0975af4d6819326dc0a4c8e7bbc510ddc1ea8992944ed5c6d7e33d",
+  "20": "be16c132b7f65cbd26acfee815f98bb453aa0e6155ea7cd5f615d8dfe524c458",
+  "21": "e9a1669ede3c6ed217793fbb57011edcadf1d395787b521ef519879027eb2e72",
+  "22": "8a088d91526e7e7a1e9311ccff2696c73a055238b675a2ccfefee73835f23587",
+  "23": "3f9d23b7d1ecc2e3c6ca9164aead372d61d13eaa8264c32c0d91a240c5da4410",
+  "24": "abecdbcb7bacc5b75b01b5e3c2f42971b6c1a852c46299e17ddd41f5056e61ab",
+  "25": "ebcb3a3441e2bae2f192f4e0da0383c02eab5ec0a2f1ddbe51ed39b184164eda",
+  "3": "1ad9a5ff81a97140e3937f01581f3d5b56b01c039933b8ad99efdf1c5adfd706",
+  "4": "66f6576aa9949ec6695d4c8671024ba428384283f678330eeb4bad11ca24a5b6",
+  "5": "38d64271056f6c836022dccea0e0098f65cf4d204fb1e3bbb8008f88358dfa54",
+  "6": "f4a971c2aba812ca286da86ef7cb1c95e8af4fd48eb01cf62ffc4d164ae001de",
+  "7": "eea39073bf506e22964900c0bb05306d2ceb8b1d5f5f33ebaa07755523d5879d",
+  "8": "432519d2ff5998ea94fe3c68be7599d5b7e6f8585a12478fc47ae0b053633986",
+  "9": "6987d8900af64cb93e7579135bc16ade3aa391465bb34b60ba16ddf3570e58ff"
  },
  "columns": [
   "AssetID",
@@ -7884,22 +8274,22 @@
  "schema_version": 1,
  "sheet": "资产主表",
  "sheet_digests": {
-  "3D-其他": "dcfaaf667850374ed3c56a3cce0fc337734c84a50b9e8502a9170ce020e07743",
-  "3D-场景通用": "7626cda829e8da0d948ba59d5f9818bae90ccf7bd34b0106cf66af0f8ded662e",
-  "3D-敌人": "88fedfcd0603cd92aca2574df6e88ca7a7243ac03df105e42dd678a939dd1814",
-  "3D-武器": "b184acb6f2d0dcbefa7e4f3861f4e22744f859b143c0cf5ebed3712bd563f6f9",
+  "3D-其他": "1cfc782e22e952a2aac140207481d3ad3a8e776f3511268ee6b069c604aa79c0",
+  "3D-场景通用": "aeeda69f0b64c23316beede55f9dfa8982363f9ce11a1d9fac188ac9a54bb72b",
+  "3D-敌人": "b1a67e0b8ae5663e0fe9f4fee18ca31b10385e20b1930ecb92adec6e26ffec82",
+  "3D-武器": "05dddee38c1783af3b2a0b5d7ce29e51f3c3add44a81494ca918aab619be1310",
   "3D-物品": "9fc161a00357ebe1d3d2054de92ddcb04f16e1d8a7ba797e2da2183175a2845f",
-  "3D-特效": "9d97871aaec12f22dea84926e95557ce29175220a8c760d3b8f0fbf8437a84a7",
+  "3D-特效": "7d89080832deb63379041327caa30ac608a4d55772fb868daa1b95ab3b0591f2",
   "3D-角色": "3f2ee8eb49eab5f4986a636dce574020c47599ec49bd6e5525a914f334cb9411",
-  "3D-设施": "878b6c589b6249493dec3c8e36a95c0d3b3ffa364f8831270c714c0d3625839b",
-  "3D-道具": "ee05e062800d899d67bbbd4ce0ab18c04c14e669ddd0c9fc8ce8f7d54aeab27c",
+  "3D-设施": "44135e1ca0144dcff4e464c4537ee9a0604593f8862331ca74f2a917e96bf82c",
+  "3D-道具": "9d67d6eeff6602ee85c58ec125fbc1231a803f8a030d324ede49619fd8967d25",
   "关卡名称对照": "e460a9412d6fe73d75f74040c074ebbf34ea41f9f375da24c0b89e78564a7606",
   "动画与状态": "35aa5f98f574d8a14ee03d71be77a8a06090b528ee93a8e1bba5c06a19c1a657",
   "原型角色": "9aa866ffb00159e580b4ba2da9c9856da9d1941a965035ebf07eaa77ea62c132",
   "域变更日志": "023cae9b5161f45dc58c1f3be018742cbf8aeef5e87317b6bc135e66d99b7b1f",
-  "房间运行登记": "b6e02091f7abe53725d848874241cd51e5eacd5411b402de446e6b41a89bf854",
-  "敌人动画与状态": "63c6038391d932f0e19d9944061460217e844b5eec5536404f10bd222773aa97",
-  "背包物品调用索引": "ff2e09a118dfdca79cac351dae6ebffad95f39d0d6de15fe2d6c20f3387db1b6",
+  "房间运行登记": "709501431fc60ed23afb14b62962b651792715c9bffc86898ca1dc923b5779a3",
+  "敌人动画与状态": "335537ec1c13bf6036b3545a54adcdde8d23dc12b06c384e33c07cba653fa13c",
+  "背包物品调用索引": "6191409923bf4de5edd3603da4486f248003b1ee4f52c96fe40518631e0e4ab6",
   "角色中转记录": "4554d93d33461dcb875297c9145ff8d42800ad47c57d20f6ee6734bb54f9be85",
   "角色组件": "e2294fcf2deb1bd04fa2858dbb1acbf26e0537f5daa634421f0f82b52d54083b"
  },
@@ -8292,6 +8682,345 @@
    ],
    "scope": "Four scene-ledger notes and v0.1.112 change-log entry. Source and runtime identifiers preserved. Pre-existing non-matching row digests not adopted.",
    "version": "atlas4_v001"
+  },
+  {
+   "asset_ids": [
+    "CHR-PLY-BUNNY01-FACE-ELECTRONIC-MASK",
+    "ENM-BOMBER-FRUIT01",
+    "ENM-BOSS-PLATFORM-SENTINEL-3D",
+    "ENM-BOSS-PLATFORM-SENTINEL-ARTICULATED-GRAPPLE",
+    "ENM-BOSS-PLATFORM-SENTINEL-CORNER-BEACON",
+    "ENM-BOSS-PLATFORM-SENTINEL-DECK-GIRDER-5M",
+    "ENM-BOSS-PLATFORM-SENTINEL-DISPLAY-COMMAND-5M",
+    "ENM-BOSS-PLATFORM-SENTINEL-DISPLAY-TILE-5M",
+    "ENM-BOSS-PLATFORM-SENTINEL-KEEL-CRADLE-5M",
+    "ENM-BOSS-PLATFORM-SENTINEL-PERIMETER-SENTRY",
+    "ENM-BOSS-PLATFORM-SENTINEL-REACTOR-FASCIA-5M",
+    "ENM-CRT-LASHER",
+    "ENM-CRT-SHOOTER",
+    "ENM-ELITE-ARMS-TAKER-3D",
+    "ENM-MELEE-FUNGBOAR01",
+    "ENM-NORMAL-FAT-ZOMBIE21",
+    "ENM-RANGED-SPORESHOOTER01",
+    "ENV-BASE99-ART-LAYOUT-3D",
+    "ENV-BASE99-MEZZANINE-20X10-Z5",
+    "ENV-BASE99-REMAINING-FACILITIES-V021",
+    "ENV-BASE99-STAIR-L-Z5",
+    "ENV-BASE99-WALL-CONTENTS-V021",
+    "ENV-BLOCK00-MASTER-OFFICE-FACILITY-LAYOUT",
+    "ENV-EXP03-MANOR-ARMCHAIR",
+    "ENV-EXP03-MANOR-BED",
+    "ENV-EXP03-MANOR-BENCH",
+    "ENV-EXP03-MANOR-ENTRANCE-MAT",
+    "ENV-EXP03-MANOR-FLOOR-STONE",
+    "ENV-EXP03-MANOR-FLOOR-WOOD",
+    "ENV-EXP03-MANOR-FLOWER-ARRANGEMENT",
+    "ENV-EXP03-MANOR-LUGGAGE-CART",
+    "ENV-EXP03-MANOR-OFFICE-CHAIR",
+    "ENV-EXP03-MANOR-PAINTING",
+    "ENV-EXP03-MANOR-RECEPTION-DESK",
+    "ENV-EXP03-MANOR-RUG-BEDROOM",
+    "ENV-EXP03-MANOR-RUG-LOUNGE",
+    "ENV-EXP03-MANOR-RUG-RUNNER",
+    "ENV-EXP03-MANOR-SOFA",
+    "ENV-EXP03-MANOR-WALL-DOOR",
+    "ENV-EXP03-MANOR-WALL-LAMP",
+    "ENV-EXP03-MANOR-WALL-STANDARD",
+    "ENV-EXP03-MANOR-WALL-WINDOW",
+    "ENV-EXP03-MANOR-WARDROBE",
+    "ENV-EXPEDITION-BOSS-B-EXIT-LEAF-A",
+    "ENV-EXPEDITION-BOSS-B-EXIT-LEAF-B",
+    "ENV-EXPEDITION-L01-BOSS-ROOM-02",
+    "ENV-EXPEDITION-L01-L-CORRIDOR",
+    "ENV-EXPEDITION-SECRET-DOOR-LEAF",
+    "ENV-OPENWORLD-LANDSCAPE-FOUNDATION",
+    "ENV-OPENWORLD-TOWER02",
+    "ENV-OPENWORLD-TOWER02-CLIMBING-SCREEN-00",
+    "ENV-OPENWORLD-TOWER02-CLIMBING-SCREEN-01",
+    "ENV-OPENWORLD-TOWER02-CLIMBING-SCREEN-02",
+    "ENV-OPENWORLD-TOWER02-CLIMBING-SCREEN-03",
+    "ENV-OPENWORLD-TOWER02-CLIMBING-SCREEN-04",
+    "ENV-OPENWORLD-TOWER02-CLIMBING-SCREEN-05",
+    "ENV-OPENWORLD-TOWER02-CLIMBING-SCREEN-06",
+    "ENV-OPENWORLD-TOWER02-CLIMBING-SCREEN-07",
+    "ENV-OPENWORLD-TOWER02-CONSTRUCTION-ELEVATOR",
+    "ENV-OPENWORLD-TOWER02-CORE-0",
+    "ENV-OPENWORLD-TOWER02-CORE-1",
+    "ENV-OPENWORLD-TOWER02-CRANE-00",
+    "ENV-OPENWORLD-TOWER02-CRANE-00-APEX",
+    "ENV-OPENWORLD-TOWER02-CRANE-00-COUNTER-JIB",
+    "ENV-OPENWORLD-TOWER02-CRANE-00-HOOK",
+    "ENV-OPENWORLD-TOWER02-CRANE-00-JIB",
+    "ENV-OPENWORLD-TOWER02-CRANE-00-MAST",
+    "ENV-OPENWORLD-TOWER02-CRANE-00-SLEW-CAB",
+    "ENV-OPENWORLD-TOWER02-CRANE-00-TROLLEY",
+    "ENV-OPENWORLD-TOWER02-CRANE-01",
+    "ENV-OPENWORLD-TOWER02-CRANE-01-APEX",
+    "ENV-OPENWORLD-TOWER02-CRANE-01-COUNTER-JIB",
+    "ENV-OPENWORLD-TOWER02-CRANE-01-HOOK",
+    "ENV-OPENWORLD-TOWER02-CRANE-01-JIB",
+    "ENV-OPENWORLD-TOWER02-CRANE-01-MAST",
+    "ENV-OPENWORLD-TOWER02-CRANE-01-SLEW-CAB",
+    "ENV-OPENWORLD-TOWER02-CRANE-01-TROLLEY",
+    "ENV-OPENWORLD-TOWER02-CRANE-02",
+    "ENV-OPENWORLD-TOWER02-CRANE-02-APEX",
+    "ENV-OPENWORLD-TOWER02-CRANE-02-COUNTER-JIB",
+    "ENV-OPENWORLD-TOWER02-CRANE-02-HOOK",
+    "ENV-OPENWORLD-TOWER02-CRANE-02-JIB",
+    "ENV-OPENWORLD-TOWER02-CRANE-02-MAST",
+    "ENV-OPENWORLD-TOWER02-CRANE-02-SLEW-CAB",
+    "ENV-OPENWORLD-TOWER02-CRANE-02-TROLLEY",
+    "ENV-OPENWORLD-TOWER02-FLOOR-00",
+    "ENV-OPENWORLD-TOWER02-FLOOR-01",
+    "ENV-OPENWORLD-TOWER02-FLOOR-02",
+    "ENV-OPENWORLD-TOWER02-FLOOR-03",
+    "ENV-OPENWORLD-TOWER02-FLOOR-04",
+    "ENV-OPENWORLD-TOWER02-FLOOR-05",
+    "ENV-OPENWORLD-TOWER02-FLOOR-06",
+    "ENV-OPENWORLD-TOWER02-FLOOR-07",
+    "ENV-OPENWORLD-TOWER02-FLOOR-08",
+    "ENV-OPENWORLD-TOWER02-FLOOR-09",
+    "ENV-OPENWORLD-TOWER02-FLOOR-10",
+    "ENV-OPENWORLD-TOWER02-FLOOR-11",
+    "ENV-OPENWORLD-TOWER02-FLOOR-12",
+    "ENV-OPENWORLD-TOWER02-FLOOR-13",
+    "ENV-OPENWORLD-TOWER02-FLOOR-14",
+    "ENV-OPENWORLD-TOWER02-FLOOR-15",
+    "ENV-OPENWORLD-TOWER02-FLOOR-16",
+    "ENV-OPENWORLD-TOWER02-FLOOR-17",
+    "ENV-OPENWORLD-TOWER02-FLOOR-18",
+    "ENV-OPENWORLD-TOWER02-FLOOR-19",
+    "ENV-OPENWORLD-TOWER02-FLOOR-20",
+    "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-00",
+    "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-01",
+    "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-02",
+    "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-03",
+    "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-04",
+    "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-05",
+    "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-06",
+    "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-07",
+    "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-08",
+    "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-09",
+    "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-10",
+    "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-11",
+    "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-12",
+    "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-13",
+    "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-14",
+    "ENV-OPENWORLD-TOWER02-ROOF-FORMWORK-0",
+    "ENV-OPENWORLD-TOWER02-ROOF-FORMWORK-1",
+    "ENV-OPENWORLD-TOWER02-ROOF-FORMWORK-2",
+    "ENV-OPENWORLD-TOWER02-ROOF-SHORING-00",
+    "ENV-OPENWORLD-TOWER02-ROOF-SHORING-01",
+    "ENV-OPENWORLD-TOWER02-ROOF-SHORING-02",
+    "ENV-OPENWORLD-TOWER02-ROOF-SHORING-03",
+    "ENV-OPENWORLD-TOWER02-ROOF-SUPPLY-00",
+    "ENV-OPENWORLD-TOWER02-ROOF-SUPPLY-01",
+    "ENV-OPENWORLD-TOWER02-ROOF-SUPPLY-02",
+    "ENV-OPENWORLD-TOWER02-ROOF-SUPPLY-03",
+    "ENV-OPENWORLD-TOWER02-ROOF-SUPPLY-04",
+    "ENV-OPENWORLD-TOWER02-ROOF-SUPPLY-05",
+    "ENV-OPENWORLD-TOWER02-ROOF-SUPPLY-06",
+    "ENV-OPENWORLD-TOWER02-ROOF-SUPPLY-07",
+    "ENV-OPENWORLD-TOWER02-ROOF-WARNING",
+    "ENV-OPENWORLD-TOWER02-SCAFFOLD-00",
+    "ENV-OPENWORLD-TOWER02-SCAFFOLD-01",
+    "ENV-OPENWORLD-TOWER02-SCAFFOLD-02",
+    "ENV-OPENWORLD-TOWER02-SCAFFOLD-03",
+    "ENV-OPENWORLD-TOWER02-SCAFFOLD-04",
+    "ENV-OPENWORLD-TOWER02-SCAFFOLD-05",
+    "ENV-OPENWORLD-TOWER02-SCAFFOLD-06",
+    "ENV-OPENWORLD-TOWER02-SCAFFOLD-07",
+    "ENV-OPENWORLD-UNDERGROUND-STREET",
+    "ENV-TOWER-DOOR-LEAF-5M",
+    "ENV-TOWER-F97-CABLE-ANNEX",
+    "ENV-TOWER-STAIR-FLIGHT-ADJUSTABLE",
+    "ENV-TOWER-STAIR-FLOOR-LOWER",
+    "ENV-TOWER-STAIR-FLOOR-MID",
+    "ENV-TOWER-STAIR-FLOOR-UPPER",
+    "ENV-TOWER-WALL-DAMAGE-BREACHED-5M",
+    "ENV-TOWER-WALL-DAMAGE-PEELED-5M",
+    "ENV-TOWER-WALL-DAMAGE-RUPTURED-5M",
+    "ITM-PICKUP-BASE-GROUND-ITEM",
+    "PRP-3D-REWARD-CHEST-ADVANCED",
+    "PRP-3D-REWARD-CHEST-NORMAL",
+    "PRP-BASE-BRIEFING",
+    "PRP-BASE-MISSION-COMMAND-CHAIR-3D",
+    "PRP-BASE99-EAST-SUPPLY-24H-STATION-FACILITY-3D",
+    "PRP-BASE99-LOFT-COMPUTER-WORKSTATION-FACILITY-3D",
+    "PRP-BASE99-LOFT-LOUNGE-SOFA-FACILITY-3D",
+    "PRP-BASE99-MEDICAL-CABINET-FACILITY-3D",
+    "PRP-BASE99-NARROW-BATTERY-CABINET-FACILITY-3D",
+    "PRP-BASE99-WEAPON-WORKSHOP-STATION-FACILITY-3D",
+    "PRP-WASTELAND-LIGHT-3D",
+    "UI-FATE-HOLOGRAM-PRESENTATION",
+    "UI-PANEL-FATE-SOURCE",
+    "UI-SCREEN-BASE-VENDING",
+    "UI-SCREEN-HUD",
+    "UI-SCREEN-INVENTORY-3D",
+    "UI-SCREEN-PAUSE-3D",
+    "UI-SCREEN-VAULT",
+    "UI-SCREEN-WEAPON-TREE",
+    "VFX-DAMAGE-NUMBER-3D",
+    "VFX-ELITE-RENT-TRANSFER-TRAIL-3D",
+    "VFX-ENV-CYBER-SPACE-3D",
+    "VFX-ENV-CYBER-SPACE-BLUE-3D",
+    "VFX-ENV-CYBER-SPACE-GREEN-3D",
+    "VFX-FATE-FROST-3D",
+    "VFX-FATE-LIGHTNING-3D",
+    "VFX-FATE-POISON-3D",
+    "VFX-METAL-SPARK-HIT-3D",
+    "VFX-MUZZLE-FLASH-3D",
+    "VFX-TELEPORT-IN-3D",
+    "VFX-TELEPORT-OUT-3D",
+    "VFX-VISIBILITY-FIELD-3D",
+    "WPN-GUN-BP-PISTOL",
+    "WPN-GUN-BP-RIFLE",
+    "WPN-GUN-BP-SHOTGUN"
+   ],
+   "columns": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25
+   ],
+   "date": "2026-12-12",
+   "scope": "校准在用模型版本、装配、路径和文件摘要，复核既有主线、宝箱、门扇及专页登记。门扇和地刺虫恢复至原行指纹。",
+   "sheets": [
+    "3D-其他",
+    "3D-场景通用",
+    "3D-敌人",
+    "3D-武器",
+    "3D-特效",
+    "3D-设施",
+    "3D-道具",
+    "房间运行登记",
+    "敌人动画与状态",
+    "背包物品调用索引"
+   ]
+  },
+  {
+   "asset_ids": [
+    "CHR-PLY-CAPSULE01-3D",
+    "ENV-BASE100-UPPER-SHELL-30X30-H9",
+    "ENV-BATTLE-COMMON-DOOR-5M",
+    "ENV-BATTLE-COMMON-FLOOR-TILE-R01-C01",
+    "ENV-BATTLE-COMMON-FLOOR-TILE-R01-C02",
+    "ENV-BATTLE-COMMON-WALL-DOOR-5M",
+    "ENV-BATTLE-COMMON-WALL-STANDARD-5M",
+    "ENV-BATTLE-L01-BOSS-ARENA",
+    "ENV-BATTLE-L01-COMMON-COMPONENT-LIBRARY",
+    "ENV-BATTLE-L01-CORRIDOR-FLOOR-5M",
+    "ENV-BATTLE-L01-CORRIDOR-WALL-5M",
+    "ENV-BATTLE-L01-ROOM-BRANCH-01",
+    "ENV-BATTLE-L01-ROOM-BRANCH-02",
+    "ENV-BATTLE-L01-ROOM-BRANCH-03",
+    "ENV-BATTLE-L01-ROOM-BRANCH-04",
+    "ENV-BATTLE-L01-ROOM-MAIN-01-HUB",
+    "ENV-BATTLE-L01-ROOM-MAIN-02",
+    "ENV-BATTLE-L01-ROOM-MAIN-03",
+    "ENV-BATTLE-L01-ROOM-MAIN-04",
+    "ENV-BATTLE-L01-ROOM-MAIN-05",
+    "ENV-BATTLE-L01-ROOM-MAIN-06",
+    "ENV-BATTLE-L01-ROOM-MAIN-07",
+    "ENV-BATTLE-L01-ROOM-MAIN-08",
+    "ENV-BATTLE-L01-ROOM-MAIN-09",
+    "ENV-BATTLE-L01-ROOM-MAIN-10",
+    "ENV-BATTLE-L01-SAFE-ENTRY",
+    "ENV-BATTLE-L01-SAFE-EXIT",
+    "ENV-ROOFTOP-REF-CANOPY",
+    "ENV-ROOFTOP-REF-DETAIL-DRAIN",
+    "ENV-ROOFTOP-REF-DETAIL-MAT",
+    "ENV-ROOFTOP-REF-DETAIL-VENT",
+    "ENV-ROOFTOP-REF-DOOR-LAMP",
+    "ENV-ROOFTOP-REF-FACADE-SOLID",
+    "ENV-ROOFTOP-REF-FACADE-SOLID-IVY",
+    "ENV-ROOFTOP-REF-FACADE-WINDOW",
+    "ENV-ROOFTOP-REF-FACADE-WINDOW-IVY",
+    "ENV-ROOFTOP-REF-FLOOR-CORNER",
+    "ENV-ROOFTOP-REF-FLOOR-EDGE",
+    "ENV-ROOFTOP-REF-FLOOR-FULL",
+    "ENV-ROOFTOP-REF-FLOOR-HALF",
+    "ENV-ROOFTOP-REF-FLOOR-INNER",
+    "ENV-ROOFTOP-REF-FLOWERBOX",
+    "ENV-ROOFTOP-REF-HVAC-CABINET",
+    "ENV-ROOFTOP-REF-HVAC-ELECTRIC",
+    "ENV-ROOFTOP-REF-HVAC-FAN",
+    "ENV-ROOFTOP-REF-HVAC-LARGE",
+    "ENV-ROOFTOP-REF-HVAC-SMALL",
+    "ENV-ROOFTOP-REF-HVAC-VENT",
+    "ENV-ROOFTOP-REF-IVY",
+    "ENV-ROOFTOP-REF-PARAPET",
+    "ENV-ROOFTOP-REF-PARAPET-DMG-A",
+    "ENV-ROOFTOP-REF-PARAPET-DMG-B",
+    "ENV-ROOFTOP-REF-PARAPET-DMG-C",
+    "ENV-ROOFTOP-REF-PARAPET-INNER",
+    "ENV-ROOFTOP-REF-PARAPET-INNER-IVY",
+    "ENV-ROOFTOP-REF-PARAPET-IVY",
+    "ENV-ROOFTOP-REF-PARAPET-OUTER",
+    "ENV-ROOFTOP-REF-PARAPET-OUTER-IVY",
+    "ENV-ROOFTOP-REF-PIPE-BRACKET",
+    "ENV-ROOFTOP-REF-PIPE-ELBOW",
+    "ENV-ROOFTOP-REF-PIPE-RISER",
+    "ENV-ROOFTOP-REF-PIPE-STRAIGHT",
+    "ENV-ROOFTOP-REF-PIPE-TEE",
+    "ENV-ROOFTOP-REF-PLANT-LARGE",
+    "ENV-ROOFTOP-REF-PLANT-SMALL",
+    "ENV-ROOFTOP-REF-ROOF-CORNER",
+    "ENV-ROOFTOP-REF-ROOF-EDGE",
+    "ENV-ROOFTOP-REF-ROOF-FULL",
+    "ENV-ROOFTOP-REF-ROOM-DOOR",
+    "ENV-ROOFTOP-REF-ROOM-DOOR-LEAF",
+    "ENV-ROOFTOP-REF-ROOM-DOORWALL",
+    "ENV-ROOFTOP-REF-ROOM-DOORWALL-IVY",
+    "ENV-ROOFTOP-REF-ROOM-WALL",
+    "ENV-ROOFTOP-REF-ROOM-WALL-IVY",
+    "ENV-ROOFTOP-REF-ROOM-WINDOW",
+    "ENV-ROOFTOP-REF-ROOM-WINDOW-IVY",
+    "VFX-HEAL-NUMBER-3D",
+    "VFX-IMPACT-3D"
+   ],
+   "date": "2026-12-12",
+   "scope": "补登 78 个分页已有 ID，核准通用组件归档路径和运行时版本",
+   "sheets": [
+    "3D-场景通用"
+   ]
+  },
+  {
+   "asset_ids": [
+    "ENM-NORMAL-FAT-ZOMBIE21",
+    "ENM-CRT-LASHER",
+    "ENM-CRT-SHOOTER"
+   ],
+   "date": "2026-12-12",
+   "scope": "P1 仅外置内嵌贴图，逐段核对非贴图 bufferView",
+   "sheets": []
+  },
+  {
+   "asset_ids": [
+    "VFX-PROJECTILE-ENCHANT-HOMING-3D"
+   ],
+   "date": "2026-12-12",
+   "scope": "P1 同像素贴图复用",
+   "sheets": []
   }
  ]
 }

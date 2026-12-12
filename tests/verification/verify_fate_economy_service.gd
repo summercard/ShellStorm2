@@ -9,6 +9,26 @@ var failures: Array[String] = []
 var checks := 0
 
 
+func _accept_purchase(dungeon: TowerDescent3D) -> void:
+	var confirm := dungeon.get("_fate_confirm") as Control
+	if is_instance_valid(confirm):
+		for button in confirm.find_children("*", "Button", true, false):
+			if button.text == confirm.get("accept_text"):
+				button.pressed.emit()
+				break
+		if dungeon.get("_fate_confirm") == confirm:
+			_expect(false, "购买确认按钮未响应")
+			confirm.cancel()
+			return
+	for panel in FateCardGameBridge.get_children():
+		if panel is Window and panel.visible and not panel.is_queued_for_deletion() and panel.has_method("open_choices"):
+			for button in panel.find_children("*", "Button", true, false):
+				if not button.disabled and button.get_meta("fate_source", null) != null:
+					button.pressed.emit()
+					return
+			panel.cancel()
+
+
 func _ready() -> void:
 	_check_pure_economy()
 	if not "--pure-only" in OS.get_cmdline_user_args():
@@ -43,8 +63,8 @@ func _check_pure_economy() -> void:
 	var service = SERVICE.new()
 	service.configure_from_runtime(rooms, boxes, rules, 1, 10)
 	var income: Dictionary = service.get_snapshot()["reference_income"]
-	# 两次盒0：2×(5只小怪×5+1精英×70)=190；盒1=228/236/244；随机强化3只=15/37/72。
-	_expect(income == {"min": 433, "expected": 463, "max": 506}, "混合编成手算433/463/506不匹配：%s" % income)
+	# 两次盒0：2×(5只小怪×5+1精英×70)=190；盒1=228/236/244；随机强化3只=15/32/72。
+	_expect(income == {"min": 433, "expected": 458, "max": 506}, "混合编成手算433/458/506不匹配：%s" % income)
 	_expect(service._selected_box_indexes(stages, 3) == [0, 0, 1], "重复调用盒被去重")
 	_expect(service._selected_box_indexes({"stages": [{"boxes": []}]}, 3).is_empty(), "显式空波次错误回退所有盒")
 	var normalized = SERVICE.new()
@@ -208,9 +228,20 @@ func _check_formal_expedition() -> void:
 	dungeon.player.global_position = room.global_position + Vector3.UP * 0.1
 	dungeon.force_enter_room_for_test(room.room_id)
 	dungeon.set("_room_key_count", 10)
+	# 清房自动报价与开门是两个事件，先验证并关闭来自本房的清房报价。
+	var expected_offer_id := sample_offer_id + 1
+	if dungeon._door_fate_active:
+		expected_offer_id += 1
+		_expect(dungeon._fate_door_offer_id == expected_offer_id, "清房报价序号只增加一次")
+		_expect(dungeon._fate_offer_pickup_id == "room_clear:" + room.room_id, "报价必须来自当前清房")
+		dungeon._close_door_fate_overlay()
+		for frame in 60:
+			if not dungeon._fate_overlay_closing:
+				break
+			await get_tree().process_frame
 	_expect(dungeon.try_open_room_door("room_02"), "真实清房后第二门未开启")
 	await get_tree().process_frame
-	# 2026-11-07：远征01 的门与宝箱都不直接弹命运卡；只由专用掉落物主动交互开启统一事务。
+	# 远征01开门不直接弹卡，专用掉落物仍可独立触发报价。
 	# 先反向验证开门不弹卡，再通过合法 `item_fate_card_drop` / `fate_pickup_id` 主动交互进入报价。
 	_expect(not bool(dungeon.get("_door_fate_active")), "开门仍弹出了命运卡")
 	var earned_pickup := await _spawn_fate_pickup(dungeon, "fate:economy:room_02")
@@ -220,7 +251,7 @@ func _check_formal_expedition() -> void:
 	await get_tree().process_frame
 	_expect(bool(dungeon.get("_door_fate_active")), "主动交互后未显示报价")
 	var earned_offer: Dictionary = dungeon.call("_export_door_fate_snapshot")
-	_expect(earned_offer["offer_id"] == sample_offer_id + 2, "门序号未顺序推进")
+	_expect(earned_offer["offer_id"] == expected_offer_id + 1, "门序号未顺序推进")
 	print("FATE_FORMAL_OFFER phase=early actual=%d wallet=%d cards=%s" % [economy.actual_kill_income(), GameManager.currency, JSON.stringify(earned_offer["cards"])])
 	var quotes: Dictionary = dungeon.get("_fate_door_quote").duplicate(true)
 	GameManager.add_currency(500)
@@ -238,6 +269,7 @@ func _check_formal_expedition() -> void:
 			continue
 		var before := GameManager.currency
 		var price: int = dungeon.call("_fate_price", card)
+		call_deferred("_accept_purchase", dungeon)
 		await dungeon.call("_purchase_fate_card", index)
 		if (dungeon.get("_door_fate_purchased") as Array)[index]:
 			_expect(before - GameManager.currency == price, "正式购卡扣费不等于冻结价")
@@ -288,6 +320,7 @@ func _check_formal_expedition() -> void:
 			continue
 		var before := GameManager.currency
 		var price: int = dungeon.call("_fate_price", resumed_choices[index])
+		call_deferred("_accept_purchase", dungeon)
 		await dungeon.call("_purchase_fate_card", index)
 		_expect((dungeon.get("_door_fate_purchased") as Array)[index], "存钱后未能购买本门剩余卡")
 		_expect(before - GameManager.currency == price, "同门全买扣费不守恒")

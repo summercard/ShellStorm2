@@ -116,7 +116,7 @@ func _run() -> void:
 	var queued_wave := int(dungeon._room_wave_totals[room.room_id])
 	var first_enemy: Enemy3D = dungeon._enemy_nodes_by_room[room.room_id][0]
 	first_enemy._die()
-	check(dungeon._wave_spawn_pending.has(room.room_id) and dungeon._enemy_nodes_by_room[room.room_id].is_empty(), "增援不在击杀当帧补兵")
+	check((dungeon.get_pending_wave_token(room.room_id) >= 0) and dungeon._enemy_nodes_by_room[room.room_id].is_empty(), "增援不在击杀当帧补兵")
 	await get_tree().create_timer(1.8).timeout
 	check(int(dungeon._room_wave_numbers[room.room_id]) == 1, "增援不足两秒不出")
 	await get_tree().create_timer(0.3).timeout

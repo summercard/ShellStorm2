@@ -3,15 +3,16 @@ extends Node
 
 const ROOT_SCENE: PackedScene = preload("res://assets/art/environments/base_facility_3d/runtime/env_base99_remaining_facilities/env_base99_remaining_facilities_root_top3d.tscn")
 
+# 以 2026-12-12 正式手调场景为基准，保留朝向和碰撞检查。
 const EXPECTED := {
 	"31_参考床架床品与床下收纳_资产包": {
-		"position": Vector3(-9.5, 0.0, -11.85), "rotation_y": -PI * 0.5,
+		"position": Vector3(0.0, 0.0, -1.0568511), "rotation_y": 0.0,
 	},
 	"32_参考床头柜与生活物件_资产包": {
 		"position": Vector3(7.62, 0.0, -10.435), "rotation_y": PI * 0.5,
 	},
 	"37_红棕茶几与生活物件_资产包": {
-		"position": Vector3(-2.6, 0.0, 2.83), "rotation_y": 0.0,
+		"position": Vector3(-1.5575154, 0.0, 3.1083937), "rotation_y": 0.0,
 	},
 }
 

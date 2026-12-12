@@ -14,7 +14,7 @@
   "crane_count": 3,
   "source_original": "art_source/environments/open_world/source/tower_02/v003/塔2_施工高楼_70x50m_v003.blend",
   "source_original_sha256": "b54178bc80f1ff7b90f917621aa3bc98f480972eb94ddf1b462298677f660121",
-  "runtime_integrated": false,
+  "runtime_integrated": true,
   "restore_history": [
     {
       "event": "before_full_detail_restore_20261007",
@@ -988,8 +988,8 @@
   "active_geometry": "full_detail_unreduced",
   "runtime_verified": true,
   "godot_reimport_pending": false,
-  "ledger_status": "pending",
-  "ledger_sync_pending": true,
+  "ledger_status": "正式美术已接入",
+  "ledger_sync_pending": false,
   "restore_backup": "_scratch/towers_restore_full_20261007/tower02_before",
   "runtime_integration": {
     "stable_component_paths_preserved": true,

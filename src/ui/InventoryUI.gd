@@ -44,7 +44,11 @@ var _quick_item_module = null
 var _weapon_tree: WeaponAssemblyTree = null
 var _weapon_owner: Node = null
 var _backpack_owner: Node = null
-var _slots: Array[Control] = []
+var _slots: Array[Control] = []:
+	get:
+		if standalone_mode and inventory_grid == null and slot_staging == null and is_inside_tree():
+			_prepare_staged_inventory_slots()
+		return _slots
 var _insurance_slots: Array[Control] = []
 
 ## 独立模式的子节点（standalone_mode=true时由自己创建）
@@ -119,7 +123,6 @@ const ITEM_MODEL_ICON_SCENE: PackedScene = preload("res://assets/art/ui/inventor
 const GRID_INVENTORY_BOARD_SCRIPT: Script = preload("res://src/ui/GridInventoryBoard.gd")
 
 func _ready() -> void:
-	print("[InventoryUI] ready module=%s grid=%s slots=%d standalone=%s" % [str(_inventory_module), str(inventory_grid), _slots.size(), standalone_mode])
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -128,7 +131,6 @@ func _ready() -> void:
 		FateCardGameBridge.card_list_changed.connect(_refresh_run_fate_ui)
 	if standalone_mode:
 		# 保留可交互物品格信号契约，完整战术背包则在首次打开时创建。
-		_prepare_staged_inventory_slots()
 		return
 	_build_inventory_grid()
 	_build_insurance_grid()
@@ -140,6 +142,9 @@ func _ensure_standalone_ui() -> void:
 	if not standalone_mode or _standalone_ui_built:
 		return
 	_setup_standalone_panels()
+	if slot_staging != null:
+		slot_staging.queue_free()
+		slot_staging = null
 	_build_inventory_grid()
 	_build_insurance_grid()
 	_setup_interaction_feedback()
@@ -792,7 +797,6 @@ func is_inventory_open() -> bool:
 
 ## 构建背包格子
 func _build_inventory_grid() -> void:
-	print("[InventoryUI] build grid standalone=%s grid=%s slots=%d module_cap=%s" % [standalone_mode, str(inventory_grid), _slots.size(), str(_inventory_module.get_capacity() if _inventory_module != null and _inventory_module.has_method("get_capacity") else inventory_capacity)])
 	var target_capacity := (
 		int(_inventory_module.get_capacity())
 		if _inventory_module != null and _inventory_module.has_method("get_capacity")
@@ -915,11 +919,9 @@ func _set_panel_positions() -> void:
 func _refresh_inventory_ui() -> void:
 	if _inventory_module == null:
 		return
+	# 模块绑定和拾取也会刷新，完整棋盘只在首次打开时创建。
 	if inventory_grid == null:
-		if standalone_mode:
-			_ensure_standalone_ui()
-		if inventory_grid == null:
-			return
+		return
 	var cap: int = _inventory_module.get_capacity()
 	if _slots.size() != cap or (inventory_grid.has_method("get_cells") and (inventory_grid.call("get_cells") as Array).size() != cap):
 		_build_inventory_grid()
@@ -1360,7 +1362,6 @@ func _is_equipped_weapon(item: Dictionary) -> bool:
 
 ## 信号回调
 func _on_inventory_changed() -> void:
-	print("[InventoryUI] inventory_changed cap=%s slots=%d" % [str(_inventory_module.get_capacity() if _inventory_module != null and _inventory_module.has_method("get_capacity") else "?"), _slots.size()])
 	_refresh_inventory_ui()
 	_refresh_quick_item_ui()
 	inventory_changed.emit()

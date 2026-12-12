@@ -40,6 +40,10 @@ func _verify_cleared_room_is_not_restored_when_door_opens(failures: Array[String
 		var candidate := room_value as DungeonRoom3D
 		if candidate == null or candidate.room_type not in Dungeon3D.HOSTILE_ROOM_TYPES:
 			continue
+		# 清房流送需验证开关状态，选择正式装配中确有开关的战斗房。
+		candidate.ensure_detail_built()
+		if candidate.get("_light_switch") == null:
+			continue
 		for target_value in candidate.door_targets.values():
 			var target_id := str(target_value)
 			if not target_id.is_empty():
@@ -64,7 +68,7 @@ func _verify_cleared_room_is_not_restored_when_door_opens(failures: Array[String
 	combat_room.ensure_detail_built()
 	var light_switch := combat_room.get("_light_switch") as RoomLightSwitch3D
 	if light_switch == null:
-		failures.append("清房开门回归房没有可控灯光")
+		failures.append("进入战斗房后丢失了灯光开关")
 	else:
 		light_switch.set_light_on(true)
 	# 模拟战斗中较早一次自动存档留下的旧快照。开门只应刷新流送，
@@ -222,8 +226,8 @@ func _verify_death_insurance_persists(failures: Array[String]) -> void:
 	var manager := MANAGER_SCRIPT.new()
 	manager.save_path = TEST_PATH
 	manager.data = BaseData.new()
-	var inventory := InventoryModule.new(4)
-	var insurance := InsuranceModule.new(2)
+	var inventory := InventoryModule.new(16)
+	var insurance := InsuranceModule.new()
 	var insured_weapon := WeaponInstance.ensure_weapon_item(ItemRegistry.get_instance().get_item("weapon_pistol"))
 	var insured_id := str(insured_weapon.get("weapon_instance_id", ""))
 	inventory.add_item(insured_weapon, 1)
@@ -289,14 +293,14 @@ func _verify_real_99f_spawn_restores_insurance_slots(failures: Array[String]) ->
 	BaseManager.save_path = TEST_PATH
 	BaseManager.data = BaseData.new()
 	BaseManager.data.tutorial_completed = true
-	var staged_inventory := InventoryModule.new(4)
-	var staged_insurance := InsuranceModule.new(2)
+	var staged_inventory := InventoryModule.new(16)
+	var staged_insurance := InsuranceModule.new()
 	staged_inventory.add_item(ItemRegistry.get_instance().get_item("item_health_potion"), 4)
 	staged_inventory.add_item(ItemRegistry.get_instance().get_item("item_battery_l"), 2)
 	if not staged_insurance.insure_item_to_slot(staged_inventory, 0, 0):
 		failures.append("真实99F恢复测试无法准备保险格0")
-	if not staged_insurance.insure_item_to_slot(staged_inventory, 1, 1):
-		failures.append("真实99F恢复测试无法准备保险格1")
+	if not staged_insurance.insure_item_to_slot(staged_inventory, _find_slot(staged_inventory, "item_battery_l"), 8):
+		failures.append("真实99F恢复测试无法准备保险格8")
 	var entries := staged_insurance.get_all_insured_items()
 	if not bool(BaseManager.store_insurance_return_items(entries, "txn_real_99f_restore").get("success", false)):
 		failures.append("真实99F恢复测试无法写入死亡保险中转")
@@ -309,20 +313,29 @@ func _verify_real_99f_spawn_restores_insurance_slots(failures: Array[String]) ->
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var restored := tower.get_insurance_module().get_slots_snapshot()
-	if restored.size() != 2:
-		failures.append("死亡返回的真实99F场景没有创建两个保险格")
+	if restored.size() != InsuranceModule.DEFAULT_INSURANCE_SLOTS:
+		failures.append("死亡返回的真实99F场景保险容量与正式配置不符")
 	else:
 		if str(((restored[0] as Dictionary).get("item", {}) as Dictionary).get("id", "")) != "item_health_potion":
 			failures.append("死亡返回99F后保险格0的原物品/原位置没有恢复")
 		if int((restored[0] as Dictionary).get("count", 0)) != 4:
 			failures.append("死亡返回99F后保险格堆叠数量没有恢复")
-		if str(((restored[1] as Dictionary).get("item", {}) as Dictionary).get("id", "")) != "item_battery_l":
-			failures.append("死亡返回99F后保险格1的原物品/原位置没有恢复")
+		if str(((restored[8] as Dictionary).get("item", {}) as Dictionary).get("id", "")) != "item_battery_l":
+			failures.append("死亡返回99F后保险格8的原物品/原位置没有恢复")
 	if not BaseManager.data.pending_insurance_slots.is_empty():
 		failures.append("真实99F恢复后长期中转集合没有原子清空")
 	var saved_slots := BaseManager.data.active_run_snapshot.get("insurance_slots", []) as Array
-	if saved_slots.size() != 2 or (saved_slots[0] as Dictionary).is_empty() or (saved_slots[1] as Dictionary).is_empty():
+	if saved_slots.size() != InsuranceModule.DEFAULT_INSURANCE_SLOTS or (saved_slots[0] as Dictionary).is_empty() or (saved_slots[8] as Dictionary).is_empty():
 		failures.append("真实99F恢复后的运行态检查点没有持久化两个保险格")
+	var before := BaseManager.get_extraction_points()
+	GameManager.currency = 23
+	GameManager.currency_changed.emit(23)
+	tower.call("_refresh_tower_hud")
+	tower.call("_refresh_tower_hud")
+	if GameManager.currency != 0 or BaseManager.get_extraction_points() != before + 23:
+		failures.append("进入99F后局内金币未准确入账一次")
+	if int(BaseManager.data.active_run_snapshot.get("run_currency", -1)) != 0:
+		failures.append("99F入账后行动快照仍有余额")
 	tower.queue_free()
 	await get_tree().process_frame
 	BaseManager.save_path = original_path

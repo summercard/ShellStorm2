@@ -75,7 +75,13 @@ func victim(point: Vector3) -> Victim:
 func _ready() -> void:
 	print("USER_DATA ", OS.get_user_data_dir())
 	var safety := OS.get_environment("REACTIVE_PROP_QA_DIR")
-	if safety.is_empty() or not OS.get_user_data_dir().begins_with(safety.replace("\\", "/") + "/userdata/"):
+	# 标准套件在 Autoload 前配置独立用户目录；也兼容专项工具的 userdata 目录。
+	var run_id := OS.get_environment("SHELLSTORM_VERIFICATION_USER_DIR_NAME")
+	var evidence := OS.get_environment("SHELLSTORM_VERIFICATION_OUTPUT")
+	if run_id.begins_with("ShellStorm2Verification_") and OS.get_user_data_dir().replace("\\", "/").ends_with("/" + run_id) and not evidence.is_empty():
+		safety = evidence.path_join("reactive_manor_props")
+		DirAccess.make_dir_recursive_absolute(safety)
+	elif safety.is_empty() or not OS.get_user_data_dir().begins_with(safety.replace("\\", "/") + "/userdata/"):
 		push_error("REACTIVE isolation must precede Autoload")
 		get_tree().quit(1)
 		return
@@ -359,7 +365,10 @@ func _exit_checkpoint() -> void:
 		remove_child(dungeon)
 	dungeon.free()
 	BaseManager.load_base()
-	check(not expected_checkpoint.is_empty() and BaseManager.get_active_run_checkpoint() == JSON.parse_string(JSON.stringify(expected_checkpoint)), "unload checkpoint reloads from disk")
+	# 读档迁移会移除已退役的房门钥匙。仍逐项比较全部家具及其它房间状态。
+	var restored := BaseManager.get_active_run_checkpoint()
+	var expected := RunPersistenceService.without_retired_item_records(expected_checkpoint)
+	check(not restored.has("room_key_count") and not expected.is_empty() and restored == JSON.parse_string(JSON.stringify(expected)), "unload checkpoint reloads from disk")
 	BaseManager.save_path = original_path
 	BaseManager.data = original_data
 	await settle()

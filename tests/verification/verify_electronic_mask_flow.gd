@@ -49,8 +49,14 @@ func _ready() -> void:
 		var mesh := node as MeshInstance3D
 		check(mesh.layers == 2, "mask render layer differs from avatar")
 		check(mesh.scale.is_equal_approx(Vector3.ONE), "exported mask mesh is not unit scale")
+		if mesh.name == "MaskGlassReflection":
+			var glass := mesh.get_active_material(0) as ShaderMaterial
+			check(glass != null and glass.shader != null, "glass reflection shader is missing")
+			continue
 		var mat := mesh.get_active_material(0) as StandardMaterial3D
-		check(mat != null, "mask material is missing")
+		if mat == null:
+			check(false, "mask material " + str(mesh.name) + " " + str(mesh.get_active_material(0)))
+			continue
 		if mesh.name == "MaskShell":
 			check(mat.albedo_color.srgb_to_linear().r < .04 and mat.roughness < .3, "shell is not glossy black")
 		else:
@@ -128,6 +134,9 @@ func verify_expression(mask: Node3D, expression: AnimationPlayer) -> void:
 	var shell_before := shell.transform
 	var pixels_before := pixels.transform
 	var mat := pixels.get_active_material(0) as StandardMaterial3D
+	if mat == null:
+		check(false, "missing expression emission material")
+		return
 	var full_emission := mat.emission_energy_multiplier
 	for clip in ["mask_idle", "mask_blink", "mask_flicker"]:
 		check(expression.has_animation(clip), "missing authored expression clip: " + clip)

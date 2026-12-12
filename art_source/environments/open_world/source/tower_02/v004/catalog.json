@@ -8,7 +8,7 @@
   "floor_count": 20,
   "floor_height_m": 4.2,
   "source_status": "authored_not_runtime",
-  "ledger_status": "已导入；优化完成；v004已替换稳定运行路径",
+  "ledger_status": "历史优化版，正式场景已恢复 v003 完整模型",
   "packages": [
     {
       "package_id": "tower_02/floor_00",
@@ -61,10 +61,10 @@
       "expected_export": "floor_00.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/architecture/floor_00/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/floor_00/env_tower_02_floor_00_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/floor_00/env_tower_02_floor_00_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/architecture/floor_00.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-FLOOR-00",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/floor_01",
@@ -117,10 +117,10 @@
       "expected_export": "floor_01.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/architecture/floor_01/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/floor_01/env_tower_02_floor_01_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/floor_01/env_tower_02_floor_01_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/architecture/floor_01.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-FLOOR-01",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/floor_02",
@@ -173,10 +173,10 @@
       "expected_export": "floor_02.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/architecture/floor_02/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/floor_02/env_tower_02_floor_02_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/floor_02/env_tower_02_floor_02_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/architecture/floor_02.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-FLOOR-02",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/floor_03",
@@ -229,10 +229,10 @@
       "expected_export": "floor_03.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/architecture/floor_03/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/floor_03/env_tower_02_floor_03_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/floor_03/env_tower_02_floor_03_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/architecture/floor_03.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-FLOOR-03",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/floor_04",
@@ -285,10 +285,10 @@
       "expected_export": "floor_04.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/architecture/floor_04/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/floor_04/env_tower_02_floor_04_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/floor_04/env_tower_02_floor_04_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/architecture/floor_04.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-FLOOR-04",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/floor_05",
@@ -341,10 +341,10 @@
       "expected_export": "floor_05.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/architecture/floor_05/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/floor_05/env_tower_02_floor_05_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/floor_05/env_tower_02_floor_05_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/architecture/floor_05.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-FLOOR-05",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/floor_06",
@@ -397,10 +397,10 @@
       "expected_export": "floor_06.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/architecture/floor_06/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/floor_06/env_tower_02_floor_06_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/floor_06/env_tower_02_floor_06_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/architecture/floor_06.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-FLOOR-06",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/floor_07",
@@ -453,10 +453,10 @@
       "expected_export": "floor_07.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/architecture/floor_07/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/floor_07/env_tower_02_floor_07_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/floor_07/env_tower_02_floor_07_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/architecture/floor_07.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-FLOOR-07",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/floor_08",
@@ -509,10 +509,10 @@
       "expected_export": "floor_08.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/architecture/floor_08/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/floor_08/env_tower_02_floor_08_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/floor_08/env_tower_02_floor_08_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/architecture/floor_08.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-FLOOR-08",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/floor_09",
@@ -565,10 +565,10 @@
       "expected_export": "floor_09.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/architecture/floor_09/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/floor_09/env_tower_02_floor_09_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/floor_09/env_tower_02_floor_09_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/architecture/floor_09.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-FLOOR-09",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/floor_10",
@@ -621,10 +621,10 @@
       "expected_export": "floor_10.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/architecture/floor_10/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/floor_10/env_tower_02_floor_10_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/floor_10/env_tower_02_floor_10_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/architecture/floor_10.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-FLOOR-10",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/floor_11",
@@ -677,10 +677,10 @@
       "expected_export": "floor_11.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/architecture/floor_11/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/floor_11/env_tower_02_floor_11_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/floor_11/env_tower_02_floor_11_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/architecture/floor_11.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-FLOOR-11",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/floor_12",
@@ -733,10 +733,10 @@
       "expected_export": "floor_12.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/architecture/floor_12/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/floor_12/env_tower_02_floor_12_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/floor_12/env_tower_02_floor_12_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/architecture/floor_12.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-FLOOR-12",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/floor_13",
@@ -789,10 +789,10 @@
       "expected_export": "floor_13.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/architecture/floor_13/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/floor_13/env_tower_02_floor_13_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/floor_13/env_tower_02_floor_13_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/architecture/floor_13.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-FLOOR-13",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/floor_14",
@@ -845,10 +845,10 @@
       "expected_export": "floor_14.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/architecture/floor_14/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/floor_14/env_tower_02_floor_14_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/floor_14/env_tower_02_floor_14_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/architecture/floor_14.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-FLOOR-14",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/floor_15",
@@ -901,10 +901,10 @@
       "expected_export": "floor_15.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/architecture/floor_15/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/floor_15/env_tower_02_floor_15_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/floor_15/env_tower_02_floor_15_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/architecture/floor_15.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-FLOOR-15",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/floor_16",
@@ -957,10 +957,10 @@
       "expected_export": "floor_16.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/architecture/floor_16/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/floor_16/env_tower_02_floor_16_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/floor_16/env_tower_02_floor_16_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/architecture/floor_16.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-FLOOR-16",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/floor_17",
@@ -1013,10 +1013,10 @@
       "expected_export": "floor_17.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/architecture/floor_17/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/floor_17/env_tower_02_floor_17_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/floor_17/env_tower_02_floor_17_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/architecture/floor_17.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-FLOOR-17",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/floor_18",
@@ -1069,10 +1069,10 @@
       "expected_export": "floor_18.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/architecture/floor_18/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/floor_18/env_tower_02_floor_18_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/floor_18/env_tower_02_floor_18_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/architecture/floor_18.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-FLOOR-18",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/floor_19",
@@ -1125,10 +1125,10 @@
       "expected_export": "floor_19.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/architecture/floor_19/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/floor_19/env_tower_02_floor_19_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/floor_19/env_tower_02_floor_19_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/architecture/floor_19.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-FLOOR-19",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/floor_20",
@@ -1181,10 +1181,10 @@
       "expected_export": "floor_20.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/architecture/floor_20/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/floor_20/env_tower_02_floor_20_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/floor_20/env_tower_02_floor_20_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/architecture/floor_20.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-FLOOR-20",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/core_0",
@@ -1237,10 +1237,10 @@
       "expected_export": "core_0.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/architecture/core_0/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/core_0/env_tower_02_core_0_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/core_0/env_tower_02_core_0_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/architecture/core_0.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CORE-0",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/core_1",
@@ -1293,10 +1293,10 @@
       "expected_export": "core_1.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/architecture/core_1/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/core_1/env_tower_02_core_1_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/core_1/env_tower_02_core_1_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/architecture/core_1.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CORE-1",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/scaffold_00",
@@ -1349,10 +1349,10 @@
       "expected_export": "scaffold_00.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/scaffold/scaffold_00/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/scaffold_00/env_tower_02_scaffold_00_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/scaffold_00/env_tower_02_scaffold_00_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/scaffold/scaffold_00.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-SCAFFOLD-00",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/scaffold_01",
@@ -1405,10 +1405,10 @@
       "expected_export": "scaffold_01.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/scaffold/scaffold_01/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/scaffold_01/env_tower_02_scaffold_01_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/scaffold_01/env_tower_02_scaffold_01_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/scaffold/scaffold_01.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-SCAFFOLD-01",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/scaffold_02",
@@ -1461,10 +1461,10 @@
       "expected_export": "scaffold_02.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/scaffold/scaffold_02/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/scaffold_02/env_tower_02_scaffold_02_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/scaffold_02/env_tower_02_scaffold_02_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/scaffold/scaffold_02.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-SCAFFOLD-02",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/scaffold_03",
@@ -1517,10 +1517,10 @@
       "expected_export": "scaffold_03.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/scaffold/scaffold_03/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/scaffold_03/env_tower_02_scaffold_03_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/scaffold_03/env_tower_02_scaffold_03_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/scaffold/scaffold_03.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-SCAFFOLD-03",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/scaffold_04",
@@ -1573,10 +1573,10 @@
       "expected_export": "scaffold_04.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/scaffold/scaffold_04/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/scaffold_04/env_tower_02_scaffold_04_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/scaffold_04/env_tower_02_scaffold_04_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/scaffold/scaffold_04.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-SCAFFOLD-04",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/scaffold_05",
@@ -1629,10 +1629,10 @@
       "expected_export": "scaffold_05.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/scaffold/scaffold_05/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/scaffold_05/env_tower_02_scaffold_05_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/scaffold_05/env_tower_02_scaffold_05_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/scaffold/scaffold_05.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-SCAFFOLD-05",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/scaffold_06",
@@ -1685,10 +1685,10 @@
       "expected_export": "scaffold_06.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/scaffold/scaffold_06/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/scaffold_06/env_tower_02_scaffold_06_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/scaffold_06/env_tower_02_scaffold_06_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/scaffold/scaffold_06.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-SCAFFOLD-06",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/scaffold_07",
@@ -1741,10 +1741,10 @@
       "expected_export": "scaffold_07.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/scaffold/scaffold_07/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/scaffold_07/env_tower_02_scaffold_07_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/scaffold_07/env_tower_02_scaffold_07_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/scaffold/scaffold_07.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-SCAFFOLD-07",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/climbing_screen_00",
@@ -1797,10 +1797,10 @@
       "expected_export": "climbing_screen_00.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/scaffold/climbing_screen_00/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/climbing_screen_00/env_tower_02_climbing_screen_00_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/climbing_screen_00/env_tower_02_climbing_screen_00_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/scaffold/climbing_screen_00.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CLIMBING-SCREEN-00",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/climbing_screen_01",
@@ -1853,10 +1853,10 @@
       "expected_export": "climbing_screen_01.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/scaffold/climbing_screen_01/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/climbing_screen_01/env_tower_02_climbing_screen_01_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/climbing_screen_01/env_tower_02_climbing_screen_01_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/scaffold/climbing_screen_01.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CLIMBING-SCREEN-01",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/climbing_screen_02",
@@ -1909,10 +1909,10 @@
       "expected_export": "climbing_screen_02.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/scaffold/climbing_screen_02/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/climbing_screen_02/env_tower_02_climbing_screen_02_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/climbing_screen_02/env_tower_02_climbing_screen_02_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/scaffold/climbing_screen_02.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CLIMBING-SCREEN-02",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/climbing_screen_03",
@@ -1965,10 +1965,10 @@
       "expected_export": "climbing_screen_03.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/scaffold/climbing_screen_03/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/climbing_screen_03/env_tower_02_climbing_screen_03_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/climbing_screen_03/env_tower_02_climbing_screen_03_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/scaffold/climbing_screen_03.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CLIMBING-SCREEN-03",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/climbing_screen_04",
@@ -2021,10 +2021,10 @@
       "expected_export": "climbing_screen_04.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/scaffold/climbing_screen_04/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/climbing_screen_04/env_tower_02_climbing_screen_04_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/climbing_screen_04/env_tower_02_climbing_screen_04_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/scaffold/climbing_screen_04.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CLIMBING-SCREEN-04",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/climbing_screen_05",
@@ -2077,10 +2077,10 @@
       "expected_export": "climbing_screen_05.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/scaffold/climbing_screen_05/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/climbing_screen_05/env_tower_02_climbing_screen_05_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/climbing_screen_05/env_tower_02_climbing_screen_05_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/scaffold/climbing_screen_05.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CLIMBING-SCREEN-05",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/climbing_screen_06",
@@ -2133,10 +2133,10 @@
       "expected_export": "climbing_screen_06.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/scaffold/climbing_screen_06/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/climbing_screen_06/env_tower_02_climbing_screen_06_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/climbing_screen_06/env_tower_02_climbing_screen_06_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/scaffold/climbing_screen_06.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CLIMBING-SCREEN-06",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/climbing_screen_07",
@@ -2189,10 +2189,10 @@
       "expected_export": "climbing_screen_07.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/scaffold/climbing_screen_07/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/climbing_screen_07/env_tower_02_climbing_screen_07_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/climbing_screen_07/env_tower_02_climbing_screen_07_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/scaffold/climbing_screen_07.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CLIMBING-SCREEN-07",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/construction_elevator",
@@ -2245,10 +2245,10 @@
       "expected_export": "construction_elevator.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/facilities/construction_elevator/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/construction_elevator/env_tower_02_construction_elevator_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/construction_elevator/env_tower_02_construction_elevator_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/facilities/construction_elevator.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CONSTRUCTION-ELEVATOR",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_column_00",
@@ -2301,10 +2301,10 @@
       "expected_export": "roof_column_00.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_column_00/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_column_00/env_tower_02_roof_column_00_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_column_00/env_tower_02_roof_column_00_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_column_00.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-00",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_column_01",
@@ -2357,10 +2357,10 @@
       "expected_export": "roof_column_01.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_column_01/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_column_01/env_tower_02_roof_column_01_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_column_01/env_tower_02_roof_column_01_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_column_01.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-01",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_column_02",
@@ -2413,10 +2413,10 @@
       "expected_export": "roof_column_02.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_column_02/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_column_02/env_tower_02_roof_column_02_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_column_02/env_tower_02_roof_column_02_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_column_02.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-02",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_column_03",
@@ -2469,10 +2469,10 @@
       "expected_export": "roof_column_03.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_column_03/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_column_03/env_tower_02_roof_column_03_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_column_03/env_tower_02_roof_column_03_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_column_03.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-03",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_column_04",
@@ -2525,10 +2525,10 @@
       "expected_export": "roof_column_04.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_column_04/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_column_04/env_tower_02_roof_column_04_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_column_04/env_tower_02_roof_column_04_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_column_04.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-04",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_column_05",
@@ -2581,10 +2581,10 @@
       "expected_export": "roof_column_05.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_column_05/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_column_05/env_tower_02_roof_column_05_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_column_05/env_tower_02_roof_column_05_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_column_05.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-05",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_column_06",
@@ -2637,10 +2637,10 @@
       "expected_export": "roof_column_06.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_column_06/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_column_06/env_tower_02_roof_column_06_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_column_06/env_tower_02_roof_column_06_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_column_06.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-06",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_column_07",
@@ -2693,10 +2693,10 @@
       "expected_export": "roof_column_07.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_column_07/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_column_07/env_tower_02_roof_column_07_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_column_07/env_tower_02_roof_column_07_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_column_07.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-07",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_column_08",
@@ -2749,10 +2749,10 @@
       "expected_export": "roof_column_08.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_column_08/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_column_08/env_tower_02_roof_column_08_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_column_08/env_tower_02_roof_column_08_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_column_08.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-08",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_column_09",
@@ -2805,10 +2805,10 @@
       "expected_export": "roof_column_09.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_column_09/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_column_09/env_tower_02_roof_column_09_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_column_09/env_tower_02_roof_column_09_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_column_09.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-09",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_column_10",
@@ -2861,10 +2861,10 @@
       "expected_export": "roof_column_10.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_column_10/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_column_10/env_tower_02_roof_column_10_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_column_10/env_tower_02_roof_column_10_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_column_10.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-10",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_column_11",
@@ -2917,10 +2917,10 @@
       "expected_export": "roof_column_11.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_column_11/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_column_11/env_tower_02_roof_column_11_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_column_11/env_tower_02_roof_column_11_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_column_11.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-11",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_column_12",
@@ -2973,10 +2973,10 @@
       "expected_export": "roof_column_12.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_column_12/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_column_12/env_tower_02_roof_column_12_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_column_12/env_tower_02_roof_column_12_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_column_12.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-12",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_column_13",
@@ -3029,10 +3029,10 @@
       "expected_export": "roof_column_13.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_column_13/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_column_13/env_tower_02_roof_column_13_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_column_13/env_tower_02_roof_column_13_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_column_13.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-13",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_column_14",
@@ -3085,10 +3085,10 @@
       "expected_export": "roof_column_14.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_column_14/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_column_14/env_tower_02_roof_column_14_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_column_14/env_tower_02_roof_column_14_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_column_14.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-COLUMN-14",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_formwork_0",
@@ -3141,10 +3141,10 @@
       "expected_export": "roof_formwork_0.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_formwork_0/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_formwork_0/env_tower_02_roof_formwork_0_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_formwork_0/env_tower_02_roof_formwork_0_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_formwork_0.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-FORMWORK-0",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_formwork_1",
@@ -3197,10 +3197,10 @@
       "expected_export": "roof_formwork_1.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_formwork_1/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_formwork_1/env_tower_02_roof_formwork_1_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_formwork_1/env_tower_02_roof_formwork_1_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_formwork_1.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-FORMWORK-1",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_formwork_2",
@@ -3253,10 +3253,10 @@
       "expected_export": "roof_formwork_2.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_formwork_2/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_formwork_2/env_tower_02_roof_formwork_2_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_formwork_2/env_tower_02_roof_formwork_2_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_formwork_2.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-FORMWORK-2",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_shoring_00",
@@ -3309,10 +3309,10 @@
       "expected_export": "roof_shoring_00.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_shoring_00/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_shoring_00/env_tower_02_roof_shoring_00_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_shoring_00/env_tower_02_roof_shoring_00_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_shoring_00.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-SHORING-00",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_shoring_01",
@@ -3365,10 +3365,10 @@
       "expected_export": "roof_shoring_01.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_shoring_01/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_shoring_01/env_tower_02_roof_shoring_01_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_shoring_01/env_tower_02_roof_shoring_01_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_shoring_01.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-SHORING-01",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_shoring_02",
@@ -3421,10 +3421,10 @@
       "expected_export": "roof_shoring_02.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_shoring_02/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_shoring_02/env_tower_02_roof_shoring_02_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_shoring_02/env_tower_02_roof_shoring_02_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_shoring_02.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-SHORING-02",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_shoring_03",
@@ -3477,10 +3477,10 @@
       "expected_export": "roof_shoring_03.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_shoring_03/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_shoring_03/env_tower_02_roof_shoring_03_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_shoring_03/env_tower_02_roof_shoring_03_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_shoring_03.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-SHORING-03",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_supply_00",
@@ -3533,10 +3533,10 @@
       "expected_export": "roof_supply_00.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_supply_00/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_supply_00/env_tower_02_roof_supply_00_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_supply_00/env_tower_02_roof_supply_00_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_supply_00.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-SUPPLY-00",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_supply_01",
@@ -3589,10 +3589,10 @@
       "expected_export": "roof_supply_01.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_supply_01/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_supply_01/env_tower_02_roof_supply_01_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_supply_01/env_tower_02_roof_supply_01_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_supply_01.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-SUPPLY-01",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_supply_02",
@@ -3645,10 +3645,10 @@
       "expected_export": "roof_supply_02.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_supply_02/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_supply_02/env_tower_02_roof_supply_02_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_supply_02/env_tower_02_roof_supply_02_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_supply_02.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-SUPPLY-02",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_supply_03",
@@ -3701,10 +3701,10 @@
       "expected_export": "roof_supply_03.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_supply_03/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_supply_03/env_tower_02_roof_supply_03_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_supply_03/env_tower_02_roof_supply_03_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_supply_03.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-SUPPLY-03",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_supply_04",
@@ -3757,10 +3757,10 @@
       "expected_export": "roof_supply_04.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_supply_04/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_supply_04/env_tower_02_roof_supply_04_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_supply_04/env_tower_02_roof_supply_04_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_supply_04.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-SUPPLY-04",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_supply_05",
@@ -3813,10 +3813,10 @@
       "expected_export": "roof_supply_05.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_supply_05/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_supply_05/env_tower_02_roof_supply_05_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_supply_05/env_tower_02_roof_supply_05_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_supply_05.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-SUPPLY-05",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_supply_06",
@@ -3869,10 +3869,10 @@
       "expected_export": "roof_supply_06.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_supply_06/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_supply_06/env_tower_02_roof_supply_06_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_supply_06/env_tower_02_roof_supply_06_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_supply_06.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-SUPPLY-06",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_supply_07",
@@ -3925,10 +3925,10 @@
       "expected_export": "roof_supply_07.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_supply_07/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_supply_07/env_tower_02_roof_supply_07_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_supply_07/env_tower_02_roof_supply_07_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_supply_07.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-SUPPLY-07",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/crane_00_mast",
@@ -3984,10 +3984,10 @@
       "assembly_collection": "塔吊1_独立合集",
       "assembly_root": "塔吊1_独立根",
       "manifest_path": "component_packages/facilities/cranes/crane_00/crane_00_mast/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/crane_00_mast/env_tower_02_crane_00_mast_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/crane_00_mast/env_tower_02_crane_00_mast_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/facilities/crane_00_mast.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CRANE-00-MAST",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/crane_00_slew_cab",
@@ -4043,10 +4043,10 @@
       "assembly_collection": "塔吊1_独立合集",
       "assembly_root": "塔吊1_独立根",
       "manifest_path": "component_packages/facilities/cranes/crane_00/crane_00_slew_cab/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/crane_00_slew_cab/env_tower_02_crane_00_slew_cab_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/crane_00_slew_cab/env_tower_02_crane_00_slew_cab_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/facilities/crane_00_slew_cab.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CRANE-00-SLEW-CAB",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/crane_00_jib",
@@ -4102,10 +4102,10 @@
       "assembly_collection": "塔吊1_独立合集",
       "assembly_root": "塔吊1_独立根",
       "manifest_path": "component_packages/facilities/cranes/crane_00/crane_00_jib/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/crane_00_jib/env_tower_02_crane_00_jib_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/crane_00_jib/env_tower_02_crane_00_jib_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/facilities/crane_00_jib.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CRANE-00-JIB",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/crane_00_counter_jib",
@@ -4161,10 +4161,10 @@
       "assembly_collection": "塔吊1_独立合集",
       "assembly_root": "塔吊1_独立根",
       "manifest_path": "component_packages/facilities/cranes/crane_00/crane_00_counter_jib/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/crane_00_counter_jib/env_tower_02_crane_00_counter_jib_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/crane_00_counter_jib/env_tower_02_crane_00_counter_jib_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/facilities/crane_00_counter_jib.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CRANE-00-COUNTER-JIB",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/crane_00_apex",
@@ -4220,10 +4220,10 @@
       "assembly_collection": "塔吊1_独立合集",
       "assembly_root": "塔吊1_独立根",
       "manifest_path": "component_packages/facilities/cranes/crane_00/crane_00_apex/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/crane_00_apex/env_tower_02_crane_00_apex_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/crane_00_apex/env_tower_02_crane_00_apex_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/facilities/crane_00_apex.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CRANE-00-APEX",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/crane_00_trolley",
@@ -4279,10 +4279,10 @@
       "assembly_collection": "塔吊1_独立合集",
       "assembly_root": "塔吊1_独立根",
       "manifest_path": "component_packages/facilities/cranes/crane_00/crane_00_trolley/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/crane_00_trolley/env_tower_02_crane_00_trolley_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/crane_00_trolley/env_tower_02_crane_00_trolley_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/facilities/crane_00_trolley.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CRANE-00-TROLLEY",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/crane_00_hook",
@@ -4338,10 +4338,10 @@
       "assembly_collection": "塔吊1_独立合集",
       "assembly_root": "塔吊1_独立根",
       "manifest_path": "component_packages/facilities/cranes/crane_00/crane_00_hook/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/crane_00_hook/env_tower_02_crane_00_hook_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/crane_00_hook/env_tower_02_crane_00_hook_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/facilities/crane_00_hook.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CRANE-00-HOOK",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/crane_01_mast",
@@ -4397,10 +4397,10 @@
       "assembly_collection": "塔吊2_独立合集",
       "assembly_root": "塔吊2_独立根",
       "manifest_path": "component_packages/facilities/cranes/crane_01/crane_01_mast/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/crane_01_mast/env_tower_02_crane_01_mast_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/crane_01_mast/env_tower_02_crane_01_mast_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/facilities/crane_01_mast.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CRANE-01-MAST",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/crane_01_slew_cab",
@@ -4456,10 +4456,10 @@
       "assembly_collection": "塔吊2_独立合集",
       "assembly_root": "塔吊2_独立根",
       "manifest_path": "component_packages/facilities/cranes/crane_01/crane_01_slew_cab/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/crane_01_slew_cab/env_tower_02_crane_01_slew_cab_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/crane_01_slew_cab/env_tower_02_crane_01_slew_cab_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/facilities/crane_01_slew_cab.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CRANE-01-SLEW-CAB",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/crane_01_jib",
@@ -4515,10 +4515,10 @@
       "assembly_collection": "塔吊2_独立合集",
       "assembly_root": "塔吊2_独立根",
       "manifest_path": "component_packages/facilities/cranes/crane_01/crane_01_jib/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/crane_01_jib/env_tower_02_crane_01_jib_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/crane_01_jib/env_tower_02_crane_01_jib_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/facilities/crane_01_jib.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CRANE-01-JIB",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/crane_01_counter_jib",
@@ -4574,10 +4574,10 @@
       "assembly_collection": "塔吊2_独立合集",
       "assembly_root": "塔吊2_独立根",
       "manifest_path": "component_packages/facilities/cranes/crane_01/crane_01_counter_jib/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/crane_01_counter_jib/env_tower_02_crane_01_counter_jib_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/crane_01_counter_jib/env_tower_02_crane_01_counter_jib_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/facilities/crane_01_counter_jib.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CRANE-01-COUNTER-JIB",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/crane_01_apex",
@@ -4633,10 +4633,10 @@
       "assembly_collection": "塔吊2_独立合集",
       "assembly_root": "塔吊2_独立根",
       "manifest_path": "component_packages/facilities/cranes/crane_01/crane_01_apex/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/crane_01_apex/env_tower_02_crane_01_apex_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/crane_01_apex/env_tower_02_crane_01_apex_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/facilities/crane_01_apex.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CRANE-01-APEX",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/crane_01_trolley",
@@ -4692,10 +4692,10 @@
       "assembly_collection": "塔吊2_独立合集",
       "assembly_root": "塔吊2_独立根",
       "manifest_path": "component_packages/facilities/cranes/crane_01/crane_01_trolley/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/crane_01_trolley/env_tower_02_crane_01_trolley_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/crane_01_trolley/env_tower_02_crane_01_trolley_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/facilities/crane_01_trolley.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CRANE-01-TROLLEY",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/crane_01_hook",
@@ -4751,10 +4751,10 @@
       "assembly_collection": "塔吊2_独立合集",
       "assembly_root": "塔吊2_独立根",
       "manifest_path": "component_packages/facilities/cranes/crane_01/crane_01_hook/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/crane_01_hook/env_tower_02_crane_01_hook_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/crane_01_hook/env_tower_02_crane_01_hook_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/facilities/crane_01_hook.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CRANE-01-HOOK",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/crane_02_mast",
@@ -4810,10 +4810,10 @@
       "assembly_collection": "塔吊3_独立合集",
       "assembly_root": "塔吊3_独立根",
       "manifest_path": "component_packages/facilities/cranes/crane_02/crane_02_mast/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/crane_02_mast/env_tower_02_crane_02_mast_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/crane_02_mast/env_tower_02_crane_02_mast_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/facilities/crane_02_mast.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CRANE-02-MAST",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/crane_02_slew_cab",
@@ -4869,10 +4869,10 @@
       "assembly_collection": "塔吊3_独立合集",
       "assembly_root": "塔吊3_独立根",
       "manifest_path": "component_packages/facilities/cranes/crane_02/crane_02_slew_cab/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/crane_02_slew_cab/env_tower_02_crane_02_slew_cab_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/crane_02_slew_cab/env_tower_02_crane_02_slew_cab_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/facilities/crane_02_slew_cab.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CRANE-02-SLEW-CAB",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/crane_02_jib",
@@ -4928,10 +4928,10 @@
       "assembly_collection": "塔吊3_独立合集",
       "assembly_root": "塔吊3_独立根",
       "manifest_path": "component_packages/facilities/cranes/crane_02/crane_02_jib/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/crane_02_jib/env_tower_02_crane_02_jib_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/crane_02_jib/env_tower_02_crane_02_jib_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/facilities/crane_02_jib.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CRANE-02-JIB",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/crane_02_counter_jib",
@@ -4987,10 +4987,10 @@
       "assembly_collection": "塔吊3_独立合集",
       "assembly_root": "塔吊3_独立根",
       "manifest_path": "component_packages/facilities/cranes/crane_02/crane_02_counter_jib/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/crane_02_counter_jib/env_tower_02_crane_02_counter_jib_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/crane_02_counter_jib/env_tower_02_crane_02_counter_jib_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/facilities/crane_02_counter_jib.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CRANE-02-COUNTER-JIB",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/crane_02_apex",
@@ -5046,10 +5046,10 @@
       "assembly_collection": "塔吊3_独立合集",
       "assembly_root": "塔吊3_独立根",
       "manifest_path": "component_packages/facilities/cranes/crane_02/crane_02_apex/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/crane_02_apex/env_tower_02_crane_02_apex_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/crane_02_apex/env_tower_02_crane_02_apex_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/facilities/crane_02_apex.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CRANE-02-APEX",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/crane_02_trolley",
@@ -5105,10 +5105,10 @@
       "assembly_collection": "塔吊3_独立合集",
       "assembly_root": "塔吊3_独立根",
       "manifest_path": "component_packages/facilities/cranes/crane_02/crane_02_trolley/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/crane_02_trolley/env_tower_02_crane_02_trolley_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/crane_02_trolley/env_tower_02_crane_02_trolley_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/facilities/crane_02_trolley.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CRANE-02-TROLLEY",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/crane_02_hook",
@@ -5164,10 +5164,10 @@
       "assembly_collection": "塔吊3_独立合集",
       "assembly_root": "塔吊3_独立根",
       "manifest_path": "component_packages/facilities/cranes/crane_02/crane_02_hook/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/crane_02_hook/env_tower_02_crane_02_hook_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/crane_02_hook/env_tower_02_crane_02_hook_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/facilities/crane_02_hook.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-CRANE-02-HOOK",
-      "runtime_integrated": true
+      "runtime_integrated": false
     },
     {
       "package_id": "tower_02/roof_warning",
@@ -5222,10 +5222,10 @@
       "expected_export": "roof_warning.glb",
       "fixed_display_attachment": true,
       "manifest_path": "component_packages/roof/roof_warning/asset_manifest.json",
-      "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/roof_warning/env_tower_02_roof_warning_root_top3d.tscn",
-      "runtime_glb": "assets/art/environments/open_world/components/tower_02/roof_warning/env_tower_02_roof_warning_visual_top3d.glb",
+      "runtime_prefab": "",
+      "runtime_glb": "assets/art/environments/open_world/components/tower_02_v004/roof/roof_warning.glb",
       "runtime_asset_id": "ENV-OPENWORLD-TOWER02-ROOF-WARNING",
-      "runtime_integrated": true
+      "runtime_integrated": false
     }
   ],
   "asset_id": "ENV-OPENWORLD-TOWER02",
@@ -5384,7 +5384,7 @@
       "exported": true
     }
   ],
-  "runtime_integrated": true,
-  "runtime_prefab": "assets/art/environments/open_world/runtime/tower_02/env_tower_02_root_top3d.tscn",
-  "runtime_glb_root": ""
+  "runtime_integrated": false,
+  "runtime_prefab": "",
+  "runtime_glb_root": "assets/art/environments/open_world/components/tower_02_v004"
 }

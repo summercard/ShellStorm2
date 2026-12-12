@@ -64,6 +64,12 @@ func _run() -> void:
 		var raw: Array[Light3D] = []
 		var dark_fills: Array[Light3D] = []
 		for node in room.find_children("*", "Light3D", true, false):
+			if node.find_parent("ChestSpotlightStage") != null or node.name == "ChestLootLight":
+				check(not node.is_in_group(EnemyIllumination3D.LOCAL_LIGHT_GROUP), "chest presentation affects gameplay")
+				continue
+			if node.get_parent() is ExtractionBeacon3D:
+				check(node.is_in_group(EnemyIllumination3D.LOCAL_LIGHT_GROUP), "beacon lost its own gameplay light")
+				continue
 			if node.get_parent() is WastelandLight3D:
 				continue
 			# 关灯底光不归房间开关管，单独一列断言（下列 check 组）。
@@ -114,6 +120,11 @@ func _run() -> void:
 		room.set_stream_state(DungeonRoom3D.STREAM_DATA_ONLY)
 		room.set_stream_state(DungeonRoom3D.STREAM_ACTIVE)
 		await settle()
+		raw.clear()
+		for node in room.find_children("*", "Light3D", true, false):
+			if not node.get_parent() is WastelandLight3D and not node.get_parent() is ExtractionBeacon3D and node.find_parent("ChestSpotlightStage") == null and node.name != "ChestLootLight" and not node.has_meta("indoor_envelope_dark_fill"):
+				raw.append(node)
+		check(not raw.is_empty(), "missing rebuilt lights " + room.room_id)
 		for light in raw:
 			check(is_zero_approx(light.light_energy), "restored off state ignored " + room.room_id)
 		room.set_room_light_on(true)
@@ -182,15 +193,15 @@ func _verify_camera_occlusion(level: TowerDescent3D, envelope: Node3D, room: Dun
 	var box := collider.shape as BoxShape3D
 	var bounds := collider.global_transform * AABB(-box.size / 2.0, box.size)
 	print("INDOOR_HEIGHTS ", JSON.stringify({"cover_bottom":bounds.position.y,"cover_top":bounds.end.y,"camera_y":camera.global_position.y,"player_feet_y":player.global_position.y}))
-	check(is_equal_approx(bounds.position.y - room.global_position.y, 12.0), "sun cover bottom must be 12m above room")
+	check(is_equal_approx(bounds.position.y - room.global_position.y, maxf(envelope.ceiling_height_m, level._camera_default_local_position().y + 0.5)), "cover must clear gameplay camera")
 	check(bounds.position.y > camera.global_position.y, "sun cover is below the normal camera")
 	level._update_camera_occlusion_silhouette()
 	check(not bool(level.get("_player_occluded")), "invisible sun cover incorrectly enables player X-ray")
 	await _camera_shot("camera_normal")
-	# 只把顶盖临时降回6m，证明能重现之前的角色透视；随后恢复12m。
+	# 只把顶盖临时降回6m，证明能重现之前的角色透视；随后恢复正式高度。
 	var roof := envelope.get_node("Ceiling") as Node3D
 	var roof_y := roof.position.y
-	roof.position.y -= 6.0
+	roof.position.y -= bounds.position.y - room.global_position.y - 6.0
 	await settle()
 	level._update_camera_occlusion_silhouette()
 	check(bool(level.get("_player_occluded")), "negative control did not reproduce sun-cover X-ray")

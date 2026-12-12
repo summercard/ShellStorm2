@@ -89,7 +89,7 @@ func set_context(id: String, topic: String, reduced: bool) -> void:
 	_selected = id
 	_topic = topic
 	_reduced = reduced
-	for key: String in ["生存", "机动", "照明续航"]:
+	for key: String in ["生存", "机动探索", "输出"]:
 		if reduced or not _topic_alpha.has(key):
 			_topic_alpha[key] = 0.42 if not topic.is_empty() and key != topic else 1.0
 	for talent_id: String in _buttons:
@@ -116,7 +116,7 @@ func reset_motion() -> void:
 	_hovered = ""
 	_clock = 0.0
 	_topic_alpha.clear()
-	for key: String in ["生存", "机动", "照明续航"]:
+	for key: String in ["生存", "机动探索", "输出"]:
 		_topic_alpha[key] = 0.42 if not _topic.is_empty() and key != _topic else 1.0
 	for badge: HEX in _buttons.values():
 		badge.reset_motion()

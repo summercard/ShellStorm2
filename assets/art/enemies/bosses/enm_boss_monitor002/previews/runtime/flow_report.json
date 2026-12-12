@@ -1,26 +1,28 @@
 {
-	"checks": 591,
-	"exit_code": 0,
+	"checks": 593,
+	"exit_code": 1,
 	"expected_errors": [],
-	"failures": [],
+	"failures": [
+		"Aimed shots land on the model (median 0.429 m)"
+	],
 	"monitor_hit_volume": {
 		"ab_volumes_off_error_m": 16.44,
-		"ab_volumes_on_error_m": 0.229,
-		"aim_error_mean_m": 0.875,
-		"aim_error_median_m": 0.351,
+		"ab_volumes_on_error_m": 0.337,
+		"aim_error_mean_m": 0.999,
+		"aim_error_median_m": 0.429,
 		"aim_error_p75_m": 0.533,
-		"aim_error_p95_m": 2.977,
-		"aim_error_worst_m": 2.99,
+		"aim_error_p95_m": 3.059,
+		"aim_error_worst_m": 3.074,
 		"aim_hits": 67,
 		"aim_shots": 67,
-		"aim_worst_detail": "special_channel@0.667 Vertical silver bezel | target=(0.857325, 0.041374, -31.0697) contact=(0.495153, 0.530829, -33.99736) | path=MonitorHitVolumes(StaticBody3D,layer=4)@4.21 | steps=11 life=0.183 traveled=0.0 hit_any=true hit=MonitorHitVolumes",
+		"aim_worst_detail": "special_channel@0.667 Vertical silver bezel | target=(0.857325, 0.041374, -31.0697) contact=(0.485055, 0.544476, -34.07899) | path=MonitorHitVolumes(StaticBody3D,layer=4)@4.21 | steps=11 life=0.183 traveled=0.0 hit_any=true hit=MonitorHitVolumes",
 		"body_vertex_samples": 16473,
 		"boss_lift_over_40_frames_m": 0.0,
 		"volume_count": 8,
 		"worst_body_coverage": 1.0,
 		"worst_coverage_frame": "",
 		"worst_cylinder_only_coverage": 0.347720512353548,
-		"worst_face_decal_gap_m": 0.266073435544968
+		"worst_face_decal_gap_m": 0.266073256731033
 	},
 	"not_executed": [],
 	"unexpected_script_errors": []

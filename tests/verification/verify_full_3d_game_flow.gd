@@ -94,9 +94,17 @@ func _ready() -> void:
 				var starter_model := starter.get_model_snapshot()
 				if str(starter_model.get("model_kind", "")) != "weapon" or int(starter_model.get("mesh_count", 0)) <= 0:
 					failures.append("Starter shotgun pickup does not use the shared visible 3D weapon model")
+				var landing_deadline := Time.get_ticks_msec() + 3000
+				while not starter.is_pickup_available() and Time.get_ticks_msec() < landing_deadline:
+					await get_tree().physics_frame
+				if not starter.is_pickup_available():
+					failures.append("Starter pickup was still locked after landing")
+				var prior_position := dungeon.player.global_position
+				dungeon.player.global_position = starter.global_position + Vector3.UP * 0.1
 				dungeon.call("_on_ground_loot_requested", starter, starter.item_data)
+				dungeon.player.global_position = prior_position
 				if dungeon.get_inventory_module().get_item_count("weapon_shotgun") != 1:
-					failures.append("Starter shotgun cannot enter the real 12-slot inventory")
+					failures.append("Starter shotgun cannot enter the real inventory")
 				else:
 					var starter_slot := _find_inventory_slot(dungeon.get_inventory_module(), "weapon_shotgun")
 					var inventory_ui := dungeon.get_node_or_null("HUD/InventoryUI3D") as InventoryUI
@@ -118,6 +126,9 @@ func _ready() -> void:
 			dungeon.force_enter_room_for_test(str(search_record["id"]))
 			await get_tree().process_frame
 		# 2026-12-02 主人要求：可搜索容器整类撤除，所以「一个都没有」才是通过条件。
+		var searchable := get_tree().get_nodes_in_group("searchable_prop_3d").filter(
+			func(node: Node) -> bool: return dungeon.is_ancestor_of(node)
+		)
 		if not searchable.is_empty():
 			failures.append("Searchable 3D furniture still generated in %s (%d)" % [definition["id"], searchable.size()])
 		if index == 0:
@@ -137,6 +148,25 @@ func _ready() -> void:
 			if not bool(dungeon.get("_completed")):
 				failures.append("Unlocked 3D extraction does not complete the run")
 		node_peak = maxi(node_peak, _count_nodes(dungeon))
+		if definition["id"] == "iron_frontier":
+			var panel: Control
+			var panels := dungeon.player.find_children("*", "FlashlightColorTweaker", true, false)
+			if panels.size() != 1:
+				failures.append("Missing flashlight adjustment panel")
+			else:
+				panel = panels[0]
+				var toggle := InputEventKey.new()
+				toggle.keycode = KEY_P
+				toggle.pressed = true
+				panel.call("_unhandled_input", toggle)
+				var built := _count_nodes(panel)
+				if not panel.visible or built <= 1:
+					failures.append("First open did not initialize flashlight controls")
+				for i in 2:
+					panel.call("_unhandled_input", toggle)
+				if not panel.visible or _count_nodes(panel) != built:
+					failures.append("Reopening duplicated flashlight controls")
+				panel.call("_unhandled_input", toggle)
 		dungeon.queue_free()
 		await get_tree().process_frame
 
@@ -282,10 +312,10 @@ func _verify_weapon_matrix(failures: Array[String]) -> void:
 		failures.append("Player two-hand modular weapon contract regressed")
 	var state_snapshot := test_player.get_state_machine_snapshot()
 	var expected_states := [
-		"dashing", "dead", "falling", "hurt", "idle", "landing", "locked", "moving",
+		"climbing", "dashing", "dead", "falling", "hurt", "idle", "landing", "locked", "moving", "seated",
 	]
 	if state_snapshot.get("states", []) != expected_states or not bool(state_snapshot.get("rules_enabled", false)):
-		failures.append("Player eight-state whitelist contract regressed")
+		failures.append("Player ten-state whitelist contract regressed")
 	test_player.queue_free()
 	await get_tree().process_frame
 

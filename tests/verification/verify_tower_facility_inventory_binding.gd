@@ -23,11 +23,8 @@ func _ready() -> void:
 	if vault == null or vault._inventory_module != inventory:
 		failures.append("99层保险柜没有绑定I键InventoryModule实例")
 	else:
-		var visible_items := 0
-		for slot in vault.find_children("*", "BaseStorageSlot", true, false):
-			if slot is BaseStorageSlot and slot.owner_id == "inventory" and not slot.item.is_empty():
-				visible_items += 1
-		if visible_items != 2:
+		var board = vault._boards.get("inventory")
+		if board == null or board.slot_kind != "inventory" or board._item_visuals.size() != 2:
 			failures.append("99层保险柜没有显示I键背包的两件物品")
 		vault.queue_free()
 		await get_tree().process_frame
@@ -37,8 +34,8 @@ func _ready() -> void:
 	var vending := tower.get("_active_facility_menu") as BaseVendingMenu
 	if vending == null or vending._inventory_module != inventory:
 		failures.append("99层贩卖机没有绑定I键InventoryModule实例")
-	elif "2 / 12" not in vending._capacity_label.text:
-		failures.append("99层贩卖机没有显示I键背包2/12")
+	elif "%d/%d 格" % [inventory.get_used_area(), inventory.get_capacity()] not in vending._capacity_label.text:
+		failures.append("99层贩卖机没有显示I键背包真实占格")
 
 	if failures.is_empty():
 		print("TOWER_FACILITY_INVENTORY_BINDING_OK: I-key inventory identity and two visible items shared by vault and vending")

@@ -215,6 +215,11 @@ def scan_workbook(
             continue
         _check_artifact_row(row, row_number, asset_id, status, project_root, note)
 
+    if scope == "full" and domain is not None:
+        for page in domain.prefab_pages:
+            if page in wb.sheetnames:
+                _check_prefab_paths(wb[page], project_root, note)
+
     for asset_id, count in sorted(seen_here.items()):
         if asset_id and count > 1:
             note("duplicate_asset_id", asset_id=asset_id, count=count)
@@ -247,7 +252,7 @@ def scan_workbook(
 
 def _check_artifact_row(row, row_number: int, asset_id: str, status: str,
                         project_root: Path, note) -> None:
-    if status not in ARTIFACT_STATUSES:
+    if status in ACCEPTED_STATUSES and status not in ARTIFACT_STATUSES:
         return
     raw_path = _text(row[14])
     raw_sha = _text(row[19]).lower()
@@ -279,9 +284,60 @@ def _check_artifact_row(row, row_number: int, asset_id: str, status: str,
             note("sha_mismatch", row=row_number, asset_id=asset_id,
                  path=str(existing_paths[0]), recorded=raw_sha, actual=actual_sha)
 
+    if len(existing_paths) == 1 and existing_paths[0].suffix == ".tscn":
+        _check_prefab_version(existing_paths[0], asset_id, _text(row[12]), row_number, note)
+
+
+def _check_prefab_version(path, asset_id, version, row_number, note):
+    """Check only the owning root. Variants may share another ID's scene."""
+    with path.open(encoding="utf-8-sig") as scene:
+        in_root = False
+        metadata = {}
+        for line in scene:
+            if line.startswith("[node "):
+                if in_root:
+                    break
+                in_root = True
+            if not in_root:
+                continue
+            match = re.match(r'^metadata/(asset_id|asset_version)\s*=\s*"([^"]+)"', line)
+            if match:
+                metadata[match[1]] = match[2]
+    declared = metadata.get("asset_version")
+    if metadata.get("asset_id") == asset_id and declared and declared != version:
+        note("prefab_version_mismatch", row=row_number, asset_id=asset_id,
+             recorded=version, actual=declared, path=str(path))
+
+
+def _check_prefab_paths(sheet, project_root, note):
+    """Resolve literal project files. Some pages also contain glob patterns or notes."""
+    headers = {_text(cell.value): cell.column for cell in sheet[4]}
+    fields = ("Prefab路径", "GLB模型路径", "Blender源文件", "功能脚本路径")
+    for field in ("AssetID", *fields):
+        if field not in headers:
+            note("prefab_header_missing", sheet=sheet.title, field=field)
+    if "AssetID" not in headers:
+        return
+    for row in range(5, sheet.max_row + 1):
+        asset_id = _text(sheet.cell(row, headers["AssetID"]).value)
+        if not asset_id:
+            continue
+        for field in fields:
+            if field not in headers:
+                continue
+            value = _text(sheet.cell(row, headers[field]).value)
+            for entry in PATH_SPLIT_PATTERN.split(value):
+                path = entry.strip().removeprefix("res://")
+                if not re.fullmatch(r"(?:assets|art_source|scenes|src)/[^*,，|（）()]+\.(?:tscn|glb|blend|gd)", path):
+                    continue
+                if not (project_root / path).is_file():
+                    note("prefab_path_not_found", sheet=sheet.title, row=row,
+                         asset_id=asset_id, field=field, path=path)
+
 
 def check_master(index: LedgerIndex, scope: str,
-                 issues: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
+                 issues: dict[str, list[dict[str, Any]]],
+                 totals: dict[str, int] | None = None) -> dict[str, Any]:
     """总目录：不得持有资产行，且三张跨域契约表必须与 ledger_index.json 一致。"""
     label = "master"
 
@@ -329,6 +385,11 @@ def check_master(index: LedgerIndex, scope: str,
                 if got != want_text:
                     note("index_row_mismatch", row=row, column=column,
                          expected=want_text, actual=got)
+            if totals is not None and domain.key in totals:
+                recorded = ws.cell(row, 7).value
+                if recorded != totals[domain.key]:
+                    note("master_asset_count_mismatch", row=row, domain=domain.key,
+                         recorded=recorded, actual=totals[domain.key])
             pages = _text(ws.cell(row=row, column=9).value)
             for page in domain.prefab_pages:
                 if page not in pages:
@@ -394,6 +455,7 @@ def check_registry(project_root: Path, scope: str, ledger: str | None = None,
         targets = list(index.domains)
         if ledger:
             targets = [index.domain_for_key(ledger)]
+        prefab_refs = []
         for domain in targets:
             label = domain.key
             labels[label] = domain.relative_path
@@ -410,9 +472,26 @@ def check_registry(project_root: Path, scope: str, ledger: str | None = None,
                     duplicates.append({"asset_id": asset_id,
                                        "ledgers": sorted({global_ids[asset_id], label})})
                 global_ids.setdefault(asset_id, label)
+            if not ledger:
+                # Facilities may refer to props owned by a different ledger.
+                for page in domain.prefab_pages:
+                    if page not in wb.sheetnames:
+                        continue
+                    sheet = wb[page]
+                    column = next((c.column for c in sheet[4] if _text(c.value) == "AssetID"), None)
+                    if column is None:
+                        issues["prefab_id_header_missing"].append({"ledger": label, "page": page})
+                        continue
+                    for cell, in sheet.iter_rows(min_row=5, min_col=column, max_col=column):
+                        if asset_id := _text(cell.value):
+                            prefab_refs.append((asset_id, label, page, cell.row))
+        for asset_id, label, page, row_number in prefab_refs:
+            if asset_id not in global_ids:
+                issues["prefab_id_missing_from_registry"].append(
+                    {"asset_id": asset_id, "ledger": label, "page": page, "row": row_number})
         for entry in duplicates:
             issues["asset_id_in_multiple_ledgers"].append(entry)
-        result["master"] = check_master(index, scope, issues)
+        result["master"] = check_master(index, scope, issues, totals)
         result["ledger_index"] = {
             "domains": [d.key for d in index.domains],
             "categories": sorted(index.all_categories()),

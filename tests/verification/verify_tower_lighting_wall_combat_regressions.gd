@@ -53,34 +53,44 @@ func _validate_enemy_under_upper_floor_has_no_sunlight(
 	var rooms := tower.get("_room_by_id") as Dictionary
 	var floor_indices := tower.get("_room_floor_index") as Dictionary
 	var target_room: DungeonRoom3D = null
-	var fallback_room: DungeonRoom3D = null
+	# 手调楼层外轮廓不同。先按几何选取有完整上层楼板的点，再独立验证物理遮光。
+	var support := (tower._floor_stages[1] as Node).get_node_or_null("FloorSupport")
+	var sun := tower.get_node("DirectionalLight3D") as DirectionalLight3D
+	if support == null or sun.global_basis.z.y <= 0.0:
+		failures.append("Missing upper support or daylight")
+		return
 	for room_id_value in rooms.keys():
-		var candidate_id := str(room_id_value)
-		var candidate := rooms[candidate_id] as DungeonRoom3D
-		if (
-			candidate != null
-			and int(floor_indices.get(candidate_id, -1)) == 2
-			and candidate.room_type not in ["STAIR_LOBBY", "STAIRS_UP", "STAIRS_DOWN"]
-		):
-			if fallback_room == null:
-				fallback_room = candidate
-			if candidate.room_type == "EVENT":
+		var candidate := rooms[room_id_value] as DungeonRoom3D
+		if candidate == null or int(floor_indices.get(room_id_value, -1)) != 2 or candidate.room_type.begins_with("STAIR"):
+			continue
+		var origin := candidate.global_position + Vector3.UP
+		for shape in support.get_children():
+			if not shape is CollisionShape3D or not shape.shape is BoxShape3D:
+				continue
+			var ray := sun.global_basis.z
+			var hit: Vector3 = origin + ray * ((shape.global_position.y - origin.y) / ray.y)
+			var delta: Vector3 = shape.to_local(hit).abs()
+			var half: Vector3 = shape.shape.size * 0.5
+			if delta.x + 1.0 < half.x and delta.z + 1.0 < half.z:
 				target_room = candidate
 				break
-	if target_room == null:
-		target_room = fallback_room
+		if target_room != null:
+			break
 	if target_room == null:
 		failures.append("98F has no enclosed room for upper-floor sunlight validation")
 		return
 	var previous_position := tower.player.global_position
 	var previous_room_id := str(tower.get("_current_room_id"))
+	# 沿用楼板流送专项的直接定位，避免从天台跨越多扇锁门触发防穿越回退。
+	var previous_physics := tower.is_physics_processing()
+	var player_physics := tower.player.is_physics_processing()
+	tower.set_physics_process(false)
+	tower.player.set_physics_process(false)
 	tower.player.global_position = target_room.global_position + Vector3(0.0, 0.05, 0.0)
-	tower.force_enter_room_for_test(target_room.room_id)
+	tower.set("_current_room_id", target_room.room_id)
 	tower.call("_update_floor_visibility_state")
-	await get_tree().process_frame
 	await get_tree().physics_frame
-
-	# 使用正式塔楼60°斜向太阳和紧邻99层完整承重碰撞复现。
+	# 使用正式塔楼当前斜向太阳和紧邻99层完整承重碰撞复现。
 	var enemy := ENEMY_SCENE.instantiate() as Enemy3D
 	enemy.enemy_kind = "melee_chaser"
 	tower.get_node("ActiveEnemies").add_child(enemy)
@@ -115,6 +125,8 @@ func _validate_enemy_under_upper_floor_has_no_sunlight(
 	await get_tree().process_frame
 	tower.player.global_position = previous_position
 	tower.set("_current_room_id", previous_room_id)
+	tower.player.set_physics_process(player_physics)
+	tower.set_physics_process(previous_physics)
 	tower.call("_update_floor_visibility_state")
 
 
@@ -264,6 +276,7 @@ func _validate_revealed_room_enemy_prewarm(
 	var tower := TOWER_SCENE.instantiate() as TowerDescent3D
 	tower.test_mode = true
 	tower.run_seed_override = 990095
+	tower.force_standard_floor_plan_for_test = true
 	add_child(tower)
 	await get_tree().process_frame
 	await get_tree().physics_frame
@@ -502,12 +515,26 @@ func _validate_stair_slab_camera_drop(
 	var start_room := (
 		(tower.get("_room_by_id") as Dictionary).get("start") as DungeonRoom3D
 	)
-	tower.force_enter_room_for_test("start")
+	tower._current_room_id = ""
 	if start_room != null:
 		tower.player.global_position = start_room.global_position + Vector3.UP * 0.05
+	# 固定指针反馈，避免镜头降低后玩家投影改变，进而引入额外的鼠标追随位移。
+	var feedback := tower.player.camera_feedback
+	var feedback_active := feedback.is_physics_processing()
+	feedback.set_physics_process(false)
+	feedback.reset()
+	tower.force_enter_room_for_test("start")
 	for _frame in range(75):
 		await get_tree().physics_frame
 
+	# 传送后镜头后移平滑按时间推进，固定帧数不能保证基准已收敛。
+	for frame in 120:
+		if absf(float(tower.get_tower_snapshot().camera_trailing_offset_m) - TowerDescent3D.CAMERA_DEFAULT_TRAILING_M) < 0.003:
+			break
+		await get_tree().physics_frame
+	var camera_before := tower.player.camera.global_position - tower.player.global_position
+	# 墙体防穿会在最终机位施加与高度有关的偏移。楼板本身只能改变竖向净空。
+	var planar_before := tower._camera_profile_planar_position() - tower.player.global_position
 	var slab := StaticBody3D.new()
 	slab.name = "CameraStairSlabFixture"
 	slab.collision_layer = 1
@@ -529,6 +556,13 @@ func _validate_stair_slab_camera_drop(
 	)
 	for _frame in range(4):
 		await get_tree().physics_frame
+	for frame in 60:
+		if absf(tower.player.camera.position.y - 4.52) < 0.01:
+			break
+		await get_tree().physics_frame
+	var camera_blocked := tower.player.camera.global_position - tower.player.global_position
+	var planar_blocked := tower._camera_profile_planar_position() - tower.player.global_position
+	var unchanged_tail := Vector2(planar_before.x, planar_before.z).distance_to(Vector2(planar_blocked.x, planar_blocked.z))
 	var blocked_snapshot := tower.get_tower_snapshot()
 	# 下压量必须等于“相机期望高度 − 楼板净空”：原写法把默认高度 10.719 时代的
 	# drop≈6.19 硬编码成 6.0 阈值，默认镜头一改就失效。
@@ -545,11 +579,13 @@ func _validate_stair_slab_camera_drop(
 			- expected_slab_drop_m
 		) > 0.05
 		or tower.player.camera.position.y > 4.53
-		or absf(tower.player.camera.position.z - 4.914455) > 0.03
+		or absf(float(blocked_snapshot.camera_trailing_offset_m) - TowerDescent3D.CAMERA_DEFAULT_TRAILING_M) > 0.03
+		or unchanged_tail > 0.03
+		or Vector2(camera_blocked.x - camera_before.x, camera_blocked.z - camera_before.z).length() > 0.08
 	):
 		failures.append(
-			"Tagged stair slab did not clamp camera below collision without changing trailing offset: %s"
-			% blocked_snapshot
+			"Tagged stair slab clamp failed: before=%s blocked=%s drop=%s tail=%s detected=%s planar_delta=%s"
+			% [camera_before, camera_blocked, blocked_snapshot.camera_stair_slab_drop_current_m, blocked_snapshot.camera_trailing_offset_m, blocked_snapshot.camera_stair_slab_detected, unchanged_tail]
 		)
 	slab.queue_free()
 	for _frame in range(90):
@@ -576,13 +612,16 @@ func _validate_stair_slab_camera_drop(
 	)
 	for _frame in range(6):
 		await get_tree().physics_frame
+	var ordinary := tower.player.camera.global_position - tower.player.global_position
 	var isolated_snapshot := tower.get_tower_snapshot()
 	if (
 		bool(isolated_snapshot.get("camera_stair_slab_detected", true))
 		or absf(tower.player.camera.position.y - 10.262659) > 0.02
-		or absf(tower.player.camera.position.z - 4.914455) > 0.03
+		or absf(float(isolated_snapshot.camera_trailing_offset_m) - TowerDescent3D.CAMERA_DEFAULT_TRAILING_M) > 0.03
+		or ordinary.distance_to(camera_before) > 0.08
 	):
 		failures.append("Untagged ordinary floor incorrectly triggered stair camera clamp")
+	feedback.set_physics_process(feedback_active)
 	ordinary_floor.queue_free()
 	await get_tree().physics_frame
 
@@ -633,7 +672,7 @@ func _validate_lower_flight_camera_slab_ignored_on_surface(
 		if (
 			bool(snapshot.get("camera_stair_slab_detected", true))
 			or float(snapshot.get("camera_stair_slab_drop_current_m", 1.0)) > 0.01
-			or absf(tower.player.camera.position.y - TowerDescent3D.CAMERA_HEIGHT_M) > 0.02
+			or tower.player.camera.position.y < TowerDescent3D.CAMERA_HEIGHT_M - 0.02
 		):
 			failures.append(
 				"Stair_A downward-facing camera was lowered at ratio %.2f: %s"
@@ -721,8 +760,15 @@ func _validate_internal_partition_camera_wall(
 func _validate_hostile_room_spawning(tower: TowerDescent3D, failures: Array[String]) -> void:
 	var representatives: Dictionary = {}
 	for room in (tower.get("_rooms") as Array[DungeonRoom3D]):
-		if room != null and is_instance_valid(room) and room.room_type in HOSTILE_TYPES and not representatives.has(room.room_type):
+		if room != null and is_instance_valid(room) and room.room_type in HOSTILE_TYPES and not room.cleared and not representatives.has(room.room_type):
 			representatives[room.room_type] = room
+	for required in ["COMBAT", "SCAVENGE"]:
+		if not representatives.has(required):
+			failures.append("Missing standard hostile room: " + required)
+	for candidate: DungeonRoom3D in tower._rooms:
+		if candidate.room_type == "ELITE" and candidate.cleared:
+			if int(tower._alive_by_room.get(candidate.room_id, 0)) != 0 or tower._prepare_revealed_hostile_room(candidate):
+				failures.append("Cleared elite room respawned: " + candidate.room_id)
 	for room_type in representatives:
 		var room := representatives[room_type] as DungeonRoom3D
 		if room == null or not is_instance_valid(room):

@@ -164,7 +164,7 @@ func _on_gameplay_started(_room_id: String) -> void:
 		var dimensions := room.get_dimensions()
 		var local_box := AABB(
 			Vector3(-dimensions.x / 2.0, -1.0, -dimensions.y / 2.0),
-			Vector3(dimensions.x, ceiling_height_m + 1.0, dimensions.y)
+			Vector3(dimensions.x, maxf(ceiling_height_m, level._camera_default_local_position().y + 0.5) + 1.0, dimensions.y)
 		)
 		var box: AABB = global_transform.affine_inverse() * room.global_transform * local_box
 		_bounds = _bounds.merge(box) if found else box
@@ -304,7 +304,8 @@ func _register_room_light(light: Light3D) -> void:
 	# 包含后建的FlowPassageFill；Wasteland自有登记/闪烁/品质管理。
 	var cursor := light.get_parent()
 	while cursor != null:
-		if cursor is WastelandLight3D:
+		# 宝箱舞台只负责表现，撤离信标自管玩法光。二者都会逐帧写亮度。
+		if cursor is WastelandLight3D or cursor is ExtractionBeacon3D or cursor is TreasureChest3D:
 			return
 		if cursor is DungeonRoom3D:
 			cursor.register_supplemental_room_light(light)

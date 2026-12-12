@@ -12,6 +12,13 @@ func check(ok: bool, message: String) -> void:
 	checks += 1
 	if not ok:
 		failures.append(message)
+func _check_live_visual(model: Node3D) -> void:
+	check(model.scene_file_path.ends_with("enm_normal_fat_zombie21_root_top3d.tscn"), "current compatibility model")
+	check(not model.find_children("*", "MeshInstance3D", true, false).is_empty(), "live skin")
+	var animations := model.find_children("*", "AnimationPlayer", true, false)
+	check(not animations.is_empty() and (animations[0] as AnimationPlayer).has_animation("attack"), "live attack animation")
+
+
 func _ready() -> void:
 	var e := ENEMY.instantiate() as Enemy3D
 	add_child(e)
@@ -28,13 +35,17 @@ func _ready() -> void:
 	await get_tree().process_frame
 	check(e.enemy_kind == "fat_zombie03" and e.avatar.has_formal_normal(), "formal route")
 	check(e.max_hp == 696 and e.contact_damage == 19, "baseline stats")
-	check(absf(e.move_speed - 0.6) < 0.001, "run speed")
-	check(absf(e.move_speed * float(Enemy3D.PROFILES.fat_zombie03.patrol_multiplier) - 0.3) < 0.001, "patrol speed")
+	check(absf(e.move_speed - 0.6 * GameDesignConfig.PACE_SCALE) < 0.001, "run speed")
+	check(absf(e.move_speed * float(Enemy3D.PROFILES.fat_zombie03.patrol_multiplier) - 0.3 * GameDesignConfig.PACE_SCALE) < 0.001, "patrol speed")
 	check(absf(e.collision_shape.shape.height * e.scale.y - 2.2) < 0.001, "world height")
-	check(absf(e.collision_shape.shape.radius * e.scale.x - 0.77) < 0.001, "world radius")
+	check(absf(e.collision_shape.shape.radius * e.scale.x - 0.88 * 0.7) < 0.001, "world radius")
 	var waves := injector.build_waves_from_plan({"waves":[{"monsters":[{"type":"fat_zombie03", "count":2}]}]}, 1, 0, 1)
 	check(waves.size() == 1 and waves[0].size() == 2 and waves[0][0].enemy_type == "fat_zombie03", "fixed wave spawn")
-	var visual = e.avatar._formal_normal_root
+	# 正式03玩法沿用存档 ID，当前显示为21。旧蒙皮的逐骨骼回归绑定对应的原预制体。
+	var live_visual := e.avatar._formal_normal_root as Node3D
+	_check_live_visual(live_visual)
+	var visual = preload("res://assets/art/enemies/normal_enemy_3d/fat_zombie03/runtime/enm_normal_fat_zombie03_root_top3d.tscn").instantiate()
+	e.add_child(visual)
 	visual.set_process(false)
 	var triangle_count := 0
 	for mesh_instance in visual._meshes:
@@ -95,6 +106,7 @@ func _ready() -> void:
 	check(shape >= 0 and skin.get_blend_shape_value(shape) > 0.99, "dead belly compression")
 	visual.sync_state("idle", 0.0, 0.0, 1.2, 1.3)
 	check(skin.get_blend_shape_value(shape) < 0.001, "belly reset")
+	visual.queue_free()
 	var target := Target.new()
 	add_child(target)
 	e.rotation.y = 0.0
@@ -131,12 +143,11 @@ func _ready() -> void:
 	check(e.ai_state == "stagger" and is_equal_approx(float(Enemy3D.PROFILES.fat_zombie03.stagger), 0.8), "heavy stagger")
 	var saved := e.export_runtime_state()
 	check(saved.get("enemy_data", {}).get("enemy_type") == "fat_zombie03", "persistent ID")
-	var scale_before := e.scale
 	e._die()
 	check(e.collision_layer == 0 and not e.is_in_group("enemy_3d") and not e.is_in_group("damageable_3d"), "death immediate removal")
-	await get_tree().create_timer(2.45).timeout
-	check(is_instance_valid(e) and e.scale.is_equal_approx(scale_before), "full death retained")
-	await get_tree().create_timer(0.25).timeout
+	# 胖子走无尸体特效路径，死亡当帧退出，帧末回收。
+	await get_tree().process_frame
+	await get_tree().process_frame
 	check(not is_instance_valid(e), "death recycled")
 	target.free()
 	await verify_live_fsm(false)

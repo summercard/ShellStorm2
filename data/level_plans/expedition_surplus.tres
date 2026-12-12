@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/world3d/ExpeditionSurplusPolicy.gd" id="1_policy"]
+
+[resource]
+script = ExtResource("1_policy")
+ratio = 0.25
+min_extra = 1
+max_extra = 8
+excluded_types = PackedStringArray("BOSS", "EXTRACTION", "SAFE_ROOM", "STAIR_LOBBY", "START")
+targets = {"room_01": 15, "room_02": 12}

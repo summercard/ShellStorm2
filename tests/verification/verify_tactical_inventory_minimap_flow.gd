@@ -23,7 +23,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	_check(ui.inventory_shell != null and ui.inventory_shell.visible, "Inventory shell is not visible", failures)
 	_check(ui.equipment_panel != null, "Left character equipment panel is missing", failures)
-	_check(ui.inventory_panel != null and ui.inventory_grid.columns == 6, "Right backpack grid is not orderly 6-column layout", failures)
+	_check(ui.inventory_panel != null and ui.inventory_grid.columns == InventoryModule.GRID_COLUMNS and ui._slots.size() == inventory.get_capacity(), "Backpack board differs from inventory dimensions", failures)
 	_check(ui.drop_zone != null and str(ui.drop_zone.get_meta("slot_kind", "")) == "drop", "World drop zone is missing", failures)
 	_check(ui.sort_button != null, "Backpack sort button is missing", failures)
 	_check(
@@ -46,7 +46,7 @@ func _ready() -> void:
 		"Cannot seed small battery into insurance slot 1", failures
 	)
 	await get_tree().process_frame
-	var real_slot_target := _find_empty_slot(inventory)
+	var real_slot_target := _find_empty_slot(inventory, real_slot_battery)
 	_check(
 		int(ui._insurance_slots[1].get("slot_index")) == 1,
 		"Insurance slot 1 UI was rewritten to slot 0 during refresh", failures
@@ -79,7 +79,7 @@ func _ready() -> void:
 	var hp_fill := hp_bar.get_theme_stylebox("fill") as StyleBoxFlat
 	_check(hp_fill != null and hp_fill.bg_color.r > 0.75 and hp_fill.bg_color.g < 0.25, "Main HUD health bar is not red", failures)
 	var equipment_fill := ui.equipment_hp_bar.get_theme_stylebox("fill") as StyleBoxFlat
-	_check(equipment_fill != null and equipment_fill.bg_color.r > 0.75 and equipment_fill.bg_color.g < 0.25, "Equipment panel health bar is not red", failures)
+	_check(not ui.equipment_hp_bar.visible or (equipment_fill.bg_color.r > equipment_fill.bg_color.g and equipment_fill.bg_color.r > equipment_fill.bg_color.b), "Visible equipment health bar must be red", failures)
 
 	var weapon_base := ItemRegistry.get_instance().get_item("weapon_rifle")
 	var weapon := WeaponInstance.from_item(weapon_base)
@@ -145,7 +145,8 @@ func _ready() -> void:
 		"source_kind": "insurance",
 		"item": insured_item,
 	}
-	var empty_inventory_slot := _find_empty_slot(inventory)
+	_check(not ui._slots[1].call("_can_drop_data", Vector2.ZERO, insurance_to_inventory) and insurance.has_item("item_battery_l"), "Overlapping drop must be refused without consuming the source", failures)
+	var empty_inventory_slot := _find_empty_slot(inventory, insured_item)
 	_check(
 		empty_inventory_slot >= 0
 		and bool(ui._slots[empty_inventory_slot].call("_can_drop_data", Vector2.ZERO, insurance_to_inventory)),
@@ -249,7 +250,7 @@ func _ready() -> void:
 		and not inventory.has_item("item_battery_s"),
 		"Inventory item landed in the wrong quick slot or remained duplicated in backpack", failures
 	)
-	var quick_return_target := _find_empty_slot(inventory)
+	var quick_return_target := _find_empty_slot(inventory, quick_return_item)
 	var quick_return_payload := {
 		"inventory_drag": true,
 		"source_index": 1,
@@ -325,7 +326,7 @@ func _ready() -> void:
 		and str(((targeted_insurance_snapshot[1] as Dictionary).get("item", {}) as Dictionary).get("id", "")) == "item_cell_pack",
 		"Inventory item did not land in the exact insurance slot targeted by the drag", failures
 	)
-	var targeted_return_slot := _find_empty_slot(inventory)
+	var targeted_return_slot := _find_empty_slot(inventory, targeted_insurance_item)
 	_check(
 		_drag_between_real_slots(ui._insurance_slots[1], ui._slots[targeted_return_slot]),
 		"Real insurance-slot-1 return drag signal was rejected", failures
@@ -418,9 +419,9 @@ func _find_item_slot(inventory: InventoryModule, item_id: String) -> int:
 	return -1
 
 
-func _find_empty_slot(inventory: InventoryModule) -> int:
+func _find_empty_slot(inventory: InventoryModule, item: Dictionary) -> int:
 	for index in inventory.get_capacity():
-		if inventory.get_slot(index).is_empty():
+		if inventory.can_place_item_at(item, index, int(item.get("grid_rotation", 0))):
 			return index
 	return -1
 

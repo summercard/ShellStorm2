@@ -572,7 +572,7 @@ var _detail_built := false
 var _shell_built := false
 var _detail_root: Node3D
 var _building_detail := false
-var _pending_detail_runtime_state: Dictionary = {}
+var _detail_state := preload("res://src/world3d/RoomDetailState.gd").new()
 ## 静态布局壳体装配时一次性索引作者服务点锚点。
 ## 服务点属于 RuntimeDetail，但锚点属于常驻壳体；每次进出房间只消费这份快照，
 ## 不再递归扫描 AuthoredLayoutArtRoot，也不改变作者声明的姿态和配置。
@@ -1069,8 +1069,8 @@ func set_room_light_on(enabled: bool) -> bool:
 ## 仅供主线开场 2.5 使用：把灯光状态写进现有待恢复状态，
 ## 保留同一份状态里的容器等其它字段，不提前构建 RuntimeDetail。
 func apply_narrative_light_state(enabled: bool) -> bool:
-	if not _pending_detail_runtime_state.is_empty():
-		_pending_detail_runtime_state["room_light_on"] = enabled
+	if not _detail_state.is_empty():
+		_detail_state.merge({"room_light_on": enabled})
 	return set_room_light_on(enabled)
 
 
@@ -1395,25 +1395,21 @@ func set_stream_state(state: int) -> void:
 ## 房间内存里已经记下的「刚开过的箱子」洗回未开 —— 而这两个字段的权威本来就是房间。
 ## 灯态仅在明确带有 `room_light_on` 时回灌，缺席保留房间默认或当前开关状态。
 func apply_runtime_detail_state(state: Dictionary) -> void:
-	for key_value in state.keys():
-		var value: Variant = state[key_value]
-		_pending_detail_runtime_state[key_value] = (
-			(value as Dictionary).duplicate(true) if value is Dictionary else value
-		)
+	_detail_state.merge(state)
 	if _detail_built:
 		_apply_pending_detail_runtime_state()
 
 
 func _apply_pending_detail_runtime_state() -> void:
-	if _pending_detail_runtime_state.is_empty() or not _detail_built:
+	if _detail_state.is_empty() or not _detail_built:
 		return
 	# Furnishing/container state does not own lighting. Without an explicit light
 	# record, retain the room/prefab default or the current switch/narrative state.
-	if _pending_detail_runtime_state.has("room_light_on"):
-		var wanted_light_on := bool(_pending_detail_runtime_state["room_light_on"])
+	if _detail_state.has_light():
+		var wanted_light_on := _detail_state.light_on()
 		if is_room_light_on() != wanted_light_on:
 			set_room_light_on(wanted_light_on)
-	var container_states := _pending_detail_runtime_state.get("containers", {}) as Dictionary
+	var container_states := _detail_state.section("containers")
 	for value in get_tree().get_nodes_in_group("room_prop_3d"):
 		if value is RoomFurniture3D and _detail_root != null and _detail_root.is_ancestor_of(value):
 			var prop := value as RoomFurniture3D
@@ -1435,8 +1431,7 @@ func _apply_pending_detail_runtime_state() -> void:
 ## 📌 存档采集必须读本函数，**不能扫 `treasure_chest_3d` / `breakable_clutter_3d` 组**：
 ## detail 已卸载时那些组里一件都没有，扫出来是空表，会把这本账洗白。
 func get_persistent_detail_state(key: String) -> Dictionary:
-	var value: Variant = _pending_detail_runtime_state.get(key, {})
-	return (value as Dictionary).duplicate(true) if value is Dictionary else {}
+	return _detail_state.section(key)
 
 
 func get_pending_chest_grants() -> Dictionary:
@@ -1446,20 +1441,13 @@ func get_pending_chest_grants() -> Dictionary:
 func set_pending_chest_grants(chest_id: String, state: Dictionary) -> void:
 	if chest_id.is_empty():
 		return
-	var grants := get_pending_chest_grants()
-	grants[chest_id] = state.duplicate(true)
-	_pending_detail_runtime_state["pending_chest_grants"] = grants
+	_detail_state.put("pending_chest_grants", chest_id, state)
 
 
 func clear_pending_chest_grants(chest_id: String) -> void:
 	if chest_id.is_empty():
 		return
-	var grants := get_pending_chest_grants()
-	grants.erase(chest_id)
-	if grants.is_empty():
-		_pending_detail_runtime_state.erase("pending_chest_grants")
-	else:
-		_pending_detail_runtime_state["pending_chest_grants"] = grants
+	_detail_state.remove("pending_chest_grants", chest_id)
 
 
 ## 已开宝箱回灌。`TreasureChest3D.restore_opened_state()` 早就写好了，
@@ -1468,7 +1456,7 @@ func clear_pending_chest_grants(chest_id: String) -> void:
 ## 时机：由 `_apply_pending_detail_runtime_state()` 在 detail 建完之后调，
 ## 必然晚于 `_build_treasure_chests()`，箱子实例一定在。
 func _restore_treasure_chests() -> void:
-	var states := _pending_detail_runtime_state.get("treasure_chests", {}) as Dictionary
+	var states := _detail_state.section("treasure_chests")
 	if states.is_empty():
 		return
 	# 运行期掉落的箱子不在 `chest_placements` 里 ⇒ 必须**先按账重造**，才谈得上「恢复成已开」。
@@ -3275,6 +3263,30 @@ const MANOR_PLAN := preload("res://src/world3d/ManorShellPlan.gd")
 ##
 ## 工坊里**拖动墙或地砖不会进游戏**，那是几何层；改装饰/陈设/灯才跨局生效。
 ## 这条与 `_build_art_layer_only()` 的头注一致。
+func _clear_manor_foyer_entry(art: Node3D) -> void:
+	if room_id != "boss_foyer":
+		return
+	var port := get_connection_port_towards("boss")
+	if port.get("side") != "north":
+		return
+	# 仅在更衣客房复用为门厅且家具侵入门区时，沿墙退让。保留源场景及碰撞。
+	var lane := float(port.get("lane_m", 0.0))
+	var half_width := float(port.get("door_width_m", 3.0)) * 0.5
+	for key in ["Theme_009_Wall_wardrobe", "Theme_010_WallGreen"]:
+		var prop := art.get_node_or_null("ArtComponents/ThemedLayout/" + key) as Node3D
+		if prop == null:
+			continue
+		var collider := prop.get_node_or_null("LayoutCollision/Shape") as CollisionShape3D
+		if collider == null or not collider.shape is BoxShape3D:
+			continue
+		var box := collider.shape as BoxShape3D
+		var bounds := global_transform.affine_inverse() * collider.global_transform * AABB(-box.size * 0.5, box.size)
+		if bounds.position.z > -get_dimensions().y * 0.5 + 3.0 or bounds.end.x <= lane - half_width or bounds.position.x >= lane + half_width:
+			continue
+		var shift := lane - half_width - 0.15 - bounds.end.x
+		prop.global_position += global_basis.x * shift
+
+
 func _rebuild_manor_shell(art_root: Node3D) -> int:
 	if not art_layer_keep_structure or art_root == null:
 		return 0
@@ -3386,6 +3398,7 @@ func _build_art_layer_only(static_layout: Node3D, art_path: String) -> void:
 	# 那条判据量的是"美术层里结构件覆盖了多少格"，量旧布局会得出错误结论
 	# （烘焙那一局铺满 ⇒ 判"已满" ⇒ 程序化壳体让位 ⇒ 本局门位其实没墙）。
 	_rebuild_manor_shell(static_layout)
+	_clear_manor_foyer_entry(static_layout)
 	# 远征03 特例：按**实际覆盖**决定要不要跳过程序化地板/某面墙。
 	# 摆满就接管，摆不满由程序化补齐 —— 不假设「摆了结构件 = 整间房都归美术」。
 	_art_layer_coverage(static_layout, get_dimensions())
@@ -3683,6 +3696,7 @@ func _build_shell() -> void:
 						var stripped_static := _strip_art_layer_geometry(static_layout)
 						set_meta("art_layer_geometry_stripped", stripped_static)
 						_rebuild_manor_shell(static_layout)
+						_clear_manor_foyer_entry(static_layout)
 						_art_layer_coverage(static_layout, get_dimensions())
 						set_meta("art_layer_loaded", true)
 						set_meta("art_layer_structure_kept", _art_layer_structure_kept)
@@ -3711,6 +3725,13 @@ func _build_shell() -> void:
 						var declared: Variant = _find_static_layout_meta(static_layout, key)
 						if declared != null:
 							set_meta(key, declared)
+					# 手摆组件可以增删，房间统计只计正式顶层实例，保留源场景历史值。
+					if static_layout.has_meta("authored_layout_room_type_component_count"):
+						var component_count := 0
+						for piece in static_layout.get_children():
+							if not piece.scene_file_path.is_empty() and piece.get_meta("authored_slot_role", "") == "room_type_component":
+								component_count += 1
+						set_meta("authored_layout_room_type_component_count", component_count)
 					var declared_light_switch: Variant = _find_static_layout_meta(
 						static_layout, "authored_room_light_switch"
 					)
@@ -7101,15 +7122,13 @@ func spawn_runtime_chest(
 	# 清房 / 首领阵亡掉的箱子是玩家**亲眼看着出现**的那一类 —— 特效必须在这里播，
 	# 不能指望 `_build_treasure_chests()`：那只箱子不在 `chest_placements` 里。
 	chest.play_appear_effect()
-	var states := get_persistent_detail_state("treasure_chests")
-	states[chest_id] = {
+	_detail_state.put("treasure_chests", chest_id, {
 		"spawned": true,
 		"opened": chest.is_opened(),
 		"config": config.duplicate(true),
 		"offset": [offset.x, offset.y],
 		"rotation_deg": rotation_deg,
-	}
-	_pending_detail_runtime_state["treasure_chests"] = states
+	})
 	return chest
 
 
@@ -7178,18 +7197,12 @@ func _rebuild_runtime_chests(states: Dictionary) -> void:
 func _on_treasure_chest_opened(chest: TreasureChest3D) -> void:
 	if chest == null or chest.chest_id.is_empty():
 		return
-	var states := _pending_detail_runtime_state.get("treasure_chests", {}) as Dictionary
-	states = states.duplicate(true)
 	# 记成字典而不是 `true`：拟态箱重建后不能变回一只「已开启的空箱子」——
 	# 它应该**整体消失**（本体已经被怪吃掉了）。只存布尔就没法区分这两种终态。
 	#
 	# **合并而不是覆盖**：清房掉落的箱子在账里还有 `spawned / config / offset`
 	# 三项重建信息，写成整条新字典会把它们冲掉 —— 表现是「开过的宝箱走远再回来整个消失」。
-	var entry := (states.get(chest.chest_id, {}) as Dictionary).duplicate(true)
-	entry["opened"] = true
-	entry["mimic"] = chest.mimic
-	states[chest.chest_id] = entry
-	_pending_detail_runtime_state["treasure_chests"] = states
+	_detail_state.patch("treasure_chests", chest.chest_id, {"opened": true, "mimic": chest.mimic})
 
 
 func _on_chest_open_requested(chest: TreasureChest3D) -> void:
@@ -7274,13 +7287,11 @@ func capture_reactive_prop_states() -> void:
 			states[str(prop.get_meta("reactive_prop_id"))] = prop.export_prop_state()
 	# Initial DATA_ONLY rooms have no instances or history to capture.
 	if not states.is_empty():
-		_pending_detail_runtime_state["reactive_props"] = states
+		_detail_state.merge({"reactive_props": states})
 
 
 func _on_reactive_prop_changed(prop: ReactiveProp3D) -> void:
-	var states := get_persistent_detail_state("reactive_props")
-	states[str(prop.get_meta("reactive_prop_id"))] = prop.export_prop_state()
-	_pending_detail_runtime_state["reactive_props"] = states
+	_detail_state.put("reactive_props", str(prop.get_meta("reactive_prop_id")), prop.export_prop_state())
 	if prop.state in ["fallen", "broken"]:
 		_request_furnishing_navigation_refresh()
 
@@ -7650,12 +7661,9 @@ func _interactive_clutter_point_is_free(
 
 func _on_interactive_clutter_broken(clutter: BreakableClutter3D, direction: Vector3) -> void:
 	var clutter_id := str(clutter.get_meta("clutter_id", clutter.asset_id))
-	var states := _pending_detail_runtime_state.get("breakable_clutter", {}) as Dictionary
-	states = states.duplicate(true)
-	states[clutter_id] = {
+	_detail_state.put("breakable_clutter", clutter_id, {
 		"broken": true, "direction": [direction.x, direction.y, direction.z],
-	}
-	_pending_detail_runtime_state["breakable_clutter"] = states
+	})
 	# 上行动作放在记账之后：上层收到事件时房间账里已经有这一件「已碎」，
 	# 即使它当场就往下发金币，也不依赖本函数的执行顺序。
 	clutter_broken.emit(self, clutter.global_position, clutter_id)
@@ -7670,23 +7678,16 @@ func _on_interactive_clutter_broken(clutter: BreakableClutter3D, direction: Vect
 func note_clutter_coin_dropped(clutter_id: String, dropped: bool) -> void:
 	if clutter_id.is_empty():
 		return
-	var states := _pending_detail_runtime_state.get("breakable_clutter", {}) as Dictionary
-	states = states.duplicate(true)
-	var state: Dictionary = states.get(clutter_id, {}) as Dictionary
-	state = state.duplicate(true)
-	state["coin_dropped"] = dropped
-	states[clutter_id] = state
-	_pending_detail_runtime_state["breakable_clutter"] = states
+	_detail_state.patch("breakable_clutter", clutter_id, {"coin_dropped": dropped})
 
 
 ## 探针入口：某件易碎物在房间账里的当前记录（未登记过则返回空字典）。
 func get_clutter_runtime_state(clutter_id: String) -> Dictionary:
-	var states := _pending_detail_runtime_state.get("breakable_clutter", {}) as Dictionary
-	return (states.get(clutter_id, {}) as Dictionary).duplicate(true)
+	return _detail_state.record("breakable_clutter", clutter_id)
 
 
 func _restore_interactive_clutter() -> void:
-	var states := _pending_detail_runtime_state.get("breakable_clutter", {}) as Dictionary
+	var states := _detail_state.section("breakable_clutter")
 	for value in get_tree().get_nodes_in_group("breakable_clutter_3d"):
 		var clutter := value as BreakableClutter3D
 		# 归属判据是「本房的」而不是「在 RuntimeDetail 下的」：手摆在静态布局里那批

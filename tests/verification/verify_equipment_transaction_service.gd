@@ -40,7 +40,7 @@ class FakeWeaponOwner:
 
 func _ready() -> void:
 	var failures: Array[String] = []
-	var inventory := InventoryModule.new(2)
+	var inventory := InventoryModule.new(16)
 	var owner := FakeWeaponOwner.new()
 	var primary := _weapon("weapon_pistol", "verify-primary")
 	var incoming := _weapon("weapon_shotgun", "verify-incoming")

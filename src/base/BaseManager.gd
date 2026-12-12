@@ -1521,6 +1521,28 @@ func _set_blueprint_tier_without_save(category_id: String, tier: int) -> void:
 func get_extraction_points() -> int:
 	return data.extraction_points
 
+## 归航余额与已清零的行动快照必须在同一次写盘中提交。
+func sweep_run_coins_into_bank(amount: int) -> Dictionary:
+	if amount <= 0:
+		return {"success": false, "reason": "invalid_amount"}
+	_ensure_data()
+	var snapshot := _capture_runtime_checkpoint()
+	if snapshot.is_empty() or int(snapshot.get("run_currency", -1)) != amount:
+		return {"success": false, "reason": "checkpoint_unavailable"}
+	var original := data
+	var before := data.extraction_points
+	data.extraction_points += amount
+	snapshot["run_currency"] = 0
+	snapshot["run_value"] = 0
+	var saved := set_active_run_checkpoint(snapshot, "run_coin_sweep")
+	if not saved:
+		if data == original:
+			data.extraction_points = before
+		return {"success": false, "reason": "save_failed"}
+	_stage_bank_receipt(before, amount)
+	return {"success": true, "delta": amount}
+
+
 func add_extraction_points(amount: int) -> void:
 	data.extraction_points += amount
 	save_base()
@@ -1647,6 +1669,8 @@ func purchase_base_shop_item(item_id: String, transaction_id: String = "", targe
 	var add_result := _try_add_owned_item(target_items, purchased, target_capacity)
 	if not bool(add_result.get("success", false)):
 		return {"success": false, "reason": str(add_result.get("reason", "目标空间不足"))}
+	var transaction_data := data
+	var old_transactions := data.completed_transaction_ids.duplicate()
 	var old_points := data.extraction_points
 	var old_target := target_items.duplicate(true)
 	data.extraction_points -= price
@@ -1665,12 +1689,13 @@ func purchase_base_shop_item(item_id: String, transaction_id: String = "", targe
 			"slot_index": int(add_result.get("slot_index", -1)),
 			"merged": bool(add_result.get("merged", false)),
 		}
-	data.extraction_points = old_points
-	if target_owner == "loadout":
-		data.pending_loadout_items = old_target
-	else:
-		data.vault_items = old_target
-	data.completed_transaction_ids.erase(effective_transaction_id)
+	if data == transaction_data:
+		data.extraction_points = old_points
+		if target_owner == "loadout":
+			data.pending_loadout_items = old_target
+		else:
+			data.vault_items = old_target
+		data.completed_transaction_ids.assign(old_transactions)
 	return {"success": false, "reason": "存档失败，购买已回滚"}
 
 
@@ -1692,6 +1717,8 @@ func sell_base_shop_item(item_instance_id: String, transaction_id: String = "", 
 	if sell_price <= 0:
 		return {"success": false, "reason": "该物品不在自动贩卖机收购清单"}
 
+	var transaction_data := data
+	var old_transactions := data.completed_transaction_ids.duplicate()
 	var old_points := data.extraction_points
 	var old_source := source_items.duplicate(true)
 	source_items.remove_at(index)
@@ -1708,12 +1735,13 @@ func sell_base_shop_item(item_instance_id: String, transaction_id: String = "", 
 			"value": sell_price,
 			"sold_item": sold,
 		}
-	data.extraction_points = old_points
-	if source_owner == "loadout":
-		data.pending_loadout_items = old_source
-	else:
-		data.vault_items = old_source
-	data.completed_transaction_ids.erase(effective_transaction_id)
+	if data == transaction_data:
+		data.extraction_points = old_points
+		if source_owner == "loadout":
+			data.pending_loadout_items = old_source
+		else:
+			data.vault_items = old_source
+		data.completed_transaction_ids.assign(old_transactions)
 	return {"success": false, "reason": "存档失败，出售已回滚"}
 
 func get_pending_loadout_items() -> Array[Dictionary]:
@@ -1744,6 +1772,7 @@ func transfer_base_storage_item(source_owner: String, source_index: int, target_
 	var add_result := _try_add_owned_item(target, moved, target_capacity, target_slot)
 	if not bool(add_result.get("success", false)):
 		return add_result
+	var transaction_data := data
 	var old_vault := data.vault_items.duplicate(true)
 	var old_loadout := data.pending_loadout_items.duplicate(true)
 	source.remove_at(source_index)
@@ -1762,14 +1791,16 @@ func transfer_base_storage_item(source_owner: String, source_index: int, target_
 			"slot_index": int(add_result.get("slot_index", -1)),
 			"merged": bool(add_result.get("merged", false)),
 		}
-	data.vault_items = old_vault
-	data.pending_loadout_items = old_loadout
+	if data == transaction_data:
+		data.vault_items = old_vault
+		data.pending_loadout_items = old_loadout
 	return {"success": false, "reason": "存档失败，转移已回滚"}
 
 func transfer_runtime_inventory_item(source_owner: String, source_index: int, inventory: InventoryModule, target_slot: int = -1, rotation: int = -1) -> Dictionary:
 	_ensure_data()
 	if inventory == null or source_owner not in ["vault", "inventory"]:
 		return {"success": false, "reason": "当前背包未连接"}
+	var transaction_data := data
 	var old_vault := data.vault_items.duplicate(true)
 	var old_inventory := inventory.get_slots_snapshot()
 	var moved: Dictionary
@@ -1803,7 +1834,8 @@ func transfer_runtime_inventory_item(source_owner: String, source_index: int, in
 		data.vault_items.remove_at(source_index)
 	if save_base("storage_transfer:%s_to_%s" % [source_owner, "vault" if source_owner == "inventory" else "inventory"]):
 		return {"success": true, "item": moved, "source_owner": source_owner, "merged": merged}
-	data.vault_items = old_vault
+	if data == transaction_data:
+		data.vault_items = old_vault
 	inventory.restore_slots_snapshot(old_inventory)
 	return {"success": false, "reason": "存档失败，I键背包与保险柜已同时回滚"}
 
@@ -1823,6 +1855,8 @@ func purchase_base_shop_item_to_inventory(item_id: String, inventory: InventoryM
 	if price <= 0 or data.extraction_points < price:
 		return {"success": false, "reason": "金币不足" if price > 0 else "商品购买价配置无效"}
 	var purchased := ShopService.make_item_instance(definition, effective_transaction_id)
+	var transaction_data := data
+	var old_transactions := data.completed_transaction_ids.duplicate()
 	var old_inventory := inventory.get_slots_snapshot()
 	var purchase_plan := inventory.plan_purchase_add(purchased, 1)
 	if purchase_plan.is_empty():
@@ -1833,8 +1867,9 @@ func purchase_base_shop_item_to_inventory(item_id: String, inventory: InventoryM
 	ShopService.append_completed(data.completed_transaction_ids, effective_transaction_id)
 	if save_base("shop_buy_runtime:%s" % item_id):
 		return {"success": true, "transaction_id": effective_transaction_id, "price": price, "item": purchased, "target_owner": "inventory"}
-	data.extraction_points = old_points
-	data.completed_transaction_ids.erase(effective_transaction_id)
+	if data == transaction_data:
+		data.extraction_points = old_points
+		data.completed_transaction_ids.assign(old_transactions)
 	inventory.restore_slots_snapshot(old_inventory)
 	return {"success": false, "reason": "存档失败，购买已回滚"}
 
@@ -1854,6 +1889,8 @@ func sell_runtime_inventory_item(inventory: InventoryModule, slot_index: int, tr
 	var sell_value := ShopService.get_sell_price(sold) * count
 	if sell_value <= 0:
 		return {"success": false, "reason": "该物品不在自动贩卖机收购清单"}
+	var transaction_data := data
+	var old_transactions := data.completed_transaction_ids.duplicate()
 	var old_inventory := inventory.get_slots_snapshot()
 	if not inventory.remove_from_slot(slot_index, count):
 		return {"success": false, "reason": "I键背包中的物品已变化"}
@@ -1862,8 +1899,9 @@ func sell_runtime_inventory_item(inventory: InventoryModule, slot_index: int, tr
 	ShopService.append_completed(data.completed_transaction_ids, effective_transaction_id)
 	if save_base("shop_sell_runtime:%s" % str(sold.get("id", "unknown"))):
 		return {"success": true, "transaction_id": effective_transaction_id, "value": sell_value, "sold_item": sold}
-	data.extraction_points = old_points
-	data.completed_transaction_ids.erase(effective_transaction_id)
+	if data == transaction_data:
+		data.extraction_points = old_points
+		data.completed_transaction_ids.assign(old_transactions)
 	inventory.restore_slots_snapshot(old_inventory)
 	return {"success": false, "reason": "存档失败，出售已回滚"}
 
@@ -2102,6 +2140,8 @@ func store_insurance_return_items(entries: Array, transaction_id: String = "") -
 	var effective_transaction_id := transaction_id if not transaction_id.is_empty() else ShopService.generate_transaction_id("insurance_return")
 	if ShopService.has_completed(data.completed_transaction_ids, effective_transaction_id):
 		return {"success": true, "duplicate": true, "transaction_id": effective_transaction_id}
+	var transaction_data := data
+	var old_transactions := data.completed_transaction_ids.duplicate()
 	var old_pending := data.pending_insurance_slots.duplicate(true)
 	var returned := 0
 	for raw_entry in entries:
@@ -2129,8 +2169,9 @@ func store_insurance_return_items(entries: Array, transaction_id: String = "") -
 	ShopService.append_completed(data.completed_transaction_ids, effective_transaction_id)
 	if save_base("insurance_return"):
 		return {"success": true, "returned_count": returned, "transaction_id": effective_transaction_id}
-	data.pending_insurance_slots = old_pending
-	data.completed_transaction_ids.erase(effective_transaction_id)
+	if data == transaction_data:
+		data.pending_insurance_slots = old_pending
+		data.completed_transaction_ids.assign(old_transactions)
 	return {"success": false, "reason": "存档失败，保险返还已回滚"}
 
 
@@ -2154,14 +2195,16 @@ func commit_pending_insurance_to_runtime(snapshot: Dictionary) -> bool:
 		return true
 	if snapshot.is_empty() or not bool(snapshot.get("valid", false)):
 		return false
+	var transaction_data := data
 	var old_pending := data.pending_insurance_slots.duplicate(true)
 	var old_checkpoint := data.active_run_snapshot.duplicate(true)
 	data.pending_insurance_slots.clear()
 	data.active_run_snapshot = snapshot.duplicate(true)
 	if save_base("death_insurance_restored_to_99f"):
 		return true
-	data.pending_insurance_slots = old_pending
-	data.active_run_snapshot = old_checkpoint
+	if data == transaction_data:
+		data.pending_insurance_slots = old_pending
+		data.active_run_snapshot = old_checkpoint
 	return false
 
 

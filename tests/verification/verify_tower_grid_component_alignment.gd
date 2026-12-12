@@ -552,10 +552,31 @@ func _validate_room_door(room: DungeonRoom3D, side: String, failures: Array[Stri
 	if module == null:
 		failures.append("%s %s 5m door-wall component is missing" % [room.room_id, side])
 		return
-	if door.global_position.distance_to(module.global_position) > 0.01:
-		failures.append("%s %s interaction door and mesh component differ by %.3fm" % [room.room_id, side, door.global_position.distance_to(module.global_position)])
-	var perpendicular := door.global_position.z if side in ["north", "south"] else door.global_position.x
-	var along := door.global_position.x if side in ["north", "south"] else door.global_position.z
+	# 共享门只有归属端安装门扇。另一端的门框留在走廊另一头。
+	var leaf_module := module
+	if not room.owns_door_endpoint(side):
+		var owner_room := door.get_parent() as DungeonRoom3D
+		var opposite := str({"north":"south", "south":"north", "west":"east", "east":"west"}.get(side, ""))
+		if (
+			owner_room == null or owner_room == room
+			or owner_room.room_id != str(room.door_targets.get(side, ""))
+			or not owner_room.owns_door_endpoint(opposite)
+			or owner_room.get_door_node(opposite) != door
+		):
+			failures.append("%s %s shared door owner does not match adjacent room" % [room.room_id, side])
+			return
+		leaf_module = _find_door_wall_module(owner_room, opposite)
+		if leaf_module == null:
+			failures.append("%s %s owning door wall is missing" % [room.room_id, side])
+			return
+		var delta := module.global_position - leaf_module.global_position
+		var lateral := delta.x if side in ["north", "south"] else delta.z
+		if absf(lateral) > 0.01 or absf(delta.y) > 0.01:
+			failures.append("%s %s shared door openings are misaligned" % [room.room_id, side])
+	if door.global_position.distance_to(leaf_module.global_position) > 0.01:
+		failures.append("%s %s interaction door and mesh component differ by %.3fm" % [room.room_id, side, door.global_position.distance_to(leaf_module.global_position)])
+	var perpendicular := module.global_position.z if side in ["north", "south"] else module.global_position.x
+	var along := module.global_position.x if side in ["north", "south"] else module.global_position.z
 	if not is_equal_approx(perpendicular, snappedf(perpendicular, TowerGeometry3D.GRID_UNIT_M)):
 		failures.append("%s %s wall boundary is not on a 5m grid line" % [room.room_id, side])
 	if not is_equal_approx(along, snappedf(along - 2.5, TowerGeometry3D.GRID_UNIT_M) + 2.5):
@@ -590,7 +611,7 @@ func _validate_key_door(
 	failures: Array[String]
 ) -> void:
 	var room := room_by_id.get(room_id) as DungeonRoom3D
-	var door := room.get_door_node(side) if room != null else null
+	var door := _find_door_wall_module(room, side) if room != null else null
 	if door == null or door.global_position.distance_to(expected) > 0.01:
 		failures.append("%s %s key door is at %s, expected %s" % [room_id, side, door.global_position if door != null else Vector3.INF, expected])
 

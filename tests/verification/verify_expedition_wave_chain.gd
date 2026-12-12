@@ -307,7 +307,12 @@ func _pick_test_room() -> String:
 		)
 		if tower._spawn_box_waves(candidate, floor_number, floor_level).size() >= 2:
 			return key
-	return ""
+	# 正式内容已改成单波预置与限时触发。在隔离实例中复用两个手调盒，验证旧式多波调度。
+	var fixture := tower._room_by_id.get("room_08") as DungeonRoom3D
+	if fixture == null or fixture.spawn_placements.size() < 2:
+		return ""
+	fixture.encounter = {"stages": [{"boxes": [0]}, {"boxes": [1]}], "intermission_sec": INTERMISSION}
+	return fixture.room_id
 
 
 ## 与运行时同参数展开一次触发盒波次，只取波数（`_spawn_box_waves` 用私有 rng，无副作用）。
@@ -339,7 +344,16 @@ func _reset_room() -> void:
 
 ## 走正式进房生命周期（**不敲门**）。
 func _enter(target: DungeonRoom3D) -> void:
-	tower.player.global_position = target.global_position + Vector3(0.0, 0.5, 0.0)
+	if target.room_id == "room_01":
+		var door := target.get_door_node_towards("start")
+		if door == null:
+			door = (tower._room_by_id["start"] as DungeonRoom3D).get_door_node_towards(target.room_id)
+		_check(door != null, "首房缺少入口")
+		if door == null:
+			return
+		tower.player.global_position = door.global_position.move_toward(target.global_position, 1.0)
+	else:
+		tower.player.global_position = target.global_position + Vector3(0.0, 0.5, 0.0)
 	tower._on_room_entered(target)
 
 
@@ -391,7 +405,7 @@ func _wave() -> int:
 
 
 func _pending() -> bool:
-	return tower._wave_spawn_pending.has(room.room_id)
+	return (tower.get_pending_wave_token(room.room_id) >= 0)
 
 
 func _delayed() -> int:

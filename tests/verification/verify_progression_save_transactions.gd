@@ -138,7 +138,7 @@ func _verify_growth_migration(manager: Node, path: String, reader: Callable) -> 
 	manager.load_base()
 	var migrated: Dictionary = reader.call().value
 	var marker: Dictionary = migrated.get("legacy_migration", {})
-	var marker_ok := marker.get("curve_id") == "character_r7_curve" and int(marker.get("cutoff_revision", -1)) == 3 and int(marker.get("total_xp", -1)) == 172
+	var marker_ok: bool = marker.get("curve_id") == "character_r7_curve" and int(marker.get("cutoff_revision", -1)) == 3 and int(marker.get("total_xp", -1)) == 172
 	_check(migrated.xp_curve_id == catalog.get_curve_id() and marker_ok and int(migrated.total_xp) == 178 and int(migrated.progression_revision) == 4 and migrated.allocations == original.allocations and migrated.settled_run_receipts.has("old_receipt") and migrated.settled_run_receipts.has(run_id) and manager.data.total_runs == 8 and service.get_progression_view().ok, "重载保留 r7 购买顺序、原收据和新结算")
 	var replay_digest := FileAccess.get_sha256(path)
 	_check(manager.commit_run_settlement(request).get("duplicate", false) and FileAccess.get_sha256(path) == replay_digest, "结算重放不再次保存或派发 XP")

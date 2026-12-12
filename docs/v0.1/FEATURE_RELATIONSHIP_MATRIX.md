@@ -26,7 +26,7 @@
 | ELITE-ROSTER | 内容名册 → EliteRosterService → BaseManager档案 | 局部独立 | 独立设计待补/待审；06已定位；1/12投放为当前事实 | 补预约/跨局成长事件与未投放内容状态 | P2 | 待处理 |
 | BOSS-STAGES | Boss目录 → Enemy3D阶段 → 塔楼门权限 | 关系待收口 | 独立设计待补/待审；06已定位；实体钥匙与计数权限不符 | 分列设计钥匙ID和当前授权实现，待目标裁决 | 低 | 待处理 |
 | BASE-FACILITY | 设施目录 → FacilityService → 交互/UI/持久化 | 链路清楚 | 独立设计待补/待审；07已定位；旧布局验收待裁决 | 建立设施ID→交互盒→命令→存档字段对照 | P1 | 待处理 |
-| BASE-SHOP | 货品/余额 → BaseManager事务 → 库存/存档 | 局部独立 | 独立设计页已补；07/09已补货架ID→item_id→实例、四类正式命令、128条幂等窗口、中文reason与无统一成交事件事实 | 商店各入口revision冲突回滚未逐项专项；稳定错误码/事件为未实现目标 | P1 | 文档已标缺口/功能待验 |
+| BASE-SHOP | 货品/余额 → BaseManager事务 → 库存/存档 | 局部独立 | 独立设计页已补；07/09已补货架ID→item_id→实例、四类正式命令、128条幂等窗口、中文reason与无统一成交事件事实 | 基地买卖、格位转移与保险交接的写盘失败及旧修订回滚已专项覆盖；稳定错误码/事件仍待统一 | P1 | 文档已标缺口/功能待验 |
 | BASE-WORKSHOP | 蓝图ID/Tier → BaseManager/UpgradeService → BaseData/UI | 局部独立 | 独立设计待补/待审；07.1/07已定位；核心事务已核对 | 成本表外置与展示层读取契约 | P2 | 待处理 |
 | RUN-MERCHANT | 房间商人 → RunMerchantService → 余额/背包/行动快照 → UI | 局部独立 | 独立设计页已补；04.1 r3已补房间货架、临时会话、稳定offer、实例ID、拒绝码与同步写盘回滚；正式场景首开故障、成交故障、重开/读档专项通过 | 正式渲染表现未验；跨域全局武器所有权账本仍属WEAPON-OWNERSHIP后续项 | P1 | 逻辑已验/表现未验 |
 | SAVE-PROFILE | 结算/剧情完成等领域提交 → BaseManager/ProfileSaveService/AtomicStore → BaseData | 局部独立 | 独立设计页已补；09 §3.3/§4已区分当前单封套与未实现多域清单，补save_base revision拒绝/回读及无通用提交事件事实 | 各领域旧revision冲突回滚、备份恢复与领域通知仍待逐入口验收 | P1 | 文档已标缺口/功能待验 |

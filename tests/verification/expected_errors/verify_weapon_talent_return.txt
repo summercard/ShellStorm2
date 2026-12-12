@@ -1,0 +1,2 @@
+# Explicit negative control, followed by persisted-state assertions.
+^ERROR: \[Dungeon3D\] Run settlement failed: \{ "success": false, "reason": "存档失败，行动结算已整体回滚", "transaction_id": "shop:run_settlement:itm_[a-f0-9_]+" \}$

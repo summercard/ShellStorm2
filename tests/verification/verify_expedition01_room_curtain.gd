@@ -64,7 +64,14 @@ func _ready() -> void:
 	await get_tree().physics_frame
 	_check_closed_roofs(world, boss)
 	var original := _check_room(world, entry)
-	world.player.global_position = corridor.global_position
+	var entry_door := corridor.get_door_node_towards(entry.room_id)
+	if entry_door == null:
+		entry_door = entry.get_door_node_towards(corridor.room_id)
+	_expect(entry_door != null, "corridor entrance door exists")
+	if entry_door == null:
+		_finish()
+		return
+	world.player.global_position = entry_door.global_position.move_toward(corridor.global_position, 1.0)
 	world._on_room_entered(corridor)
 	var next := _check_room(world, corridor)
 	_expect(world._current_room_id == corridor.room_id and next != original, "room entry replaces the curtain immediately")

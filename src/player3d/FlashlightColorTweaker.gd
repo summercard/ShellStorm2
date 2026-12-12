@@ -191,14 +191,19 @@ func _ready() -> void:
 	offset_right = 468.0
 	offset_bottom = 820.0
 	custom_minimum_size = Vector2(430, 0)
-	_build_ui()
-	UIStyleFactory.apply_prism_tree(self, {"button_role": "auto"})
-	visibility_changed.connect(_sync_panel_cursor)
-	GameManager.currency_changed.connect(_on_reserved_currency_changed)
+	visibility_changed.connect(_on_panel_visibility_changed)
 	_resolve_flashlight()
-	_select_tab(TabId.LIGHT)
-	_setup_postfx_persist()
 	_apply_persisted_postfx()
+
+
+func _on_panel_visibility_changed() -> void:
+	if visible and _persist_timer == null:
+		_build_ui()
+		UIStyleFactory.apply_prism_tree(self, {"button_role": "auto"})
+		GameManager.currency_changed.connect(_on_reserved_currency_changed)
+		_select_tab(TabId.LIGHT)
+		_setup_postfx_persist()
+	_sync_panel_cursor()
 
 # 沿父链向上找 Player3D，再拿到挂在它下面的 PlayerFlashlight3D。
 # 节点未就绪时（早期 _ready 顺序）允许稍后重试。
@@ -1610,4 +1615,5 @@ func _apply_persisted_postfx() -> void:
 			float(data.get("debug_postfx_grain_size", 1.0)),
 			float(data.get("hue_shift", 0.0))
 		)
-	_sync_postfx_from_manager()
+	if _persist_timer != null:
+		_sync_postfx_from_manager()

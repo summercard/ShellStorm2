@@ -116,7 +116,7 @@ func _ready() -> void:
 	)
 	atmosphere.set_floor_number(98)
 	var clock_before := GameTimeManager.get_persistence_snapshot()
-	GameTimeManager.set_elapsed_game_seconds(5.0 * 3600.0, false)
+	GameTimeManager.set_elapsed_game_seconds(14.0 * 3600.0, false)
 	_expect(tower.key_light.light_energy < 0.1, "跳时至夜晚太阳仍保持白昼", failures)
 	GameTimeManager.restore_from_persistence(clock_before, false)
 	_expect(is_equal_approx(density, environment.fog_density), "楼层改变全塔雾参数", failures)

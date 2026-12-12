@@ -4,7 +4,7 @@ from pathlib import Path
 import sync_runtime_design_data
 
 ROOT=Path(__file__).resolve().parents[1]
-TEMP_DIRS=['outputs','output','_scratch','_scratch_logs','build','.codex-tmp','.tmp','.tmp_plan','Godot']
+TEMP_DIRS=['outputs','output','ShellStorm2-backup','_atlas4_export','_scratch','_scratch_logs','build','.codex-tmp','.tmp','.tmp_plan','Godot']
 
 def check():
     issues=[]

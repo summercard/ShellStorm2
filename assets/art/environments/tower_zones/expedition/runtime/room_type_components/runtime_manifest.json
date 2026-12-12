@@ -123,7 +123,8 @@
       ],
       "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/corner_guard/corner_guard_visual_top3d.glb",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/corner_guard/corner_guard_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/corner_guard/corner_guard.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/corner_guard/corner_guard.blend",
+      "prefab_version": "v034"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-OFFICE-DOOR_WALL",
@@ -140,7 +141,8 @@
       ],
       "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/door_wall/door_wall_visual_top3d.glb",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/door_wall/door_wall_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/door_wall/door_wall.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/door_wall/door_wall.blend",
+      "prefab_version": "v034"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-OFFICE-FILING_RUN",
@@ -163,7 +165,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/filing_run/filing_run_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/filing_run/filing_run.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/filing_run/filing_run.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-OFFICE-FLOOR_SERVICE",
@@ -237,7 +241,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/locker_bank/locker_bank_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/locker_bank/locker_bank.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/locker_bank/locker_bank.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-OFFICE-PLANTING_PERIMETER",
@@ -254,7 +260,8 @@
       ],
       "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/planting_perimeter/planting_perimeter_visual_top3d.glb",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/planting_perimeter/planting_perimeter_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/planting_perimeter/planting_perimeter.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/planting_perimeter/planting_perimeter.blend",
+      "prefab_version": "v029"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-OFFICE-POWER_CABINET_BANK",
@@ -277,7 +284,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/power_cabinet_bank/power_cabinet_bank_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/power_cabinet_bank/power_cabinet_bank.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/power_cabinet_bank/power_cabinet_bank.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-OFFICE-PREP_BENCH",
@@ -300,7 +309,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/prep_bench/prep_bench_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/prep_bench/prep_bench.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/prep_bench/prep_bench.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-OFFICE-PRINTER_STATION",
@@ -323,7 +334,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/printer_station/printer_station_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/printer_station/printer_station.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/printer_station/printer_station.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-OFFICE-SHELVING",
@@ -346,7 +359,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/shelving/shelving_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/shelving/shelving.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/shelving/shelving.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-OFFICE-TOTEM_COLUMN",
@@ -369,7 +384,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/totem_column/totem_column_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/totem_column/totem_column.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/totem_column/totem_column.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-OFFICE-WALL_T1110_5M",
@@ -386,7 +403,8 @@
       ],
       "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/wall_t1110_5m/wall_t1110_5m_visual_top3d.glb",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/wall_t1110_5m/wall_t1110_5m_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/wall_t1110_5m/wall_t1110_5m.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/wall_t1110_5m/wall_t1110_5m.blend",
+      "prefab_version": "v032"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-OFFICE-WALL_T615_5M",
@@ -403,7 +421,8 @@
       ],
       "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/wall_t615_5m/wall_t615_5m_visual_top3d.glb",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/wall_t615_5m/wall_t615_5m_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/wall_t615_5m/wall_t615_5m.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/wall_t615_5m/wall_t615_5m.blend",
+      "prefab_version": "v034"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-OFFICE-WALL_T970_5M",
@@ -420,7 +439,8 @@
       ],
       "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/wall_t970_5m/wall_t970_5m_visual_top3d.glb",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/wall_t970_5m/wall_t970_5m_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/wall_t970_5m/wall_t970_5m.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/wall_t970_5m/wall_t970_5m.blend",
+      "prefab_version": "v034"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-OFFICE-WALL_TOP_SERVICE",
@@ -460,7 +480,12 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/water_and_supply_corner/water_and_supply_corner_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/water_and_supply_corner/water_and_supply_corner.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/water_and_supply_corner/water_and_supply_corner.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_paths": [
+        "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_albedo.png",
+        "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png"
+      ]
     },
     {
       "component_id": "ENV-EXPEDITION-L01-OFFICE-WORK_CLUSTER",
@@ -483,7 +508,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/work_cluster/work_cluster_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/work_cluster/work_cluster.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/work_cluster/work_cluster.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-BRIDGE-BANK_CRATE",
@@ -506,7 +533,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/bank_crate/bank_crate_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/bank_crate/bank_crate.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/bank_crate/bank_crate.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-BRIDGE-BRIDGE_GIRDER",
@@ -540,7 +569,8 @@
       ],
       "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/bridge_guardrail/bridge_guardrail_visual_top3d.glb",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/bridge_guardrail/bridge_guardrail_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/bridge_guardrail/bridge_guardrail.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/bridge_guardrail/bridge_guardrail.blend",
+      "prefab_version": "v034"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-BRIDGE-BRIDGE_SERVICE_TRANSOM",
@@ -563,7 +593,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/bridge_service_transom/bridge_service_transom_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/bridge_service_transom/bridge_service_transom.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/bridge_service_transom/bridge_service_transom.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-BRIDGE-COOLANT",
@@ -586,7 +618,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/coolant/coolant_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/coolant/coolant.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/coolant/coolant.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-BRIDGE-CROSS_GANTRY",
@@ -603,7 +637,8 @@
       ],
       "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/cross_gantry/cross_gantry_visual_top3d.glb",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/cross_gantry/cross_gantry_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/cross_gantry/cross_gantry.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/cross_gantry/cross_gantry.blend",
+      "prefab_version": "v032"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-BRIDGE-DEEP_CABLES",
@@ -643,7 +678,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/deep_trunk/deep_trunk_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/deep_trunk/deep_trunk.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/deep_trunk/deep_trunk.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-BRIDGE-END_CRATE",
@@ -666,7 +703,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/end_crate/end_crate_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/end_crate/end_crate.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/end_crate/end_crate.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-BRIDGE-END_POWER",
@@ -689,7 +728,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/end_power/end_power_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/end_power/end_power.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/end_power/end_power.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-BRIDGE-HALF_PARTITION",
@@ -712,7 +753,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/half_partition/half_partition_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/half_partition/half_partition.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/half_partition/half_partition.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-BRIDGE-HEADER_CABLES",
@@ -763,7 +806,8 @@
       ],
       "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/low_platform_z4805/low_platform_z4805_visual_top3d.glb",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/low_platform_z4805/low_platform_z4805_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/low_platform_z4805/low_platform_z4805.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/low_platform_z4805/low_platform_z4805.blend",
+      "prefab_version": "v032"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-BRIDGE-LOW_PLATFORM_Z6005",
@@ -780,7 +824,8 @@
       ],
       "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/low_platform_z6005/low_platform_z6005_visual_top3d.glb",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/low_platform_z6005/low_platform_z6005_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/low_platform_z6005/low_platform_z6005.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/low_platform_z6005/low_platform_z6005.blend",
+      "prefab_version": "v032"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-BRIDGE-LOWER_CONTROL",
@@ -797,7 +842,8 @@
       ],
       "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/lower_control/lower_control_visual_top3d.glb",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/lower_control/lower_control_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/lower_control/lower_control.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/lower_control/lower_control.blend",
+      "prefab_version": "v032"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-BRIDGE-MID_GALLERY",
@@ -814,7 +860,8 @@
       ],
       "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/mid_gallery/mid_gallery_visual_top3d.glb",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/mid_gallery/mid_gallery_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/mid_gallery/mid_gallery.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/mid_gallery/mid_gallery.blend",
+      "prefab_version": "v029"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-BRIDGE-NEAR_CRATE",
@@ -837,7 +884,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/near_crate/near_crate_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/near_crate/near_crate.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/near_crate/near_crate.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-BRIDGE-NEAR_SERVER",
@@ -860,7 +909,12 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/near_server/near_server_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/near_server/near_server.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/near_server/near_server.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_paths": [
+        "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_albedo.png",
+        "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png"
+      ]
     },
     {
       "component_id": "ENV-EXPEDITION-L01-BRIDGE-PARTITION_BOX",
@@ -883,7 +937,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/partition_box/partition_box_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/partition_box/partition_box.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/partition_box/partition_box.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-BRIDGE-PIT_END",
@@ -1025,7 +1081,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/underbridge_service_bay/underbridge_service_bay_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/underbridge_service_bay/underbridge_service_bay.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/underbridge_service_bay/underbridge_service_bay.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-BRIDGE-UPPER_BANK_Z5450",
@@ -1048,7 +1106,12 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/upper_bank_z5450/upper_bank_z5450_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/upper_bank_z5450/upper_bank_z5450.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/upper_bank_z5450/upper_bank_z5450.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_paths": [
+        "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_albedo.png",
+        "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png"
+      ]
     },
     {
       "component_id": "ENV-EXPEDITION-L01-BRIDGE-UPPER_BANK_Z6197",
@@ -1071,7 +1134,12 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/upper_bank_z6197/upper_bank_z6197_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/upper_bank_z6197/upper_bank_z6197.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/upper_bank_z6197/upper_bank_z6197.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_paths": [
+        "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_albedo.png",
+        "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png"
+      ]
     },
     {
       "component_id": "ENV-EXPEDITION-L01-BRIDGE-UPPER_CONSOLE",
@@ -1094,7 +1162,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/upper_console/upper_console_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/upper_console/upper_console.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/upper_console/upper_console.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-BRIDGE-VERTICAL_SERVICE",
@@ -1117,7 +1187,10 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/vertical_service/vertical_service_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/vertical_service/vertical_service.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/vertical_service/vertical_service.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png",
+      "has_emissive_trim": true
     },
     {
       "component_id": "ENV-EXPEDITION-L01-BRIDGE-WALL_SERVICE_HEADER",
@@ -1446,7 +1519,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room/server_rack/server_rack_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v011/component_packages/server_rack/server_rack.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v011/component_packages/server_rack/server_rack.blend",
+      "prefab_version": "atlas4_v001",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-BOSS-SERVER_RACK_COMPACT",
@@ -1860,7 +1935,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/cable_reel/cable_reel_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/cable_reel/cable_reel.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/cable_reel/cable_reel.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-DB-CEILING_DECK_10M",
@@ -2019,7 +2096,12 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/equipment_rack/equipment_rack_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/equipment_rack/equipment_rack.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/equipment_rack/equipment_rack.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_paths": [
+        "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_albedo.png",
+        "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png"
+      ]
     },
     {
       "component_id": "ENV-EXPEDITION-L01-DB-FLOOR_DETAIL_A",
@@ -2053,7 +2135,8 @@
       ],
       "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/floor_detail_b/floor_detail_b_visual_top3d.glb",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/floor_detail_b/floor_detail_b_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/floor_detail_b/floor_detail_b.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/floor_detail_b/floor_detail_b.blend",
+      "prefab_version": "v029"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-DB-FLOOR_TILE_5M_A",
@@ -2127,7 +2210,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/island_cart/island_cart_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/island_cart/island_cart.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/island_cart/island_cart.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-DB-RAISED_SERVICE_A",
@@ -2167,7 +2252,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/raised_service_b/raised_service_b_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/raised_service_b/raised_service_b.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/raised_service_b/raised_service_b.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-DB-REPAIR_ISLAND",
@@ -2190,7 +2277,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/repair_island/repair_island_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/repair_island/repair_island.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/repair_island/repair_island.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-DB-SERVER_BUS",
@@ -2230,7 +2319,12 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/server_rack_a/server_rack_a_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/server_rack_a/server_rack_a.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/server_rack_a/server_rack_a.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_paths": [
+        "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_albedo.png",
+        "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png"
+      ]
     },
     {
       "component_id": "ENV-EXPEDITION-L01-DB-SERVER_RACK_B",
@@ -2253,7 +2347,12 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/server_rack_b/server_rack_b_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/server_rack_b/server_rack_b.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/server_rack_b/server_rack_b.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_paths": [
+        "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_albedo.png",
+        "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png"
+      ]
     },
     {
       "component_id": "ENV-EXPEDITION-L01-DB-SERVER_RACK_C",
@@ -2276,7 +2375,12 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/server_rack_c/server_rack_c_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/server_rack_c/server_rack_c.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/server_rack_c/server_rack_c.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_paths": [
+        "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_albedo.png",
+        "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png"
+      ]
     },
     {
       "component_id": "ENV-EXPEDITION-L01-DB-SERVER_RACK_D",
@@ -2299,7 +2403,12 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/server_rack_d/server_rack_d_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/server_rack_d/server_rack_d.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/server_rack_d/server_rack_d.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_paths": [
+        "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_albedo.png",
+        "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png"
+      ]
     },
     {
       "component_id": "ENV-EXPEDITION-L01-DB-SERVICE_CART",
@@ -2322,7 +2431,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/service_cart/service_cart_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/service_cart/service_cart.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/service_cart/service_cart.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-DB-SERVICE_TERMINAL",
@@ -2345,7 +2456,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/service_terminal/service_terminal_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/service_terminal/service_terminal.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/service_terminal/service_terminal.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-DB-SHELF",
@@ -2368,7 +2481,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/shelf/shelf_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/shelf/shelf.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/shelf/shelf.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-DB-SHELVING",
@@ -2391,7 +2506,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/shelving/shelving_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/shelving/shelving.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/shelving/shelving.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-DB-WALL_LIGHT_PYLON",
@@ -2442,7 +2559,8 @@
       ],
       "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/wall_service/wall_service_visual_top3d.glb",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/wall_service/wall_service_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/wall_service/wall_service.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/wall_service/wall_service.blend",
+      "prefab_version": "v032"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-DB-WALL_TOP_SERVICE",
@@ -2459,7 +2577,8 @@
       ],
       "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/wall_top_service/wall_top_service_visual_top3d.glb",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/wall_top_service/wall_top_service_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/wall_top_service/wall_top_service.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/wall_top_service/wall_top_service.blend",
+      "prefab_version": "v034"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-DB-WORKBENCH_A",
@@ -2482,7 +2601,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/workbench_a/workbench_a_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/workbench_a/workbench_a.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/workbench_a/workbench_a.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-DB-WORKBENCH_B",
@@ -2505,7 +2626,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/workbench_b/workbench_b_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/workbench_b/workbench_b.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/workbench_b/workbench_b.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-CORRIDOR-ACCESS_CONSOLE_A",
@@ -2528,7 +2651,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/access_console_a/access_console_a_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/access_console_a/access_console_a.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/access_console_a/access_console_a.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-CORRIDOR-ACCESS_CONSOLE_B",
@@ -2551,7 +2676,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/access_console_b/access_console_b_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/access_console_b/access_console_b.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/access_console_b/access_console_b.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-CORRIDOR-CRATE",
@@ -2574,7 +2701,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/crate/crate_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/crate/crate.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/crate/crate.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-CORRIDOR-CUTAWAY_REFERENCE_A",
@@ -2682,7 +2811,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/high_pipe_a/high_pipe_a_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/high_pipe_a/high_pipe_a.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/high_pipe_a/high_pipe_a.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-CORRIDOR-HIGH_PIPE_B",
@@ -2722,7 +2853,10 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/high_pipe_c/high_pipe_c_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/high_pipe_c/high_pipe_c.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/high_pipe_c/high_pipe_c.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png",
+      "has_emissive_trim": true
     },
     {
       "component_id": "ENV-EXPEDITION-L01-CORRIDOR-PIPE_RISER",
@@ -2745,7 +2879,10 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/pipe_riser/pipe_riser_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/pipe_riser/pipe_riser.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/pipe_riser/pipe_riser.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png",
+      "has_emissive_trim": true
     },
     {
       "component_id": "ENV-EXPEDITION-L01-CORRIDOR-PLANTER",
@@ -2768,7 +2905,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/planter/planter_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/planter/planter.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/planter/planter.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_storage_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-CORRIDOR-SERVER_GALLERY",
@@ -2791,7 +2930,12 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/server_gallery/server_gallery_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/server_gallery/server_gallery.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/server_gallery/server_gallery.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_paths": [
+        "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_albedo.png",
+        "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png"
+      ]
     },
     {
       "component_id": "ENV-EXPEDITION-L01-CORRIDOR-SERVER_RACK",
@@ -2814,7 +2958,12 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/server_rack/server_rack_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/server_rack/server_rack.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/server_rack/server_rack.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_paths": [
+        "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_rack_albedo.png",
+        "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_detail_albedo.png"
+      ]
     },
     {
       "component_id": "ENV-EXPEDITION-L01-CORRIDOR-SERVICE_CART_A",
@@ -2837,7 +2986,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/service_cart_a/service_cart_a_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/service_cart_a/service_cart_a.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/service_cart_a/service_cart_a.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-CORRIDOR-SERVICE_CART_B",
@@ -2860,7 +3011,9 @@
       "import_script": "",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/atlas_kit/v001/atlas4/rebuild_report.json",
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/service_cart_b/service_cart_b_root_top3d.tscn",
-      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/service_cart_b/service_cart_b.blend"
+      "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/service_cart_b/service_cart_b.blend",
+      "prefab_version": "atlas4_v002",
+      "albedo_path": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/tex_env_exp01_furniture_console_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-CORRIDOR-WALL_5M_A",
@@ -2879,7 +3032,8 @@
       "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/wall_5m_a/wall_5m_a_root_top3d.tscn",
       "source_blend": "res://art_source/environments/tower_descent_3d/source/wall_pbr/v001/env_tower_wall_armor_source_v001.blend",
       "source_manifest": "res://art_source/environments/tower_descent_3d/source/wall_pbr/v001/asset_manifest_corridor.json",
-      "glb_sha256": "b2de5b244d13214eed9e9873cdb26955b62e30843e3e1e992eb48fc7c9cf16f1"
+      "glb_sha256": "b2de5b244d13214eed9e9873cdb26955b62e30843e3e1e992eb48fc7c9cf16f1",
+      "albedo_path": "res://assets/art/environments/tower_descent_3d/components/textures/wall_armor/tex_env_tower_wall_armor_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-CORRIDOR-WALL_5M_B",
@@ -2916,7 +3070,8 @@
       "source_blend": "res://art_source/environments/tower_zones/expedition/source/l_corridor_wall_pbr/v001/l_corridor_wall_cd_pbr_source_v001.blend",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/l_corridor_wall_pbr/v001/asset_manifest_wall_5m_c.json",
       "glb_sha256": "7c9f88b4ff3c629c8307db8fded5722ff15630e97cb8324d1b34da3678dd37e2",
-      "runtime_material_version": "pbr_armor_v001"
+      "runtime_material_version": "pbr_armor_v001",
+      "albedo_path": "res://assets/art/environments/tower_descent_3d/components/textures/wall_armor/tex_env_tower_wall_armor_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-CORRIDOR-WALL_5M_D",
@@ -2936,7 +3091,8 @@
       "source_blend": "res://art_source/environments/tower_zones/expedition/source/l_corridor_wall_pbr/v001/l_corridor_wall_cd_pbr_source_v001.blend",
       "source_manifest": "res://art_source/environments/tower_zones/expedition/source/l_corridor_wall_pbr/v001/asset_manifest_wall_5m_d.json",
       "glb_sha256": "28e8cfee1ae147180af5d2d5254bd7f023e707013f328d45ae76c14ec599cae9",
-      "runtime_material_version": "pbr_armor_v001"
+      "runtime_material_version": "pbr_armor_v001",
+      "albedo_path": "res://assets/art/environments/tower_descent_3d/components/textures/wall_armor/tex_env_tower_wall_armor_albedo.png"
     },
     {
       "component_id": "ENV-EXPEDITION-L01-CORRIDOR-WALL_LABEL",

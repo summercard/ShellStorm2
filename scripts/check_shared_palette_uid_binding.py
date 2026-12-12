@@ -38,6 +38,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import struct
+from urllib.parse import unquote
 import re
 import sys
 from pathlib import Path
@@ -86,6 +88,27 @@ def discover_binding_scripts() -> list[str]:
     return found
 
 
+def references_palette(glb: Path) -> bool:
+    """Read only the GLB JSON chunk; direct image URIs bypass post-import scripts."""
+    # Some external authoring sources are intentionally absent in runtime checkouts.
+    # Import-script consumers are still counted independently of this URI scan.
+    if not glb.is_file():
+        return False
+    with glb.open("rb") as stream:
+        header = stream.read(20)
+        if len(header) != 20 or header[:4] != b"glTF" or header[16:] != b"JSON":
+            return False
+        size = struct.unpack_from("<I", header, 12)[0]
+        if size > glb.stat().st_size - 20:
+            raise ValueError(f"Invalid GLB metadata size: {glb}")
+        images = json.loads(stream.read(size)).get("images", [])
+    for image in images:
+        uri = image.get("uri", "")
+        if uri and not uri.startswith("data:") and (glb.parent / unquote(uri)).resolve() == PALETTE_PNG:
+            return True
+    return False
+
+
 def collect_consumers() -> list[tuple[str, Path]]:
     """扫出所有引用共享色盘的 GLB，返回 [(源 GLB 相对路径, 对应 .scn 绝对路径)]。"""
     scripts = discover_binding_scripts()
@@ -95,7 +118,7 @@ def collect_consumers() -> list[tuple[str, Path]]:
             text = imp.read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
-        if not any(name in text for name in scripts):
+        if not any(name in text for name in scripts) and not references_palette(imp.with_suffix("")):
             continue
         match = _DEST_SCN_RE.search(text)
         if not match:

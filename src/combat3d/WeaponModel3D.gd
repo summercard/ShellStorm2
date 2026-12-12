@@ -1521,7 +1521,8 @@ func _perform_reload_explosion() -> void:
 		if target.has_method("notify_attacked_by"):
 			target.call("notify_attacked_by", shooter)
 		if target.has_method("take_projectile_damage"):
-			target.call("take_projectile_damage", hit_damage, false, hit_direction, [], {"source_weapon_tree": _source_tree}, shooter)
+			var tags: Array[String] = []
+			target.call("take_projectile_damage", hit_damage, false, hit_direction, tags, {"source_weapon_tree": _source_tree}, shooter)
 		elif target.has_method("take_damage"):
 			target.call("take_damage", hit_damage, false, hit_direction)
 		if bool(_projectile_behavior.get("attract_enemies", false)) and target.has_method("apply_pull"):

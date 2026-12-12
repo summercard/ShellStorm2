@@ -105,7 +105,7 @@ func _run() -> void:
 	GameManager.add_currency(500)
 	dungeon.show_reference_fate_overlay_for_test()
 	dungeon._door_fate_choices[0] = card("fate_gun_on_gun")
-	_select_button_deferred(dungeon.player.get_weapon_tree().root)
+	call_deferred("_confirm_purchase", dungeon.player.get_weapon_tree().root)
 	await dungeon._on_door_fate_selected(0)
 	check(
 		dungeon._door_fate_active
@@ -153,10 +153,10 @@ func _run() -> void:
 	check(FateCardGameBridge._pending_character_rewards[0].card == pending, "待领保留原牌原方位")
 	FateCardGameBridge._process(0.0)
 	check(FateCardGameBridge._reward_button.visible, "愚者待领奖励常驻入口可见")
-	call_deferred("_claim_pending")
-	await FateCardGameBridge._open_pending_rewards()
-	check(FateCardGameBridge.get_pending_character_rewards().is_empty() and GameManager.currency == 70, "UI领取固定奖励一次扣金币")
-	check(dungeon.player.get_equipped_weapon_instance().fate_upgrades.size() == 1, "UI领取固定奖励一次刻印")
+	FateCardGameBridge._open_pending_rewards()
+	check(bool(failed_reward.get("migration_pending", false)) and FateCardGameBridge._reward_status.text.contains("待迁移"), "旧奖励只读并提示迁移")
+	check(FateCardGameBridge._pending_character_rewards[0].card == pending and GameManager.currency == 100, "待迁移入口保留原牌且不扣费")
+	check(dungeon.player.get_equipped_weapon_instance().fate_upgrades.is_empty(), "待迁移入口不可绕过购买事务直接刻印")
 	FateCardGameBridge.scope_state_changed.disconnect(_scope_changed)
 	FateCardGameBridge.reset_run_state()
 	dungeon.queue_free()
@@ -185,8 +185,35 @@ func install(id: String) -> void:
 func _select_button_deferred(source: AssemblyNode) -> void:
 	call_deferred("_select_button", source)
 
+func _confirm_purchase(source: AssemblyNode) -> void:
+	var confirm := dungeon.get("_fate_confirm") as Control
+	if not is_instance_valid(confirm):
+		check(false, "缺少不可逆改造确认")
+		return
+	for button in confirm.find_children("*", "Button", true, false):
+		if button.text == confirm.get("accept_text"):
+			button.pressed.emit()
+			await _select_button(source)
+			return
+	check(false, "未找到改造确认按钮")
+	confirm.cancel()
+
+
+func _await_panel() -> Window:
+	for frame in 120:
+		for child in FateCardGameBridge.get_children():
+			if child is Window and child.visible and not child.is_queued_for_deletion() and child.has_method("open_choices"):
+				return child
+		await get_tree().process_frame
+	check(false, "命运来源选择没有出现")
+	get_tree().quit(1)
+	return null
+
+
 func _select_button(source: AssemblyNode) -> void:
-	var panel := FateCardGameBridge.get_node("FateSourceSelectionPanel")
+	var panel := await _await_panel()
+	if panel == null:
+		return
 	for button in panel.find_children("*", "Button", true, false):
 		if not button.has_meta("fate_source"):
 			continue
@@ -198,30 +225,6 @@ func _select_button(source: AssemblyNode) -> void:
 	panel.cancel()
 
 func _cancel_panel() -> void:
-	FateCardGameBridge.get_node("FateSourceSelectionPanel").cancel()
-
-func _claim_pending() -> void:
-	var panel := FateCardGameBridge.get_node("FateSourceSelectionPanel") as Window
-	var buttons := panel.find_children("*", "Button", true, false)
-	if buttons.is_empty():
-		check(false, "待领命运选择按钮存在")
-		return
-	var old_panel_id := panel.get_instance_id()
-	(buttons[0] as Button).pressed.emit()
-	var source_panel: Window = null
-	for _attempt in range(8):
-		await get_tree().process_frame
-		var candidate := FateCardGameBridge.get_node_or_null("FateSourceSelectionPanel") as Window
-		if candidate != null and candidate.get_instance_id() != old_panel_id:
-			source_panel = candidate
-			break
-	check(source_panel != null, "待领奖励来源窗口在旧窗口清理后出现")
-	if source_panel == null:
-		return
-	for button in source_panel.find_children("*", "Button", true, false):
-		if not button.has_meta("fate_source"):
-			continue
-		if button.get_meta("fate_source", null) != null:
-			(button as Button).pressed.emit()
-			return
-	source_panel.cancel()
+	var panel := await _await_panel()
+	if panel != null:
+		panel.cancel()

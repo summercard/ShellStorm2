@@ -132,7 +132,11 @@ func _verify_death_confirmation(failures: Array[String]) -> void:
 		return
 	var start_position := player.global_position
 	player.take_damage(player.max_hp + 50, false, Vector3.RIGHT)
-	await get_tree().create_timer(1.5).timeout
+	# 等待倒地与结算过渡都完成，不能把旧版 1.5 秒当作弹窗时刻。
+	const Transition := preload("res://src/postfx/DefeatTransition.gd")
+	var deadline := Time.get_ticks_msec() + int((Transition.START_DELAY + Transition.DURATION + 3.0) * 1000)
+	while not is_instance_valid(dungeon.get("_death_dialog")) and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
 	var death_dialog := dungeon.get("_death_dialog") as Control
 	if player.get_state_machine_state() != "dead":
 		failures.append("致命伤害没有进入死亡状态")

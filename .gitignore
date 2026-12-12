@@ -1,3 +1,5 @@
+# Project backups belong beside the Godot project, never in res://.
+/ShellStorm2-backup/
 # Godot 4.x specific
 .godot/
 *.import
@@ -382,3 +384,37 @@ project.godot~RF*
 
 # Platform Sentinel canonical material import bindings
 !/assets/art/enemies/bosses/enm_boss_platform_sentinel/components/**/*.glb.import
+
+# P1 texture import settings
+!/assets/art/enemies/bosses/enm_boss_platform_sentinel/runtime/screen_atlas.png.import
+!/assets/art/enemies/enemy_3d/enm_melee_stone_giant01/components/enm_melee_stone_giant01/enm_melee_stone_giant01_visual_top3d_石甲巨人3d模型_basecolor.jpg.import
+!/assets/art/enemies/normal_enemy_3d/crt_lasher/components/enm_crt_lasher_wake_CRT_BOOT_SNOW.png.import
+!/assets/art/enemies/normal_enemy_3d/crt_lasher/components/enm_crt_lasher_wake_crt_lasher_amber.png.import
+!/assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_wake_crt_orb_gray.png.import
+!/assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_wake_crt_orb_orange.png.import
+!/assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_wake_crt_orb_yellow.png.import
+!/assets/art/enemies/normal_enemy_3d/crt_shooter/components/enm_crt_shooter_wake_crt_shooter_yellow.png.import
+!/assets/art/enemies/normal_enemy_3d/fat_zombie21/components/enm_normal_fat_zombie21/enm_normal_fat_zombie21_visual_top3d_enm_normal_fat_zombie21_basecolor_v001.jpg.import
+!/assets/art/enemies/normal_enemy_3d/fat_zombie21/previews/enm_normal_fat_zombie21_front_v002.png.import
+!/assets/art/enemies/normal_enemy_3d/fat_zombie21/previews/enm_normal_fat_zombie21_side_v002.png.import
+!/assets/art/enemies/normal_enemy_3d/interferer/components/enm_interferer_a_wake_crt_interferer_a.png.import
+!/assets/art/enemies/normal_enemy_3d/interferer/components/enm_interferer_b_wake_crt_interferer_b.png.import
+!/assets/art/enemies/normal_enemy_3d/interferer/components/enm_interferer_c_wake_crt_interferer_c.png.import
+!/assets/art/environments/tower_descent_3d/components/textures/wall_armor/preview_albedo.png.import
+!/assets/art/shared/palette/npc_palette_10x10_512.png.import
+!/assets/art/shared/textures/enemies/enm_elite_arms_taker_visual_top3d_albedo.jpg.import
+!/assets/art/shared/textures/enemies/enm_elite_arms_taker_visual_top3d_metallic_roughness.png.import
+!/assets/art/shared/textures/enemies/enm_elite_arms_taker_visual_top3d_normal.jpg.import
+!/assets/art/shared/textures/general/exp01_kit_albedo.jpg.import
+!/assets/art/shared/textures/general/exp01_kit_normal.jpg.import
+!/assets/art/shared/textures/general/exp01_kit_orm_packed.png.import
+!/assets/art/vfx/combat_3d/textures/enm_normal_fat_zombie21_slam_dust.png.import
+!/assets/art/vfx/combat_3d/textures/enm_normal_fat_zombie21_slam_flame.png.import
+!/assets/art/vfx/combat_3d/textures/enm_normal_fat_zombie21_slam_ripple.png.import
+!/assets/art/vfx/textures/projectile_enchant_bounce.png.import
+!/assets/art/vfx/textures/projectile_enchant_fire.png.import
+!/assets/art/vfx/textures/projectile_enchant_hits.png.import
+!/assets/art/vfx/textures/projectile_enchant_ice.png.import
+!/assets/art/vfx/textures/projectile_enchant_lightning.png.import
+!/assets/art/vfx/textures/projectile_enchant_poison.png.import
+!/assets/art/vfx/textures/projectile_enchant_return.png.import

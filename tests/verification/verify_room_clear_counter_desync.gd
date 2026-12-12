@@ -54,7 +54,13 @@ func _run() -> void:
 	await get_tree().physics_frame
 	tower.player.global_position = room.global_position + Vector3(0.0, 0.6, 0.0)
 	tower.force_enter_room_for_test(ROOM)
-	await get_tree().create_timer(1.0).timeout
+	# 在途预约计入存活账。等待真实落地后再注入计数偏差，避免慢帧下把预约当成幽灵。
+	var landing_deadline := Time.get_ticks_msec() + 15000
+	while tower._reserved_spawn_count(room.room_id) > 0 and Time.get_ticks_msec() < landing_deadline:
+		await get_tree().physics_frame
+	if not _check(tower._reserved_spawn_count(room.room_id) == 0, "在途预约未落地"):
+		_finish(tower)
+		return
 	var spawned := (tower._enemy_nodes_by_room.get(room.room_id, []) as Array).size()
 	if not _check(spawned > 0, "%s 进房没有刷出敌群（用例空转）" % ROOM):
 		_finish(tower)

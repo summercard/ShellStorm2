@@ -362,6 +362,8 @@ func _make_weapon(gun_id: String) -> WeaponModel3D:
 		return null
 	add_child(weapon)
 	var tree := BlueprintRegistry.build_weapon_tree(gun_id, "mod_bullet_standard")
+	if tree != null:
+		weapon.add_child(tree)
 	if tree == null or not weapon.configure_from_tree(tree):
 		_failures.append("%s：装配树构建或配置失败（GUN_FIRE_FEEDBACK 分档不可测）" % gun_id)
 		weapon.free()

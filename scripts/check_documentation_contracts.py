@@ -8,6 +8,7 @@ from pathlib import Path
 import json
 import re
 import subprocess
+import sys
 from urllib.parse import unquote
 
 
@@ -75,9 +76,10 @@ def check(root: Path) -> dict:
         if not features:
             issues.append("No feature rows found")
     registry_check = subprocess.run(
-        ["python3", str(root / "scripts/check_verification_registry.py")],
+        [sys.executable, str(root / "scripts/check_verification_registry.py")],
         cwd=root,
         text=True,
+        encoding="utf-8", errors="replace",
         capture_output=True,
         check=False,
     )
@@ -85,9 +87,10 @@ def check(root: Path) -> dict:
         detail = (registry_check.stdout + registry_check.stderr).strip()
         issues.append(f"Verification registry invalid: {detail}")
     boundary_check = subprocess.run(
-        ["python3", str(root / "scripts/check_domain_boundaries.py")],
+        [sys.executable, str(root / "scripts/check_domain_boundaries.py")],
         cwd=root,
         text=True,
+        encoding="utf-8", errors="replace",
         capture_output=True,
         check=False,
     )
@@ -95,9 +98,10 @@ def check(root: Path) -> dict:
         detail = (boundary_check.stdout + boundary_check.stderr).strip()
         issues.append(f"Domain boundary invalid: {detail}")
     traceability_check = subprocess.run(
-        ["python3", str(root / "scripts/check_feature_traceability.py")],
+        [sys.executable, str(root / "scripts/check_feature_traceability.py")],
         cwd=root,
         text=True,
+        encoding="utf-8", errors="replace",
         capture_output=True,
         check=False,
     )
@@ -105,9 +109,10 @@ def check(root: Path) -> dict:
         detail = (traceability_check.stdout + traceability_check.stderr).strip()
         issues.append(f"Feature traceability invalid: {detail}")
     media_check = subprocess.run(
-        ["python3", str(root / "scripts/check_media_asset_domains.py")],
+        [sys.executable, str(root / "scripts/check_media_asset_domains.py")],
         cwd=root,
         text=True,
+        encoding="utf-8", errors="replace",
         capture_output=True,
         check=False,
     )

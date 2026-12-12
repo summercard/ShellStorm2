@@ -60,7 +60,8 @@ def project_root() -> str:
 def scan(root: str) -> dict[str, list[str]]:
     groups: dict[str, list[str]] = collections.defaultdict(list)
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+        # Nested worktrees are separate projects, not snapshots in this game.
+        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS and d != ".cindy-worktrees"]
         for fn in filenames:
             if not fn.endswith(".gd"):
                 continue

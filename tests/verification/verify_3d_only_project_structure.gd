@@ -1,9 +1,11 @@
 extends Node
 
-const EXPECTED_MAIN_SCENE := "res://scenes/TowerDescent3D.tscn"
+const EXPECTED_MAIN_SCENE := "res://scenes/StartupLoadingScreen.tscn"
+const STARTUP_SCRIPT := preload("res://scenes/StartupLoadingScreen.gd")
+const GAME_SCENE := "res://scenes/TowerDescent3D.tscn"
 
 const REQUIRED_PATHS := [
-	"res://scenes/TowerDescent3D.tscn",
+	GAME_SCENE,
 	"res://src/player3d/Player3D.gd",
 	"res://src/combat3d/WeaponModel3D.gd",
 	"res://src/world3d/Dungeon3D.gd",
@@ -39,6 +41,15 @@ func _ready() -> void:
 	var main_scene := str(ProjectSettings.get_setting("application/run/main_scene", ""))
 	if main_scene != EXPECTED_MAIN_SCENE:
 		failures.append("Main scene is not the formal 3D entry: %s" % main_scene)
+	else:
+		var startup := load(main_scene) as PackedScene
+		var screen := startup.instantiate() if startup != null else null
+		if screen == null or screen.get_script() != STARTUP_SCRIPT:
+			failures.append("Formal startup scene must use StartupLoadingScreen.gd")
+		if screen != null:
+			screen.free()
+	if STARTUP_SCRIPT.TARGET_SCENE != GAME_SCENE:
+		failures.append("Startup must load the formal 3D game scene")
 	for path in REQUIRED_PATHS:
 		if not FileAccess.file_exists(path):
 			failures.append("Required 3D/shared file is missing: %s" % path)

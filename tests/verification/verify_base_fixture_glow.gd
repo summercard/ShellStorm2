@@ -78,8 +78,8 @@ func _ready() -> void:
 	assert(not bool(light_switch.get_snapshot().transitioning))
 	for material in controlled_materials:
 		assert(material.emission_energy_multiplier > 0.0)
-	for light in lights:
-		assert(light.visible)
+	var active_spills := lights.filter(func(light): return light.visible)
+	assert(active_spills.size() == 4, "Author lights take priority over overlapping automatic spill")
 	layout.hide()
 	for light in lights:
 		assert(not light.is_visible_in_tree())
@@ -90,7 +90,7 @@ func _ready() -> void:
 	camera.current = true
 	camera.fov = 58
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://outputs/verification"))
-	for light in lights:
+	for light in active_spills:
 		assert(not light.shadow_enabled and light.light_cull_mask == 1)
 		assert(light.light_color != Color.WHITE)
 		print("FIXTURE ", light.get_parent().name, " ", light.global_position, " ", light.light_color)
@@ -129,14 +129,17 @@ func _ready() -> void:
 		var local_light := node as Light3D
 		if local_light.is_visible_in_tree():
 			active_local_lights += 1
-	assert(active_local_lights <= 14)
+	if active_local_lights > 14:
+		push_error("Visible local lights %d exceed budget 14" % active_local_lights)
+		get_tree().quit(1)
+		return
 	gameplay_camera.make_current()
 	for frame in range(12):
 		await get_tree().process_frame
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("res://outputs/verification/base_glow_gameplay.png")
-	print("BASE_FIXTURE_GLOW_OK: %d strong fixtures, 8 colored environment-only lights, %d active local lights; %d palette-preserving HDR surfaces; switch control verified" % [int(snapshot.strong_fixtures), active_local_lights, enhanced])
+	print("BASE_FIXTURE_GLOW_OK: %d strong fixtures, 8 colored spill fixtures (4 active), %d active local lights; %d palette-preserving HDR surfaces; switch control verified" % [int(snapshot.strong_fixtures), active_local_lights, enhanced])
 	GameTimeManager.restore_from_persistence(clock_snapshot, false)
 	tower.queue_free()
 	await get_tree().process_frame

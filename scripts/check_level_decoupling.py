@@ -25,6 +25,9 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 # 新增文件前想清楚 —— 加进来是承诺「这里不写关卡 ID」。
 SHARED_MECHANISM_FILES = (
     "src/world3d/Dungeon3D.gd",
+    "src/world3d/RoomDetailState.gd",
+    "src/world3d/RoomWaveSchedule.gd",
+    "src/world3d/ExpeditionSurplusPolicy.gd",
     "src/game/FateEconomyService.gd",
     "src/game/InventoryModule.gd",
     "src/game/EquipmentTransactionService.gd",

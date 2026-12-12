@@ -8,7 +8,32 @@ var room: DungeonRoom3D
 var away: DungeonRoom3D
 
 
+func _check_room_state() -> void:
+	var clock := preload("res://src/world3d/RoomWaveSchedule.gd").new()
+	var first := clock.begin("one", 3.5, 100)
+	_check(clock.begin("one", 9.0, 200) < 0, "重复预约未被拒绝")
+	clock.pause("one", 1100)
+	_check(clock.remaining("one", 9.0, 9000) == 2.5, "暂停丢失房间自定义间隔")
+	clock.restore("one", 1.5)
+	var second := clock.begin("one", clock.remaining("one", 2.0, 9000), 9000)
+	_check(not clock.consume("one", first) and clock.remaining("one", 2.0, 9500) == 1.0, "旧回调破坏恢复后的预约")
+	clock.forget("one")
+	var third := clock.begin("one", 2.0, 10000)
+	_check(not clock.consume("one", second) and clock.consume("one", third) and not clock.consume("one", third), "同名房重建后重复刷波")
+	var state := preload("res://src/world3d/RoomDetailState.gd").new()
+	var snapshot := {"treasure_chests": {"a": {"offset": [2, 1]}}}
+	state.merge(snapshot)
+	snapshot.treasure_chests.a.offset[0] = 9
+	state.patch("treasure_chests", "a", {"opened": true})
+	state.merge({"room_light_on": false})
+	var copy := state.section("treasure_chests")
+	copy.a.offset[1] = 5
+	_check(state.record("treasure_chests", "a") == {"offset": [2, 1], "opened": true}, "局部回灌丢失宝箱位置或外部修改污染房间状态")
+	_check(state.has_light() and not state.light_on(), "缺失灯态与主动关灯没有区分")
+
+
 func _ready() -> void:
+	_check_room_state()
 	dungeon = DUNGEON_SCENE.instantiate() as Dungeon3D
 	dungeon.test_mode = true
 	dungeon.run_seed_override = 20260925
@@ -68,7 +93,7 @@ func _alive() -> int:
 
 
 func _pending() -> bool:
-	return dungeon._wave_spawn_pending.has(room.room_id)
+	return (dungeon.get_pending_wave_token(room.room_id) >= 0)
 
 
 func _prepare(sizes: Array[int]) -> bool:
@@ -120,10 +145,10 @@ func _verify_waves() -> void:
 	_kill_all()
 	dungeon.kill_recorded.disconnect(repair_on_kill)
 	_check(_pending() and _wave() == 1, "全清后未进入间歇")
-	var token := int(dungeon._wave_spawn_pending.get(room.room_id, -1))
+	var token := int(dungeon.get_pending_wave_token(room.room_id))
 	dungeon._repair_hostile_room_progress(room)
 	dungeon._spawn_next_room_wave(room.room_id)
-	_check(int(dungeon._wave_spawn_pending.get(room.room_id, -2)) == token, "修复重设计时或直接生成绕过等待")
+	_check(int(dungeon.get_pending_wave_token(room.room_id)) == token, "修复重设计时或直接生成绕过等待")
 	dungeon.status_label.text = "普通交互提示"
 	_check(dungeon._hud_wave_label.text.contains("1/3") and dungeon._hud_wave_label.text.contains("间歇"), "独立波次提示被普通消息覆盖")
 	await get_tree().create_timer(1.90).timeout
@@ -148,7 +173,7 @@ func _verify_cancel_and_restore() -> void:
 	if not _prepare([1, 2]):
 		return
 	_kill_all()
-	var old_token := int(dungeon._wave_spawn_pending.get(room.room_id, -1))
+	var old_token := int(dungeon.get_pending_wave_token(room.room_id))
 	_enter(away)
 	_check(not _pending(), "正式切房没有取消间歇")
 	await get_tree().create_timer(2.15).timeout

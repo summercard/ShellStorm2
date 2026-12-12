@@ -44,9 +44,9 @@ static func topic_color(topic: String) -> Color:
 	match topic:
 		"生存":
 			return GOLD
-		"机动":
+		"机动探索":
 			return VIOLET
-		"照明续航":
+		"输出":
 			return CYAN
 	return BLUE
 
@@ -199,9 +199,9 @@ static func glyph_for(node: Dictionary) -> String:
 	match str(node.get("topic", "")):
 		"生存":
 			return "shield"
-		"机动":
+		"机动探索":
 			return "dash"
-		"照明续航":
+		"输出":
 			return "lamp"
 	return "root"
 

@@ -25,7 +25,7 @@ const ENEMY := preload("res://assets/art/enemies/enemy_3d/enm_ecosystem_kit_root
 ## volley 0.18（射程 >7m 时 0.12）/ contact 0.10 / explode·rush·grab·flee 0.08 /
 ## support 0.16 / 其它 0.12。改任何一档都必须同步改这张表 —— 这是本用例的核心。
 const RECOVERY_SECONDS := {
-	"fat_zombie03": 1.300, "melee_chaser": 0.340, "ranged_caster": 0.340,
+	"fat_zombie03": 1.300, "fat_zombie21": 1.300, "melee_chaser": 0.340, "ranged_caster": 0.340,
 	"summoner": 0.340, "shielded": 0.480, "exploder": 0.480, "ambusher": 0.340,
 	"boss": 0.620,
 	"egt_bullet_kin": 0.120, "egt_bandana_kin": 0.120, "egt_veteran_kin": 0.120,

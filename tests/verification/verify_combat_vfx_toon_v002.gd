@@ -685,7 +685,7 @@ func _check_muzzle_caller_wiring() -> void:
 	weapon.global_rotation = Vector3(0.0, 0.6, 0.0)
 
 	var before := pool.active_count(VfxPool3D.FX01_MUZZLE_FLASH)
-	weapon.call("_spawn_muzzle_effect", self, Color.WHITE)
+	weapon.call("_spawn_muzzle_effect", self, Color.WHITE, weapon.get_muzzle_socket())
 	var bucket: Array = pool._active.get(VfxPool3D.FX01_MUZZLE_FLASH, [])
 	_samples += 1
 	if bucket.is_empty() or bucket.size() != before + 1:

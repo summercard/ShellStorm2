@@ -383,12 +383,12 @@ func verify_live_encounter() -> void:
 		for enemy: Enemy3D in members(room).duplicate():
 			if enemy != elite:
 				enemy._die()
-		check(tower._wave_spawn_pending.has(room.room_id), "Elite blocked the next normal wave")
+		check((tower.get_pending_wave_token(room.room_id) >= 0), "Elite blocked the next normal wave")
 		var deadline := Time.get_ticks_msec() + 4500
 		while int(tower._room_wave_numbers[room.room_id]) < 2 and Time.get_ticks_msec() < deadline:
 			await get_tree().process_frame
 		check(int(tower._room_wave_numbers[room.room_id]) == 2, "Next normal wave did not arrive with elite present in %s (alive=%d, pending=%s, current=%s)" % [
-			room.room_id, int(tower._alive_by_room.get(room.room_id, 0)), tower._wave_spawn_pending.has(room.room_id), tower._current_room_id,
+			room.room_id, int(tower._alive_by_room.get(room.room_id, 0)), (tower.get_pending_wave_token(room.room_id) >= 0), tower._current_room_id,
 		])
 		for enemy: Enemy3D in members(room).duplicate():
 			if enemy != elite:

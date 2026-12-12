@@ -84,6 +84,7 @@ func _ready() -> void:
 		_strong_fixtures += 1
 		_disable_fixture_shadow(fixture)
 		_enhance_fixture(fixture, palette_image, profile)
+	_budget_generated_spills()
 	# Screens, status strips and utility emitters share the same HDR target. Their
 	# authored palette cells stay unchanged and they do not create extra lights.
 	for node in find_children("*", "MeshInstance3D", true, false):
@@ -111,11 +112,37 @@ func _collect_authored_art_lights() -> void:
 		art_light.visible = art_light.visible and _presentation_lighting_enabled
 
 
+## 基地总预算14，预留玩法顶灯及天台反射光。保留作者灯，优先补足离它们最远的区域。
+var _suppressed_spills := {}
+
+func _budget_generated_spills() -> void:
+	var authored: Array[OmniLight3D] = []
+	var generated: Array[OmniLight3D] = []
+	for light in _controlled_spill_lights:
+		if _authored_art_light_visible.has(light.get_instance_id()):
+			if _authored_art_light_visible[light.get_instance_id()]:
+				authored.append(light)
+		else:
+			generated.append(light)
+	while authored.size() + generated.size() > 12 and not generated.is_empty():
+		var nearest := generated[0]
+		var distance := INF
+		for light in generated:
+			for placed in authored:
+				var gap := light.global_position.distance_squared_to(placed.global_position)
+				if gap < distance:
+					nearest = light
+					distance = gap
+		_suppressed_spills[nearest.get_instance_id()] = true
+		nearest.hide()
+		generated.erase(nearest)
+
+
 ## 手摆美术灯用记下的编辑期 visible 做与运算；代码生成的补光没有登记，默认参与。
 func _apply_spill_visibility(spill_light: OmniLight3D, wanted: bool) -> void:
 	if spill_light == null or not is_instance_valid(spill_light):
 		return
-	spill_light.visible = wanted and BaseManager.is_base_power_on() and bool(
+	spill_light.visible = wanted and not _suppressed_spills.has(spill_light.get_instance_id()) and BaseManager.is_base_power_on() and bool(
 		_authored_art_light_visible.get(spill_light.get_instance_id(), true)
 	)
 

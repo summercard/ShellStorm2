@@ -7,8 +7,9 @@ const SIZES := {
 	8: Vector3(0.76, 0.88, 0.38),
 }
 const NAMES := {2: "SMALL", 4: "MEDIUM", 8: "LARGE"}
-const PALETTE := "res://assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png"
-const ROLES := ["01_精工金属_紫色骨架", "02_细腻哑光_青绿大面", "03_清漆反光_紫粉点缀", "04_柔和自发光_UI灯光"]
+const PALETTE := "res://assets/art/shared/palette/item_high_visibility_palette_10x10_512.png"
+const ROLES := ["02_细腻哑光_道具大面", "03_清漆反光_道具点缀"]
+const TRIANGLES := {2: 322, 4: 334, 8: 424}
 
 static func verify(model: Node3D, slots: int, failures: Array[String]) -> void:
 	var tag := "%d格背包" % slots
@@ -67,7 +68,7 @@ static func verify(model: Node3D, slots: int, failures: Array[String]) -> void:
 				var c := uv[indices[triangle + 2]]
 				_expect(absf((b-a).cross(c-a)) > 0.00000001, tag + "导出UV三角无面积", failures)
 				_expect(Vector2i((a*10).floor()) == Vector2i((b*10).floor()) and Vector2i((a*10).floor()) == Vector2i((c*10).floor()), tag + "导出UV跨格", failures)
-	_expect(count > 0 and count <= 100 and count == int(asset.get_meta("triangle_count", 0)), tag + "三角预算或清单不一致：%d" % count, failures)
+	_expect(count == int(TRIANGLES[slots]) and count == int(asset.get_meta("triangle_count", 0)), tag + "三角预算或清单不一致：%d" % count, failures)
 	_expect(front_pocket and clasps == (0 if slots == 2 else 1 if slots == 4 else 2) and bedroll == (slots == 8), tag + "款式结构不符", failures)
 	if not points.is_empty():
 		var low := points[0]

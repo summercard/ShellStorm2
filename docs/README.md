@@ -11,6 +11,7 @@
 3. [当前功能与契约索引](v0.1/MODULE_INDEX.md)：确定模块所有者、设计依据、数据、接入和验收入口。
 4. [游戏设计](v0.1/README.md)及[功能设计目录](v0.1/design/README.md)：先确认目标玩法，再读索引列出的技术施工与当前差距。
 5. [2026-09-24全局验收](v0.1/audits/2026-09-24_global_acceptance.md)及[37项逐项验收表](v0.1/audits/2026-09-24_global_feature_matrix.md)：当前工作区的架构、设计、资产、运行验收与磁盘情况；[9月23日复评](v0.1/audits/2026-09-23_full_project_reassessment.md)保留原时点证据。
+6. 涉及运行时功能、关卡或资产制作时，按[性能优化统一规范](v0.1/13.2_性能优化统一规范.md)登记首次使用、复用与释放条件，交付前核对预算。当前排期见[本轮性能改善计划](v0.1/development/2026-12-12_performance_improvement_plan.md)。
 
 功能之间的输入、状态Owner、交接与文档补全顺序见[功能关系计划](v0.1/FEATURE_RELATIONSHIP_PLAN.md)和[37项跟踪表](v0.1/FEATURE_RELATIONSHIP_MATRIX.md)。完整复评保留原时点结果；后续实测以开发记录及跟踪表为准。
 
