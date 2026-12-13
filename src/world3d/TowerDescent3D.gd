@@ -337,6 +337,13 @@ var _floor_room_ids: Dictionary = {}
 var _office_route_room_ids: Dictionary = {}
 var _floor_layout_templates: Dictionary = {}
 var _floor_plan_snapshots: Dictionary = {}
+# 只持有未提交的相邻层资源。实际房间和碰撞仍在原子开门提交时创建。
+var _arrival_facility_resources: Array[Resource] = []
+var _arrival_prefetch_plan: Dictionary = {}
+var _arrival_layout_nodes: Dictionary = {}
+var _arrival_gate_pending := false
+var _arrival_gate_checkpoint: Dictionary = {}
+var _arrival_prefetch_running := false
 var _floor_seed_gate_edges: Dictionary = {}
 var _floor_stages: Dictionary = {}
 var _journey_hud_elapsed := 0.0
@@ -394,6 +401,9 @@ var _flow_rules_active := false
 var _opening_veil: ScreenVeil = null
 ## r5：98F/97F 怪物表现层是否已预热过（一局只做一次）。
 var _narrative_cast_prewarm_started := false
+# 主塔开场首绘会早于存档恢复结束，不能借用恢复完成时即清空的加载临时数组。
+# 只持有本次主塔已有计划的场景和首绘资源，随主塔实例释放。
+var _narrative_frontier_resources: Array[Resource] = []
 ## 启动页是否还在覆盖「主场景首帧编译」（见 `hold_gameplay_for_startup_screen()`）。
 ## 期间不许发 `gameplay_started`：那会让 P1 在 logo 底下空播，玩家错过 CG 开头。
 var _startup_gate_held := false
@@ -1449,7 +1459,7 @@ func _ready() -> void:
 			and str(entry_checkpoint.get(ExpeditionEntryContext.RETURN_KEY, "")) == ExpeditionEntryContext.TOWER03
 		)
 	if not test_mode and not is_expedition() and BaseManager != null:
-		var checkpoint := BaseManager.get_active_run_checkpoint()
+		var checkpoint := entry_checkpoint
 		var explicit_base_return := (
 			str(_entry_context.get("reason", "")) == GameEntryFlow.REASON_ABORT_RETURN_99F
 			and str(_entry_context.get("spawn_target", "")) in [GameEntryFlow.SPAWN_BASE_99F, GameEntryFlow.SPAWN_TOWER03_ROOFTOP]
@@ -2026,11 +2036,11 @@ func prepare_startup_assets() -> void:
 		entries.append({"path": path, "kinds": routes[path], "state": "loaded" if scene != null else "failed"})
 		_startup_prewarm_progress = 0.25 + 0.35 * float(entries.size()) / float(routes.size())
 	var view_size := Vector2i(320, 180)
-	var normal := await EnemyWarmup.warm_normal_first_draw(self, view_size, EnemyWarmup.normal_first_draw_plan(routes), _loading_scene_resources)
+	var normal := await EnemyWarmup.warm_normal_first_draw(self, view_size, EnemyWarmup.normal_first_draw_plan(routes), _narrative_frontier_resources)
 	_startup_prewarm_progress = 0.80
 	if not is_startup_gameplay_held():
 		return
-	var crt := await EnemyWarmup.warm_crt_first_draw(self, view_size, {"entries": entries}, _loading_scene_resources)
+	var crt := await EnemyWarmup.warm_crt_first_draw(self, view_size, {"entries": entries}, _narrative_frontier_resources)
 	for report: Dictionary in [normal, crt]:
 		if report["applicable"] and not report["completed"]:
 			push_warning("[TowerDescent3D] 开场怪物首绘未全部完成，保留首用路径：%s %s" % [report["reason"], report["failures"]])
@@ -2044,8 +2054,8 @@ func _load_narrative_frontier_resource(path: String) -> PackedScene:
 		scene = await _load_bootstrap_resource(path, "PackedScene", false) as PackedScene
 	if scene == null:
 		push_warning("[TowerDescent3D] 开场预热资源未就绪：%s" % path)
-	elif not _loading_scene_resources.has(scene):
-		_loading_scene_resources.append(scene)
+	elif not _narrative_frontier_resources.has(scene):
+		_narrative_frontier_resources.append(scene)
 	return scene
 
 
@@ -2385,9 +2395,17 @@ func _write_successful_extraction_carry_checkpoint() -> bool:
 
 
 func _build_successful_extraction_carry_snapshot() -> Dictionary:
-	var snapshot := build_runtime_save_snapshot()
+	var snapshot := _build_runtime_player_snapshot()
 	if snapshot.is_empty():
 		return {}
+	# 返航清空整层世界。只提供原楼层的布局编号，沿用普通检查点的编号推导与规范化。
+	var source_floor := int(snapshot["current_floor_index"])
+	if source_floor in _generated_floor_indices:
+		var layout_id := str((_floor_plan_snapshots.get(source_floor, {}) as Dictionary).get("layout_id", "bootstrap"))
+		snapshot["world_state"] = {"floor_layout_ids": {str(source_floor): layout_id}}
+	snapshot = RUN_PERSISTENCE_SERVICE.finalize_runtime_snapshot(snapshot)
+	if is_expedition():
+		snapshot[ExpeditionEntryContext.SOURCE_KEY] = _expedition_entry_source
 	snapshot["scope"] = "base"
 	snapshot["current_room_id"] = "start" if _expedition_entry_source == ExpeditionEntryContext.TOWER03 else "facility"
 	snapshot["current_floor_index"] = 0 if _expedition_entry_source == ExpeditionEntryContext.TOWER03 else 1
@@ -2396,12 +2414,8 @@ func _build_successful_extraction_carry_snapshot() -> Dictionary:
 	snapshot["player_position"] = []
 	snapshot["world_state"] = {}
 	snapshot["edge_states"] = {}
-	# 返航只带永久装备；已结算局的角色/世界/枪树临时命运不进入下一局。
-	snapshot.erase("fate_run_state")
-	snapshot.erase("progression_run")
 	if _expedition_entry_source != ExpeditionEntryContext.TOWER03:
 		snapshot.erase("special_items") # 99F refills; the remote rooftop does not.
-	snapshot.erase(MAIN_STORY_EXTRACTION_KEY)
 	snapshot[SUCCESSFUL_EXTRACTION_CARRY_KEY] = true
 	return snapshot
 
@@ -2455,6 +2469,15 @@ func _build_floor_stages() -> void:
 func _build_floor_stages_for_loading() -> void:
 	for floor_value in _floor_room_ids.keys():
 		var floor_index := int(floor_value)
+		# 远征的楼层提交已按全部房间记录生成台座。换挂区块只保留世界变换，
+		# 不改变楼面数据，避免对同一楼面再次建模、注册碰撞并跨帧释放旧台座。
+		var built := _floor_stages.get(floor_index) as Node
+		if (
+			is_expedition() and floor_index == EXPEDITION_LAYER_INDEX
+			and is_instance_valid(built) and built.is_inside_tree() and not built.is_queued_for_deletion()
+			and bool(built.get_meta("loading_stage_ready", false))
+		):
+			continue
 		_rebuild_floor_stage(floor_index, true)
 		var stage: Node = _floor_stages.get(floor_index)
 		while is_instance_valid(stage) and not bool(stage.get_meta("loading_stage_ready", false)):
@@ -2618,7 +2641,9 @@ func _register_office_route_rooms(route: OfficeNorthRoute3D, layout: Dictionary)
 	if not route.stream_connections_changed.is_connected(_on_office_route_stream_connections_changed):
 		route.stream_connections_changed.connect(_on_office_route_stream_connections_changed)
 	_room_graph_runtime.configure(_records, _room_neighbors, _open_edges, _get_additional_room_stream_connections())
-	minimap.configure(_records, _open_edges)
+	# 旧楼层独立重建时立即刷新。首次提交由 _finish_floor_bundle 在图和门态就绪后统一刷新。
+	if Block00MasterOfficeLayout3D.FLOOR_INDEX in _generated_floor_indices:
+		minimap.configure(_records, _open_edges)
 
 
 func _get_additional_room_stream_connections() -> Array[Dictionary]:
@@ -2667,7 +2692,7 @@ func _install_office_upper_elevator(route: OfficeNorthRoute3D) -> void:
 	var shape := model.get_node_or_null("EnclosureWall_VisualCollisionCollisionBody/EnclosureWall_VisualCollisionCollisionShape") as CollisionShape3D
 	var dressing := model.find_child(str(STAIR_LANDING_WALL_SLOT.DRESSING_MESH), true, false) as MeshInstance3D
 	var cut := STAIR_LANDING_WALL_SLOT.without_slot(model, visual)
-	var cut_dressing := STAIR_LANDING_WALL_SLOT.without_slot(model, dressing, true)
+	var cut_dressing := route.take_upper_dressing(model, dressing)
 	var cut_shape := STAIR_LANDING_WALL_SLOT.trimmed_collision(model, shape)
 	var panel := STAIR_LANDING_WALL_SLOT.create_panel() if cut != null and cut_dressing != null and cut_shape != null else null
 	if panel == null:
@@ -6578,6 +6603,8 @@ func _try_open_nearby_stair_arrival() -> bool:
 
 
 func _activate_stair_arrival(candidate: Dictionary) -> bool:
+	if _arrival_gate_pending:
+		return true
 	var edge := str(candidate.get("edge", ""))
 	var lower_room := candidate.get("lower_room") as DungeonRoom3D
 	var lower_door := candidate.get("lower_door") as RoomDoor3D
@@ -6603,8 +6630,21 @@ func _activate_stair_arrival(candidate: Dictionary) -> bool:
 		return true
 	var floor_index := int(_room_floor_index.get(lower_room.room_id, 0))
 	var bundle_floor_index := int(_floor_seed_gate_edges.get(edge, -1))
+	if (
+		bundle_floor_index == Block00MasterOfficeLayout3D.FLOOR_INDEX
+		and bundle_floor_index not in _generated_floor_indices
+		and not is_expedition() and DisplayServer.get_name() != "headless"
+	):
+		_commit_arrival_gate_in_frames(edge, lower_room, lower_door, bundle_floor_index)
+		return true
 	if bundle_floor_index >= 0 and not _commit_floor_bundle(bundle_floor_index, "arrival_gate"):
 		return true
+	return _persist_and_open_arrival_gate(edge, lower_door, floor_index, bundle_floor_index)
+
+
+func _persist_and_open_arrival_gate(
+	edge: String, lower_door: RoomDoor3D, floor_index: int, bundle_floor_index: int
+) -> bool:
 	# A generated floor is recoverable scene state; the door is the irreversible
 	# player-facing boundary. Persist the committed bundle before opening it.
 	if bundle_floor_index >= 0 and not _persist_runtime_boundary("arrival_gate:%d" % bundle_floor_index):
@@ -6828,6 +6868,8 @@ func _reset_initial_loop_world_after_retreat() -> void:
 	# 再次从基地下来时看到下端门常开，并跳过“首次进入后封门”的循环。
 	_unload_completed_segment(6)
 	_start_new_run_generation()
+	# 旧局的交接协程会在下一帧按种子失效。新局存档不能读取它的旧快照。
+	_arrival_gate_checkpoint = {}
 	_generated_floor_indices.assign([0])
 	for floor_value in _floor_plan_commit_reasons.keys().duplicate():
 		if int(floor_value) >= 2:
@@ -6891,6 +6933,7 @@ func _reset_initial_loop_world_after_retreat() -> void:
 	minimap.configure(_records, _open_edges)
 	_update_room_streaming("facility")
 	_reset_base_doors_closed()
+	_prefetch_arrival_facilities()
 
 
 func _start_new_run_generation() -> void:
@@ -7373,6 +7416,27 @@ func _on_room_unsealed(room: DungeonRoom3D) -> void:
 			peer_door.set_openable(true)
 	if int(report.get("openable", 0)) > 0:
 		status_label.text = "本区肃清 · 通道已开启"
+
+
+# 位置权威可先于 Area 的延迟通知提交同一次到达。只消费紧随的那次区域确认。
+var _tracked_entry_ref: WeakRef
+
+
+func _consume_tracked_entry(room: DungeonRoom3D) -> bool:
+	var tracked := _tracked_entry_ref
+	_tracked_entry_ref = null
+	return (
+		tracked != null and tracked == _last_room_entry_ref and room != null
+		and tracked.get_ref() == room and _current_room_id == room.room_id
+		and not _is_locked_stair_arrival_room(room.room_id) and _is_player_inside_room(room)
+	)
+
+
+func _on_room_trigger_entered(room: DungeonRoom3D) -> void:
+	if _consume_tracked_entry(room):
+		_on_initial_loop_entry_physically_entered(room)
+		return
+	super(room)
 
 
 func _on_room_entered(room: DungeonRoom3D) -> void:
@@ -8106,16 +8170,123 @@ func _ensure_floor_generated(floor_index: int, reason := "runtime") -> void:
 			continue
 		connector.set_meta("floor_plan_generated_%d" % floor_index, true)
 	_generated_floor_indices.append(floor_index)
+	if floor_index == Block00MasterOfficeLayout3D.FLOOR_INDEX:
+		_clear_arrival_prefetch()
 	_generated_floor_indices.sort()
 	_floor_plan_commit_reasons[floor_index] = reason
+
+
+func _clear_arrival_prefetch() -> void:
+	_arrival_prefetch_running = false
+	_arrival_facility_resources = []
+	_arrival_prefetch_plan = {}
+	for nodes: Array in _arrival_layout_nodes.values():
+		for node: Node in nodes:
+			node.free()
+	_arrival_layout_nodes.clear()
+
+
+## 只预热实际规划需要的设施与组件。不解锁、生成楼层或推进存档。
+func _prefetch_arrival_facilities() -> void:
+	# 无渲染时没有首绘收益。避免后台上传与空渲染后端的同步材质创建竞争。
+	if DisplayServer.get_name() == "headless":
+		return
+	var index := Block00MasterOfficeLayout3D.FLOOR_INDEX
+	if not is_inside_tree() or index in _generated_floor_indices or not _floor_seed_gate_edges.values().has(index):
+		return
+	var plan := _floor_plan_snapshots.get(index, {}) as Dictionary
+	if not bool(plan.get("valid", false)) or is_same(plan, _arrival_prefetch_plan):
+		return
+	_clear_arrival_prefetch()
+	if not tree_exiting.is_connected(_clear_arrival_prefetch):
+		tree_exiting.connect(_clear_arrival_prefetch)
+	_arrival_prefetch_plan = plan
+	_arrival_prefetch_running = true
+	var keep_alive: Array[Resource] = []
+	_arrival_facility_resources = keep_alive
+	var paths: Array[String] = []
+	var entry: DungeonRoom3D
+	var counts := {}
+	var instances: Array = []
+	for spec: Dictionary in plan.get("rooms", []):
+		if spec.get("authored_layout_asset_id") != Block00MasterOfficeLayout3D.LAYOUT_ASSET_ID:
+			continue
+		if spec.get("key") == "entry":
+			entry = _room_by_id.get(str(spec.get("id", ""))) as DungeonRoom3D
+			continue
+		var path := Block00MasterOfficeLayout3D.facility_scene_path(str(spec.get("authored_layout_room_id", "")))
+		if not path.is_empty() and not paths.has(path):
+			paths.append(path)
+			counts[path] = 1
+		instances.append_array(spec.get("authored_layout_instances", []))
+	# 复用同布局门厅的地砖映射与组件表。持有 PackedScene 到本次提交，避免每块砖都重新读盘。
+	if is_instance_valid(entry) and entry.authored_layout_asset_id == Block00MasterOfficeLayout3D.LAYOUT_ASSET_ID:
+		paths.append_array(entry.get_layout_component_warmup_paths(instances, counts))
+		var route := _office_north_route()
+		if is_instance_valid(route) and not route.has_node("ClosedElevator98F"):
+			paths.append(STAIR_LANDING_WALL_SLOT.ELEVATOR_PATH)
+			route.warm_deep_shaft_meshes()
+		# 只填音效缓存，不播音、不推进轮播序号。
+		AudioManager.warm_expedition_event_sounds()
+	var tree := get_tree()
+	for path in paths:
+		await tree.process_frame
+		# 进门提交或重开一局时换掉持有数组。已启动的批次收尾后不再投递新请求。
+		if not is_inside_tree() or not is_same(_arrival_facility_resources, keep_alive):
+			return
+		if not ResourceLoader.exists(path):
+			continue
+		var cached := ResourceLoader.get_cached_ref(path)
+		if cached != null:
+			keep_alive.append(cached)
+			continue
+		var error := await LOADING_RESOURCE_WARMUP.warm(path, tree, keep_alive)
+		if not is_inside_tree() or not is_same(_arrival_facility_resources, keep_alive):
+			return
+		# 依赖就绪后预读场景本身，不提前实例化房间、碰撞和交互。
+		cached = ResourceLoader.get_cached_ref(path)
+		if cached != null:
+			keep_alive.append(cached)
+		elif error == OK:
+			await LOADING_RESOURCE_WARMUP.prefetch_scene(path, tree, keep_alive)
+	# 仅备妥确定的离树设施和地砖，不提前应用房间位置、碰撞或门态。
+	for path: String in counts:
+		await tree.process_frame
+		if not is_inside_tree() or not is_same(_arrival_facility_resources, keep_alive):
+			return
+		var packed := ResourceLoader.get_cached_ref(path) as PackedScene
+		if packed == null:
+			continue
+		var nodes: Array = []
+		_arrival_layout_nodes[packed] = nodes
+		var deadline := Time.get_ticks_usec() + 1800
+		for i in int(counts[path]):
+			if Time.get_ticks_usec() >= deadline:
+				await tree.process_frame
+				if not is_inside_tree() or not is_same(_arrival_facility_resources, keep_alive):
+					return
+				deadline = Time.get_ticks_usec() + 1800
+			var node := packed.instantiate()
+			if node != null:
+				nodes.append(node)
+	_arrival_prefetch_running = false
 
 
 func _commit_floor_bundle(floor_index: int, reason := "arrival_gate") -> bool:
 	if floor_index in _generated_floor_indices:
 		return true
-	var context := _prepare_floor_bundle(floor_index)
+	var context := _begin_floor_bundle(floor_index)
 	if context.is_empty():
 		return false
+	_ensure_structural_shells_resident()
+	_connect_floor_bundle_rooms()
+	return _finish_floor_bundle(floor_index, reason, context)
+
+
+func _begin_floor_bundle(floor_index: int) -> Dictionary:
+	var context := _prepare_floor_bundle(floor_index)
+	if context.is_empty():
+		return {}
 	context["before_rooms"] = _rooms.size()
 	context["before_corridors"] = _corridor_by_edge.size()
 	# 记录、拓扑全部有效后才实例化，避免半层节点留在场景树中。
@@ -8124,7 +8295,10 @@ func _commit_floor_bundle(floor_index: int, reason := "arrival_gate") -> bool:
 		if not _room_by_id.has(room_id):
 			_instantiate_dynamic_room(record)
 	_plan_room_layout()
-	_ensure_structural_shells_resident()
+	return context
+
+
+func _connect_floor_bundle_rooms() -> void:
 	_bind_shared_edge_doors()
 	for declaration in _declared_edges:
 		var edge := _edge_key(str(declaration["a"]), str(declaration["b"]))
@@ -8134,13 +8308,152 @@ func _commit_floor_bundle(floor_index: int, reason := "arrival_gate") -> bool:
 		var child := _room_by_id.get(str(declaration["b"])) as DungeonRoom3D
 		if parent != null and child != null:
 			_build_corridor(parent, child, _corridor_by_edge.size())
-	return _finish_floor_bundle(floor_index, reason, context)
+
+
+## 首次按 E 后分批交接。只消费一次交互，不暂停场景、不覆盖玩家输入锁。
+## 开门前写盘仍是唯一的不可逆边界。外部存档读不到装配中的临时世界。
+func _commit_arrival_gate_in_frames(
+	edge: String, lower_room: DungeonRoom3D, lower_door: RoomDoor3D, index: int
+) -> void:
+	_arrival_gate_pending = true
+	var tree := get_tree()
+	var seed_at_request := run_seed
+	var route := _office_north_route()
+	# 过早抵达时继续当前分帧预热，不能在主线程抢读仍在途的资源。
+	while _arrival_prefetch_running or (is_instance_valid(route) and route.is_shaft_preparing()):
+		await tree.process_frame
+		if not is_inside_tree() or _completed or seed_at_request != run_seed:
+			_arrival_gate_pending = false
+			return
+	if not is_instance_valid(lower_door) or not lower_door.openable or not is_instance_valid(lower_room):
+		_arrival_gate_pending = false
+		return
+	_arrival_gate_checkpoint = build_runtime_save_snapshot()
+	var ready := await _assemble_arrival_floor(index, tree)
+	_arrival_gate_checkpoint = {}
+	_arrival_gate_pending = false
+	if not ready or not is_inside_tree() or _completed or seed_at_request != run_seed:
+		return
+	if not is_instance_valid(lower_door) or not lower_door.openable or not is_instance_valid(lower_room):
+		return
+	_persist_and_open_arrival_gate(edge, lower_door, int(_room_floor_index.get(lower_room.room_id, 0)), index)
+
+
+func _assemble_arrival_floor(index: int, tree: SceneTree) -> bool:
+	var seed_at_start := run_seed
+	if index in _generated_floor_indices:
+		return true
+	var context := _begin_floor_bundle(index)
+	if context.is_empty():
+		return false
+	# 每间新增房的壳体和首次渲染独占一帧，已有常驻壳不重建。
+	for i in range(_rooms.size()):
+		if i >= int(context["before_rooms"]):
+			await tree.process_frame
+			if not is_inside_tree() or is_queued_for_deletion() or run_seed != seed_at_start:
+				return false
+		var room := _rooms[i] as DungeonRoom3D
+		if is_instance_valid(room):
+			room.ensure_shell_built()
+			room.visible = true
+	await tree.process_frame
+	if not is_inside_tree() or is_queued_for_deletion() or run_seed != seed_at_start:
+		return false
+	_connect_floor_bundle_rooms()
+	# 连接帧余量用于井道挂接，避免 29 层副本同时入树、启用物理并首次绘制。
+	# 支线仍整体隐藏且禁用。楼台就绪后才由 _bind_office_north_route 注册房间并激活。
+	var route := _office_north_route()
+	if is_instance_valid(route) and not route.visible and route.process_mode == Node.PROCESS_MODE_DISABLED:
+		var layout := _office_north_passage_layout(index)
+		if not layout.is_empty():
+			var anchor: Vector2 = layout["stair_origin"]
+			var floor_y := _room_block_for_floor(index).to_global(Vector3.DOWN * FLOOR_HEIGHT * index).y
+			var interface_point := Vector3(anchor.x, floor_y, anchor.y)
+			if route.global_position.distance_to(interface_point) <= 0.01:
+				route.build_deep_shaft()
+	await tree.process_frame
+	if not is_inside_tree() or is_queued_for_deletion() or run_seed != seed_at_start:
+		return false
+	# 首次显示井道和 97F 的渲染管线开销集中在同一帧。仅延后这两组原本
+	# 可见的子树，不改房间、碰撞或灯具的逻辑状态。入口门仍等全部完成才写盘开启。
+	var reveal: Array[Node3D] = []
+	if is_instance_valid(route) and not route.visible and route.process_mode == Node.PROCESS_MODE_DISABLED:
+		for part_name in ["DeepShaft", "Floor97"]:
+			var part := route.get_node_or_null(NodePath(part_name)) as Node3D
+			if is_instance_valid(part) and part.visible:
+				part.hide()
+				reveal.append(part)
+	var committed := _finish_floor_bundle(index, "arrival_gate", context)
+	for part in reveal:
+		if committed and is_inside_tree() and not is_queued_for_deletion() and run_seed == seed_at_start:
+			await tree.process_frame
+		# 即使换局打断交接，也要还原原有子树的可见标记；整条支线由上级统一控制。
+		if is_instance_valid(part):
+			part.show()
+	if not committed or not is_inside_tree() or is_queued_for_deletion() or run_seed != seed_at_start:
+		return false
+	await tree.process_frame
+	return is_inside_tree() and not is_queued_for_deletion() and run_seed == seed_at_start
+
+
+# 预读选壳和正式生成共享同一份模板表，只持有到本层记录补齐。
+var _loading_branch_templates: Dictionary = {}
+
+
+func _load_secret_branch_room_templates(level_id: String = "") -> Dictionary:
+	if not _expedition_loading_active or not is_expedition() or level_id.is_empty():
+		return super(level_id)
+	if not _loading_branch_templates.has(level_id):
+		_loading_branch_templates[level_id] = super(level_id)
+	return _loading_branch_templates[level_id] as Dictionary
+
+
+## 暗门位点读的是手调 TSCN 的根节点，不能拿烘焙壳替换。预读只保留本层真实声明。
+func _warm_secret_sites_for_loading(floor_index: int) -> void:
+	var plan := _floor_plan_snapshots.get(floor_index, {}) as Dictionary
+	if not is_expedition() or not bool(plan.get("valid", false)):
+		return
+	var paths: Array[String] = []
+	var sites: Array[Dictionary] = []
+	for spec: Dictionary in plan.get("rooms", []):
+		var site := spec.get("secret_site", {}) as Dictionary
+		if site.is_empty():
+			continue
+		sites.append(site)
+		var path := expedition_static_layout_path(get_expedition_level_id(), str(spec.get("id", "")))
+		if not paths.has(path) and ResourceLoader.exists(path):
+			paths.append(path)
+		var test_room := site.get("test_room", {}) as Dictionary
+		var test_path := str(test_room.get("layout", ""))
+		if not test_path.is_empty() and not paths.has(test_path) and ResourceLoader.exists(test_path):
+			paths.append(test_path)
+	if not sites.is_empty():
+		# 与正式分支使用相同入口参数，离树查询后即释放。位点 TSCN 和支线壳共享依赖扫描。
+		var level_id := _resolve_branch_level_id()
+		var selector := SECRET_BRANCH_SCRIPT.new()
+		selector.configure(Vector3.ZERO, run_seed, [], Callable(), Callable(), Callable(),
+			_load_secret_branch_room_templates(level_id), Callable(), null, Callable(), level_id)
+		paths.append_array(selector.loading_shell_paths(sites))
+		selector.free()
+	if not paths.is_empty():
+		# 读不到时沿用原有的位点回退和逐房必需资源检查。
+		await LOADING_RESOURCE_WARMUP.warm_scenes(paths, get_tree(), _loading_scene_resources)
+
+
+func _prepare_loading_pair(first: int, pair: Dictionary) -> void:
+	await _warm_static_layout_pair(first)
+	pair["done"] = true
 
 
 func _commit_floor_bundle_for_loading(floor_index: int, reason: String) -> bool:
 	if floor_index in _generated_floor_indices:
 		return true
+	await _warm_secret_sites_for_loading(floor_index)
+	if not is_inside_tree() or is_queued_for_deletion() or _expedition_bootstrap_failed:
+		_loading_branch_templates.clear()
+		return false
 	var context := _prepare_floor_bundle(floor_index)
+	_loading_branch_templates.clear()
 	if context.is_empty():
 		return false
 	context["before_rooms"] = _rooms.size()
@@ -8151,12 +8464,35 @@ func _commit_floor_bundle_for_loading(floor_index: int, reason: String) -> bool:
 		if not _room_by_id.has(room_id):
 			_instantiate_dynamic_room(record)
 	_plan_room_layout()
+	# 只提前一对。当前房壳在主线程装配时，下一对可继续走原加载队列。
+	# 空渲染后端维持串行，正式校验和读失败的回退仍由建壳入口负责。
+	var overlap := DisplayServer.get_name() != "headless"
+	var pair := {}
+	if overlap and not _rooms.is_empty():
+		_prepare_loading_pair(0, pair)
 	await get_tree().process_frame
-	for room in _rooms:
-		if not await _build_room_shell_for_loading(room):
+	for index in _rooms.size():
+		if index % 2 == 0:
+			if overlap:
+				while not pair.has("done"):
+					if not is_inside_tree() or is_queued_for_deletion() or _expedition_bootstrap_failed:
+						return false
+					await get_tree().process_frame
+			else:
+				await _warm_static_layout_pair(index)
+			if not is_inside_tree() or is_queued_for_deletion() or _expedition_bootstrap_failed:
+				return false
+			if overlap and index + 2 < _rooms.size():
+				pair = {}
+				_prepare_loading_pair(index + 2, pair)
+		if not await _build_room_shell_for_loading(_rooms[index]):
 			return false
-		_report_expedition_loading(0.75 + 0.10 * float(_rooms.find(room) + 1) / float(_rooms.size()), "正在装配地图 · %d/%d" % [_rooms.find(room) + 1, _rooms.size()])
+		_report_expedition_loading(0.75 + 0.10 * float(index + 1) / float(_rooms.size()), "正在装配地图 · %d/%d" % [index + 1, _rooms.size()])
 	_bind_shared_edge_doors()
+	# 走廊按实际建造开销让帧，低开销连接不再固定各等一帧。
+	const CORRIDOR_BUDGET_USEC := 2500
+	var deadline := Time.get_ticks_usec() + CORRIDOR_BUDGET_USEC
+	var built_in_frame := false
 	for declaration in _declared_edges:
 		var edge := _edge_key(str(declaration["a"]), str(declaration["b"]))
 		if _corridor_by_edge.has(edge):
@@ -8165,7 +8501,17 @@ func _commit_floor_bundle_for_loading(floor_index: int, reason: String) -> bool:
 		var child := _room_by_id.get(str(declaration["b"])) as DungeonRoom3D
 		if parent != null and child != null:
 			_build_corridor(parent, child, _corridor_by_edge.size())
-			await get_tree().process_frame
+			built_in_frame = true
+			if Time.get_ticks_usec() >= deadline:
+				await get_tree().process_frame
+				if not is_inside_tree() or is_queued_for_deletion() or _expedition_bootstrap_failed:
+					return false
+				deadline = Time.get_ticks_usec() + CORRIDOR_BUDGET_USEC
+				built_in_frame = false
+	if built_in_frame:
+		await get_tree().process_frame
+		if not is_inside_tree() or is_queued_for_deletion() or _expedition_bootstrap_failed:
+			return false
 	return _finish_floor_bundle(floor_index, reason, context)
 
 
@@ -8632,9 +8978,8 @@ func _finish_floor_bundle(floor_index: int, reason: String, context: Dictionary)
 	# 纯通洞边的"已开"状态**在这里再落一次**：`_prepare_floor_bundle()` 里设过一次，
 	# 但后续 `_build_topology()` 会 `_open_edges.clear()` 并按「缺省要清房才开」重建，
 	# 把那次设置冲掉（实测 26 条边全部回到 false）。
-	# 放在 `minimap.configure()` 之前，小地图读到的就是真实状态。
+	# 注册楼层及手作支线后统一提交小地图，避免先深拷贝一份不完整的房间表。
 	_apply_open_passage_edge_states(plan)
-	minimap.configure(_records, _open_edges)
 	_rebuild_floor_stage(floor_index)
 	if _floor_room_ids.has(next_floor_index):
 		_rebuild_floor_stage(next_floor_index)
@@ -8951,11 +9296,13 @@ func _instantiate_dynamic_room(record: Dictionary) -> void:
 	room.set_meta("arena_scene", str(record.get("arena_scene", "")))
 	var floor_index := int(record.get("floor_index", 0))
 	room.set_meta("block_id", _block_id_for_floor(floor_index))
+	if not _arrival_layout_nodes.is_empty() and floor_index == Block00MasterOfficeLayout3D.FLOOR_INDEX:
+		room.prepared_layout_nodes = _arrival_layout_nodes
 	_room_block_for_floor(floor_index).add_child(room)
 	room.name = str(record["id"])
 	_rooms.append(room)
 	_room_by_id[room.room_id] = room
-	room.player_entered.connect(_on_room_entered)
+	room.player_entered.connect(_on_room_trigger_entered)
 	room.prop_searched.connect(_on_prop_searched)
 	room.service_activated.connect(_on_service_activated)
 	room.light_toggled.connect(_on_room_light_toggled)
@@ -9839,6 +10186,8 @@ func _emit_gameplay_started() -> void:
 	_main_story_gameplay_started = true
 	_sync_main_story_processing()
 	gameplay_started.emit(str(_current_room_id))
+	if not is_expedition() and is_inside_tree():
+		_prefetch_arrival_facilities()
 
 
 ## 读取页交接完成并且 IrisTransition 已经打开后，由 ExpeditionLoadingScreen 调用。
@@ -10219,6 +10568,9 @@ func _refresh_physical_location_authority(force := false) -> void:
 		and _room_contains_player_on_floor(current_room, floor_index)
 	):
 		return
+	# 走出归属区域后即使仍显示原房间，也不能吞掉下次真正的进入。
+	if _tracked_entry_ref != null and (floor_changed or not _room_contains_player_on_floor(current_room, floor_index)):
+		_tracked_entry_ref = null
 	var containing_room := _find_containing_room_on_floor(floor_index)
 	var room_changed := (
 		containing_room != null
@@ -10229,7 +10581,10 @@ func _refresh_physical_location_authority(force := false) -> void:
 	_authoritative_floor_index = floor_index
 	if room_changed:
 		var previous_id := _current_room_id
+		var previous_entry := _last_room_entry_ref
 		_on_room_entered(containing_room)
+		if _last_room_entry_ref != previous_entry and _current_room_id == containing_room.room_id:
+			_tracked_entry_ref = _last_room_entry_ref
 		# 物理落层不能被只服务于门路由的到达锁拒绝。若角色已经真实落在
 		# 房间地面，至少同步位置权威和地图状态，后续房间逻辑仍走原链路。
 		if _current_room_id == previous_id:
@@ -11019,6 +11374,9 @@ func _build_settlement_return_checkpoint(include_insurance := false) -> Dictiona
 
 
 func build_runtime_save_snapshot() -> Dictionary:
+	# 异步装配中途外部请求存档时只提供上一次完整的边界，避免把半层记录写入存档。
+	if not _arrival_gate_checkpoint.is_empty():
+		return _arrival_gate_checkpoint.duplicate(true)
 	var snapshot := super()
 	if snapshot.is_empty():
 		return snapshot

@@ -37,6 +37,8 @@ const FADE_IN_TIME := Style.DAMAGE_FADE_IN
 ## 开始渐隐的时间占寿命比例。
 const FADE_OUT_START_RATIO := 0.62
 
+# 大量同帧命中时共享只读字形，字号、描边和动画仍由各 Label3D 持有。
+static var _damage_font: SystemFont
 var _label: Label3D
 var _rise_distance: float = BASE_RISE_DISTANCE
 var _drift: Vector3 = Vector3.ZERO
@@ -61,7 +63,9 @@ func _on_activate(_world_pos: Vector3, color: Color, _size: float, context: Dict
 		_label.pixel_size = Style.PIXEL_SIZE
 		_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		_label.no_depth_test = true
-		_label.font = Style.make_font()
+		if _damage_font == null:
+			_damage_font = Style.make_font()
+		_label.font = _damage_font
 		_label.outline_modulate = Style.OUTLINE_COLOR
 		_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

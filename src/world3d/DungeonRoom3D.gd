@@ -531,6 +531,8 @@ var _spawn_reach_evaluated := false
 ## 未落锁时（家具碰撞还没进树）同一帧只试一次 —— 否则 `_build_spawn_points()` 的
 ## 每个候选点都会触发一次 `_collect_spawn_blockers()`，白扫整棵子树 4800 遍。
 var _spawn_reach_probe_frame := -1
+var _fallback_navigation_mesh: NavigationMesh
+var _fallback_navigation_dimensions := Vector2.ZERO
 var _prepared_navigation_mesh: NavigationMesh
 var _prepared_navigation_polygons: Array
 var _navigation_blockers: Array[AABB] = []
@@ -1410,11 +1412,12 @@ func _apply_pending_detail_runtime_state() -> void:
 		if is_room_light_on() != wanted_light_on:
 			set_room_light_on(wanted_light_on)
 	var container_states := _detail_state.section("containers")
-	for value in get_tree().get_nodes_in_group("room_prop_3d"):
-		if value is RoomFurniture3D and _detail_root != null and _detail_root.is_ancestor_of(value):
-			var prop := value as RoomFurniture3D
-			if container_states.has(prop.prop_id):
-				prop.restore_searched_state(bool(container_states[prop.prop_id]))
+	if not container_states.is_empty() and _detail_root != null:
+		for value in get_tree().get_nodes_in_group("room_prop_3d"):
+			if value is RoomFurniture3D and _detail_root.is_ancestor_of(value):
+				var prop := value as RoomFurniture3D
+				if container_states.has(prop.prop_id):
+					prop.restore_searched_state(bool(container_states[prop.prop_id]))
 	_restore_treasure_chests()
 	_restore_interactive_clutter()
 	_restore_reactive_props()
@@ -1460,8 +1463,7 @@ func _restore_treasure_chests() -> void:
 	if states.is_empty():
 		return
 	# 运行期掉落的箱子不在 `chest_placements` 里 ⇒ 必须**先按账重造**，才谈得上「恢复成已开」。
-	_rebuild_runtime_chests(states)
-	for chest in get_treasure_chests():
+	for chest in _rebuild_runtime_chests(states):
 		var value: Variant = states.get(chest.chest_id, null)
 		if value == null:
 			continue
@@ -3777,7 +3779,7 @@ func _build_shell() -> void:
 				var facilities_path := Block00MasterOfficeLayout3D.facility_scene_path(authored_layout_room_id)
 				var facilities := load(facilities_path) as PackedScene
 				if facilities != null:
-					add_child(facilities.instantiate())
+					add_child(_take_layout_node(facilities))
 			return
 		_build_tower_module_shell(dimensions)
 		return
@@ -4840,6 +4842,43 @@ static func _load_shell_component_catalog() -> Dictionary:
 	return _shell_component_prefab_paths
 
 
+## 只查询同一套授权布局的预热候选。共墙归属及门位仍由建壳时的实际拓扑决定。
+func get_layout_component_warmup_paths(instances: Array, counts: Dictionary) -> Array[String]:
+	var catalog := _load_shell_component_catalog()
+	var paths: Array[String] = []
+	var ids := {}
+	for instance: Dictionary in instances:
+		var component_id := str(instance.get("component_id", ""))
+		match str(instance.get("slot_role", "")):
+			"floor_tile":
+				var position_m: Vector3 = instance.get("position", Vector3.ZERO)
+				var tile_id := _runtime_floor_tile_component_id(component_id, position_m)
+				ids[tile_id] = true
+				var tile_path := str(catalog.get(tile_id, ""))
+				if not tile_path.is_empty():
+					counts[tile_path] = int(counts.get(tile_path, 0)) + 1
+			"solid_wall", "door_wall":
+				ids[component_id] = true
+				var door_id := str(instance.get("door_wall_component_id", ""))
+				ids[DOOR_WALL_COMPONENT_ID if door_id.is_empty() else door_id] = true
+	for id in ids:
+		var path := str(catalog.get(id, ""))
+		if not path.is_empty() and not paths.has(path):
+			paths.append(path)
+	return paths
+
+
+# 宿主持有离树模板，房间仅在原本实例化的位置取用。未预热时保持原流程。
+var prepared_layout_nodes: Dictionary = {}
+
+
+func _take_layout_node(scene: PackedScene) -> Node:
+	var nodes: Array = prepared_layout_nodes.get(scene, [])
+	if not nodes.is_empty():
+		return nodes.pop_back() as Node
+	return scene.instantiate()
+
+
 static func _authored_component_prefab(component_id: String) -> PackedScene:
 	var prefab_path := str(_load_shell_component_catalog().get(component_id, ""))
 	if prefab_path.is_empty():
@@ -5011,7 +5050,7 @@ func _spawn_authored_layout_floor_tile(art_root: Node3D, instance: Dictionary) -
 			% [room_id, component_id, str(instance.get("name", ""))]
 		)
 		return false
-	var tile := prefab.instantiate() as Node3D
+	var tile := _take_layout_node(prefab) as Node3D
 	if tile == null:
 		push_error("DungeonRoom3D: 授权地砖实例化失败（%s）" % component_id)
 		return false
@@ -7165,7 +7204,12 @@ func find_chest_by_id(chest_id: String) -> TreasureChest3D:
 ## 运行期掉落的箱子在 detail 重建后**必须先重造出来**，再接下面那步「已开/拟态」状态。
 ## 只重建 `spawned == true` 且当前不在场的那些 —— 数据摆位的箱子由
 ## `_build_treasure_chests()` 负责，这里重复建会得到两只同名同 id 的箱子。
-func _rebuild_runtime_chests(states: Dictionary) -> void:
+func _rebuild_runtime_chests(states: Dictionary) -> Array[TreasureChest3D]:
+	# 只在本轮回灌持有索引，遍历包含 RuntimeDetail 和直接挂在房间上的箱子。
+	var chests := get_treasure_chests()
+	var active_ids := {}
+	for existing in chests:
+		active_ids[existing.chest_id] = true
 	for chest_id_value in states.keys():
 		var chest_id := str(chest_id_value)
 		var value: Variant = states[chest_id_value]
@@ -7174,7 +7218,7 @@ func _rebuild_runtime_chests(states: Dictionary) -> void:
 		var entry := value as Dictionary
 		if not bool(entry.get("spawned", false)):
 			continue
-		if find_chest_by_id(chest_id) != null:
+		if not chest_id.is_empty() and active_ids.has(chest_id):
 			continue
 		var config := (entry.get("config", {}) as Dictionary).duplicate(true)
 		if config.is_empty():
@@ -7187,9 +7231,13 @@ func _rebuild_runtime_chests(states: Dictionary) -> void:
 			offset = Vector2(
 				float((offset_value as Array)[0]), float((offset_value as Array)[1])
 			)
-		_instantiate_chest_node(
+		var restored := _instantiate_chest_node(
 			config, offset, float(entry.get("rotation_deg", 0.0)), "TreasureChest_%s" % chest_id
 		)
+		if is_instance_valid(restored) and not restored.is_queued_for_deletion():
+			active_ids[restored.chest_id] = true
+			chests.append(restored)
+	return chests
 
 
 ## 开成之后立刻记进房间账。与 `_on_interactive_clutter_broken()` 完全同构：
@@ -7357,6 +7405,7 @@ func _refresh_furnishing_navigation() -> void:
 		)
 		if not polygons.is_empty():
 			set_meta("furnishing_navigation_polygons", polygons)
+			_prepare_rebuilt_grid_mesh(dimensions, polygons)
 		_navigation_dimensions = dimensions
 		_navigation_blockers.assign(_spawn_blockers)
 		_navigation_ports = connection_ports.duplicate(true)
@@ -7708,11 +7757,57 @@ func _restore_interactive_clutter() -> void:
 
 
 ## Only build the reusable mesh here. The active room owns the navigation region.
+# 只对规则导航格使用索引。
+# 沿用旧顶点首次出现的顺序。
+# 非规则输入由通用构建路径处理。
+func _prepare_rebuilt_grid_mesh(dimensions: Vector2, polygons: Array) -> void:
+	const STEP := preload("res://src/world3d/RoomFurnishingNavigation.gd").STEP
+	if STEP != 0.5 or dimensions != dimensions.floor() or polygons.is_empty():
+		return
+	if dimensions.x < 2 or dimensions.y < 2 or dimensions.x > 256 or dimensions.y > 256:
+		return
+	if _prepared_navigation_mesh != null and _prepared_navigation_polygons == polygons:
+		_prepared_navigation_polygons = polygons
+		return
+	var origin := -dimensions * 0.5 + Vector2.ONE * STEP
+	var stride := int(dimensions.y / STEP) - 1
+	var indices := PackedInt32Array()
+	if indices.resize((int(dimensions.x / STEP) - 1) * stride) != OK:
+		return
+	indices.fill(-1)
+	var offsets := PackedInt32Array([0, stride, stride + 1, 1])
+	var mesh := NavigationMesh.new()
+	var vertices := PackedVector3Array()
+	var face := PackedInt32Array([0, 0, 0, 0])
+	for cell: Array in polygons:
+		var first: Array = cell[0]
+		var start := int((float(first[0]) - origin.x) / STEP) * stride + int((float(first[2]) - origin.y) / STEP)
+		for corner in 4:
+			var key := start + offsets[corner]
+			var index := indices[key]
+			if index < 0:
+				index = vertices.size()
+				indices[key] = index
+				var point: Array = cell[corner]
+				vertices.append(Vector3(float(point[0]), float(point[1]), float(point[2])))
+			face[corner] = index
+		mesh.add_polygon(face)
+	mesh.vertices = vertices
+	_prepared_navigation_mesh = mesh
+	_prepared_navigation_polygons = polygons
+
+
 func prepare_authored_navigation_mesh() -> NavigationMesh:
 	var authored_polygons := get_meta("furnishing_navigation_polygons", get_meta("walkable_navigation_polygons", [])) as Array
 	if not authored_polygons.is_empty() or has_meta("furnishing_navigation_polygons"):
-		if _prepared_navigation_mesh != null and is_same(_prepared_navigation_polygons, authored_polygons):
-			return _prepared_navigation_mesh
+		if _prepared_navigation_mesh != null:
+			if is_same(_prepared_navigation_polygons, authored_polygons):
+				return _prepared_navigation_mesh
+			# 折返时阻挡物可换实例，生成的顶点、面和顺序完全一致才复用网格。
+			# 新 RuntimeDetail 仍照常创建自己的 NavigationRegion3D。
+			if _prepared_navigation_polygons == authored_polygons:
+				_prepared_navigation_polygons = authored_polygons
+				return _prepared_navigation_mesh
 		var authored_mesh := NavigationMesh.new()
 		var vertices := PackedVector3Array()
 		# 相邻多边形共享顶点索引（毫米量化去重）。
@@ -7750,6 +7845,9 @@ func _build_runtime_navigation_surface(dimensions: Vector2) -> void:
 		return
 	var region := _detail_root.get_node_or_null("RuntimeNavigationRegion3D") as NavigationRegion3D
 	var navigation_mesh := prepare_authored_navigation_mesh()
+	# 只复用本房同尺寸的矩形资源。区域节点必须随本次 RuntimeDetail 进出导航图。
+	if navigation_mesh == null and dimensions == _fallback_navigation_dimensions:
+		navigation_mesh = _fallback_navigation_mesh
 	if navigation_mesh == null:
 		# 每个已建细节房只保留一块轻量导航面；正式门/跨房授权仍由房间系统拥有。
 		# 家具的短距避障交给 Enemy3D 射线兜底，避免运行时烘焙造成主线程尖峰。
@@ -7764,6 +7862,8 @@ func _build_runtime_navigation_surface(dimensions: Vector2) -> void:
 			Vector3(-half_x, 0.08, half_z),
 		])
 		navigation_mesh.add_polygon(PackedInt32Array([0, 1, 2, 3]))
+		_fallback_navigation_mesh = navigation_mesh
+		_fallback_navigation_dimensions = dimensions
 	if region == null:
 		region = NavigationRegion3D.new()
 		region.name = "RuntimeNavigationRegion3D"
@@ -8694,24 +8794,36 @@ func _collect_spawn_blockers() -> void:
 		if root.get_parent() != null:
 			root = root.get_parent()
 	var world_to_room := global_transform.affine_inverse()
+	# 预先取得房间边界，普通碰撞体遵循严格相交。
+	# 直接使用局部 X/Z 端点，避免临时矩形。
+	var room_min := room_bounds.position
+	var room_max := room_bounds.end
 	for value in preload("res://src/world3d/RuntimeCollisionIndex.gd").get_sources(root):
 		if not is_instance_valid(value):
 			continue
 		var collision := value as CollisionShape3D
+		if collision.disabled:
+			continue
 		var body := collision.get_parent() as StaticBody3D
-		if body == null or (body.collision_layer & 1) == 0 or collision.disabled or collision.shape == null:
+		if body == null or (body.collision_layer & 1) == 0:
+			continue
+		var shape := collision.shape
+		if shape == null:
 			continue
 		var relative := world_to_room * collision.global_transform
-		if collision.shape is ConcavePolygonShape3D:
+		if shape is ConcavePolygonShape3D:
 			# 三角网格是空心表面；跨高度的整体包围盒绝不能代表身体占用。
-			var surface: Node = collision.get_parent()
-			while surface != null and surface != self and not surface.has_meta("contiguous_top_surface"):
-				surface = surface.get_parent()
-			var room_surface := surface != null and is_ancestor_of(surface) and bool(surface.get_meta("contiguous_top_surface", false))
+			# 跨房碰撞同样参与下方阻挡判定，只有本房子树可能提供本房的承重面。
+			var room_surface := false
+			if is_ancestor_of(body):
+				var surface: Node = body
+				while surface != self and not surface.has_meta("contiguous_top_surface"):
+					surface = surface.get_parent()
+				room_surface = surface != self and bool(surface.get_meta("contiguous_top_surface", false))
 			# Reject distant concave geometry BEFORE expanding all triangles. Own support
 			# surfaces retain the exact legacy path, even outside the room rectangle.
 			if not room_surface:
-				var whole := relative * _spawn_concave_local_bounds(collision.shape)
+				var whole := relative * _spawn_concave_local_bounds(shape)
 				var whole_xz := Rect2(Vector2(whole.position.x, whole.position.z), Vector2(whole.size.x, whole.size.z))
 				# Never cull by Y: a large negative minimum can cancel a thin
 				# positive top in float32 AABB.end. Only use a conservative XZ
@@ -8719,7 +8831,7 @@ func _collect_spawn_blockers() -> void:
 				var guard := 0.01 + (whole.position.abs().length() + whole.size.length() + relative.origin.abs().length()) * 0.00001
 				if not room_bounds.grow(guard).intersects(whole_xz.grow(guard), true):
 					continue
-			var faces: PackedVector3Array = _spawn_concave_local_data(collision.shape).faces
+			var faces: PackedVector3Array = _spawn_concave_local_data(shape).faces
 			for index in range(0, faces.size(), 3):
 				var a := relative * faces[index]
 				var b := relative * faces[index + 1]
@@ -8729,16 +8841,26 @@ func _collect_spawn_blockers() -> void:
 					continue
 				var triangle_bounds := AABB(a, Vector3.ZERO).expand(b).expand(c)
 				# 保留真正竖面/顶盖；每面独立包围，不把平台到高台的空隙填实。
-				var footprint := Rect2(Vector2(triangle_bounds.position.x, triangle_bounds.position.z),
-					Vector2(triangle_bounds.size.x, triangle_bounds.size.z))
-				if triangle_bounds.end.y > SPAWN_GROUND_TOP_MAX_M and room_bounds.intersects(footprint, true):
+				# 三角面保留边缘接触。
+				var triangle_end := triangle_bounds.end
+				if (triangle_end.y > SPAWN_GROUND_TOP_MAX_M and triangle_end.x >= room_min.x
+					and triangle_end.z >= room_min.y and triangle_bounds.position.x <= room_max.x
+					and triangle_bounds.position.z <= room_max.y):
 					_spawn_blockers.append(triangle_bounds)
 			continue
 		# BoxShape 的局部包围盒由 size 精确决定，正常游戏无需向渲染器取调试网格。
-		var box := collision.shape as BoxShape3D
-		var local_bounds := AABB(-0.5 * box.size, box.size) if box != null else collision.shape.get_debug_mesh().get_aabb()
+		var box := shape as BoxShape3D
+		var local_bounds: AABB
+		if box != null:
+			var size := box.size
+			local_bounds = AABB(-0.5 * size, size)
+		else:
+			local_bounds = shape.get_debug_mesh().get_aabb()
 		var bounds := relative * local_bounds
-		if bounds.end.y <= SPAWN_GROUND_TOP_MAX_M or not room_bounds.intersects(Rect2(Vector2(bounds.position.x, bounds.position.z), Vector2(bounds.size.x, bounds.size.z))):
+		var bounds_end := bounds.end
+		if (bounds_end.y <= SPAWN_GROUND_TOP_MAX_M or bounds_end.x <= room_min.x
+			or bounds_end.z <= room_min.y or bounds.position.x >= room_max.x
+			or bounds.position.z >= room_max.y):
 			continue
 		_spawn_blockers.append(bounds)
 	if require_entry_reachable_spawn:
@@ -8848,12 +8970,13 @@ func resolve_enemy_spawn_position(requested_world: Vector3, geometry_prepared :=
 	var nearest_distance := INF
 	for candidate in _spawn_candidates:
 		var point := Vector3(candidate.x, requested.y, candidate.z) if not _spawn_support_triangles.is_empty() else candidate
+		var distance := Vector2(point.x - requested.x, point.z - requested.z).length_squared()
+		if distance >= nearest_distance:
+			continue
 		if not _spawn_floor_contains(point, _spawn_clearance()) or not _spawn_obstacle_free(point):
 			continue
-		var distance := Vector2(point.x - requested.x, point.z - requested.z).length_squared()
-		if distance < nearest_distance:
-			nearest_distance = distance
-			nearest = to_global(Vector3(point.x, requested.y, point.z))
+		nearest_distance = distance
+		nearest = to_global(Vector3(point.x, requested.y, point.z))
 	return nearest
 
 
@@ -9627,9 +9750,22 @@ func _material(color: Color, metallic: float, roughness: float) -> StandardMater
 
 
 func _set_collision_enabled(root: Node, enabled: bool, preserve_support := false) -> void:
-	for collision: CollisionShape3D in root.find_children("*", "CollisionShape3D", true, false):
-		var is_support := collision.get_parent() != null and collision.get_parent().name == "FloorBody"
-		collision.set_deferred("disabled", false if preserve_support and is_support else not enabled)
+	var shapes := root.find_children("*", "CollisionShape3D", true, false)
+	if enabled:
+		# 固定本次目标与顺序，在原延迟写入点统一处理，后续门状态仍可覆盖。
+		if not shapes.is_empty():
+			_enable_stream_shapes.call_deferred(shapes)
+		return
+	for collision: CollisionShape3D in shapes:
+		var body := collision.get_parent()
+		collision.set_deferred("disabled", not preserve_support or body == null or body.name != "FloorBody")
+
+
+func _enable_stream_shapes(shapes: Array) -> void:
+	# 到执行时才看 disabled，避免跳过排在前面的延迟禁用。
+	for shape in shapes:
+		if is_instance_valid(shape) and (shape as CollisionShape3D).disabled:
+			(shape as CollisionShape3D).disabled = false
 
 
 func _keep_structural_physics_active(root: Node) -> void:

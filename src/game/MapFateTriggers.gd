@@ -99,7 +99,8 @@ func _bind_runtime(runtime: Node) -> void:
 	if not _run_runtime.room_entered.is_connected(_on_room_entered):
 		_run_runtime.room_entered.connect(_on_room_entered)
 	_connected = true
-	print("[MapFateTriggers] 已连接到祖先 3D 局内运行时")
+	if OS.is_stdout_verbose():
+		print("[MapFateTriggers] 已连接到祖先 3D 局内运行时")
 
 func _unbind_runtime() -> void:
 	if is_instance_valid(_run_runtime):

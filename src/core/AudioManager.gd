@@ -54,6 +54,9 @@ const SFX: Dictionary = {
 
 # 缓存已加载的 AudioStream，避免自动武器连续射击时重复加载资源。
 var _stream_cache: Dictionary = {}
+# 击杀与清场只按实际选中的路径发起一次读取。播放顺序独立于后台完成顺序。
+var _death_loads: Dictionary = {}
+var _pending_deaths: Array[Dictionary] = []
 var _reported_missing_assets: Dictionary = {}
 var _feedback_request_counts: Dictionary = {}
 var _last_feedback_request: Dictionary = {}
@@ -119,6 +122,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if not _death_loads.is_empty():
+		_collect_death_sounds()
 	if _world_reverb == null:
 		return
 	_world_reverb.wet = move_toward(_world_reverb.wet, _world_wet_target, delta * 0.6)
@@ -173,11 +178,11 @@ func get_sound_set(sfx_name: String) -> Dictionary:
 	return (_catalog.get("sound_sets", {}) as Dictionary).get(sfx_name, {}) as Dictionary
 
 
-## 读条中准备前几道门和前三次命中实际轮播的声音。只填正式播放缓存，
+## 读条中准备开门、命中、界面确认和命运卡的轮播音效。只填正式播放缓存，
 ## 不移动变体游标、不产生声部；不可用的资源仍由实际播放路径报告。
 func warm_expedition_event_sounds() -> int:
 	var ready_count := 0
-	for sound_set in ["door_open", "enemy_hit"]:
+	for sound_set in ["door_open", "enemy_hit", "ui_click", "fate_card"]:
 		for path_value in get_sound_set(sound_set).get("paths", []):
 			var path := str(path_value)
 			if not _stream_cache.has(path):
@@ -188,6 +193,8 @@ func warm_expedition_event_sounds() -> int:
 					await get_tree().process_frame
 					status = ResourceLoader.load_threaded_get_status(path)
 				if status != ResourceLoader.THREAD_LOAD_LOADED:
+					if status == ResourceLoader.THREAD_LOAD_FAILED:
+						ResourceLoader.load_threaded_get(path)
 					continue
 				var stream := ResourceLoader.load_threaded_get(path) as AudioStream
 				if stream == null:
@@ -207,6 +214,9 @@ func _next_path(sfx_name: String) -> String:
 	return str(paths[cursor % paths.size()])
 
 func play_sfx(sfx_name: String, volume_db: float = 0.0, pitch_scale: float = 1.0) -> void:
+	if sfx_name == "wave_clear":
+		_play_death_feedback(sfx_name, volume_db, pitch_scale)
+		return
 	_play_sound_set(sfx_name, volume_db, pitch_scale)
 
 
@@ -230,6 +240,25 @@ func emit_event(event_id: String, context: Dictionary = {}) -> Node:
 
 
 func _play_sound_set(sfx_name: String, volume_db: float, pitch_scale: float, context: Dictionary = {}) -> Node:
+	var path := _request_sound_path(sfx_name, volume_db, pitch_scale, context)
+	if path.is_empty():
+		return null
+	# 已缓存的音效不再查询磁盘。
+	var stream := _stream_cache.get(path) as AudioStream
+	if stream == null and not FileAccess.file_exists(path):
+		_report_missing_asset(sfx_name, path)
+		return null
+	# Headless validates routing without allocating playback nodes.
+	if DisplayServer.get_name() == "headless":
+		return null
+	if stream == null:
+		stream = load(path) as AudioStream
+		if stream != null:
+			_stream_cache[path] = stream
+	return _play_stream(sfx_name, path, stream, volume_db, pitch_scale, context)
+
+
+func _request_sound_path(sfx_name: String, volume_db: float, pitch_scale: float, context: Dictionary) -> String:
 	_feedback_request_counts[sfx_name] = int(_feedback_request_counts.get(sfx_name, 0)) + 1
 	var path := _next_path(sfx_name)
 	_last_feedback_request = {
@@ -241,18 +270,10 @@ func _play_sound_set(sfx_name: String, volume_db: float, pitch_scale: float, con
 	}
 	if path.is_empty():
 		_report_missing_asset(sfx_name, "未登记事件")
-		return null
-	if not FileAccess.file_exists(path):
-		_report_missing_asset(sfx_name, path)
-		return null
-	# Headless validates routing without allocating playback nodes.
-	if DisplayServer.get_name() == "headless":
-		return null
-	var stream: AudioStream = _stream_cache.get(path) as AudioStream
-	if stream == null:
-		stream = load(path) as AudioStream
-		if stream != null:
-			_stream_cache[path] = stream
+	return path
+
+
+func _play_stream(sfx_name: String, path: String, stream: AudioStream, volume_db: float, pitch_scale: float, context: Dictionary) -> Node:
 	if stream:
 		var sound_set := get_sound_set(sfx_name)
 		var source := context.get("source_node") as Node3D
@@ -268,6 +289,20 @@ func _play_sound_set(sfx_name: String, volume_db: float, pitch_scale: float, con
 					return voice
 				matching.append(voice)
 		if matching.size() >= int(sound_set.get("max_voices", 4)):
+			# 连续同帧相同死亡声已经占满所有声部，避免销毁重建同一组播放器。
+			# 路径选择、请求统计仍逐次发生。变体、增益、所有者变化均按原规则替换。
+			if sfx_name == "enemy_die" and context.is_empty() and not looping:
+				var identical := true
+				for voice in matching:
+					if not (voice is AudioStreamPlayer and voice.get_parent() == get_tree().current_scene
+							and voice.stream == stream and voice.playing
+							and voice.get_meta("death_frame", -1) == Engine.get_process_frames()
+							and is_equal_approx(voice.volume_db, volume_db + linear_to_db(maxf(sfx_volume, 0.0001)))
+							and is_equal_approx(voice.pitch_scale, pitch_scale)):
+						identical = false
+						break
+				if identical:
+					return matching.back()
 			stop_voice(matching[0])
 		if _voices.size() >= MAX_TOTAL_VOICES:
 			var victim: Node = null
@@ -305,6 +340,8 @@ func _play_sound_set(sfx_name: String, volume_db: float, pitch_scale: float, con
 			(player as AudioStreamPlayer3D).global_position = context.get("source_position", source.global_position if is_instance_valid(source) else Vector3.ZERO)
 			(player as AudioStreamPlayer3D).max_distance = float(context.get("max_distance", 30.0))
 			(player as AudioStreamPlayer3D).unit_size = float(context.get("unit_size", 1.0))
+		if sfx_name == "enemy_die":
+			player.set_meta("death_frame", Engine.get_process_frames())
 		_voices.append(player)
 		player.play()
 		player.finished.connect(player.queue_free)
@@ -322,6 +359,7 @@ func stop_voice(player: Node) -> void:
 
 
 func stop_all_sfx() -> void:
+	_pending_deaths.clear()
 	for voice in _voices.duplicate():
 		if is_instance_valid(voice):
 			stop_voice(voice)
@@ -446,7 +484,68 @@ func play_reload_sfx(gun_id: String) -> void:
 
 ## 怪物死亡音效
 func play_enemy_die_sfx() -> void:
-	play_sfx("enemy_die")
+	_play_death_feedback("enemy_die", 0.0, 1.0)
+
+
+func _play_death_feedback(sfx_name: String, volume_db: float, pitch_scale: float) -> void:
+	# 无播放节点返回值的反馈可以等待后台读取。其它同步接口仍立即返回声部。
+	if DisplayServer.get_name() == "headless":
+		_play_sound_set(sfx_name, volume_db, pitch_scale)
+		return
+	var path := _request_sound_path(sfx_name, volume_db, pitch_scale, {})
+	if path.is_empty():
+		return
+	if _stream_cache.has(path) and _pending_deaths.is_empty():
+		_play_stream(sfx_name, path, _stream_cache[path], volume_db, pitch_scale, {})
+		return
+	if not _stream_cache.has(path) and not _death_loads.has(path):
+		if ResourceLoader.load_threaded_request(path, "AudioStream") != OK:
+			_report_missing_asset(sfx_name, path)
+			return
+		_death_loads[path] = sfx_name
+	var scene := get_tree().current_scene
+	_pending_deaths.append({
+		"path": path, "scene_id": scene.get_instance_id() if scene != null else 0,
+		"event": sfx_name, "volume_db": volume_db, "pitch_scale": pitch_scale,
+	})
+
+
+func _collect_death_sounds() -> void:
+	for path: String in _death_loads.keys():
+		var status := ResourceLoader.load_threaded_get_status(path)
+		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			continue
+		var sfx_name: String = _death_loads[path]
+		_death_loads.erase(path)
+		var stream: AudioStream
+		if status != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+			stream = ResourceLoader.load_threaded_get(path) as AudioStream
+		if stream != null:
+			_stream_cache[path] = stream
+		else:
+			_report_missing_asset(sfx_name, path)
+	# 只提交连续就绪的前缀，已缓存的变体也不能越过更早的请求。
+	while not _pending_deaths.is_empty():
+		var request: Dictionary = _pending_deaths.front()
+		var path: String = request.path
+		if _death_loads.has(path):
+			break
+		_pending_deaths.pop_front()
+		var scene := get_tree().current_scene
+		if request.scene_id != (scene.get_instance_id() if scene != null else 0):
+			continue
+		if scene != null and scene.is_queued_for_deletion():
+			continue
+		if _stream_cache.has(path):
+			_play_stream(request.event, path, _stream_cache[path], request.volume_db, request.pitch_scale, {})
+
+
+func _exit_tree() -> void:
+	# 游戏退出时不会再轮询。收取尚未完成的请求，不再创建播放节点。
+	_pending_deaths.clear()
+	for path: String in _death_loads:
+		ResourceLoader.load_threaded_get(path)
+	_death_loads.clear()
 
 ## 怪物受伤音效（非暴击）
 func play_enemy_hit_sfx() -> void:

@@ -26,7 +26,15 @@ const DROPLET_EMITTER := ^"Source/Droplets/Particle_1"
 @export_range(0.0, 3.0, 0.05) var pool_recession_sec := 0.0
 
 @onready var _burst: Node3D = $LibraryBurst
+var _burst_draw_pending := false
+var _burst_layers: Array = []
 @onready var _pool: Node3D = $LibraryPool
+# The imported pool has one local emitter, a fixed seed and no contacts. Only
+# the particle sample is reused. Each instance keeps its own draw and tail.
+static var _pool_sample_frame := -1
+static var _pool_samples: Dictionary = {}
+@onready var _pool_emitter: Node3D = $LibraryPool/Source/Particle_1
+var _pool_borrowed_steps: Array[float] = []
 var _pool_started := false
 var _pool_source_time := 0.0
 var _pool_rest_position := Vector3.ZERO
@@ -88,6 +96,7 @@ func _on_activate(world_pos: Vector3, _color: Color, size: float, context: Dicti
 	_reset_pool_tail()
 	_pool_started = false
 	_pool_source_time = 0.0
+	_pool_borrowed_steps.clear()
 	_burst.hide()
 	_pool.hide()
 	if _prewarm:
@@ -100,26 +109,83 @@ func _on_activate(world_pos: Vector3, _color: Color, size: float, context: Dicti
 	_pool.global_position = _pool_rest_position
 	_burst.show()
 	_burst.call("play_exact", SEED)
+	# FX01-19 的两层互不触发。多物理步只提交最后一次绘制，
+	# 每一步的粒子推进、重力与真实世界碰撞仍由原发射器完成。
+	var layers: Array = _burst.get("_emitters")
+	if layers.size() == 2 and _burst.get("components").is_empty() and _burst.get("_routes").is_empty():
+		_burst_layers = layers
+		_burst.set_physics_process(false)
+		set_physics_process(true)
+
+
+func _physics_process(delta: float) -> void:
+	if _burst_layers.is_empty() or not _burst.get("_running"):
+		set_physics_process(false)
+		return
+	var remaining := delta
+	while remaining > 0.0000001:
+		var step := minf(remaining, 1.0 / 60.0)
+		_burst.set("_elapsed", float(_burst.get("_elapsed")) + step)
+		for layer: Node3D in _burst_layers:
+			layer.call("advance", step)
+		_burst_draw_pending = true
+		if not _burst.call("_has_work"):
+			_burst.set("_running", false)
+			set_physics_process(false)
+			break
+		remaining -= step
+
 
 func _on_tick(elapsed: float, _total: float) -> void:
+	if _burst_draw_pending:
+		_burst.call("_sync_emitters")
+		_burst_draw_pending = false
 	if _prewarm or elapsed < POOL_DELAY_SEC:
 		return
-	if not _pool_started:
-		_pool_started = true
-		_pool.show()
-		_pool.call("play_exact", SEED + 1)
-		_pool.set_physics_process(false)
-		_pool.call("advance_exact", 1.0 / 60.0)
-		_pool_source_time = 1.0 / 60.0
-		# Keep all six original particles and their curves. Suppress a second cycle only.
-		_pool.call("stop_exact", false)
 	var source_end := POOL_HOLD_SOURCE_SEC if pool_recession_sec > 0.0 else POOL_SOURCE_SEC
-	var goal := minf(source_end, (elapsed - POOL_DELAY_SEC) * POOL_CLOCK)
+	var goal := maxf(1.0 / 60.0, minf(source_end, (elapsed - POOL_DELAY_SEC) * POOL_CLOCK))
 	if goal > _pool_source_time:
-		_pool.call("advance_exact", goal - _pool_source_time)
-		_pool_source_time = goal
+		_draw_pool_sample(goal)
 	if pool_recession_sec > 0.0 and elapsed >= POOL_RECESSION_START_SEC:
 		_recede_pool(clampf((elapsed - POOL_RECESSION_START_SEC) / pool_recession_sec, 0.0, 1.0))
+
+func _draw_pool_sample(goal: float) -> void:
+	if not _pool_started:
+		_pool.show()
+		_pool_started = true
+	var frame := Engine.get_process_frames()
+	if frame != _pool_sample_frame:
+		_pool_samples.clear()
+		_pool_sample_frame = frame
+	var saved := _pool_samples.get(goal) as WeakRef
+	var provider := saved.get_ref() as VfxZombieGooDeath3D if saved != null else null
+	var can_borrow := _pool_source_time == 0.0 or not _pool_borrowed_steps.is_empty()
+	if can_borrow and provider != null and provider != self and provider._pool_started and provider._pool_source_time == goal:
+		# The library drawer reads local particles and applies this emitter's
+		# transform, textures, lighting and atlas frames. Never share materials.
+		var local: Array = _pool_emitter.get("_live")
+		var sample: Array = provider._pool_emitter.get("_live")
+		local.assign(sample)
+		_pool_emitter.call("sync_draw")
+		_pool_borrowed_steps.append(goal)
+	else:
+		if _pool_source_time == 0.0 or not _pool_borrowed_steps.is_empty():
+			_pool.call("play_exact", SEED + 1)
+			_pool.set_physics_process(false)
+			_pool.call("advance_exact", 1.0 / 60.0)
+			_pool.call("stop_exact", false)
+			_pool_source_time = 1.0 / 60.0
+			# An earlier retirement or a paused peer must not strand this pool.
+			for previous_goal in _pool_borrowed_steps:
+				if previous_goal > _pool_source_time:
+					_pool.call("advance_exact", previous_goal - _pool_source_time)
+					_pool_source_time = previous_goal
+			_pool_borrowed_steps.clear()
+		if goal > _pool_source_time:
+			_pool.call("advance_exact", goal - _pool_source_time)
+		_pool_samples[goal] = weakref(self)
+	_pool_source_time = goal
+
 
 func _recede_pool(progress: float) -> void:
 	# Freeze the six original draws and scale each basis without moving its own pivot.
@@ -173,8 +239,12 @@ func _reset_pool_tail() -> void:
 	_pool_tail_started = false
 
 func _on_lifetime_expired() -> void:
+	set_physics_process(false)
+	_burst_draw_pending = false
+	_burst_layers = []
 	_reset_pool_tail()
 	LibraryVfxAdapter3D.stop_visual(_burst)
 	LibraryVfxAdapter3D.stop_visual(_pool)
 	_pool_started = false
 	_pool_source_time = 0.0
+	_pool_borrowed_steps.clear()

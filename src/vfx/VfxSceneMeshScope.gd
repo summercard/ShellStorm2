@@ -27,7 +27,7 @@ static func collect(host: Node, roots: Array[NodePath], exclusions: Array[NodePa
 	return meshes
 
 
-static func collect_box(host: Node3D, roots: Array[NodePath], exclusions: Array[NodePath], categories: int) -> Dictionary[int, MeshInstance3D]:
+static func collect_box(host: Node3D, roots: Array[NodePath], exclusions: Array[NodePath], categories: int, nearby: Variant = null) -> Dictionary[int, MeshInstance3D]:
 	var meshes: Dictionary[int, MeshInstance3D] = {}
 	if categories == 0:
 		return meshes
@@ -38,7 +38,11 @@ static func collect_box(host: Node3D, roots: Array[NodePath], exclusions: Array[
 	else:
 		_collect_meshes(host.get_parent(), meshes, categories, _actor_ancestor(host.get_parent()))
 		# Runtime actors can live next to the room layout, or under a central spawn root.
-		if categories & ACTORS:
+		if (categories & ACTORS) != 0 and nearby is Dictionary:
+			for actor in nearby.values():
+				if is_instance_valid(actor):
+					_collect_meshes(actor, meshes, ACTORS, true)
+		elif categories & ACTORS:
 			var world := host.get_viewport().find_world_3d()
 			var edited := host.get_tree().edited_scene_root if Engine.is_editor_hint() else null
 			for group in ACTOR_GROUPS:

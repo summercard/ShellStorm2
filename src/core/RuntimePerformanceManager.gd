@@ -11,6 +11,13 @@ const VALID_PROFILES := [PROFILE_HIGH, PROFILE_BALANCED, PROFILE_LOW]
 const FOREGROUND_MAX_FPS := 60
 const BACKGROUND_MAX_FPS := 15
 
+## 即将使用的一小批贴图。仅暂存当前消费者的资源，正式显示仍沿用 Godot 资源缓存。
+const PREVIEW_TEXTURE_LIMIT := 4
+var _preview_owner_id := 0
+var _preview_pending: Array[String] = []
+var _preview_inflight := ""
+var _preview_hold: Dictionary = {}
+
 var quality_profile := PROFILE_HIGH
 var focused := true
 var application_paused := false
@@ -21,12 +28,23 @@ var _verification_frame_budget_override := 0
 
 
 func _ready() -> void:
+	# 与首场景读取并行；首个角色绑定负责接收结果。
+	CharacterMotionLibrary3D.start_warmup()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	quality_profile = str(ProjectSettings.get_setting("performance/quality_profile", PROFILE_HIGH))
 	if quality_profile not in VALID_PROFILES:
 		quality_profile = PROFILE_HIGH
 	set_process(true)
 	_apply_frame_budget(true)
+
+
+func _exit_tree() -> void:
+	if not _preview_inflight.is_empty():
+		ResourceLoader.load_threaded_get(_preview_inflight)
+		_preview_inflight = ""
+	_preview_hold.clear()
+	# 未进入玩法就退出时也必须回收预读线程。
+	CharacterMotionLibrary3D.finish_warmup()
 
 
 func _notification(what: int) -> void:
@@ -43,11 +61,71 @@ func _notification(what: int) -> void:
 
 
 func _process(_delta: float) -> void:
+	if not _preview_inflight.is_empty() or not _preview_pending.is_empty():
+		_tick_texture_preview()
 	var next_scene_tree_paused := get_tree().paused
 	if scene_tree_paused == next_scene_tree_paused:
 		return
 	scene_tree_paused = next_scene_tree_paused
 	_apply_current_frame_budget()
+
+
+## 最近一次请求优先。相同路径可接续，不让取消后的结果滞留在全局缓存。
+func prepare_texture_preview(requester: Node, paths: PackedStringArray) -> void:
+	_preview_owner_id = requester.get_instance_id()
+	_preview_pending.clear()
+	var reused := {}
+	for path in paths:
+		if _preview_pending.size() + reused.size() >= PREVIEW_TEXTURE_LIMIT:
+			break
+		if path.is_empty() or _preview_pending.has(path) or reused.has(path):
+			continue
+		if _preview_hold.has(path):
+			reused[path] = _preview_hold[path]
+			continue
+		# 卡池已预热时，候选直接取得同一份贴图，不再逐件发起后台请求。
+		var cached := ResourceLoader.get_cached_ref(path) as Texture2D
+		if cached != null:
+			reused[path] = cached
+		else:
+			_preview_pending.append(path)
+	_preview_hold = reused
+
+
+func release_texture_preview(requester: Node) -> void:
+	if requester.get_instance_id() != _preview_owner_id:
+		return
+	_preview_owner_id = 0
+	_preview_pending.clear()
+	_preview_hold.clear()
+
+
+func _tick_texture_preview() -> void:
+	# 在途读取不能强行取消。无论归属是否变化，完成后只取一次。
+	if not _preview_inflight.is_empty():
+		var status := ResourceLoader.load_threaded_get_status(_preview_inflight)
+		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return
+		var path := _preview_inflight
+		_preview_inflight = ""
+		var texture := ResourceLoader.load_threaded_get(path) as Texture2D
+		if _preview_pending.has(path):
+			_preview_pending.erase(path)
+			if texture != null:
+				_preview_hold[path] = texture
+		return
+	# 每帧最多发起一次请求，未命中或失败时由正式显示路径兜底。
+	var path := _preview_pending.front() as String
+	# 排队期间可能已经由场景预热或实际展示加载。
+	var cached := ResourceLoader.get_cached_ref(path) as Texture2D
+	if cached != null:
+		_preview_hold[path] = cached
+		_preview_pending.pop_front()
+		return
+	if ResourceLoader.exists(path) and ResourceLoader.load_threaded_request(path, "Texture2D") == OK:
+		_preview_inflight = path
+	else:
+		_preview_pending.pop_front()
 
 
 func set_quality_profile(profile: String) -> bool:

@@ -30,6 +30,9 @@ func _ready() -> void:
 	await get_tree().physics_frame
 	enemy.force_refresh_illumination()
 	_verify_state(enemy, EnemyIllumination3D.STATE_DARKNESS, "single-sample sunlight seam", failures)
+	var seam_sample := enemy.get_state_snapshot().get("illumination", {}) as Dictionary
+	if int(seam_sample.get("last_sun_raycast_count", -1)) != 1:
+		failures.append("Occluded center must stop after one sunlight ray")
 	seam_blocker.queue_free()
 	await get_tree().physics_frame
 
@@ -64,6 +67,9 @@ func _ready() -> void:
 	_verify_state(enemy, EnemyIllumination3D.STATE_ARTIFICIAL_LIGHT, "room light under sun shadow", failures)
 	sun.light_energy = 0.0
 
+	_verify_restore_light_sample(failures)
+	_verify_spawn_discovery(omni, failures)
+	_verify_assembly_discovery(omni, failures)
 	var lamp_blocker := _make_blocker("LampBlocker", Vector3(0, 1.0, -1.5), Vector3(5.0, 4.0, 0.6))
 	await get_tree().physics_frame
 	enemy.force_refresh_illumination()
@@ -446,8 +452,149 @@ func _verify_thirty_enemy_budget(failures: Array[String]) -> void:
 	await get_tree().process_frame
 
 
-func _make_enemy(kind: String, world_position: Vector3) -> Enemy3D:
+func _verify_restore_light_sample(failures: Array[String]) -> void:
+	EnemyIllumination3D.begin_assembly_batch(get_tree())
+	var ordinary := ENEMY_SCENE.instantiate() as Enemy3D
+	ordinary.stage_configure_after_ready({}, true)
+	ordinary.position = Vector3(1, 0, 0)
+	add_child(ordinary)
+	_verify_state(ordinary, EnemyIllumination3D.STATE_ARTIFICIAL_LIGHT, "restore without a pending refresh", failures)
+	EnemyIllumination3D.notify_light_changed(get_tree())
+	var actor := ENEMY_SCENE.instantiate() as Enemy3D
+	actor.stage_configure_after_ready({}, true)
+	add_child(actor)
+	if actor.illumination_sensor.last_sample_world_position != Vector3.ZERO:
+		failures.append("Restore sampled a temporary position before the committed light refresh")
+	actor.global_position = Vector3(1, 0, 0)
+	actor.set_runtime_active(false, true, true)
+	EnemyIllumination3D.end_assembly_batch(get_tree())
+	_verify_state(actor, EnemyIllumination3D.STATE_ARTIFICIAL_LIGHT, "restored position at commit", failures)
+	if actor.is_runtime_ai_active() or not is_equal_approx(actor.illumination_sensor.last_sample_world_position.x, 1.0):
+		failures.append("Commit must sample the final position without activating a held enemy")
+	ordinary.free()
+	actor.free()
+
+
+func _verify_spawn_discovery(omni: OmniLight3D, failures: Array[String]) -> void:
+	var original := omni.position
+	var energy := omni.light_energy
+	var events := [0]
+	var watch := func(node: Node3D, _kind: String) -> void:
+		if node == omni:
+			events[0] += 1
+	GameplaySpatialRegistry3D.node_registered.connect(watch)
+	var batch := {"registered": {}}
+	var near := _make_enemy("melee_chaser", Vector3(1, 0, 0), batch)
+	var far := _make_enemy("melee_chaser", Vector3(25, 0, 0), batch)
+	_verify_state(near, EnemyIllumination3D.STATE_ARTIFICIAL_LIGHT, "batch near", failures)
+	_verify_state(far, EnemyIllumination3D.STATE_DARKNESS, "batch far", failures)
+	if events[0] != 1 or not near._spawn_lights.is_empty() or not far._spawn_lights.is_empty():
+		failures.append("Initial registration must be shared only during synchronous spawn")
+	omni.position.x = 25.0
+	var moved := _make_enemy("melee_chaser", Vector3(25, 0, 0), batch)
+	_verify_state(moved, EnemyIllumination3D.STATE_ARTIFICIAL_LIGHT, "batch lamp moved", failures)
+	GameplaySpatialRegistry3D.unregister_node(omni)
+	var restored := _make_enemy("melee_chaser", Vector3(25, 0, 0), batch)
+	if events[0] != 3 or not GameplaySpatialRegistry3D.has_registration(omni):
+		failures.append("Batch did not re-register a moved or removed light")
+	omni.light_energy = 0.0
+	EnemyIllumination3D.notify_light_changed(get_tree())
+	_verify_state(restored, EnemyIllumination3D.STATE_DARKNESS, "switch during spawn", failures)
+	omni.position = original
+	omni.light_energy = energy
+	var before: int = events[0]
+	near.force_refresh_illumination()
+	_verify_state(near, EnemyIllumination3D.STATE_ARTIFICIAL_LIGHT, "public refresh after batch", failures)
+	if events[0] != before + 1:
+		failures.append("Public refresh reused expired batch registration")
+	GameplaySpatialRegistry3D.node_registered.disconnect(watch)
+	for actor in [near, far, moved, restored]:
+		actor.free()
+
+
+func _verify_assembly_discovery(omni: OmniLight3D, failures: Array[String]) -> void:
+	var original := omni.position
+	var events := [0]
+	var watch := func(node: Node3D, _kind: String) -> void:
+		if node == omni:
+			events[0] += 1
+	GameplaySpatialRegistry3D.node_registered.connect(watch)
+	EnemyIllumination3D.begin_assembly_batch(get_tree())
+	var first := _make_enemy("melee_chaser", Vector3(1, 0, 0))
+	var second := _make_enemy("melee_chaser", Vector3(25, 0, 0))
+	_verify_state(first, EnemyIllumination3D.STATE_ARTIFICIAL_LIGHT, "restored near lamp", failures)
+	_verify_state(second, EnemyIllumination3D.STATE_DARKNESS, "restored far from lamp", failures)
+	if events[0] != 1:
+		failures.append("restoring two enemies must register the stationary lamp once")
+	omni.position.x = 25.0
+	var third := _make_enemy("melee_chaser", Vector3(24, 0, 0))
+	_verify_state(third, EnemyIllumination3D.STATE_ARTIFICIAL_LIGHT, "moved lamp during assembly", failures)
+	if events[0] != 2:
+		failures.append("moving a light must refresh its registration in the same batch")
+	omni.position = original
+	EnemyIllumination3D.notify_light_changed(get_tree())
+	EnemyIllumination3D.end_assembly_batch(get_tree())
+	_verify_state(third, EnemyIllumination3D.STATE_DARKNESS, "light change on batch commit", failures)
+	# 同一轮广播内，多只敌人状态切换只登记一次静止的灯。
+	events[0] = 0
+	omni.position.x = 25.0
+	EnemyIllumination3D.refresh_light_receivers(get_tree())
+	_verify_state(first, EnemyIllumination3D.STATE_DARKNESS, "broadcast far from lamp", failures)
+	_verify_state(second, EnemyIllumination3D.STATE_ARTIFICIAL_LIGHT, "broadcast near lamp", failures)
+	if events[0] != 1:
+		failures.append("state changes in a broadcast must not register the same static lamp twice")
+	# 第一只的回调移动灯，后续敌人必须读新位置。
+	events[0] = 0
+	omni.position = original
+	var move_lamp := func(_before: String, _after: String, _detail: Dictionary) -> void:
+		omni.position.x = 25.0
+	first.illumination_sensor.illumination_state_changed.connect(move_lamp, CONNECT_ONE_SHOT)
+	EnemyIllumination3D.refresh_light_receivers(get_tree())
+	_verify_state(second, EnemyIllumination3D.STATE_ARTIFICIAL_LIGHT, "lamp moved during broadcast", failures)
+	if events[0] != 2:
+		failures.append("a lamp moved by a state callback must register at its new position")
+	GameplaySpatialRegistry3D.node_registered.disconnect(watch)
+	omni.position = original
+	EnemyIllumination3D.refresh_light_receivers(get_tree())
+	_verify_overhead_transform(first, failures)
+	# 复现休眠注销与帧末真正离组之间的同帧受光广播。
+	MonsterAIManager.unregister_enemy(first)
+	first.queue_free()
+	omni.position.x = 25.0
+	EnemyIllumination3D.refresh_light_receivers(get_tree())
+	if GameplaySpatialRegistry3D.has_registration(first):
+		failures.append("Light broadcast re-registered a retiring enemy")
+	_verify_state(second, EnemyIllumination3D.STATE_ARTIFICIAL_LIGHT, "live peer during removal", failures)
+	omni.position = original
+	for actor in [second, third]:
+		actor.free()
+
+
+func _verify_overhead_transform(actor: Enemy3D, failures: Array[String]) -> void:
+	var marker := actor._overhead_health_root
+	if marker == null:
+		failures.append("Missing overhead marker root")
+		return
+	actor._position_overhead_health_bar()
+	var initial_height := (marker.global_position.y - actor.global_position.y - 0.58) / actor.scale.y
+	actor.global_position += Vector3(1, 2, 3)
+	actor.scale = Vector3(0.75, 1.5, 1.25)
+	marker.rotation.y = 1.0
+	marker.scale = Vector3.ONE * 2.0
+	actor._position_overhead_health_bar()
+	var expected := Transform3D(Basis.IDENTITY, actor.global_position + Vector3.UP * (initial_height * 1.5 + 0.58))
+	if not marker.global_transform.is_equal_approx(expected):
+		failures.append("Overhead marker lost world alignment or scaled height")
+	var profile := EnemyAvatar3D.get_footprint_profile(actor.enemy_kind)
+	profile["height"] = -1.0
+	if EnemyAvatar3D.get_footprint_height(actor.enemy_kind) < 0.0:
+		failures.append("Public footprint profile leaked mutable shared data")
+
+
+func _make_enemy(kind: String, world_position: Vector3, spawn_lights: Dictionary = {}) -> Enemy3D:
 	var enemy := ENEMY_SCENE.instantiate() as Enemy3D
+	if not spawn_lights.is_empty():
+		enemy.stage_configure_after_ready(spawn_lights)
 	enemy.enemy_kind = kind
 	enemy.position = world_position
 	add_child(enemy)

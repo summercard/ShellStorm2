@@ -404,11 +404,17 @@ func _ensure_ring() -> MeshInstance3D:
 	return _ring_instance
 
 
+# 圆盘拓扑与顶点色只由常量决定，动画、染色和进度环仍属各自实例。
+static var _disc_mesh: ArrayMesh
+
+
 func _build() -> void:
 	top_level = true
 	_dot_material = _make_material()
 	# 自身就是圆盘：不再套一层 Node3D，每个圆点省一个节点。
-	mesh = _build_disc_mesh()
+	if _disc_mesh == null:
+		_disc_mesh = _build_disc_mesh()
+	mesh = _disc_mesh
 	material_override = _dot_material
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 

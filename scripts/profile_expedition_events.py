@@ -115,17 +115,31 @@ def summarize_run(data, requested_rooms):
     visited.discard(data["visited"][0])
     route_complete = (len(visited) == min(requested_rooms, len(data["rooms"]) - 1)
                       and all(entry.get("current_room") == entry["room"] for entry in entries))
+    assisted = "door_arrivals" in data
+    if assisted:
+        # An echo, missed room or missing return leg invalidates the route.
+        expected = [entry["room"] for entry in entries]
+        observed = [arrival[0] for arrival in data["door_arrivals"]]
+        gates = [event for event in data["events"] if event["phase"].startswith(("open/", "return_open/"))]
+        windows = [event["phase"] for event in data["events"]
+                   if event["phase"].startswith(("open/", "return_open/", "enter/", "return_enter/"))]
+        route_complete = (route_complete and not data.get("door_failure") and observed == expected
+                          and len(gates) == len(entries) and all(label in phases for label in windows)
+                          and all(gate["details"].get("accepted") is True for gate in gates)
+                          and len(visited) == requested_rooms and len(entries) == 2 * requested_rooms
+                          and expected[-1] == data["visited"][0])
     violations = [label for label, values in summary.items()
                   if values["max_ms"] > 50 or values["p99_ms"] > 33.3]
     complete = complete_a and complete_b
-    return {"phases": summary, "environment_mismatches": environment_mismatches,
+    return {"door_route": assisted, "door_failure": data.get("door_failure"),
+            "arrivals": len(data.get("door_arrivals", [])), "phases": summary, "environment_mismatches": environment_mismatches,
             "warm_complete": complete, "warm_a_complete": complete_a, "warm_b_complete": complete_b,
             "box_enemy_resources_complete": box_complete, "crt_first_draw_complete": crt_draw_complete,
             "loading_ms": data.get("loading_ms"), "input_wait_ms": data.get("input_wait_ms"),
             "confirmed_pooled_hit": confirmed,
             "chest_created": chest, "route_complete": route_complete,
             "violations": violations, "passed": bool(summary and not environment_mismatches and complete
-                                                   and confirmed and chest and route_complete and not violations)}
+                                                   and (assisted or (confirmed and chest)) and route_complete and not violations)}
 
 
 def finalize_summary(summary, sources_stable, execution_ok, exit_warnings):
@@ -141,6 +155,8 @@ def main():
     parser.add_argument("level", help="Level ID registered in GameDesignConfig.EXPEDITION_LEVELS")
     parser.add_argument("--godot", default=os.environ.get("GODOT_BIN", "godot"))
     parser.add_argument("--timeout", type=int, default=360, help="Whole-process wall clock limit in seconds")
+    parser.add_argument("--door-route", action="store_true",
+                        help="Assisted round trip via real door checks. Separate from forced hit/chest stress tests.")
     parser.add_argument("--gate", action="store_true", help="Use a BaseWorld3D dungeon entrance ID")
     parser.add_argument("--seed", type=int, default=41021)
     parser.add_argument("--rooms", type=int, default=4, help="Maximum distinct rooms to visit after the start")
@@ -190,6 +206,7 @@ def main():
     env = dict(os.environ, APPDATA=str(user_root), LOCALAPPDATA=str(user_root),
                XDG_DATA_HOME=str(user_root), XDG_CONFIG_HOME=str(user_root),
                PROFILE_ROOT=str(user_root), PROFILE_LEVEL=args.level, PROFILE_SEED=str(args.seed),
+               PROFILE_DOOR_ROUTE="1" if args.door_route else "0",
                PROFILE_ROOMS=str(args.rooms), PROFILE_GATE="1" if args.gate else "0",
                PROFILE_LOADING_TIMEOUT_MS=str(max(1, args.timeout - 120) * 1000),
                PROFILE_OUTPUT=str(folder / "frames.json"))

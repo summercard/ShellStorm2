@@ -2,10 +2,11 @@ extends Control
 
 ## 宿主只负责候选和事务；这里仅管理上下分区及投影开闭。
 const TRANSITION := preload("res://src/ui/weapon_build/WeaponHologramTransition.gd")
-const BOARD_PATH := "res://assets/art/ui/weapon_build/weapon_build_board.tscn"
+const BOARD_PATH := FateCardView.OfferResources.BOARD
 const PREVIEW_SLIDE := preload("res://src/ui/weapon_build/WeaponPreviewSlide.gd")
 var row: HBoxContainer
 var board: Control
+var board_scene: PackedScene
 var expedition_purchase_layout := false
 var _owner: Node
 var _prev_button: Button
@@ -35,7 +36,9 @@ func _ready() -> void:
 	row.add_theme_constant_override("separation", 56)
 	row.hide()
 	add_child(row)
-	board = (load(BOARD_PATH) as PackedScene).instantiate() as Control
+	if board_scene == null:
+		board_scene = load(BOARD_PATH) as PackedScene
+	board = board_scene.instantiate() as Control
 	board.name = "WeaponBuildBoard"
 	add_child(board)
 	board.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)

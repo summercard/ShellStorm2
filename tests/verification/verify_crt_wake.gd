@@ -261,6 +261,13 @@ func _verify_screen(unit: Enemy3D, kind: String, powered: bool) -> void:
 		check(false, "%s has no configured screen model" % kind)
 		return
 	if kind in SINGLE_SCREEN:
+		var rig := unit.avatar.get("_crt_skeletal") as RefCounted
+		var lamps: Array = rig.get("_leds") if rig != null else []
+		var expected := 1.55 if powered else 0.0
+		var stable := not lamps.is_empty()
+		for lamp: BaseMaterial3D in lamps:
+			stable = stable and lamp.emission_enabled and is_equal_approx(lamp.emission_energy_multiplier, expected)
+		check(stable, "%s keeps the LED shader variant at energy %.2f" % [kind, expected])
 		var screen := _formal_screen(unit)
 		var atlas := screen.get_shader_parameter(&"screen_atlas") as Texture2D if screen != null else null
 		var atlas_name := "crt_lasher_amber" if kind == "crt_lasher" else "crt_shooter_yellow"

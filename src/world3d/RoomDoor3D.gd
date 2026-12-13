@@ -672,6 +672,8 @@ func _attach_panel_visual(panel: Node3D, width_scale: float, accent: Color) -> v
 		panel.add_child(visual)
 		var indicator := visual.get_node_or_null("DoorStatus") as RoomDoorStatus3D
 		if indicator != null:
+			# 门牌脱离导入包装后由实际门持有，不能继续指向原包装。
+			indicator.owner = null
 			indicator.reparent(self, false)
 			indicator.fit_opening(_presentation_clear_width_m, _presentation_clear_height_m)
 			_status_indicator = indicator

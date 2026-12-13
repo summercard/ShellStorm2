@@ -78,7 +78,7 @@ func _spawn_coin_bank_tag(delta: int) -> void:
 	_coin_bank_tag = tag
 	_align_coin_bank_tag()
 	var lift_from := tag.position.y
-	var tween := create_tween()
+	var tween := tag.create_tween()
 	tween.tween_interval(COIN_BANK_ROLL.TAG_DELAY)
 	tween.tween_property(tag, "modulate:a", 1.0, 0.12)
 	tween.parallel().tween_property(

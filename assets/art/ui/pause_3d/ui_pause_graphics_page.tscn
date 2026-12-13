@@ -1,0 +1,168 @@
+[gd_scene format=3]
+
+[node name="GraphicsPage" type="VBoxContainer"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="."]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "画面设置  (VISUAL & QUALITY)"
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 24
+
+[node name="RendererLabel" type="Label" parent="Header"]
+layout_mode = 2
+text = "Forward+"
+horizontal_alignment = 2
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.38, 0.82, 1, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="Rule" type="HSeparator" parent="."]
+layout_mode = 2
+
+[node name="PresetRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="PresetLabel" type="Label" parent="PresetRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "专业高档预设 · 清晰轮廓 / 克制辉光 / 电影级光影层次"
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.84, 0.90, 0.96, 1)
+theme_override_font_sizes/font_size = 15
+
+[node name="HighDefaultsButton" type="Button" parent="PresetRow"]
+custom_minimum_size = Vector2(190, 42)
+layout_mode = 2
+text = "恢复高档默认"
+
+[node name="AASection" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="AASection"]
+custom_minimum_size = Vector2(220, 44)
+layout_mode = 2
+text = "抗锯齿模式 (AA)"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 16
+
+[node name="AAOption" type="OptionButton" parent="AASection"]
+custom_minimum_size = Vector2(310, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AAHint" type="Label" parent="AASection"]
+custom_minimum_size = Vector2(240, 44)
+layout_mode = 2
+text = "推荐档位：TAA"
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.52, 0.82, 0.94, 1)
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+custom_minimum_size = Vector2(0, 380)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Grid" type="GridContainer" parent="Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 10
+columns = 2
+
+[node name="Bloom" type="CheckButton" parent="Scroll/Grid"]
+custom_minimum_size = Vector2(400, 52)
+layout_mode = 2
+text = "辉光 / Bloom\n克制强化自发光、枪火与霓虹"
+
+[node name="SSAO" type="CheckButton" parent="Scroll/Grid"]
+custom_minimum_size = Vector2(400, 52)
+layout_mode = 2
+text = "环境遮蔽 / SSAO\n增强墙角、接触面与结构厚度"
+
+[node name="SSIL" type="CheckButton" parent="Scroll/Grid"]
+custom_minimum_size = Vector2(400, 52)
+layout_mode = 2
+text = "屏幕间接光 / SSIL\n补足动态物体的细微反弹光"
+
+[node name="SSR" type="CheckButton" parent="Scroll/Grid"]
+custom_minimum_size = Vector2(400, 52)
+layout_mode = 2
+text = "屏幕空间反射 / SSR\n强化金属、湿地与光滑表面"
+
+[node name="IndirectDiffuse" type="HBoxContainer" parent="Scroll/Grid"]
+custom_minimum_size = Vector2(400, 58)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Label" type="Label" parent="Scroll/Grid/IndirectDiffuse"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "太阳间接漫反射 / SDFGI\n三档始终开启，仅调整覆盖与精度"
+vertical_alignment = 1
+
+[node name="QualityOption" type="OptionButton" parent="Scroll/Grid/IndirectDiffuse"]
+custom_minimum_size = Vector2(145, 44)
+layout_mode = 2
+
+[node name="VolumetricFog" type="CheckButton" parent="Scroll/Grid"]
+custom_minimum_size = Vector2(400, 52)
+layout_mode = 2
+text = "体积雾\n表现灯束、空气层次与纵深"
+
+[node name="DistanceFog" type="CheckButton" parent="Scroll/Grid"]
+custom_minimum_size = Vector2(400, 52)
+layout_mode = 2
+text = "距离雾\n控制远景融合与楼层氛围"
+
+[node name="Shadows" type="HBoxContainer" parent="Scroll/Grid"]
+custom_minimum_size = Vector2(400, 58)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Label" type="Label" parent="Scroll/Grid/Shadows"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "动态阴影（玩法必需）\n太阳、手电与当前房主灯始终投影"
+vertical_alignment = 1
+
+[node name="ShadowOption" type="OptionButton" parent="Scroll/Grid/Shadows"]
+custom_minimum_size = Vector2(145, 44)
+layout_mode = 2
+
+[node name="ColorGrading" type="CheckButton" parent="Scroll/Grid"]
+custom_minimum_size = Vector2(400, 52)
+layout_mode = 2
+text = "电影色彩分级\n轻微增强对比、饱和与白点"
+
+[node name="SceneParticles" type="CheckButton" parent="Scroll/Grid"]
+custom_minimum_size = Vector2(400, 52)
+layout_mode = 2
+text = "场景氛围粒子\n关闭后可显著降低 GPU 与 draw call 开销"
+
+[node name="Footer" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Status" type="Label" parent="Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "设置实时生效并自动保存"
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.46, 0.88, 0.54, 1)
+
+[node name="BackButton" type="Button" parent="Footer"]
+custom_minimum_size = Vector2(210, 46)
+layout_mode = 2
+text = "返回  [Esc]"

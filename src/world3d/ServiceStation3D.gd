@@ -135,6 +135,8 @@ func _build_facility_visual() -> void:
 	var source := visual_scene.instantiate()
 	for child_name in ["Visual", "StaticBody3D", "InteractionShape"]:
 		var child := source.get_node(NodePath(child_name))
+		# 运行节点不随包装保存。转移前清掉即将销毁的场景所有者。
+		child.owner = null
 		source.remove_child(child)
 		add_child(child)
 	_physical_collision = get_node("StaticBody3D/CollisionShape3D") as CollisionShape3D

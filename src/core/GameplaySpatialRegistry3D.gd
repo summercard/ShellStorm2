@@ -14,6 +14,11 @@ const EMPTY_BUCKET := {}
 
 var _records: Dictionary = {}
 var _buckets: Dictionary = {}
+# 受光会对整批敌人逐个查灯。索引只含 ID，位置、有效性和遮挡仍逐次判定。
+var _local_light_buckets: Dictionary = {}
+# 同伴分离只解析怪物的弱引用。混合查询仍用完整桶以保留跨类型登记顺序。
+var _enemy_buckets: Dictionary = {}
+var _kind_ids: Dictionary = {}
 var _query_count := 0
 var _candidate_count := 0
 var _stale_pruned := 0
@@ -23,6 +28,11 @@ func register_node(node: Node3D, kind: String, room_id := "", segment_id := "run
 	if node == null or not is_instance_valid(node) or kind.is_empty():
 		return
 	var instance_id := node.get_instance_id()
+	var previous := _records.get(instance_id, EMPTY_BUCKET) as Dictionary
+	if previous.is_empty() or previous["kind"] != kind:
+		_kind_ids.erase(kind)
+		if not previous.is_empty():
+			_kind_ids.erase(previous["kind"])
 	_remove_from_bucket(instance_id)
 	var resolved_room := room_id if not room_id.is_empty() else _infer_room_id(node)
 	var spatial_position := _spatial_position(node)
@@ -64,6 +74,9 @@ func unregister_node(node: Node) -> void:
 
 
 func unregister_instance_id(instance_id: int) -> void:
+	if not _records.has(instance_id):
+		return
+	_kind_ids.erase(_records[instance_id]["kind"])
 	_remove_from_bucket(instance_id)
 	_records.erase(instance_id)
 
@@ -81,11 +94,17 @@ func query_radius(
 	var center := _bucket_coords(world_position)
 	var radius_squared := radius * radius
 	var width := bucket_radius * 2 + 1
+	var buckets := _buckets
+	if kinds.size() == 1:
+		if kinds[0] == KIND_LOCAL_LIGHT:
+			buckets = _local_light_buckets
+		elif kinds[0] == KIND_ENEMY:
+			buckets = _enemy_buckets
 	# 小于半个打包周期时，每个桶只有一个偏移；按原 floor/x/z 顺序处理稀疏桶。
-	if bucket_radius < BUCKET_KEY_OFFSET and _buckets.size() <= 3 * width * width:
-		for ranked_key in _sparse_radius_bucket_keys(center, bucket_radius):
+	if bucket_radius < BUCKET_KEY_OFFSET and buckets.size() <= 3 * width * width:
+		for ranked_key in _sparse_radius_bucket_keys(center, bucket_radius, buckets):
 			var key := ranked_key & 0x3FFFFFFF
-			_query_radius_bucket(_buckets.get(key, EMPTY_BUCKET), world_position, radius_squared, kinds, room_ids, result)
+			_query_radius_bucket(buckets.get(key, EMPTY_BUCKET), world_position, radius_squared, kinds, room_ids, result)
 		return result
 	# 每个实例只有一个桶。大半径超过整个打包周期时只访问各桶的第一次出现，
 	# 等价于逐实例去重，但常规小半径查询不必再分配和填充 seen 字典。
@@ -94,16 +113,16 @@ func query_radius(
 		for x_offset in range(-bucket_radius, end_offset):
 			for z_offset in range(-bucket_radius, end_offset):
 				var key := _coords_key(center + Vector3i(x_offset, floor_offset, z_offset))
-				var ids := _buckets.get(key, EMPTY_BUCKET) as Dictionary
+				var ids := buckets.get(key, EMPTY_BUCKET) as Dictionary
 				if not ids.is_empty():
 					_query_radius_bucket(ids, world_position, radius_squared, kinds, room_ids, result)
 	return result
 
 
-func _sparse_radius_bucket_keys(center: Vector3i, bucket_radius: int) -> Array[int]:
+func _sparse_radius_bucket_keys(center: Vector3i, bucket_radius: int, buckets: Dictionary) -> Array[int]:
 	var ranked_keys: Array[int] = []
 	var width := bucket_radius * 2 + 1
-	for key_value in _buckets:
+	for key_value in buckets:
 		var key := int(key_value)
 		# 解码后取 wrapped signed offset，保留远坐标每 1024 桶的既有 alias。
 		var floor_offset := ((((key >> 10) & BUCKET_KEY_MASK) - center.y) & BUCKET_KEY_MASK) - BUCKET_KEY_OFFSET
@@ -150,16 +169,28 @@ func _query_radius_bucket(
 func query_kind(kind: String) -> Array[Node3D]:
 	_query_count += 1
 	var result: Array[Node3D] = []
-	for instance_id_value in _records.keys():
-		var instance_id := int(instance_id_value)
-		var record := _records.get(instance_id, {}) as Dictionary
-		if str(record.get("kind", "")) != kind:
-			continue
+	# 保留原记录顺序。重新登记同种对象不改变顺序，变更类别时才重建受影响的列表。
+	var ids: Array[int] = []
+	if _kind_ids.has(kind):
+		ids = _kind_ids[kind]
+	else:
+		for id: int in _records:
+			if _records[id]["kind"] == kind:
+				ids.append(id)
+		if not ids.is_empty() or kind == KIND_SUN:
+			_kind_ids[kind] = ids
+	# _resolve 清理已失效节点时会作废缓存，但不会改动本次遍历的列表。
+	for instance_id in ids:
 		var node := _resolve(instance_id)
 		if node != null:
 			_candidate_count += 1
 			result.append(node)
 	return result
+
+
+## 同步灯光回调可能撤销登记。只读存在性，避免每次复制整份空间记录。
+func has_registration(node: Node) -> bool:
+	return _records.has(node.get_instance_id())
 
 
 func get_record(node: Node) -> Dictionary:
@@ -181,6 +212,9 @@ func prune_stale() -> int:
 func clear_runtime_records() -> void:
 	_records.clear()
 	_buckets.clear()
+	_local_light_buckets.clear()
+	_enemy_buckets.clear()
+	_kind_ids.clear()
 
 
 func get_snapshot() -> Dictionary:
@@ -235,18 +269,33 @@ func _remove_from_bucket(instance_id: int) -> void:
 	var key := int(record.get("bucket_key", BUCKET_KEY_NONE))
 	if key == BUCKET_KEY_NONE:
 		return
-	var ids := _buckets.get(key, {}) as Dictionary
-	ids.erase(instance_id)
-	if ids.is_empty():
-		_buckets.erase(key)
-	else:
-		_buckets[key] = ids
+	_erase_bucket_id(_buckets, key, instance_id)
+	if record["kind"] == KIND_LOCAL_LIGHT:
+		_erase_bucket_id(_local_light_buckets, key, instance_id)
+	elif record["kind"] == KIND_ENEMY:
+		_erase_bucket_id(_enemy_buckets, key, instance_id)
+
+
+func _erase_bucket_id(buckets: Dictionary, key: int, instance_id: int) -> void:
+	var ids := buckets.get(key, EMPTY_BUCKET) as Dictionary
+	if not ids.is_empty():
+		ids.erase(instance_id)
+		if ids.is_empty():
+			buckets.erase(key)
 
 
 func _add_to_bucket(key: int, instance_id: int) -> void:
-	var ids := _buckets.get(key, {}) as Dictionary
-	ids[instance_id] = true
-	_buckets[key] = ids
+	if not _buckets.has(key):
+		_buckets[key] = {}
+	_buckets[key][instance_id] = true
+	if _records[instance_id]["kind"] == KIND_LOCAL_LIGHT:
+		if not _local_light_buckets.has(key):
+			_local_light_buckets[key] = {}
+		_local_light_buckets[key][instance_id] = true
+	elif _records[instance_id]["kind"] == KIND_ENEMY:
+		if not _enemy_buckets.has(key):
+			_enemy_buckets[key] = {}
+		_enemy_buckets[key][instance_id] = true
 
 
 func _infer_room_id(node: Node) -> String:

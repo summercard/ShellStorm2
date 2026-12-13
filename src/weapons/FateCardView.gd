@@ -49,6 +49,106 @@ void fragment() {
 static var _art_cache: Dictionary = {}
 static var _back_texture: Texture2D = null
 static var _back_probed := false
+static var _scan_material: ShaderMaterial
+
+
+## 每个地牢只保留四份面板资源，不持有上次报价、玩家、按钮或视口。
+## 与卡图一样，正式 load 会领取同一份 Godot 缓存。每次轮询最多发起或收回一项。
+class OfferResources:
+	const PRESENTATION := "res://src/ui/weapon_build/FateHologramPresentation.gd"
+	const CONFIRM := "res://src/ui/weapon_build/FateIrreversibleConfirm.gd"
+	const BOARD := "res://assets/art/ui/weapon_build/weapon_build_board.tscn"
+	const IMPACT := "res://assets/art/ui/weapon_build/vfx_card_socket_impact.tscn"
+	const PATHS := [BOARD, PRESENTATION, CONFIRM, IMPACT]
+	# 高画质仅按当前配置持有一个受限卡池。低配仍走候选预取。
+	const MAX_POOL_FACES := 21
+	var _optional: Array[String] = []
+	var _next := 0
+	var _reading := ""
+	var _held: Dictionary = {}
+
+	func plan_level(level_id: String) -> void:
+		_optional.clear()
+		var policy := preload("res://src/weapons/FateOfferPolicy.gd").policy(level_id)
+		var ids: Array = policy.get("card_ids", [])
+		if ids.is_empty():
+			return
+		_optional.append(BACK_PATH)
+		for id in ids:
+			if _optional.size() >= MAX_POOL_FACES + 1:
+				break
+			var path := ART_FMT % str(id).trim_prefix("fate_")
+			if not _optional.has(path) and ResourceLoader.exists(path):
+				_optional.append(path)
+
+
+	func tick(requested: bool) -> void:
+		if not _reading.is_empty():
+			if ResourceLoader.load_threaded_get_status(_reading) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				_collect()
+			return
+		var path: String
+		if _next < PATHS.size() and (requested or not _optional.is_empty()):
+			path = PATHS[_next]
+			_next += 1
+		elif not requested and not _optional.is_empty():
+			path = _optional.pop_front()
+		else:
+			return
+		if _held.has(path):
+			return
+		# 已由其他界面、上次候选或同场景预热读入时直接接管，避免重新排队。
+		var cached := ResourceLoader.get_cached_ref(path)
+		if cached != null:
+			_held[path] = cached
+		elif ResourceLoader.load_threaded_request(path) == OK:
+			_reading = path
+
+	func _collect() -> void:
+		var asset := ResourceLoader.load_threaded_get(_reading)
+		if asset != null:
+			_held[_reading] = asset
+		_reading = ""
+
+	func require(path: String) -> Resource:
+		# 仅到正式消费点才允许等当前资源。其它后台项目不会阻塞这里。
+		if _reading == path:
+			_collect()
+		if not _held.has(path):
+			var cached := ResourceLoader.get_cached_ref(path)
+			_held[path] = cached if cached != null else load(path)
+		return _held[path] as Resource
+
+	func release() -> void:
+		if not _reading.is_empty():
+			_collect()
+		_optional.clear()
+		_held.clear()
+		_next = 0
+
+
+## 所有正逆位卡面使用相同的扫描参数，方位及贴图仍由各 TextureRect 管理。
+static func scan_material() -> ShaderMaterial:
+	if _scan_material == null:
+		var shader := Shader.new()
+		shader.code = FACE_SCAN_SHADER_CODE
+		_scan_material = ShaderMaterial.new()
+		_scan_material.shader = shader
+	return _scan_material
+
+
+## 只返回尚未持有的资源路径，预取不登记报价，也不建立 UI 实例。
+static func preview_paths(cards: Array[FateCard]) -> PackedStringArray:
+	var paths := PackedStringArray()
+	if not _back_probed:
+		paths.append(BACK_PATH)
+	for card in cards:
+		if card == null:
+			continue
+		var key := card.get_stable_card_id()
+		if not key.is_empty() and not _art_cache.has(key):
+			paths.append(ART_FMT % key.trim_prefix("fate_"))
+	return paths
 
 
 ## 卡面贴图；没有对应美术时返回 null
@@ -61,8 +161,7 @@ static func art_for(card: FateCard) -> Texture2D:
 	var tex: Texture2D = null
 	if not key.is_empty():
 		var path := ART_FMT % key.trim_prefix("fate_")
-		if ResourceLoader.exists(path):
-			tex = load(path) as Texture2D
+		tex = _ready_or_load_texture(path)
 	_art_cache[key] = tex
 	return tex
 
@@ -71,9 +170,17 @@ static func art_for(card: FateCard) -> Texture2D:
 static func back_texture() -> Texture2D:
 	if not _back_probed:
 		_back_probed = true
-		if ResourceLoader.exists(BACK_PATH):
-			_back_texture = load(BACK_PATH) as Texture2D
+		_back_texture = _ready_or_load_texture(BACK_PATH)
 	return _back_texture
+
+
+static func _ready_or_load_texture(path: String) -> Texture2D:
+	var cached := ResourceLoader.get_cached_ref(path) as Texture2D
+	if cached != null:
+		return cached
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	return null
 
 
 static func has_art(card: FateCard) -> bool:
@@ -106,11 +213,7 @@ static func build_art_layer(
 	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if layer_name == "TarotArtFace":
-		var scan_shader := Shader.new()
-		scan_shader.code = FACE_SCAN_SHADER_CODE
-		var scan_material := ShaderMaterial.new()
-		scan_material.shader = scan_shader
-		rect.material = scan_material
+		rect.material = scan_material()
 	host.add_child(rect)
 	# 枢轴同步用 lambda 而不是静态 Callable：静态方法的 Callable 在 bind 到不同
 	# 控件时会被引擎判为「同一连接」而拒绝重复连接，导致只有首帧设对了枢轴，

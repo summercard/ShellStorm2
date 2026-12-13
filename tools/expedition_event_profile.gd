@@ -6,10 +6,29 @@ var tower: Dungeon3D
 var rows: Array = []
 var events: Array = []
 var report := {}
+var door_route := false
+var arrivals: Array = []
 var previous := 0
 var pre_draw_usec := 0
 var post_draw_usec := 0
 var last_physics_usec := 0
+var first_physics_usec := 0
+var physics_steps := 0
+var physics_callbacks_usec := 0
+
+
+func _begin_physics_step() -> void:
+	last_physics_usec = Time.get_ticks_usec()
+	if physics_steps == 0:
+		first_physics_usec = last_physics_usec
+	physics_steps += 1
+
+
+# 统计 physics_frame 信号到靠后优先级回调的区间。引擎步进、同步和清理不全在区间内。
+func _physics_process(_delta: float) -> void:
+	if physics_steps > 0:
+		physics_callbacks_usec += Time.get_ticks_usec() - last_physics_usec
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -86,14 +105,22 @@ func _run() -> void:
 		"destination":destination, "combat_enabled":tower.player.combat_enabled, "input_locked":tower.player.input_locked,
 		"persistent":tower._runtime_persistence_active, "user_dir":actual,
 		"memory_after_loading":_memory_sample(),
-		"columns":["phase","wall_ms","render_cpu_ms","render_gpu_ms","draw_calls","draw_pipelines","mesh_pipelines","surface_pipelines","canvas_pipelines","nodes","resources","physics_ms","to_pre_draw_ms","draw_signal_span_ms","after_draw_ms","last_physics_offset_ms","navigation_ms"]}
+		"columns":["phase","wall_ms","render_cpu_ms","render_gpu_ms","draw_calls","draw_pipelines","mesh_pipelines","surface_pipelines","canvas_pipelines","nodes","resources","physics_ms","to_pre_draw_ms","draw_signal_span_ms","after_draw_ms","last_physics_offset_ms","navigation_ms",
+			"physics_steps","first_physics_offset_ms","physics_callbacks_ms"]}
 	RenderingServer.frame_pre_draw.connect(func(): pre_draw_usec = Time.get_ticks_usec())
 	RenderingServer.frame_post_draw.connect(func(): post_draw_usec = Time.get_ticks_usec())
-	tree.physics_frame.connect(func(): last_physics_usec = Time.get_ticks_usec())
+	process_physics_priority = 1000000
+	tree.physics_frame.connect(_begin_physics_step)
 	for i in 30:
 		await tree.process_frame
+	physics_steps = 0
+	physics_callbacks_usec = 0
 	previous = Time.get_ticks_usec()
 	await _frames("idle", 120)
+	door_route = OS.get_environment("PROFILE_DOOR_ROUTE") == "1"
+	if door_route:
+		tower.room_entered.connect(_record_arrival)
+		report["door_arrivals"] = arrivals
 	var current := tower._current_room_id
 	var start_room := tower._room_by_id[current] as DungeonRoom3D
 	var starting_position := tower.player.global_position
@@ -105,9 +132,11 @@ func _run() -> void:
 	if room_limit <= 0:
 		room_limit = 4
 	var steps := 0
-	while visited.size() <= room_limit:
+	while door_route or visited.size() <= room_limit:
 		var next := ""
 		for neighbor in tower._room_neighbors.get(current, []):
+			if door_route and (visited.size() > room_limit or neighbor == "boss"):
+				continue
 			if not neighbor in visited and tower._room_by_id.has(neighbor):
 				next = str(neighbor)
 				break
@@ -124,23 +153,39 @@ func _run() -> void:
 		var room := tower._room_by_id[next] as DungeonRoom3D
 		var label := ("return_open/%s/" % steps if backtrack else "open/") + next
 		var begin := Time.get_ticks_usec()
-		tower.force_open_edge_for_test(current, next)
-		_event(label, begin, {"alive":tower._alive_by_room.get(next, 0)})
+		if door_route:
+			if not await _pass_door(current, next, label):
+				report["door_failure"] = label
+				break
+		else:
+			tower.force_open_edge_for_test(current, next)
+			_event(label, begin, {"alive":tower._alive_by_room.get(next, 0)})
+			await _frames(label, 15)
 		door_count += 1
-		await _frames(label, 15)
 		label = ("return_enter/%s/" % steps if backtrack else "enter/") + next
 		begin = Time.get_ticks_usec()
-		var from := room.global_position + Vector3.UP * 4.0
+		var from := room.global_position + Vector3.UP * (0.9 if door_route else 4.0)
 		var ray := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 10.0, 1)
 		ray.exclude = [tower.player.get_rid()]
 		var hit := room.get_world_3d().direct_space_state.intersect_ray(ray)
 		tower.player.global_position = (hit.get("position", room.global_position) as Vector3) + Vector3.UP * 0.15
 		tower.player.velocity = Vector3.ZERO
-		tower.force_enter_room_for_test(next)
+		if door_route:
+			if hit.is_empty() or not room.contains_world_position(tower.player.global_position):
+				if not _place_on_floor(room, ray, from):
+					report["door_failure"] = "floor/" + next
+					break
+		else:
+			tower.force_enter_room_for_test(next)
 		var encounter := {"room":next, "current_room":tower._current_room_id, "room_type":room.room_type, "alive_at_entry":tower._alive_by_room.get(next, 0)}
 		_event(label, begin, encounter)
 		var observe_wave := not backtrack and not room.authored_layout_peaceful and room.room_type in Dungeon3D.HOSTILE_ROOM_TYPES
 		await _frames(label, 35, 1.85 if observe_wave else 0.0)
+		if door_route:
+			encounter["current_room"] = tower._current_room_id
+			if tower._current_room_id != next:
+				report["door_failure"] = label
+				break
 		encounter["alive_after_window"] = tower._alive_by_room.get(next, 0)
 		encounter["navigation_refreshes"] = room.get_meta("furnishing_navigation_refresh_count", 0)
 		encounter["last_navigation_collect_ms"] = room.get_meta("furnishing_navigation_collect_ms", -1.0)
@@ -177,11 +222,11 @@ func _run() -> void:
 				_time_call("health_bar", enemy._redraw_overhead_health_bar)
 				_time_call("number", enemy._spawn_damage_number.bind(1, false))
 				_time_call("sound", AudioManager.play_enemy_hit_sfx)
-				_time_call("impact", VfxPool.acquire.bind(VfxPool3D.FX01_GOO_HIT, enemy.global_position, Color.WHITE, 1.0))
+				_time_call("impact", VfxPool.acquire.bind(VfxPool3D.FX01_METAL_SPARK_HIT, enemy.global_position, Color.WHITE, 1.0))
 				await _frames("component_hit", 12)
 			break
 		current = next
-		if steps == 1:
+		if steps == 1 and not door_route:
 			for i in 2:
 				label = "chest/" + str(i)
 				var slot := tower.get_node_or_null("RewardChestWarmVisuals/normal")
@@ -191,7 +236,7 @@ func _run() -> void:
 				var chest := room.spawn_runtime_chest({"id":"profile_%d" % i}, Vector2(i*2+1, 1))
 				_event(label, begin, {"created":chest != null, "used_warm_stage":is_instance_valid(warm_stage) and warm_stage.get_parent() == chest, "used_warm_model":is_instance_valid(warm_model) and warm_model.get_parent() == chest})
 				await _frames(label, 40, TreasureChest3D.CHEST_SPOTLIGHT_APPEAR_DURATION_S + 0.2)
-	if door_count > 0:
+	if door_count > 0 and not door_route:
 		var last_room := tower._room_by_id[current] as DungeonRoom3D
 		for i in 3:
 			_time_call("blockers", last_room._collect_spawn_blockers)
@@ -216,7 +261,59 @@ func _run() -> void:
 	file.store_string(JSON.stringify(report))
 	file.close()
 	print("EXPEDITION_PROFILE level=", level, " doors=", door_count, " hits=", hit_count, " frames=", rows.size())
-	tree.quit(0 if door_count > 0 else 5)
+	tree.quit(0 if door_count > 0 and not report.has("door_failure") else 5)
+
+
+func _record_arrival(room: DungeonRoom3D) -> void:
+	arrivals.append([room.room_id, Engine.get_process_frames()])
+
+
+# Assisted traversal. Damage and card dismissal are fixtures, door permission and
+# room ownership use production paths. Never force a locked gate to complete a run.
+func _pass_door(current: String, next: String, label: String) -> bool:
+	var room := tower._room_by_id[current] as DungeonRoom3D
+	var edge := tower._edge_key(current, next)
+	var start := Time.get_ticks_msec()
+	var stable := 0
+	while Time.get_ticks_msec() - start < 12000:
+		for enemy in tower._enemy_nodes_by_room.get(current, []).duplicate():
+			if is_instance_valid(enemy) and enemy.current_hp > 0:
+				enemy.take_damage(999999, false, Vector3.FORWARD)
+		if not tower._room_is_sealed(current) and not tower._door_fate_active and (
+			tower._open_edges.get(edge, false) or not tower._room_door_needs_clear(room, next)
+		):
+			stable += 1
+			if stable >= 25 and Time.get_ticks_msec() - start >= 1200:
+				break
+		else:
+			stable = 0
+		await _frames("clear/" + current, 1)
+	var begin := Time.get_ticks_usec()
+	var accepted := tower.try_open_room_door(next)
+	_event(label, begin, {"accepted":accepted, "cleared":room.cleared,
+		"origin":current, "origin_alive":tower._alive_by_room.get(current, 0)})
+	if not accepted:
+		return false
+	await _frames(label, 15)
+	while tower._pending_room_door_open_edges.has(edge) and Time.get_ticks_usec() - begin < 5000000:
+		await _frames(label, 1)
+	if not tower._open_edges.get(edge, false) or tower._pending_room_door_open_edges.has(edge):
+		return false
+	await _frames(label, 24)
+	return true
+
+
+func _place_on_floor(room: DungeonRoom3D, ray: PhysicsRayQueryParameters3D, origin: Vector3) -> bool:
+	for ring in range(1, 13):
+		for index in 16:
+			ray.from = origin + Vector3.RIGHT.rotated(Vector3.UP, TAU * index / 16.0) * ring
+			ray.to = ray.from + Vector3.DOWN * 1.9
+			var hit := room.get_world_3d().direct_space_state.intersect_ray(ray)
+			if not hit.is_empty() and room.contains_world_position(hit.position + Vector3.UP * 0.15):
+				tower.player.global_position = hit.position + Vector3.UP * 0.15
+				return true
+	return false
+
 
 func _memory_sample() -> Dictionary:
 	return {"engine_static_bytes":Performance.get_monitor(Performance.MEMORY_STATIC),
@@ -294,6 +391,8 @@ func _frames(label: String, count: int, minimum_game_seconds := 0.0) -> void:
 	var observed_seconds := 0.0
 	while frame_count < count or observed_seconds < minimum_game_seconds:
 		await get_tree().process_frame
+		if door_route and tower._door_fate_active:
+			tower.resolve_fate_choice_for_test()
 		frame_count += 1
 		observed_seconds += get_process_delta_time()
 		var now := Time.get_ticks_usec()
@@ -307,5 +406,9 @@ func _frames(label: String, count: int, minimum_game_seconds := 0.0) -> void:
 			(post_draw_usec-pre_draw_usec)/1000.0 if post_draw_usec >= pre_draw_usec and pre_draw_usec >= previous else -1.0,
 			(now-post_draw_usec)/1000.0 if post_draw_usec >= previous else -1.0,
 			(last_physics_usec-previous)/1000.0 if last_physics_usec >= previous else -1.0,
-			Performance.get_monitor(Performance.TIME_NAVIGATION_PROCESS) * 1000.0])
+			Performance.get_monitor(Performance.TIME_NAVIGATION_PROCESS) * 1000.0,
+			physics_steps, (first_physics_usec - previous) / 1000.0 if physics_steps > 0 else -1.0,
+			physics_callbacks_usec / 1000.0])
+		physics_steps = 0
+		physics_callbacks_usec = 0
 		previous = now

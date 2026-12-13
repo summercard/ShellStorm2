@@ -6,7 +6,7 @@ const SOCKET := preload("res://src/ui/weapon_build/WeaponBuildSocket.gd")
 const TRACK := preload("res://src/ui/weapon_build/WeaponBuildTrack.gd")
 const PREVIEW := preload("res://src/ui/weapon_build/WeaponBuildPreview3D.gd")
 const CARD_VIEW := preload("res://src/weapons/FateCardView.gd")
-const IMPACT_PATH := "res://assets/art/ui/weapon_build/vfx_card_socket_impact.tscn"
+const IMPACT_PATH := CARD_VIEW.OfferResources.IMPACT
 var _owner: Node
 var _weapon_tree: WeaponAssemblyTree
 var _compact := false
@@ -16,6 +16,8 @@ var _records: Dictionary = {}
 var _cards: Dictionary = {}
 var _branches: Array[Dictionary] = []
 var _sockets: Array[Control] = []
+var _socket_states: Array[Array] = []
+var _module_lines: Array[String] = []
 var _pending_slot := -1
 var _pending_identity := ""
 var _animation_epoch := 0
@@ -55,9 +57,14 @@ func _ready() -> void:
 	_build()
 	resized.connect(_layout)
 	visibility_changed.connect(_on_visibility_changed)
-	refresh_from_owner()
+	# 全息页进树后立即绑定玩家。延后空态兜底，让同帧的显式绑定消化这次刷新。
+	if is_instance_valid(_owner) or is_instance_valid(_weapon_tree):
+		refresh_from_owner()
+	else:
+		_queue_refresh()
 
 func _exit_tree() -> void:
+	_refresh_queued = false
 	_disconnect_owner()
 	_bind_tree(null)
 	_discard_preview()
@@ -233,7 +240,12 @@ func _queue_refresh(_a: Variant = null, _b: Variant = null) -> void:
 	if _refresh_queued or _refreshing or not is_inside_tree():
 		return
 	_refresh_queued = true
-	call_deferred("refresh_from_owner")
+	_flush_refresh.call_deferred()
+
+func _flush_refresh() -> void:
+	# 同帧的显式同步已读过最新装备时，丢弃旧信号留下的重复重建。
+	if _refresh_queued and is_inside_tree():
+		refresh_from_owner()
 
 func refresh_from_owner() -> void:
 	_refresh_queued = false
@@ -249,7 +261,7 @@ func refresh_from_owner() -> void:
 		else:
 			_bind_tree(null)
 	elif is_instance_valid(_owner):
-		_bind_tree(_property(_owner, "weapon_tree") as WeaponAssemblyTree)
+		_bind_tree(_owner.get("weapon_tree") as WeaponAssemblyTree)
 		if _owner.has_method("get_weapon_presentation_snapshot"):
 			var value: Variant = _owner.call("get_weapon_presentation_snapshot")
 			if value is Dictionary:
@@ -306,25 +318,29 @@ func refresh_from_owner() -> void:
 	_identity.tooltip_text = identity
 	_identity.mouse_filter = Control.MOUSE_FILTER_PASS
 	_identity.add_theme_color_override("font_color", snapshot.get("drop_grade_color", UIPalette.PRISM_LABEL))
-	var talent := snapshot.get("fate_talent", {}) as Dictionary
-	_counter.text = "已购 %d 张" % int(talent.get("card_count", 0)) if bool(snapshot.get("fate_talent_enabled", false)) else "%d / %d" % [_visible_used(), _capacity()]
 	_update_modules()
-	_rebuild_sockets()
 	var preview_key := var_to_str([identity, _item.get("assembly_snapshot", nested.get("assembly_snapshot", {})), _item.get("assembly_id", ""), _item.get("drop_grade", ""), _item.get("fate_upgrades", []), _branches])
 	if preview_key != _preview_key:
 		_preview_key = preview_key
 		_preview.call("present_item", _item)
 	_refreshing = false
+	_refresh_install_view()
+
+func _refresh_install_view() -> void:
+	if not is_node_ready() or _refreshing:
+		return
+	# 在途切换武器、装配变更及回滚通知优先。仅待安装标记改变时沿用已有快照。
+	if _refresh_queued:
+		refresh_from_owner()
+		return
+	var talent := _snapshot.get("fate_talent", {}) as Dictionary
+	_counter.text = "已购 %d 张" % int(talent.get("card_count", 0)) if bool(_snapshot.get("fate_talent_enabled", false)) else "%d / %d" % [_visible_used(), _capacity()]
+	_rebuild_sockets()
 	_layout()
 	if _inspected_slot > 0:
 		_inspect(_inspected_slot)
-	presentation_changed.emit(get_presentation_snapshot())
-
-func _property(object: Object, key: String) -> Variant:
-	for property: Dictionary in object.get_property_list():
-		if str(property.get("name", "")) == key:
-			return object.get(key)
-	return null
+	if presentation_changed.has_connections():
+		presentation_changed.emit(get_presentation_snapshot())
 
 func _capacity() -> int:
 	if bool(_snapshot.get("fate_talent_enabled", false)):
@@ -360,9 +376,6 @@ func _node_module_names(node: AssemblyNode) -> Array[String]:
 	return names
 
 func _update_modules() -> void:
-	for child in _modules.get_children():
-		_modules.remove_child(child)
-		child.queue_free()
 	var lines: Array[String] = []
 	if is_instance_valid(_weapon_tree) and _weapon_tree.get_root() != null:
 		var root := _weapon_tree.get_root()
@@ -382,6 +395,12 @@ func _update_modules() -> void:
 			var node_name := str(entry.get("installed_node_name", ""))
 			lines.append("%s / %s" % [str(entry.get("display_name", "配件")), GameText.node_name(node_name) if not node_name.is_empty() else "空"])
 	lines.append("只读装配 · 不占命运槽")
+	if lines == _module_lines:
+		return
+	_module_lines = lines
+	for child in _modules.get_children():
+		_modules.remove_child(child)
+		child.queue_free()
 	for text: String in lines:
 		var row := PanelContainer.new()
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -410,30 +429,38 @@ func _branches_for(record: Dictionary) -> Array:
 	return result
 
 func _rebuild_sockets() -> void:
-	var focused := 0
-	for socket: Control in _sockets:
-		if socket.has_focus():
-			focused = int(socket.get("slot_index"))
-		_canvas.remove_child(socket)
-		socket.queue_free()
-	_sockets.clear()
-	for index in range(1, _capacity() + 1):
-		var socket: Control = SOCKET.new()
-		socket.name = "FateSocket%02d" % index
-		_canvas.add_child(socket)
+	# 永久槽按 1 起始编号。保留同编号的节点、焦点和输入连接，容量收缩时才释放尾部。
+	var capacity := _capacity()
+	var resized_slots := capacity != _sockets.size()
+	while _sockets.size() > capacity:
+		var removed: Control = _sockets.pop_back()
+		_socket_states.pop_back()
+		_canvas.remove_child(removed)
+		removed.queue_free()
+	var next_slot := _visible_used() + 1
+	for i in capacity:
+		var index := i + 1
+		if i == _sockets.size():
+			var socket: Control = SOCKET.new()
+			socket.name = "FateSocket%02d" % index
+			_canvas.add_child(socket)
+			socket.connect("inspected", _inspect)
+			socket.gui_input.connect(_on_track_input)
+			_sockets.append(socket)
+			_socket_states.append([])
 		var record: Dictionary = _records.get(index, {})
-		socket.call("configure", index, record, _cards.get(index), index == _pending_slot, index == _visible_used() + 1, _branches_for(record))
-		socket.connect("inspected", _inspect)
-		socket.gui_input.connect(_on_track_input)
-		_sockets.append(socket)
-	for i in _sockets.size():
-		var socket := _sockets[i]
-		socket.focus_neighbor_left = socket.get_path_to(_sockets[maxi(0, i - 1)])
-		socket.focus_neighbor_right = socket.get_path_to(_sockets[mini(_sockets.size() - 1, i + 1)])
-		socket.focus_previous = socket.focus_neighbor_left
-		socket.focus_next = socket.focus_neighbor_right
-	if focused > 0 and focused <= _sockets.size():
-		_sockets[focused - 1].grab_focus()
+		var branches := _branches_for(record)
+		var state := [record, index == _pending_slot, index == next_slot, branches]
+		if state != _socket_states[i]:
+			_socket_states[i] = state
+			_sockets[i].call("configure", index, record, _cards.get(index), index == _pending_slot, index == next_slot, branches)
+	if resized_slots:
+		for i in _sockets.size():
+			var socket := _sockets[i]
+			socket.focus_neighbor_left = socket.get_path_to(_sockets[maxi(0, i - 1)])
+			socket.focus_neighbor_right = socket.get_path_to(_sockets[mini(_sockets.size() - 1, i + 1)])
+			socket.focus_previous = socket.focus_neighbor_left
+			socket.focus_next = socket.focus_neighbor_right
 
 func set_compact(value: bool) -> void:
 	_compact = value
@@ -617,17 +644,18 @@ func get_presentation_snapshot() -> Dictionary:
 	result.merge({"cards": cards, "slot_count": _capacity(), "used": _visible_used(), "committed_used": _records.size(), "pending_slot": _pending_slot, "branch_count": _branches.size(), "branches": _branches.duplicate(true), "branch_mapping": "shared_unmapped", "root_connection": _root_connection.duplicate(true), "flow_segments": _track.get("segments").duplicate(true) if _track != null else [], "compact": _compact, "scroll_horizontal": _scroll.scroll_horizontal if _scroll != null else 0, "preview": _preview.call("get_snapshot") if _preview != null else {}}, true)
 	return result
 
-func set_pending_install(slot_index: int) -> void:
+func _mark_pending_install(slot_index: int) -> void:
 	_pending_slot = slot_index
 	_pending_identity = str(_snapshot.get("weapon_instance_id", _item.get("weapon_instance_id", "")))
-	if is_node_ready():
-		refresh_from_owner()
+
+func set_pending_install(slot_index: int) -> void:
+	_mark_pending_install(slot_index)
+	_refresh_install_view()
 
 func clear_pending_install() -> void:
 	_pending_slot = -1
 	_pending_identity = ""
-	if is_node_ready():
-		refresh_from_owner()
+	_refresh_install_view()
 
 func _cancel_install() -> void:
 	_animation_epoch += 1
@@ -651,7 +679,11 @@ func play_card_install(card: FateCard, slot_index: int, from_global_rect: Rect2)
 		return
 	_cancel_install()
 	var epoch := _animation_epoch
-	set_pending_install(slot_index)
+	# 提交后同步一次实际装配，同时消费树和装备信号，不能依赖信号一定发出。
+	_mark_pending_install(slot_index)
+	refresh_from_owner()
+	if epoch != _animation_epoch:
+		return
 	ensure_slot_visible(slot_index)
 	await get_tree().process_frame
 	if epoch != _animation_epoch or not is_inside_tree():

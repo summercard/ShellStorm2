@@ -54,6 +54,9 @@ func _check_prewarm_cleanup(pool: VfxPool3D, failures: Array[String]) -> void:
 	pool._process(0.0)
 	var expired: VfxEffectBase3D = pool._active[id][0]
 	expired.finish()
+	pool.prewarm([id, id])
+	if pool.has_pending_prewarm():
+		failures.append("同一已回池特效不应重复预热")
 	var playing := pool.acquire(id, Vector3.ZERO, Color.WHITE)
 	if playing != expired:
 		failures.append("预热结束的实例无法用于正式播放")

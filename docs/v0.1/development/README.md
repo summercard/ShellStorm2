@@ -1,9 +1,11 @@
+- 2026-12-13 · PERFORMANCE-RUNTIME · [同屏资产参考](2026-12-13_screen_assets.md) · [单房间性能底表](2026-12-13_room_performance_baseline.md) · [全局 P0 实施与增量复测，含群体死亡与进房联合复测、全局联合回归](2026-12-13_global_p0.md)
+
+- 2026-12-13 · PERFORMANCE-RUNTIME / WORLD-ENTRY · [本轮性能改善计划](2026-12-12_performance_improvement_plan.md)，第 0 批见[生成、HUD 和卡图复测](2026-12-13_performance_batch0.md)、命运卡贴图对照、12 项全局任务及各批增量复测。Boss 房、房间装配及资产面数独立排期。后续制作见[性能优化统一规范](../13.2_性能优化统一规范.md)。专项依据见[家具阻挡](2026-12-12_spawn_furniture_audit.md)和[命运卡弹窗](2026-12-12_fate_popup_performance.md)。
 - 2026-12-12 · TOOLING · [P2 后全量健康复查](2026-12-12_health_after_p2.md)
 - 2026-12-12 · WORLD-PLAN / TOOLING · [P2 房间生命周期与制作流程](2026-12-12_p2_stage.md)
 - 2026-12-12 · RUN-BANK / WORLD-PLAN · [P2 首批模块拆分](2026-12-12_p2_modules.md)
 - 2026-12-12 · RUN-BANK / RUN-SETTLE · [归航、命运效果与手调装配回归](2026-12-12_playfix.md)
 - 2026-12-12 · TOOLING / ASSET-PIPELINE · [P1 工程健康复验及未通过场景](2026-12-12_p1_health.md)
-- 2026-12-12 · PERFORMANCE-RUNTIME / WORLD-ENTRY · [本轮性能改善计划](2026-12-12_performance_improvement_plan.md)，含命运卡缓存对照、12 项全局任务及独立资产面数排期。后续制作见[性能优化统一规范](../13.2_性能优化统一规范.md)。专项依据见[家具阻挡](2026-12-12_spawn_furniture_audit.md)和[命运卡弹窗](2026-12-12_fate_popup_performance.md)。
 - 2026-12-12 · PERFORMANCE-RUNTIME / WORLD-PLAN / ENCOUNTER-EVENT · [主塔、主线及远征 00/01/03 性能实测](2026-12-12_performance_audit.md)。含逐帧结果、预热开关对照、重资产清单及分级优化方案。
 - 2026-12-10 · WORLD-PLAN / ASSET-PIPELINE / GRAPHICS-POSTFX · [战局通用地砖 C01/C02 换 PBR 面片 v007 + 98F 改铺走廊砖](2026-12-10_floor_tile_pbr_panel_v007.md)。四轮：① 几何 20 网格压到单块薄盒（4436→24 三角面），细节交三张外链贴图，撕掉 `.glb.import` 上的共享色盘后处理（它会静默覆写 baseColor）；② albedo 调色压低对比、黄条降饱和（s 0.640→0.454，深灰 v 0.347→0.354，整体对比 0.573→0.507）；③ 三张贴图统一 256（运行时纹理 2.67 MB→171 KB，省 93.7%，1024 母版归档在 art_source）；④ 98F 区块00 改铺远征走廊三变体地砖（49 块：A18/B18/C13），判据用布局 ID 而非楼层号，parity 用 %3 让第三变体真出现。踩坑：先改「深色砖」分支一块没换（98F 清单里的砖是 builder 直出的通用 ID，不在名单里），靠新增探针才发现；走廊三件原本缺 `snap_to_walk_plane_offset_m`，补 −0.397 后顶面才落在走面。`verify_block00_floor98_assembly` 新增 5 条套件归属断言（原来换错套件不报错、其余 280 项全绿）；五项地砖门禁 exit 0，远征01/相机两项 16 条失败经回退对照确认是既有债务。真机观感未验。
 - 2026-12-10 · LEVEL-PLAN / ENEMY-AI · [新加的 `monster_ai` 键白名单把远征00 整关拒启](2026-12-10_monster_ai_key_whitelist_blocking.md)。业主「开编辑器启动进不去游戏」：截图那句「远征规划无效，拒绝启动」是固定串，真因只进输出面板。探针跑生成路径拿到真因 —— 上一轮新增的 `_validate_monster_ai()` 白名单照设计稿写了 9 个键，漏了 3 个真实读点（`preactivation_range_m` / `lost_sight_sec` / `crt_wake_link_radius_m`），而远征00 room_01 正在用 `crt_wake_link_radius_m` ⇒ `unknown_key` ⇒ `valid=false` ⇒ 拒启。补 3 键并钉死「白名单 = 读点集合」；失败状态行改为显示真因。`verify_expedition_level00_flow` 1629 项 0 失败；`room_overlap` 2 条为既有债务。编辑器内真跑待业主确认。

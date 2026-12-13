@@ -41,6 +41,12 @@ var eye_radius := 0.030
 
 var _elapsed := 0.0
 static var _halo_shader: Shader
+# 只缓存有限的标准眼位规格。每只怪的脉动材质与灯仍独立，同一对眼球同步发光。
+const MAX_CACHED_RADII := 8
+static var _eye_geometry: Dictionary[float, SphereMesh] = {}
+static var _default_halos: Dictionary[float, QuadMesh] = {}
+var _pulse_material: StandardMaterial3D
+var _light: OmniLight3D
 
 
 ## 建好两只眼 + 一盏灯。`local_positions` 是本节点空间（= 骨空间）里的左右眼位置。
@@ -49,6 +55,8 @@ static var _halo_shader: Shader
 ## 反算成骨空间偏移，本节点只负责「把光放在给定位置」。这样单测可以直接喂坐标。
 func build(local_positions: Array, color: Color = GLOW_COLOR) -> void:
 	_clear()
+	if not local_positions.is_empty():
+		_pulse_material = _make_pulse_material(color)
 	for index in range(local_positions.size()):
 		var name := LEFT_EYE_NAME if index == 0 else RIGHT_EYE_NAME
 		_add_eye(name, local_positions[index] as Vector3, color)
@@ -112,27 +120,21 @@ func _process(delta: float) -> void:
 	# 呼吸脉动：只改 emission 强度，不改尺寸/位置 —— 改尺寸会让眼球在脸上「跳」。
 	var phase := sin(_elapsed * TAU / PULSE_PERIOD_SEC)
 	var energy := EMISSION_ENERGY * (1.0 + PULSE_AMPLITUDE * phase)
-	for eye in get_eyes():
-		var material := eye.get_active_material(0) as StandardMaterial3D
-		if material != null:
-			material.emission_energy_multiplier = energy
-	var light := get_node_or_null(GLOW_LIGHT_NAME) as OmniLight3D
-	if light != null:
-		light.light_energy = LIGHT_ENERGY * (1.0 + PULSE_AMPLITUDE * phase)
+	if _pulse_material != null:
+		_pulse_material.emission_energy_multiplier = energy
+	if is_instance_valid(_light):
+		_light.light_energy = LIGHT_ENERGY * (1.0 + PULSE_AMPLITUDE * phase)
 
 
 func _clear() -> void:
+	_pulse_material = null
+	_light = null
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
 
 
-func _add_eye(node_name: String, position: Vector3, color: Color) -> void:
-	var sphere := SphereMesh.new()
-	sphere.radius = eye_radius
-	sphere.height = eye_radius * 2.0
-	sphere.radial_segments = 12
-	sphere.rings = 8
+func _make_pulse_material(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
 	material.emission_enabled = true
@@ -140,10 +142,27 @@ func _add_eye(node_name: String, position: Vector3, color: Color) -> void:
 	material.emission_energy_multiplier = EMISSION_ENERGY
 	# 不受光：眼球要恒定亮，不能因为怪走进阴影就变暗（那会让「强化怪的红眼」忽明忽暗）。
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	sphere.material = material
+	return material
+
+
+func _shared_sphere() -> SphereMesh:
+	if _eye_geometry.has(eye_radius):
+		return _eye_geometry[eye_radius]
+	var sphere := SphereMesh.new()
+	sphere.radius = eye_radius
+	sphere.height = eye_radius * 2.0
+	sphere.radial_segments = 12
+	sphere.rings = 8
+	if _eye_geometry.size() < MAX_CACHED_RADII:
+		_eye_geometry[eye_radius] = sphere
+	return sphere
+
+
+func _add_eye(node_name: String, position: Vector3, color: Color) -> void:
 	var node := MeshInstance3D.new()
 	node.name = node_name
-	node.mesh = sphere
+	node.mesh = _shared_sphere()
+	node.set_surface_override_material(0, _pulse_material)
 	node.position = position
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.layers = 1
@@ -151,7 +170,9 @@ func _add_eye(node_name: String, position: Vector3, color: Color) -> void:
 	_add_halo("Halo" + node_name, position, color)
 
 
-func _add_halo(node_name: String, center: Vector3, color: Color) -> void:
+func _halo_mesh(color: Color) -> QuadMesh:
+	if color == GLOW_COLOR and _default_halos.has(eye_radius):
+		return _default_halos[eye_radius]
 	if _halo_shader == null:
 		_halo_shader = Shader.new()
 		_halo_shader.code = """
@@ -174,9 +195,15 @@ void fragment() {
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE * eye_radius * 7.0
 	quad.material = material
+	if color == GLOW_COLOR and _default_halos.size() < MAX_CACHED_RADII:
+		_default_halos[eye_radius] = quad
+	return quad
+
+
+func _add_halo(node_name: String, center: Vector3, color: Color) -> void:
 	var halo := MeshInstance3D.new()
 	halo.name = node_name
-	halo.mesh = quad
+	halo.mesh = _halo_mesh(color)
 	halo.position = center
 	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(halo)
@@ -184,6 +211,7 @@ void fragment() {
 
 func _add_light(color: Color) -> void:
 	var light := OmniLight3D.new()
+	_light = light
 	light.name = GLOW_LIGHT_NAME
 	light.light_color = color
 	light.omni_range = LIGHT_RANGE_M

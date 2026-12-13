@@ -88,9 +88,12 @@ func _ready() -> void:
 	_expect(GameManager.currency == before_buy and before_item == dungeon.player.get_equipped_weapon_item(), "否取消仍改变金币或枪", failures)
 	_expect(not bool(first_button.get_meta("tarot_purchased", true)), "否取消仍标记已购", failures)
 	dungeon.call("_on_reference_fate_card_pressed", first_button, 0)
-	_answer(dungeon, true, failures)
 	var board := dungeon.get("_fate_board") as Control
+	var first_socket := board.find_child("FateSocket01", true, false) if board != null else null
+	_answer(dungeon, true, failures)
 	var pending := _board_snapshot(dungeon)
+	_expect(is_instance_valid(first_socket) and first_socket == board.find_child("FateSocket01", true, false), "确认时重建了已有永久槽", failures)
+	_expect(int(pending.get("committed_used", 0)) == 1 and int(pending.get("used", -1)) == 0, "提交后未同步实际装配，或飞卡落位前已计入显示数", failures)
 	_expect(int(pending.get("pending_slot", -1)) == 1, "成功提交未进入第一槽pending", failures)
 	var pending_cards := pending.get("cards", []) as Array
 	_expect(not pending_cards.is_empty(), "pending板没有卡巢", failures)
@@ -122,6 +125,11 @@ func _ready() -> void:
 	var caption := first_button.get_meta("tarot_caption_label") as Label
 	_expect(caption != null and is_equal_approx(caption.modulate.a, 1.0) and price_after != null and is_equal_approx(price_after.modulate.a, 1.0), "已购功能文字或购买状态变为半透明", failures)
 	var settled := _board_snapshot(dungeon)
+	_expect(is_instance_valid(first_socket) and first_socket == board.find_child("FateSocket01", true, false), "落巢时重建了已有永久槽", failures)
+	if is_instance_valid(first_socket):
+		var totem := first_socket.find_child("FateSocketTotem", true, false)
+		board.call("refresh_from_owner")
+		_expect(is_instance_valid(totem) and is_instance_valid(first_socket) and totem == first_socket.find_child("FateSocketTotem", true, false), "无变化同步仍重建卡槽内容", failures)
 	_expect(board != null and board.is_visible_in_tree() and int(settled.get("used", -1)) == 1 and int(settled.get("committed_used", -1)) == 1 and int(settled.get("pending_slot", 0)) == -1, "永久卡没有完成真实落巢", failures)
 	for entry: Dictionary in settled.get("cards", []):
 		var occupied := int(entry.get("slot_index", 0)) == 1

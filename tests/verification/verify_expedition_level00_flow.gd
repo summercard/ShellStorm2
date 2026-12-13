@@ -509,6 +509,12 @@ func _verify_crt_resource_preload() -> void:
 		check(kinds == EXPECTED[suffix] and item.get("state", "") in ["loaded", "reused"], "exact route and kinds loaded: " + path)
 		var held := ResourceLoader.get_cached_ref(path) as PackedScene
 		check(held != null and host._loading_scene_resources.has(held), "level holds the same cached PackedScene: " + path)
+	var held_count := host._loading_scene_resources.size()
+	var repeated := await host._warm_box_enemy_resources(rooms)
+	var reused: Array = repeated.get("entries", [])
+	check(reused.size() == by_path.size() and reused.all(func(row): return row["state"] == "reused"),
+		"second request reuses all room scenes")
+	check(host._loading_scene_resources.size() == held_count, "repeated warmup never appends duplicate references")
 	var first_draw: Dictionary = await EnemyWarmup.warm_crt_first_draw(self, Vector2i(480, 270), report, host._loading_scene_resources)
 	check(bool(first_draw.get("applicable", false)), "the actual room plan has CRT visuals to pre-draw")
 	if DisplayServer.get_name() == "headless":

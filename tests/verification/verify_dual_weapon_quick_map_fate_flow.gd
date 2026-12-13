@@ -74,10 +74,21 @@ func _ready() -> void:
 		and inventory.get_item_count("item_health_potion") == 0,
 		"Quick assignment did not move the real stack out of backpack", failures
 	)
+	var quick_icon := (dungeon.get("_hud_quick_item_icons") as Array)[0] as ItemModelIcon3D
+	var quick_label := (dungeon.get("_hud_quick_item_labels") as Array)[0] as Label
+	_expect(is_instance_valid(quick_icon) and quick_label.text == "[3] ×2", "Shortcut HUD did not show both potions", failures)
+	if is_instance_valid(quick_icon):
+		var builds := int(quick_icon.get_snapshot().get("rebuild_count", -1))
+		var gold := GameManager.currency
+		GameManager.add_currency(1)
+		_expect(dungeon.loot_label.text == "金币 %d" % (gold + 1), "Currency credit was not shown immediately", failures)
+		_expect(GameManager.spend_currency(1) and dungeon.loot_label.text == "金币 %d" % gold, "Currency debit was not shown immediately", failures)
+		_expect(builds > 0 and int(quick_icon.get_snapshot().get("rebuild_count", -1)) == builds, "Currency-only changes rebuilt a quick item model", failures)
 	player.current_hp = 40
 	player.hp_changed.emit(player.current_hp, player.max_hp)
 	var potion_before := quick_inventory.get_item_count("item_health_potion")
 	_expect(bool(dungeon.call("_use_quick_item", 0)), "Quick slot 3 did not use the bound potion", failures)
+	_expect(quick_label.text == "[3] ×1", "Successful use left the shortcut HUD count stale", failures)
 	_expect(player.current_hp > 40 and quick_inventory.get_item_count("item_health_potion") == potion_before - 1, "Quick item effect/count transaction is not atomic", failures)
 	player.current_hp = player.max_hp
 	player.hp_changed.emit(player.current_hp, player.max_hp)

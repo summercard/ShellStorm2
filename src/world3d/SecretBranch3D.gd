@@ -192,6 +192,8 @@ var room_ceiling_light_only := false
 ## 共享房壳足迹缓存：壳路径 -> {size: Vector2, door_sides: Array}。
 ## 同一份壳在一次装配里只会被不同房间重复用到，量一次就够。
 var _shell_footprints: Dictionary = {}
+# 量砖格与建壳使用同一资源，跨两趟装配保留引用，建完本次支线立即释放。
+var _measured_shells: Array[PackedScene] = []
 
 
 ## `rooms_source` 是 `Dungeon3D._records` 的拷贝（只读用途：读房间 center/size/secret_site）。
@@ -236,6 +238,29 @@ func configure(
 		_status_reporter = status_reporter
 
 
+## 加载期只取本局实际会用的共享壳体。使用正式配对、房数和模板选择规则，
+## 不推进随机序列、不创建房间；缺失场景依旧由正式装配报告并执行原回退。
+func loading_shell_paths(sites: Array[Dictionary]) -> Array[String]:
+	var paths: Array[String] = []
+	for pair_id in [0, 1]:
+		if not _pair_spawned(pair_id):
+			continue
+		var entry := _find_site(sites, pair_id, "entry")
+		if entry.is_empty() or not (entry.get("test_room", {}) as Dictionary).is_empty():
+			continue
+		if _find_site(sites, pair_id, "exit").is_empty():
+			continue
+		var count := _branch_room_count(pair_id)
+		var picked := _pick_branch_templates(pair_id, count)
+		if count >= 2:
+			picked.append({"template_id": "extraction_25x25"})
+		for spec: Dictionary in picked:
+			var path := _shared_layout_path(str(spec.get("template_id", "")), false)
+			if not path.is_empty() and not paths.has(path):
+				paths.append(path)
+	return paths
+
+
 ## 主入口：解析位点 → 决定刷哪几对 → 建板体 → 建子图。
 func build() -> void:
 	var sites := _collect_sites()
@@ -256,6 +281,7 @@ func build() -> void:
 			push_warning("[SecretBranch3D] 配对 %d 缺入口或出口位点，已跳过" % pair_id)
 			continue
 		_build_pair(pair_id, entry, exit_site)
+	_measured_shells.clear()
 	# 这里房间节点多半还没进树（远征 bootstrap 先于房间装配，实测房间索引只有 1 个），
 	# 拿不到墙体几何。等这一帧结束、房间齐了再补做一次外推；`settle_sites()` 幂等。
 	#
@@ -1405,6 +1431,8 @@ func _shared_shell_footprint(path: String) -> Dictionary:
 		return _shell_footprints[path] as Dictionary
 	var result := {"size": Vector2.ZERO, "door_sides": [] as Array, "tiles": [] as Array}
 	var packed := load(path) as PackedScene
+	if packed != null:
+		_measured_shells.append(packed)
 	if packed == null:
 		_shell_footprints[path] = result
 		return result
@@ -1869,13 +1897,15 @@ func _tiles_contain(tiles: Array, point: Vector2) -> bool:
 
 
 ## 模板 → 共享房壳的完整路径。缺 id 或缺文件返回空串（调用方回退程序化）。
-func _shared_layout_path(template_id: String) -> String:
+func _shared_layout_path(template_id: String, report_missing := true) -> String:
 	if template_id.is_empty() or _level_id.is_empty():
 		return ""
 	if not SHARED_LAYOUT_FILES.has(template_id):
 		return ""
 	var path := (ROOM_LAYOUT_ROOT % _level_id) + str(SHARED_LAYOUT_FILES[template_id])
 	if not ResourceLoader.exists(path):
+		if not report_missing:
+			return ""
 		push_warning(
 			"[SecretBranch3D] 模板 `%s` 的共享房壳不存在：%s —— 该间会退回灰盒" % [template_id, path]
 		)

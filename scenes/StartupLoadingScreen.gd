@@ -21,6 +21,7 @@ class_name StartupLoadingScreen
 ##
 ## ⚠️ 无任何画面边缘特效。名字大到撑爆画幅、允许被屏幕边缘切掉 —— 那是构图，不是装饰。
 
+const MAIN_SCENE_LOAD := preload("res://src/world3d/MainSceneLoad.gd")
 const TARGET_SCENE := "res://scenes/TowerDescent3D.tscn"
 const MIN_DISPLAY_SECONDS := 1.10
 
@@ -235,7 +236,7 @@ var _status_label: Label
 var _title_art: Control
 var _scheme_art: Control
 
-var _load_requested := false
+var _main_scene_load: MAIN_SCENE_LOAD
 var _load_done := false
 var _load_failed := false
 var _load_progress := 0.0
@@ -281,41 +282,40 @@ func _should_skip_delay() -> bool:
 	return DisplayServer.get_name() == "headless" or Engine.is_editor_hint()
 
 
-## 后台预加载主场景。
-## ⚠️ `use_sub_threads` 必须为 **false**：传 true 时 `load_threaded_get` 拿到的
-## PackedScene 在 `change_scene_to_packed()` 实例化阶段会报
-## `Node './floor_01' was modified from inside an instance, but it has vanished`
-## （主场景内含 5 个 floor 实例化子场景），并伴随引擎段错误 —— 实测基线
-## 零警告零崩溃、开 sub-threads 后必崩，故这里只走「主线程后台加载」这一条安全路径。
+## 主塔含多个楼层实例，禁止并行拆分依赖。读取失败仍由原入口同步回退。
 func _request_target_load() -> void:
-	var error: Error = ResourceLoader.load_threaded_request(TARGET_SCENE, "", false)
-	if error != OK:
-		push_warning(
-			"[StartupLoadingScreen] 后台预加载不可用（%s），退回同步切换" % error_string(error)
-		)
-		_load_failed = true
+	_target_scene = ResourceLoader.get_cached_ref(TARGET_SCENE) as PackedScene
+	if _target_scene != null:
+		_load_done = true
+		_load_progress = 1.0
 		return
-	_load_requested = true
+	_main_scene_load = MAIN_SCENE_LOAD.new()
+	var error := _main_scene_load.start(TARGET_SCENE)
+	if error != OK:
+		_main_scene_load = null
+		push_warning("[StartupLoadingScreen] 后台预加载不可用（%s），退回同步切换" % error_string(error))
+		_load_failed = true
 
 
 func _poll_target_load() -> void:
-	if not _load_requested or _load_done or _load_failed:
+	if _main_scene_load == null:
 		return
-	var progress: Array = []
-	var status := ResourceLoader.load_threaded_get_status(TARGET_SCENE, progress)
-	match status:
-		ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			if not progress.is_empty():
-				_load_progress = clampf(float(progress[0]), 0.0, 1.0)
-		ResourceLoader.THREAD_LOAD_LOADED:
-			_target_scene = ResourceLoader.load_threaded_get(TARGET_SCENE) as PackedScene
-			if _target_scene == null:
-				_load_failed = true
-				return
-			_load_progress = 1.0
-			_load_done = true
-		ResourceLoader.THREAD_LOAD_FAILED, ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
-			_load_failed = true
+	if _main_scene_load.is_pending():
+		_load_progress = _main_scene_load.progress()
+		return
+	_target_scene = _main_scene_load.collect()
+	_main_scene_load = null
+	if _target_scene == null:
+		_load_failed = true
+		return
+	_load_progress = 1.0
+	_load_done = true
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_main_scene_load):
+		_main_scene_load.abandon()
+		_main_scene_load = null
 
 
 func _enter_game() -> void:

@@ -172,6 +172,17 @@ func _verify_entry_guards(failures: Array[String]) -> void:
 	tower.set("_current_room_id", room.room_id)
 	tower.set("_last_room_entry_frame", Engine.get_process_frames() - 1)
 	_expect(not tower.call("_is_duplicate_room_entry", room), "下一帧不得屏蔽同房修复", failures)
+	tower._tracked_entry_ref = tower._last_room_entry_ref
+	tower._on_room_trigger_entered(room)
+	_expect(tower.physical_checks == 2 and tower.notification_effects == 0, "位置权威后的区域确认只重试首循环", failures)
+	_expect(not tower._consume_tracked_entry(room), "同一次到达只能确认一次", failures)
+	tower._tracked_entry_ref = tower._last_room_entry_ref
+	tower.inside = false
+	_expect(not tower._consume_tracked_entry(room), "过期确认不得吞掉再次进入", failures)
+	tower.inside = true
+	tower._tracked_entry_ref = tower._last_room_entry_ref
+	tower._last_room_entry_ref = weakref(room)
+	_expect(not tower._consume_tracked_entry(room), "有新的进房记录时旧确认必须失效", failures)
 	tower.free()
 	room.free()
 

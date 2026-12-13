@@ -29,6 +29,7 @@ const LOCOMOTION_CLIP_RATE_SCALE := 1.5
 ## 最后一发真实射击后继续保持开火剪辑的时间；不拉长后坐/枪口火光脉冲。
 const FIRE_HOLD_DURATION_S := 2.0
 static var _libraries: Dictionary = {}
+static var _warmup_thread: Thread
 var _cache: Dictionary = {}
 var _fallback: Dictionary = {}
 var _version := "v009"
@@ -74,12 +75,43 @@ func bind(avatar: Node3D) -> void:
 		"weapon_socket": avatar.weapon_socket}
 	_weapon_socket_rest = avatar.weapon_socket.transform
 
-static func _load_library(path: String) -> Dictionary:
-	if not _libraries.has(path) and FileAccess.file_exists(path):
+## 主角跨场景共用同一动作库。只把磁盘读取和 JSON 解码交给工作线程，
+## 不在后台访问角色、场景树或共享字典。所有缓存读写均在主线程。
+static func start_warmup() -> void:
+	if _libraries.has(CURRENT_LIBRARY_PATH) or _warmup_thread != null:
+		return
+	var worker := Thread.new()
+	if worker.start(_decode_library.bind(CURRENT_LIBRARY_PATH)) == OK:
+		_warmup_thread = worker
+
+
+static func finish_warmup() -> void:
+	if _warmup_thread == null:
+		return
+	var result: Variant = _warmup_thread.wait_to_finish()
+	_warmup_thread = null
+	if result is Dictionary and not result.is_empty():
+		_libraries[CURRENT_LIBRARY_PATH] = result
+
+
+static func _decode_library(path: String) -> Dictionary:
+	if FileAccess.file_exists(path):
 		var decoded: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if decoded is Dictionary and int(decoded.get("schema", 0)) in [1, 2]:
-			_libraries[path] = decoded
+			return decoded
+	return {}
+
+
+static func _load_library(path: String) -> Dictionary:
+	if path == CURRENT_LIBRARY_PATH:
+		finish_warmup()
+	# 保留旧版本、未启动预热和预读失败时的按需读取路径。
+	if not _libraries.has(path):
+		var library := _decode_library(path)
+		if not library.is_empty():
+			_libraries[path] = library
 	return _libraries.get(path, {})
+
 
 func apply(avatar: Node3D, delta: float) -> void:
 	var state: String = avatar.get("_state")

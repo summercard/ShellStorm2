@@ -16,6 +16,7 @@ func _ready() -> void:
 		get_tree().quit(0 if failures.is_empty() else 1)
 		return
 	_verify_focus_and_quality(failures)
+	await _verify_frontier_retention(failures)
 	_verify_spatial_radius_order(failures)
 	await _verify_registry_and_room_streaming(failures)
 	await _verify_dynamic_entity_hibernation(failures)
@@ -26,6 +27,18 @@ func _ready() -> void:
 	for failure in failures:
 		push_error(failure)
 	get_tree().quit(1)
+
+
+func _verify_frontier_retention(failures: Array[String]) -> void:
+	# 模拟存档恢复完成，重复命中同一缓存时只保留一份，且不依赖临时加载数组。
+	var host := TowerDescent3D.new()
+	var path := DUNGEON_SCENE.resource_path
+	for _i in 2:
+		await host._load_narrative_frontier_resource(path)
+	host._finish_loading_after_persistence("")
+	if not host._loading_scene_resources.is_empty() or host._narrative_frontier_resources != [DUNGEON_SCENE]:
+		failures.append("主塔首绘资源必须独立于临时加载数组并且去重")
+	host.free()
 
 
 func _verify_focus_and_quality(failures: Array[String]) -> void:
@@ -173,8 +186,78 @@ func _verify_spatial_radius_order(failures: Array[String]) -> void:
 	index.unregister_node(right)
 	if index.query_radius(center, 2.0, kinds, rooms) != [left_second, high, left]:
 		failures.append("Explicit unregistration left the candidate in radius results")
+	_verify_enemy_index(index, host, center, failures)
+	_verify_light_index(index, host, center, failures)
 	index.free()
 	host.queue_free()
+
+
+func _verify_enemy_index(index: Node, host: Node3D, center: Vector3, failures: Array[String]) -> void:
+	index.clear_runtime_records()
+	var enemy := GameplaySpatialRegistry3D.KIND_ENEMY
+	var local := GameplaySpatialRegistry3D.KIND_LOCAL_LIGHT
+	var enemies: Array[String] = [enemy]
+	var mixed: Array[String] = [enemy, local]
+	var first := _register_spatial_fixture(index, host, center)
+	var lamp := _register_spatial_fixture(index, host, center, local)
+	var second := _register_spatial_fixture(index, host, center)
+	if index.query_radius(center, 2.0, enemies) != [first, second] or index.query_radius(center, 2.0, mixed) != [first, lamp, second]:
+		failures.append("Enemy-only and mixed queries must preserve registration order")
+	index.register_node(first, local)
+	index.register_node(lamp, enemy)
+	if index.query_radius(center, 2.0, enemies) != [second, lamp]:
+		failures.append("Changing registration kind left an enemy in its old slot")
+	index.register_node(second, enemy)
+	if index.query_radius(center, 2.0, enemies) != [lamp, second]:
+		failures.append("Re-registering an enemy must move it to the end of its bucket")
+	second.queue_free()
+	if index.query_radius(center, 2.0, enemies) != [lamp] or index.has_registration(second):
+		failures.append("Enemy-only query did not immediately prune a queued enemy")
+	index.unregister_node(lamp)
+	if not index.query_radius(center, 2.0, enemies).is_empty() or index.query_radius(center, 2.0, mixed) != [first]:
+		failures.append("Enemy removal affected a different kind or left a stale enemy")
+	index.register_node(lamp, enemy)
+	index.clear_runtime_records()
+	if not index.query_radius(center, 2.0, enemies).is_empty() or not (index.get("_enemy_buckets") as Dictionary).is_empty():
+		failures.append("Enemy buckets survived a runtime reset")
+
+
+func _verify_light_index(index: Node, host: Node3D, center: Vector3, failures: Array[String]) -> void:
+	index.clear_runtime_records()
+	var local := GameplaySpatialRegistry3D.KIND_LOCAL_LIGHT
+	var sun := GameplaySpatialRegistry3D.KIND_SUN
+	var lights: Array[String] = [local]
+	var right := _register_spatial_fixture(index, host, center + Vector3.RIGHT, local)
+	var left := _register_spatial_fixture(index, host, center + Vector3.LEFT, local)
+	var day := _register_spatial_fixture(index, host, center, sun)
+	_register_spatial_fixture(index, host, center)
+	if index.query_radius(center, 72.0, lights) != [left, right] or index.query_kind(sun) != [day]:
+		failures.append("Light-only radius must keep wrapped bucket order and exclude non-lights")
+	left.position.x = center.x + 2
+	index.update_node(left)
+	if index.query_radius(center, 72.0, lights) != [right, left]:
+		failures.append("Moved light retained its old bucket order")
+	left.position.x = center.x + 4
+	if index.query_radius(center, 3.0, lights) != [right]:
+		failures.append("Light index cached a position within a bucket")
+	index.register_node(right, sun)
+	if index.query_radius(center, 72.0, lights) != [left] or index.query_kind(sun) != [right, day]:
+		failures.append("Reclassified light must follow record order without leaving its old bucket")
+	index.register_node(right, local)
+	index.unregister_node(left)
+	if index.query_radius(center, 72.0, lights) != [right] or index.query_kind(sun) != [day]:
+		failures.append("Explicit removal or re-registration left stale lights")
+	day.queue_free()
+	right.queue_free()
+	if not index.query_kind(sun).is_empty() or not index.query_radius(center, 72.0, lights).is_empty():
+		failures.append("Pending deletion must invalidate both light queries immediately")
+	_register_spatial_fixture(index, host, center, sun)
+	_register_spatial_fixture(index, host, center, local)
+	if index.query_kind(sun).size() != 1:
+		failures.append("Sun registered after an empty query was not discovered")
+	index.clear_runtime_records()
+	if not index.query_kind(sun).is_empty() or not index.query_radius(center, 72.0, lights).is_empty():
+		failures.append("Light indexes survived a runtime reset")
 
 
 func _register_spatial_fixture(index: Node, host: Node3D, position: Vector3, kind := GameplaySpatialRegistry3D.KIND_ENEMY, room := "main") -> Node3D:
@@ -195,7 +278,13 @@ func _verify_freed_sun_cache(failures: Array[String]) -> void:
 	sun.light_cull_mask = EnemyIllumination3D.WORLD_RENDER_LAYER
 	sun.add_to_group(EnemyIllumination3D.SUN_GROUP)
 	add_child(sun)
+	var lamp := OmniLight3D.new()
+	lamp.add_to_group(EnemyIllumination3D.LOCAL_LIGHT_GROUP)
+	add_child(lamp)
 	sensor.force_refresh(true)
+	if int(sensor.get_snapshot().get("local_light_count", 0)) != 1:
+		failures.append("Illumination sensor did not cache its local lamp")
+	lamp.queue_free()
 	if int(sensor.get_snapshot().get("sun_light_count", 0)) != 1:
 		failures.append("Illumination sensor did not cache its registered sun")
 	sun.queue_free()
@@ -203,11 +292,15 @@ func _verify_freed_sun_cache(failures: Array[String]) -> void:
 	# This intentionally evaluates before the one-second cache refresh. A freed
 	# typed-array placeholder must be skipped instead of reaching a Light3D helper.
 	var dark_candidate := sensor.find_nearby_dark_position(1.0, 4)
+	if dark_candidate.is_equal_approx(receiver.global_position):
+		failures.append("Dead lamp prevented a valid nearby dark position")
 	if not dark_candidate.is_finite():
 		failures.append("Freed sunlight cache produced an invalid dark-position result")
 	sensor.force_refresh(true)
 	if int(sensor.get_snapshot().get("sun_light_count", -1)) != 0:
 		failures.append("Illumination sensor retained a freed sun after cache refresh")
+	if int(sensor.get_snapshot().get("local_light_count", -1)) != 0:
+		failures.append("Illumination sensor retained a freed lamp after cache refresh")
 	receiver.queue_free()
 	await get_tree().process_frame
 
@@ -249,7 +342,9 @@ func _verify_dynamic_entity_hibernation(failures: Array[String]) -> void:
 		var persistent_id := enemy.get_persistent_id()
 		var item := ItemRegistry.get_instance().get_item("item_health_potion")
 		var test_items: Array[Dictionary] = [item]
-		dungeon.call("_spawn_loot_items", combat_room, test_items, combat_room.global_position)
+		# 读档的安全落点可能就在房间中央。把药水放在自动拾取范围外，避免验证前已被拾走。
+		var loot_origin := combat_room.global_position + Vector3.RIGHT * (GroundLootPickup3D.DEFAULT_PICKUP_DISTANCE_M + 2.0)
+		dungeon.call("_spawn_loot_items", combat_room, test_items, loot_origin)
 		await get_tree().process_frame
 		dungeon.force_enter_room_for_test("start")
 		await get_tree().process_frame
@@ -278,9 +373,18 @@ func _verify_dynamic_entity_hibernation(failures: Array[String]) -> void:
 				or (restored[0] as Enemy3D).contact_damage != expected_damage
 			):
 				failures.append("Reloaded enemy did not preserve persistent ID, HP and damage")
-		if _room_ground_items(dungeon, combat_room).size() != 1:
+		var restored_loot := _room_ground_items(dungeon, combat_room)
+		var loot_position := restored_loot[0].global_position if restored_loot.size() == 1 else Vector3.ZERO
+		if restored_loot.size() != 1:
 			failures.append("Reloaded room duplicated or lost its ground item")
-		var serialized := JSON.stringify(dungeon.build_runtime_save_snapshot())
+		var checkpoint := dungeon.take_runtime_checkpoint_snapshot()
+		var saved_rooms: Dictionary = checkpoint.get("world_state", {}).get("segment_runtime_state", {})
+		var live_rooms: Dictionary = dungeon.get("_segment_runtime_state")
+		var saved_items: Array = saved_rooms.get(combat_room_id, {}).get("ground_items", [])
+		var live_items: Array = live_rooms.get(combat_room_id, {}).get("ground_items", [])
+		if saved_items.size() != 1 or live_items.size() != 1 or is_same(saved_items[0]["item_data"], live_items[0]["item_data"]):
+			failures.append("A queued checkpoint must own separate room loot data")
+		var serialized := JSON.stringify(checkpoint)
 		var decoded: Variant = JSON.parse_string(serialized)
 		if not decoded is Dictionary or not (decoded as Dictionary).get("world_state", {}) is Dictionary:
 			failures.append("Segment runtime state is not JSON checkpoint-safe")
@@ -303,7 +407,8 @@ func _verify_dynamic_entity_hibernation(failures: Array[String]) -> void:
 			):
 				failures.append("JSON checkpoint restore did not preserve enemy ID, HP and damage")
 			var restored_room := (restored_dungeon.get("_room_by_id") as Dictionary).get(combat_room_id) as DungeonRoom3D
-			if _room_ground_items(restored_dungeon, restored_room).size() != 1:
+			var disk_loot := _room_ground_items(restored_dungeon, restored_room)
+			if disk_loot.size() != 1 or not disk_loot[0].global_position.is_equal_approx(loot_position) or disk_loot[0].item_data.get("id") != item.get("id"):
 				failures.append("JSON checkpoint restore did not preserve exact ground loot")
 			restored_dungeon.queue_free()
 			await get_tree().process_frame

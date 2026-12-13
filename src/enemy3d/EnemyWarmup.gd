@@ -351,6 +351,7 @@ static func spawn_probe(stage: Node3D, kind: String) -> Node3D:
 	var avatar := AVATAR_SCRIPT.new() as Node3D
 	if avatar == null:
 		return null
+	avatar.set("use_world_model_reserve", false)
 	avatar.name = "WarmupAvatar_%s" % kind
 	avatar.position = WARM_OFFSET
 	# 关掉 `_process`：影子实例不需要跑眼位延迟结算 / 状态同步，

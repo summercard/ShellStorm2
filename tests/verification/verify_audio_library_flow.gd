@@ -28,7 +28,9 @@ func _ready() -> void:
 	await _verify_gun_identity_routes(catalog, failures)
 	AudioManager.stop_all_sfx()
 	await get_tree().process_frame
+	await _verify_wave_clear(failures)
 	if DisplayServer.get_name() != "headless":
+		await _verify_death_sounds(failures)
 		await _verify_gunfire_mix(catalog, failures)
 		var source := Node3D.new()
 		add_child(source)
@@ -66,6 +68,82 @@ func _ready() -> void:
 		for failure in failures:
 			push_error(failure)
 	get_tree().quit(0 if failures.is_empty() else 1)
+
+
+func _verify_wave_clear(failures: Array[String]) -> void:
+	var path := str(AudioManager.get_sound_set("wave_clear").paths[0])
+	var before := int(AudioManager.get_feedback_debug_snapshot().request_counts.get("wave_clear", 0))
+	AudioManager.play_sfx("wave_clear", -3.0, 1.1)
+	var snapshot := AudioManager.get_feedback_debug_snapshot()
+	if snapshot.last_request.path != path or snapshot.request_counts.get("wave_clear", 0) != before + 1:
+		failures.append("Wave clear must select and count the sound on the request frame")
+	if DisplayServer.get_name() == "headless":
+		if not AudioManager._death_loads.is_empty() or not AudioManager._voices.is_empty():
+			failures.append("Headless wave clear should only validate the route")
+		return
+	AudioManager.play_sfx("wave_clear", -5.0, 0.9)
+	if AudioManager._death_loads.size() != 1 or not AudioManager._voices.is_empty():
+		failures.append("Two cold wave clears must share one asynchronous read")
+	await _wait_for_death_sounds(failures)
+	var mix_db := linear_to_db(maxf(AudioManager.sfx_volume, 0.0001))
+	if AudioManager._voices.size() != 2:
+		failures.append("Wave clear must preserve both requests")
+	else:
+		for i in 2:
+			var voice := AudioManager._voices[i] as AudioStreamPlayer
+			if voice == null or voice.bus != "UI" or voice.stream.resource_path != path \
+					or not is_equal_approx(voice.volume_db, mix_db + [-3.0, -5.0][i]) \
+					or not is_equal_approx(voice.pitch_scale, [1.1, 0.9][i]):
+				failures.append("Wave clear must retain playback order, bus, gain and pitch")
+	if AudioManager.get_feedback_debug_snapshot().request_counts.get("wave_clear", 0) != before + 2:
+		failures.append("Wave clear completion must not count as another request")
+	AudioManager.stop_all_sfx()
+	AudioManager.play_sfx("wave_clear")
+	if AudioManager._voices.size() != 1 or not AudioManager._pending_deaths.is_empty():
+		failures.append("Cached wave clear should play immediately")
+	AudioManager.stop_all_sfx()
+
+
+func _verify_death_sounds(failures: Array[String]) -> void:
+	var paths: Array = AudioManager.get_sound_set("enemy_die").paths
+	var heard: Array[String] = []
+	var listen := func(node: Node) -> void:
+		if node is AudioStreamPlayer and node.get_meta("sound_set", "") == "enemy_die":
+			heard.append(node.stream.resource_path)
+	get_tree().node_added.connect(listen)
+	var expected: Array[String] = []
+	var before := int(AudioManager.get_feedback_debug_snapshot().request_counts.get("enemy_die", 0))
+	for i in range(paths.size() + 1):
+		AudioManager.play_enemy_die_sfx()
+		expected.append(str(AudioManager.get_feedback_debug_snapshot().last_request.path))
+	if AudioManager._death_loads.size() != paths.size() or not heard.is_empty():
+		failures.append("Cold deaths must request each selected path once without synchronous playback")
+	await _wait_for_death_sounds(failures)
+	if heard != expected or expected[0] != expected.back() or AudioManager._voices.size() != 2:
+		failures.append("Cold death playback lost FIFO order, rotation or voice limit")
+	if int(AudioManager.get_feedback_debug_snapshot().request_counts.get("enemy_die", 0)) != before + expected.size():
+		failures.append("Loading completion changed the death event count")
+	AudioManager.play_enemy_die_sfx()
+	if heard.size() != expected.size() + 1 or not AudioManager._pending_deaths.is_empty():
+		failures.append("Hot death playback waited for another frame")
+	AudioManager.stop_all_sfx()
+	heard.clear()
+	for path in paths:
+		AudioManager._stream_cache.erase(path)
+	AudioManager.play_enemy_die_sfx()
+	AudioManager.stop_all_sfx()
+	await _wait_for_death_sounds(failures)
+	if not heard.is_empty() or not AudioManager._voices.is_empty():
+		failures.append("A stopped death sound played after loading completed")
+	get_tree().node_added.disconnect(listen)
+
+
+func _wait_for_death_sounds(failures: Array[String]) -> void:
+	var deadline := Time.get_ticks_msec() + 10000
+	while not AudioManager._death_loads.is_empty() and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	if not AudioManager._death_loads.is_empty() or not AudioManager._pending_deaths.is_empty():
+		failures.append("Death sound queue failed to drain")
 
 
 func _verify_gunfire_mix(catalog: Dictionary, failures: Array[String]) -> void:

@@ -642,7 +642,8 @@ func _setup_interaction_feedback() -> void:
 ## 绑定 inventory module
 func set_inventory_module(module) -> void:
 	_inventory_module = module
-	print("[InventoryUI] set module=%s inventory_changed=%s capacity_changed=%s" % [str(module), module != null and module.has_signal("inventory_changed"), module != null and module.has_signal("capacity_changed")])
+	if OS.is_stdout_verbose():
+		print("[InventoryUI] set module=%s inventory_changed=%s capacity_changed=%s" % [str(module), module != null and module.has_signal("inventory_changed"), module != null and module.has_signal("capacity_changed")])
 	if _inventory_module.has_signal("inventory_changed"):
 		_inventory_module.inventory_changed.connect(_on_inventory_changed)
 	if _inventory_module.has_signal("capacity_changed"):

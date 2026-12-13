@@ -873,16 +873,25 @@ func _verify_pause_controls_page(failures: Array[String]) -> void:
 	add_child(pause)
 	await get_tree().process_frame
 	var main_page := pause.get_node_or_null("Center/Panel/Margin/MainPage") as Control
-	var graphics_page := pause.get_node_or_null("Center/Panel/Margin/GraphicsPage") as Control
-	var controls_page := pause.get_node_or_null("Center/Panel/Margin/ControlsPage") as Control
 	var controls_button := pause.get_node_or_null("Center/Panel/Margin/MainPage/ControlsButton") as Button
-	if main_page == null or graphics_page == null or controls_page == null or controls_button == null:
-		failures.append("暂停菜单缺少操作设置入口或操作设置页")
+	if main_page == null or controls_button == null:
+		failures.append("暂停菜单缺少主页或操作设置入口")
 		pause.queue_free()
 		await get_tree().process_frame
 		return
-	if not main_page.visible or controls_page.visible or graphics_page.visible:
-		failures.append("暂停菜单初始状态应停在主页")
+	if not main_page.visible or pause.has_node("Center/Panel/Margin/ControlsPage") or pause.has_node("Center/Panel/Margin/GraphicsPage"):
+		failures.append("暂停菜单初始状态应停在主页且无设置子页")
+	pause.set_paused(true)
+	controls_button.pressed.emit()
+	var controls_page := pause.get_node_or_null("Center/Panel/Margin/ControlsPage") as Control
+	if controls_page == null:
+		failures.append("点击操作设置后没有创建操作设置页")
+		pause.set_paused(false)
+		pause.queue_free()
+		await get_tree().process_frame
+		return
+	if not controls_page.visible or main_page.visible or pause.has_node("Center/Panel/Margin/GraphicsPage"):
+		failures.append("首次进入操作设置时应只创建和显示操作设置页")
 	var mode_option := pause.get_node("Center/Panel/Margin/ControlsPage/Scroll/Body/DeviceRow/DeviceModeOption") as OptionButton
 	var enabled_toggle := pause.get_node("Center/Panel/Margin/ControlsPage/Scroll/Body/GamepadEnabled") as CheckButton
 	var vibration_toggle := pause.get_node("Center/Panel/Margin/ControlsPage/Scroll/Body/Vibration") as CheckButton
@@ -894,6 +903,8 @@ func _verify_pause_controls_page(failures: Array[String]) -> void:
 	var aim_assist_toggle := pause.get_node_or_null("Center/Panel/Margin/ControlsPage/Scroll/Body/AimAssist") as CheckButton
 	var status := pause.get_node("Center/Panel/Margin/ControlsPage/Footer/Status") as Label
 	var device_status := pause.get_node("Center/Panel/Margin/ControlsPage/Header/DeviceStatusLabel") as Label
+	if not mode_option.has_focus():
+		failures.append("操作设置打开后焦点未落在操控方式选项")
 	if mode_option.item_count != InputSettings.DEVICE_MODES.size():
 		failures.append("操控方式下拉项数与设置项不一致")
 	if not is_equal_approx(move_slider.min_value, InputSettings.DEADZONE_RANGE.x):
@@ -969,10 +980,18 @@ func _verify_pause_controls_page(failures: Array[String]) -> void:
 		failures.append("操作设置页没有操作反馈文案")
 
 	# 界面 → 设置 → 界面：外部改动后回头进入页面必须看到新值。
+	pause.controls_back_button.pressed.emit()
+	pause.graphics_button.pressed.emit()
+	var graphics_page := pause.get_node_or_null("Center/Panel/Margin/GraphicsPage") as Control
+	if graphics_page == null or not graphics_page.visible or controls_page.visible:
+		failures.append("操作设置返回后不能切换至画面设置")
+	if not pause.try_consume_pause_input() or not main_page.visible:
+		failures.append("画面设置切回主页失败")
 	InputSettings.set_value("gamepad_move_deadzone", 0.19, false)
-	pause.set_paused(true)
-	pause.call("_show_controls_page")
-	if not controls_page.visible or main_page.visible or graphics_page.visible:
+	controls_button.pressed.emit()
+	if controls_page != pause.controls_page or mode_option.item_count != InputSettings.DEVICE_MODES.size():
+		failures.append("重新打开操作设置应复用原页面及下拉选项")
+	if not controls_page.visible or main_page.visible or graphics_page == null or graphics_page.visible:
 		failures.append("ESC 暂停菜单不能进入操作设置页")
 	if not is_equal_approx(move_slider.value, 0.19):
 		failures.append("重新进入操作设置页没有同步外部改动")

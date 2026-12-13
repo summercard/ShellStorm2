@@ -143,7 +143,33 @@ func _ground_plane_children(effect: Node3D) -> Array[Node3D]:
 
 
 # ---------------------------------------------------------------- A1 自爆爆炸 Prefab
+func _check_unseen_charge() -> void:
+	var fast := BLAST_SCENE.instantiate() as VfxDeathBlast3D
+	var reference := BLAST_SCENE.instantiate() as VfxDeathBlast3D
+	for fx in [fast, reference]:
+		add_child(fx)
+		fx._library_burst.show()
+		fx._library_burst.call("play_exact", 6147)
+		fx._library_burst.set_physics_process(false)
+	var cue := VfxDeathBlast3D.SOURCE_CHARGE_SEC + 0.0001
+	var start := Time.get_ticks_usec()
+	_expect(fast._seek_unseen_charge(), "No-warning charge seek did not select the verified dust layer")
+	var split := Time.get_ticks_usec()
+	reference._library_burst.call("advance_exact", cue)
+	print("Death blast cue seek usec optimized=%d reference=%d" % [split - start, Time.get_ticks_usec() - split])
+	for frame in 2:
+		var sample: Dictionary = fast._library_burst.call("debug_exact", true)
+		var baseline: Dictionary = reference._library_burst.call("debug_exact", true)
+		_expect(sample.layers == baseline.layers and sample.elapsed == baseline.elapsed and sample.audio_play_calls == baseline.audio_play_calls,
+			"Fast cue differs in particle state, timing or audio at frame %d" % frame)
+		for fx in [fast, reference]:
+			fx._library_burst.call("advance_exact", 1.0 / 60.0)
+	fast.free()
+	reference.free()
+
+
 func _check_blast_prefab() -> void:
+	_check_unseen_charge()
 	var blast := BLAST_SCENE.instantiate() as VfxEffectBase3D
 	if blast == null:
 		_failures.append("死亡自爆 Prefab 根节点不是 VfxEffectBase3D")

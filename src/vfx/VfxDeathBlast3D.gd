@@ -2,6 +2,7 @@ class_name VfxDeathBlast3D
 extends VfxEffectBase3D
 ## FX01-17: preserve all authored layers. Enemy3D owns the warning clock and damage.
 const SOURCE_CHARGE_SEC := 1.75
+const SEEK_SOURCE_SHA256 := "87c02e7d8e0f162dcf87638dbd8f221be869d38b17a812454a58e72da9af8a00"
 const SOURCE_CORE_RADIUS_M := 9.0
 const COLOR_CORE := Color(0.80, 0.99, 0.29)
 const COLOR_HOT := Color(1.0, 0.97, 0.60)
@@ -75,8 +76,54 @@ func _on_activate(world_pos: Vector3, _color: Color, _size: float, context: Dict
 			_audio.play(_clip_time)
 	else:
 		# No-warning variants jump to the authored impact cue and play its tail.
+		_seek_unseen_charge()
 		detonate()
 		_audio.play(SOURCE_CHARGE_SEC)
+
+# Only this authored charge dust is independent, with no collision, noise, trails,
+# child effects or per-step random draws. Its maximum of 345/s over 1.6 s is
+# below the 1000-particle capacity even if every particle lived through the cue.
+# Keep births, seeds and fixed steps. Discard only particles that cannot survive
+# to the first visible frame, before computing their unseen motion.
+func _seek_unseen_charge() -> bool:
+	if _clip_time != 0.0 or _library_burst.get("source_sha256") != SEEK_SOURCE_SHA256:
+		return false
+	if _library_burst.get("_rotation_target") != null:
+		return false
+	var dust := _library_burst.get_node_or_null("ChargeupDust") as Node3D
+	var layers: Array = _library_burst.get("_emitters")
+	var slot := layers.find(dust)
+	if dust == null or slot < 0 or layers.size() != 10:
+		return false
+	var source: Dictionary = dust.get("source")
+	if source.main.simulation_speed != 1.0 or source.main.max_particles < 1000:
+		return false
+	for module in ["collision", "noise", "trails", "force_over_lifetime", "sub_emitters"]:
+		if source.get(module, {}).get("enabled", false):
+			return false
+	var goal := SOURCE_CHARGE_SEC + 0.0001
+	var left := goal
+	var retained := 0
+	while left > 0.0000001:
+		var step := minf(left, 1.0 / 60.0)
+		dust.call("advance", step)
+		var particles: Array = dust.get("_live")
+		# Birth order is stable. Retained particles from the last step are
+		# guaranteed to live until the cue, so only test new arrivals.
+		for i in range(particles.size() - 1, retained - 1, -1):
+			var particle: Dictionary = particles[i]
+			if float(particle.born) + float(particle.life) < SOURCE_CHARGE_SEC:
+				particles.remove_at(i)
+		retained = particles.size()
+		left -= step
+	# Other emitters keep the exact library timeline. Restore the original order
+	# before the next physics step or reuse, without replaying the audio.
+	layers.remove_at(slot)
+	_advance_charge(goal)
+	layers.insert(slot, dust)
+	dust.call("sync_draw")
+	return true
+
 
 func sync_charge(elapsed: float) -> void:
 	if _manual_charge:

@@ -138,6 +138,11 @@ const PREWARM_DISTANCE := 1.5
 var _active: Dictionary = {}    # asset_id -> Array[VfxEffectBase3D]
 var _inactive: Dictionary = {}  # asset_id -> Array[VfxEffectBase3D]
 var _spawn_parent: Node3D
+# 只调度无伤害、无跟随的死亡飞溅。排队时不持有已死亡的角色。
+const SPLASHES_PER_FRAME := 3
+var _pending_splashes: Array[Dictionary] = []
+var _splash_frame := -1
+var _splash_count := 0
 ## 待预热队列。每帧只取一个 —— 单个特效的首次绘制要 20~65 ms，
 ## 一次全做等于在加载末尾塞一个 120 ms 的硬冻结。
 var _prewarm_queue: Array[StringName] = []
@@ -199,14 +204,53 @@ func prewarm(asset_ids: Array) -> void:
 		var asset_id := StringName(value)
 		if not _REGISTRY.has(asset_id) or _prewarm_queue.has(asset_id):
 			continue
-		_prewarm_queue.append(asset_id)
+		# 重进时复用仍在池内且有效的实例；失效、待删除、正在播放的对象不能抵扣。
+		var ready := false
+		for sample in _inactive[asset_id]:
+			if is_instance_valid(sample) and sample.is_inside_tree() and not sample.is_queued_for_deletion():
+				ready = true
+				break
+		if not ready:
+			_prewarm_queue.append(asset_id)
 	if not _prewarm_queue.is_empty():
 		set_process(true)
 
 
+func _reset_splash_budget() -> void:
+	var frame := Engine.get_process_frames()
+	if _splash_frame != frame:
+		_splash_frame = frame
+		_splash_count = 0
+
+
+func submit_death_splash(at: Vector3, color: Color, size: float, floor_y: float) -> VfxEffectBase3D:
+	_reset_splash_budget()
+	if _pending_splashes.is_empty() and _splash_count < SPLASHES_PER_FRAME:
+		_splash_count += 1
+		return acquire(FX01_ZOMBIE_GOO_DEATH, at, color, size, {"floor_y":floor_y})
+	var scene := get_tree().current_scene
+	if scene != null and not scene.is_queued_for_deletion():
+		_pending_splashes.append({"scene_id":scene.get_instance_id(), "at":at, "color":color, "size":size, "floor_y":floor_y})
+		set_process(true)
+	return null
+
+
+func _flush_splashes() -> void:
+	_reset_splash_budget()
+	var scene := get_tree().current_scene
+	while not _pending_splashes.is_empty() and _splash_count < SPLASHES_PER_FRAME:
+		var request: Dictionary = _pending_splashes.pop_front()
+		if not is_instance_valid(scene) or scene.is_queued_for_deletion() or scene.get_instance_id() != request.scene_id:
+			continue
+		_splash_count += 1
+		acquire(FX01_ZOMBIE_GOO_DEATH, request.at, request.color, request.size, {"floor_y":request.floor_y})
+
+
 func _process(_delta: float) -> void:
+	if not _pending_splashes.is_empty():
+		_flush_splashes()
 	if _prewarm_queue.is_empty():
-		set_process(false)
+		set_process(not _pending_splashes.is_empty())
 		return
 	var asset_id: StringName = _prewarm_queue.pop_front()
 	# 有相机就摆在它前方（覆盖"编译推迟到首绘"的可能）；没有就用池自身位置。
@@ -217,7 +261,7 @@ func _process(_delta: float) -> void:
 	var effect := acquire(asset_id, origin, Color.WHITE, PREWARM_SIZE, {"prewarm": true})
 	if effect != null:
 		_prewarm_active.append(effect)
-	if _prewarm_queue.is_empty():
+	if _prewarm_queue.is_empty() and _pending_splashes.is_empty():
 		set_process(false)
 
 
@@ -235,7 +279,7 @@ func pending_prewarm_count() -> int:
 ## 停止本轮预热，已装配的实例通过正常回收信号归还。
 func finish_prewarm() -> void:
 	_prewarm_queue.clear()
-	set_process(false)
+	set_process(not _pending_splashes.is_empty())
 	# finish() 同步触发 retire()，因此遍历快照。
 	for effect in _prewarm_active.duplicate():
 		if is_instance_valid(effect):
@@ -310,6 +354,9 @@ func retire(asset_id: StringName, effect: VfxEffectBase3D) -> void:
 
 ## 清理某 AssetID 的所有 active 实例（场景卸载时调用）
 func clear_kind(asset_id: StringName) -> void:
+	if asset_id == FX01_ZOMBIE_GOO_DEATH:
+		_pending_splashes.clear()
+		_splash_count = 0
 	if not _active.has(asset_id):
 		return
 	for eff in _active[asset_id]:
@@ -321,6 +368,8 @@ func clear_kind(asset_id: StringName) -> void:
 ## 只结束当前正在播放的特效，保留 inactive 预热池供后续场景复用。
 ## 场景切换/本局结束时调用，避免 active VFX 跨场景残留。
 func clear_active() -> void:
+	_pending_splashes.clear()
+	_splash_count = 0
 	finish_prewarm()
 	for asset_id in _active.keys():
 		# finish() 会同步发出 retired，不能直接遍历原数组。

@@ -16,18 +16,30 @@ const WORLD_RENDER_LAYER := 1
 # 广播发现与装配事务都只覆盖同步调用栈，不跨帧保存。
 static var _broadcast_tree: SceneTree
 static var _broadcast_discovery_valid := false
+static var _broadcast_batch: Dictionary = {}
 static var _state_signal_depth := 0
 static var _assembly_batches: Array[Dictionary] = []
 
 
 static func begin_assembly_batch(tree: SceneTree) -> void:
-	_assembly_batches.append({"tree": tree, "dirty": false})
+	_assembly_batches.append({"tree": tree, "dirty": false, "registered": {}})
+
+
+## 仅在同一棵树的同步装配已承诺整组刷新时，恢复实体可用最终落点作首次采样。
+static func assembly_refresh_pending(tree: SceneTree) -> bool:
+	return (
+		_state_signal_depth == 0 and _broadcast_tree == null
+		and not _assembly_batches.is_empty() and _assembly_batches.back()["tree"] == tree
+		and bool(_assembly_batches.back()["dirty"])
+	)
 
 
 static func end_assembly_batch(tree: SceneTree) -> void:
 	assert(not _assembly_batches.is_empty())
 	assert(_assembly_batches.back()["tree"] == tree)
 	var batch: Dictionary = _assembly_batches.pop_back()
+	if not _assembly_batches.is_empty():
+		_assembly_batches.back()["registered"].clear()
 	if not batch["dirty"]:
 		return
 	if not _assembly_batches.is_empty() and _assembly_batches.back()["tree"] == tree:
@@ -40,30 +52,46 @@ static func end_assembly_batch(tree: SceneTree) -> void:
 static func notify_light_changed(tree: SceneTree) -> void:
 	if _state_signal_depth == 0 and not _assembly_batches.is_empty() and _assembly_batches.back()["tree"] == tree:
 		_assembly_batches.back()["dirty"] = true
+		_assembly_batches.back()["registered"].clear()
 		return
 	refresh_light_receivers(tree)
 
 
 static func refresh_light_receivers(tree: SceneTree) -> void:
+	if not _assembly_batches.is_empty():
+		_assembly_batches.back()["registered"].clear()
 	var previous_tree := _broadcast_tree
 	_broadcast_tree = tree
 	_broadcast_discovery_valid = false
+	_broadcast_batch = {"registered": {}}
 	# 保留原 group 调用顺序和 Enemy3D 的 AI 失效入口。
 	tree.call_group(RECEIVER_GROUP, "force_refresh_illumination", true)
 	_broadcast_tree = previous_tree
+	_broadcast_batch = {"registered": {}} if previous_tree != null else {}
 	# 嵌套广播可能改变灯集合或空间桶，外层下一只敌人必须重新发现。
 	_broadcast_discovery_valid = false
 
 
-static func _discover_group_lights(tree: SceneTree) -> void:
+static func _discover_group_lights(tree: SceneTree, batch: Dictionary = {}) -> void:
 	if GameplaySpatialRegistry3D == null:
 		return
 	for node in tree.get_nodes_in_group(SUN_GROUP):
-		if node is DirectionalLight3D:
+		if node is DirectionalLight3D and (batch.is_empty() or _needs_registration(node, batch["registered"])):
 			GameplaySpatialRegistry3D.register_node(node, GameplaySpatialRegistry3D.KIND_SUN)
 	for node in tree.get_nodes_in_group(LOCAL_LIGHT_GROUP):
 		if node is Light3D and not node is DirectionalLight3D:
-			GameplaySpatialRegistry3D.register_node(node, GameplaySpatialRegistry3D.KIND_LOCAL_LIGHT)
+			if batch.is_empty() or _needs_registration(node, batch["registered"]):
+				GameplaySpatialRegistry3D.register_node(node, GameplaySpatialRegistry3D.KIND_LOCAL_LIGHT)
+
+
+## 仅合并同次装配中未移动灯的重复空间注册。保留每只怪的候选查询、遮挡射线和状态提交。
+static func _needs_registration(light: Light3D, registered: Dictionary) -> bool:
+	var id := light.get_instance_id()
+	var position := light.global_position
+	if registered.has(id) and registered[id] == position and GameplaySpatialRegistry3D.has_registration(light):
+		return false
+	registered[id] = position
+	return true
 
 
 var sample_interval := 0.12
@@ -109,15 +137,25 @@ func tick(delta: float) -> void:
 	_sample_and_submit(false)
 
 
-func force_refresh(commit_immediately := true) -> void:
+func force_refresh(commit_immediately := true, initial_sample := false, spawn_lights: Dictionary = {}) -> void:
 	if not is_instance_valid(_enemy) or not _enemy.is_inside_tree():
 		return
 	var tree := _enemy.get_tree()
 	var in_broadcast := tree == _broadcast_tree and _state_signal_depth == 0
 	if in_broadcast and not _broadcast_discovery_valid:
-		_discover_group_lights(tree)
+		# 状态信号后仍重查两个组。只复用这次广播里位置不变且仍在登记的灯。
+		_discover_group_lights(tree, _broadcast_batch)
 		_broadcast_discovery_valid = true
-	_refresh_light_cache(not in_broadcast, in_broadcast and _broadcast_discovery_valid)
+	var discovery_done := in_broadcast and _broadcast_discovery_valid
+	if initial_sample and _state_signal_depth == 0 and not in_broadcast:
+		# 房间装配优先。普通出怪批次只复用登记，逐只重新发现移动、新增或注销的灯。
+		var batch := spawn_lights
+		if not _assembly_batches.is_empty() and _assembly_batches.back()["tree"] == tree:
+			batch = _assembly_batches.back()
+		if not batch.is_empty():
+			_discover_group_lights(tree, batch)
+			discovery_done = true
+	_refresh_light_cache(not in_broadcast and not discovery_done, discovery_done)
 	_sample_and_submit(commit_immediately)
 
 
@@ -226,20 +264,22 @@ func _evaluate_sunlight(samples: Array[Vector3]) -> Dictionary:
 		var toward_sun := sun.global_transform.basis.z.normalized()
 		if toward_sun.is_zero_approx():
 			continue
-		var exposed := 0
-		var center_exposed := false
+		# 中点直射是判定的必要条件。被挡时直接看下一盏太阳；
+		# 通过时仍读取全部采样，保持曝光比例、两个采样点的门槛和优先级。
+		var center := samples[1]
+		last_sun_raycast_count += 1
+		if not _ray_is_clear(center, center + toward_sun * sunlight_ray_length):
+			continue
+		var exposed := 1
 		for sample_index in range(samples.size()):
+			if sample_index == 1:
+				continue
 			var sample := samples[sample_index]
 			last_sun_raycast_count += 1
 			if _ray_is_clear(sample, sample + toward_sun * sunlight_ray_length):
 				exposed += 1
-				if sample_index == 1:
-					center_exposed = true
-		# 单个头顶/脚边采样从楼梯洞、门缝或碰撞接缝漏出时，不把整只怪
-		# 判为太阳。身体中心必须直达太阳，且三点中至少两点暴露；窗户或
-		# 破墙形成的真实光束仍能正常触发。
 		var required_samples := mini(samples.size(), maxi(1, int(ceil(samples.size() * 2.0 / 3.0))))
-		if center_exposed and exposed >= required_samples:
+		if exposed >= required_samples:
 			return {
 				"ratio": float(exposed) / float(samples.size()),
 				"instance_id": sun.get_instance_id(),
@@ -249,12 +289,17 @@ func _evaluate_sunlight(samples: Array[Vector3]) -> Dictionary:
 
 func _evaluate_local_lights(samples: Array[Vector3]) -> Dictionary:
 	var candidates: Array[Dictionary] = []
-	for light_value in _local_lights:
-		if not is_instance_valid(light_value):
+	# 身体和寻暗点均沿竖线采样。水平距离已超出照射半径时，整列采样点都不可能受光。
+	var column := samples[0] if not samples.is_empty() else Vector3.ZERO
+	for light in _local_lights:
+		# 房间卸载后，缓存刷新前可能残留已释放的灯，先验证再传入带类型的辅助函数。
+		if not is_instance_valid(light) or not _is_active_light(light):
 			continue
-		var light := light_value as Light3D
-		if not _is_active_light(light):
-			continue
+		if minimum_light_contribution > 0.0:
+			var reach := light.get_param(Light3D.PARAM_RANGE)
+			var offset := light.global_position - column
+			if offset.x * offset.x + offset.z * offset.z > reach * reach:
+				continue
 		for sample in samples:
 			var contribution := _theoretical_contribution(light, sample)
 			if contribution < minimum_light_contribution:
@@ -321,25 +366,27 @@ func _is_active_light(light: Light3D) -> bool:
 	)
 
 
+# 每个传感器独立复用参数。每次覆盖端点、掩码和排除对象，不缓存物理查询结果。
+var _shadow_query: PhysicsRayQueryParameters3D
+
+
 func _ray_is_clear(from: Vector3, to: Vector3, extra_exclude: Array[RID] = []) -> bool:
 	if from.distance_squared_to(to) <= 0.0001:
 		return true
-	var exclude: Array[RID] = []
-	if is_instance_valid(_enemy):
-		exclude.append(_enemy.get_rid())
+	var exclude: Array[RID] = [_enemy.get_rid()]
 	for rid in extra_exclude:
 		if rid.is_valid() and rid not in exclude:
 			exclude.append(rid)
 	var direction := (to - from).normalized()
-	var query := PhysicsRayQueryParameters3D.create(
-		from + direction * 0.025,
-		to - direction * 0.025,
-		occlusion_mask,
-		exclude
-	)
-	query.collide_with_areas = false
-	query.collide_with_bodies = true
-	return _enemy.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+	if _shadow_query == null:
+		_shadow_query = PhysicsRayQueryParameters3D.new()
+		_shadow_query.collide_with_areas = false
+		_shadow_query.collide_with_bodies = true
+	_shadow_query.from = from + direction * 0.025
+	_shadow_query.to = to - direction * 0.025
+	_shadow_query.collision_mask = occlusion_mask
+	_shadow_query.exclude = exclude
+	return _enemy.get_world_3d().direct_space_state.intersect_ray(_shadow_query).is_empty()
 
 
 func _light_owner_exclusion(light: Light3D) -> Array[RID]:

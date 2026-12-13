@@ -2126,9 +2126,12 @@
       "design_docs": [
         "docs/v0.1/13_技术施工_性能优化与热管理.md",
         "docs/v0.1/13.2_性能优化统一规范.md",
+        "docs/v0.1/13.3_单房间性能预算框架.md",
         "docs/v0.1/11_测试与发布.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-13_global_p0.md",
+        "docs/v0.1/development/2026-12-13_performance_batch0.md",
         "docs/v0.1/development/2026-12-12_performance_improvement_plan.md",
         "docs/v0.1/development/2026-12-12_performance_audit.md",
         "docs/v0.1/development/2026-12-12_spawn_furniture_audit.md",

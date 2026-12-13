@@ -46,6 +46,26 @@ class ExpeditionBudgetTests(unittest.TestCase):
         self.assertEqual((phase["frames"], phase["p50_ms"], phase["p95_ms"], phase["p99_ms"], phase["max_ms"]),
                          (2, 7.0, 12.0, 12.0, 12.0))
 
+    def test_door_route_requires_one_signal_per_arrival_and_return(self):
+        data = self.run_data
+        data["door_arrivals"] = [["r1", 10], ["start", 45]]
+        data["events"] = [
+            {"phase": "open/r1", "details": {"accepted": True}},
+            data["events"][0],
+            {"phase": "return_open/2/start", "details": {"accepted": True}},
+            {"phase": "return_enter/2/start", "details": {"room": "start", "current_room": "start"}},
+        ]
+        data["samples"] = [[e["phase"], 12.0] for e in data["events"]]
+        self.assertTrue(self.summary()["passed"])
+        data["door_arrivals"].insert(1, ["r1", 12])
+        self.assertFalse(self.summary()["route_complete"])
+        data["door_arrivals"].pop(1)
+        data["door_failure"] = "return_enter/2/start"
+        self.assertFalse(self.summary()["passed"])
+        del data["door_failure"]
+        data["events"].pop()
+        self.assertFalse(self.summary()["passed"])
+
     def test_environment_mismatch_rejects_otherwise_complete_sample(self):
         invalid = {"renderer": "gl_compatibility", "quality": "balanced", "viewport": "(1920.0, 1080.0)",
                    "godot": "4.6.3-stable (official)"}

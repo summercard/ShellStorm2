@@ -37,7 +37,7 @@ var _leave_button: Button
 var _status_label: Label
 
 
-func configure(dungeon: Node, room: Node3D, player: Node3D) -> void:
+func configure(dungeon: Node, room: Node3D, player: Node3D, prepared_npc: ChannelManagerRuntime = null) -> void:
 	_dungeon = dungeon
 	_room = room
 	_player = player
@@ -45,7 +45,7 @@ func configure(dungeon: Node, room: Node3D, player: Node3D) -> void:
 	add_to_group("channel_manager_encounter")
 	if _room != null and get_parent() == null:
 		_room.add_child(self)
-	_setup_npc()
+	_setup_npc(prepared_npc)
 	_setup_interaction()
 	var dialogue_ui := _dialogue_ui()
 	if dialogue_ui != null:
@@ -89,17 +89,29 @@ func is_interaction_dot_visible() -> bool:
 	return false
 
 
-func _setup_npc() -> void:
-	if _npc != null and is_instance_valid(_npc):
+static func make_npc_visual() -> ChannelManagerRuntime:
+	var npc := NPC_SCENE.instantiate() as ChannelManagerRuntime
+	npc.name = "ChannelManagerNPC"
+	npc.auto_activate = false
+	npc.skill_windup_duration_override = 3.0
+	npc.skill_lock_duration_override = 0.58
+	npc.rng_seed = 91024
+	return npc
+
+
+func _setup_npc(prepared_npc: ChannelManagerRuntime = null) -> void:
+	if is_instance_valid(_npc):
 		return
-	_npc = NPC_SCENE.instantiate() as ChannelManagerRuntime
-	_npc.name = "ChannelManagerNPC"
-	_npc.auto_activate = false
-	_npc.skill_windup_duration_override = 3.0
-	_npc.skill_lock_duration_override = 0.58
-	_npc.rng_seed = 91024
+	if is_instance_valid(prepared_npc) and prepared_npc.is_inside_tree():
+		_npc = prepared_npc
+		_npc.reparent(self, false)
+		_npc.name = "ChannelManagerNPC"
+		_npc.process_mode = Node.PROCESS_MODE_INHERIT
+		_npc.visible = true
+	else:
+		_npc = make_npc_visual()
+		add_child(_npc)
 	_npc.set_process(true)
-	add_child(_npc)
 	# 房心略后，避免遮挡门口战斗通道；后续可由作者锚点覆写。
 	_npc.position = Vector3(0.0, 0.0, -4.0)
 	if _player != null:

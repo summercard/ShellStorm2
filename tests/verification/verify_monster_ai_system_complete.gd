@@ -46,6 +46,15 @@ func _verify_decision_cache_ownership(failures: Array[String]) -> void:
 	owned["awareness"] = "caller_mutation"
 	if not first.is_read_only() or not cached.is_read_only() or not is_same(first, cached) or cached["awareness"] == "caller_mutation":
 		failures.append("Decision cache ownership or snapshot isolation failed")
+	enemy.global_position = Vector3(170, 0, 0)
+	var moved := MonsterAIManager.evaluate_physics_decision(enemy)
+	var kinds: Array[String] = [GameplaySpatialRegistry3D.KIND_ENEMY]
+	if not is_same(cached, moved) or not enemy in GameplaySpatialRegistry3D.query_radius(enemy.global_position, 1.0, kinds):
+		failures.append("Cached physics decisions must still move the enemy to its current spatial bucket")
+	enemy.global_position = Vector3(240, 0, 0)
+	MonsterAIManager.evaluate_enemy_read_only(enemy, true)
+	if not enemy in GameplaySpatialRegistry3D.query_radius(enemy.global_position, 1.0, kinds):
+		failures.append("A forced decision outside the physics loop must refresh spatial membership")
 	enemy.queue_free()
 
 
@@ -246,18 +255,24 @@ func _verify_extended_pursuit(player: Player3D, failures: Array[String]) -> void
 func _verify_attack_tokens(player: Player3D, failures: Array[String]) -> void:
 	var enemies: Array[Enemy3D] = []
 	for index in range(6):
-		enemies.append(_make_enemy("melee_chaser", Vector3(20 + index, 0, 20), "tokens", index))
+		# 同一目标的并发上限与同房出手间隔是两条规则，每个申请者使用独立房间。
+		enemies.append(_make_enemy("melee_chaser", Vector3(20 + index, 0, 20), "tokens_%d" % index, index))
+	var peer := _make_enemy("melee_chaser", Vector3(26, 0, 20), "tokens_0", 6)
 	await get_tree().process_frame
 	var melee_granted := 0
 	var ranged_granted := 0
 	for index in range(3):
 		melee_granted += 1 if MonsterAIManager.request_attack_token(enemies[index], player, "melee") else 0
+		# 此时远程名额全空，只有房间间隔能拦下同房的第二只怪。
+		if index == 0 and MonsterAIManager.request_attack_token(peer, player, "ranged"):
+			failures.append("Room attack interval allowed simultaneous melee and ranged attacks")
 		ranged_granted += 1 if MonsterAIManager.request_attack_token(enemies[index + 3], player, "ranged") else 0
 	if melee_granted != 2 or ranged_granted != 2:
 		failures.append("Attack token budget is not exactly 2 melee + 2 ranged: %d/%d" % [melee_granted, ranged_granted])
 	MonsterAIManager.release_attack_token(enemies[0])
 	if not MonsterAIManager.request_attack_token(enemies[2], player, "melee"):
 		failures.append("Released melee token was not reusable")
+	peer.queue_free()
 	for enemy in enemies:
 		enemy.queue_free()
 	await get_tree().process_frame

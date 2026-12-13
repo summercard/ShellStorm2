@@ -232,7 +232,10 @@ static func _cached_scene(path: String) -> PackedScene:
 	var cached: Variant = _scene_cache.get(path)
 	if cached != null:
 		return cached as PackedScene
-	var scene := load(path) as PackedScene
+	# 加载页和邻房已完成预读的路径直接取强引用。仅真正的冷缺失才同步兜底。
+	var scene := ResourceLoader.get_cached_ref(path) as PackedScene
+	if scene == null:
+		scene = load(path) as PackedScene
 	if scene != null:
 		_scene_cache[path] = scene
 	return scene
@@ -255,8 +258,7 @@ const FORMAL_MELEE_VISUAL_HEIGHT := FORMAL_NORMAL_HEIGHTS[FORMAL_MELEE_KIND]
 ##
 ## ## 为什么必须有这张表
 ## `COLORS` 只作用于**程序化外壳**。而 `melee_chaser` / `ranged_caster` / `fat_zombie03`
-## 三个基类有正式 GLB（见 `FORMAL_NORMAL_SCENES`），加载时会把外壳、核心、附肢全部
-## `hide()` —— 于是 `COLORS` 对它们**一行都不生效**。
+## 等基类有正式 GLB，正式模型不创建程序外壳、核心和附肢，因此不走上述配色。
 ##
 ## 远征03 的 5 只远程怪全部借用 `ranged_caster`，即**同一个 GLB 模型**。
 ## 不染色的后果：5 只长得一模一样，体型差 0.86~1.18 在实战距离下几乎看不出，
@@ -326,6 +328,8 @@ var _boss_content_id := ""
 var _formal_boss_root: Node3D
 var _elite_content_id := ""
 var _elite_presentation_asset_id := ""
+# 加载页的临时样本不应借走或补充实战留存的离树模型。
+var use_world_model_reserve := true
 var _formal_normal_root: Node3D
 var _formal_normal_scene_path := ""
 ## 逐只标识件容器（远征03 专用）。没有标识设计的怪为 null。
@@ -363,14 +367,14 @@ static func can_attach_without_loading(kind: String) -> bool:
 	return path.is_empty() or _scene_cache.has(path) or ResourceLoader.has_cached(path)
 
 
-func configure(kind: String, build_now := true) -> void:
+func configure(kind: String, build_now := true, prefer_crt := false) -> void:
 	# 别名先解析：`egt_*` 这类「借用别人资产的复刻怪」要在 `known` 判定之前落地，
 	# 否则会被下面的 else 分支静默换成 melee_chaser（本表存在的理由见 PROXY_ASSET_KIND 注释）。
 	var asset_kind := resolve_asset_kind(kind)
 	var known := COLORS.has(asset_kind) or MonsterVariants.is_variant(asset_kind)
 	enemy_kind = kind if known else "melee_chaser"
 	_base_kind = _base_kind_for_asset(asset_kind)
-	_rebuild(build_now)
+	_rebuild(build_now, prefer_crt)
 
 
 func is_body_attached() -> bool:
@@ -454,6 +458,15 @@ func set_ambush_revealed(revealed: bool) -> void:
 
 
 static func get_footprint_profile(kind: String) -> Dictionary:
+	return _footprint_profile(kind).duplicate()
+
+
+## 头顶标记每步只读高度，避免为每只怪复制整份形体参数。
+static func get_footprint_height(kind: String) -> float:
+	return float(_footprint_profile(kind).get("height", 1.3))
+
+
+static func _footprint_profile(kind: String) -> Dictionary:
 	# 强化怪回退基类：变种的碰撞体形状照抄原怪，**不在这里放大**。
 	# 世界尺寸由 `Enemy3D` 根节点的 `scale`（含变种体型倍率）统一放大，
 	# 碰撞柱是它的子节点 ⇒ 自动跟随。在表里再乘一次 1.5 会放大两遍。
@@ -463,7 +476,7 @@ static func get_footprint_profile(kind: String) -> Dictionary:
 	var proxied := resolve_asset_kind(kind)
 	var base_kind := MonsterVariants.base_of(proxied)
 	var lookup := base_kind if not base_kind.is_empty() else proxied
-	return (FOOTPRINT_PROFILES.get(lookup, FOOTPRINT_PROFILES["melee_chaser"]) as Dictionary).duplicate()
+	return FOOTPRINT_PROFILES.get(lookup, FOOTPRINT_PROFILES["melee_chaser"]) as Dictionary
 
 
 ## 命中确认后使用共用闪红。技能预警与完全格挡仍可调用原表现。
@@ -515,6 +528,7 @@ func get_formal_death_duration() -> float:
 
 
 func get_component_snapshot() -> Dictionary:
+	var skeletal_body := has_formal_normal() or has_crt_visual()
 	return {
 		"enemy_kind": enemy_kind,
 		# 强化怪查表走基类；把两件事分开暴露，验收才能断言
@@ -522,8 +536,8 @@ func get_component_snapshot() -> Dictionary:
 		"base_kind": _base_kind,
 		"ai_state": ai_state,
 		"body_attached": is_body_attached(),
-		"components": [] if not is_body_attached() else (["skeletal_model", "state_vfx"] if has_formal_normal() else ["core", "shell", "appendages", "state_vfx"]),
-		"component_count": 0 if not is_body_attached() else (2 if has_formal_normal() else 4),
+		"components": [] if not is_body_attached() else (["skeletal_model", "state_vfx"] if skeletal_body else ["core", "shell", "appendages", "state_vfx"]),
+		"component_count": 0 if not is_body_attached() else (2 if skeletal_body else 4),
 		"formal_normal_asset": has_formal_normal(),
 		"presentation": _formal_normal_root.get_presentation_snapshot() if has_formal_normal() else {},
 		"elite_presentation": (
@@ -532,7 +546,7 @@ func get_component_snapshot() -> Dictionary:
 				and _formal_elite_root.has_method("get_presentation_snapshot")
 			else {}
 		),
-		"procedural_pose": is_body_attached() and not has_formal_normal() and not has_animated_boss() and not has_animated_elite(),
+		"procedural_pose": is_body_attached() and not skeletal_body and not has_animated_boss() and not has_animated_elite(),
 		"boss_presentation": _formal_boss_root.get_presentation_snapshot() if has_animated_boss() else {},
 		"footprint": get_footprint_profile(enemy_kind),
 		"ambush_revealed": _ambush_revealed,
@@ -599,7 +613,7 @@ func _process(delta: float) -> void:
 		_core_material.emission_energy_multiplier = pulse
 
 
-func _rebuild(build_now := true) -> void:
+func _rebuild(build_now := true, prefer_crt := false) -> void:
 	_damage_flash.clear()
 	_crt_visual = null
 	_crt_animation = null
@@ -639,12 +653,29 @@ func _rebuild(build_now := true) -> void:
 	# 必须这样写：复刻怪的 `_base_kind` 是借用的资产（5 只远程全是 `ranged_caster`），
 	# 若直接 `COLORS[_base_kind]`，它们会共用一个颜色，体型之外的区分全部失效。
 	_base_color = COLORS.get(enemy_kind, COLORS[_base_kind])
-	_shell_material = _material(_base_color, 0.42, 0.66)
-	_core_material = _material(_base_color.lightened(0.42), 0.18, 0.32, true)
-	_appendages = Node3D.new()
-	_appendages.name = "Appendages"
-	_root.add_child(_appendages)
+	var body_size := _procedural_size()
+	# CRT 从关机到战斗使用同一骨架。先验收正式外观，失败时仍在本帧创建原代理。
+	# 加载探针会显式传入预读场景，沿用原来独立的 prepare_crt_visual 入口。
+	var crt_ready := prefer_crt and prepare_crt_visual()
+	var scene_path := "" if crt_ready else _formal_normal_path(enemy_kind, _base_kind)
+	if not crt_ready and scene_path.is_empty():
+		_build_procedural_body(body_size)
+	_tell_ring = MeshInstance3D.new()
+	_tell_ring.name = "StateVFX"
+	_tell_ring.visible = ai_state == "telegraph"
+	_tell_ring.position.y = 0.055
+	_tell_ring.mesh = _state_ring_mesh(body_size.x)
+	_tell_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	_root.add_child(_tell_ring)
+	if not scene_path.is_empty() and _root != null:
+		_load_formal_normal_model(scene_path)
+		# 按配方为普通与强化僵尸挂接红眼。
+		if monster_has_eye_glow():
+			_setup_eye_socket()
+	# 2026-11-02 用户要求移除变种球/方块等附加件；保留模型本体、染色和体型。
 
+
+func _procedural_size() -> Vector3:
 	var body_size := Vector3(1.25, 1.15, 1.25)
 	if _base_kind == "boss":
 		body_size = Vector3(2.3, 2.1, 2.3)
@@ -652,6 +683,16 @@ func _rebuild(build_now := true) -> void:
 		body_size = Vector3(1.05, 1.5, 1.05)
 	elif _base_kind == "ambusher":
 		body_size = Vector3(1.45, 0.72, 1.45)
+	return body_size
+
+
+func _build_procedural_body(body_size: Vector3) -> void:
+	_shell_material = _material(_base_color, 0.42, 0.66)
+	_core_material = _material(_base_color.lightened(0.42), 0.18, 0.32, true)
+	_appendages = Node3D.new()
+	_appendages.name = "Appendages"
+	_root.add_child(_appendages)
+
 	_shell = _add_capsule("Shell", Vector3(0, body_size.y * 0.54, 0), body_size, _shell_material, _root)
 	_core = _add_sphere("Core", Vector3(0, body_size.y * 0.75, -body_size.z * 0.48), body_size.x * 0.20, _core_material, _root)
 
@@ -675,28 +716,22 @@ func _rebuild(build_now := true) -> void:
 			_add_orbitals(5, 1.72)
 			_add_box("BossPlate", Vector3(0, 1.33, -1.18), Vector3(1.6, 0.72, 0.16), _material(Color(0.10, 0.12, 0.11), 0.82, 0.26), _appendages)
 
+
+# 仅共用不可变的几何和预警材质。每只怪仍独立控制显隐、位置及缩放。
+static var _state_ring_meshes: Dictionary = {}
+
+
+func _state_ring_mesh(width: float) -> TorusMesh:
+	if _state_ring_meshes.has(width):
+		return _state_ring_meshes[width] as TorusMesh
 	var ring_mesh := TorusMesh.new()
-	ring_mesh.inner_radius = body_size.x * 0.62
-	ring_mesh.outer_radius = body_size.x * 0.72
+	ring_mesh.inner_radius = width * 0.62
+	ring_mesh.outer_radius = width * 0.72
 	ring_mesh.rings = 16
 	ring_mesh.ring_segments = 5
 	ring_mesh.material = _material(Color(1.0, 0.20, 0.08, 0.76), 0.0, 0.55, true, true)
-	_tell_ring = MeshInstance3D.new()
-	_tell_ring.name = "StateVFX"
-	_tell_ring.visible = ai_state == "telegraph"
-	_tell_ring.position.y = 0.055
-	_tell_ring.mesh = ring_mesh
-	_tell_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	_root.add_child(_tell_ring)
-	# 正式普通怪分支：非精英 melee_chaser 在程序化外壳之后挂载独立小僵尸包装，
-	# 隐藏壳/核/附肢、保留 tell ring；动画由包装自驱动，避免旧 bob/appendage 程序姿势叠加。
-	var scene_path := _formal_normal_path(enemy_kind, _base_kind)
-	if not scene_path.is_empty() and _root != null:
-		_load_formal_normal_model(scene_path)
-		# 按配方为普通与强化僵尸挂接红眼。
-		if monster_has_eye_glow():
-			_setup_eye_socket()
-	# 2026-11-02 用户要求移除变种球/方块等附加件；保留模型本体、染色和体型。
+	_state_ring_meshes[width] = ring_mesh
+	return ring_mesh
 
 
 ## 是否有已标定的僵尸眼位配方；普通版和强化版均可用。
@@ -889,20 +924,25 @@ func _find_formal_normal_skeleton() -> Skeleton3D:
 
 
 func _load_formal_normal_model(scene_path: String) -> void:
-	var queue := preload("res://src/world3d/WorldPresentationQueue3D.gd").find_for(self)
+	var queue := preload("res://src/world3d/WorldPresentationQueue3D.gd").find_for(self) if use_world_model_reserve else null
 	_formal_normal_root = queue.take_normal_model(scene_path) if queue != null else null
 	if _formal_normal_root == null:
-		var scene := _cached_scene(scene_path)
-		assert(scene != null, "Formal normal scene missing for %s" % enemy_kind)
-		_formal_normal_root = scene.instantiate() as Node3D
+		_formal_normal_root = _build_normal_model(scene_path)
+	_attach_normal_model(scene_path)
+
+
+func _build_normal_model(scene_path: String) -> Node3D:
+	var scene := _cached_scene(scene_path)
+	assert(scene != null, "Formal normal scene missing for %s" % enemy_kind)
+	return scene.instantiate() as Node3D
+
+
+func _attach_normal_model(scene_path: String) -> void:
 	_formal_normal_root.name = "FormalNormal_%s" % enemy_kind
 	if enemy_kind in ["melee_chaser", "melee_chaser_strong"]:
 		_formal_normal_root.set("use_small_zombie_head_lift", true)
 	_root.add_child(_formal_normal_root)
 	_formal_normal_scene_path = scene_path
-	_shell.hide()
-	_core.hide()
-	_appendages.hide()
 	_apply_formal_tint()
 
 
@@ -971,6 +1011,10 @@ func disable_formal_normal() -> void:
 	_formal_normal_scene_path = ""
 	_distinction_root = null
 	_distinction_anchors = {}
+	if _root == null:
+		return
+	if not is_instance_valid(_shell):
+		_build_procedural_body(_procedural_size())
 	_shell.show()
 	_core.show()
 	_appendages.show()
@@ -1023,7 +1067,7 @@ func prepare_crt_visual(prepared_scene: PackedScene = null) -> bool:
 		return false
 	var scene := prepared_scene
 	if scene == null:
-		scene = _cached_scene(path) if ResourceLoader.exists(path) else null
+		scene = _cached_scene(path) if _scene_cache.has(path) or ResourceLoader.has_cached(path) or ResourceLoader.exists(path) else null
 	if scene == null or scene.resource_path != path:
 		return false
 	var visual := scene.instantiate() as Node3D
@@ -1193,6 +1237,10 @@ func sample_crt_death(seconds: float, prepared_break: PackedScene = null) -> boo
 				_crt_skeletal.start_break(debris, _crt_visual)
 		_crt_skeletal.sample_break(time - cue)
 	return time >= duration
+
+
+func has_crt_visual() -> bool:
+	return is_instance_valid(_crt_visual)
 
 
 func get_crt_clip() -> StringName:

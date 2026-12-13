@@ -18,6 +18,7 @@ const BREAK_CLIP := &"break"
 const UNPOWERED_SECONDS := 0.95
 const UNPOWERED_BLEND := 0.12
 const ATTACK_RELEASE := 12.0 / 20.0
+const LED_ENERGY := 1.55
 const PUPIL_NAME := "CRT_Shooter_Pupil"
 const SCREEN_KEYS := {
 	&"crt_off": [[0, 3]],
@@ -97,7 +98,9 @@ func setup(visual: Node3D, player: AnimationPlayer, kind: String) -> bool:
 					or source.resource_name.contains("_04_") or source.resource_name.contains("_status_"):
 				var led := source.duplicate() as BaseMaterial3D
 				led.emission = Color(1.0, 0.72, 0.13) if _shooter else Color(1.0, 0.43, 0.09)
-				led.emission_energy_multiplier = 1.55
+				# 同一份灯材质贯穿断电、启动和受击。只改亮度，避免折返反复编译自发光变体。
+				led.emission_enabled = true
+				led.emission_energy_multiplier = 0.0
 				mesh.set_surface_override_material(surface, led)
 				_leds.append(led)
 	return not _screens.is_empty()
@@ -212,7 +215,7 @@ func sample_screen(clip: StringName, seconds: float) -> void:
 	var leds_on := slot < 2 or (_shooter and slot >= 4)
 	if not _lamp_state_set or leds_on != _leds_on:
 		for led: BaseMaterial3D in _leds:
-			led.emission_enabled = leds_on
+			led.emission_energy_multiplier = LED_ENERGY if leds_on else 0.0
 		_leds_on = leds_on
 		_lamp_state_set = true
 

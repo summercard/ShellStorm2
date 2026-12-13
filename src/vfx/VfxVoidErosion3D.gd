@@ -141,6 +141,10 @@ var _targets: Dictionary[int, MeshInstance3D] = {}
 var _seam_instances: Array[MeshInstance3D] = []
 var _boxed_instances: Dictionary[int, MeshInstance3D] = {}
 var _refresh_queued := false
+# 自动盒只为邻近角色准备覆盖层。额外距离留给模型偏移、跑动与镜头切换。
+const ACTOR_MARGIN_M := 10.0
+const ACTOR_RELEASE_MARGIN_M := 14.0
+var _nearby: Dictionary[int, Node3D] = {}
 var _collision_cut := COLLISION_CUT.new()
 var _collision_sources: Array[CollisionShape3D] = []
 var _collision_update_queued := false
@@ -172,11 +176,14 @@ func _enter_tree() -> void:
 	_seam_material.render_priority = 0
 	_seam_material.set_shader_parameter(&"fill_aperture_only", true)
 	_update_volume_transform()
+	set_process(false)
 	MESH_SCOPE.watch(self, _on_source_tree_changed)
 	_queue_refresh()
 
 
 func _exit_tree() -> void:
+	set_process(false)
+	_nearby.clear()
 	MESH_SCOPE.unwatch(self, _on_source_tree_changed)
 	_release_targets()
 	_collision_cut.clear()
@@ -197,6 +204,12 @@ func _notification(what: int) -> void:
 func refresh_targets() -> int:
 	_refresh_queued = false
 	var active := is_inside_tree() and enabled and progress > 0.0
+	var auto_box := active and _uses_nearby_actors()
+	set_process(auto_box and (affected_categories & MESH_SCOPE.ACTORS) != 0)
+	if is_processing():
+		_sync_nearby()
+	else:
+		_nearby.clear()
 	_collision_sources.clear()
 	if active and _wants_collision_cut() and not Engine.is_editor_hint():
 		var roots := target_roots if collision_roots.is_empty() else collision_roots
@@ -207,7 +220,8 @@ func refresh_targets() -> int:
 		return 0
 	var candidates: Dictionary[int, MeshInstance3D] = {}
 	if strict_box_bounds:
-		candidates = MESH_SCOPE.collect_box(self, target_roots, excluded_roots, affected_categories)
+		candidates = MESH_SCOPE.collect_box(self, target_roots, excluded_roots, affected_categories,
+			_nearby if auto_box else null)
 	elif not require_explicit_targets or not target_roots.is_empty():
 		candidates = MESH_SCOPE.collect(self, target_roots, excluded_roots)
 	for path in seam_fill_planes:
@@ -256,11 +270,56 @@ func _get_configuration_warnings() -> PackedStringArray:
 	return warnings
 
 
+func _uses_nearby_actors() -> bool:
+	return strict_box_bounds and not Engine.is_editor_hint() and target_roots.is_empty() and not remove_collision_in_void
+
+
+func _process(_delta: float) -> void:
+	if not _refresh_queued and _sync_nearby():
+		_queue_refresh()
+
+
+func _sync_nearby() -> bool:
+	var next: Dictionary[int, Node3D] = {}
+	var world := get_world_3d()
+	# 使用与着色器相同的有向盒。长条门的外接球会覆盖远处的整排相邻房间。
+	var extent := _volume_half_size()
+	var to_box := _volume_frame().inverse()
+	for group in MESH_SCOPE.ACTOR_GROUPS:
+		for actor in get_tree().get_nodes_in_group(group):
+			if not actor is Node3D or not actor.is_inside_tree() or actor.is_queued_for_deletion() or actor.get_world_3d() != world:
+				continue
+			var id := actor.get_instance_id()
+			if next.has(id):
+				continue
+			# 非标准接收器可有很长的离心网格，继续按原范围处理。
+			if actor is CharacterBody3D and not actor.is_in_group(&"shader_volume_actor"):
+				var margin := ACTOR_RELEASE_MARGIN_M if _nearby.has(id) else ACTOR_MARGIN_M
+				var scale_abs: Vector3 = actor.global_basis.get_scale().abs()
+				var reach := margin * maxf(1.0, scale_abs[scale_abs.max_axis_index()])
+				var offset: Vector3 = (to_box * actor.global_position).abs() - extent
+				if offset.max(Vector3.ZERO).length_squared() > reach * reach:
+					continue
+			next[id] = actor
+	if next == _nearby:
+		return false
+	_nearby = next
+	return true
+
+
 func _on_source_tree_changed(node: Node) -> void:
-	if not enabled or progress <= 0.0:
+	if _refresh_queued or not enabled or progress <= 0.0:
 		return
 	var mesh_changed := strict_box_bounds and affected_categories != 0 and MESH_SCOPE.is_source_mesh(node)
 	var collision_changed := remove_collision_in_void and _collision_cut.tracks_source(node)
+	if mesh_changed and _uses_nearby_actors():
+		# 新增远处房间和敌人的网格不应让每一扇暗门重扫全部角色。
+		if not _boxed_instances.has(node.get_instance_id()) and not get_parent().is_ancestor_of(node):
+			var parent := node.get_parent()
+			while parent != null and not _nearby.has(parent.get_instance_id()):
+				parent = parent.get_parent()
+			if parent == null:
+				return
 	if mesh_changed or collision_changed:
 		_queue_refresh()
 

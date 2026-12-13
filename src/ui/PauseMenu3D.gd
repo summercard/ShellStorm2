@@ -9,6 +9,8 @@ signal return_to_base_resolved(result: Dictionary)
 signal game_save_reset_requested()
 signal game_save_reset_resolved(result: Dictionary)
 
+const GRAPHICS_PAGE_SCENE := preload("res://assets/art/ui/pause_3d/ui_pause_graphics_page.tscn")
+const CONTROLS_PAGE_SCENE := preload("res://assets/art/ui/pause_3d/ui_pause_controls_page.tscn")
 const ReturnAction = preload("res://src/ui/unstuck/ReturnToBaseAction.gd")
 const TRAINING_RANGE_SCENE_PATH := "res://scenes/TrainingRange3D.tscn"
 
@@ -48,34 +50,37 @@ const PRISM_RAIL_WIDTH := 820.0
 @onready var training_range_hint: Label = $Center/Panel/Margin/SceneTestingPage/TrainingRangeHint
 @onready var reset_game_save_dialog: ConfirmationDialog = $ResetGameSaveDialog
 @onready var main_page: VBoxContainer = $Center/Panel/Margin/MainPage
-@onready var graphics_page: VBoxContainer = $Center/Panel/Margin/GraphicsPage
 @onready var controls_button: Button = $Center/Panel/Margin/MainPage/ControlsButton
-@onready var controls_page: VBoxContainer = $Center/Panel/Margin/ControlsPage
-@onready var device_status_label: Label = $Center/Panel/Margin/ControlsPage/Header/DeviceStatusLabel
-@onready var device_mode_option: OptionButton = $Center/Panel/Margin/ControlsPage/Scroll/Body/DeviceRow/DeviceModeOption
-@onready var gamepad_enabled_toggle: CheckButton = $Center/Panel/Margin/ControlsPage/Scroll/Body/GamepadEnabled
-@onready var move_deadzone_slider: HSlider = $Center/Panel/Margin/ControlsPage/Scroll/Body/MoveDeadzoneRow/MoveDeadzoneSlider
-@onready var move_deadzone_value: Label = $Center/Panel/Margin/ControlsPage/Scroll/Body/MoveDeadzoneRow/MoveDeadzoneValue
-@onready var aim_deadzone_slider: HSlider = $Center/Panel/Margin/ControlsPage/Scroll/Body/AimDeadzoneRow/AimDeadzoneSlider
-@onready var aim_deadzone_value: Label = $Center/Panel/Margin/ControlsPage/Scroll/Body/AimDeadzoneRow/AimDeadzoneValue
-@onready var aim_smoothing_slider: HSlider = $Center/Panel/Margin/ControlsPage/Scroll/Body/AimSmoothingRow/AimSmoothingSlider
-@onready var aim_smoothing_value: Label = $Center/Panel/Margin/ControlsPage/Scroll/Body/AimSmoothingRow/AimSmoothingValue
-@onready var left_stick_aim_toggle: CheckButton = $Center/Panel/Margin/ControlsPage/Scroll/Body/LeftStickAim
-@onready var aim_assist_toggle: CheckButton = $Center/Panel/Margin/ControlsPage/Scroll/Body/AimAssist
-@onready var auto_fire_toggle: CheckButton = $Center/Panel/Margin/ControlsPage/Scroll/Body/AutoFire
-@onready var vibration_toggle: CheckButton = $Center/Panel/Margin/ControlsPage/Scroll/Body/Vibration
-@onready var controls_back_button: Button = $Center/Panel/Margin/ControlsPage/Footer/BackButton
-@onready var controls_status_label: Label = $Center/Panel/Margin/ControlsPage/Footer/Status
-@onready var renderer_label: Label = $Center/Panel/Margin/GraphicsPage/Header/RendererLabel
-@onready var aa_option: OptionButton = $Center/Panel/Margin/GraphicsPage/AASection/AAOption
-@onready var shadow_option: OptionButton = $Center/Panel/Margin/GraphicsPage/Scroll/Grid/Shadows/ShadowOption
-@onready var indirect_diffuse_option: OptionButton = $Center/Panel/Margin/GraphicsPage/Scroll/Grid/IndirectDiffuse/QualityOption
-@onready var high_defaults_button: Button = $Center/Panel/Margin/GraphicsPage/PresetRow/HighDefaultsButton
-@onready var back_button: Button = $Center/Panel/Margin/GraphicsPage/Footer/BackButton
-@onready var status_label: Label = $Center/Panel/Margin/GraphicsPage/Footer/Status
 @onready var dim: ColorRect = $Dim
 @onready var center: CenterContainer = $Center
 @onready var main_page_title: Label = $Center/Panel/Margin/MainPage/Title
+
+## 暂停与主页设置共用宿主。只实例化玩家打开过的子页，后续进入复用并同步设置。
+var graphics_page: VBoxContainer
+var renderer_label: Label
+var aa_option: OptionButton
+var shadow_option: OptionButton
+var indirect_diffuse_option: OptionButton
+var high_defaults_button: Button
+var back_button: Button
+var status_label: Label
+
+var controls_page: VBoxContainer
+var device_status_label: Label
+var device_mode_option: OptionButton
+var gamepad_enabled_toggle: CheckButton
+var move_deadzone_slider: HSlider
+var move_deadzone_value: Label
+var aim_deadzone_slider: HSlider
+var aim_deadzone_value: Label
+var aim_smoothing_slider: HSlider
+var aim_smoothing_value: Label
+var left_stick_aim_toggle: CheckButton
+var aim_assist_toggle: CheckButton
+var auto_fire_toggle: CheckButton
+var vibration_toggle: CheckButton
+var controls_back_button: Button
+var controls_status_label: Label
 
 var _toggle_nodes: Dictionary = {}
 var _syncing_controls := false
@@ -109,16 +114,10 @@ func _ready() -> void:
 	scene_testing_back_button.pressed.connect(_show_main_page)
 	reset_game_save_button.pressed.connect(_request_game_save_reset)
 	reset_game_save_dialog.confirmed.connect(_confirm_game_save_reset)
-	back_button.pressed.connect(_show_main_page)
-	controls_back_button.pressed.connect(_show_main_page)
-	high_defaults_button.pressed.connect(_restore_high_defaults)
-	_setup_graphics_controls()
-	_setup_input_controls()
 	_apply_prism_pause_style()
 	_refresh_expedition_test_actions()
 	_main_page_title_default_text = main_page_title.text
 	_resume_button_default_text = resume_button.text
-
 
 
 func try_consume_pause_input() -> bool:
@@ -127,7 +126,7 @@ func try_consume_pause_input() -> bool:
 			reset_game_save_dialog.hide()
 			reset_game_save_button.grab_focus()
 			return true
-		if graphics_page.visible or controls_page.visible or scene_testing_page.visible:
+		if not main_page.visible:
 			_show_main_page()
 			return true
 		return false
@@ -239,8 +238,6 @@ func _apply_prism_pause_style() -> void:
 	_build_prism_pause_chrome()
 	_style_prism_main_page()
 	_style_prism_scene_testing_page()
-	_style_prism_graphics_page()
-	_style_prism_controls_page()
 	_style_prism_reset_dialog()
 
 
@@ -502,7 +499,9 @@ func _style_prism_graphics_page() -> void:
 	# 从 905 撑到 1236，直接顶穿 972 的面板内宽 —— 因此这两行只把字号收小、不加箭头。
 	# 注意不能给说明文字开自动折行：这两行高度只有 58，折到第三行会溢出并压住下一行。
 	for opt in [shadow_option, indirect_diffuse_option]:
+		opt.begin_bulk_theme_override()
 		UIStyleFactory.apply_prism_option_button(opt, 17, 3)
+		opt.end_bulk_theme_override()
 		if opt != null:
 			opt.custom_minimum_size = Vector2(maxf(opt.custom_minimum_size.x, 150.0), 44.0)
 	for row_path in [
@@ -523,7 +522,9 @@ func _style_prism_graphics_page() -> void:
 	for key in _toggle_nodes.keys():
 		var chk := _toggle_nodes[key] as CheckButton
 		if chk != null:
+			chk.begin_bulk_theme_override()
 			UIStyleFactory.apply_prism_check_button(chk, 15)
+			chk.end_bulk_theme_override()
 			chk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for row_path in [
 		"Center/Panel/Margin/GraphicsPage/Scroll/Grid/Shadows",
@@ -613,7 +614,9 @@ func _style_prism_controls_page() -> void:
 
 	for chk in [gamepad_enabled_toggle, left_stick_aim_toggle, aim_assist_toggle, auto_fire_toggle, vibration_toggle]:
 		if chk != null:
+			chk.begin_bulk_theme_override()
 			UIStyleFactory.apply_prism_check_button(chk, 15)
+			chk.end_bulk_theme_override()
 
 	var binding_hint := get_node_or_null("Center/Panel/Margin/ControlsPage/Scroll/Body/BindingHint") as Label
 	if binding_hint != null:
@@ -657,13 +660,16 @@ func _style_prism_reset_dialog() -> void:
 
 # ---------- 通用：把 OptionButton 变成"方角箭头选择行" ----------
 
+## 首次进入子页时批量提交样式，避免每次设置颜色、字体和边框都触发重排。
 ## 在既有 HBox 行内就地插入 [◀] 与 [▶] 两个方角箭头钮，夹住 OptionButton，
 ## 并把 OptionButton 本身极简化（去底、去框、去自带箭头、大号近白字）。
 ## 全过程不移动、不新增、不替换任何既有节点的路径。
 func _install_prism_option_row(row: HBoxContainer, opt: OptionButton) -> void:
 	if row == null or opt == null:
 		return
+	opt.begin_bulk_theme_override()
 	UIStyleFactory.apply_prism_option_button(opt, 22, 3)
+	opt.end_bulk_theme_override()
 	if opt.custom_minimum_size.y < 46.0:
 		opt.custom_minimum_size = Vector2(opt.custom_minimum_size.x, 46.0)
 	if row.get_node_or_null("PrismPrev") == null:
@@ -679,6 +685,24 @@ func _install_prism_option_row(row: HBoxContainer, opt: OptionButton) -> void:
 		row.move_child(next, opt.get_index() + 1)
 		UIStyleFactory.bind_prism_option_stepping(opt, prev, next)
 
+
+
+func _ensure_graphics_page() -> void:
+	if graphics_page != null:
+		return
+	graphics_page = GRAPHICS_PAGE_SCENE.instantiate() as VBoxContainer
+	$Center/Panel/Margin.add_child(graphics_page)
+	renderer_label = graphics_page.get_node("Header/RendererLabel") as Label
+	aa_option = graphics_page.get_node("AASection/AAOption") as OptionButton
+	shadow_option = graphics_page.get_node("Scroll/Grid/Shadows/ShadowOption") as OptionButton
+	indirect_diffuse_option = graphics_page.get_node("Scroll/Grid/IndirectDiffuse/QualityOption") as OptionButton
+	high_defaults_button = graphics_page.get_node("PresetRow/HighDefaultsButton") as Button
+	back_button = graphics_page.get_node("Footer/BackButton") as Button
+	status_label = graphics_page.get_node("Footer/Status") as Label
+	back_button.pressed.connect(_show_main_page)
+	high_defaults_button.pressed.connect(_restore_high_defaults)
+	_setup_graphics_controls()
+	_style_prism_graphics_page()
 
 
 func _setup_graphics_controls() -> void:
@@ -707,10 +731,10 @@ func _setup_graphics_controls() -> void:
 		(_toggle_nodes[key] as CheckButton).toggled.connect(_on_effect_toggled.bind(str(key)))
 	if not GraphicsSettingsManager.settings_changed.is_connected(_on_graphics_settings_changed):
 		GraphicsSettingsManager.settings_changed.connect(_on_graphics_settings_changed)
-	_sync_graphics_controls()
 
 
 func _show_graphics_page() -> void:
+	_ensure_graphics_page()
 	_hide_sub_pages()
 	main_page.visible = false
 	graphics_page.visible = true
@@ -745,6 +769,7 @@ func _show_scene_testing_page() -> void:
 
 
 func _show_controls_page() -> void:
+	_ensure_controls_page()
 	_hide_sub_pages()
 	main_page.visible = false
 	controls_page.visible = true
@@ -756,8 +781,10 @@ func _show_controls_page() -> void:
 
 
 func _hide_sub_pages() -> void:
-	graphics_page.visible = false
-	controls_page.visible = false
+	if graphics_page != null:
+		graphics_page.visible = false
+	if controls_page != null:
+		controls_page.visible = false
 	scene_testing_page.visible = false
 
 
@@ -775,6 +802,31 @@ func _refresh_device_status() -> void:
 	device_status_label.modulate = (
 		Color(0.45, 0.9, 0.68) if device == InputDevice.DEVICE_GAMEPAD else Color(0.58, 0.76, 0.84)
 	)
+
+
+func _ensure_controls_page() -> void:
+	if controls_page != null:
+		return
+	controls_page = CONTROLS_PAGE_SCENE.instantiate() as VBoxContainer
+	$Center/Panel/Margin.add_child(controls_page)
+	device_status_label = controls_page.get_node("Header/DeviceStatusLabel") as Label
+	device_mode_option = controls_page.get_node("Scroll/Body/DeviceRow/DeviceModeOption") as OptionButton
+	gamepad_enabled_toggle = controls_page.get_node("Scroll/Body/GamepadEnabled") as CheckButton
+	move_deadzone_slider = controls_page.get_node("Scroll/Body/MoveDeadzoneRow/MoveDeadzoneSlider") as HSlider
+	move_deadzone_value = controls_page.get_node("Scroll/Body/MoveDeadzoneRow/MoveDeadzoneValue") as Label
+	aim_deadzone_slider = controls_page.get_node("Scroll/Body/AimDeadzoneRow/AimDeadzoneSlider") as HSlider
+	aim_deadzone_value = controls_page.get_node("Scroll/Body/AimDeadzoneRow/AimDeadzoneValue") as Label
+	aim_smoothing_slider = controls_page.get_node("Scroll/Body/AimSmoothingRow/AimSmoothingSlider") as HSlider
+	aim_smoothing_value = controls_page.get_node("Scroll/Body/AimSmoothingRow/AimSmoothingValue") as Label
+	left_stick_aim_toggle = controls_page.get_node("Scroll/Body/LeftStickAim") as CheckButton
+	aim_assist_toggle = controls_page.get_node("Scroll/Body/AimAssist") as CheckButton
+	auto_fire_toggle = controls_page.get_node("Scroll/Body/AutoFire") as CheckButton
+	vibration_toggle = controls_page.get_node("Scroll/Body/Vibration") as CheckButton
+	controls_back_button = controls_page.get_node("Footer/BackButton") as Button
+	controls_status_label = controls_page.get_node("Footer/Status") as Label
+	controls_back_button.pressed.connect(_show_main_page)
+	_setup_input_controls()
+	_style_prism_controls_page()
 
 
 func _setup_input_controls() -> void:
@@ -797,7 +849,6 @@ func _setup_input_controls() -> void:
 		InputSettings.settings_changed.connect(_on_input_settings_changed)
 	if not InputDevice.active_device_changed.is_connected(_on_active_device_changed):
 		InputDevice.active_device_changed.connect(_on_active_device_changed)
-	_sync_input_controls()
 
 
 func _on_device_mode_selected(index: int) -> void:

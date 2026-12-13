@@ -19,8 +19,12 @@ static func generate_run_id(run_seed: int) -> String:
 	]
 
 
-static func finalize_runtime_snapshot(snapshot: Dictionary) -> Dictionary:
+## 常规调用仍深复制整个输入。新采集的独立世界快照可单独移交，
+## build_world_state 已隔离每个房间的嵌套数据，无需再次复制整层。
+static func finalize_runtime_snapshot(snapshot: Dictionary, detached_world_state: Dictionary = {}) -> Dictionary:
 	var result := snapshot.duplicate(true)
+	if not detached_world_state.is_empty():
+		result["world_state"] = detached_world_state
 	result["valid"] = true
 	result["schema"] = CURRENT_SCHEMA
 	result["saved_at_unix"] = maxi(0, int(result.get("saved_at_unix", Time.get_unix_time_from_system())))

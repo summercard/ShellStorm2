@@ -1,5 +1,5 @@
 {
- "asset_count": 1608,
+ "asset_count": 1610,
  "assets": {
   "ART-PALETTE-FACILITY-LOWLIGHT-DOPAMINE": {
    "c": "场景",
@@ -7274,7 +7274,7 @@
   "UI-FATE-HOLOGRAM-PRESENTATION": {
    "c": "UI",
    "d": "ui",
-   "v": "05d7fcffa62417b5886e7d5be2502f4875ea794358bd71ea4386a048ccc8cf30"
+   "v": "57776dcf3721ad16e7a30be08e9452163562f5cadf34b06f0f3c63f43e1c6549"
   },
   "UI-ICON-ITEM-MODEL-3D": {
    "c": "UI",
@@ -7285,6 +7285,16 @@
    "c": "UI",
    "d": "ui",
    "v": "022026674a8dfcc4399474627d3cab51cee7edcdc03b1706df82cf9232ae6584"
+  },
+  "UI-PANEL-PAUSE-CONTROLS": {
+   "c": "UI",
+   "d": "ui",
+   "v": "f655e93befba884863853240b81d441f4c458bc1c447ba73bcf5284fcdba876d"
+  },
+  "UI-PANEL-PAUSE-GRAPHICS": {
+   "c": "UI",
+   "d": "ui",
+   "v": "ea7cfe743dfceebc0369862864d6e2113a8e3ede30bb1767a69684b4a2d55fc4"
   },
   "UI-SCREEN-BASE-MENU": {
    "c": "UI",
@@ -7319,7 +7329,7 @@
   "UI-SCREEN-INVENTORY-3D": {
    "c": "UI",
    "d": "ui",
-   "v": "7725b7a4527118ce51d965e62bf0fc9b0527da07bd346c7b8fbf4781dacd346e"
+   "v": "fb43b4ba9cf4ef15366edf22f86a5d3679205147b539d41881f261f40eccee51"
   },
   "UI-SCREEN-LEVEL-SELECT": {
    "c": "UI",
@@ -7344,7 +7354,7 @@
   "UI-SCREEN-PAUSE-3D": {
    "c": "UI",
    "d": "ui",
-   "v": "26e5d1fbcc65acaefdbc95182045e41448611c48b5ea933a006203a902e20216"
+   "v": "14b10cb3aea5aa238e9f80c15081d0b14f19b53965c99ba6f3d37509707d9158"
   },
   "UI-SCREEN-VAULT": {
    "c": "UI",
@@ -8044,7 +8054,7 @@
  },
  "captured_at": "2026-12-10T13:33:49",
  "category_counts": {
-  "UI": 26,
+  "UI": 28,
   "场景": 950,
   "场景道具": 52,
   "基地资产包": 114,
@@ -8058,29 +8068,29 @@
   "音效": 185
  },
  "column_digests": {
-  "1": "bbb3ea2fe8e51f161a991f6ce5cc360f668d958c5ba6caeb8ef3842ea9c00251",
-  "10": "d0ea48aa648c0942a7e7620a06d0445205a2728e809f2f548a12c9f68ff47699",
-  "11": "b5a3ba3d8008c95fddca82f29a3a6026ffd8c53fe9096372d149100cf429957f",
-  "12": "8b0f3700a17757143f4e4eb07e369577a503c4b8d9fd374ec7eb2b553959e5e3",
-  "13": "c96661b47c6fa2093b00d15dd0e0ad9f6390a707eeab7fc96b13a9f128e8f2e5",
-  "14": "6256b98335e138d0881401f994420a85c1812e794ed24f52f2974378f88fd2a1",
-  "15": "9c250e2c027f582b790f6dca2a3d9061b9c8eeeead89c85148f9412fccd326e1",
-  "16": "e921f71327c9c946404fdd2c3a6df62015b23f77ed5423160f9ba16db32d87b2",
-  "17": "641b9d60e349d514c2f34ae6a9070d2e1f77d5dc8eef03a94625e628c44b9167",
-  "2": "7e31237ead0975af4d6819326dc0a4c8e7bbc510ddc1ea8992944ed5c6d7e33d",
-  "20": "be16c132b7f65cbd26acfee815f98bb453aa0e6155ea7cd5f615d8dfe524c458",
-  "21": "e9a1669ede3c6ed217793fbb57011edcadf1d395787b521ef519879027eb2e72",
-  "22": "8a088d91526e7e7a1e9311ccff2696c73a055238b675a2ccfefee73835f23587",
-  "23": "3f9d23b7d1ecc2e3c6ca9164aead372d61d13eaa8264c32c0d91a240c5da4410",
-  "24": "abecdbcb7bacc5b75b01b5e3c2f42971b6c1a852c46299e17ddd41f5056e61ab",
-  "25": "ebcb3a3441e2bae2f192f4e0da0383c02eab5ec0a2f1ddbe51ed39b184164eda",
-  "3": "1ad9a5ff81a97140e3937f01581f3d5b56b01c039933b8ad99efdf1c5adfd706",
-  "4": "66f6576aa9949ec6695d4c8671024ba428384283f678330eeb4bad11ca24a5b6",
-  "5": "38d64271056f6c836022dccea0e0098f65cf4d204fb1e3bbb8008f88358dfa54",
-  "6": "f4a971c2aba812ca286da86ef7cb1c95e8af4fd48eb01cf62ffc4d164ae001de",
-  "7": "eea39073bf506e22964900c0bb05306d2ceb8b1d5f5f33ebaa07755523d5879d",
-  "8": "432519d2ff5998ea94fe3c68be7599d5b7e6f8585a12478fc47ae0b053633986",
-  "9": "6987d8900af64cb93e7579135bc16ade3aa391465bb34b60ba16ddf3570e58ff"
+  "1": "a38164d93f26e65fc94197828a834fec7223451f123c9b4c239940f8749128f4",
+  "10": "c0d9c49afb1f838bffd9fce37bbc27c2c76f2e303f66f2cab3cd7b3a284ca01c",
+  "11": "88d3aeb59c43b63f9c9e00ae71f0b4769073798c50b3b497bf756518b442290a",
+  "12": "304e1c18816c472b3fab3df9f627105c1b382e1af2401b793c61045593d62cab",
+  "13": "5395bbaf9568e6a1a01b0119e486c25c874fd9ae30204d6a0242dd5153216948",
+  "14": "8565c0c120f0eaad32a3da7d6802d5e73339b0880310ffee0cf07bcec3b13846",
+  "15": "491e9863387a2df65c9540adf34cc1761dda5b0e6c991e7c0850d776e5ac12bd",
+  "16": "331b25ba432bfae2fda67226f38c80e26fba49767b147164bbc0cb0d80a4b4f2",
+  "17": "a6b9ceff523514a97cc7fefd99dcb4e162807c1f39b63a6ecf523f1e752b70e6",
+  "2": "125475257957d0e1131a528d348286519e3151fc4b49cfeec1eb86788a07cb62",
+  "20": "37aede16aa48719e9cb9757d4b388559d9c37041bf630792d75cfa373e4023fa",
+  "21": "9e5514f1362a7e672b41a3bbdf58cbc114ec4a8171bf163307b1aed53c9c31e4",
+  "22": "54b73b6be0a0abb5b66573fb584fa9d13b28e78fddc928dcdfcb79948b396896",
+  "23": "eb14a2aaa747687a6fcf7c4c2626ede350888bfa0141d66885900ab700426c25",
+  "24": "a6901ea1e694aa8754f981687a4442689b1a621297b3266d4f06355c34dcffe4",
+  "25": "dedf9183a4c96d75d33ae1ca0446704e077b0efff265085fc82810723637a35d",
+  "3": "44464e1385cbde8c8c14af8d56d07a9e6792d3f983332e2fb7efb94f2faace97",
+  "4": "04a83c8152b961bb778b65766310a5b62b09eb62de3bc7be402c70e322309f4c",
+  "5": "4f88bc5c000dec851861592657a60e1f3082ee9475ba89e65f6bb8a52d932e12",
+  "6": "d496f36f00de661e373f2dfaa3e95d5f9351b7462919639a8a4d10f19b850132",
+  "7": "55b18b6fffc05d044448bc8a4fa3539062a27a2bb541819c6ea718f05972efcd",
+  "8": "c70542e7f7c18f6ee0ac54fdd00ac02b0d1aac02e9dd9e8614608e30d301dcb1",
+  "9": "9affa3bfdea47f1da86cd8b14edaac9fd156a737fda161764322b9005ad8c5c2"
  },
  "columns": [
   "AssetID",
@@ -9020,6 +9030,32 @@
    ],
    "date": "2026-12-12",
    "scope": "P1 同像素贴图复用",
+   "sheets": []
+  },
+  {
+   "asset_ids": [
+    "UI-SCREEN-INVENTORY-3D"
+   ],
+   "date": "2026-12-13",
+   "scope": "核对 12 月 12 日背包延迟创建变更，按 12 月 13 日将模块绑定日志限制为详细输出后的脚本哈希同步第 18 行。",
+   "sheets": []
+  },
+  {
+   "asset_ids": [
+    "UI-SCREEN-PAUSE-3D",
+    "UI-PANEL-PAUSE-GRAPHICS",
+    "UI-PANEL-PAUSE-CONTROLS"
+   ],
+   "date": "2026-12-13",
+   "scope": "暂停菜单分批创建，新增画面和操作子页的独立登记。",
+   "sheets": []
+  },
+  {
+   "asset_ids": [
+    "UI-FATE-HOLOGRAM-PRESENTATION"
+   ],
+   "date": "2026-12-13",
+   "scope": "全息面板复用预读场景，仅更新对应脚本的资产行与摘要。",
    "sheets": []
   }
  ]

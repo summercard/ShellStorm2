@@ -241,7 +241,7 @@ func _begin_settle() -> void:
 	_spin_speed = 0.0
 	global_position.y = _floor_y + _radius
 	_settle_elapsed = 0.0
-	_settle_from_basis = global_transform.basis
+	_settle_from_basis = global_transform.basis.orthonormalized()
 	_settle_to_basis = _flat_resting_basis()
 
 ## 静止姿态：弹壳长轴（local Y）放平到地面上，朝向取当前长轴的水平投影。

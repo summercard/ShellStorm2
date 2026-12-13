@@ -126,11 +126,22 @@ func evaluate_enemy(enemy: CharacterBody3D, force := false) -> Dictionary:
 ## Physics consumers read the manager-owned, flat decision without copying it.
 ## Public snapshots and decision_changed still return isolated copies.
 func evaluate_enemy_read_only(enemy: CharacterBody3D, force := false) -> Dictionary:
+	return _evaluate_read_only(enemy, force, false)
+
+
+## 即使命中感知缓存也要同步移动。实际执行决策时无需再写一次空间桶。
+func evaluate_physics_decision(enemy: CharacterBody3D) -> Dictionary:
+	return _evaluate_read_only(enemy, false, true)
+
+
+func _evaluate_read_only(enemy: CharacterBody3D, force: bool, physics_step: bool) -> Dictionary:
 	if enemy == null or not is_instance_valid(enemy):
 		return _empty_read_only_decision()
 	var instance_id := enemy.get_instance_id()
 	if not _records.has(instance_id):
 		register_enemy(enemy)
+	elif physics_step:
+		update_enemy_spatial(enemy)
 	var record := _records[instance_id] as Dictionary
 	var now := Time.get_ticks_msec()
 	# A cached extended contact must not survive expiry or a hard legality change.
@@ -152,6 +163,8 @@ func evaluate_enemy_read_only(enemy: CharacterBody3D, force := false) -> Diction
 	_evaluation_count += 1
 	record["next_update_msec"] = now + UPDATE_INTERVAL_MSEC
 	_update_spatial_record(enemy, record)
+	if not physics_step:
+		update_enemy_spatial(enemy)
 	_prune_stimuli(record, now)
 	var decision := _build_decision(enemy, record, now)
 	if int(record.get("pursuit_target_instance_id", 0)) > 0:
@@ -945,7 +958,6 @@ func _prune_stimuli(record: Dictionary, now: int) -> void:
 func _update_spatial_record(enemy: CharacterBody3D, record: Dictionary) -> void:
 	record["room_id"] = str(enemy.get("room_id"))
 	record["floor_index"] = int(round(-enemy.global_position.y / TOWER_GEOMETRY.FLOOR_HEIGHT_M))
-	update_enemy_spatial(enemy)
 
 
 func _vision_range_for_light_state(light_state: String, enemy: Node = null) -> float:

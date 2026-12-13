@@ -158,7 +158,19 @@ func _verify_pause_and_performance_ui(failures: Array[String]) -> void:
 	var pause := PAUSE_SCENE.instantiate() as PauseMenu3D
 	add_child(pause)
 	await get_tree().process_frame
-	var graphics_page := pause.get_node("Center/Panel/Margin/GraphicsPage") as Control
+	pause.set_paused(true)
+	if pause.has_node("Center/Panel/Margin/GraphicsPage") or pause.has_node("Center/Panel/Margin/ControlsPage"):
+		failures.append("首次暂停不应预建画面或操作设置页")
+	pause.graphics_button.pressed.emit()
+	var graphics_page := pause.get_node_or_null("Center/Panel/Margin/GraphicsPage") as Control
+	if graphics_page == null:
+		failures.append("点击画面设置后没有创建画面设置页")
+		pause.set_paused(false)
+		pause.queue_free()
+		await get_tree().process_frame
+		return
+	if pause.has_node("Center/Panel/Margin/ControlsPage"):
+		failures.append("打开画面设置不应创建操作设置页")
 	var main_page := pause.get_node("Center/Panel/Margin/MainPage") as Control
 	var aa_option := pause.get_node("Center/Panel/Margin/GraphicsPage/AASection/AAOption") as OptionButton
 	var shadow_option := pause.get_node("Center/Panel/Margin/GraphicsPage/Scroll/Grid/Shadows/ShadowOption") as OptionButton
@@ -180,12 +192,18 @@ func _verify_pause_and_performance_ui(failures: Array[String]) -> void:
 		failures.append("动态阴影没有提供向下两级的三级调节")
 	if indirect_option.item_count != 3:
 		failures.append("太阳间接漫反射没有提供高中低三级调节")
-	pause.set_paused(true)
-	pause.call("_show_graphics_page")
+	if not aa_option.has_focus():
+		failures.append("画面设置打开后焦点未落在抗锯齿选项")
 	if not graphics_page.visible or main_page.visible:
 		failures.append("ESC暂停菜单不能进入画面设置页")
 	if not pause.try_consume_pause_input() or graphics_page.visible:
 		failures.append("画面设置页按ESC不能返回暂停主页")
+	pause.graphics_button.pressed.emit()
+	if graphics_page != pause.graphics_page or not graphics_page.visible or aa_option.item_count != 6:
+		failures.append("再次进入画面设置应复用同一页及选项")
+	pause.back_button.pressed.emit()
+	if not main_page.visible or graphics_page.visible:
+		failures.append("画面设置返回按钮未回到暂停主页")
 	var overlay := pause.get_node("PerformanceOverlay") as PerformanceOverlay
 	var event := InputEventKey.new()
 	event.keycode = KEY_0

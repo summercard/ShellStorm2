@@ -24,6 +24,7 @@ class_name ExpeditionLoadingScreen
 ## 到达关卡路径**不在此处硬编码**：终点真源统一为 GameDesignConfig 的远征关卡清单。
 ## 本常量只是**默认终点**（远征关卡01）；实际去向由选关菜单写入的待进入关卡 id 决定，
 ## 见 `_destination_level_id()`。
+const MAIN_SCENE_LOAD := preload("res://src/world3d/MainSceneLoad.gd")
 const RESOURCE_WARMUP := preload("res://src/world3d/LoadingResourceWarmup.gd")
 ## 怪物表现层预热。用 preload 而非裸类名：裸类名依赖 `.godot` 全局类缓存，
 ## 新脚本刚落地时缓存还没扫到会直接编译失败（本轮实测踩过一次）。
@@ -169,6 +170,7 @@ var _advanced := false
 var _level_id := ""
 var _target_scene := ""
 var _target_name := ""
+var _main_scene_load: MAIN_SCENE_LOAD
 var _resource_request_active := false
 var _resource_warmup_active := false
 var _event_audio_streams_ready := 0
@@ -327,6 +329,8 @@ func _start_resource_request() -> void:
 	if warm_error == OK and _requires_loading_scene_ready_contract and DisplayServer.get_name() != "headless":
 		_event_audio_streams_ready = await AudioManager.warm_expedition_event_sounds()
 	_resource_warmup_active = false
+	if not is_inside_tree() or is_queued_for_deletion():
+		return
 	if warm_error != OK:
 		_show_failure("resource", "资源预读取失败：%s" % error_string(warm_error))
 		return
@@ -334,8 +338,15 @@ func _start_resource_request() -> void:
 	_resource_poll_after_frame = Engine.get_process_frames()
 	_failure_kind = ""
 	_set_status("正在读取 %s" % _destination_display_name())
-	var error := ResourceLoader.load_threaded_request(_target_scene, "PackedScene")
+	# 热返时可直接沿用就绪场景。延迟到本帧安全点，避免在 _ready 中重挂场景。
+	var cached := ResourceLoader.get_cached_ref(_target_scene) as PackedScene
+	if cached != null:
+		_accept_target_scene.call_deferred(cached)
+		return
+	_main_scene_load = MAIN_SCENE_LOAD.new()
+	var error := _main_scene_load.start(_target_scene)
 	if error != OK:
+		_main_scene_load = null
 		_resource_request_active = false
 		_show_failure("resource", "资源读取失败：%s" % error_string(error))
 
@@ -349,30 +360,33 @@ func _report_resource_warmup(ratio: float) -> void:
 func _poll_resource_request() -> void:
 	if Engine.get_process_frames() <= _resource_poll_after_frame:
 		return
-	var load_progress: Array = []
-	var status := ResourceLoader.load_threaded_get_status(_target_scene, load_progress)
-	var actual := 0.0
-	if not load_progress.is_empty():
-		actual = clampf(float(load_progress[0]), 0.0, 1.0)
-	var mapped := 0.50 + actual * 0.20
-	_apply_progress(mapped)
-	_report_loading(mapped, "正在读取 %s" % _destination_display_name())
-	match status:
-		ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			return
-		ResourceLoader.THREAD_LOAD_LOADED:
-			var packed := ResourceLoader.load_threaded_get(_target_scene) as PackedScene
-			_resource_request_active = false
-			if packed == null:
-				_show_failure("resource", "资源读取完成但不是 PackedScene")
-			else:
-				_apply_progress(0.70)
-				_report_loading(0.70, "正在启动关卡")
-				_begin_scene_change(packed)
-			return
-		_:
-			_resource_request_active = false
-			_show_failure("resource", "资源读取失败：%s" % _target_scene)
+	# 热命中的资源由安全点回调交接，不再轮询。
+	if _main_scene_load == null:
+		return
+	if _main_scene_load.is_pending():
+		var mapped := 0.50 + _main_scene_load.progress() * 0.20
+		_apply_progress(mapped)
+		_report_loading(mapped, "正在读取 %s" % _destination_display_name())
+		return
+	var packed := _main_scene_load.collect()
+	_main_scene_load = null
+	if packed == null:
+		_resource_request_active = false
+		_show_failure("resource", "资源读取失败：%s" % _target_scene)
+		return
+	_accept_target_scene(packed)
+
+
+func _accept_target_scene(packed: PackedScene) -> void:
+	if not _resource_request_active or not is_inside_tree() or is_queued_for_deletion():
+		return
+	_resource_request_active = false
+	if packed == null:
+		_show_failure("resource", "资源读取完成但不是 PackedScene")
+		return
+	_apply_progress(0.70)
+	_report_loading(0.70, "正在启动关卡")
+	_begin_scene_change(packed)
 
 
 func _begin_scene_change(packed: PackedScene) -> void:
@@ -1193,6 +1207,10 @@ func _restore_world_render() -> void:
 
 
 func _exit_tree() -> void:
+	if is_instance_valid(_main_scene_load):
+		_main_scene_load.abandon()
+		_main_scene_load = null
+		_resource_request_active = false
 	_finish_vfx_prewarm()
 	_restore_world_render()
 

@@ -1091,6 +1091,7 @@ var _disengage_elapsed := 0.0
 var _startup_rng := RandomNumberGenerator.new()
 var _ai_decision: Dictionary = {}
 var _navigation_agent: NavigationAgent3D
+var _avoidance_ray: PhysicsRayQueryParameters3D
 var _stuck_time := 0.0
 var _stuck_recovery_count := 0
 var _avoidance_sign := 1.0
@@ -1129,6 +1130,11 @@ var _separation_push := Vector3.ZERO
 var _separation_phase := -1
 ## Host 承诺入树后在同一同步块完整 configure；只省掉首次默认 Avatar 的构建。
 var _configure_after_ready := false
+var _spawn_lights: Dictionary = {}
+var _initial_light_sample := false
+var _sample_restored_position := false
+# 仅本实例持有。离树待命期间不创建，入树初配与正式配置共用，避免重复替换物理形状。
+var _profile_cylinder: CylinderShape3D
 var _body_attachment_pending := false
 const BODY_PRESENTATION_SLOT := &"enemy_body"
 const BODY_PRESENTATION_QUEUE := preload("res://src/world3d/WorldPresentationQueue3D.gd")
@@ -1138,9 +1144,11 @@ const BODY_PRESENTATION_QUEUE := preload("res://src/world3d/WorldPresentationQue
 
 
 ## 仅离树声明，不预置怪种、不配置资源；未提交的实例可直接释放。
-func stage_configure_after_ready() -> void:
+func stage_configure_after_ready(spawn_lights: Dictionary = {}, sample_restored_position := false) -> void:
 	if not is_inside_tree():
 		_configure_after_ready = true
+		_spawn_lights = spawn_lights
+		_sample_restored_position = sample_restored_position
 
 
 func _ready() -> void:
@@ -1163,7 +1171,12 @@ func _ready() -> void:
 	_startup_rng.randomize()
 	apply_profile(enemy_kind, not _configure_after_ready)
 	_configure_after_ready = false
-	illumination_sensor.force_refresh(true)
+	if not _sample_restored_position or not EnemyIllumination3D.assembly_refresh_pending(get_tree()):
+		_initial_light_sample = true
+		illumination_sensor.force_refresh(true, true, _spawn_lights)
+		_initial_light_sample = false
+	_sample_restored_position = false
+	_spawn_lights = {}
 	if MonsterAIManager != null:
 		MonsterAIManager.register_enemy(self)
 	tree_exiting.connect(_on_tree_exiting)
@@ -1414,23 +1427,31 @@ func apply_profile(kind: String, build_visual := true, defer_body := false) -> v
 	attack_cooldown = float(profile["cooldown"])
 	if collision_shape != null:
 		var footprint := EnemyAvatar3D.get_footprint_profile(enemy_kind)
-		var shape := CylinderShape3D.new()
+		if _profile_cylinder == null:
+			_profile_cylinder = CylinderShape3D.new()
+		var shape := _profile_cylinder
 		# 碰撞柱是根节点的子节点 ⇒ 会跟着 `scale` 一起放大。
 		# **但放大后的半径必须留一条能走通门洞的上限**，见 `_clamp_collision_radius()`。
-		shape.radius = _clamp_collision_radius(
+		var radius := _clamp_collision_radius(
 			float(footprint.get("radius", 0.8)), _kind_scale_multiplier
 		)
-		shape.height = float(footprint.get("height", 1.2))
-		collision_shape.shape = shape
+		var height := float(footprint.get("height", 1.2))
+		if shape.radius != radius:
+			shape.radius = radius
+		if shape.height != height:
+			shape.height = height
+		if collision_shape.shape != shape:
+			collision_shape.shape = shape
 		collision_shape.position.y = shape.height * 0.5
+	var prefer_crt := CRT.WAKE_VISUALS.has(enemy_kind) and not bool(enemy_data.get("is_elite", false))
 	if build_visual and avatar != null:
-		avatar.configure(enemy_kind, not defer_body)
+		avatar.configure(enemy_kind, not defer_body, prefer_crt)
 		avatar.set_ambush_revealed(enemy_kind != "ambusher" or _ambush_triggered)
 	_apply_presentation_scale()
 	_ensure_overhead_health_bar()
 	_crt_power_phase = "active"
 	_crt_boot_elapsed = 0.0
-	if build_visual and avatar != null and avatar.prepare_crt_visual():
+	if build_visual and avatar != null and (avatar.has_crt_visual() if prefer_crt else avatar.prepare_crt_visual()):
 		if not bool(enemy_data.get("crt_start_powered", false)):
 			_crt_power_phase = "off"
 		_sync_crt_power_presentation()
@@ -1841,19 +1862,18 @@ func _ensure_overhead_health_bar() -> void:
 func _position_overhead_health_bar() -> void:
 	if _overhead_health_root == null:
 		return
-	var footprint := EnemyAvatar3D.get_footprint_profile(enemy_kind)
 	var local_height := maxf(
-		float(footprint.get("height", 1.3)),
+		EnemyAvatar3D.get_footprint_height(enemy_kind),
 		float(_elite_health_bar_profile.get("visual_height", 0.0))
 	)
 	if avatar != null and avatar.has_formal_normal():
 		local_height = maxf(local_height, float(EnemyAvatar3D.FORMAL_NORMAL_HEIGHTS.get(enemy_kind, 0.0)))
 	if monitor_combat != null:local_height = maxf(local_height,4.2)
 	var world_height := local_height * maxf(scale.y, 0.01)
-	_overhead_health_root.global_position = global_position + Vector3.UP * (world_height + 0.58)
-	# top_level 已阻断父节点旋转；显式归零可清除热重载或旧实例留下的朝向。
-	_overhead_health_root.global_rotation = Vector3.ZERO
-	_overhead_health_root.scale = Vector3.ONE
+	# top_level 根节点保持世界轴向和单位缩放，跟位时一次写入，静止时不重复通知子节点。
+	var wanted := Transform3D(Basis.IDENTITY, global_position + Vector3.UP * (world_height + 0.58))
+	if _overhead_health_root.global_transform != wanted:
+		_overhead_health_root.global_transform = wanted
 
 
 func _on_self_health_changed(_enemy: Enemy3D, current: int, maximum: int) -> void:
@@ -2686,9 +2706,7 @@ func _physics_process(delta: float) -> void:
 			boss_activation_completed.emit(self)
 		if activation_blocks_ai:
 			return
-	if MonsterAIManager != null:
-		MonsterAIManager.update_enemy_spatial(self)
-	_ai_decision = MonsterAIManager.evaluate_enemy_read_only(self) if MonsterAIManager != null else {}
+	_ai_decision = MonsterAIManager.evaluate_physics_decision(self) if MonsterAIManager != null else {}
 	_apply_ai_decision(_ai_decision)
 	if chest_mimic_combat != null:
 		chest_mimic_combat.tick(delta, _target as Player3D if is_instance_valid(_target) else null)
@@ -5468,7 +5486,7 @@ func apply_fate_element(element: String, params: Dictionary, weapon_damage: int,
 
 
 func _tick_fate_statuses(delta: float) -> void:
-	if ai_state == "dead":
+	if _fate_statuses.is_empty() or ai_state == "dead":
 		return
 	if monitor_combat != null and monitor_combat.is_story_damage_protected():
 		return
@@ -5848,6 +5866,9 @@ func get_illumination_state() -> String:
 
 
 func force_refresh_illumination(commit_immediately := true) -> void:
+	# 休眠时已注销的实体到帧末才离组。继续广播会让 invalidate_enemy 再次登记它。
+	if is_queued_for_deletion():
+		return
 	if illumination_sensor != null:
 		illumination_sensor.force_refresh(commit_immediately)
 	if MonsterAIManager != null:
@@ -5950,7 +5971,8 @@ func _on_illumination_state_changed(previous: String, current: String, context: 
 	_on_self_health_changed(self, current_hp, max_hp)
 	if not _room_entry_activation_held and not _runtime_ai_active and current != EnemyIllumination3D.STATE_DARKNESS:
 		set_runtime_active(true)
-	if MonsterAIManager != null:
+	# 初采返回后 _ready 立即正式登记。此时失效会让管理器先创建一份随即丢弃的记录。
+	if MonsterAIManager != null and not _initial_light_sample:
 		MonsterAIManager.invalidate_enemy(self)
 	illumination_state_changed.emit(self, previous, current, context)
 
@@ -6507,14 +6529,15 @@ func _apply_local_avoidance(desired_velocity: Vector3, target_offset: Vector3) -
 	if desired_velocity.length_squared() <= 0.001 or get_world_3d() == null:
 		return desired_velocity
 	var direction := desired_velocity.normalized()
-	var query := PhysicsRayQueryParameters3D.create(
-		global_position + Vector3.UP * 0.45,
-		global_position + Vector3.UP * 0.45 + direction * 1.15,
-		1,
-		[get_rid()]
-	)
-	query.collide_with_areas = false
-	if get_world_3d().direct_space_state.intersect_ray(query).is_empty():
+	if _avoidance_ray == null:
+		_avoidance_ray = PhysicsRayQueryParameters3D.new()
+		_avoidance_ray.collision_mask = 1
+		_avoidance_ray.collide_with_areas = false
+		_avoidance_ray.exclude = [get_rid()]
+	var start := global_position + Vector3.UP * 0.45
+	_avoidance_ray.from = start
+	_avoidance_ray.to = start + direction * 1.15
+	if get_world_3d().direct_space_state.intersect_ray(_avoidance_ray).is_empty():
 		return desired_velocity
 	var tangent := Vector3(-direction.z, 0.0, direction.x) * _avoidance_sign
 	# 绕行侧由0.8秒卡住恢复统一切换；这里每帧翻转会在慢速下左右抽动。
@@ -7248,6 +7271,8 @@ func _spawn_zombie_death_effect(asset_id: StringName, size: float, visual_contex
 	context["floor_y"] = global_position.y
 	var vfx_pools: Array = get_tree().get_nodes_in_group("vfx_pool_3d")
 	if not vfx_pools.is_empty() and vfx_pools[0] is VfxPool3D:
+		if asset_id == VfxPool3D.FX01_ZOMBIE_GOO_DEATH and visual_context.is_empty():
+			return (vfx_pools[0] as VfxPool3D).submit_death_splash(world_position, color, size, global_position.y)
 		return (vfx_pools[0] as VfxPool3D).acquire(asset_id, world_position, color, size, context)
 	var effect := VfxPool3D.create_unpooled(asset_id)
 	if effect != null:
@@ -7768,6 +7793,8 @@ func _sync_fate_visuals() -> void:
 		return
 	if _slow_timer <= 0.0:
 		_fate_ice_slow_active = false
+	if _fate_statuses.is_empty() and _fate_visuals.is_empty() and _fate_freeze_remaining <= 0.0 and not _fate_ice_slow_active:
+		return
 	_set_fate_visual(VfxPool3D.FX01_FATE_FIRE, _fate_statuses.has("fire"))
 	_set_fate_visual(VfxPool3D.FX01_FATE_POISON, _fate_statuses.has("poison") or _fate_statuses.has("poison_burst"))
 	_set_fate_visual(VfxPool3D.FX01_FATE_FROST, _fate_freeze_remaining > 0.0 or _fate_ice_slow_active)

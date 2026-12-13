@@ -34,6 +34,7 @@ func run() -> void:
 	add_child(dungeon)
 	for i in range(4): await get_tree().process_frame
 	FateCardGameBridge.set_player(dungeon.player)
+	await _check_preview(dungeon)
 	check(FateCardGameBridge.get_offer_level_id() == "expedition_01", "Bridge active player host")
 	for i in range(16):
 		dungeon.set("_fate_door_offer_id", i)
@@ -89,3 +90,56 @@ func run() -> void:
 	dungeon.free()
 	print("FATE_LEVEL01_POOL checks=%d failures=%s" % [checks, failures])
 	get_tree().quit(0 if failures.is_empty() else 1)
+
+
+func _check_preview(dungeon: Dungeon3D) -> void:
+	var counter := dungeon._fate_door_offer_id
+	var rng_before := dungeon._rng.state
+	var sample := dungeon._draw_fate_offer("room_clear:room_01")
+	var paths := FateCardView.preview_paths(sample)
+	var manager := RuntimePerformanceManager
+	check(paths.size() == 4, "first preview contains the back and three faces")
+	manager.prepare_texture_preview(dungeon, paths)
+	await get_tree().process_frame
+	manager.release_texture_preview(dungeon)
+	# 与仍在读取的旧任务交错。只允许新消费者保留卡背。
+	manager.prepare_texture_preview(self, PackedStringArray([FateCardView.BACK_PATH]))
+	manager.release_texture_preview(dungeon)
+	await _wait_for_preview()
+	check(manager._preview_hold.keys() == [FateCardView.BACK_PATH], "only the new request survives")
+	manager.prepare_texture_preview(dungeon, paths + paths)
+	await _wait_for_preview()
+	check(manager._preview_hold.size() == 4, "deduplicate preview textures")
+	# 候选预取先完成时，卡池预热应直接接管同一份资源，不另开线程请求。
+	var offer := FateCardView.OfferResources.new()
+	offer._next = FateCardView.OfferResources.PATHS.size()
+	for path in paths:
+		offer._optional.append(path)
+	for path in paths:
+		offer.tick(false)
+		check(offer._reading.is_empty(), "hot pool path needs no threaded request")
+		check(offer._held.get(path) == manager._preview_hold.get(path), "pool shares candidate texture")
+	manager.release_texture_preview(dungeon)
+	manager.prepare_texture_preview(dungeon, paths + paths)
+	check(manager._preview_pending.is_empty() and manager._preview_inflight.is_empty(), "hot preview ready without polls")
+	check(manager._preview_hold.size() == paths.size(), "hot preview has all distinct faces")
+	offer.release()
+	check(offer._held.is_empty() and offer._reading.is_empty(), "pool releases temporary references")
+	var actual := dungeon._draw_fate_offer("room_clear:room_01")
+	check(FateCardView.preview_paths(actual) == paths, "preview cannot reroll the offer")
+	check(dungeon._fate_door_offer_id == counter and dungeon._rng.state == rng_before, "preview leaves sequence and gameplay RNG intact")
+	for card in actual:
+		var path := FateCardView.ART_FMT % card.get_stable_card_id().trim_prefix("fate_")
+		check(FateCardView.art_for(card) == manager._preview_hold.get(path), "reuse actual card texture")
+	check(FateCardView.back_texture() == manager._preview_hold.get(FateCardView.BACK_PATH), "reuse back")
+	manager.release_texture_preview(dungeon)
+	check(manager._preview_hold.is_empty(), "preview released after use")
+
+
+func _wait_for_preview() -> void:
+	var manager := RuntimePerformanceManager
+	for frame in 600:
+		if manager._preview_pending.is_empty() and manager._preview_inflight.is_empty():
+			return
+		await get_tree().process_frame
+	check(false, "preview timed out")

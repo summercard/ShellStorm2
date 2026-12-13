@@ -174,6 +174,7 @@ func _verify_damage_number_style(pool: VfxPool3D) -> void:
 		{"amount": 40, "critical": false, "font": EXPECTED_HEAVY_FONT_SIZE, "outline": EXPECTED_HEAVY_OUTLINE, "tag": "heavy"},
 		{"amount": 48, "critical": true, "font": EXPECTED_CRITICAL_FONT_SIZE, "outline": EXPECTED_CRITICAL_OUTLINE, "tag": "critical"},
 	]
+	var shared_font: Font
 	for case in cases:
 		var tag: String = str(case["tag"])
 		var effect := pool.acquire(
@@ -185,6 +186,9 @@ func _verify_damage_number_style(pool: VfxPool3D) -> void:
 			_expect(false, "damage number [%s] has no DamageLabel under the pooled prefab" % tag)
 			continue
 		_expect(label.font is SystemFont, "damage number [%s] is not using a SystemFont" % tag)
+		if shared_font == null:
+			shared_font = label.font
+		_expect(label.font == shared_font, "Pooled labels must reuse the same font atlas")
 		if label.font is SystemFont:
 			var system_font := label.font as SystemFont
 			_expect(

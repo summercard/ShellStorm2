@@ -121,13 +121,60 @@ func run() -> void:
 	check(is_equal_approx(pool_material_alpha(pool), 1.0), "复借不得保留淡出透明度")
 	fx.finish()
 	fx.queue_free()
+	check_same_frame_pools()
+	check_burst_catchup()
 	await check_real_death("melee_chaser")
 	await check_real_death("ranged_caster")
+	check_death_queue()
 	for failure in failures:
 		push_error(failure)
 	if failures.is_empty():
 		print("ZOMBIE_GOO_DEATH_VFX_OK: source structure, lighting, timing, pool and melee/police routing")
 	get_tree().quit(0 if failures.is_empty() else 1)
+
+func check_burst_catchup() -> void:
+	var fx := GOO.instantiate() as VfxZombieGooDeath3D
+	var reference := GOO.instantiate() as VfxZombieGooDeath3D
+	for sample in [fx, reference]:
+		add_child(sample)
+		sample.activate(ORIGIN + Vector3.UP * 0.65, Color.WHITE, 1.0)
+	for step in 5:
+		fx._physics_process(1.0 / 60.0)
+		reference._burst.call("advance_exact", 1.0 / 60.0)
+	check(fx._burst_draw_pending, "多步飞溅应保留一次绘制请求")
+	fx._on_tick(5.0 / 60.0, fx.lifetime)
+	var actual: Dictionary = fx._burst.call("debug_exact", true)
+	var expected: Dictionary = reference._burst.call("debug_exact", true)
+	check(not fx._burst_draw_pending and actual.layers == expected.layers, "合并绘制必须保留完整五步飞溅粒子状态")
+	fx.free()
+	reference.free()
+
+
+func check_same_frame_pools() -> void:
+	var a := GOO.instantiate() as VfxZombieGooDeath3D
+	var b := GOO.instantiate() as VfxZombieGooDeath3D
+	add_child(a)
+	add_child(b)
+	a.activate(ORIGIN + Vector3.UP * 0.65, Color.WHITE, 1.0)
+	b.activate(ORIGIN + Vector3.UP * 0.65 + Vector3.RIGHT, Color.WHITE, 0.5)
+	a._on_tick(0.3, a.lifetime)
+	b._on_tick(0.3, b.lifetime)
+	check(a._pool_borrowed_steps.is_empty() and b._pool_borrowed_steps.size() == 1, "同帧第二份绿浆应复用第一份的采样")
+	var first: Dictionary = a._pool.call("debug_exact", true)
+	var second: Dictionary = b._pool.call("debug_exact", true)
+	var before: Array = first.layers["#1"].particles
+	var after: Array = second.layers["#1"].particles
+	check(before.size() == 6 and after.size() == 6 and second.layers["#1"].drawn == 6, "两个落点均须显示六个粒子")
+	for i in mini(before.size(), after.size()):
+		check(before[i].frame == after[i].frame and before[i].size == after[i].size, "复用不改变图集帧和尺寸")
+	check(is_equal_approx(b._pool.global_position.x - a._pool.global_position.x, 1.0) and b._pool.scale.is_equal_approx(a._pool.scale * 0.5), "复用后仍应分别应用各自的落点与缩放")
+	a.finish()
+	b._on_tick(0.5, b.lifetime)
+	check(b._pool_borrowed_steps.is_empty() and b._pool.visible, "首实例回收后必须能独立接管模拟")
+	b._on_tick(1.95, b.lifetime)
+	check(is_equal_approx(pool_material_alpha(b._pool), 0.5), "接管后独立淡出")
+	b.finish()
+
 
 func pool_material_alpha(pool: Node3D) -> float:
 	for child in pool.find_children("*", "GeometryInstance3D", true, false):
@@ -221,6 +268,35 @@ func check_droplet_playback(tuned: VfxEffectBase3D, burst: Node3D) -> void:
 	check(after.layers["0#1"].burst_births == 12, "后段不得补发额外粒子")
 	print("GOO_DROPLETS_AT_0_61S: old=%d new=%d drawn=%d" % [before.layers["0#1"].live, after.layers["0#1"].live, after.layers["0#1"].drawn])
 	baseline.free()
+
+func check_death_queue() -> void:
+	var pool := VfxPool3D.new()
+	add_child(pool)
+	var kind := VfxPool3D.FX01_ZOMBIE_GOO_DEATH
+	for i in 8:
+		pool.submit_death_splash(ORIGIN + Vector3(i, 0.65, 0), Color.WHITE, 1.0, ORIGIN.y)
+	pool._flush_splashes()
+	check(pool.active_count(kind) == 3 and pool._pending_splashes.size() == 5, "同帧重复冲刷不得超预算")
+	for count in [6, 8]:
+		pool._splash_frame = -1
+		pool._flush_splashes()
+		check(pool.active_count(kind) == count, "死亡效果必须按批补齐")
+	for i in pool.active_count(kind):
+		var fx := pool._active[kind][i] as Node3D
+		check(is_equal_approx(fx.global_position.x, ORIGIN.x + i), "死亡效果必须保持入队顺序和坐标")
+	for all_kinds in [false, true]:
+		for i in 5:
+			pool.submit_death_splash(ORIGIN, Color.WHITE, 1.0, ORIGIN.y)
+		check(not pool._pending_splashes.is_empty(), "清理前应有排队请求")
+		if all_kinds:
+			pool.clear_active()
+		else:
+			pool.clear_kind(kind)
+		pool._splash_frame = -1
+		pool._flush_splashes()
+		check(pool.active_count(kind) == 0 and pool._pending_splashes.is_empty(), "已清理的死亡效果不得重播")
+	pool.free()
+
 
 func check_real_death(kind: String) -> void:
 	var pool := get_node("/root/VfxPool") as VfxPool3D

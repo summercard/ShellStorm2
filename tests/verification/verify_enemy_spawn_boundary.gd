@@ -35,6 +35,7 @@ func _ready() -> void:
 	elif "--preplaced-budget-only" in args:
 		await _verify_preplaced_budget()
 	else:
+		_verify_index_changes()
 		_verify_same_call_geometry_batch()
 		if "--batch-only" not in args:
 			await _geometry()
@@ -71,7 +72,96 @@ func _add_batch_blocker(room: DungeonRoom3D, center: Vector3, size: Vector3) -> 
 	return collision
 
 
+func _verify_grid_navigation_mesh() -> void:
+	for dimensions: Vector2 in [Vector2(2, 3), Vector2(21, 18), Vector2(18.5, 19)]:
+		var blockers := [AABB(Vector3(-4, 0, -1), Vector3(3, 2, 2))]
+		var polygons := preload("res://src/world3d/RoomFurnishingNavigation.gd").rebuild(dimensions, blockers, [])
+		var reference := DungeonRoom3D.new()
+		var actual := DungeonRoom3D.new()
+		reference.set_meta("furnishing_navigation_polygons", polygons)
+		actual.set_meta("furnishing_navigation_polygons", polygons)
+		var expected := reference.prepare_authored_navigation_mesh()
+		actual._prepare_rebuilt_grid_mesh(dimensions, polygons)
+		check((actual._prepared_navigation_mesh != null) == (dimensions == dimensions.floor()), "grid eligibility %s" % dimensions)
+		var mesh := actual.prepare_authored_navigation_mesh()
+		check(mesh.get_vertices() == expected.get_vertices(), "grid vertex order %s" % dimensions)
+		check(mesh.get_polygon_count() == expected.get_polygon_count(), "grid polygon count %s" % dimensions)
+		for index in mini(mesh.get_polygon_count(), expected.get_polygon_count()):
+			if mesh.get_polygon(index) != expected.get_polygon(index):
+				check(false, "grid face order %s at %d" % [dimensions, index])
+				break
+		var copy := polygons.duplicate(true)
+		actual.set_meta("furnishing_navigation_polygons", copy)
+		actual._prepare_rebuilt_grid_mesh(dimensions, copy)
+		check(actual.prepare_authored_navigation_mesh() == mesh, "grid regenerated resource reuse")
+		reference.free()
+		actual.free()
+
+
+func _verify_live_blocker_bounds() -> void:
+	var room := _make_batch_room(0.0)
+	room.position = Vector3.ZERO
+	var half := room.get_dimensions() * 0.5
+	var footprint := Rect2(-half, half * 2.0).grow(room._spawn_clearance())
+	var pivot := Node3D.new()
+	room.get_parent().add_child(pivot)
+	var box := _add_batch_blocker(room, Vector3.ZERO, Vector3.ONE)
+	var body := box.get_parent() as StaticBody3D
+	body.reparent(pivot, false)
+	for angle in [0.0, 35.0]:
+		body.rotation_degrees.y = angle
+		for edge in [footprint.position.x - 0.5, footprint.end.x + 0.5, 0.0]:
+			for offset in [-0.001, 0.0, 0.001]:
+				pivot.position.x = edge + offset
+				var bounds := (room.global_transform.affine_inverse() * box.global_transform) * AABB(-Vector3.ONE * 0.5, Vector3.ONE)
+				var overlap := footprint.intersects(Rect2(Vector2(bounds.position.x, bounds.position.z), Vector2(bounds.size.x, bounds.size.z)))
+				room._collect_spawn_blockers()
+				check((room._spawn_blockers.size() == 1 and room._spawn_blockers[0] == bounds) if overlap else room._spawn_blockers.is_empty(), "跨边筛选必须与原相交判定一致")
+	body.collision_layer = 0
+	room._collect_spawn_blockers()
+	check(room._spawn_blockers.is_empty(), "关闭碰撞层后应移出阻挡集")
+	body.collision_layer = 1
+	box.disabled = true
+	room._collect_spawn_blockers()
+	check(room._spawn_blockers.is_empty(), "停用形状不参与阻挡")
+	body.free()
+	room._collect_spawn_blockers()
+	check(room._spawn_blockers.is_empty(), "销毁后不得残留阻挡")
+	room.get_parent().free()
+
+
+func _verify_index_changes() -> void:
+	const Index := preload("res://src/world3d/RuntimeCollisionIndex.gd")
+	var root := Node3D.new()
+	add_child(root)
+	var left := StaticBody3D.new()
+	var right := StaticBody3D.new()
+	root.add_child(left)
+	root.add_child(right)
+	var first := CollisionShape3D.new()
+	var second := CollisionShape3D.new()
+	left.add_child(first)
+	right.add_child(second)
+	check(Index.get_sources(root) == [first, second], "索引初始顺序错误")
+	check(Index.get_sources(left) == [first], "子树成员错误")
+	root.move_child(right, 0)
+	check(Index.get_sources(root) == [second, first], "仅移动父节点也应重排")
+	first.reparent(right)
+	var third := CollisionShape3D.new()
+	left.add_child(third)
+	right.move_child(first, 0)
+	check(Index.get_sources(root) == [first, second, third], "同时换父级和插入后必须与树序一致")
+	check(Index.get_sources(left) == [third], "换父级后不可残留旧来源")
+	right.remove_child(first)
+	right.add_child(first)
+	second.free()
+	check(Index.get_sources(root) == [first, third], "反复进出树后不可重复或残留已释放来源")
+	root.free()
+
+
 func _verify_same_call_geometry_batch() -> void:
+	_verify_live_blocker_bounds()
+	_verify_grid_navigation_mesh()
 	var compiler := BoxCompilerProbe.new()
 	compiler.run_seed = 41021
 	for angle in [0.0, 90.0]:

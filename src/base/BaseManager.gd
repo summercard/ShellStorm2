@@ -790,7 +790,13 @@ func _on_runtime_checkpoint_timer_timeout() -> void:
 
 func _capture_runtime_checkpoint() -> Dictionary:
 	var provider := _get_runtime_checkpoint_provider()
-	if provider == null or not provider.has_method("build_runtime_save_snapshot"):
+	if provider == null:
+		return {}
+	# 只有明确移交独立快照的提供者可省去这次复制。异步写盘仍使用另一份私有数据。
+	if provider.has_method("take_runtime_checkpoint_snapshot"):
+		var owned: Variant = provider.call("take_runtime_checkpoint_snapshot")
+		return owned if owned is Dictionary else {}
+	if not provider.has_method("build_runtime_save_snapshot"):
 		return {}
 	var value: Variant = provider.call("build_runtime_save_snapshot")
 	return (value as Dictionary).duplicate(true) if value is Dictionary else {}

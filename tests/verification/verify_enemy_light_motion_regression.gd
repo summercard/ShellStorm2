@@ -81,8 +81,13 @@ func _stable_avoidance() -> void:
 	for frame in 8:
 		var next := enemy.call("_apply_local_avoidance", Vector3.FORWARD, Vector3.FORWARD) as Vector3
 		check(first.dot(next) > 0.9, "同一障碍前避障方向逐帧翻转")
+	var sideways := enemy.call("_apply_local_avoidance", Vector3.RIGHT, Vector3.RIGHT) as Vector3
+	check(sideways == Vector3.RIGHT, "复用参数后射线方向未更新")
+	wall.free()
+	await get_tree().physics_frame
+	var cleared := enemy.call("_apply_local_avoidance", Vector3.FORWARD, Vector3.FORWARD) as Vector3
+	check(cleared == Vector3.FORWARD, "移除障碍后没有重新查询")
 	enemy.queue_free()
-	wall.queue_free()
 	await get_tree().process_frame
 
 func _navigation_and_contact() -> void:
