@@ -3,6 +3,8 @@ name: scene-art-merge-into-shared-component
 description: 把房间/场景自持的方位化美术（墙面装甲、门禁、地砖压边等装饰）剥离并并入通用组件库，再让房间侧槽位改为引用组件，使任意 5m 网格槽位与朝向自动对齐、无需按方位区分资产。用于装饰并库、冗余方位包清理、房间版本升版与全链路复验；不用于新建设施资产、不用于角色/武器/道具。
 agent_created: true
 ---
+> **ShellStorm2 新关卡**：从效果图制作、拆件、贴图、建模、装配到验收统一由 `shellstorm2-level-scene` 接管，见 `docs/v0.1/10.1_3D场景美术生产流程.md` 与 `docs/v0.1/10.3_新关卡场景验收标准.md`。以下旧色盘、旧验收与旧交接仅适用于已有资产的兼容维护，不能覆盖新关的整关三图规范。
+
 ## ShellStorm2 制作源目录（2026-10-11）
 
 制作母版统一位于工程根 `art_source/<分类>/<套件>/`；原 `source/art/` 改为 `art_source/design/`。开工先读工程 `docs/ART_SOURCE_LAYOUT.md`，存量文件查 `assets/registry/current_source_index.json` 与 `art_source_migration.json`。源目录参与 Git，大型 Blend/PSD 用 Git LFS；`.gdignore` 与 `art_source/*` 导出排除保证不入包。正式 GLB、贴图、`.import`、PackedScene 继续使用 `assets/art` 的原路径。每种制作角色只保留最新母版及必要外链库，现有版本号不变；旧版本进入上层备份，临时导出、预览、QA 写入工程外 `ShellStorm2-work`，通过 `scripts/workspace_paths.py` 定位。下文的局部 `source/` 表示 `art_source` 内部制作分组，不再是运行资产目录的子目录。
@@ -13,9 +15,9 @@ agent_created: true
 ## 适用边界
 
 - **适用**：房间或场景里「按方位重复出现、但每面几何其实一样」的装饰 —— 墙面装甲壁板、门框门禁、地砖压边与拼缝、墙脚压条。目标是**把装饰搬进通用组件**，房间侧只留槽位引用，于是「不用按方位、完整替换、自动对上」。
-- **不适用**：新建具体设施资产（→ `blender-game-prop-standard` / `02b-godot-model-asset-import-standard`）；房间从白模起做正式美术（→ `scene-full-pipeline`）。
+- **不适用**：新关卡场景或整套外观制作（→ `shellstorm2-level-scene`）；角色、武器、可拾取物由各自专业流程处理。
 
-先读 `scene-full-pipeline` 确认当前处在哪一阶段；本 skill 是**阶段2↔阶段3 之间的装饰并库动作**，前置条件是通用组件库已存在、房间已引用组件**裸结构**。
+先读 `shellstorm2-level-scene` 确认当前处在哪一阶段；本 skill 是**存量组件的装饰并库动作**，前置条件是通用组件库已存在、房间已引用组件**裸结构**。
 
 ## 为什么这件事能做（先证明，再动手）
 

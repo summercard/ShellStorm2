@@ -3,6 +3,8 @@ name: scene-art-damage-variant-kit
 description: 把已有模块化构件（女儿墙直段、墙、地板等按网格重复摆放的件）派生 N 个「破损变种」，做成新 GLB + 新 prefab，再在运行时按确定性随机把一部分实例换成变种。核心两点：把「接缝端带」锁成与原件逐比特一致；用「每变体一个 MultiMesh」绕开单 MultiMesh 只能装一个 mesh 的限制。用于破损 / 风化 / 残破变种、随机排布外墙、模块接口保真；不用于新建资产、不用于角色 / 武器 / 道具、不用于非模块化单体。
 agent_created: true
 ---
+> **ShellStorm2 新关卡**：从效果图制作、拆件、贴图、建模、装配到验收统一由 `shellstorm2-level-scene` 接管，见 `docs/v0.1/10.1_3D场景美术生产流程.md` 与 `docs/v0.1/10.3_新关卡场景验收标准.md`。以下旧色盘、旧验收与旧交接仅适用于已有资产的兼容维护，不能覆盖新关的整关三图规范。
+
 ## ShellStorm2 制作源目录（2026-10-11）
 
 制作母版统一位于工程根 `art_source/<分类>/<套件>/`；原 `source/art/` 改为 `art_source/design/`。开工先读工程 `docs/ART_SOURCE_LAYOUT.md`，存量文件查 `assets/registry/current_source_index.json` 与 `art_source_migration.json`。源目录参与 Git，大型 Blend/PSD 用 Git LFS；`.gdignore` 与 `art_source/*` 导出排除保证不入包。正式 GLB、贴图、`.import`、PackedScene 继续使用 `assets/art` 的原路径。每种制作角色只保留最新母版及必要外链库，现有版本号不变；旧版本进入上层备份，临时导出、预览、QA 写入工程外 `ShellStorm2-work`，通过 `scripts/workspace_paths.py` 定位。下文的局部 `source/` 表示 `art_source` 内部制作分组，不再是运行资产目录的子目录。
@@ -13,7 +15,7 @@ agent_created: true
 ## 适用边界
 
 - **适用**：一个已经按网格重复摆放的模块化构件（直段墙、女儿墙、地砖、栏杆段……），主人要「做几个不同破损的变种，要能接起来，然后随机排布」。
-- **不适用**：从零新建/重制资产本身（→ `blender-game-prop-standard` / `02b-godot-model-asset-import-standard`）；角色 / 武器 / 可拾取道具（→ 对应 pipeline skill）；双面装饰（→ `scene-art-double-sided-component`）；装饰并库（→ `scene-art-merge-into-shared-component`）。
+- **不适用**：新关卡场景或整套外观制作（→ `shellstorm2-level-scene`）；角色、武器、可拾取物由各自专业流程处理。
 - **先锁三件事再动手**（本先例主人逐条给过答案，缺一条就会返工）：
   1. **范围**：只做哪一件、包络多少（本先例「只做 100F 天台女儿墙直段 5×1.8×0.5m，外角件不动」）；
   2. **几种破损 / 各是什么**（本先例「崩顶 / 贯穿 / 塌脚」3 种）；

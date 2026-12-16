@@ -1,24 +1,20 @@
 ---
 name: 02b-godot-model-asset-import-standard
-description: 作为02之后、03/04之前的组件导入补丁阶段，将已验收场景、关卡组件与固定设施从Blender或其他DCC导入Godot，所有场景组件须在独立另存的优化文件中完成优化，再导出GLB，禁止修改原始文件；完成坐标比例、稳定PackedScene、碰撞挂点、版本登记与验收。已有优化与验收证据一致的组件允许复用核查。不用于枪械、近战武器或可拾取道具。
+description: 仅用于存量设施和其他已登记消费者的 Godot 导入兼容。ShellStorm2 新关卡场景不使用这条旧链，改走 shellstorm2-level-scene。
 agent_created: true
 metadata:
-  display_name_zh: 02b Godot 场景与设施导入规范
+  display_name_zh: 存量设施与跨域导入兼容
 ---
 ## ShellStorm2 制作源目录（2026-10-11）
 
 制作母版统一位于工程根 `art_source/<分类>/<套件>/`；原 `source/art/` 改为 `art_source/design/`。开工先读工程 `docs/ART_SOURCE_LAYOUT.md`，存量文件查 `assets/registry/current_source_index.json` 与 `art_source_migration.json`。源目录参与 Git，大型 Blend/PSD 用 Git LFS；`.gdignore` 与 `art_source/*` 导出排除保证不入包。正式 GLB、贴图、`.import`、PackedScene 继续使用 `assets/art` 的原路径。每种制作角色只保留最新母版及必要外链库，现有版本号不变；旧版本进入上层备份，临时导出、预览、QA 写入工程外 `ShellStorm2-work`，通过 `scripts/workspace_paths.py` 定位。下文的局部 `source/` 表示 `art_source` 内部制作分组，不再是运行资产目录的子目录。
 
 
-# 02b Godot 场景、关卡组件与设施导入规范
+# 既有资源导入兼容
 
-## 链路定位：02b 导入补丁阶段
+> **ShellStorm2 新关卡**：从效果图制作、拆件、贴图、建模、装配到验收统一由 `shellstorm2-level-scene` 接管，见 `docs/v0.1/10.1_3D场景美术生产流程.md` 与 `docs/v0.1/10.3_新关卡场景验收标准.md`。以下旧色盘、旧验收与旧交接仅适用于已有资产的兼容维护，不能覆盖新关的整关三图规范。
 
-作为 02 组件规划与 Blender 制作之后、03 正式 Godot 布局与 04 最终装配之前的导入补丁阶段执行。本次改名只为明确顺序，保留场景、关卡组件、基地设施等原适用范围与完整导入规范，不限定为战局房间。
-
-新组件、未导入组件或源文件更新时，先确认源美术验收通过，再执行本规范；导出、正式重导入、稳定 PackedScene 包装、登记与组件验收全部通过后，才交给 03/04。复用组件必须另有可追溯的独立优化文件、优化执行记录与保真验收，且源/优化文件/运行版本、哈希和稳定引用一致，才允许记录复用核查、不重复优化与导出；只有旧 GLB 或旧导入验收不构成优化豁免。可选 Blender 参考布局可提前制作，但不得冒充导入验收。
-
-组件更新仅更新稳定组件资产并核查接口兼容；禁止重生成正式房间来覆盖作者手改。00/03/04 必须将本阶段作为前置门禁，不得只在最终接入时补查。
+仅在既有外部引用仍需本工具时使用；优化另存、独立包装和复用证据继续有效。
 
 ## 适用边界
 
@@ -132,7 +128,7 @@ assets/art/<类别>/
 
 - GLB内材质名称使用稳定语义角色，避免带Blender复制后缀。
 - 主体和自发光模型独立；自发光强度保持颜色可读，不允许泛白。
-- 场景/设施GLB必须不含`images/textures`；导入后的每个`BaseMaterial3D.albedo_texture`必须指向唯一公共色盘，采样为最近邻且不重复。`components/`及单件`source/`目录出现色盘PNG即判定失败。
+- 旧色盘场景/设施GLB必须不含`images/textures`；导入后的每个`BaseMaterial3D.albedo_texture`必须指向唯一公共色盘，采样为最近邻且不重复。`components/`及单件`source/`目录出现色盘PNG即判定失败。
 - Godot导入后再次统计材质和表面数量，不能只相信Blender文件。
 
 ## PackedScene职责

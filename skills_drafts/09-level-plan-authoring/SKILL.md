@@ -20,10 +20,7 @@ metadata:
 |---|---|
 | 说「准备生成一个新关卡」「生成新关卡」、要填设计表、要把设计落成关卡数据 | **本 Skill** |
 | 说「要让这张关卡真能在游戏里玩到」「在基地加个入口」「做成独立关卡场景」 | **本 Skill**，走 §2 第 6 步 |
-| 做房间的美术（墙/地/门/固定设施）Blender 源 | `01-battle-room-type-art-authoring` |
-| 把房间美术拆成可复用组件 | `02-battle-room-component-decomposer` |
-| 给某个具体房间编号摆组件实例布局 | `03-battle-room-instance-layout-authoring` |
-| 在 Godot 里把房间装配成能跑的场景 | `04-battle-room-runtime-assembler` |
+| 新关卡场景制作、效果图拆件、三图、摆放和验收 | `shellstorm2-level-scene`；本 Skill 保留白盒与关卡接入 |
 | 改玩法数值、掉落、存档格式、战斗规则 | **不在本 Skill 范围**，直接说明并拒绝 |
 
 ---
@@ -129,7 +126,7 @@ L2 每个房间还有两个**可选**字段：
 
 | 要改的是 | 去哪 |
 |---|---|
-| 刷怪盒的摆放 / 落点 / 延迟 | `04-battle-room-runtime-assembler`；机制见 `docs/v0.1/design/触发器刷怪设计.md` |
+| 刷怪盒的摆放 / 落点 / 延迟 | 按 `docs/v0.1/design/触发器刷怪设计.md` 交关卡负责人；场景入口只检查净空，不改编成 |
 | 剧情里定点刷怪 | `10-narrative-timeline-authoring`（剧本 `scene.spawn`） |
 | 遭遇事件（前置 / 波次 / 完成条件） | `docs/v0.1/design/触发器刷怪设计.md` §10 |
 | 房子级刷怪计划 `enemy_spawn_plan` | **本 Skill**，见下面第 2 步补充 |

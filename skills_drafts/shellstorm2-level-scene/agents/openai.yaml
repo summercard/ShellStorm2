@@ -1,0 +1,4 @@
+interface:
+  display_name: "ShellStorm2 · 新关卡场景制作与验收"
+  short_description: "设计与白盒、首图已贴的 Blender 整房、游戏内全关拼装与实机验收"
+  default_prompt: "使用 $shellstorm2-level-scene 核对本关已有设计、白盒和概念图，按四步流程交付本次指定的成果，在约定阶段停止。"

@@ -1,4 +1,4 @@
 interface:
-  display_name: "02b Godot 场景与设施导入规范"
-  short_description: "将场景、关卡组件和固定设施导入、封装并验收到Godot"
-  default_prompt: "使用 $02b-godot-model-asset-import-standard 按项目规范导入并验收场景、关卡组件或固定设施。"
+  display_name: "旧设施 Godot 导入兼容"
+  short_description: "仅维护已有设施与既有导入契约，新关卡场景请使用统一场景入口"
+  default_prompt: "使用 $02b-godot-model-asset-import-standard 核查已登记旧设施的兼容要求，不将旧色盘规则用于新关卡。"

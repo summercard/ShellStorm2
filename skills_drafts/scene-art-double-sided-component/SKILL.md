@@ -3,6 +3,8 @@ name: scene-art-double-sided-component
 description: 把「单面装饰」的竖直构件（墙、门墙、隔断等两侧都会被玩家看到的件）改成双面装饰 —— 在 Blender 派生脚本里把装饰面绕基准面镜像一份到背面，重导 GLB 并同步 prefab 声明、探针判据与台账。用于走廊两侧墙、门墙双面、镜像派生与 float32 对称性验证；不用于新建资产、不用于角色/武器/道具。
 agent_created: true
 ---
+> **ShellStorm2 新关卡**：从效果图制作、拆件、贴图、建模、装配到验收统一由 `shellstorm2-level-scene` 接管，见 `docs/v0.1/10.1_3D场景美术生产流程.md` 与 `docs/v0.1/10.3_新关卡场景验收标准.md`。以下旧色盘、旧验收与旧交接仅适用于已有资产的兼容维护，不能覆盖新关的整关三图规范。
+
 ## ShellStorm2 制作源目录（2026-10-11）
 
 制作母版统一位于工程根 `art_source/<分类>/<套件>/`；原 `source/art/` 改为 `art_source/design/`。开工先读工程 `docs/ART_SOURCE_LAYOUT.md`，存量文件查 `assets/registry/current_source_index.json` 与 `art_source_migration.json`。源目录参与 Git，大型 Blend/PSD 用 Git LFS；`.gdignore` 与 `art_source/*` 导出排除保证不入包。正式 GLB、贴图、`.import`、PackedScene 继续使用 `assets/art` 的原路径。每种制作角色只保留最新母版及必要外链库，现有版本号不变；旧版本进入上层备份，临时导出、预览、QA 写入工程外 `ShellStorm2-work`，通过 `scripts/workspace_paths.py` 定位。下文的局部 `source/` 表示 `art_source` 内部制作分组，不再是运行资产目录的子目录。
@@ -13,7 +15,7 @@ agent_created: true
 ## 适用边界
 
 - **适用**：竖直构件只有一面有装饰、但**两侧都会被玩家看到** —— 门墙夹在房间与走廊之间、走廊两侧的墙、房间之间的隔断。目标是**把「一面是素板」这个视觉缺陷从资产层消除**，不是把它藏起来。
-- **不适用**：新建或重制资产本身（→ `blender-game-prop-standard` / `02b-godot-model-asset-import-standard`）；房间从白模起做正式美术（→ `scene-full-pipeline`）；把房间装饰剥离并入通用组件（→ `scene-art-merge-into-shared-component`）。
+- **不适用**：新关卡场景或整套外观制作（→ `shellstorm2-level-scene`）；角色、武器、可拾取物由各自专业流程处理。
 - **先判需求，再动手**：只有两侧都会被看到的件才需要双面。**不夹在走廊两侧的件（只朝房内的实心墙、L 墙角）保持单面** —— 无脑双面会白翻一倍面数。范围先和主人确认（本先例主人原话：「是门墙要做成双面的，其它先不用」）。
 
 ## 第 0 步：先证明「缺陷真的存在」
