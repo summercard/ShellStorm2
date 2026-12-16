@@ -1,5 +1,5 @@
 {
- "asset_count": 1610,
+ "asset_count": 1628,
  "assets": {
   "ART-PALETTE-FACILITY-LOWLIGHT-DOPAMINE": {
    "c": "场景",
@@ -2314,7 +2314,7 @@
   "ENV-BATTLE-L01-SAFE-ENTRY": {
    "c": "场景",
    "d": "scenes",
-   "v": "331d8069ca479b41d54b0cccbab5b5d4691116e7a7a58afc68c16ca1e52f6be3"
+   "v": "76c386c0fb36dc6d528db8c256082805679eb4b4f6b0f4e3830885503bc005f3"
   },
   "ENV-BATTLE-L01-SAFE-EXIT": {
    "c": "场景",
@@ -2542,59 +2542,59 @@
    "v": "29450f48a4f2a0abdda5562714e9c7d7d49dc110fd752d80e2a4deb29979c520"
   },
   "ENV-EXP03-BOSS-DOOR-RITUAL": {
-   "c": "场景",
+   "v": "8a6664a5398ad6502b75bd8478d0a23da2826ecd08b577c8bc6889faee3681fe",
    "d": "scenes",
-   "v": "fa747bbbcac2b067943c6ab2313840fe30d0ca380a4554266beb329f552ba07f"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-ARMCHAIR": {
-   "c": "场景",
+   "v": "314e981746b065bff849eb8f53258935005a3682302bbf09b0c1c9176433a7be",
    "d": "scenes",
-   "v": "40b21456bd5c795ee26e250c77ae375a6a5d45ab37aa054e334d9a748c27d777"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-BATH-SCREEN": {
-   "c": "场景",
+   "v": "f27db69557fc66ea56bc166c341ce48d682cd9d6995adf47d62e08f549f388e3",
    "d": "scenes",
-   "v": "437690c93e0b2976827ded5cbd8009827f477f5ad08e67a949450a20a271c779"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-BATHTUB": {
-   "c": "场景",
+   "v": "e8a5061bf53107452fda3335105a2e658654d30d9dff0a547e5493193c08d85c",
    "d": "scenes",
-   "v": "fb0aa98378b5636e167f84ceffdacbe977ef40b1d3affcf82c5c6b34c415604e"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-BED": {
-   "c": "场景",
+   "v": "56dc9b8056c3e1a0d2b0a903af0b8a941b37bbe285f4b6d5ccad5838e6a75cab",
    "d": "scenes",
-   "v": "3b14b6b7a7b263763271080105fb3b32d1df023988734df2eac7dffe21028070"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-BENCH": {
-   "c": "场景",
+   "v": "28dfb0231174e98067d254f200a310f236c428a47db613f35e7dcb96c966e9c8",
    "d": "scenes",
-   "v": "7bbaf0a2b3ca30f2602e1b9e0eb3c44c6044ef2fa33389ac7dbcb781e71275cd"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-BOOKCASE": {
-   "c": "场景",
+   "v": "6a88e9c20eee11e4962efb29690a67c616d2cea22bb14b8e0f0ecf591c0fd450",
    "d": "scenes",
-   "v": "ad7ff8f75e7a85065143e7c9b8582f839d5f9cece4b8162eed10278f91ebde82"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-CANDELABRA": {
-   "c": "场景",
+   "v": "2d5fe303eab60b09547da8ae5f5038081d1e77dc7f544846fbd7b3e7e7db3e57",
    "d": "scenes",
-   "v": "c37147637a21195e2aea1bfe018c59398f6ed4767fed3f58a6a940ce139679d5"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-COFFEE-TABLE": {
-   "c": "场景",
+   "v": "771e49c98d08a32cd0aca6f7dfd904ffa0fcfe53951422b21ab7fd4e138097c6",
    "d": "scenes",
-   "v": "3769973176eba4f5c2894f6240961c39802975d999fe8efec45d1a66e4ca9060"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-CONSOLE": {
-   "c": "场景",
+   "v": "d80e9f0ab0492cf10f3f61ae299f96a6eb14c582618fe8f348207dbd53e3d617",
    "d": "scenes",
-   "v": "2aa6a38d2fdb03957a24880ae648b504af1f72fbee88ba4883620e521168556c"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-DESK-DOCUMENTS": {
-   "c": "场景",
+   "v": "4680ba84c4e6d5a0e0175dc879b52a23167d5382c26c8d204fed05bc1050e447",
    "d": "scenes",
-   "v": "10319da6d5fa07dc2630459624362eedab30ed43a34e457430810245094cfc03"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-DOOR-ARCH": {
    "c": "场景",
@@ -2602,39 +2602,39 @@
    "v": "6e10fbfe8ba900e0b34739b14e7081501b4707ef3b3f7dce818e98e76f1d90cd"
   },
   "ENV-EXP03-MANOR-DOOR-DOUBLE": {
-   "c": "场景",
+   "v": "3cbdf98180fc2c739878abea4b49e97d44936ab463189116af9a15faf6e0b0b9",
    "d": "scenes",
-   "v": "930daccaba35812e4756ddcf371f34e56e987a5d0b096679e912cd7c3cd3ecde"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-ENTRANCE-MAT": {
-   "c": "场景",
+   "v": "5ce25cd2157575953d33bc0f8fdc4c47c118ca114abdd1684ffb8400ece1a6a3",
    "d": "scenes",
-   "v": "b4bfcaacb8d55463f25ecb7bcb2adeb4b8bfe098d2fca42485a0aac0f21e8942"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-FLOOR-BATH": {
-   "c": "场景",
+   "v": "84177dcddde5d818546331a4d36519100ffcbac4aad9864b6e9498d251a9ded8",
    "d": "scenes",
-   "v": "d524b2c414179472a67394f559425871b3db5037f3a6ee885f2b91a74b06ea3e"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-FLOOR-STONE": {
-   "c": "场景",
+   "v": "cd7017fa4efcb4b29655b2e4148e34d4b9f33c7b35ed55bbb0c800a5e5fc7ea3",
    "d": "scenes",
-   "v": "64f4cd21b89af7a319da6529bd6bc272d7e7e21f6cad065ad47b9f9ceb797670"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-FLOOR-WOOD": {
-   "c": "场景",
+   "v": "a7be16379dcd0260256cb87a3f318736fd830d0dca235c35e77d380f58039dfd",
    "d": "scenes",
-   "v": "b6fbe8853cfa948bdbfa21fcbd7cb200af29d5ce1836ccc7b9d5f265436aad98"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-FLOWER-ARRANGEMENT": {
-   "c": "场景",
+   "v": "6bc6db28ba215e9daf03b15ea3bab26f435497a2258eea9e89fc1cf06a8d28b4",
    "d": "scenes",
-   "v": "aed8ef4d546f423c849fb976156454d5ee9701dc7b8136db6975902361c0f03f"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-LUGGAGE-CART": {
-   "c": "场景",
+   "v": "a828268cae4da249f5db91bf3734ab75e0c4b1f664f8f53a9466c3a23534bb8a",
    "d": "scenes",
-   "v": "b52907083dc1198c929d2a05a4df409a81f44c37a466cf40e2362a3f55aa0994"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-MIRROR": {
    "c": "场景",
@@ -2642,69 +2642,69 @@
    "v": "6ea5db22a9f6612633520c0924b0853274b3ed1f6a4917d422baba88fdd7e245"
   },
   "ENV-EXP03-MANOR-NIGHTSTAND": {
-   "c": "场景",
+   "v": "f9ad72d17b875fe2ad1b611996ef06e879a700a670e79b6e78da866dcf0c4b2d",
    "d": "scenes",
-   "v": "2308bf2412c2603ed63a0cd2d18c94fd469dc7104abee1239deaea9db9c2a144"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-OFFICE-CHAIR": {
-   "c": "场景",
+   "v": "00bde66d241372cab1d5a5133817ae225a29e0200d98f14353be121d0d2ee257",
    "d": "scenes",
-   "v": "ac6fbdc71cd33d34f36b9fd5442410d3f17e80fbe414210c0182d93b3ef39406"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-PAINTING": {
-   "c": "场景",
+   "v": "23b5811e701b3129220264d32830049b67eb8eaf032caae59553b656d6f37667",
    "d": "scenes",
-   "v": "270e9da0a0dec0ce97b2915b3b10a7332a5eb37c57f06512d70dfb941977e9ee"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-PLANT-COMPACT": {
-   "c": "场景",
+   "v": "3cead6a8c554de659782b051db241f739def60ce423be98d4846e20a0ea50be9",
    "d": "scenes",
-   "v": "2d6fccd9f9147a44350597a1bcc31cfcad27a9b9f254ba1d200a4209276ea1ef"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-PLANT-LARGE": {
-   "c": "场景",
+   "v": "3752c82e28e1a76d817149ffef6a500425ac88333a5adffa8324abdec0bae7e5",
    "d": "scenes",
-   "v": "49a293900e68a479ac3b113ca39fbfc83a91925408defd90f1a1caadc7d79c86"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-RECEPTION-DESK": {
-   "c": "场景",
+   "v": "291acb5bb0319eb803cbad8865c3477dab2cbc43bf26ff6b3f890b6da89b382b",
    "d": "scenes",
-   "v": "8c5a1170c2e7cbe9792f4cde68ba2b95f82c0b2091b1e0a7169a223ced2c8807"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-RUG-BEDROOM": {
-   "c": "场景",
+   "v": "0e03eec50e6f71127be45c1f7f77072d6dabe008859760edfea7dcd43eccfa62",
    "d": "scenes",
-   "v": "48672f6371635ed183eef83ac048a7169a646e2b511a703cfdaa8dd8d020498f"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-RUG-LOUNGE": {
-   "c": "场景",
+   "v": "aeabf7467755a4e7aa7c37aeabe4bb7701e3db3ed8a57958620423d303a2a386",
    "d": "scenes",
-   "v": "46d1a6ed31bc20819e5ef48b5626d15a71c9c01880e312e496f429ea9b90200d"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-RUG-RUNNER": {
-   "c": "场景",
+   "v": "615b5a95b692d90c9f5a095ad18e8fdff19b9c54c71a2b4f5b24037594ee9538",
    "d": "scenes",
-   "v": "828b1f9252d6fb1cfdde3d165e428b0a285d41d789c11ca3fcabbfbcc6e1d2a9"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-SIDE-TABLE": {
-   "c": "场景",
+   "v": "f7c8206b9a88866685a4572bad6caff087fac1505441a82fd944f27ddba751d4",
    "d": "scenes",
-   "v": "62030c416514e34f8ef109b1b9f2269cc72918f8af16db8611ddf816929887df"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-SOFA": {
-   "c": "场景",
+   "v": "cd10de1c3a2dc266fdd85fedbf74bd0e95be8bfa38147f458cd690aa5b03e7fd",
    "d": "scenes",
-   "v": "e7e20cc9f3c49a3ca48c88b1af01c4a18fbb83b22619fdde4a83ee3015b569ff"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-TABLE-LAMP": {
-   "c": "场景",
+   "v": "7fbbfc90db789a7f96632f101c98ac4cd38016ba0667923d63b94b04c8200bb0",
    "d": "scenes",
-   "v": "b9cab7a04354ad177d2e9ef759893bcde8f17ff82ca4004512c6f42a3429acbf"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-TOILET": {
-   "c": "场景",
+   "v": "c4356ea74ff249745ff335c38d09f08994995bf9bd91dce88c777cce8b72f3d0",
    "d": "scenes",
-   "v": "f0a29b5d0b759ad2c0f5731972e0e022889955f4928ce3fb61176b67388cb2c7"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-TOWEL-RAIL": {
    "c": "场景",
@@ -2712,19 +2712,19 @@
    "v": "a42a7056f3b4f7ef0efbda47152eba76171e80b8c1ed87a99debe0c9acbc08a6"
   },
   "ENV-EXP03-MANOR-VANITY": {
-   "c": "场景",
+   "v": "f5d57ef2d2a6e4a74fa0d53964fb44271b66d75a93a59f640fc731e9820693dc",
    "d": "scenes",
-   "v": "8580c848ae369d9059b935cb37c308da2da1971825c1d92721a1df54a39a1b1f"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-WALL-DOOR": {
-   "c": "场景",
+   "v": "22ae45f29443cd2f2a6bb34b2a76b47ef92d51d2b39c0d72e58321b43abf8d0e",
    "d": "scenes",
-   "v": "fa9b765fce8b9c100ae231515deb925356b82b1cad9cfe05c4ef46b15430c1d4"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-WALL-DOOR-BOSS": {
-   "c": "场景",
+   "v": "60bab4757c90f326450e7560fc9c3b2abca735c597ed2f7e456231a248b1cc08",
    "d": "scenes",
-   "v": "bd7bcfccb9de565598306e922f9a88d564067aeb4090e8d45c90ce5c88c2d122"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-WALL-GRILLE": {
    "c": "场景",
@@ -2732,34 +2732,34 @@
    "v": "b6b84106abf23fd80c5590fcea93610b2e82beaf4bbafd3fa7333c8fc71f3beb"
   },
   "ENV-EXP03-MANOR-WALL-LAMP": {
-   "c": "场景",
+   "v": "d3415c9b49a0b5566c3f4649e10c5e2351ea38e36ceb3be6617a30a20946b2e7",
    "d": "scenes",
-   "v": "1dfcab8653aa1d79cce281bc09cbb452b17d0554a050bb3536813d5c27702de0"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-WALL-STANDARD": {
-   "c": "场景",
+   "v": "4f5e77093b14c184268803e8d517a28bea99876202f9c40e50a575fe2f109db9",
    "d": "scenes",
-   "v": "0613c85d80b106377ff59a844b35421b3943ce555f2f56f20a2a03316cdb6f95"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-WALL-WINDOW": {
-   "c": "场景",
+   "v": "d5778cebc619ce66c5e7c4f210ac52e5f03f4566d9f8ae164e59c7e8c935ba51",
    "d": "scenes",
-   "v": "de4610564327847beb6251eae8170e652ab5170ae7a0bd8463f522ff1a8dbb49"
+   "c": "场景"
   },
   "ENV-EXP03-MANOR-WARDROBE": {
-   "c": "场景",
+   "v": "85e5a43b02c5fecc684fe3b4730098701b53a0b916edb27b652ddeb9dbd7be00",
    "d": "scenes",
-   "v": "3ed5ee5f7ccd56b95fe614bc4fd29332f2855af0f54bdf82777ff034005cb3f0"
+   "c": "场景"
   },
   "ENV-EXP03-ROOM-REWARD-15X15": {
-   "c": "场景",
+   "v": "8796c22f5cf0ffdc2e4358d7980dd651cbe88b9543b2a453a57dce2414e610f0",
    "d": "scenes",
-   "v": "17e62002e4e6fca6b71c27e88f40e5ac07acf371a2c4694bfff1de2bc9d66b5d"
+   "c": "场景"
   },
   "ENV-EXP03-ROOM-SHOP-20X15": {
-   "c": "场景",
+   "v": "8af7cc53acd1a8717382cf529053563b24414fdf0cbff5bfc6f23fb956669858",
    "d": "scenes",
-   "v": "6e42359ae1d92c54b13a7e28919587f9806b8eb4309dca4e1110e3fdb6a882ea"
+   "c": "场景"
   },
   "ENV-EXPEDITION-BOSS-B-ABUTMENT-BRACKET": {
    "c": "场景",
@@ -2994,7 +2994,7 @@
   "ENV-EXPEDITION-COMMON-CEILING-DECK-5M": {
    "c": "场景",
    "d": "scenes",
-   "v": "890a2c925c2035fc4eb61d4e466f490e04640739dea4d316da6c535e4ae690e5"
+   "v": "46b2b3646fecd3125109af6cf9b2e3a8605994def032c72abc6ef0cfce742e3b"
   },
   "ENV-EXPEDITION-COMMON-FLOOR-BASE-5M": {
    "c": "场景",
@@ -3049,27 +3049,27 @@
   "ENV-EXPEDITION-L01-BRIDGE-ROOM": {
    "c": "场景",
    "d": "scenes",
-   "v": "52e28c7e52a95acd1dccee7b9b64378ed30c2681c6cb13f454d3f80d13a9e9c8"
+   "v": "f84db21905b3a1439091fdcf7ccbe6ca1af92f5a2574eb64727697f3bba86d49"
   },
   "ENV-EXPEDITION-L01-DOOR-LEAF": {
+   "v": "2982920d5331937970e3d27f2528806e62d54b122831503538722e887f0b53ca",
    "c": "场景",
-   "d": "scenes",
-   "v": "faf1b93539b19107e747c908653cd92975faaf5f0f4446d6131004ffbad651a4"
+   "d": "scenes"
   },
   "ENV-EXPEDITION-L01-L-CORRIDOR": {
    "c": "场景",
    "d": "scenes",
-   "v": "5ba12a16c63d96303643ce43d8acab268f88c601ef28e129815e8d50a7d2f3b0"
+   "v": "a78eb9de5807a6fc44770ff2f858970bdb852f9670e2d1e0e4d862102fdc1d6b"
   },
   "ENV-EXPEDITION-L01-OFFICE-ROOM": {
    "c": "场景",
    "d": "scenes",
-   "v": "5b413b31af7b95de9593e67b1eeaf7d47c2514ee93aa773543b28441e9ca2a2a"
+   "v": "afdab0163b1c2ae7641727a5a2676e07d891e22b0c36ea6d388d80aea2e4958f"
   },
   "ENV-EXPEDITION-L01-ROOM-DB-70X50": {
    "c": "场景",
    "d": "scenes",
-   "v": "dcf428f438929f449e5afd36e9a01125397022cd4b5091d1ca8dfe5e21f183d8"
+   "v": "b8a0c730fdc4cbe87216e17ef7dcb72a5356c28b44eb78a91d43051fcf1789c2"
   },
   "ENV-EXPEDITION-L01-ROOM-STD-25X25": {
    "c": "场景",
@@ -8050,12 +8050,102 @@
    "c": "武器",
    "d": "weapons",
    "v": "918186220c780d9577a3613bed28f1296566d34b936419730c330b714d4d0bab"
+  },
+  "ENV-EXPEDITION-VAULT-DOOR-LEAF": {
+   "v": "40c82de07f873acd3013fc8445c244e942d5f156d525ac9866c53c51a098fce1",
+   "c": "场景",
+   "d": "scenes"
+  },
+  "ENV-EXPEDITION-VAULT-ARMORED-CRATE": {
+   "v": "9eaeb34724d3610bd470a3f0005a819decf138529cf757053c70444104bb6498",
+   "c": "场景",
+   "d": "scenes"
+  },
+  "ENV-EXPEDITION-VAULT-ROBOT-ARM": {
+   "v": "8379a64474ac2a11b8c34a389b757ff87571756b6ebaf65a8d245b3b32822225",
+   "c": "场景",
+   "d": "scenes"
+  },
+  "ENV-EXPEDITION-VAULT-DATA-CORE": {
+   "v": "4e4b1c6566cd76fc072523ca9b493a84adca036b898027c8a775ce00212150cf",
+   "c": "场景",
+   "d": "scenes"
+  },
+  "ENV-EXPEDITION-VAULT-LOCKER-BANK": {
+   "v": "b5f08a36a183e8b6088c56fe7a897bd8842b81800b9a8ec3c026f418dd3a3f28",
+   "c": "场景",
+   "d": "scenes"
+  },
+  "ENV-EXPEDITION-VAULT-CARGO-RACK": {
+   "v": "3b1bd7386e9b4ef723d0cfc66a352e8a41d8fd4482894a48e02545b4db37d53d",
+   "c": "场景",
+   "d": "scenes"
+  },
+  "ENV-EXPEDITION-VAULT-CONDUIT": {
+   "v": "e5c3f7859c6a7a95b3d891fa8e2081606bc2bb92e9986828f428ca1ced70c024",
+   "c": "场景",
+   "d": "scenes"
+  },
+  "ENV-EXPEDITION-VAULT-ARMORED-BIN": {
+   "v": "f899f75d03468cae8e85993be94198643d6efda7ac7fb29d04e8436d7325a79e",
+   "c": "场景",
+   "d": "scenes"
+  },
+  "ENV-EXP03-MANOR-WALL-CORNER-L": {
+   "v": "8531e0e7f0a0c8e7efa222e8bead4fd95387c41fb369b6d3ca10b3acde9d4310",
+   "d": "scenes",
+   "c": "场景"
+  },
+  "ENV-EXP03-MANOR-FIREPLACE": {
+   "v": "25cb0c3ffd9def5f04d2caa1d4bf4184744542b62c605127f8b7346471d2a4d5",
+   "d": "scenes",
+   "c": "场景"
+  },
+  "ENV-EXP03-MANOR-CURTAIN-WINDOW": {
+   "v": "f5e7e70a5511c6177a11a5d108dc80f55852e74398dbbfad3744c551e43cfcea",
+   "d": "scenes",
+   "c": "场景"
+  },
+  "ENV-EXP03-MANOR-PENNANT": {
+   "v": "3ef05e239447f59304bfe452df34164760e574657aaf3f2cad2909e636ae5bfd",
+   "d": "scenes",
+   "c": "场景"
+  },
+  "ENV-EXP03-MANOR-TEA-LONG": {
+   "v": "af03a329e2a99cc906227039a2aedb0788ca5e419c34a4a388c43ac93256caae",
+   "d": "scenes",
+   "c": "场景"
+  },
+  "ENV-EXP03-MANOR-WRITING-DESK": {
+   "v": "05183108c0f1770f0776cfc4c83e9d1461eff9d93c07f1521f089b6fdfb43782",
+   "d": "scenes",
+   "c": "场景"
+  },
+  "ENV-EXP03-MANOR-BOUND-BOOKS": {
+   "v": "fbeeb5a9b69c28c76a917a86a7aec231ae8a4b9b64c64de845f94899eaeb7152",
+   "d": "scenes",
+   "c": "场景"
+  },
+  "ENV-EXP03-MANOR-BATH-ENTRY": {
+   "v": "5c756b780778263f64e8064d25ba45afcff185df71d153847ef8db9c549352b9",
+   "d": "scenes",
+   "c": "场景"
+  },
+  "ENV-EXP03-MANOR-PORTMANTEAU": {
+   "v": "a83947c1f63b4237242f157bf8121f5d618f9c6998d6e7557a29d4ce6fc20e04",
+   "d": "scenes",
+   "c": "场景"
+  },
+  "ENV-EXP03-MANOR-CASEMENT": {
+   "v": "286ddd14bec618315d6df7ccf0e4d206036e2abbbd6c9d5753860a404ca07757",
+   "d": "scenes",
+   "c": "场景"
   }
  },
  "captured_at": "2026-12-10T13:33:49",
  "category_counts": {
   "UI": 28,
-  "场景": 950,
+  "场景": 968,
   "场景道具": 52,
   "基地资产包": 114,
   "子弹特效": 11,
@@ -8068,29 +8158,29 @@
   "音效": 185
  },
  "column_digests": {
-  "1": "a38164d93f26e65fc94197828a834fec7223451f123c9b4c239940f8749128f4",
-  "10": "c0d9c49afb1f838bffd9fce37bbc27c2c76f2e303f66f2cab3cd7b3a284ca01c",
-  "11": "88d3aeb59c43b63f9c9e00ae71f0b4769073798c50b3b497bf756518b442290a",
-  "12": "304e1c18816c472b3fab3df9f627105c1b382e1af2401b793c61045593d62cab",
-  "13": "5395bbaf9568e6a1a01b0119e486c25c874fd9ae30204d6a0242dd5153216948",
-  "14": "8565c0c120f0eaad32a3da7d6802d5e73339b0880310ffee0cf07bcec3b13846",
-  "15": "491e9863387a2df65c9540adf34cc1761dda5b0e6c991e7c0850d776e5ac12bd",
-  "16": "331b25ba432bfae2fda67226f38c80e26fba49767b147164bbc0cb0d80a4b4f2",
-  "17": "a6b9ceff523514a97cc7fefd99dcb4e162807c1f39b63a6ecf523f1e752b70e6",
-  "2": "125475257957d0e1131a528d348286519e3151fc4b49cfeec1eb86788a07cb62",
-  "20": "37aede16aa48719e9cb9757d4b388559d9c37041bf630792d75cfa373e4023fa",
-  "21": "9e5514f1362a7e672b41a3bbdf58cbc114ec4a8171bf163307b1aed53c9c31e4",
-  "22": "54b73b6be0a0abb5b66573fb584fa9d13b28e78fddc928dcdfcb79948b396896",
-  "23": "eb14a2aaa747687a6fcf7c4c2626ede350888bfa0141d66885900ab700426c25",
-  "24": "a6901ea1e694aa8754f981687a4442689b1a621297b3266d4f06355c34dcffe4",
-  "25": "dedf9183a4c96d75d33ae1ca0446704e077b0efff265085fc82810723637a35d",
-  "3": "44464e1385cbde8c8c14af8d56d07a9e6792d3f983332e2fb7efb94f2faace97",
-  "4": "04a83c8152b961bb778b65766310a5b62b09eb62de3bc7be402c70e322309f4c",
-  "5": "4f88bc5c000dec851861592657a60e1f3082ee9475ba89e65f6bb8a52d932e12",
-  "6": "d496f36f00de661e373f2dfaa3e95d5f9351b7462919639a8a4d10f19b850132",
-  "7": "55b18b6fffc05d044448bc8a4fa3539062a27a2bb541819c6ea718f05972efcd",
-  "8": "c70542e7f7c18f6ee0ac54fdd00ac02b0d1aac02e9dd9e8614608e30d301dcb1",
-  "9": "9affa3bfdea47f1da86cd8b14edaac9fd156a737fda161764322b9005ad8c5c2"
+  "1": "f1b77025d85f461b5661c6a760e65a09c27b83d3841050e764aba4b1a60b73c2",
+  "2": "b5c62cd58d1de247e2341cc9ad3a5ed4ed5073537034fab98482bd67aff4f0cc",
+  "3": "fb90036cfd470cbcc9c9db1375af3d82f5b32d67036d7200ffa7264021ed0b3c",
+  "4": "cfe543ce1472c68d74198ec718063458b79e1842a60972dbc9ccab70c3a2d844",
+  "5": "900d97bd6869d5ea5e085f24600e15eb0decee44b31cd8ea5199760fc1c42e38",
+  "6": "431aac590408fbdb71240af21c6cdcd36f732483a7d8e0e51b012287faeafb03",
+  "7": "8a1dc61bb0a742b47d6d942ef7b6e663f7c3f04e9dcad07c3cb49cdb6f8ec4ff",
+  "8": "e36aac9ad599e2d7e3db46f951365af420e92c609777ae10027ab65a6c855672",
+  "9": "82cd185023c06bdffa8a77e165f72681ed717198f4c22d184d37f36854ba6f0f",
+  "10": "9c8b996157848fb55a70aeb58500aa401909e0670e945fe8d4cba14c5bd488e8",
+  "11": "48dd79e8f5f516e082eb470005c50221c0e9895e3724b4793ec7f41a25dafd2a",
+  "12": "2b7ec41186038594c83d470c5a56757fefefd947782d4ffbdcfe8836bf5f4ef7",
+  "13": "08161b3a63a906b2300ab1838d9029f1f75da76e2c3deb0ca72817691c6f1f1c",
+  "14": "bc416c945fad4e3e34356f8188bcd853a94df8380bbbd684adb26da94b16dda5",
+  "15": "317066cc4a2fe188fff6f512978ed37ea4e6ca79ca2c4094bf7405c775427ad9",
+  "16": "ad8227de563f4e3ae76f7170c40474428de6d218979ece96fcd7325aad697d71",
+  "17": "eefc435e89d9973fde3cb8b2d147333788b0daa9b665c2b5348578853534fb86",
+  "20": "38e1b6a9574a7e20f5f03750edcf8303cac827b54e0c81bdbd7370a53770aff1",
+  "21": "0d0478ab57c7e2a8166683f8b54b515701756ecdb309346015164674b00a717e",
+  "22": "3d14ac94aeed661faa3faa0114db189057febcdbadab3e8e397a9151b52044a0",
+  "23": "ff971cfd44b9e53d80bdbe33ab58fcfcb442870826011ee3508325bb3702814d",
+  "24": "034de1f2713c1cf44a0cb96911d316b1e38f7c8b1ee1f8143713943594c741dd",
+  "25": "f4d2d7f944bf8faa9de0596f04841f064bf08268cea3f36eb05f3414ceac5b40"
  },
  "columns": [
   "AssetID",
@@ -8284,20 +8374,20 @@
  "schema_version": 1,
  "sheet": "资产主表",
  "sheet_digests": {
-  "3D-其他": "1cfc782e22e952a2aac140207481d3ad3a8e776f3511268ee6b069c604aa79c0",
-  "3D-场景通用": "aeeda69f0b64c23316beede55f9dfa8982363f9ce11a1d9fac188ac9a54bb72b",
+  "3D-其他": "bd39f0c67aaa3eb37951b4f71f441152508f797d8a2479f77204430e27772705",
+  "3D-场景通用": "1382f17188e2b23f37e74f9ece166e3ec233671aa3117b983cc1a1c0dc51a34c",
   "3D-敌人": "b1a67e0b8ae5663e0fe9f4fee18ca31b10385e20b1930ecb92adec6e26ffec82",
   "3D-武器": "05dddee38c1783af3b2a0b5d7ce29e51f3c3add44a81494ca918aab619be1310",
   "3D-物品": "9fc161a00357ebe1d3d2054de92ddcb04f16e1d8a7ba797e2da2183175a2845f",
   "3D-特效": "7d89080832deb63379041327caa30ac608a4d55772fb868daa1b95ab3b0591f2",
   "3D-角色": "3f2ee8eb49eab5f4986a636dce574020c47599ec49bd6e5525a914f334cb9411",
-  "3D-设施": "44135e1ca0144dcff4e464c4537ee9a0604593f8862331ca74f2a917e96bf82c",
+  "3D-设施": "441e34563cacabf454429e7fd7f80ca67cfc18c32a09c5e0c83d4bda7a5ed73a",
   "3D-道具": "9d67d6eeff6602ee85c58ec125fbc1231a803f8a030d324ede49619fd8967d25",
   "关卡名称对照": "e460a9412d6fe73d75f74040c074ebbf34ea41f9f375da24c0b89e78564a7606",
   "动画与状态": "35aa5f98f574d8a14ee03d71be77a8a06090b528ee93a8e1bba5c06a19c1a657",
   "原型角色": "9aa866ffb00159e580b4ba2da9c9856da9d1941a965035ebf07eaa77ea62c132",
   "域变更日志": "023cae9b5161f45dc58c1f3be018742cbf8aeef5e87317b6bc135e66d99b7b1f",
-  "房间运行登记": "709501431fc60ed23afb14b62962b651792715c9bffc86898ca1dc923b5779a3",
+  "房间运行登记": "b3d00d994e093677302af4f5144d91312f48a600acafa7638366c860ae631b0b",
   "敌人动画与状态": "335537ec1c13bf6036b3545a54adcdde8d23dc12b06c384e33c07cba653fa13c",
   "背包物品调用索引": "6191409923bf4de5edd3603da4486f248003b1ee4f52c96fe40518631e0e4ab6",
   "角色中转记录": "4554d93d33461dcb875297c9145ff8d42800ad47c57d20f6ee6734bb54f9be85",
@@ -9057,6 +9147,146 @@
    "date": "2026-12-13",
    "scope": "全息面板复用预读场景，仅更新对应脚本的资产行与摘要。",
    "sheets": []
+  },
+  {
+   "asset_ids": [
+    "ENV-BATTLE-L01-SAFE-ENTRY",
+    "ENV-EXPEDITION-L01-BRIDGE-ROOM",
+    "ENV-EXPEDITION-L01-L-CORRIDOR",
+    "ENV-EXPEDITION-L01-OFFICE-ROOM",
+    "ENV-EXPEDITION-L01-ROOM-DB-70X50"
+   ],
+   "date": "2026-12-14",
+   "scope": "远征00/01 共用非 Boss 静态布局移出 331 个实例；房型目录退役 66 种。仅更新四个整房聚合与入口使用登记，保留结构、既有源和其他区域复用。",
+   "sheets": [
+    "3D-场景通用"
+   ]
+  },
+  {
+   "date": "2026-12-16",
+   "asset_ids": [
+    "ENV-EXP03-BOSS-DOOR-RITUAL",
+    "ENV-EXP03-MANOR-ARMCHAIR",
+    "ENV-EXP03-MANOR-BATH-ENTRY",
+    "ENV-EXP03-MANOR-BATH-SCREEN",
+    "ENV-EXP03-MANOR-BATHTUB",
+    "ENV-EXP03-MANOR-BED",
+    "ENV-EXP03-MANOR-BENCH",
+    "ENV-EXP03-MANOR-BOOKCASE",
+    "ENV-EXP03-MANOR-BOUND-BOOKS",
+    "ENV-EXP03-MANOR-CANDELABRA",
+    "ENV-EXP03-MANOR-CASEMENT",
+    "ENV-EXP03-MANOR-COFFEE-TABLE",
+    "ENV-EXP03-MANOR-CONSOLE",
+    "ENV-EXP03-MANOR-CURTAIN-WINDOW",
+    "ENV-EXP03-MANOR-DESK-DOCUMENTS",
+    "ENV-EXP03-MANOR-DOOR-DOUBLE",
+    "ENV-EXP03-MANOR-ENTRANCE-MAT",
+    "ENV-EXP03-MANOR-FIREPLACE",
+    "ENV-EXP03-MANOR-FLOOR-BATH",
+    "ENV-EXP03-MANOR-FLOOR-STONE",
+    "ENV-EXP03-MANOR-FLOOR-WOOD",
+    "ENV-EXP03-MANOR-FLOWER-ARRANGEMENT",
+    "ENV-EXP03-MANOR-LUGGAGE-CART",
+    "ENV-EXP03-MANOR-NIGHTSTAND",
+    "ENV-EXP03-MANOR-OFFICE-CHAIR",
+    "ENV-EXP03-MANOR-PAINTING",
+    "ENV-EXP03-MANOR-PENNANT",
+    "ENV-EXP03-MANOR-PLANT-COMPACT",
+    "ENV-EXP03-MANOR-PLANT-LARGE",
+    "ENV-EXP03-MANOR-PORTMANTEAU",
+    "ENV-EXP03-MANOR-RECEPTION-DESK",
+    "ENV-EXP03-MANOR-RUG-BEDROOM",
+    "ENV-EXP03-MANOR-RUG-LOUNGE",
+    "ENV-EXP03-MANOR-RUG-RUNNER",
+    "ENV-EXP03-MANOR-SIDE-TABLE",
+    "ENV-EXP03-MANOR-SOFA",
+    "ENV-EXP03-MANOR-TABLE-LAMP",
+    "ENV-EXP03-MANOR-TEA-LONG",
+    "ENV-EXP03-MANOR-TOILET",
+    "ENV-EXP03-MANOR-VANITY",
+    "ENV-EXP03-MANOR-WALL-CORNER-L",
+    "ENV-EXP03-MANOR-WALL-DOOR",
+    "ENV-EXP03-MANOR-WALL-DOOR-BOSS",
+    "ENV-EXP03-MANOR-WALL-LAMP",
+    "ENV-EXP03-MANOR-WALL-STANDARD",
+    "ENV-EXP03-MANOR-WALL-WINDOW",
+    "ENV-EXP03-MANOR-WARDROBE",
+    "ENV-EXP03-MANOR-WRITING-DESK",
+    "ENV-EXP03-ROOM-REWARD-15X15",
+    "ENV-EXP03-ROOM-SHOP-20X15"
+   ],
+   "sheets": [
+    "3D-场景通用",
+    "3D-设施",
+    "3D-其他",
+    "房间运行登记"
+   ],
+   "scope": "远征03 无限公馆 S3 v024；38 同 ID、10 新件；27 份布局（不改保留快照），非整关签收。",
+   "manifest": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/runtime_catalog.json",
+   "manifest_sha256": "b69aafcf7a023513c17910ca61b70ddcef3185fb091d1602b66c9ac78dc0f54a",
+   "runtime_texture_sha256": {
+    "assets/art/environments/tower_zones/expedition/components/expedition_03/atlas/albedo.png": "0649b89de2266cd00e6b82fa066821aafb9a61a742d7116fbd8157c2b1c63a17",
+    "assets/art/environments/tower_zones/expedition/components/expedition_03/atlas/normal_gl.png": "87db15deeb8341c2660d380fd03953cffb1bc392811449a2850f2de0d9a6f397",
+    "assets/art/environments/tower_zones/expedition/components/expedition_03/atlas/metallic.png": "58bed8eb46c7093d5194175c9748c3cd531a77cf2df294eebc3501adf7d2b2e0"
+   },
+   "room_keys": [
+    "boss_50x40_b7446dc46356_c6c134",
+    "combat_25x25_38083aa33b1a_897612",
+    "combat_30x40_5fbbae7662fe_e86e98",
+    "combat_40x30_18c0881f3934_e86e98",
+    "combat_45x40_6351962d84c2_007418",
+    "combat_45x40_6351962d84c2_68065f",
+    "event_25x25_ba83cdc666fb_a653bb",
+    "event_40x30_24e9d88c229b_a653bb",
+    "extraction_25x25_6f808c2e0839_ea81ed",
+    "merchant_20x15_327ac0ee6b3c_d77c54",
+    "merchant_30x40_f2a374f5465f_d77c54",
+    "room_10x30_a81bd0123e9c_30c1c2",
+    "room_10x5_33335543dae5_30c1c2",
+    "room_15x5_9c66fb907802_30c1c2",
+    "room_30x10_cf3d5a630a1c_30c1c2",
+    "room_5x10_d4a53812df19_30c1c2",
+    "room_5x15_834885ac6f21_30c1c2",
+    "room_5x5_e715d2f554c1_30c1c2",
+    "scavenge_25x25_7fda840577df_23641e",
+    "scavenge_40x30_a0eceb3887c9_23641e",
+    "stair_lobby_15x15_703e12bd9aa8_4955df",
+    "storage_15x15_94b04661833c_3e5f15",
+    "storage_25x25_95769e85e209_3e5f15",
+    "storage_40x30_ef3f827636f7_3e5f15",
+    "trap_25x25_99212e763067_d2426a",
+    "trap_40x30_29d67dbb9bda_d2426a",
+    "upgrade_25x25_2154658c5c32_1b559c"
+   ],
+   "partition_variants": [
+    {
+     "asset_id": "ENV-EXP03-MANOR-WALL-STANDARD",
+     "path": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wall_standard/env_manor_wall_standard_partition_top3d.tscn",
+     "sha256": "18cd13f194cac29a5a577be24d1a4cf39f27bad53ae00ec658542d479a3fdf19",
+     "shapes": 1,
+     "rooms": {
+      "combat_45x40_6351962d84c2_007418": 19,
+      "extraction_25x25_6f808c2e0839_ea81ed": 8,
+      "scavenge_40x30_a0eceb3887c9_23641e": 28
+     }
+    },
+    {
+     "asset_id": "ENV-EXP03-MANOR-WALL-DOOR",
+     "path": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wall_door/env_manor_wall_door_partition_top3d.tscn",
+     "sha256": "05865d1d6793dd8f960d1a8248e071aa9ecef2a19125791d670cd7fde914117f",
+     "shapes": 2,
+     "rooms": {
+      "combat_45x40_6351962d84c2_007418": 1
+     }
+    }
+   ],
+   "evidence": {
+    "sessions/2026-12-16_exp03_s3/layout.json": "11572e5c5f15b919827d4ce258445887979ec4bae89d6f8c60547f9936d50941",
+    "sessions/2026-12-16_exp03_s3/live.json": "51e5780d5667e64112c93468c6cb8da419169caef31eeb65625a1b23b8fb8b7b",
+    "sessions/level_scene/expedition_03/manor_s3_v024/evidence/S3/cleanFinal.json": "b37b44c73eeee6a689cd403e9c13624584529f4c91a4ed1d8f6cb6a7224f7733",
+    "sessions/level_scene/expedition_03/manor_s3_v024/evidence/S3/prefabFinal.json": "975fc420a09c15c0e0c19ec2f32c375326d63ab64a2df4d14b7b3356ec287bb6"
+   }
   }
  ]
 }

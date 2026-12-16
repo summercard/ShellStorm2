@@ -1,3 +1,13 @@
+- 2026-12-16 · WORLD-PLAN / ASSET-PIPELINE · 远征03 [无限公馆 S3 v024](2026-12-16_exp03_manor_s3_v024.md)：20 种房间重排、7 种走廊保留，正式场景已接入，整关待 S4。
+- 2026-12-16 · WORLD-PLAN / ASSET-PIPELINE · 远征03 [无限公馆 S2 v024](2026-12-16_exp03_manor_s2_v024.md)：42 件与带色整房已交审，游戏内仍用存量资产。
+- 2026-12-16 · ASSET-PIPELINE / WORLD-PLAN · [场景四步交付 r8](2026-12-16_scene_delivery_r8.md)：同版设计和白盒、单文件带色整房、游戏内全关与文档回填、实机验收；不再单做样房。
+- 2026-12-16 · ASSET-PIPELINE / WORLD-PLAN · [场景分阶段交付 r7](2026-12-16_scene_delivery_r7.md)：八阶段、四次确认，分开交源件和引擎预制件。
+- 2026-12-16 · ASSET-PIPELINE / WORLD-PLAN · [新关卡场景制作与验收切换](2026-12-16_scene_pipeline_r6.md)：`shellstorm2-level-scene`，一关三图、结构固定 UV、样房先行。工具只预检资料，不代表已制作关卡。
+- 2026-12-16 · WORLD-PLAN / ASSET-PIPELINE · [远征 00、01 陈设分组与斜角收边](2026-12-16_exp00_rhythm.md)：箱架 150 → 44 件，相邻不超过两件。通路和重建专项通过；撤离入口同机位负担下降，仍有两处超线。
+- 2026-12-15 · WORLD-PLAN / ASSET-PIPELINE · [远征 00、01 通道净空与 08 封舱](2026-12-15_exp00_clearance.md)：12 间共 381 个仓储实例；贴墙摆放，取消路中散件，修正共享门框和墙面重叠。场景专项通过，整关仍有差项。
+- 2026-12-15 · WORLD-PLAN / ASSET-PIPELINE · [远征 00、01 非 Boss 仓储套件与通路](2026-12-15_exp00_route_kit.md)：12 间、448 个实例，保留手动封区；仅 00 商人房平移两组。完成装配专项，整关回归仍有既有差项。
+- 2026-12-14 · ASSET-PIPELINE · [远征 00、01 非 Boss 房清场](2026-12-14_exp00_01_furniture_retire.md)：331 个陈设、碰撞和账本，含共享保留项与回归差异。
+- 2026-12-14 · ASSET-PIPELINE · [远征 00、01 场景美术重制前基线](2026-12-14_exp00_01_scene_art.md)：共享布局、编成与手调、历史同屏和本地 Skill；两关刷新图底图依赖待更新。
 - 2026-12-13 · PERFORMANCE-RUNTIME · [同屏资产参考](2026-12-13_screen_assets.md) · [单房间性能底表](2026-12-13_room_performance_baseline.md) · [全局 P0 实施与增量复测，含群体死亡与进房联合复测、全局联合回归](2026-12-13_global_p0.md)
 
 - 2026-12-13 · PERFORMANCE-RUNTIME / WORLD-ENTRY · [本轮性能改善计划](2026-12-12_performance_improvement_plan.md)，第 0 批见[生成、HUD 和卡图复测](2026-12-13_performance_batch0.md)、命运卡贴图对照、12 项全局任务及各批增量复测。Boss 房、房间装配及资产面数独立排期。后续制作见[性能优化统一规范](../13.2_性能优化统一规范.md)。专项依据见[家具阻挡](2026-12-12_spawn_furniture_audit.md)和[命运卡弹窗](2026-12-12_fate_popup_performance.md)。

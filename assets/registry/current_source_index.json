@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-09",
+  "date": "2026-12-16",
   "sources": [
     {
       "path": "art_source/environments/base_facility_3d/source/wall_height12/elevator_5m/v001/elevator_wall_5x12/99F_电梯双开门墙_5x12_v001.blend",
@@ -1331,24 +1331,6 @@
       "sha256": "21252f6300e845955ceade0bce41aeed14c2a0260b518bc75abf138666c4c318"
     },
     {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/workbench_b/workbench_b.blend",
-      "bytes": 137955,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/workbench_b/workbench_b.blend",
-      "version": [
-        14
-      ],
-      "sha256": "cfd32623473ab4002cd2183d4cd3ba493abc8b6163251e071a141cd5752a245b"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/workbench_a/workbench_a.blend",
-      "bytes": 219847,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/workbench_a/workbench_a.blend",
-      "version": [
-        14
-      ],
-      "sha256": "f23cc3aad8c622f8c6ed2536b334ec4fa1165a1530a9fdb46ae6c72db08a8a7f"
-    },
-    {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/wall_top_service/wall_top_service.blend",
       "bytes": 159196,
       "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/wall_top_service/wall_top_service.blend",
@@ -1358,24 +1340,6 @@
       "sha256": "37e417f28168caf6b9821001f7fb56f630bc6b4d3461332092ca1cdf445ec344"
     },
     {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/wall_service/wall_service.blend",
-      "bytes": 209459,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/wall_service/wall_service.blend",
-      "version": [
-        14
-      ],
-      "sha256": "1c713c681f45a280478dadc60b9afd307a88437d50d5ba85307b959d783406c2"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/wall_screen/wall_screen.blend",
-      "bytes": 125899,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/wall_screen/wall_screen.blend",
-      "version": [
-        14
-      ],
-      "sha256": "e5aacd1a54cfd6f7342197172b5875b7b7c8c5820c4550a8896b2785054fc0d4"
-    },
-    {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/wall_light_pylon/wall_light_pylon.blend",
       "bytes": 139434,
       "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/wall_light_pylon/wall_light_pylon.blend",
@@ -1383,123 +1347,6 @@
         14
       ],
       "sha256": "add7f630e1838e798872d512eeeee10fe6c5fc22fa028e52c495f25f6dd3dd34"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/shelving/shelving.blend",
-      "bytes": 129378,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/shelving/shelving.blend",
-      "version": [
-        14
-      ],
-      "sha256": "9b83762a604e47d6b1b898df965f6086cbef4164cc46d20ef74959572717758d"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/shelf/shelf.blend",
-      "bytes": 96662,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/shelf/shelf.blend",
-      "version": [
-        14
-      ],
-      "sha256": "50ffa383511f67480b8203ca1d41277cfa43414f5580503bcab2bb410867b1c7"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/service_terminal/service_terminal.blend",
-      "bytes": 88549,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/service_terminal/service_terminal.blend",
-      "version": [
-        14
-      ],
-      "sha256": "197afba0474c4ec8b6b0ae544d41f5c976de7f1d5b49eeddff15138737a8c9db"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/service_cart/service_cart.blend",
-      "bytes": 94755,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/service_cart/service_cart.blend",
-      "version": [
-        14
-      ],
-      "sha256": "8cb67570aba5db6aace77c8586106dd84ff3ae08c8b81018bef2daabb9c71c2a"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/server_rack_d/server_rack_d.blend",
-      "bytes": 160760,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/server_rack_d/server_rack_d.blend",
-      "version": [
-        14
-      ],
-      "sha256": "e82bc0f720d9e5ac1e1b52a0ce6d74c769edbf1fd2f55c551f4301f494f7baab"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/server_rack_c/server_rack_c.blend",
-      "bytes": 160991,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/server_rack_c/server_rack_c.blend",
-      "version": [
-        14
-      ],
-      "sha256": "a6e8d5451c2959b477b44da71ad5d12542c09de8d13a2eac8493b03ae00256a1"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/server_rack_b/server_rack_b.blend",
-      "bytes": 160561,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/server_rack_b/server_rack_b.blend",
-      "version": [
-        14
-      ],
-      "sha256": "aadf752268e0c866728d54f6ff8bd2ceff3de1b2b27727bbfd6b131a2d0dde92"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/server_rack_a/server_rack_a.blend",
-      "bytes": 161275,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/server_rack_a/server_rack_a.blend",
-      "version": [
-        14
-      ],
-      "sha256": "deeda205c1abd057d72dd45bc8a615c9839ea58a3901baaceac0e8f49c2fd4b0"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/server_bus/server_bus.blend",
-      "bytes": 84724,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/server_bus/server_bus.blend",
-      "version": [
-        14
-      ],
-      "sha256": "ae1ebf84c92ef86543d627b221bc7bbc8b82d1cdfdcc54d9dfb4e5fcfdb8ee91"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/repair_island/repair_island.blend",
-      "bytes": 213254,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/repair_island/repair_island.blend",
-      "version": [
-        14
-      ],
-      "sha256": "8331327f45aa084c8a784aa7146adf380056083cb967f6b89cca389c2b387133"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/raised_service_b/raised_service_b.blend",
-      "bytes": 123578,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/raised_service_b/raised_service_b.blend",
-      "version": [
-        14
-      ],
-      "sha256": "d25b904b709b954061b487b6f4e9e0833bf0d4694e1d7ff05957c74a1462146a"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/raised_service_a/raised_service_a.blend",
-      "bytes": 94914,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/raised_service_a/raised_service_a.blend",
-      "version": [
-        14
-      ],
-      "sha256": "837c0fb23d438e39277578bca318145489b0a6fca1a6c103a97e4e63f2b27e3f"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/island_cart/island_cart.blend",
-      "bytes": 93642,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/island_cart/island_cart.blend",
-      "version": [
-        14
-      ],
-      "sha256": "71ad7fb8de2f82334bc5e9f36e15714bebcb913484d878ae4ee0b3d7eb65dae0"
     },
     {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/floor_tile_5m_c/floor_tile_5m_c.blend",
@@ -1545,15 +1392,6 @@
         14
       ],
       "sha256": "ba3fb25c1a6a6688b08ff24625ee17ab689d64b7863876cef828f45f8a1f5839"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/equipment_rack/equipment_rack.blend",
-      "bytes": 139619,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/equipment_rack/equipment_rack.blend",
-      "version": [
-        14
-      ],
-      "sha256": "95f08c8652b0dbe36729d86f3b3bd23a7eb5253afe8c261b7bc8ee38e3356298"
     },
     {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/corner_guard/corner_guard.blend",
@@ -1628,249 +1466,6 @@
       "sha256": "468f64284b6a9ce621b81fbf3696f6e9b1d1f865cb327a0f5fee592d3d666b28"
     },
     {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/cable_reel/cable_reel.blend",
-      "bytes": 90215,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/cable_reel/cable_reel.blend",
-      "version": [
-        14
-      ],
-      "sha256": "0d71fa409904f16671e8f0fcf80af9a1e030bd00186ce875bd479d5091083e17"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v014/component_packages/cable_coil/cable_coil.blend",
-      "bytes": 97062,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/cable_coil/cable_coil.blend",
-      "version": [
-        14
-      ],
-      "sha256": "78f75877ffc83d1783fc693bca37165f5bb0625af1036daa6839d3ad222147ab"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/workbench_west/workbench_west.blend",
-      "bytes": 137204,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/workbench_west/workbench_west.blend",
-      "version": [
-        13
-      ],
-      "sha256": "846db8a3e9bdb4284d447055b3e75e59c765840760fd5dcaf6546202ff075291"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/workbench_l_east/workbench_l_east.blend",
-      "bytes": 221089,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/workbench_l_east/workbench_l_east.blend",
-      "version": [
-        13
-      ],
-      "sha256": "4e5d44bece8fde32cb04566c5ecb0714ef7c12c70ef2f36a49f94f3217ba8cc4"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/wall_service_run/wall_service_run.blend",
-      "bytes": 208551,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/wall_service_run/wall_service_run.blend",
-      "version": [
-        13
-      ],
-      "sha256": "f2ad3735a03ba73673b3799f448c1b9d0250bcc89579afb858132b11f1a4303a"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/wall_screen_bank/wall_screen_bank.blend",
-      "bytes": 127515,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/wall_screen_bank/wall_screen_bank.blend",
-      "version": [
-        13
-      ],
-      "sha256": "b7287e3755fc938081c25dc9131df1b1e58303c74b48d0bbdbadae2433f6bb6a"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/shelving_heavy_north/shelving_heavy_north.blend",
-      "bytes": 132907,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/shelving_heavy_north/shelving_heavy_north.blend",
-      "version": [
-        13
-      ],
-      "sha256": "eda9062505de8c4d358f979933ad2a27bf21a42bf5f13197585495b3cd9ec327"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/right_front_shelf_02/right_front_shelf_02.blend",
-      "bytes": 97103,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/right_front_shelf_02/right_front_shelf_02.blend",
-      "version": [
-        13
-      ],
-      "sha256": "950e0c6db9e24fca4055ccbf0259296c789b5641a9d782b17535ddaf1b00da42"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/right_front_shelf_01/right_front_shelf_01.blend",
-      "bytes": 97224,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/right_front_shelf_01/right_front_shelf_01.blend",
-      "version": [
-        13
-      ],
-      "sha256": "df6def70092cf721583d56dee8f57a52c30903e6a9a804cb6275b5d035fb1308"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/right_front_shelf_00/right_front_shelf_00.blend",
-      "bytes": 97092,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/right_front_shelf_00/right_front_shelf_00.blend",
-      "version": [
-        13
-      ],
-      "sha256": "58c0cbb75cc74a0340f6411e78f0bda8879aa618ee1f6c4a483a8ceb2db691e7"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/right_front_service_terminal/right_front_service_terminal.blend",
-      "bytes": 90344,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/right_front_service_terminal/right_front_service_terminal.blend",
-      "version": [
-        13
-      ],
-      "sha256": "0d0c72f2da57f35db3881a2467e37f8a29b161b802bcff71f8138873edad01a4"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/right_front_cable_reel_01/right_front_cable_reel_01.blend",
-      "bytes": 91405,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/right_front_cable_reel_01/right_front_cable_reel_01.blend",
-      "version": [
-        13
-      ],
-      "sha256": "abca3d26527dffb7670726480e4f63acc8cef92fcc47dd35a018c1ce6d0693b0"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/right_front_cable_reel_00/right_front_cable_reel_00.blend",
-      "bytes": 91493,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/right_front_cable_reel_00/right_front_cable_reel_00.blend",
-      "version": [
-        13
-      ],
-      "sha256": "a7bc933f57024d35b82576771d041e970bfbf11739c795eff5b96175a1c24e55"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/rear_service_cart_02/rear_service_cart_02.blend",
-      "bytes": 93679,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/rear_service_cart_02/rear_service_cart_02.blend",
-      "version": [
-        13
-      ],
-      "sha256": "8cbd3e5b2362b93646b48ee4aec443c6992b0c2880827992c645018f1f8ccc97"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/rear_service_cart_01/rear_service_cart_01.blend",
-      "bytes": 93989,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/rear_service_cart_01/rear_service_cart_01.blend",
-      "version": [
-        13
-      ],
-      "sha256": "c66b5ef9cb3ca8233b58416aacbf4bd410f6ac7ca6cecc217cb0126f5dee8698"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/rear_service_cart_00/rear_service_cart_00.blend",
-      "bytes": 93964,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/rear_service_cart_00/rear_service_cart_00.blend",
-      "version": [
-        13
-      ],
-      "sha256": "8701e2bc8771a86014658994bed7ba0ea1e50aebe9fb3ef3aa0f8fb6a0ea5abf"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/rear_server_bus/rear_server_bus.blend",
-      "bytes": 85842,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/rear_server_bus/rear_server_bus.blend",
-      "version": [
-        13
-      ],
-      "sha256": "6c502a57b2fecdda313dd955ec1dd9a255ca4b827c93c582096fcb0d38e2860f"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/rear_server_05/rear_server_05.blend",
-      "bytes": 162967,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/rear_server_05/rear_server_05.blend",
-      "version": [
-        13
-      ],
-      "sha256": "b961c035827bb2986b5ee99d6930d41a85c5b5f9e37dbc621e13ccb444067515"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/rear_server_04/rear_server_04.blend",
-      "bytes": 163346,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/rear_server_04/rear_server_04.blend",
-      "version": [
-        13
-      ],
-      "sha256": "67847863749bbc9f5f896d99fb2283fe8a09fefed2be5913d6d55740f955c078"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/rear_server_03/rear_server_03.blend",
-      "bytes": 162930,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/rear_server_03/rear_server_03.blend",
-      "version": [
-        13
-      ],
-      "sha256": "43de85ba41061f15b83bfd539ca47e6a96fc3ddbcce95361ce601225b3b0d1bc"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/rear_server_02/rear_server_02.blend",
-      "bytes": 163055,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/rear_server_02/rear_server_02.blend",
-      "version": [
-        13
-      ],
-      "sha256": "450a34226ea02b462e01728418da4eea3f354729a3f60d38f089c113803747b4"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/rear_server_01/rear_server_01.blend",
-      "bytes": 162944,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/rear_server_01/rear_server_01.blend",
-      "version": [
-        13
-      ],
-      "sha256": "03a868b460702a23335bb4c0e9bb1dbcfc24388204693530de1893e7160670a1"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/rear_server_00/rear_server_00.blend",
-      "bytes": 163643,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/rear_server_00/rear_server_00.blend",
-      "version": [
-        13
-      ],
-      "sha256": "8625dd3250296112842ec6c822aabbb12b361dcd0409ac0b7645b467d4119add"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/raised_service_platform/raised_service_platform.blend",
-      "bytes": 122160,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/raised_service_platform/raised_service_platform.blend",
-      "version": [
-        13
-      ],
-      "sha256": "9f4b695830cfcd80332322275f7d6bc5deb4a76eb8783ff49c6218ae89d77ee7"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/raised_service_gantry/raised_service_gantry.blend",
-      "bytes": 96412,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/raised_service_gantry/raised_service_gantry.blend",
-      "version": [
-        13
-      ],
-      "sha256": "60c7e79b721d7e4ffd527ce65a8a6796e1457cbb7c0062f26c3eaa016d1df9e0"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/island_cart_west/island_cart_west.blend",
-      "bytes": 95037,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/island_cart_west/island_cart_west.blend",
-      "version": [
-        13
-      ],
-      "sha256": "448df1f2741ff8c5a3f06f2f022b31d0070e0a690a44b21fdfc307a0c6417cc6"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/island_cart_east/island_cart_east.blend",
-      "bytes": 95142,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/island_cart_east/island_cart_east.blend",
-      "version": [
-        13
-      ],
-      "sha256": "b70d32297160180faef602709a21db48cd89cb9f9f0eae4edec8f3f21394cb27"
-    },
-    {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/floor_hazard_edging/floor_hazard_edging.blend",
       "bytes": 357026,
       "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/floor_hazard_edging/floor_hazard_edging.blend",
@@ -1887,15 +1482,6 @@
         13
       ],
       "sha256": "21cb062612987c44c30bc238bfef47f283301ccc296a962701e49148fa1a53fa"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/equipment_rack_ne/equipment_rack_ne.blend",
-      "bytes": 141065,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/equipment_rack_ne/equipment_rack_ne.blend",
-      "version": [
-        13
-      ],
-      "sha256": "3485c57c140a18767d555f2de707d751a9dfbca793cb2ef024001338f8c0fc1e"
     },
     {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/derived_tile_3_2/derived_tile_3_2.blend",
@@ -2276,15 +1862,6 @@
       "sha256": "1b42a749caf52f5e2b6cbb31c43fcf6e65427a8e663f56caf38cf85f81a8b8df"
     },
     {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/center_double_sided_repair_island/center_double_sided_repair_island.blend",
-      "bytes": 211099,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/center_double_sided_repair_island/center_double_sided_repair_island.blend",
-      "version": [
-        13
-      ],
-      "sha256": "8febc48164da56da4644f708ce454111aa22d2bbdfdf8e1817826a03f5164b38"
-    },
-    {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/ceiling_service_pipe_run/ceiling_service_pipe_run.blend",
       "bytes": 121757,
       "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/ceiling_service_pipe_run/ceiling_service_pipe_run.blend",
@@ -2366,15 +1943,6 @@
       "sha256": "8781f16b531a85c474f1d74e90c856affcfca17c59272032a08673d35df32bc9"
     },
     {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v013/component_packages/cable_coil_wall/cable_coil_wall.blend",
-      "bytes": 97578,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/cable_coil_wall/cable_coil_wall.blend",
-      "version": [
-        13
-      ],
-      "sha256": "ba97eef7d40bf6805de46d62abf9564d2cae7145f0f0dbd6e4abf6cc0447c2c3"
-    },
-    {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v012/expedition_l_corridor_components_source_v012.blend",
       "bytes": 6596462,
       "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/expedition_l_corridor_components_source_VERSION.blend",
@@ -2383,15 +1951,6 @@
         12
       ],
       "sha256": "24736e080a8e4b773f9268231d348a4518f6c579b7c39cac5510578ebab89b73"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/wall_label/wall_label.blend",
-      "bytes": 91849,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/wall_label/wall_label.blend",
-      "version": [
-        12
-      ],
-      "sha256": "2513fce5fd6ed8e3626d55a41066b74c9c9154c9019e5a0a3c767011d750c704"
     },
     {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/wall_5m_d/wall_5m_d.blend",
@@ -2430,87 +1989,6 @@
       "sha256": "e1ddb5d217703e60a57e3b68c3803068ffc210f87293a81e0fe412905235d2d5"
     },
     {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/service_cart_b/service_cart_b.blend",
-      "bytes": 119824,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/service_cart_b/service_cart_b.blend",
-      "version": [
-        12
-      ],
-      "sha256": "053f8e5db3d5f2c0a5c7b2a39a9e27a783a4c31995810962adfeb6a1ad0f2df4"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/service_cart_a/service_cart_a.blend",
-      "bytes": 121346,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/service_cart_a/service_cart_a.blend",
-      "version": [
-        12
-      ],
-      "sha256": "0e12ef8b937da6a32711b8d016d667f7c0cc61313c78bd425deffd32b7a26cff"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/server_rack/server_rack.blend",
-      "bytes": 106214,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/server_rack/server_rack.blend",
-      "version": [
-        12
-      ],
-      "sha256": "e9c2ba6e176079d1a9e7a19b63928fb37dfde04408d2818f0683049487dbfc0c"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/server_gallery/server_gallery.blend",
-      "bytes": 113295,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/server_gallery/server_gallery.blend",
-      "version": [
-        12
-      ],
-      "sha256": "cffebac243bca0869c9395061210255547d2ca315b54a4cfde83051878d530cc"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/planter/planter.blend",
-      "bytes": 96104,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/planter/planter.blend",
-      "version": [
-        12
-      ],
-      "sha256": "f4ad17a40f0616c3acd811af3f74f042150d1c97835e552ad1f619776a3cb3c5"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/pipe_riser/pipe_riser.blend",
-      "bytes": 94702,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/pipe_riser/pipe_riser.blend",
-      "version": [
-        12
-      ],
-      "sha256": "c170db0d0573e262fad258477424544244743be42e399fb19b62e52eeb59082b"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/high_pipe_c/high_pipe_c.blend",
-      "bytes": 96737,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/high_pipe_c/high_pipe_c.blend",
-      "version": [
-        12
-      ],
-      "sha256": "0b358aa870578904b16eab90ed6e8ecbd005b974d800cce057d283b31ab34aef"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/high_pipe_b/high_pipe_b.blend",
-      "bytes": 94448,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/high_pipe_b/high_pipe_b.blend",
-      "version": [
-        12
-      ],
-      "sha256": "7b5f96521953ce54e5085d8da7653feaa558971acaa6797300a1127b84d4f0a7"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/high_pipe_a/high_pipe_a.blend",
-      "bytes": 94852,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/high_pipe_a/high_pipe_a.blend",
-      "version": [
-        12
-      ],
-      "sha256": "66f41d634eb8ef8fd74fb5d9832a1a2488ba93de460524657c610bfa2de58cc0"
-    },
-    {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/cutaway_reference_b/cutaway_reference_b.blend",
       "bytes": 90201,
       "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/cutaway_reference_b/cutaway_reference_b.blend",
@@ -2527,33 +2005,6 @@
         12
       ],
       "sha256": "3b3c5682ec5102baaa0047c8bbb7ab1eb14aabed0440c62390fae18d7a2fa3bc"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/crate/crate.blend",
-      "bytes": 93732,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/crate/crate.blend",
-      "version": [
-        12
-      ],
-      "sha256": "e095fc1e2a4dce7c8f33fcb037a3a21e37280fb0068b30ad1dfb687528c28846"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/access_console_b/access_console_b.blend",
-      "bytes": 106421,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/access_console_b/access_console_b.blend",
-      "version": [
-        12
-      ],
-      "sha256": "c38d8ea6ae95b81353b14c7ad5f2d5240f456a04398179f0efcf81087b37633c"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v012/component_packages/access_console_a/access_console_a.blend",
-      "bytes": 96663,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/access_console_a/access_console_a.blend",
-      "version": [
-        12
-      ],
-      "sha256": "5c5cf7d6848537637e8b7c587b58d4ee72cc1f54e0bf21a938788eb6702741b0"
     },
     {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v011/expedition_boss_room_components_source_v011.blend",
@@ -2900,69 +2351,6 @@
       "sha256": "52f11ecc24e33b76d2e73acd4eca97923750dc9865e3f581fd399d9d1866920f"
     },
     {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/wall_service_header/wall_service_header.blend",
-      "bytes": 478144,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/wall_service_header/wall_service_header.blend",
-      "version": [
-        10
-      ],
-      "sha256": "856cbeceda75789f5855c7bd5807325c495495079cf4a30ab2a5f1a5a371fdcf"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/vertical_service/vertical_service.blend",
-      "bytes": 699278,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/vertical_service/vertical_service.blend",
-      "version": [
-        10
-      ],
-      "sha256": "4381257b0d74e3e27844e85a553228c77522ac928bbb0ed342ba9e12427bdee5"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/upper_console/upper_console.blend",
-      "bytes": 677365,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/upper_console/upper_console.blend",
-      "version": [
-        10
-      ],
-      "sha256": "0db743f0a7b516bb04d5a9944b88367ca764e9e104118e5de3660b5190a4485a"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/upper_bank_z6197/upper_bank_z6197.blend",
-      "bytes": 890632,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/upper_bank_z6197/upper_bank_z6197.blend",
-      "version": [
-        10
-      ],
-      "sha256": "29acfba755c397d1865dac8ae1371578d097d14c45f66b0ac5f1fdffbae8143f"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/upper_bank_z5450/upper_bank_z5450.blend",
-      "bytes": 1882946,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/upper_bank_z5450/upper_bank_z5450.blend",
-      "version": [
-        10
-      ],
-      "sha256": "cf37ebd568403cb2a62ab17145fef4cdcc561d7d1625ecc03d2f9aa7fff39e0f"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/underbridge_service_bay/underbridge_service_bay.blend",
-      "bytes": 762189,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/underbridge_service_bay/underbridge_service_bay.blend",
-      "version": [
-        10
-      ],
-      "sha256": "7d76bf54a1d05d0a515e2dd290ee521c4546c434a38aad82e6ca0f1051a9d28b"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/torn_header/torn_header.blend",
-      "bytes": 422158,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/torn_header/torn_header.blend",
-      "version": [
-        10
-      ],
-      "sha256": "80ee0395f4052c04aad370d109bfd597b4ac279bdb64780c1fbf675982fd7821"
-    },
-    {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/tile_upper/tile_upper.blend",
       "bytes": 564418,
       "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/tile_upper/tile_upper.blend",
@@ -3017,33 +2405,6 @@
       "sha256": "e17a4e27b7ee11b044c1a8d449b7de9f5b875e731f031830e4a99d1103220292"
     },
     {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/partition_box/partition_box.blend",
-      "bytes": 572802,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/partition_box/partition_box.blend",
-      "version": [
-        10
-      ],
-      "sha256": "97996f78846c172a1c2dccaa330ebfe0c4fb08fc450baa83ad9d2b40969a11e1"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/near_server/near_server.blend",
-      "bytes": 1784299,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/near_server/near_server.blend",
-      "version": [
-        10
-      ],
-      "sha256": "374201f6ee86d66b57c0b03356d732985cf2a24b7765b9c42c6dc394657a2dea"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/near_crate/near_crate.blend",
-      "bytes": 572790,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/near_crate/near_crate.blend",
-      "version": [
-        10
-      ],
-      "sha256": "b747f1b7784c190fd1ac76f6aec1c4128d29ecf5f291c93ca9d1af16dfda472a"
-    },
-    {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/mid_gallery/mid_gallery.blend",
       "bytes": 2428615,
       "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/mid_gallery/mid_gallery.blend",
@@ -3071,15 +2432,6 @@
       "sha256": "13325343fd159692fc1eb7764f0c046a14a9f54c3cee50167fc13135f80c1771"
     },
     {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/lower_control/lower_control.blend",
-      "bytes": 1192487,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/lower_control/lower_control.blend",
-      "version": [
-        10
-      ],
-      "sha256": "60b3bdb7dabe20c9cbec267292beb76a2ff42c339b5c5fe811e3b34294befd9f"
-    },
-    {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/longitudinal_tie/longitudinal_tie.blend",
       "bytes": 430326,
       "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/longitudinal_tie/longitudinal_tie.blend",
@@ -3087,15 +2439,6 @@
         10
       ],
       "sha256": "5dfdedf7af983c93b06b6d0802f97095f8c83d1b793f033ded82e4d26ebe0d38"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/header_cables/header_cables.blend",
-      "bytes": 697058,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/header_cables/header_cables.blend",
-      "version": [
-        10
-      ],
-      "sha256": "a8e49bf7d6970722218e251305b6ec4376c70e0f0a194e28d71aa8c3c47d1412"
     },
     {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/half_partition/half_partition.blend",
@@ -3107,42 +2450,6 @@
       "sha256": "004cb20d29901526950876e2e23fd9a115edfa9ffe3b37342832fd47d17e63e6"
     },
     {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/end_power/end_power.blend",
-      "bytes": 890620,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/end_power/end_power.blend",
-      "version": [
-        10
-      ],
-      "sha256": "192691c4a5a272d6954386d1467f13dd977fe8a691a95b77f6a30971c13a79ab"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/end_crate/end_crate.blend",
-      "bytes": 572786,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/end_crate/end_crate.blend",
-      "version": [
-        10
-      ],
-      "sha256": "a30010989c7fe748c6226aeaaabad8603b4940951cb1b6e059194a2ac6185190"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/deep_trunk/deep_trunk.blend",
-      "bytes": 488586,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/deep_trunk/deep_trunk.blend",
-      "version": [
-        10
-      ],
-      "sha256": "c3e1080dfdebc8a3296d1396de4fa8a1e0211470130b33906d4330c1be7a2540"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/deep_cables/deep_cables.blend",
-      "bytes": 617704,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/deep_cables/deep_cables.blend",
-      "version": [
-        10
-      ],
-      "sha256": "f3c7a651e9a7e8a636f35a1f1bfd68495946f2f49e609fd74422c6e84fd9a0c9"
-    },
-    {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/cross_gantry/cross_gantry.blend",
       "bytes": 1650462,
       "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/cross_gantry/cross_gantry.blend",
@@ -3150,15 +2457,6 @@
         10
       ],
       "sha256": "7712845fa3cf6af49303b585200bf149f0ac970bbb4a360c04d3041c813ebb2c"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/coolant/coolant.blend",
-      "bytes": 560168,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/coolant/coolant.blend",
-      "version": [
-        10
-      ],
-      "sha256": "e086e0b4f5170eb90714f290f80575ae447e55db7b973e866030c0efe86f6876"
     },
     {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v010/component_packages/bridge_service_transom/bridge_service_transom.blend",
@@ -3252,51 +2550,6 @@
       "sha256": "d5bc71c73aed9e714d2c0e8c3137dd07efbc12b4b9b5b124f54473b138657a37"
     },
     {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/totem_column/totem_column.blend",
-      "bytes": 601257,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/totem_column/totem_column.blend",
-      "version": [
-        9
-      ],
-      "sha256": "14caa929d777bca6e7ecaa0aa9e956d8488de5c785d205fc8aaf06007ed1eef1"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/printer_station/printer_station.blend",
-      "bytes": 601302,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/printer_station/printer_station.blend",
-      "version": [
-        9
-      ],
-      "sha256": "ce286ff9c6e0e775e7f8dbccb6ac607619ec44ab2c7ee73ed77a4b3b388bbf14"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/prep_bench/prep_bench.blend",
-      "bytes": 754718,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/prep_bench/prep_bench.blend",
-      "version": [
-        9
-      ],
-      "sha256": "027a29aa80abe8f5f6a83d8f75bd118cac0d4ab85b0dfb252b2007a03e1712c4"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/power_cabinet_bank/power_cabinet_bank.blend",
-      "bytes": 713121,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/power_cabinet_bank/power_cabinet_bank.blend",
-      "version": [
-        9
-      ],
-      "sha256": "a33eb9b416766227d0f184923d8bf79ad68e42ec2521b1abebc469da9ee448dc"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/planting_perimeter/planting_perimeter.blend",
-      "bytes": 1760270,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/planting_perimeter/planting_perimeter.blend",
-      "version": [
-        9
-      ],
-      "sha256": "2c57ab05808d843f2b97394deda6b4cda4ea75eed4e70eedd017605b28ea34fc"
-    },
-    {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/locker_bank/locker_bank.blend",
       "bytes": 616368,
       "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/locker_bank/locker_bank.blend",
@@ -3331,15 +2584,6 @@
         9
       ],
       "sha256": "48ff23bdab91f91971bf3619bc3bebf29c362c3e57a54d7fec675d307e00a373"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/filing_run/filing_run.blend",
-      "bytes": 2092194,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/filing_run/filing_run.blend",
-      "version": [
-        9
-      ],
-      "sha256": "6adca10c15683510cde141d187b5016d359519533bc7f3a525a1f1cced975c37"
     },
     {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/door_wall/door_wall.blend",
@@ -3522,24 +2766,6 @@
       "sha256": "74c728f00dda3ce6cef8c4f41c413add058321de31d405ec8c172f6b3553606f"
     },
     {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/wall_service_header_1/wall_service_header_1.blend",
-      "bytes": 73209,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/wall_service_header_1/wall_service_header_1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "6d28f7706e165778494113c85750c6c8c909de61eb97386016a56b8b0b3a1416"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/wall_service_header_-1/wall_service_header_-1.blend",
-      "bytes": 73192,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/wall_service_header_-1/wall_service_header_-1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "eee305e21223101f09e9b58ee7f2c82a44359ed3dd7777ac90679b3ccdc487c7"
-    },
-    {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/wall_north_2/wall_north_2.blend",
       "bytes": 105139,
       "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/wall_north_2/wall_north_2.blend",
@@ -3700,240 +2926,6 @@
         5
       ],
       "sha256": "d6a170edb7a0c76b7ec387bb9b59c961b16d8cfc980934533f6f0559d4b96dec"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/vertical_service_1_10/vertical_service_1_10.blend",
-      "bytes": 88794,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/vertical_service_1_10/vertical_service_1_10.blend",
-      "version": [
-        5
-      ],
-      "sha256": "7505fdb52da0c2d371489f327f933072d30aecfc0b2366de57b187f3e2645e85"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/vertical_service_1_0/vertical_service_1_0.blend",
-      "bytes": 88761,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/vertical_service_1_0/vertical_service_1_0.blend",
-      "version": [
-        5
-      ],
-      "sha256": "2916b4f4e35e22b47747de4060787397e79fe2aef5470b46fb3bbc23cd41e418"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/vertical_service_1_-10/vertical_service_1_-10.blend",
-      "bytes": 88702,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/vertical_service_1_-10/vertical_service_1_-10.blend",
-      "version": [
-        5
-      ],
-      "sha256": "a8f03961ee07b26d979ff503d4abc4f3892443ac550d97f24198deb82a92c878"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/vertical_service_-1_10/vertical_service_-1_10.blend",
-      "bytes": 88742,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/vertical_service_-1_10/vertical_service_-1_10.blend",
-      "version": [
-        5
-      ],
-      "sha256": "6dd87ab81f07e584dfd114bd1983364fb8eef9ef0d7ec4e5b485910593dc6f59"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/vertical_service_-1_0/vertical_service_-1_0.blend",
-      "bytes": 88921,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/vertical_service_-1_0/vertical_service_-1_0.blend",
-      "version": [
-        5
-      ],
-      "sha256": "d6921e0d92df11463cd4946393e450185a1985b46454d4820dd6d77bbd2558d0"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/vertical_service_-1_-10/vertical_service_-1_-10.blend",
-      "bytes": 88868,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/vertical_service_-1_-10/vertical_service_-1_-10.blend",
-      "version": [
-        5
-      ],
-      "sha256": "144a1497247492c591ebbc5356b66f553b336ea8422fa67dd24a145cc42c27d0"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/upper_console_1/upper_console_1.blend",
-      "bytes": 87613,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/upper_console_1/upper_console_1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "840c013ff48bdcbe2ce675eb3d68d9a047540bcc375d65aef378b559117a6214"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/upper_console_-1/upper_console_-1.blend",
-      "bytes": 87538,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/upper_console_-1/upper_console_-1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "c4d492c919f572365e6315baa2c9e702dbb7ca62bae4d47d2cd421d4ac45367b"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/upper_bank_1_2/upper_bank_1_2.blend",
-      "bytes": 235840,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/upper_bank_1_2/upper_bank_1_2.blend",
-      "version": [
-        5
-      ],
-      "sha256": "1c18043a0485e331b5e1a65318b97f7104cab93dfbd72a5865dae791872d441d"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/upper_bank_1_1/upper_bank_1_1.blend",
-      "bytes": 235867,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/upper_bank_1_1/upper_bank_1_1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "149cfafbf043415bcbd6b08f3bd45d00b509500cafad2b7276b6778aad073aaf"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/upper_bank_1_0/upper_bank_1_0.blend",
-      "bytes": 127151,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/upper_bank_1_0/upper_bank_1_0.blend",
-      "version": [
-        5
-      ],
-      "sha256": "0b0019545abad139ee643835e1e6a87ced4a5f44f0d77616925267465784b4a7"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/upper_bank_-1_2/upper_bank_-1_2.blend",
-      "bytes": 234924,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/upper_bank_-1_2/upper_bank_-1_2.blend",
-      "version": [
-        5
-      ],
-      "sha256": "3f7728c41373856c023edcd9cea617e2a016bce547558695f7fba1b4741897a2"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/upper_bank_-1_1/upper_bank_-1_1.blend",
-      "bytes": 234879,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/upper_bank_-1_1/upper_bank_-1_1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "f850486484cdd47a2ac3913ee368e598651ba669006e9c0c8c5dbdd3c487935a"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/upper_bank_-1_0/upper_bank_-1_0.blend",
-      "bytes": 127160,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/upper_bank_-1_0/upper_bank_-1_0.blend",
-      "version": [
-        5
-      ],
-      "sha256": "883d53e3a855ca1abbf9d5914b4b4eb8db804f3a47b049a81e058500bd0bbb07"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/underbridge_service_bay_1_2/underbridge_service_bay_1_2.blend",
-      "bytes": 95576,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/underbridge_service_bay_1_2/underbridge_service_bay_1_2.blend",
-      "version": [
-        5
-      ],
-      "sha256": "2400220321dc798917d9619fe1fe094c49121d587bb0db3d36bfa9b7d056c881"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/underbridge_service_bay_1_1/underbridge_service_bay_1_1.blend",
-      "bytes": 95767,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/underbridge_service_bay_1_1/underbridge_service_bay_1_1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "5b089c62321994dd06806b4b91f22462893aa72a9ade6035d473b5ed4cf486e3"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/underbridge_service_bay_1_0/underbridge_service_bay_1_0.blend",
-      "bytes": 95732,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/underbridge_service_bay_1_0/underbridge_service_bay_1_0.blend",
-      "version": [
-        5
-      ],
-      "sha256": "659a3322bccfdee9b0a2af0c999312ac4f96879f521d731cb905f46ecb71c5dd"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/underbridge_service_bay_-1_2/underbridge_service_bay_-1_2.blend",
-      "bytes": 95626,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/underbridge_service_bay_-1_2/underbridge_service_bay_-1_2.blend",
-      "version": [
-        5
-      ],
-      "sha256": "7029586fdb68002e486ceb50f14950619bcd8bb919594844cdbf90177ff7b3fd"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/underbridge_service_bay_-1_1/underbridge_service_bay_-1_1.blend",
-      "bytes": 95875,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/underbridge_service_bay_-1_1/underbridge_service_bay_-1_1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "278a9001f2f60c9d08c6d932011db5e1c26d87449a693ff435fb024f54689a1c"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/underbridge_service_bay_-1_0/underbridge_service_bay_-1_0.blend",
-      "bytes": 95569,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/underbridge_service_bay_-1_0/underbridge_service_bay_-1_0.blend",
-      "version": [
-        5
-      ],
-      "sha256": "dd6ea0345cc57a7caf9854c1deac29cd0f66e18dfb2eb0d05a12937628c3c34e"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/torn_header_1_2/torn_header_1_2.blend",
-      "bytes": 68922,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/torn_header_1_2/torn_header_1_2.blend",
-      "version": [
-        5
-      ],
-      "sha256": "2fa49dfa31b76bd3e0bed675e9eba4d0d622c7719721b38d10aaf3b2bcf97183"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/torn_header_1_1/torn_header_1_1.blend",
-      "bytes": 68909,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/torn_header_1_1/torn_header_1_1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "caeaa615f07fe396cc161b62eb36f38f854d4ca80eeb77081f59ab5171a2b747"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/torn_header_1_0/torn_header_1_0.blend",
-      "bytes": 68855,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/torn_header_1_0/torn_header_1_0.blend",
-      "version": [
-        5
-      ],
-      "sha256": "60557166f28108a51e2d01e5e126bcbe4d74ccd28a6b0a18eebc10c22f810208"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/torn_header_-1_2/torn_header_-1_2.blend",
-      "bytes": 68849,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/torn_header_-1_2/torn_header_-1_2.blend",
-      "version": [
-        5
-      ],
-      "sha256": "f6113b20ad5478c844394fedb4e47de94bf5b2a3476ecc48243f031473922c8e"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/torn_header_-1_1/torn_header_-1_1.blend",
-      "bytes": 68813,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/torn_header_-1_1/torn_header_-1_1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "46d10a308bf263180fad11ef52cb3d5a8784339fa5e7d94d59dd2e50eb4b2307"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/torn_header_-1_0/torn_header_-1_0.blend",
-      "bytes": 68883,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/torn_header_-1_0/torn_header_-1_0.blend",
-      "version": [
-        5
-      ],
-      "sha256": "f0ec875d9a30924081e8dc40cd3eac00d540966a0579ce0c5a41baeaf9d079ff"
     },
     {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/tile_upper_2_5/tile_upper_2_5.blend",
@@ -4980,60 +3972,6 @@
       "sha256": "94a21970b96b7d31efe39a3486608e518144bcf0057e820911c202f87f4c9977"
     },
     {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/partition_box_1/partition_box_1.blend",
-      "bytes": 86062,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/partition_box_1/partition_box_1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "405ea210fb674b25ef08a073ca70289f9410bc03322d469f1efd88cbe47a274f"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/partition_box_-1/partition_box_-1.blend",
-      "bytes": 86053,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/partition_box_-1/partition_box_-1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "2181c69c4a773f5981b625abbc071f35b420e7a55b28c5fb4f17306db803262e"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/near_server_1/near_server_1.blend",
-      "bytes": 221792,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/near_server_1/near_server_1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "9e1c98fbb0c20320eb597057fa7ee870bc179d43288a90557cd6a33e958b466d"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/near_server_-1/near_server_-1.blend",
-      "bytes": 221690,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/near_server_-1/near_server_-1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "7b183b8867fd97f88593d5a6fd51a505cb1782eece302812f0b72ce0d7a95223"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/near_crate_1/near_crate_1.blend",
-      "bytes": 87560,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/near_crate_1/near_crate_1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "7b3090282f974ad86eea39fcf414cf65a6d9ed9616e82a6bfb17979363b1f00a"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/near_crate_-1/near_crate_-1.blend",
-      "bytes": 87601,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/near_crate_-1/near_crate_-1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "30338916fcc78b70f5e69f52eb0b624043561c9a073ebfd9cfcc04b091a03c5f"
-    },
-    {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/mid_gallery_1/mid_gallery_1.blend",
       "bytes": 299212,
       "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/mid_gallery_1/mid_gallery_1.blend",
@@ -5106,60 +4044,6 @@
       "sha256": "482e96353f4fea3cf3fedc7fab3cfac830a5dfba93f41e72b886e8d6ed920275"
     },
     {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/lower_control_1_2/lower_control_1_2.blend",
-      "bytes": 157745,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/lower_control_1_2/lower_control_1_2.blend",
-      "version": [
-        5
-      ],
-      "sha256": "2df70e7054d6ce52c0f087935bf7c8a93e3f869a1ebb4ff1b41dde743ed94a7a"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/lower_control_1_1/lower_control_1_1.blend",
-      "bytes": 157983,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/lower_control_1_1/lower_control_1_1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "d64dc25766bbbcc714328121c764d82f16fb1cfbd0091608c347f6f7d4457327"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/lower_control_1_0/lower_control_1_0.blend",
-      "bytes": 157862,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/lower_control_1_0/lower_control_1_0.blend",
-      "version": [
-        5
-      ],
-      "sha256": "61280ac74968c6cc7043550ce754c065983e28755084620c0059083daf1c4551"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/lower_control_-1_2/lower_control_-1_2.blend",
-      "bytes": 157760,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/lower_control_-1_2/lower_control_-1_2.blend",
-      "version": [
-        5
-      ],
-      "sha256": "75092eadc0cd5533828fe3005f2bde294b26a692a29bef6e81cf43136b6b7d10"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/lower_control_-1_1/lower_control_-1_1.blend",
-      "bytes": 157994,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/lower_control_-1_1/lower_control_-1_1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "cfeaf3703a2440c376848b1cf8e9e6c8542bc2dd62606c17facbd7f22428e918"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/lower_control_-1_0/lower_control_-1_0.blend",
-      "bytes": 157788,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/lower_control_-1_0/lower_control_-1_0.blend",
-      "version": [
-        5
-      ],
-      "sha256": "c4e72092f3ae47d583062ddb4eb400bf88448da549f10e7abef47c9c0dec3f23"
-    },
-    {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/longitudinal_tie_1_-9.6/longitudinal_tie_1_-9.6.blend",
       "bytes": 69324,
       "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/longitudinal_tie_1_-9.6/longitudinal_tie_1_-9.6.blend",
@@ -5196,60 +4080,6 @@
       "sha256": "4714309885b16ce0b748a3b9d824394b7c7f810ce2ca716ddf0f075e98a6b582"
     },
     {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/header_cables_1_2/header_cables_1_2.blend",
-      "bytes": 101623,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/header_cables_1_2/header_cables_1_2.blend",
-      "version": [
-        5
-      ],
-      "sha256": "3b832697145ce343c7743d3293e467bb559739871b3b33539a3d2daca94168fd"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/header_cables_1_1/header_cables_1_1.blend",
-      "bytes": 101053,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/header_cables_1_1/header_cables_1_1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "6ae42624c1d53adfb9350ba98b62117a9c0605390d2f69af1b571717a4b31bd1"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/header_cables_1_0/header_cables_1_0.blend",
-      "bytes": 101386,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/header_cables_1_0/header_cables_1_0.blend",
-      "version": [
-        5
-      ],
-      "sha256": "2410299e2a1e439612cda6f2184ebd1d03648c9f2e4e7b8a516b3f80bd8d1d03"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/header_cables_-1_2/header_cables_-1_2.blend",
-      "bytes": 101749,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/header_cables_-1_2/header_cables_-1_2.blend",
-      "version": [
-        5
-      ],
-      "sha256": "15d22ef95d17e2e478f1188291f30d1e1b2076298afa76ca4a3bb0c991bdf262"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/header_cables_-1_1/header_cables_-1_1.blend",
-      "bytes": 101182,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/header_cables_-1_1/header_cables_-1_1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "1daa56d118ca5f5af0da33895979689d410367c76a5f804721f0ebac325787f6"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/header_cables_-1_0/header_cables_-1_0.blend",
-      "bytes": 101425,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/header_cables_-1_0/header_cables_-1_0.blend",
-      "version": [
-        5
-      ],
-      "sha256": "4b7874ea50a19b637fa720f3ed94afbcfc91c897b6a53df6511d9802f00381c9"
-    },
-    {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/half_partition_1/half_partition_1.blend",
       "bytes": 75751,
       "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/half_partition_1/half_partition_1.blend",
@@ -5268,114 +4098,6 @@
       "sha256": "9ae599c3abfd2835dbbc2b6cb1678347dd5ae7dc8403457bdee4875f84cd0ffa"
     },
     {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/end_power_1/end_power_1.blend",
-      "bytes": 127027,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/end_power_1/end_power_1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "6f60017a38bc74dec4c0317c0e2099df38af4b106b4c70e22d44d1b6b2585a04"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/end_power_-1/end_power_-1.blend",
-      "bytes": 127190,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/end_power_-1/end_power_-1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "ed55f2fc7184f09d3eeb5f1a1c4239e2c04344b73d7b5541a8010434da5218e6"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/end_crate_1/end_crate_1.blend",
-      "bytes": 86091,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/end_crate_1/end_crate_1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "20f16edbb15f943f01a6092bb4ac93e38dd55912ff044dfc46105ba2ff667243"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/end_crate_-1/end_crate_-1.blend",
-      "bytes": 86128,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/end_crate_-1/end_crate_-1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "4145b99aa4016b21debab86bd42bde61d2eb4530f761425210242c102ba29407"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/deep_trunk_1/deep_trunk_1.blend",
-      "bytes": 74180,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/deep_trunk_1/deep_trunk_1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "215ab25272794ab4b5726f2b577e3446a76e09a5b8327872e6df64d3613477de"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/deep_trunk_-1/deep_trunk_-1.blend",
-      "bytes": 74095,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/deep_trunk_-1/deep_trunk_-1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "b9894793edb3edd04a8d79b30e16d70da92981dd86c952b6b78bd5570f3d43c3"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/deep_cables_1_2/deep_cables_1_2.blend",
-      "bytes": 88874,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/deep_cables_1_2/deep_cables_1_2.blend",
-      "version": [
-        5
-      ],
-      "sha256": "59153af61231642bef0660670896e3f2792709d988381c9128b0732752b57790"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/deep_cables_1_1/deep_cables_1_1.blend",
-      "bytes": 89753,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/deep_cables_1_1/deep_cables_1_1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "64ceae7918a1eafa085369eeab894e38f09e6f2c7b28f285953da623a7cbeba8"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/deep_cables_1_0/deep_cables_1_0.blend",
-      "bytes": 89524,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/deep_cables_1_0/deep_cables_1_0.blend",
-      "version": [
-        5
-      ],
-      "sha256": "ee819d540ee8468ca3ed80b3fb6a729ce574d13367ef5410b7c0d9394c44565e"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/deep_cables_-1_2/deep_cables_-1_2.blend",
-      "bytes": 88958,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/deep_cables_-1_2/deep_cables_-1_2.blend",
-      "version": [
-        5
-      ],
-      "sha256": "a98fd4b1b3186b89ec0b2738fba69ed9d975ef8849a7286c56c58fc619806572"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/deep_cables_-1_1/deep_cables_-1_1.blend",
-      "bytes": 89712,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/deep_cables_-1_1/deep_cables_-1_1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "68de0e5e056f9fbedd735f19686b904fa7fd35edc3a929e80188263db5e7515b"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/deep_cables_-1_0/deep_cables_-1_0.blend",
-      "bytes": 89665,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/deep_cables_-1_0/deep_cables_-1_0.blend",
-      "version": [
-        5
-      ],
-      "sha256": "a81e59ca552a2f43c8bef3b7eb36628e3ed07c194accacba43f345abd851a375"
-    },
-    {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/cross_gantry_1/cross_gantry_1.blend",
       "bytes": 207562,
       "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/cross_gantry_1/cross_gantry_1.blend",
@@ -5392,60 +4114,6 @@
         5
       ],
       "sha256": "ed77747cf671eeb5dccac27845427fecc519b32f525119380c1861fed0d3e21d"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/coolant_1_2/coolant_1_2.blend",
-      "bytes": 83748,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/coolant_1_2/coolant_1_2.blend",
-      "version": [
-        5
-      ],
-      "sha256": "c0c2cc76d40a0f389cb82cf3eaae3663a61dabdc54f91cf836b710228651705b"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/coolant_1_1/coolant_1_1.blend",
-      "bytes": 83880,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/coolant_1_1/coolant_1_1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "2aa084f0812c612cc400af46b7c0dd982159c60a0000c45b6160ce887a86a26d"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/coolant_1_0/coolant_1_0.blend",
-      "bytes": 83857,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/coolant_1_0/coolant_1_0.blend",
-      "version": [
-        5
-      ],
-      "sha256": "3189b394735e3eebd9b04e67e46dad084dd55b6dfd3f10ae4b8a99b7e9f7aed5"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/coolant_-1_2/coolant_-1_2.blend",
-      "bytes": 83787,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/coolant_-1_2/coolant_-1_2.blend",
-      "version": [
-        5
-      ],
-      "sha256": "33d5fd41afa8aae19f0355a779615ef2b3ef34311e96a627343893f7a41a1b79"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/coolant_-1_1/coolant_-1_1.blend",
-      "bytes": 83821,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/coolant_-1_1/coolant_-1_1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "0de61e90c8a2ed751caac21029a0c9f69fdb27fcb4b5d6759df7e8617d21804d"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/coolant_-1_0/coolant_-1_0.blend",
-      "bytes": 83907,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/coolant_-1_0/coolant_-1_0.blend",
-      "version": [
-        5
-      ],
-      "sha256": "24c49c50ea86cda4862244315b15f8680dcc59741c3c1e7b5ff2dd89a39f9401"
     },
     {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/bridge_service_transom_14/bridge_service_transom_14.blend",
@@ -5502,33 +4170,6 @@
       "sha256": "9b5809193f4a584b8030558d094e316299f67591c091dccf36c5c351d7153822"
     },
     {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/bank_crate_1_1/bank_crate_1_1.blend",
-      "bytes": 86124,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/bank_crate_1_1/bank_crate_1_1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "268de83a906b831d977f3ec781b6695f254d121c1cf986cbb1ab3f2f7c3a1435"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/bank_crate_1_0/bank_crate_1_0.blend",
-      "bytes": 86292,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/bank_crate_1_0/bank_crate_1_0.blend",
-      "version": [
-        5
-      ],
-      "sha256": "00263c77c9b80c60671288e1eecf3db9386b7d68b02214bc1e889d1065718da4"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/bank_crate_-1_1/bank_crate_-1_1.blend",
-      "bytes": 86226,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/bank_crate_-1_1/bank_crate_-1_1.blend",
-      "version": [
-        5
-      ],
-      "sha256": "fdc7e27a30387c4c40c4a7fe6471b801bc98fedbc7f001759414012ffa7fbaec"
-    },
-    {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v005/component_packages/bank_crate_-1_0/bank_crate_-1_0.blend",
       "bytes": 86142,
       "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/bank_crate_-1_0/bank_crate_-1_0.blend",
@@ -5536,33 +4177,6 @@
         5
       ],
       "sha256": "68de836945a3242ad5a985edbf26c9fd6836d2b66027291f7c452c3ef4503ac2"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v004/component_packages/work_cluster_d/work_cluster_d.blend",
-      "bytes": 270204,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/work_cluster_d/work_cluster_d.blend",
-      "version": [
-        4
-      ],
-      "sha256": "dac4faccd4bc1b01d8d9a3559a5c52856d549021714710f4504b65bfc6dbf4f1"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v004/component_packages/work_cluster_c/work_cluster_c.blend",
-      "bytes": 271232,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/work_cluster_c/work_cluster_c.blend",
-      "version": [
-        4
-      ],
-      "sha256": "7af665a8b0d32ccd07ffea96ff463585fda9f2920898e7f6d3f729dd2d1c5361"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v004/component_packages/work_cluster_b/work_cluster_b.blend",
-      "bytes": 270245,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/work_cluster_b/work_cluster_b.blend",
-      "version": [
-        4
-      ],
-      "sha256": "ea1db6a884f6677338f701b8618e705ed2ece4730eb633083a5d064c7a4d3901"
     },
     {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v004/component_packages/work_cluster_a/work_cluster_a.blend",
@@ -6006,33 +4620,6 @@
       "sha256": "510a568c3024318132e0cd7db786abbcbde9c2234536a278858ed11c020f38c2"
     },
     {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v004/component_packages/shelving_south/shelving_south.blend",
-      "bytes": 131096,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/shelving_south/shelving_south.blend",
-      "version": [
-        4
-      ],
-      "sha256": "45e37e0245d7c5c05c242fab8637b432336794b76f82519d6016c884ddcecb86"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v004/component_packages/prep_bench_east/prep_bench_east.blend",
-      "bytes": 106014,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/prep_bench_east/prep_bench_east.blend",
-      "version": [
-        4
-      ],
-      "sha256": "051eeeb2874c8a74dcbabf22278d5073aac486e293874a5cebd1a546f27137ad"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v004/component_packages/power_cabinet_bank_south/power_cabinet_bank_south.blend",
-      "bytes": 98975,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/power_cabinet_bank_south/power_cabinet_bank_south.blend",
-      "version": [
-        4
-      ],
-      "sha256": "941004c811290826cceeeae04829f5f4f61cedfe0fb05d3c02fa317e771b9d54"
-    },
-    {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v004/component_packages/locker_bank_north/locker_bank_north.blend",
       "bytes": 84959,
       "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/locker_bank_north/locker_bank_north.blend",
@@ -6040,15 +4627,6 @@
         4
       ],
       "sha256": "7a363b73c1449ee71fd0a2921e0de8f01d253daac0f74620fb9145d46f693cbd"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v004/component_packages/filing_run_west/filing_run_west.blend",
-      "bytes": 262228,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/filing_run_west/filing_run_west.blend",
-      "version": [
-        4
-      ],
-      "sha256": "f108d425804ffd7ecc8ba773f58def974473844d50a206a7c512975c2270cc30"
     },
     {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v004/component_packages/ceiling_deck_3/ceiling_deck_3.blend",
@@ -6069,60 +4647,6 @@
       "sha256": "ad69bd63dbc1391864cb6258c43f6be88389e04de153f092ef6291a65410ffab"
     },
     {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v003/component_packages/tool_chest_red_pair/tool_chest_red_pair.blend",
-      "bytes": 144804,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/tool_chest_red_pair/tool_chest_red_pair.blend",
-      "version": [
-        3
-      ],
-      "sha256": "1545b6da1e96633ace9b7a51e30debb909e43ddd12189ccf5601ca3eccae5cce"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v003/component_packages/tool_cart_yellow/tool_cart_yellow.blend",
-      "bytes": 178311,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/tool_cart_yellow/tool_cart_yellow.blend",
-      "version": [
-        3
-      ],
-      "sha256": "8b2b9d0031879c2a3a3b01ff5725c11384d009a6caec9a9513ddc3e25ed674c5"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v003/component_packages/server_rack_row/server_rack_row.blend",
-      "bytes": 1157913,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/server_rack_row/server_rack_row.blend",
-      "version": [
-        3
-      ],
-      "sha256": "38116ecc48c24869fc732abad1fe6a3e6359817e24cef9a0001c8e6d7baf6859"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v003/component_packages/rack_cluster_center/rack_cluster_center.blend",
-      "bytes": 304586,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/rack_cluster_center/rack_cluster_center.blend",
-      "version": [
-        3
-      ],
-      "sha256": "8b10d2033b65378ed8765b156aadddbd47195f73e1cb2a9bd5e9a7490d0df693"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v003/component_packages/planter_white_pair/planter_white_pair.blend",
-      "bytes": 210026,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/planter_white_pair/planter_white_pair.blend",
-      "version": [
-        3
-      ],
-      "sha256": "d1ffd9ff0a6d0efd3077ca1c8de1996d65e9b7ab4aed6793fe022bd00f7a9288"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v003/component_packages/parts_drawer_cabinet/parts_drawer_cabinet.blend",
-      "bytes": 238491,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/parts_drawer_cabinet/parts_drawer_cabinet.blend",
-      "version": [
-        3
-      ],
-      "sha256": "f14be0b5ea335933ba202cf939680f5023dafd192962bae860f77fb592925a3d"
-    },
-    {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v003/component_packages/floor_service_pit/floor_service_pit.blend",
       "bytes": 127214,
       "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/floor_service_pit/floor_service_pit.blend",
@@ -6139,51 +4663,6 @@
         3
       ],
       "sha256": "3da6446b4627ad79ae7a646fce91b9102fbdb71828a6f1d90525ac15d3b2d168"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v003/component_packages/crate_stack_field/crate_stack_field.blend",
-      "bytes": 281090,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/crate_stack_field/crate_stack_field.blend",
-      "version": [
-        3
-      ],
-      "sha256": "5d0b00ce6e72754e4e6b5e0b9bd7fc4d8fc76d1c95025ddee071b2014ee36f13"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v003/component_packages/console_tripod/console_tripod.blend",
-      "bytes": 97617,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/console_tripod/console_tripod.blend",
-      "version": [
-        3
-      ],
-      "sha256": "fbd74454d6dd98b4c59cda6eeb4521491807bbed3e1201a9fda3a3a45fa7f7e7"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v003/component_packages/center_worktable/center_worktable.blend",
-      "bytes": 148466,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/center_worktable/center_worktable.blend",
-      "version": [
-        3
-      ],
-      "sha256": "f846c54260a32e5210cc131f1c124e8140e0ccab71a85d86f6ba959d9ae9af16"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v003/component_packages/cable_reel_floor/cable_reel_floor.blend",
-      "bytes": 103761,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/cable_reel_floor/cable_reel_floor.blend",
-      "version": [
-        3
-      ],
-      "sha256": "69a7d2dab9ce9521d42712624ecdf086be55850a1f29ad6200fde9917697d000"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v003/component_packages/bench_annex_southwest/bench_annex_southwest.blend",
-      "bytes": 138155,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/bench_annex_southwest/bench_annex_southwest.blend",
-      "version": [
-        3
-      ],
-      "sha256": "425a01ad8de972594d196030f1067645db0b00ddae9c8f20ea212f6ee6400069"
     },
     {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/wall_y_35_45/wall_y_35_45.blend",
@@ -6454,24 +4933,6 @@
         2
       ],
       "sha256": "bfdc17c8b93b96c56043788fcb18cee5240295f33bc501229c55936d339e8c97"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/wall_label_south/wall_label_south.blend",
-      "bytes": 87279,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/wall_label_south/wall_label_south.blend",
-      "version": [
-        2
-      ],
-      "sha256": "da21ec7e99839353cb75ed100bca9c412da0b3252076659811869d4200d67ee3"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/wall_label_gallery/wall_label_gallery.blend",
-      "bytes": 87283,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/wall_label_gallery/wall_label_gallery.blend",
-      "version": [
-        2
-      ],
-      "sha256": "832050f594f40ec0f02ffa25df87a2ed1497e43d0711ffecf6c14f0b670b3970"
     },
     {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/tile_r07_c08/tile_r07_c08.blend",
@@ -6852,303 +5313,6 @@
       "sha256": "762fafab95fd5d7873a4814841ec273b32c54ec6d9a3fb95bf37b6b407d546fa"
     },
     {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/service_cart_south/service_cart_south.blend",
-      "bytes": 117432,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/service_cart_south/service_cart_south.blend",
-      "version": [
-        2
-      ],
-      "sha256": "705700791b7a3734a7af0c0aff7c217269a02008cdb662c5334cc78ff6a978be"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/service_cart_gallery/service_cart_gallery.blend",
-      "bytes": 117854,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/service_cart_gallery/service_cart_gallery.blend",
-      "version": [
-        2
-      ],
-      "sha256": "9abf10a71a65cc1c55b2c5b9178593cef71abe778c4ac36dea60ef8e103644f9"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/server_04/server_04.blend",
-      "bytes": 104497,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/server_04/server_04.blend",
-      "version": [
-        2
-      ],
-      "sha256": "b2acb0a5635b0ef361be82719ae92e7679f3c5f635567c3c5488f9e445029fe1"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/server_03/server_03.blend",
-      "bytes": 104394,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/server_03/server_03.blend",
-      "version": [
-        2
-      ],
-      "sha256": "d4946189abaeaf24102311b083267ab55660376e88ab338af3edb3b6308552e4"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/server_02/server_02.blend",
-      "bytes": 104528,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/server_02/server_02.blend",
-      "version": [
-        2
-      ],
-      "sha256": "8132dca105bee25163d2b48cafe13d49650c6cef0ce61df6d7bd3d40f91f0f61"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/server_01/server_01.blend",
-      "bytes": 104120,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/server_01/server_01.blend",
-      "version": [
-        2
-      ],
-      "sha256": "dd05eab75173a6ba4435742f8a69e3b570033aca968762f80a08008eaee705f5"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/server_00/server_00.blend",
-      "bytes": 104614,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/server_00/server_00.blend",
-      "version": [
-        2
-      ],
-      "sha256": "bf8fbe3d579ddd916db39d871fcfd5c1568293cf8c4bdd5c92340a91ca453d0e"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/planter_02/planter_02.blend",
-      "bytes": 94731,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/planter_02/planter_02.blend",
-      "version": [
-        2
-      ],
-      "sha256": "1962db9013b8f6c8ac8e896fbf62c6811da83af680ff9911e8055467b8df6202"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/planter_01/planter_01.blend",
-      "bytes": 94751,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/planter_01/planter_01.blend",
-      "version": [
-        2
-      ],
-      "sha256": "3030468cec18c63f6312ebb75b6b8d13cc05f1ddc0c0eb164907c5252be237fd"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/planter_00/planter_00.blend",
-      "bytes": 94883,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/planter_00/planter_00.blend",
-      "version": [
-        2
-      ],
-      "sha256": "bb2bed6da64e9ff54693c2d7ccf2695cad0c0e896bac362a8d2c141a1335a344"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/pipe_riser_05/pipe_riser_05.blend",
-      "bytes": 92473,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/pipe_riser_05/pipe_riser_05.blend",
-      "version": [
-        2
-      ],
-      "sha256": "6707ff54d3fc9d3cc3e93d6a0561eaf3b56e3ac11bdb748b057bb48b84e9dc71"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/pipe_riser_04/pipe_riser_04.blend",
-      "bytes": 92390,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/pipe_riser_04/pipe_riser_04.blend",
-      "version": [
-        2
-      ],
-      "sha256": "14b2478f80ac788cb5b31ba5a157e25c3cc0d1b6fcdac4f70c7ccf46db9a4fb6"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/pipe_riser_03/pipe_riser_03.blend",
-      "bytes": 92447,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/pipe_riser_03/pipe_riser_03.blend",
-      "version": [
-        2
-      ],
-      "sha256": "3ce8d449a41f728a1184fcc83907f97988cf205f819d5917e4e1c4b618185f1c"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/pipe_riser_02/pipe_riser_02.blend",
-      "bytes": 92494,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/pipe_riser_02/pipe_riser_02.blend",
-      "version": [
-        2
-      ],
-      "sha256": "d3581be32900d6b50978ca5d13acede2853754ef1fe07ae92b2af5a1bb266fc6"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/pipe_riser_01/pipe_riser_01.blend",
-      "bytes": 92560,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/pipe_riser_01/pipe_riser_01.blend",
-      "version": [
-        2
-      ],
-      "sha256": "9d4e04c18b810dba2f6579e548ae4611141294b22a3a68a9e4379d52376ca5af"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/pipe_riser_00/pipe_riser_00.blend",
-      "bytes": 92571,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/pipe_riser_00/pipe_riser_00.blend",
-      "version": [
-        2
-      ],
-      "sha256": "7384781ab4467154269b8a862654460ef7ed61c867b70c2e6ff0efd9e77fda97"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/high_pipe_rear_08/high_pipe_rear_08.blend",
-      "bytes": 92232,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/high_pipe_rear_08/high_pipe_rear_08.blend",
-      "version": [
-        2
-      ],
-      "sha256": "b57ae863856dbf554917b3b12848470fd7d7837566f86189b8f994199346eca9"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/high_pipe_rear_07/high_pipe_rear_07.blend",
-      "bytes": 94968,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/high_pipe_rear_07/high_pipe_rear_07.blend",
-      "version": [
-        2
-      ],
-      "sha256": "fe5fb2cffa5d74da7d2b7f7d337733b207d80113a74246099abe7f7def4d0737"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/high_pipe_rear_06/high_pipe_rear_06.blend",
-      "bytes": 92266,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/high_pipe_rear_06/high_pipe_rear_06.blend",
-      "version": [
-        2
-      ],
-      "sha256": "b5d873add06ae9500b923c17901341f7a32e0c177eccba4d83f1274accf576bf"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/high_pipe_rear_05/high_pipe_rear_05.blend",
-      "bytes": 94877,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/high_pipe_rear_05/high_pipe_rear_05.blend",
-      "version": [
-        2
-      ],
-      "sha256": "9ea6f8d7de9cdd6b09006ab9bb7f04a22d077de57518c131c2d0472507eba71f"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/high_pipe_rear_04/high_pipe_rear_04.blend",
-      "bytes": 92437,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/high_pipe_rear_04/high_pipe_rear_04.blend",
-      "version": [
-        2
-      ],
-      "sha256": "39478b1ca900d29bec766f5bce4371227d6716196c99369127b86e3205387f0f"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/high_pipe_rear_03/high_pipe_rear_03.blend",
-      "bytes": 95023,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/high_pipe_rear_03/high_pipe_rear_03.blend",
-      "version": [
-        2
-      ],
-      "sha256": "ee478c309d34e3644c32c0f0bcf9973b0230aaa08309fd7c7747873f28177e74"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/high_pipe_rear_02/high_pipe_rear_02.blend",
-      "bytes": 92231,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/high_pipe_rear_02/high_pipe_rear_02.blend",
-      "version": [
-        2
-      ],
-      "sha256": "e9185d86228ebed37a9ae587ab1d3aaa8f76042d88165e6ac8a68d2e3cdbda38"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/high_pipe_rear_01/high_pipe_rear_01.blend",
-      "bytes": 94686,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/high_pipe_rear_01/high_pipe_rear_01.blend",
-      "version": [
-        2
-      ],
-      "sha256": "5770cb36d3e87a30603e7ae93bc7600762bd0459a89e39a514b7c261426924ff"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/high_pipe_rear_00/high_pipe_rear_00.blend",
-      "bytes": 92187,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/high_pipe_rear_00/high_pipe_rear_00.blend",
-      "version": [
-        2
-      ],
-      "sha256": "6c155f3c8172a3778c2666e719d2614786bf95fbf951afa9dfbe037606030d32"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/high_pipe_east_07/high_pipe_east_07.blend",
-      "bytes": 92466,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/high_pipe_east_07/high_pipe_east_07.blend",
-      "version": [
-        2
-      ],
-      "sha256": "5efe48dd7a6213e9db9560bc312fa03299cd6702537556f32d2e66b2719ff7d9"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/high_pipe_east_06/high_pipe_east_06.blend",
-      "bytes": 92316,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/high_pipe_east_06/high_pipe_east_06.blend",
-      "version": [
-        2
-      ],
-      "sha256": "29375b1512c41740b3f6c4d63aea61416cde5eb105cfd68ccacbc13b9fb8a37a"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/high_pipe_east_05/high_pipe_east_05.blend",
-      "bytes": 92243,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/high_pipe_east_05/high_pipe_east_05.blend",
-      "version": [
-        2
-      ],
-      "sha256": "adb0f256b37a8b5c599ff0681a11bad6291c7c9eefcbb62861924d691f9be550"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/high_pipe_east_04/high_pipe_east_04.blend",
-      "bytes": 92255,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/high_pipe_east_04/high_pipe_east_04.blend",
-      "version": [
-        2
-      ],
-      "sha256": "585e278c6faf5b8dad102489e713a54bdcc1575b685d6aeeb147b2192868a50b"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/high_pipe_east_03/high_pipe_east_03.blend",
-      "bytes": 92390,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/high_pipe_east_03/high_pipe_east_03.blend",
-      "version": [
-        2
-      ],
-      "sha256": "c90e0fedc6832cfb59dc59399fc0136168e799a92e10f99600375f86b8c8142c"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/high_pipe_east_02/high_pipe_east_02.blend",
-      "bytes": 92288,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/high_pipe_east_02/high_pipe_east_02.blend",
-      "version": [
-        2
-      ],
-      "sha256": "ed5e907536d8456d4cfd383d01ca857d88db52fd27b34c9d05172e8b7f9e1851"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/high_pipe_east_01/high_pipe_east_01.blend",
-      "bytes": 92455,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/high_pipe_east_01/high_pipe_east_01.blend",
-      "version": [
-        2
-      ],
-      "sha256": "f0f7e61823d19cbf7857a9939f91324403ff0c63dd8e79d3524ddd7e91979ec4"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/high_pipe_east_00/high_pipe_east_00.blend",
-      "bytes": 92420,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/high_pipe_east_00/high_pipe_east_00.blend",
-      "version": [
-        2
-      ],
-      "sha256": "a16cb4614bbad524a7fee720f57393af91254028b479e92811713627a9614cfe"
-    },
-    {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/cutaway_wall_contract_1/cutaway_wall_contract_1.blend",
       "bytes": 88198,
       "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/cutaway_wall_contract_1/cutaway_wall_contract_1.blend",
@@ -7165,60 +5329,6 @@
         2
       ],
       "sha256": "1e6ac46f4395aed89e9e81bc46fc98f028ba731a6fa058b174ad0ee8dfcae95f"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/crate_04/crate_04.blend",
-      "bytes": 90652,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/crate_04/crate_04.blend",
-      "version": [
-        2
-      ],
-      "sha256": "b6cb632956967e62e6d8bf5d6b68e2848419c9906d74a7fdb2b8163d56fade53"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/crate_01/crate_01.blend",
-      "bytes": 90179,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/crate_01/crate_01.blend",
-      "version": [
-        2
-      ],
-      "sha256": "c81d47f1152e52e69dcfb27b5a4d81334d3b4c24b9f202517d21e665746bd0ce"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/crate_00/crate_00.blend",
-      "bytes": 90565,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/crate_00/crate_00.blend",
-      "version": [
-        2
-      ],
-      "sha256": "fd920b71ea7b4c969c7e3c1b7bfa07e023b9807c10d5f49c6876300bd4429b2d"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/console_02/console_02.blend",
-      "bytes": 103571,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/console_02/console_02.blend",
-      "version": [
-        2
-      ],
-      "sha256": "a2a1091f93c2b0714e3435629e209ba6a7f97e448e03e44857c33e9358a67b65"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/console_01/console_01.blend",
-      "bytes": 104139,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/console_01/console_01.blend",
-      "version": [
-        2
-      ],
-      "sha256": "2487d3d54aed9b872c6fe213f3beca7cb671d3ed66b6db6445e417d67c23d626"
-    },
-    {
-      "path": "art_source/environments/tower_zones/expedition/source/common_components/v002/component_packages/console_00/console_00.blend",
-      "bytes": 93897,
-      "family": "art_source/environments/tower_zones/expedition/source/common_components/_VERSION/component_packages/console_00/console_00.blend",
-      "version": [
-        2
-      ],
-      "sha256": "3bf44828cbaa6060aba34e747a5e579eb45978ea0cd06dee55fb317481b751d0"
     },
     {
       "path": "art_source/environments/tower_zones/expedition/source/common_components/v001/component_packages/workstation_04/workstation_04.blend",
@@ -12990,6 +11100,1120 @@
         1
       ],
       "sha256": "a016aee04bfc563d165a6b53e27c9ab87df7380a29820be04b944325cec3d5ab"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/vault/v001/component_packages/door_leaf/door_leaf_v001.blend",
+      "bytes": 97058,
+      "family": "art_source/environments/tower_zones/expedition/source/vault/VERSION/component_packages/door_leaf/door_leaf_VERSION.blend",
+      "version": [
+        1
+      ],
+      "sha256": "e471f8b96c9434815299b9bbecefe5cfeddb55b388d4bee629ef6d021eb38534"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/door_leaf_optimized_v001.blend",
+      "bytes": 99559,
+      "family": "art_source/environments/tower_zones/expedition/source/vault/VERSION/export/VERSION/door_leaf_optimized_VERSION.blend",
+      "version": [
+        1
+      ],
+      "sha256": "64671fca0762e3fbe19ec057d35d3170a02143a7cbbe65689a8ac63c91137b57"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/vault/v001/component_packages/armored_crate/armored_crate_v001.blend",
+      "bytes": 100566,
+      "family": "art_source/environments/tower_zones/expedition/source/vault/VERSION/component_packages/armored_crate/armored_crate_VERSION.blend",
+      "version": [
+        1
+      ],
+      "sha256": "e0d599bcb6da4181f0deb070a7ab9e3f67506d9071cc988b0ea3d369fa2114a6"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/armored_crate_optimized_v001.blend",
+      "bytes": 104161,
+      "family": "art_source/environments/tower_zones/expedition/source/vault/VERSION/export/VERSION/armored_crate_optimized_VERSION.blend",
+      "version": [
+        1
+      ],
+      "sha256": "2b925a340b1a214773b9595d4bcbc80d5db70d9f196235091d8b3a43605b67ec"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/vault/v001/component_packages/robot_arm/robot_arm_v001.blend",
+      "bytes": 120220,
+      "family": "art_source/environments/tower_zones/expedition/source/vault/VERSION/component_packages/robot_arm/robot_arm_VERSION.blend",
+      "version": [
+        1
+      ],
+      "sha256": "6846fec4e11df64b647c32020ce1a00dbaf83605bcb0913df70c4490d45d1254"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/robot_arm_optimized_v001.blend",
+      "bytes": 134407,
+      "family": "art_source/environments/tower_zones/expedition/source/vault/VERSION/export/VERSION/robot_arm_optimized_VERSION.blend",
+      "version": [
+        1
+      ],
+      "sha256": "19828294a97d282aecba3c65105de0ce94d22fd722ab213cbbfa0e2e1b5d3590"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/vault/v001/component_packages/data_core/data_core_v001.blend",
+      "bytes": 114578,
+      "family": "art_source/environments/tower_zones/expedition/source/vault/VERSION/component_packages/data_core/data_core_VERSION.blend",
+      "version": [
+        1
+      ],
+      "sha256": "a36e19e650269d92e4bdb99f289c916d5a0f72de7c0be9d155b16a714e0cdde4"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/data_core_optimized_v001.blend",
+      "bytes": 124303,
+      "family": "art_source/environments/tower_zones/expedition/source/vault/VERSION/export/VERSION/data_core_optimized_VERSION.blend",
+      "version": [
+        1
+      ],
+      "sha256": "a79f72c4e4e8bf8cd8c50a39e2de2535da701daafd9cb2d231332f20809bee94"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/vault/v001/component_packages/locker_bank/locker_bank_v001.blend",
+      "bytes": 101824,
+      "family": "art_source/environments/tower_zones/expedition/source/vault/VERSION/component_packages/locker_bank/locker_bank_VERSION.blend",
+      "version": [
+        1
+      ],
+      "sha256": "52f8b4949c220445d594816a5135a2f777397ccc3e3ecf061c61644b9d10403a"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/locker_bank_optimized_v001.blend",
+      "bytes": 105280,
+      "family": "art_source/environments/tower_zones/expedition/source/vault/VERSION/export/VERSION/locker_bank_optimized_VERSION.blend",
+      "version": [
+        1
+      ],
+      "sha256": "4285bf05e2debb8d4c1d2867af492efe6cb25964752057ea386601eec71cd065"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/vault/v001/component_packages/cargo_rack/cargo_rack_v001.blend",
+      "bytes": 103905,
+      "family": "art_source/environments/tower_zones/expedition/source/vault/VERSION/component_packages/cargo_rack/cargo_rack_VERSION.blend",
+      "version": [
+        1
+      ],
+      "sha256": "6f76484188612ea981b5513722ea489fc7d7ae36f416e82c43dd6cee9080566f"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/cargo_rack_optimized_v001.blend",
+      "bytes": 109476,
+      "family": "art_source/environments/tower_zones/expedition/source/vault/VERSION/export/VERSION/cargo_rack_optimized_VERSION.blend",
+      "version": [
+        1
+      ],
+      "sha256": "d2cbc753aa325b3e0ed46a66a63d3373761632ff661c4dbd884711737ca02546"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/vault/v001/component_packages/conduit/conduit_v001.blend",
+      "bytes": 100173,
+      "family": "art_source/environments/tower_zones/expedition/source/vault/VERSION/component_packages/conduit/conduit_VERSION.blend",
+      "version": [
+        1
+      ],
+      "sha256": "b9bac18c1dd386cbde4d03d84a071ba3748bd5a272ded5857ccf9244639d9f94"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/conduit_optimized_v001.blend",
+      "bytes": 106729,
+      "family": "art_source/environments/tower_zones/expedition/source/vault/VERSION/export/VERSION/conduit_optimized_VERSION.blend",
+      "version": [
+        1
+      ],
+      "sha256": "9a542e0fdbf6d20f141296ee492321e96325bd32441c45c903a9d4a1abdf057f"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/vault/v001/component_packages/armored_bin/armored_bin_v001.blend",
+      "bytes": 99283,
+      "family": "art_source/environments/tower_zones/expedition/source/vault/VERSION/component_packages/armored_bin/armored_bin_VERSION.blend",
+      "version": [
+        1
+      ],
+      "sha256": "ab4e2de9364efba400238fedf22dc5254025e3665295f3842a74a27c04264a3a"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/armored_bin_optimized_v001.blend",
+      "bytes": 103227,
+      "family": "art_source/environments/tower_zones/expedition/source/vault/VERSION/export/VERSION/armored_bin_optimized_VERSION.blend",
+      "version": [
+        1
+      ],
+      "sha256": "fbbd1d9cf71f9d8c86b42893062127e8de4f33ee53a52e4927c87bf7f77cbc57"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/boss_door_ritual/boss_door_ritual_source_v024.blend",
+      "bytes": 105712,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/boss_door_ritual/boss_door_ritual_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "ad233e6db5ecfa199ef34eb8400959fc85f82092583258eb978ae1a552a004f0",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_armchair/manor_armchair_source_v024.blend",
+      "bytes": 131763,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_armchair/manor_armchair_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "6be33f8b5adef307633a8ec1a2d9408a9e6eae4afa896bf58a7983659bdc0230",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_bath_entry/manor_bath_entry_source_v024.blend",
+      "bytes": 104325,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_bath_entry/manor_bath_entry_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "02a80e3c719cf54eacff30741386717c28abff5c02a9b9eddc1806d47cc7090f",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_bath_screen/manor_bath_screen_source_v024.blend",
+      "bytes": 97676,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_bath_screen/manor_bath_screen_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "8f096d1b7282065cb0c45796872e18f49a3dfa802e2fe321afa0dc5c5b2bf64a",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_bathtub/manor_bathtub_source_v024.blend",
+      "bytes": 119560,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_bathtub/manor_bathtub_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "3eb9e9831b91bd8194284e90b19d8915c6bd57b0f481ffd2537234e3018e6fbb",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_bed/manor_bed_source_v024.blend",
+      "bytes": 157838,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_bed/manor_bed_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "a6ca2f30074d24d3cec54f52361193658fde1252442ffa5946dbdf01704d13a3",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_bookcase/manor_bookcase_source_v024.blend",
+      "bytes": 132118,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_bookcase/manor_bookcase_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "160331c93f9f4fafbb52b5df7f8a3e36077de943c3faba808ceb487b610d00cd",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_bound_books/manor_bound_books_source_v024.blend",
+      "bytes": 97752,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_bound_books/manor_bound_books_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "a33cc210f739a35025de7d065ff388db25d36b52f3b9cddc8246aae435818626",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_candelabra/manor_candelabra_source_v024.blend",
+      "bytes": 108890,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_candelabra/manor_candelabra_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "b1853bc40f13eac06273d63ced54fef7e296e59852b9bf1767bedfc62cd171db",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_casement/manor_casement_source_v024.blend",
+      "bytes": 99060,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_casement/manor_casement_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "bb54a0c05eac232fd880da97d66588c3996263e59a2603d2fe252465c6d5f956",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_coffee_table/manor_coffee_table_source_v024.blend",
+      "bytes": 104578,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_coffee_table/manor_coffee_table_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "e7c9d1ff9aa81af4ee9f2ea9545e1387cf8dcd1b908c592b874054945dad6e3c",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_curtain_window/manor_curtain_window_source_v024.blend",
+      "bytes": 146363,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_curtain_window/manor_curtain_window_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "524c9aa4fb704599029330f8d2dbbe42183177f91ad1f6934e2deccdd5fc8b5d",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_desk_documents/manor_desk_documents_source_v024.blend",
+      "bytes": 100666,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_desk_documents/manor_desk_documents_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "ff3145b3059a5d8d18083631a63e32ebdc110ba725b14b608a6dc53b47436127",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_door_double/manor_door_double_source_v024.blend",
+      "bytes": 100776,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_door_double/manor_door_double_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "9cb5dc453e0596fc41c34808168ec6aec9255f06250a6f622f632b3bed515e13",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_fireplace/manor_fireplace_source_v024.blend",
+      "bytes": 133993,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_fireplace/manor_fireplace_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "b3368d9c85195ec37ecbd04963eafee52fdd18d60282245fd6fbfc40f5b2af11",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_floor_bath/manor_floor_bath_source_v024.blend",
+      "bytes": 93642,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_floor_bath/manor_floor_bath_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "40da148a61a57de85290ce3ea0d48d367e101146aad2ad3c40eff9ca2ebe1bbc",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_floor_stone/manor_floor_stone_source_v024.blend",
+      "bytes": 93585,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_floor_stone/manor_floor_stone_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "1d3dea7e927286621854781c999427c2a0f15846a3d6f950e953f31f9c2c20d0",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_floor_wood/manor_floor_wood_source_v024.blend",
+      "bytes": 92306,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_floor_wood/manor_floor_wood_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "3e2a7521a2661fb5ec3c5f5ccdbb34f6c227fcb8ab6593703cc64352815b41b8",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_flower_arrangement/manor_flower_arrangement_source_v024.blend",
+      "bytes": 131505,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_flower_arrangement/manor_flower_arrangement_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "c3cb3c112029ae1908c36cf9a8a19702076f53157e00b3bda92f051541ce1ba1",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_nightstand/manor_nightstand_source_v024.blend",
+      "bytes": 110032,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_nightstand/manor_nightstand_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "742a20c33ba8544181729763860ebd107294a80b36a19ea75ed20123071e51bc",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_office_chair/manor_office_chair_source_v024.blend",
+      "bytes": 116690,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_office_chair/manor_office_chair_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "c564c15fce374bb509c53be08f816cc24facbba1817af8ed907a8607af59d925",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_painting/manor_painting_source_v024.blend",
+      "bytes": 113995,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_painting/manor_painting_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "e54e3e82790bef0498a3a7528edb7e61582527511c431f2bc5d0afc3a98480f5",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_pennant/manor_pennant_source_v024.blend",
+      "bytes": 99876,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_pennant/manor_pennant_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "7f63a4d036c790dae1fe3222f0206ab4fcae405bcb24880438547796256e1d12",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_plant_compact/manor_plant_compact_source_v024.blend",
+      "bytes": 115919,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_plant_compact/manor_plant_compact_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "3afad3d0945862a3a2613f1fdbe2ef4e244781e282d07c043e47a58ed0c671f4",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_plant_large/manor_plant_large_source_v024.blend",
+      "bytes": 124260,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_plant_large/manor_plant_large_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "1600f2b3f4347ac1ceb16ac4179885a97c4f52314c686258f877a4872745762c",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_portmanteau/manor_portmanteau_source_v024.blend",
+      "bytes": 102077,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_portmanteau/manor_portmanteau_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "0d2eb07649ced6f5bba77524f3a27e359af5a500bf27332b9e52e86c98d6eb21",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_rug_bedroom/manor_rug_bedroom_source_v024.blend",
+      "bytes": 93675,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_rug_bedroom/manor_rug_bedroom_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "211b49743822bf7fe12d0aee6a8fe2cf95c21066c4a6a9305654d9cfb668d307",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_rug_lounge/manor_rug_lounge_source_v024.blend",
+      "bytes": 93671,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_rug_lounge/manor_rug_lounge_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "cd6d75662fd1717e62a23903b82a3a71b13663862599514fc474bb2eea12059e",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_rug_runner/manor_rug_runner_source_v024.blend",
+      "bytes": 93692,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_rug_runner/manor_rug_runner_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "d56e7f632aecb60a32a781e87af2b2df8fcb4b92d293d63824314ef2b49f6765",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_sofa/manor_sofa_source_v024.blend",
+      "bytes": 149502,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_sofa/manor_sofa_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "300673a68b20e0463a06463b8ebf33d483c4571d5fa8b3ff7973ab58eecb5788",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_table_lamp/manor_table_lamp_source_v024.blend",
+      "bytes": 107103,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_table_lamp/manor_table_lamp_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "04cb706c1d8dd0e7f8d405257d2b2aed5ea5ba0145dd2c263a74b20bc18ef93b",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_tea_long/manor_tea_long_source_v024.blend",
+      "bytes": 109890,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_tea_long/manor_tea_long_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "71c3a54ad807c77482ad1e83d3b4a53d1bdec808ec89a522af2765219bbfd2fa",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_toilet/manor_toilet_source_v024.blend",
+      "bytes": 111111,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_toilet/manor_toilet_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "27bdd7cc4a90ad6143f1e5f6c68ca7dbe5562119e3d9d30764da44195c69d43a",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_vanity/manor_vanity_source_v024.blend",
+      "bytes": 130662,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_vanity/manor_vanity_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "87a04eda083fef409b8c0daccc7928e16be446dc0b74f38e913aed8273f78191",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_wall_corner_l/manor_wall_corner_l_source_v024.blend",
+      "bytes": 128362,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_wall_corner_l/manor_wall_corner_l_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "c147459b2f9214393d8e756faf81a37642f98d716b50bdedd5366ea95fa5bf3e",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_wall_door/manor_wall_door_source_v024.blend",
+      "bytes": 108326,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_wall_door/manor_wall_door_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "c4036971fd76ca33834527d092d0e4f8c014a02920b54020715bcc13b053e546",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_wall_door_boss/manor_wall_door_boss_source_v024.blend",
+      "bytes": 121436,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_wall_door_boss/manor_wall_door_boss_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "2d873e24cb61faecbd0509c6897f973da6eafdd18fb4aa819a82c01486b311b0",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_wall_lamp/manor_wall_lamp_source_v024.blend",
+      "bytes": 106278,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_wall_lamp/manor_wall_lamp_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "a352ede6ad3e7f75ca4a1178f959805511b9e34eb01d139fffaddc1db9bae33d",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_wall_standard/manor_wall_standard_source_v024.blend",
+      "bytes": 112497,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_wall_standard/manor_wall_standard_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "a44717215e25979573c3630fd3e63682e007c9e334782165a2bd519d7a4a05d9",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_wall_window/manor_wall_window_source_v024.blend",
+      "bytes": 118897,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_wall_window/manor_wall_window_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "af2979c23aa3a9380ce25a65194edfd3f3b68ffe5ca30d4c07b615e755793071",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_wardrobe/manor_wardrobe_source_v024.blend",
+      "bytes": 109875,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_wardrobe/manor_wardrobe_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "0425d532997306c7327fb2ff3c367cdf6b1ffaed42ec540ec9e3d199bcc0716b",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_writing_desk/manor_writing_desk_source_v024.blend",
+      "bytes": 119723,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_writing_desk/manor_writing_desk_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "e982c11180bf303530af781e572461c108317c28a6b84ad8fc904ad455932131",
+      "role": "S2_editable_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/远征03_无限公馆_S2_v024.blend",
+      "bytes": 6504456,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/远征03_无限公馆_S2_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "role": "S2_review_room"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_bench/manor_bench_source_v024.blend",
+      "bytes": 5809288,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_bench/manor_bench_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "967b766c50ba5676870ee922efae1c97a6fdb1c4aac7a1bd9e2bc36031e3a7ad",
+      "role": "S3_compatibility_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_console/manor_console_source_v024.blend",
+      "bytes": 5808152,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_console/manor_console_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "ee173b0924d3f8e0649484e1d68711c31e24e6edc5d823c4732523450c9fbfb2",
+      "role": "S3_compatibility_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_entrance_mat/manor_entrance_mat_source_v024.blend",
+      "bytes": 5799835,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_entrance_mat/manor_entrance_mat_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "cbd335885e502cfa3fafc4e723c18886fdb6c5ae3a7af728dae08203c9e7c32c",
+      "role": "S3_compatibility_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_luggage_cart/manor_luggage_cart_source_v024.blend",
+      "bytes": 5816733,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_luggage_cart/manor_luggage_cart_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "eb257527222ba5612fef90bfd874f668858c898ba4fdc7d9c752dc3238915fa9",
+      "role": "S3_compatibility_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_reception_desk/manor_reception_desk_source_v024.blend",
+      "bytes": 5810951,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_reception_desk/manor_reception_desk_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "53479e9dcc90febd4472e832a164b0f39e9f8148e906494d8655fe121bed3d6d",
+      "role": "S3_compatibility_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_side_table/manor_side_table_source_v024.blend",
+      "bytes": 5803091,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/component_packages/manor_side_table/manor_side_table_source_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "f407435f62ed445efa289e7d3c725046302f125136e69da91307297b51f09dbc",
+      "role": "S3_compatibility_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/boss_door_ritual_optimized_v024.blend",
+      "bytes": 104696,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/boss_door_ritual_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "b36293504b00b0cc1452f7fcb83ff9545361a8fddb0ec825fa0382a74c1920de",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_armchair_optimized_v024.blend",
+      "bytes": 135907,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_armchair_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "154f566b4b04b2664a20c08307904a97b2d3f606956e5bae5f6324cbffaac47c",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_bath_entry_optimized_v024.blend",
+      "bytes": 101001,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_bath_entry_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "d110103e794e7c528dfebc3e71c3a7e49b533c54749e1d121fd7cfec97626675",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_bath_screen_optimized_v024.blend",
+      "bytes": 94593,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_bath_screen_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "649037d3935d660b413382632d319357cff6b9b56b6bc092407aad2b5476a81c",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_bathtub_optimized_v024.blend",
+      "bytes": 121473,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_bathtub_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "5f783009c91a0eb145731892edb0e080b44e85f754516f8879e1cde502d3330f",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_bed_optimized_v024.blend",
+      "bytes": 160198,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_bed_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "92d46f0dba20f2f5fc177bb23690b318a92c45a3c6212d0d0edada3a39cd4ad4",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_bench_optimized_v024.blend",
+      "bytes": 5807216,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_bench_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "1c1891dc395ef2ca8db4e907697e7ce10ef5aea8bdb81190544b5741bc931e05",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_bookcase_optimized_v024.blend",
+      "bytes": 113371,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_bookcase_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "aef45cbab42ea8a33d469df0a3c9c8db0c0a4c9bd5f1dc9cf29f9db0595455ba",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_bound_books_optimized_v024.blend",
+      "bytes": 94895,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_bound_books_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "921ce278140753820db5ab236348d1f263c49815bd5a311ea21e345bf4c30183",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_candelabra_optimized_v024.blend",
+      "bytes": 110327,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_candelabra_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "84c2f19918ac28ab6c6ca0116e2085d8dba4fcf33873527f67caf08a635da627",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_casement_optimized_v024.blend",
+      "bytes": 96092,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_casement_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "a05c1f543739aa98325fc0a657a6c47da123c62ba8817528f6be4d991b2c2e0e",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_coffee_table_optimized_v024.blend",
+      "bytes": 104525,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_coffee_table_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "64df8336f76158ce3115bcc3fd2e38163655f2eb5b72a02b51b761c01d464564",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_console_optimized_v024.blend",
+      "bytes": 5803387,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_console_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "e6ee7ee225f2d449b98c8a4055215764a1d82db31af1b4cb88f8a199cf77f3b6",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_curtain_window_optimized_v024.blend",
+      "bytes": 147835,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_curtain_window_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "013df440314c0f360c99f7a9bd96a0822e67fb30bdc166493d1bb64adb3c3bb6",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_desk_documents_optimized_v024.blend",
+      "bytes": 97398,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_desk_documents_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "ee8866642da2678bfa9e3f96705687667f0f40f8a55358f2c0fb176cc867d97c",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_door_double_optimized_v024.blend",
+      "bytes": 98155,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_door_double_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "a474a07590443fac57915cb4cc93b312fcb3910a9aded9624a3a2982dab532ef",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_entrance_mat_optimized_v024.blend",
+      "bytes": 5795838,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_entrance_mat_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "00e19262f67917fe19108a29aca685370d7623cb6b1dd3efa0a6d53c9ea1c8d8",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_fireplace_optimized_v024.blend",
+      "bytes": 133037,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_fireplace_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "6da5783a5742e926a76c0c650d8bc6dbd634662cbe7e9985bcf007635798ddc4",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_floor_bath_optimized_v024.blend",
+      "bytes": 92460,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_floor_bath_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "ed889c3e505fe245f70edd333ca541bc208dd2040b35a470479aa5210fa8a7ad",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_floor_stone_optimized_v024.blend",
+      "bytes": 92400,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_floor_stone_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "40cf68ea92bfca46cb705793ee57e35977efa187522ec2c03f722d02c4e18c9a",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_floor_wood_optimized_v024.blend",
+      "bytes": 92421,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_floor_wood_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "c2afac4c67eb9aefa174011f30c43ebb5757a9eb699e43ea64adef3aaa8fc7cb",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_flower_arrangement_optimized_v024.blend",
+      "bytes": 112231,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_flower_arrangement_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "5b01d0525f9d869b7394c8987ec5d054bd9df2670d9e2ad4a457ba3937208433",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_luggage_cart_optimized_v024.blend",
+      "bytes": 5816251,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_luggage_cart_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "16a55c736868049b912c68ed6827f7bc5960b67f88aa5185029e78bc3d2bfd1e",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_nightstand_optimized_v024.blend",
+      "bytes": 108507,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_nightstand_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "f4fbbdaa6abed6cee2d37cdc50f61431b6fc49e018c3bc925eef3aea7aa401ff",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_office_chair_optimized_v024.blend",
+      "bytes": 117578,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_office_chair_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "244a511f03870168a9386c55ed2bc6707499f5854c517d3d688f5b0400a0db17",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_painting_optimized_v024.blend",
+      "bytes": 114215,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_painting_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "d86de65882816be48c9ca7fe1c9a2d9faacff94593c873a7a3f8ec0a2bfc0e2e",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_pennant_optimized_v024.blend",
+      "bytes": 99305,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_pennant_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "a4f1c972b64ba933a68ff783a7c8b6d21df1bc6e15ca9be11ec697d9ede727b2",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_plant_compact_optimized_v024.blend",
+      "bytes": 114642,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_plant_compact_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "6fafe0cba8dc4acbdefa5a65726c5bc5939a18e9c43ec375cdcc7c4cdc145256",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_plant_large_optimized_v024.blend",
+      "bytes": 123597,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_plant_large_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "f2e6dbed118c147c55c9c557f26345016ef985d5b96c3d649e26301e8d7320ff",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_portmanteau_optimized_v024.blend",
+      "bytes": 101354,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_portmanteau_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "0902e3a67348a8d9ea6d10c474bed510052f90e897111a6d351aa42b3bf6ce3b",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_reception_desk_optimized_v024.blend",
+      "bytes": 5805858,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_reception_desk_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "3dea9b797d22cc7f10c4115841915625d2c9eff1ce1c71e8bbf4ff27557a153e",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_rug_bedroom_optimized_v024.blend",
+      "bytes": 92428,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_rug_bedroom_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "2eee586a869d9b3d581b321b0f6cee5c615ae590c40aefe1f128348cd62db616",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_rug_lounge_optimized_v024.blend",
+      "bytes": 92423,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_rug_lounge_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "6babd13d2748352ffeab370448dac64cbf2b12be9acaffacc78ccff9002e2e81",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_rug_runner_optimized_v024.blend",
+      "bytes": 92461,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_rug_runner_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "c18408a9a23f562eba3679c62f2d8046bcc839b8ba49d6f4c001fe75d442c32c",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_side_table_optimized_v024.blend",
+      "bytes": 5802277,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_side_table_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "ddc2fab2db5c77f6c462301add427c5a00649989490f241179479948c649059b",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_sofa_optimized_v024.blend",
+      "bytes": 153961,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_sofa_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "25602098150b80a939499c3e423868fbe90192f64a5e2cc0ec21502d4ffbc831",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_table_lamp_optimized_v024.blend",
+      "bytes": 104554,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_table_lamp_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "953ffccc5d64f9c9cdb5fb9f4eff6cad2b66c3d7e0963a13497530ee2e3b06bd",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_tea_long_optimized_v024.blend",
+      "bytes": 109791,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_tea_long_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "b1349aea5ee7dfde8a83f166b8fff7a8fa985d6f6a574452b3c75fad9df7a67d",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_toilet_optimized_v024.blend",
+      "bytes": 111460,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_toilet_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "54c3da56187d14f7c1c263cfcc75b4c7846abbcb08670751d7864e81bc652129",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_vanity_optimized_v024.blend",
+      "bytes": 132115,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_vanity_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "4d73a89d29b8be381eaee3f695aa8b8a9cc47154c5e886587e0516b99f4aa8fd",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_wall_corner_l_optimized_v024.blend",
+      "bytes": 125452,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_wall_corner_l_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "2cfdb2dd7555101c95334de7748e7cf04b51ce88771f0ee670122458937cdc47",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_wall_door_boss_optimized_v024.blend",
+      "bytes": 121895,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_wall_door_boss_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "7b262318307ca5e576464d339e33d8dd256ddb566c13212ab7ad64cad03fd276",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_wall_door_optimized_v024.blend",
+      "bytes": 104149,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_wall_door_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "004f8e5b111b6c3c289867901ee1040a5882b794aeb0afe2c8a6dfd79b4d7a8c",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_wall_lamp_optimized_v024.blend",
+      "bytes": 107257,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_wall_lamp_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "d3e7b217f0eec925d9cc10243ccfe85e8eb2093d91ad1d3cb77d50afdedf5958",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_wall_standard_optimized_v024.blend",
+      "bytes": 108818,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_wall_standard_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "6cf2f57cff74a8813cf711476a44d451d75f81703089c35ccf54359cf86c74cb",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_wall_window_optimized_v024.blend",
+      "bytes": 114555,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_wall_window_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "26a4fab4d7a0abbb05f09aefed1553b31921a5e0e321088e6fd7149d9321e04c",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_wardrobe_optimized_v024.blend",
+      "bytes": 108136,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_wardrobe_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "8e176c2d0fe6f126002aeee975021f76c5b76ce2eb6108eea9852cdb8baec6e8",
+      "role": "S3_optimized_component"
+    },
+    {
+      "path": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_writing_desk_optimized_v024.blend",
+      "bytes": 121302,
+      "family": "art_source/environments/tower_zones/expedition/source/expedition_03/VERSION/optimized/manor_writing_desk_optimized_VERSION.blend",
+      "version": [
+        24
+      ],
+      "sha256": "dcdb81fe1962ea3146fd4a3883a23db0f00ce521bff981fedbca52590261f7a2",
+      "role": "S3_optimized_component"
     }
   ],
   "authoring_root": "art_source",

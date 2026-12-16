@@ -44,7 +44,7 @@
 |---|---|---|---|---|
 | `characters` | 角色账本 | 角色 | `CHR` `SKEL` `BONE` | `game-character-model-pipeline` |
 | `enemies` | 敌人账本 | 敌人 | `ENM` | `game-character-model-pipeline` |
-| `scenes` | 场景账本 | 场景 / 场景道具 / 基地资产包 | `ART` `ENV` `BPK` `PRP` | `scene-full-pipeline` |
+| `scenes` | 场景账本 | 场景 / 场景道具 / 基地资产包 | `ART` `ENV` `BPK` `PRP` | `shellstorm2-level-scene` |
 | `props` | 道具账本 | 道具 | `ITM` `PRP` | `game-prop-model-pipeline` |
 | `weapons` | 武器账本 | 武器 | `WPN` | `game-weapon-model-pipeline` |
 | `vfx` | 特效账本 | 特效 | `VFX` `FX` | `vfx-combat-effect-authoring` |
