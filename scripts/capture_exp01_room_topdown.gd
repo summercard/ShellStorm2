@@ -116,6 +116,9 @@ func _advance() -> void:
 
 
 func _strip_ceilings(node: Node) -> void:
+	# A low, sealed equipment bay is part of the visible room, not the overhead roof.
+	if node.get_meta("room08_enclosure_cover", false):
+		return
 	var n := str(node.name).to_lower()
 	if n.contains("ceiling") or n.contains("roof") or n.contains("顶"):
 		if node is Node3D:

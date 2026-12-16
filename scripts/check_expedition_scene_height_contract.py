@@ -44,6 +44,7 @@ FORBIDDEN_EXP03_TOKENS = (
     "ENV-EXPEDITION-COMMON-WALL-COLLAPSE-5M-H12",
 )
 MANOR_PREFABS = {
+    "manor_wall_corner_l": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wall_corner_l/env_manor_wall_corner_l_root_top3d.tscn",
     "manor_wall_standard": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wall_standard/env_manor_wall_standard_root_top3d.tscn",
     "manor_wall_door": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wall_door/env_manor_wall_door_root_top3d.tscn",
     "manor_wall_window": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wall_window/env_manor_wall_window_root_top3d.tscn",
@@ -275,7 +276,7 @@ def check_exp03_templates(errors: list[str]) -> int:
 
 def check_manor_prefabs(root: Path, errors: list[str]) -> int:
     checked = 0
-    vector_y = re.compile(r"Vector3\([^,]+,\s*2\.8(?:,|\))")
+    vector_y = re.compile(r"Vector3\([^,]+,\s*12\.9(?:,|\))")
     for family, relative in MANOR_PREFABS.items():
         path = root / relative
         if not path.is_file():
@@ -283,8 +284,8 @@ def check_manor_prefabs(root: Path, errors: list[str]) -> int:
             continue
         checked += 1
         text = path.read_text(encoding="utf-8", errors="replace")
-        if not vector_y.search(text):
-            fail(errors, f"{path}: no Vector3 height of 2.8m found")
+        if not vector_y.search(text) or "metadata/structural_height_m = 12.9" not in text:
+            fail(errors, f"{path}: no Vector3 height of 12.9m found")
         if "11.9" in text:
             fail(errors, f"{path}: contains forbidden 11.9m height")
     return checked
@@ -341,12 +342,12 @@ def main() -> int:
         fail(errors, "machine contract must require 12 expedition_01 non-Boss formal layouts")
     if legacy_contract.get("asset_family") != "tower_h12":
         fail(errors, "machine contract missing legacy tower_h12 contract")
-    manor_contract = contracts.get("expedition_03_manor_h28", {})
-    if manor_contract.get("asset_family") != "manor_h28":
-        fail(errors, "machine contract missing expedition_03_manor_h28")
+    manor_contract = contracts.get("expedition_03_manor_h129", {})
+    if manor_contract.get("asset_family") != "manor_h129":
+        fail(errors, "machine contract missing expedition_03_manor_h129")
     upper = manor_contract.get("runtime_upper_perimeter", {})
     assert_close(errors, "expedition_03 upper wall starts on manor components", upper.get("bottom_m", -1.0), 2.8)
-    assert_close(errors, "expedition_03 upper wall top", upper.get("top_m", -1.0), 11.9)
+    assert_close(errors, "expedition_03 upper wall top", upper.get("top_m", -1.0), 12.9)
     assert_close(errors, "expedition_03 upper wall inner thickness", upper.get("inner_half_thickness_m", -1.0), 0.15)
     if upper.get("collision_layer") != 1:
         fail(errors, "expedition_03 upper perimeter must own matching world-layer collision")
@@ -359,11 +360,13 @@ def main() -> int:
         else:
             required.extend(["room_view_curtain_enabled = true", "room_view_curtain_wall_thickness_m = 0.3", "room_view_curtain_door_top_m = 2.8"])
         if level == "03":
-            required.extend([f"metadata/room_upper_wall_bottom_m = {upper.get('bottom_m')}", f"metadata/room_upper_wall_top_m = {upper.get('top_m')}"])
+            required.extend(["metadata/manor_floor_finish_m = 0.1", f"metadata/manor_finished_wall_height_m = {upper.get('top_m')}"])
+            if any(line.startswith("metadata/room_upper_wall_") for line in scene_lines):
+                fail(errors, "integrated manor walls must not spawn duplicate upper walls")
         for token in required:
             if token not in scene_lines:
                 fail(errors, f"{path}: missing room-view setting {token}")
-    if high_contract.get("asset_family") == contracts.get("expedition_03_manor_h28", {}).get("asset_family"):
+    if high_contract.get("asset_family") == contracts.get("expedition_03_manor_h129", {}).get("asset_family"):
         fail(errors, "expedition_01 and expedition_03 asset families must differ")
 
     result = {

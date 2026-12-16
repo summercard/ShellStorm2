@@ -1,5 +1,9 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/vault/armored_bin/env_vault_armored_bin_root_top3d.tscn" id="vk_armored_bin"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/vault/conduit/env_vault_conduit_root_top3d.tscn" id="vk_conduit"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/vault/data_core/env_vault_data_core_root_top3d.tscn" id="vk_data_core"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/vault/locker_bank/env_vault_locker_bank_root_top3d.tscn" id="vk_locker_bank"]
 [ext_resource type="PackedScene" path="res://assets/art/props/dungeon_3d/prp_corner_l_5m.tscn" id="1_uhtc8"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/common_components/wall_standard_5m/wall_standard_5m_root_top3d.tscn" id="2_i4nng"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/common_components/floor_tile_flush/floor_tile_flush_c01_root_top3d.tscn" id="3_4xnsq"]
@@ -13,12 +17,15 @@
 size = Vector3(25, 0.26, 25)
 
 [node name="ExpeditionRoomStaticLayout" type="Node3D" unique_id=1365010487]
+metadata/vault_kit_version = "v001"
+metadata/interior_depth_below_walk_m = 0.0
+metadata/vault_furnishing_count = 11
 metadata/room_wall_height_m = 12.0
 metadata/asset_id = "EXPEDITION-GENERIC-SHELL-EXTRACTION"
 metadata/asset_version = "runtime_generated"
 metadata/authored_room_id = "extraction"
 metadata/authored_layout_shell = true
-metadata/layout_instance_total = 38
+metadata/layout_instance_total = 49
 metadata/authored_layout_asset_id = "EXPEDITION-GENERIC-SHELL-EXTRACTION"
 metadata/authored_layout_version = "runtime_generated"
 metadata/authored_layout_room_id = "extraction"
@@ -28,7 +35,7 @@ metadata/authored_layout_door_wall_count = 0
 metadata/authored_layout_floor_tile_count = 25
 metadata/authored_layout_exclusive_count = 0
 metadata/authored_layout_multi_level_count = 0
-metadata/authored_layout_room_type_component_count = 0
+metadata/authored_layout_room_type_component_count = 11
 metadata/authored_layout_promoted_walls = Array[String]([])
 metadata/snapshot_tower_wall_door_offset_west = 0.0
 metadata/schema = "shellstorm2.expedition.room_static_layout.v001"
@@ -1305,3 +1312,69 @@ scale = Vector3(5, 1, 5)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RoomRoof/RoofSection1"]
 position = Vector3(0, 0.13, 0)
 shape = SubResource("BoxShape3D_room_roof_1")
+
+[node name="Vault_01_locker_bank" parent="." instance=ExtResource("vk_locker_bank")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.45, 0, -11.49)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "extraction_Vault_01_locker_bank"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-LOCKER-BANK"
+
+[node name="Vault_02_locker_bank" parent="." instance=ExtResource("vk_locker_bank")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.11, 0, -11.49)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "extraction_Vault_02_locker_bank"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-LOCKER-BANK"
+
+[node name="Vault_05_data_core" parent="." instance=ExtResource("vk_data_core")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.77, 0, -10.64)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "extraction_Vault_05_data_core"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-DATA-CORE"
+
+[node name="Vault_07_armored_bin" parent="." instance=ExtResource("vk_armored_bin")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7, 0, 11.34)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "extraction_Vault_07_armored_bin"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-ARMORED-BIN"
+
+[node name="Vault_08_armored_bin" parent="." instance=ExtResource("vk_armored_bin")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10.19, 0, 11.34)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "extraction_Vault_08_armored_bin"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-ARMORED-BIN"
+
+[node name="Vault_11_conduit" parent="." instance=ExtResource("vk_conduit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 5.13, -11.8)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "extraction_Vault_11_conduit"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-CONDUIT"
+
+[node name="Vault_12_conduit" parent="." instance=ExtResource("vk_conduit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 5.13, -11.8)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "extraction_Vault_12_conduit"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-CONDUIT"
+
+[node name="Vault_13_conduit" parent="." instance=ExtResource("vk_conduit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 5.13, -11.8)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "extraction_Vault_13_conduit"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-CONDUIT"
+
+[node name="Vault_14_conduit" parent="." instance=ExtResource("vk_conduit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 5.13, -11.8)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "extraction_Vault_14_conduit"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-CONDUIT"
+
+[node name="Vault_15_locker_bank" parent="." instance=ExtResource("vk_locker_bank")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -7.09, 0, 11.46)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "extraction_Vault_15_locker_bank"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-LOCKER-BANK"
+
+[node name="Vault_16_locker_bank" parent="." instance=ExtResource("vk_locker_bank")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10.45, 0, 11.46)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "extraction_Vault_16_locker_bank"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-LOCKER-BANK"

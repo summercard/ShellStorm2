@@ -1,26 +1,28 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/common_components/boss_door_ritual/env_boss_door_ritual_visual_top3d.glb" id="1_visual"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/common_components/boss_door_ritual/env_boss_door_ritual_visual_top3d.glb" id="1"]
 
 [node name="boss_door_ritual" type="Node3D"]
+metadata/paired_slide_leaves = true
 metadata/asset_id = "ENV-EXP03-BOSS-DOOR-RITUAL"
-metadata/asset_version = "v020"
+metadata/asset_version = "v024"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "Boss房金框钢门·门扇"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v020/component_packages/boss_door_ritual/boss_door_ritual_source_v020.blend"
+metadata/display_name_zh = "仪式双滑门"
+metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/boss_door_ritual/boss_door_ritual_source_v024.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
+metadata/collision_owner = "RoomDoor3D"
 metadata/collision_policy = "visual_only"
 metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(3, 2.5, 0.2408)
+metadata/bounds_size_m = Vector3(3, 2.5, 0.13)
 metadata/room_owned_geometry = false
 metadata/preserve_authored_palette = true
+metadata/atlas_uv = true
 metadata/component_family = "door"
-metadata/variant_axis = "door_role"
-metadata/variant_value = "boss_room_front"
-metadata/runtime_logic_owner = "RoomDoor3D"
 metadata/grid_unit_m = 0.0
 
-[node name="Visual" parent="." instance=ExtResource("1_visual")]
+[node name="Visual" parent="." instance=ExtResource("1")]
+
+[node name="MeetingStile" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)

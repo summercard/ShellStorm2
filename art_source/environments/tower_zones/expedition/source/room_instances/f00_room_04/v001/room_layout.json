@@ -13,11 +13,11 @@
     45.0,
     40.0
   ],
-  "whitebox_source": "source/art/whitebox/tower_zones/expedition_01/v001/data/floors/floor_00.json",
-  "component_source": "assets/art/environments/tower_zones/expedition/source/common_components/v012/component_catalog.json",
+  "whitebox_source": "art_source/design/whitebox/tower_zones/expedition_01/v001/data/floors/floor_00.json",
+  "component_source": "art_source/environments/tower_zones/expedition/source/common_components/v012/component_catalog.json",
   "component_source_version": "v012",
-  "base_layout": "assets/art/environments/tower_zones/expedition/source/common_components/v012/component_instances.json",
-  "base_layout_sha256": "313bda2ff5a89887ae273b9042c9337c0aac90c10cf83a484a438d1940ccad47",
+  "base_layout": "res://data/layouts/expedition/v012/component_instances.json",
+  "base_layout_sha256": "ed1cdbd3de62f409f9a16c714b57dcb0490e1ebf1a89863a58301099d9d1db70",
   "source_blend": null,
   "coordinate_contract": {
     "source": "blender_z_up_room_centered_layout_space",
@@ -36,194 +36,6 @@
     "rotation_y_deg_semantics_in_source": "rotation_about_blender_Z"
   },
   "instance_overrides": [
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-CONSOLE_00"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-CONSOLE_01"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-CONSOLE_02"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-CRATE_00"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-CRATE_01"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-CRATE_04"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-CUTAWAY_WALL_CONTRACT_0"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-CUTAWAY_WALL_CONTRACT_1"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-HANGING_CABLE_GALLERY_A"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-HANGING_CABLE_GALLERY_B"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-HANGING_CABLE_SOUTH_A"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-HANGING_CABLE_SOUTH_B"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-HANGING_CABLE_TURN"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-HIGH_PIPE_EAST_00"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-HIGH_PIPE_EAST_01"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-HIGH_PIPE_EAST_02"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-HIGH_PIPE_EAST_03"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-HIGH_PIPE_EAST_04"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-HIGH_PIPE_EAST_05"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-HIGH_PIPE_EAST_06"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-HIGH_PIPE_EAST_07"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-HIGH_PIPE_REAR_00"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-HIGH_PIPE_REAR_01"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-HIGH_PIPE_REAR_02"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-HIGH_PIPE_REAR_03"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-HIGH_PIPE_REAR_04"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-HIGH_PIPE_REAR_05"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-HIGH_PIPE_REAR_06"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-HIGH_PIPE_REAR_07"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-HIGH_PIPE_REAR_08"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-PIPE_RISER_00"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-PIPE_RISER_01"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-PIPE_RISER_02"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-PIPE_RISER_03"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-PIPE_RISER_04"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-PIPE_RISER_05"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-PLANTER_00"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-PLANTER_01"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-PLANTER_02"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-SERVER_00"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-SERVER_01"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-SERVER_02"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-SERVER_03"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-SERVER_04"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-SERVER_GALLERY"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-SERVICE_CART_GALLERY"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-SERVICE_CART_SOUTH"
-    },
     {
       "op": "remove",
       "instance_id": "ENV-EXPEDITION-L-CORRIDOR-TILE_R00_C06"
@@ -394,14 +206,6 @@
     },
     {
       "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-WALL_LABEL_GALLERY"
-    },
-    {
-      "op": "remove",
-      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-WALL_LABEL_SOUTH"
-    },
-    {
-      "op": "remove",
       "instance_id": "ENV-EXPEDITION-L-CORRIDOR-WALL_X_00_FRONT"
     },
     {
@@ -411,6 +215,10 @@
     {
       "op": "remove",
       "instance_id": "ENV-EXPEDITION-L-CORRIDOR-WALL_X_05_FRONT"
+    },
+    {
+      "op": "remove",
+      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-WALL_X_05_REAR"
     },
     {
       "op": "remove",
@@ -451,6 +259,14 @@
     {
       "op": "remove",
       "instance_id": "ENV-EXPEDITION-L-CORRIDOR-WALL_X_30_SOUTH"
+    },
+    {
+      "op": "remove",
+      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-WALL_X_35_REAR"
+    },
+    {
+      "op": "remove",
+      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-WALL_X_35_SOUTH"
     },
     {
       "op": "remove",
@@ -511,6 +327,10 @@
     {
       "op": "remove",
       "instance_id": "ENV-EXPEDITION-L-CORRIDOR-WALL_Y_30_45"
+    },
+    {
+      "op": "remove",
+      "instance_id": "ENV-EXPEDITION-L-CORRIDOR-WALL_Y_30_00"
     },
     {
       "op": "remove",
@@ -2533,329 +2353,6 @@
           1.0
         ]
       }
-    },
-    {
-      "op": "add",
-      "instance_id": "ROOM04_U_DECOR_00_ACCESS_CONSOLE_A",
-      "instance": {
-        "instance_id": "ROOM04_U_DECOR_00_ACCESS_CONSOLE_A",
-        "component_id": "ENV-EXPEDITION-L01-CORRIDOR-ACCESS_CONSOLE_A",
-        "position_m": [
-          12.5,
-          -12.0,
-          0.0
-        ],
-        "rotation_y_deg": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "op": "add",
-      "instance_id": "ROOM04_U_DECOR_01_ACCESS_CONSOLE_B",
-      "instance": {
-        "instance_id": "ROOM04_U_DECOR_01_ACCESS_CONSOLE_B",
-        "component_id": "ENV-EXPEDITION-L01-CORRIDOR-ACCESS_CONSOLE_B",
-        "position_m": [
-          18.0,
-          10.0,
-          0.0
-        ],
-        "rotation_y_deg": 90.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "op": "add",
-      "instance_id": "ROOM04_U_DECOR_02_CRATE",
-      "instance": {
-        "instance_id": "ROOM04_U_DECOR_02_CRATE",
-        "component_id": "ENV-EXPEDITION-L01-CORRIDOR-CRATE",
-        "position_m": [
-          10.5,
-          11.5,
-          0.0
-        ],
-        "rotation_y_deg": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "op": "add",
-      "instance_id": "ROOM04_U_DECOR_03_HANGING_CABLE_A",
-      "instance": {
-        "instance_id": "ROOM04_U_DECOR_03_HANGING_CABLE_A",
-        "component_id": "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_A",
-        "position_m": [
-          15.5,
-          -10.0,
-          0.0
-        ],
-        "rotation_y_deg": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "op": "add",
-      "instance_id": "ROOM04_U_DECOR_04_HANGING_CABLE_C",
-      "instance": {
-        "instance_id": "ROOM04_U_DECOR_04_HANGING_CABLE_C",
-        "component_id": "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_C",
-        "position_m": [
-          15.5,
-          10.0,
-          0.0
-        ],
-        "rotation_y_deg": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "op": "add",
-      "instance_id": "ROOM04_U_DECOR_05_HANGING_CABLE_E",
-      "instance": {
-        "instance_id": "ROOM04_U_DECOR_05_HANGING_CABLE_E",
-        "component_id": "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_E",
-        "position_m": [
-          17.5,
-          0.0,
-          0.0
-        ],
-        "rotation_y_deg": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "op": "add",
-      "instance_id": "ROOM04_U_DECOR_06_HIGH_PIPE_A",
-      "instance": {
-        "instance_id": "ROOM04_U_DECOR_06_HIGH_PIPE_A",
-        "component_id": "ENV-EXPEDITION-L01-CORRIDOR-HIGH_PIPE_A",
-        "position_m": [
-          19.5,
-          -10.0,
-          0.0
-        ],
-        "rotation_y_deg": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "op": "add",
-      "instance_id": "ROOM04_U_DECOR_07_HIGH_PIPE_A",
-      "instance": {
-        "instance_id": "ROOM04_U_DECOR_07_HIGH_PIPE_A",
-        "component_id": "ENV-EXPEDITION-L01-CORRIDOR-HIGH_PIPE_A",
-        "position_m": [
-          19.5,
-          10.0,
-          0.0
-        ],
-        "rotation_y_deg": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "op": "add",
-      "instance_id": "ROOM04_U_DECOR_08_HIGH_PIPE_B",
-      "instance": {
-        "instance_id": "ROOM04_U_DECOR_08_HIGH_PIPE_B",
-        "component_id": "ENV-EXPEDITION-L01-CORRIDOR-HIGH_PIPE_B",
-        "position_m": [
-          -2.5,
-          -13.0,
-          0.0
-        ],
-        "rotation_y_deg": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "op": "add",
-      "instance_id": "ROOM04_U_DECOR_09_HIGH_PIPE_C",
-      "instance": {
-        "instance_id": "ROOM04_U_DECOR_09_HIGH_PIPE_C",
-        "component_id": "ENV-EXPEDITION-L01-CORRIDOR-HIGH_PIPE_C",
-        "position_m": [
-          -2.5,
-          13.0,
-          0.0
-        ],
-        "rotation_y_deg": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "op": "add",
-      "instance_id": "ROOM04_U_DECOR_10_PIPE_RISER",
-      "instance": {
-        "instance_id": "ROOM04_U_DECOR_10_PIPE_RISER",
-        "component_id": "ENV-EXPEDITION-L01-CORRIDOR-PIPE_RISER",
-        "position_m": [
-          20.5,
-          0.0,
-          0.0
-        ],
-        "rotation_y_deg": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "op": "add",
-      "instance_id": "ROOM04_U_DECOR_11_PLANTER",
-      "instance": {
-        "instance_id": "ROOM04_U_DECOR_11_PLANTER",
-        "component_id": "ENV-EXPEDITION-L01-CORRIDOR-PLANTER",
-        "position_m": [
-          11.5,
-          -10.0,
-          0.0
-        ],
-        "rotation_y_deg": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "op": "add",
-      "instance_id": "ROOM04_U_DECOR_12_SERVER_GALLERY",
-      "instance": {
-        "instance_id": "ROOM04_U_DECOR_12_SERVER_GALLERY",
-        "component_id": "ENV-EXPEDITION-L01-CORRIDOR-SERVER_GALLERY",
-        "position_m": [
-          -2.5,
-          -13.5,
-          0.0
-        ],
-        "rotation_y_deg": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "op": "add",
-      "instance_id": "ROOM04_U_DECOR_13_SERVER_RACK",
-      "instance": {
-        "instance_id": "ROOM04_U_DECOR_13_SERVER_RACK",
-        "component_id": "ENV-EXPEDITION-L01-CORRIDOR-SERVER_RACK",
-        "position_m": [
-          12.5,
-          10.0,
-          0.0
-        ],
-        "rotation_y_deg": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "op": "add",
-      "instance_id": "ROOM04_U_DECOR_14_SERVICE_CART_A",
-      "instance": {
-        "instance_id": "ROOM04_U_DECOR_14_SERVICE_CART_A",
-        "component_id": "ENV-EXPEDITION-L01-CORRIDOR-SERVICE_CART_A",
-        "position_m": [
-          -14.5,
-          -10.0,
-          0.0
-        ],
-        "rotation_y_deg": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "op": "add",
-      "instance_id": "ROOM04_U_DECOR_15_SERVICE_CART_B",
-      "instance": {
-        "instance_id": "ROOM04_U_DECOR_15_SERVICE_CART_B",
-        "component_id": "ENV-EXPEDITION-L01-CORRIDOR-SERVICE_CART_B",
-        "position_m": [
-          -14.5,
-          10.0,
-          0.0
-        ],
-        "rotation_y_deg": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "op": "add",
-      "instance_id": "ROOM04_U_DECOR_16_WALL_LABEL",
-      "instance": {
-        "instance_id": "ROOM04_U_DECOR_16_WALL_LABEL",
-        "component_id": "ENV-EXPEDITION-L01-CORRIDOR-WALL_LABEL",
-        "position_m": [
-          2.5,
-          13.5,
-          0.0
-        ],
-        "rotation_y_deg": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
     }
   ],
   "instances": [
@@ -4448,293 +3945,22 @@
         1.0,
         1.0
       ]
-    },
-    {
-      "instance_id": "ROOM04_U_DECOR_00_ACCESS_CONSOLE_A",
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-ACCESS_CONSOLE_A",
-      "position_m": [
-        12.5,
-        -12.0,
-        0.0
-      ],
-      "rotation_y_deg": 0.0,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "instance_id": "ROOM04_U_DECOR_01_ACCESS_CONSOLE_B",
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-ACCESS_CONSOLE_B",
-      "position_m": [
-        18.0,
-        10.0,
-        0.0
-      ],
-      "rotation_y_deg": 90.0,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "instance_id": "ROOM04_U_DECOR_02_CRATE",
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-CRATE",
-      "position_m": [
-        10.5,
-        11.5,
-        0.0
-      ],
-      "rotation_y_deg": 0.0,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "instance_id": "ROOM04_U_DECOR_03_HANGING_CABLE_A",
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_A",
-      "position_m": [
-        15.5,
-        -10.0,
-        0.0
-      ],
-      "rotation_y_deg": 0.0,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "instance_id": "ROOM04_U_DECOR_04_HANGING_CABLE_C",
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_C",
-      "position_m": [
-        15.5,
-        10.0,
-        0.0
-      ],
-      "rotation_y_deg": 0.0,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "instance_id": "ROOM04_U_DECOR_05_HANGING_CABLE_E",
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_E",
-      "position_m": [
-        17.5,
-        0.0,
-        0.0
-      ],
-      "rotation_y_deg": 0.0,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "instance_id": "ROOM04_U_DECOR_06_HIGH_PIPE_A",
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-HIGH_PIPE_A",
-      "position_m": [
-        19.5,
-        -10.0,
-        0.0
-      ],
-      "rotation_y_deg": 0.0,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "instance_id": "ROOM04_U_DECOR_07_HIGH_PIPE_A",
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-HIGH_PIPE_A",
-      "position_m": [
-        19.5,
-        10.0,
-        0.0
-      ],
-      "rotation_y_deg": 0.0,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "instance_id": "ROOM04_U_DECOR_08_HIGH_PIPE_B",
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-HIGH_PIPE_B",
-      "position_m": [
-        -2.5,
-        -13.0,
-        0.0
-      ],
-      "rotation_y_deg": 0.0,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "instance_id": "ROOM04_U_DECOR_09_HIGH_PIPE_C",
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-HIGH_PIPE_C",
-      "position_m": [
-        -2.5,
-        13.0,
-        0.0
-      ],
-      "rotation_y_deg": 0.0,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "instance_id": "ROOM04_U_DECOR_10_PIPE_RISER",
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-PIPE_RISER",
-      "position_m": [
-        20.5,
-        0.0,
-        0.0
-      ],
-      "rotation_y_deg": 0.0,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "instance_id": "ROOM04_U_DECOR_11_PLANTER",
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-PLANTER",
-      "position_m": [
-        11.5,
-        -10.0,
-        0.0
-      ],
-      "rotation_y_deg": 0.0,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "instance_id": "ROOM04_U_DECOR_12_SERVER_GALLERY",
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-SERVER_GALLERY",
-      "position_m": [
-        -2.5,
-        -13.5,
-        0.0
-      ],
-      "rotation_y_deg": 0.0,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "instance_id": "ROOM04_U_DECOR_13_SERVER_RACK",
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-SERVER_RACK",
-      "position_m": [
-        12.5,
-        10.0,
-        0.0
-      ],
-      "rotation_y_deg": 0.0,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "instance_id": "ROOM04_U_DECOR_14_SERVICE_CART_A",
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-SERVICE_CART_A",
-      "position_m": [
-        -14.5,
-        -10.0,
-        0.0
-      ],
-      "rotation_y_deg": 0.0,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "instance_id": "ROOM04_U_DECOR_15_SERVICE_CART_B",
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-SERVICE_CART_B",
-      "position_m": [
-        -14.5,
-        10.0,
-        0.0
-      ],
-      "rotation_y_deg": 0.0,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "instance_id": "ROOM04_U_DECOR_16_WALL_LABEL",
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-WALL_LABEL",
-      "position_m": [
-        2.5,
-        13.5,
-        0.0
-      ],
-      "rotation_y_deg": 0.0,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
     }
   ],
   "validation": {
     "room_owned_geometry": false,
     "component_budget_limit": 50,
-    "unique_component_count": 19,
+    "unique_component_count": 3,
     "unique_component_ids": [
-      "ENV-EXPEDITION-L01-CORRIDOR-ACCESS_CONSOLE_A",
-      "ENV-EXPEDITION-L01-CORRIDOR-ACCESS_CONSOLE_B",
-      "ENV-EXPEDITION-L01-CORRIDOR-CRATE",
       "ENV-EXPEDITION-L01-CORRIDOR-FLOOR_TILE_5M_B",
-      "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_A",
-      "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_C",
-      "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_E",
-      "ENV-EXPEDITION-L01-CORRIDOR-HIGH_PIPE_A",
-      "ENV-EXPEDITION-L01-CORRIDOR-HIGH_PIPE_B",
-      "ENV-EXPEDITION-L01-CORRIDOR-HIGH_PIPE_C",
-      "ENV-EXPEDITION-L01-CORRIDOR-PIPE_RISER",
-      "ENV-EXPEDITION-L01-CORRIDOR-PLANTER",
-      "ENV-EXPEDITION-L01-CORRIDOR-SERVER_GALLERY",
-      "ENV-EXPEDITION-L01-CORRIDOR-SERVER_RACK",
-      "ENV-EXPEDITION-L01-CORRIDOR-SERVICE_CART_A",
-      "ENV-EXPEDITION-L01-CORRIDOR-SERVICE_CART_B",
       "ENV-EXPEDITION-L01-CORRIDOR-WALL_5M_A",
-      "ENV-EXPEDITION-L01-CORRIDOR-WALL_5M_C",
-      "ENV-EXPEDITION-L01-CORRIDOR-WALL_LABEL"
+      "ENV-EXPEDITION-L01-CORRIDOR-WALL_5M_C"
     ],
-    "base_instance_count": 121,
-    "resolved_instance_count": 123,
+    "base_instance_count": 76,
+    "resolved_instance_count": 106,
     "floor_tile_count": 60,
     "solid_wall_count": 46,
-    "room_type_component_count": 17,
+    "room_type_component_count": 0,
     "non_unit_scale_count": 0,
     "missing_components": [],
     "footprint_area_m2": 1500.0,

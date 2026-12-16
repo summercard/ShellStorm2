@@ -1,5 +1,6 @@
 extends Node
 
+const FLOW_QA := preload("res://tests/verification/verify_expedition_level01_flow.gd")
 const MAP := preload("res://scenes/ExpeditionLevel00_3D.tscn")
 const GENERATOR := preload("res://src/map/FloorPlanGenerator.gd")
 const FATE_POLICY := preload("res://src/weapons/FateOfferPolicy.gd")
@@ -17,6 +18,22 @@ const CARRY_ITEM := "item_health_potion"
 const CARRY_COUNT := 2
 const SCENE_WAIT_MS := 180000
 const CRT_BONE_COUNTS := {"crt_lasher": 32, "crt_shooter": 32, "crt_orb": 23, "interferer_a": 73, "interferer_b": 73, "interferer_c": 73}
+## 03 工位撤场前的局部变换；刷怪净空沿用全部 13 个实测包围盒，不能对空数组取 any。
+const OFFICE_DESK_POSES := [
+	Transform3D(Vector3(0.018673979, 0, 0.99982584), Vector3(0, 1, 0), Vector3(-0.99982584, 0, 0.018673979), Vector3(-2.6141357, 0, 14.884997)), # work_cluster_a3
+	Transform3D(Vector3(0.0926139, 0, 0.9957021), Vector3(0, 1, 0), Vector3(-0.9957021, 0, 0.0926139), Vector3(-3.372278, 0, 9.035141)), # work_cluster_a2
+	Transform3D(Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1), Vector3(-5.349107, 0, 4.777866)), # work_cluster_a
+	Transform3D(Vector3(-0.9999999, 0, 8.742276e-08), Vector3(0, 1, 0), Vector3(-8.742276e-08, 0, -0.9999999), Vector3(10.420488, 0, 10.85711)), # work_cluster_b2
+	Transform3D(Vector3(-4.3711385e-08, 0, -0.99999994), Vector3(0, 1, 0), Vector3(0.99999994, 0, -4.3711385e-08), Vector3(6.500001, 0, 14.316082)), # work_cluster_b
+	Transform3D(Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1), Vector3(-11.408176, 0, 4.7430735)), # work_cluster_c
+	Transform3D(Vector3(0.16346365, 0, -0.98654944), Vector3(0, 1, 0), Vector3(0.98654944, 0, 0.16346365), Vector3(2.3388982, -1.9073486e-06, -16.484581)), # work_cluster_d4
+	Transform3D(Vector3(0.009615419, 0, 0.9999537), Vector3(0, 1, 0), Vector3(-0.9999537, 0, 0.009615419), Vector3(-8.390005, -1.04904175e-05, -15.768411)), # work_cluster_d7
+	Transform3D(Vector3(0.013839215, 0, -0.99990416), Vector3(0, 1, 0), Vector3(0.99990416, 0, 0.013839215), Vector3(-4.748279, -5.2452087e-06, -13.237009)), # work_cluster_d6
+	Transform3D(Vector3(-0.99188995, 0, 0.12709945), Vector3(0, 1, 0), Vector3(-0.12709945, 0, -0.99188995), Vector3(-11.419662, -1.9073486e-06, -8.342344)), # work_cluster_d5
+	Transform3D(Vector3(0.88252115, 0, -0.47027278), Vector3(0, 1, 0), Vector3(0.47027278, 0, 0.88252115), Vector3(4.9187417, -9.536743e-07, -13.692556)), # work_cluster_d3
+	Transform3D(Vector3(0.6405521, 0, 0.7679147), Vector3(0, 1, 0), Vector3(-0.7679147, 0, 0.6405521), Vector3(8.03011, 0, -10.395342)), # work_cluster_d2
+	Transform3D(Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1), Vector3(11.5504265, 0, -6.836232)), # work_cluster_d
+]
 const STATS := {
 	"crt_lasher": Vector2i(129, 23), "crt_shooter": Vector2i(195, 39), "crt_orb": Vector2i(257, 46),
 	"interferer_a": Vector2i(83, 10), "interferer_b": Vector2i(83, 10), "interferer_c": Vector2i(83, 10),
@@ -28,6 +45,7 @@ const STATS := {
 }
 ## 三个干扰者共用同一池；盒子把这一组声明为 `type_pool`。
 const INTERFERER_POOL := ["interferer_a", "interferer_b", "interferer_c"]
+var _retired := FLOW_QA.RetiredFurnishings.new()
 var failures := 0
 var checks := 0
 
@@ -121,6 +139,7 @@ func _run() -> void:
 		entry._unload_runtime_detail()
 		tower._restore_room_runtime_state(entry.room_id)
 		entry.ensure_detail_built()
+		_verify_retired_furnishings(entry)
 		check(not entry.is_room_light_on(), "saved off overrides the safety room default after rebuild")
 		entry.apply_runtime_detail_state({"room_light_on": true})
 		check(entry.is_room_light_on(), "explicit restore turns the safety room ceiling back on")
@@ -598,7 +617,13 @@ func _verify_plan(seed_value: int) -> void:
 	check(not (source_rows[1].get("spawn_placements", []) as Array).is_empty(), "01 retains ordinary monsters")
 
 
+func _verify_retired_furnishings(room: DungeonRoom3D) -> void:
+	var issues := _retired.room_issues(room)
+	check(issues.is_empty(), "%s hand-placed furniture / collision: %s" % [room.room_id, "; ".join(issues)])
+
+
 func _verify_entry_furnishings(entry: DungeonRoom3D) -> void:
+	_verify_retired_furnishings(entry)
 	var art := entry._authored_static_layout_root()
 	var shared_path := TowerDescent3D.expedition_static_layout_path(BASE, "start")
 	check(art != null and entry.get_meta("static_layout_scene_path", "") == shared_path, "live 00 loads the same entrance layout as 01")
@@ -619,10 +644,13 @@ func _verify_entry_furnishings(entry: DungeonRoom3D) -> void:
 	}
 	var asset_root := "res://assets/art/environments/tower_zones/battle/"
 	for path: String in slots:
-		var instance := art.get_node_or_null(path) as Node3D
+		check(not art.has_node(path), "retired entrance slot must be empty: " + path)
+		# Keep the shared v008 material and blocker tests on the actual prefab, off the expedition tree.
 		var slug := path.get_file().trim_prefix("SafeRoomPackage_")
 		var expected := asset_root + "runtime/entry_safe_room/%s/%s_root_top3d.tscn" % [slug, slug]
-		check(instance != null and instance.scene_file_path == expected and instance.get_meta("asset_id", "") == "ENV-BATTLE-L01-SAFE-ENTRY", "entrance keeps the original prefab and AssetID: " + path)
+		var packed := load(expected) as PackedScene
+		var instance := packed.instantiate() as Node3D if packed != null else null
+		check(instance != null and instance.scene_file_path == expected and instance.get_meta("asset_id", "") == "ENV-BATTLE-L01-SAFE-ENTRY", "shared package keeps the original prefab and AssetID: " + path)
 		if instance == null:
 			continue
 		var size: Vector3 = slots[path]
@@ -632,7 +660,7 @@ func _verify_entry_furnishings(entry: DungeonRoom3D) -> void:
 				blocker = child as StaticBody3D
 				break
 		var shape := blocker.get_node_or_null("CollisionShape3D") as CollisionShape3D if blocker != null else null
-		check(shape != null and shape.shape is BoxShape3D and (shape.shape as BoxShape3D).size.is_equal_approx(size) and shape.position.is_equal_approx(Vector3(0.0, size.y / 2.0, 0.0)) and blocker.collision_layer == 1 and blocker.collision_mask == 0, "entrance retains its original blocker: " + path)
+		check(shape != null and shape.shape is BoxShape3D and (shape.shape as BoxShape3D).size.is_equal_approx(size) and shape.position.is_equal_approx(Vector3(0.0, size.y / 2.0, 0.0)) and blocker.collision_layer == 1 and blocker.collision_mask == 0, "shared package retains its original blocker: " + path)
 		var visual := instance.get_node_or_null("ImportedModel") as Node3D
 		var has_pbr := false
 		if visual != null:
@@ -645,7 +673,8 @@ func _verify_entry_furnishings(entry: DungeonRoom3D) -> void:
 						var texture_root := asset_root + "components/entry_safe_room/textures/"
 						if material.albedo_texture.resource_path.begins_with(texture_root) and material.normal_texture.resource_path.begins_with(texture_root):
 							has_pbr = true
-		check(has_pbr and instance.get_meta("asset_version", "") == "v008", "entrance loads v008 PBR at the shared path: " + path)
+		check(has_pbr and instance.get_meta("asset_version", "") == "v008", "shared package loads v008 PBR at the shared path: " + path)
+		instance.free()
 
 
 func _verify_fixed_layout(tower: TowerDescent3D) -> void:
@@ -757,13 +786,16 @@ func _verify_rooms(tower: TowerDescent3D) -> void:
 		tower.player.set_physics_process(player_was_processing)
 		check(not tower._has_budgeted_preplaced(id), "all authored batches have arrived: %s (current=%s, stream=%d, loading=%s, complete=%s, blocked=%s, pending=%d)" % [id, tower._current_room_id, room.get_stream_state(), tower._expedition_loading_active, tower._completed, tower._room_spawn_blocked.has(id), tower._reserved_spawn_count(id)])
 		_verify_room_lighting(room)
+		_verify_retired_furnishings(room)
 		var workstations: Array[AABB] = []
 		if i == 3:
-			for node in room._authored_static_layout_root().find_children("work_cluster*", "Node3D", true, false):
-				var size: Vector3 = node.get_meta("bounds_size_m", Vector3.ZERO)
-				if size != Vector3.ZERO:
-					workstations.append((node as Node3D).global_transform * AABB(Vector3(-size.x * 0.5, 0.0, -size.z * 0.5), size))
-			check(not workstations.is_empty(), "03 has the real office workstations")
+			var office := room._authored_static_layout_root()
+			check(office != null and office.find_children("work_cluster*", "Node3D", true, false).is_empty(), "03 has no office workstations")
+			if office != null:
+				var size := Vector3(5.8, 1.67, 2.44)
+				for pose: Transform3D in OFFICE_DESK_POSES:
+					workstations.append((office.global_transform * pose) * AABB(Vector3(-size.x * 0.5, 0.0, -size.z * 0.5), size))
+			check(workstations.size() == 13, "03 keeps all pre-retirement spawn exclusion samples")
 		var spawned := (tower._enemy_nodes_by_room.get(id, []) as Array).duplicate()
 		var count_range := _authored_count(room)
 		check(not tower._room_spawn_blocked.has(id) and spawned.size() >= count_range.x and spawned.size() <= count_range.y,
@@ -894,6 +926,7 @@ func _verify_rooms(tower: TowerDescent3D) -> void:
 			var branch_room := record["room"] as DungeonRoom3D
 			branch_room.ensure_detail_built()
 			_verify_room_lighting(branch_room)
+			_verify_retired_furnishings(branch_room)
 	var probe := DungeonRoom3D.new()
 	probe.room_id = "secret_0_0"
 	tower._on_secret_branch_room_entered(probe, true)
@@ -1098,6 +1131,7 @@ func _verify_finale(tower: TowerDescent3D, verify_floor97 := false, abort_after_
 		tower.player.velocity = Vector3.ZERO
 		tower._on_room_entered(extraction_room)
 		_verify_room_lighting(extraction_room)
+		_verify_retired_furnishings(extraction_room)
 		await get_tree().physics_frame
 		if verify_floor97:
 			await _verify_floor97_settlement_retry(tower, beacon, abort_after_victory)

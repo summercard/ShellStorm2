@@ -5,7 +5,7 @@
   "coordinate_frame": "L2_author_x_right_z_down",
   "scope": "main_route_static_room_art_and_declared_encounters",
   "floor_source": "art_source/design/whitebox/tower_zones/expedition_00/v001/data/floors/floor_00.json",
-  "floor_sha256": "8436ee7ddbc8e4de329a1d22bf9170e49920ac86bd23702a7bf57f31460c6175",
+  "floor_sha256": "6bd2c55a93c5d923e4b859beed78a93456c898d82db16dd9a3c9fc16079c3e30",
   "box_sha256": {
     "box_boss_arena": "1ac82089f3198d9ab7c4541cb9b8acbffe9b03e3184f59bbceb7687cbff7b8df",
     "box_bridge_center": "d6ca0ebf57e9a9260d337398c253ee6715fb5a481a1a1e810d637a68f55459e1",
@@ -13,7 +13,7 @@
     "box_room_spread": "7abab17a65d3785029e375e79e78ff0c1c4bb595210a1d758ddf25ce0372b307",
     "box_wall_arc": "92a2c55ebebc2d3969aa0032a6807e86ce1308ed0d333e8e855abccd80cee29b"
   },
-  "capture_manifest_digest": "61257bc917dc0b2b3ceb9f9526ff8bb23f75fc88e178ea62b05cd49fb4ee4b7a",
+  "capture_manifest_digest": "2f638e1865059c8c9f32c225c9f3f3bce0e40fac6a780c0edf3a9592e8786aea",
   "rooms": [
     {
       "key": "entry",
@@ -65,7 +65,7 @@
       },
       "topdown": "entry_topdown.png",
       "image": "entry_spawn.jpg",
-      "image_sha256": "cf7eb4795ce8790c2ac1a5798d1a40c917f8153bb1bceb7a814078c83c904d51"
+      "image_sha256": "40902f597f70466f59abfaeffc11e0ae20a29119575a6c2b2231a593c00f96a7"
     },
     {
       "key": "room_01",
@@ -429,7 +429,7 @@
       },
       "topdown": "room_01_topdown.png",
       "image": "room_01_spawn.jpg",
-      "image_sha256": "24abbfc0cfdd08534bc1e6616f9e048315c5be5999b3addb200284a9a8a6a81c"
+      "image_sha256": "c46e7dab69baf1d2fe48717ae882b34413cc055cfee61b950ec70135f321d9a0"
     },
     {
       "key": "room_02",
@@ -787,7 +787,7 @@
       },
       "topdown": "room_02_topdown.png",
       "image": "room_02_spawn.jpg",
-      "image_sha256": "7c76ef8b7dad424e4775c0fb32c5e29663b7d352a9000c209997e4d9beee1d2c"
+      "image_sha256": "7908b85e6e3e44ae685c0304f683cf4d4d0bfd5c949eeb186110f47d5335727a"
     },
     {
       "key": "room_03",
@@ -969,7 +969,7 @@
       },
       "topdown": "room_03_topdown.png",
       "image": "room_03_spawn.jpg",
-      "image_sha256": "d95d6549ccd1f64ce9233770affb3c15f156528bd6152a0581aca4143e22c1cc"
+      "image_sha256": "735f143f891cfd22c8015b09e7afb6461c75ce0c1658bc19f4b351898c7146e1"
     },
     {
       "key": "room_04",
@@ -1406,7 +1406,7 @@
       },
       "topdown": "room_04_topdown.png",
       "image": "room_04_spawn.jpg",
-      "image_sha256": "7717db5d85c990f07e90982d84d77b6a801aa997fa4ea0138585b7e4f0f48c61"
+      "image_sha256": "cd5d5c5a847f9a8741de09082b84b46ce23f2f304ff2b3061bca8f9036ce2b6a"
     },
     {
       "key": "room_05",
@@ -2041,7 +2041,7 @@
       },
       "topdown": "room_05_topdown.png",
       "image": "room_05_spawn.jpg",
-      "image_sha256": "25fafaf2e47f5c6989681dd083c2f476fe341a52d5487f347e2608f48f4ded21"
+      "image_sha256": "31dc7be3c86dc1a87b348aec6514c782a514311a4ea10baba4ee87f178697430"
     },
     {
       "key": "room_06",
@@ -2363,7 +2363,7 @@
       },
       "topdown": "room_06_topdown.png",
       "image": "room_06_spawn.jpg",
-      "image_sha256": "cf6d364060d67c248595c4eaa26a8bb02f1d4d60d7c90aa77bda6c8dcfa957ba"
+      "image_sha256": "53bbe9bf7729d486ef7dff51f42bd6f89eb4ab6bd309fda7442946cdea7b5a9b"
     },
     {
       "key": "room_07",
@@ -2611,7 +2611,7 @@
       },
       "topdown": "room_07_topdown.png",
       "image": "room_07_spawn.jpg",
-      "image_sha256": "60340ab73e2fdc6b09f81f4130eb6e204679960799e747289a5a044a742d44e4"
+      "image_sha256": "0de7d3117072ab3db0b2f5d207d562cb21f237363576fd0952b9d88d2f669248"
     },
     {
       "key": "room_08",
@@ -2716,7 +2716,7 @@
           "i": 1,
           "box_id": "box_room_spread",
           "c": [
-            10.0,
+            5.0,
             -7.5
           ],
           "s": [
@@ -2853,8 +2853,8 @@
           "i": 5,
           "box_id": "box_corner_ambush",
           "c": [
-            -10.0,
-            7.5
+            0.0,
+            12.5
           ],
           "s": [
             4.0,
@@ -2982,7 +2982,7 @@
       },
       "topdown": "room_08_topdown.png",
       "image": "room_08_spawn.jpg",
-      "image_sha256": "35b53e87e4dcec84219169b44441826ecfec35e670aef830264323569b1dcd09"
+      "image_sha256": "6310aaaef11ca5b1f6882f0557c12a565f943d15cb31aa67017f794799c6799c"
     },
     {
       "key": "room_09",
@@ -3163,7 +3163,7 @@
       },
       "topdown": "room_09_topdown.png",
       "image": "room_09_spawn.jpg",
-      "image_sha256": "fec0e5f1b673ac390607aed9d158cfe3c1a2ddf5eb2efd0e8ae166b42c93845c"
+      "image_sha256": "b2e4cf74cf211096a9c7f1ed27209e79aca060e73ded1027ee3111171de8ca8a"
     },
     {
       "key": "room_10",
@@ -3515,7 +3515,7 @@
       },
       "topdown": "room_10_topdown.png",
       "image": "room_10_spawn.jpg",
-      "image_sha256": "81f4c2ca300c77fe0ba169b943614cc73cc3168c67bdf5b460e450300061457d"
+      "image_sha256": "e81412e967fb1beb5026549ac3fe8ce75817a813e76c91abda0ca5c5589e8111"
     },
     {
       "key": "boss",
@@ -3687,7 +3687,7 @@
       },
       "topdown": "boss_topdown.png",
       "image": "boss_spawn.jpg",
-      "image_sha256": "4ee0bbdd6539324c9aac91988210c23f8f4ad04d2cd05f11e95ecdaac37e0f26"
+      "image_sha256": "8c773d284a9ece86d5cdf7d49ef4621399a5bd19d04943af6ef5c20478d06a1d"
     },
     {
       "key": "extraction",
@@ -3732,7 +3732,7 @@
       },
       "topdown": "extraction_topdown.png",
       "image": "extraction_spawn.jpg",
-      "image_sha256": "e89af86bfc3faa3043228ddbdb880be8e56f1dd4e56306dfa8550066a2698126"
+      "image_sha256": "d3f7b8107bc2a1b72a37460474604c1a30f13dad1f7d967d9eaaba4a6412376d"
     }
   ],
   "level_context": {

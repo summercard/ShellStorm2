@@ -1545,7 +1545,7 @@
         {
           "box": "box_room_spread",
           "center_m": [
-            10.0,
+            5.0,
             -7.5
           ],
           "spawn_overrides": [
@@ -1620,8 +1620,8 @@
         {
           "box": "box_corner_ambush",
           "center_m": [
-            -10.0,
-            7.5
+            0.0,
+            12.5
           ],
           "spawn_overrides": [
             {

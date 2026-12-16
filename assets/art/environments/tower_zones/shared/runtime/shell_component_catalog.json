@@ -17,7 +17,7 @@
     "prefab_asset_id": "prefab 根节点 metadata/asset_id 的期望值，由 qa/probe_shell_component_catalog.gd 逐件比对。",
     "alias_policy": "专属件不设 alias（只属一个房间种类、只有一条来源链）；alias 只用于通用件的批次号兼容。"
   },
-  "component_count": 263,
+  "component_count": 205,
   "components": [
     {
       "component_id": "ENV-SHARED-GENERIC-WALL-STANDARD-5M",
@@ -402,26 +402,6 @@
       "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
     },
     {
-      "component_id": "ENV-EXPEDITION-L01-OFFICE-FILING_RUN",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "filing_run",
-      "category": "档案柜带",
-      "room_type": "OFFICE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-OFFICE-FILING_RUN_WEST",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-OFFICE-FILING_RUN",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/filing_run/filing_run_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        0.765,
-        3.05,
-        39.38
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
       "component_id": "ENV-EXPEDITION-L01-OFFICE-FLOOR_SERVICE",
       "kind": "room_type",
       "aliases": [],
@@ -479,146 +459,6 @@
       ],
       "collision_owner": "none",
       "collision_policy": "visual_only",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-OFFICE-LOCKER_BANK",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "locker_bank",
-      "category": "储物柜组",
-      "room_type": "OFFICE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-OFFICE-LOCKER_BANK_NORTH",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-OFFICE-LOCKER_BANK",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/locker_bank/locker_bank_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        2.1,
-        2.56,
-        0.81
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-OFFICE-PLANTING_PERIMETER",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "planting_perimeter",
-      "category": "周圈绿植",
-      "room_type": "OFFICE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-OFFICE-PLANTING_PERIMETER",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-OFFICE-PLANTING_PERIMETER",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/planting_perimeter/planting_perimeter_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        28.206,
-        1.34,
-        35.598
-      ],
-      "collision_owner": "none",
-      "collision_policy": "visual_only",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-OFFICE-POWER_CABINET_BANK",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "power_cabinet_bank",
-      "category": "配电柜带",
-      "room_type": "OFFICE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-OFFICE-POWER_CABINET_BANK_SOUTH",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-OFFICE-POWER_CABINET_BANK",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/power_cabinet_bank/power_cabinet_bank_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        3.1,
-        3.82,
-        0.91
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-OFFICE-PREP_BENCH",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "prep_bench",
-      "category": "整备台",
-      "room_type": "OFFICE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-OFFICE-PREP_BENCH_EAST",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-OFFICE-PREP_BENCH",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/prep_bench/prep_bench_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        0.9,
-        1.91,
-        3.4
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-OFFICE-PRINTER_STATION",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "printer_station",
-      "category": "打印机与耗材位",
-      "room_type": "OFFICE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-OFFICE-PRINTER_STATION",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-OFFICE-PRINTER_STATION",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/printer_station/printer_station_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        1.66,
-        2.39,
-        0.965
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-OFFICE-SHELVING",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "shelving",
-      "category": "置物架",
-      "room_type": "OFFICE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-OFFICE-SHELVING_SOUTH",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-OFFICE-SHELVING",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/shelving/shelving_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        1.8,
-        2.68,
-        0.6
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-OFFICE-TOTEM_COLUMN",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "totem_column",
-      "category": "图腾立柱",
-      "room_type": "OFFICE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-OFFICE-TOTEM_COLUMN",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-OFFICE-TOTEM_COLUMN",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/totem_column/totem_column_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        0.86,
-        2.98,
-        0.86
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
       "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
     },
     {
@@ -702,66 +542,6 @@
       "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
     },
     {
-      "component_id": "ENV-EXPEDITION-L01-OFFICE-WATER_AND_SUPPLY_CORNER",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "water_and_supply_corner",
-      "category": "饮水与箱货区",
-      "room_type": "OFFICE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-OFFICE-WATER_AND_SUPPLY_CORNER",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-OFFICE-WATER_AND_SUPPLY_CORNER",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/water_and_supply_corner/water_and_supply_corner_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        3.62,
-        1.88,
-        3.36
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-OFFICE-WORK_CLUSTER",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "work_cluster",
-      "category": "工位",
-      "room_type": "OFFICE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-OFFICE-WORK_CLUSTER_A",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-OFFICE-WORK_CLUSTER",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/work_cluster/work_cluster_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        5.8,
-        1.67,
-        2.44
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-BRIDGE-BANK_CRATE",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "bank_crate",
-      "category": "固定维护箱 1.60×1.68×1.55m",
-      "room_type": "BRIDGE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-BRIDGE-BANK_CRATE_-1_0",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-BRIDGE-BANK_CRATE",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/bank_crate/bank_crate_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        1.6,
-        1.555,
-        1.675
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
       "component_id": "ENV-EXPEDITION-L01-BRIDGE-BRIDGE_GIRDER",
       "kind": "room_type",
       "aliases": [],
@@ -822,26 +602,6 @@
       "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
     },
     {
-      "component_id": "ENV-EXPEDITION-L01-BRIDGE-COOLANT",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "coolant",
-      "category": "下层粗管弯头",
-      "room_type": "BRIDGE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-BRIDGE-COOLANT_-1_0",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-BRIDGE-COOLANT",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/coolant/coolant_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        0.94,
-        2.47,
-        5.36
-      ],
-      "collision_owner": "none",
-      "collision_policy": "visual_only",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
       "component_id": "ENV-EXPEDITION-L01-BRIDGE-CROSS_GANTRY",
       "kind": "room_type",
       "aliases": [],
@@ -862,86 +622,6 @@
       "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
     },
     {
-      "component_id": "ENV-EXPEDITION-L01-BRIDGE-DEEP_CABLES",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "deep_cables",
-      "category": "跨层下垂电缆",
-      "room_type": "BRIDGE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-BRIDGE-DEEP_CABLES_-1_0",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-BRIDGE-DEEP_CABLES",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/deep_cables/deep_cables_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        2.298,
-        7.773,
-        4.138
-      ],
-      "collision_owner": "none",
-      "collision_policy": "visual_only",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-BRIDGE-DEEP_TRUNK",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "deep_trunk",
-      "category": "坑底贯穿管束",
-      "room_type": "BRIDGE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-BRIDGE-DEEP_TRUNK_-1",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-BRIDGE-DEEP_TRUNK",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/deep_trunk/deep_trunk_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        1.79,
-        0.7,
-        28.0
-      ],
-      "collision_owner": "none",
-      "collision_policy": "visual_only",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-BRIDGE-END_CRATE",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "end_crate",
-      "category": "固定维护箱 2.15×1.68×1.55m",
-      "room_type": "BRIDGE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-BRIDGE-END_CRATE_-1",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-BRIDGE-END_CRATE",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/end_crate/end_crate_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        2.15,
-        1.555,
-        1.675
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-BRIDGE-END_POWER",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "end_power",
-      "category": "机房设备 2.78×1.53×5.26m",
-      "room_type": "BRIDGE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-BRIDGE-END_POWER_-1",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-BRIDGE-END_POWER",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/end_power/end_power_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        2.78,
-        5.258,
-        1.535
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
       "component_id": "ENV-EXPEDITION-L01-BRIDGE-HALF_PARTITION",
       "kind": "room_type",
       "aliases": [],
@@ -959,26 +639,6 @@
       ],
       "collision_owner": "self",
       "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-BRIDGE-HEADER_CABLES",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "header_cables",
-      "category": "架空垂落电缆束",
-      "room_type": "BRIDGE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-BRIDGE-HEADER_CABLES_-1_0",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-BRIDGE-HEADER_CABLES",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/header_cables/header_cables_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        0.8,
-        4.393,
-        6.553
-      ],
-      "collision_owner": "none",
-      "collision_policy": "visual_only",
       "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
     },
     {
@@ -1042,26 +702,6 @@
       "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
     },
     {
-      "component_id": "ENV-EXPEDITION-L01-BRIDGE-LOWER_CONTROL",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "lower_control",
-      "category": "机房设备 1.33×1.51×2.60m",
-      "room_type": "BRIDGE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-BRIDGE-LOWER_CONTROL_-1_0",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-BRIDGE-LOWER_CONTROL",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/lower_control/lower_control_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        1.33,
-        2.6,
-        1.515
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
       "component_id": "ENV-EXPEDITION-L01-BRIDGE-MID_GALLERY",
       "kind": "room_type",
       "aliases": [],
@@ -1079,66 +719,6 @@
       ],
       "collision_owner": "none",
       "collision_policy": "visual_only",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-BRIDGE-NEAR_CRATE",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "near_crate",
-      "category": "固定维护箱 2.61×1.79×1.55m",
-      "room_type": "BRIDGE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-BRIDGE-NEAR_CRATE_-1",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-BRIDGE-NEAR_CRATE",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/near_crate/near_crate_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        2.612,
-        1.555,
-        1.791
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-BRIDGE-NEAR_SERVER",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "near_server",
-      "category": "机房设备 1.51×2.68×5.05m",
-      "room_type": "BRIDGE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-BRIDGE-NEAR_SERVER_-1",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-BRIDGE-NEAR_SERVER",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/near_server/near_server_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        1.515,
-        5.05,
-        2.68
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-BRIDGE-PARTITION_BOX",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "partition_box",
-      "category": "固定维护箱 1.65×1.68×1.55m",
-      "room_type": "BRIDGE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-BRIDGE-PARTITION_BOX_-1",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-BRIDGE-PARTITION_BOX",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/partition_box/partition_box_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        1.65,
-        1.555,
-        1.675
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
       "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
     },
     {
@@ -1259,146 +839,6 @@
       ],
       "collision_owner": "floor_support",
       "collision_policy": "external_floor_support",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-BRIDGE-TORN_HEADER",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "torn_header",
-      "category": "破损管廊护板",
-      "room_type": "BRIDGE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-BRIDGE-TORN_HEADER_-1_0",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-BRIDGE-TORN_HEADER",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/torn_header/torn_header_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        0.08,
-        4.3,
-        4.4
-      ],
-      "collision_owner": "none",
-      "collision_policy": "visual_only",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-BRIDGE-UNDERBRIDGE_SERVICE_BAY",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "underbridge_service_bay",
-      "category": "桥下竖井设备背板",
-      "room_type": "BRIDGE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-BRIDGE-UNDERBRIDGE_SERVICE_BAY_-1_0",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-BRIDGE-UNDERBRIDGE_SERVICE_BAY",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/underbridge_service_bay/underbridge_service_bay_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        0.993,
-        9.4,
-        6.3
-      ],
-      "collision_owner": "none",
-      "collision_policy": "visual_only",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-BRIDGE-UPPER_BANK_Z5450",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "upper_bank_z5450",
-      "category": "机房设备 1.51×2.63×5.45m",
-      "room_type": "BRIDGE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-BRIDGE-UPPER_BANK_-1_1",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-BRIDGE-UPPER_BANK_Z5450",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/upper_bank_z5450/upper_bank_z5450_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        1.515,
-        5.45,
-        2.63
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-BRIDGE-UPPER_BANK_Z6197",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "upper_bank_z6197",
-      "category": "机房设备 1.53×2.63×6.20m",
-      "room_type": "BRIDGE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-BRIDGE-UPPER_BANK_-1_0",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-BRIDGE-UPPER_BANK_Z6197",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/upper_bank_z6197/upper_bank_z6197_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        1.535,
-        6.197,
-        2.63
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-BRIDGE-UPPER_CONSOLE",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "upper_console",
-      "category": "机房操作站",
-      "room_type": "BRIDGE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-BRIDGE-UPPER_CONSOLE_-1",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-BRIDGE-UPPER_CONSOLE",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/upper_console/upper_console_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        1.155,
-        2.485,
-        1.12
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-BRIDGE-VERTICAL_SERVICE",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "vertical_service",
-      "category": "竖井服务柜列",
-      "room_type": "BRIDGE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-BRIDGE-VERTICAL_SERVICE_-1_-10",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-BRIDGE-VERTICAL_SERVICE",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/vertical_service/vertical_service_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        1.65,
-        6.05,
-        2.2
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-BRIDGE-WALL_SERVICE_HEADER",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "wall_service_header",
-      "category": "架空墙侧管廊",
-      "room_type": "BRIDGE_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-BRIDGE-WALL_SERVICE_HEADER_-1",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-BRIDGE-WALL_SERVICE_HEADER",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/wall_service_header/wall_service_header_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        1.6,
-        0.98,
-        28.0
-      ],
-      "collision_owner": "none",
-      "collision_policy": "visual_only",
       "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
     },
     {
@@ -2202,46 +1642,6 @@
       "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
     },
     {
-      "component_id": "ENV-EXPEDITION-L01-DB-CABLE_COIL",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "cable_coil",
-      "category": "cable_coil",
-      "room_type": "DB_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-DB-CABLE_COIL_WALL",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-DB-CABLE_COIL",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/cable_coil/cable_coil_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        0.68,
-        0.6731,
-        5.72
-      ],
-      "collision_owner": "none",
-      "collision_policy": "visual_only",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-DB-CABLE_REEL",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "cable_reel",
-      "category": "cable_reel",
-      "room_type": "DB_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-DB-RIGHT_FRONT_CABLE_REEL_00",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-DB-CABLE_REEL",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/cable_reel/cable_reel_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        1.04,
-        0.9085,
-        0.84
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
       "component_id": "ENV-EXPEDITION-L01-DB-CEILING_DECK_10M",
       "kind": "room_type",
       "aliases": [],
@@ -2402,26 +1802,6 @@
       "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
     },
     {
-      "component_id": "ENV-EXPEDITION-L01-DB-EQUIPMENT_RACK",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "equipment_rack",
-      "category": "equipment_rack",
-      "room_type": "DB_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-DB-EQUIPMENT_RACK_NE",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-DB-EQUIPMENT_RACK",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/equipment_rack/equipment_rack_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        2.78,
-        3.05,
-        1.067
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
       "component_id": "ENV-EXPEDITION-L01-DB-FLOOR_DETAIL_A",
       "kind": "room_type",
       "aliases": [],
@@ -2522,266 +1902,6 @@
       "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
     },
     {
-      "component_id": "ENV-EXPEDITION-L01-DB-ISLAND_CART",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "island_cart",
-      "category": "island_cart",
-      "room_type": "DB_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-DB-ISLAND_CART_EAST",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-DB-ISLAND_CART",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/island_cart/island_cart_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        0.82,
-        1.0885,
-        1.265
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-DB-RAISED_SERVICE_A",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "raised_service_a",
-      "category": "raised_service_a",
-      "room_type": "DB_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-DB-RAISED_SERVICE_GANTRY",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-DB-RAISED_SERVICE_A",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/raised_service_a/raised_service_a_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        4.06,
-        3.93,
-        0.48
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-DB-RAISED_SERVICE_B",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "raised_service_b",
-      "category": "raised_service_b",
-      "room_type": "DB_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-DB-RAISED_SERVICE_PLATFORM",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-DB-RAISED_SERVICE_B",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/raised_service_b/raised_service_b_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        4.8,
-        1.32,
-        3.55
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-DB-REPAIR_ISLAND",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "repair_island",
-      "category": "repair_island",
-      "room_type": "DB_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-DB-CENTER_DOUBLE_SIDED_REPAIR_ISLAND",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-DB-REPAIR_ISLAND",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/repair_island/repair_island_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        6.8,
-        2.9,
-        3.02
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-DB-SERVER_BUS",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "server_bus",
-      "category": "server_bus",
-      "room_type": "DB_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-DB-REAR_SERVER_BUS",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-DB-SERVER_BUS",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/server_bus/server_bus_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        13.5,
-        4.19,
-        1.6
-      ],
-      "collision_owner": "none",
-      "collision_policy": "visual_only",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-DB-SERVER_RACK_A",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "server_rack_a",
-      "category": "服务器机柜（封闭前板）",
-      "room_type": "DB_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-DB-REAR_SERVER_00",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-DB-SERVER_RACK_A",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/server_rack_a/server_rack_a_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        2.117,
-        3.944,
-        1.6603
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-DB-SERVER_RACK_B",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "server_rack_b",
-      "category": "服务器机柜（标准设备层）",
-      "room_type": "DB_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-DB-REAR_SERVER_01",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-DB-SERVER_RACK_B",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/server_rack_b/server_rack_b_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        2.117,
-        3.944,
-        1.6603
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-DB-SERVER_RACK_C",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "server_rack_c",
-      "category": "服务器机柜（加强设备层）",
-      "room_type": "DB_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-DB-REAR_SERVER_04",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-DB-SERVER_RACK_C",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/server_rack_c/server_rack_c_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        2.117,
-        3.944,
-        1.6603
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-DB-SERVER_RACK_D",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "server_rack_d",
-      "category": "服务器机柜（线缆维护型）",
-      "room_type": "DB_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-DB-REAR_SERVER_05",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-DB-SERVER_RACK_D",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/server_rack_d/server_rack_d_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        2.117,
-        3.944,
-        1.6603
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-DB-SERVICE_CART",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "service_cart",
-      "category": "service_cart",
-      "room_type": "DB_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-DB-REAR_SERVICE_CART_00",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-DB-SERVICE_CART",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/service_cart/service_cart_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        1.28,
-        1.1985,
-        0.935
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-DB-SERVICE_TERMINAL",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "service_terminal",
-      "category": "service_terminal",
-      "room_type": "DB_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-DB-RIGHT_FRONT_SERVICE_TERMINAL",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-DB-SERVICE_TERMINAL",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/service_terminal/service_terminal_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        1.2,
-        1.44,
-        0.675
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-DB-SHELF",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "shelf",
-      "category": "shelf",
-      "room_type": "DB_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-DB-RIGHT_FRONT_SHELF_00",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-DB-SHELF",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/shelf/shelf_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        1.72,
-        2.59,
-        0.76
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-DB-SHELVING",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "shelving",
-      "category": "shelving",
-      "room_type": "DB_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-DB-SHELVING_HEAVY_NORTH",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-DB-SHELVING",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/shelving/shelving_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        4.115,
-        3.2,
-        0.88
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
       "component_id": "ENV-EXPEDITION-L01-DB-WALL_LIGHT_PYLON",
       "kind": "room_type",
       "aliases": [],
@@ -2796,46 +1916,6 @@
         39.6,
         4.66,
         24.6
-      ],
-      "collision_owner": "none",
-      "collision_policy": "visual_only",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-DB-WALL_SCREEN",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "wall_screen",
-      "category": "wall_screen",
-      "room_type": "DB_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-DB-WALL_SCREEN_BANK",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-DB-WALL_SCREEN",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/wall_screen/wall_screen_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        4.06,
-        1.425,
-        6.21
-      ],
-      "collision_owner": "none",
-      "collision_policy": "visual_only",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-DB-WALL_SERVICE",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "wall_service",
-      "category": "wall_service",
-      "room_type": "DB_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-DB-WALL_SERVICE_RUN",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-DB-WALL_SERVICE",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/wall_service/wall_service_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        39.54,
-        6.55,
-        23.47
       ],
       "collision_owner": "none",
       "collision_policy": "visual_only",
@@ -2859,106 +1939,6 @@
       ],
       "collision_owner": "self",
       "collision_policy": "structural_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-DB-WORKBENCH_A",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "workbench_a",
-      "category": "workbench_a",
-      "room_type": "DB_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-DB-WORKBENCH_L_EAST",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-DB-WORKBENCH_A",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/workbench_a/workbench_a_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        14.1,
-        3.565,
-        7.25
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-DB-WORKBENCH_B",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "workbench_b",
-      "category": "workbench_b",
-      "room_type": "DB_ROOM",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L01-DB-WORKBENCH_WEST",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-DB-WORKBENCH_B",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/workbench_b/workbench_b_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        1.41,
-        1.99,
-        4.4
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-ACCESS_CONSOLE_A",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "access_console_a",
-      "category": "access_console_a",
-      "room_type": "L_CORRIDOR",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L-CORRIDOR-CONSOLE_00",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-CORRIDOR-ACCESS_CONSOLE_A",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/access_console_a/access_console_a_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        0.7,
-        1.99,
-        0.768
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-ACCESS_CONSOLE_B",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "access_console_b",
-      "category": "access_console_b",
-      "room_type": "L_CORRIDOR",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L-CORRIDOR-CONSOLE_02",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-CORRIDOR-ACCESS_CONSOLE_B",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/access_console_b/access_console_b_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        1.0725,
-        2.265,
-        1.1
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-CRATE",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "crate",
-      "category": "crate",
-      "room_type": "L_CORRIDOR",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L-CORRIDOR-CRATE_00",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-CORRIDOR-CRATE",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/crate/crate_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        1.21,
-        1.02,
-        0.9275
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
       "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
     },
     {
@@ -3062,286 +2042,6 @@
       "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
     },
     {
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_A",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "hanging_cable_a",
-      "category": "hanging_cable_a",
-      "room_type": "L_CORRIDOR",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L-CORRIDOR-HANGING_CABLE_GALLERY_A",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_A",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/hanging_cable_a/hanging_cable_a_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        0.7848,
-        3.75,
-        0.8146
-      ],
-      "collision_owner": "none",
-      "collision_policy": "visual_only",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_B",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "hanging_cable_b",
-      "category": "hanging_cable_b",
-      "room_type": "L_CORRIDOR",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L-CORRIDOR-HANGING_CABLE_GALLERY_B",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_B",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/hanging_cable_b/hanging_cable_b_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        0.7844,
-        3.15,
-        0.7348
-      ],
-      "collision_owner": "none",
-      "collision_policy": "visual_only",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_C",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "hanging_cable_c",
-      "category": "hanging_cable_c",
-      "room_type": "L_CORRIDOR",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L-CORRIDOR-HANGING_CABLE_SOUTH_A",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_C",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/hanging_cable_c/hanging_cable_c_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        0.764,
-        4.18,
-        0.73
-      ],
-      "collision_owner": "none",
-      "collision_policy": "visual_only",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_D",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "hanging_cable_d",
-      "category": "hanging_cable_d",
-      "room_type": "L_CORRIDOR",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L-CORRIDOR-HANGING_CABLE_SOUTH_B",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_D",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/hanging_cable_d/hanging_cable_d_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        0.7946,
-        3.33,
-        0.93
-      ],
-      "collision_owner": "none",
-      "collision_policy": "visual_only",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_E",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "hanging_cable_e",
-      "category": "hanging_cable_e",
-      "room_type": "L_CORRIDOR",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L-CORRIDOR-HANGING_CABLE_TURN",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-CORRIDOR-HANGING_CABLE_E",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/hanging_cable_e/hanging_cable_e_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        1.1,
-        2.3987,
-        1.58
-      ],
-      "collision_owner": "none",
-      "collision_policy": "visual_only",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-HIGH_PIPE_A",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "high_pipe_a",
-      "category": "high_pipe_a",
-      "room_type": "L_CORRIDOR",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L-CORRIDOR-HIGH_PIPE_EAST_00",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-CORRIDOR-HIGH_PIPE_A",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/high_pipe_a/high_pipe_a_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        0.415,
-        0.9,
-        4.76
-      ],
-      "collision_owner": "none",
-      "collision_policy": "visual_only",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-HIGH_PIPE_B",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "high_pipe_b",
-      "category": "high_pipe_b",
-      "room_type": "L_CORRIDOR",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L-CORRIDOR-HIGH_PIPE_REAR_00",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-CORRIDOR-HIGH_PIPE_B",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/high_pipe_b/high_pipe_b_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        4.76,
-        0.9,
-        0.415
-      ],
-      "collision_owner": "none",
-      "collision_policy": "visual_only",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-HIGH_PIPE_C",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "high_pipe_c",
-      "category": "high_pipe_c",
-      "room_type": "L_CORRIDOR",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L-CORRIDOR-HIGH_PIPE_REAR_01",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-CORRIDOR-HIGH_PIPE_C",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/high_pipe_c/high_pipe_c_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        4.76,
-        0.9,
-        0.44
-      ],
-      "collision_owner": "none",
-      "collision_policy": "visual_only",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-PIPE_RISER",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "pipe_riser",
-      "category": "pipe_riser",
-      "room_type": "L_CORRIDOR",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L-CORRIDOR-PIPE_RISER_00",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-CORRIDOR-PIPE_RISER",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/pipe_riser/pipe_riser_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        0.435,
-        3.65,
-        0.16
-      ],
-      "collision_owner": "none",
-      "collision_policy": "visual_only",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-PLANTER",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "planter",
-      "category": "planter",
-      "room_type": "L_CORRIDOR",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L-CORRIDOR-PLANTER_00",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-CORRIDOR-PLANTER",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/planter/planter_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        1.0322,
-        1.6685,
-        1.0587
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-SERVER_GALLERY",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "server_gallery",
-      "category": "server_gallery",
-      "room_type": "L_CORRIDOR",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L-CORRIDOR-SERVER_GALLERY",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-CORRIDOR-SERVER_GALLERY",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/server_gallery/server_gallery_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        9.82,
-        2.675,
-        0.4
-      ],
-      "collision_owner": "none",
-      "collision_policy": "visual_only",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-SERVER_RACK",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "server_rack",
-      "category": "server_rack",
-      "room_type": "L_CORRIDOR",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L-CORRIDOR-SERVER_00",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-CORRIDOR-SERVER_RACK",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/server_rack/server_rack_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        1.035,
-        3.185,
-        0.985
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-SERVICE_CART_A",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "service_cart_a",
-      "category": "service_cart_a",
-      "room_type": "L_CORRIDOR",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L-CORRIDOR-SERVICE_CART_GALLERY",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-CORRIDOR-SERVICE_CART_A",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/service_cart_a/service_cart_a_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        1.57,
-        1.69,
-        1.1825
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-SERVICE_CART_B",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "service_cart_b",
-      "category": "service_cart_b",
-      "room_type": "L_CORRIDOR",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L-CORRIDOR-SERVICE_CART_SOUTH",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-CORRIDOR-SERVICE_CART_B",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/service_cart_b/service_cart_b_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        1.1825,
-        1.69,
-        1.57
-      ],
-      "collision_owner": "self",
-      "collision_policy": "safe_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
       "component_id": "ENV-EXPEDITION-L01-CORRIDOR-WALL_5M_A",
       "kind": "room_type",
       "aliases": [],
@@ -3419,26 +2119,6 @@
       ],
       "collision_owner": "self",
       "collision_policy": "structural_box_proxy",
-      "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
-    },
-    {
-      "component_id": "ENV-EXPEDITION-L01-CORRIDOR-WALL_LABEL",
-      "kind": "room_type",
-      "aliases": [],
-      "slug": "wall_label",
-      "category": "wall_label",
-      "room_type": "L_CORRIDOR",
-      "slot_role": "room_type_component",
-      "source_package_id": "ENV-EXPEDITION-L-CORRIDOR-WALL_LABEL_GALLERY",
-      "prefab_asset_id": "ENV-EXPEDITION-L01-CORRIDOR-WALL_LABEL",
-      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/wall_label/wall_label_root_top3d.tscn",
-      "bounds_size_m_godot": [
-        0.63,
-        0.51,
-        0.0675
-      ],
-      "collision_owner": "none",
-      "collision_policy": "visual_only",
       "note": "房型组件默认布局重放；坐标由 component_instances.json 唯一提供。"
     },
     {
@@ -5322,6 +4002,142 @@
       "kind": "generic",
       "source_catalog": "art_source/environments/tower_zones/expedition/source/common_components/v017/component_catalog.json",
       "note": "远征03复古公馆组件；墙高2.8m；独立导入验收，未装配正式房间。"
+    },
+    {
+      "component_id": "ENV-EXPEDITION-VAULT-DOOR-LEAF",
+      "aliases": [],
+      "slug": "vault_door_leaf",
+      "category": "门扇",
+      "slot_role": "door_leaf",
+      "source_package_id": "ENV-EXPEDITION-VAULT-DOOR-LEAF",
+      "prefab_asset_id": "ENV-EXPEDITION-VAULT-DOOR-LEAF",
+      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/vault/door_leaf/env_vault_door_leaf_root_top3d.tscn",
+      "bounds_size_m_godot": [
+        2.2,
+        2.492,
+        0.18
+      ],
+      "collision_owner": "RoomDoor3D",
+      "note": "00/01 非 Boss 共用；external_door_leaf"
+    },
+    {
+      "component_id": "ENV-EXPEDITION-VAULT-ARMORED-CRATE",
+      "aliases": [],
+      "slug": "vault_armored_crate",
+      "category": "装甲箱子",
+      "slot_role": "room_type_component",
+      "source_package_id": "ENV-EXPEDITION-VAULT-ARMORED-CRATE",
+      "prefab_asset_id": "ENV-EXPEDITION-VAULT-ARMORED-CRATE",
+      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/vault/armored_crate/env_vault_armored_crate_root_top3d.tscn",
+      "bounds_size_m_godot": [
+        2.1,
+        1.28,
+        1.62
+      ],
+      "collision_owner": "self",
+      "note": "00/01 非 Boss 共用；safe_box_proxy"
+    },
+    {
+      "component_id": "ENV-EXPEDITION-VAULT-ROBOT-ARM",
+      "aliases": [],
+      "slug": "vault_robot_arm",
+      "category": "机械臂",
+      "slot_role": "room_type_component",
+      "source_package_id": "ENV-EXPEDITION-VAULT-ROBOT-ARM",
+      "prefab_asset_id": "ENV-EXPEDITION-VAULT-ROBOT-ARM",
+      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/vault/robot_arm/env_vault_robot_arm_root_top3d.tscn",
+      "bounds_size_m_godot": [
+        4.75,
+        4.65,
+        2.55
+      ],
+      "collision_owner": "self",
+      "note": "00/01 非 Boss 共用；segmented_box_proxy"
+    },
+    {
+      "component_id": "ENV-EXPEDITION-VAULT-DATA-CORE",
+      "aliases": [],
+      "slug": "vault_data_core",
+      "category": "数据库",
+      "slot_role": "room_type_component",
+      "source_package_id": "ENV-EXPEDITION-VAULT-DATA-CORE",
+      "prefab_asset_id": "ENV-EXPEDITION-VAULT-DATA-CORE",
+      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/vault/data_core/env_vault_data_core_root_top3d.tscn",
+      "bounds_size_m_godot": [
+        4.4,
+        3.96,
+        2.9
+      ],
+      "collision_owner": "self",
+      "note": "00/01 非 Boss 共用；segmented_box_proxy"
+    },
+    {
+      "component_id": "ENV-EXPEDITION-VAULT-LOCKER-BANK",
+      "aliases": [],
+      "slug": "vault_locker_bank",
+      "category": "储物柜",
+      "slot_role": "room_type_component",
+      "source_package_id": "ENV-EXPEDITION-VAULT-LOCKER-BANK",
+      "prefab_asset_id": "ENV-EXPEDITION-VAULT-LOCKER-BANK",
+      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/vault/locker_bank/env_vault_locker_bank_root_top3d.tscn",
+      "bounds_size_m_godot": [
+        3.3,
+        3.1,
+        1.25
+      ],
+      "collision_owner": "self",
+      "note": "00/01 非 Boss 共用；safe_box_proxy"
+    },
+    {
+      "component_id": "ENV-EXPEDITION-VAULT-CARGO-RACK",
+      "aliases": [],
+      "slug": "vault_cargo_rack",
+      "category": "货物架子",
+      "slot_role": "room_type_component",
+      "source_package_id": "ENV-EXPEDITION-VAULT-CARGO-RACK",
+      "prefab_asset_id": "ENV-EXPEDITION-VAULT-CARGO-RACK",
+      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/vault/cargo_rack/env_vault_cargo_rack_root_top3d.tscn",
+      "bounds_size_m_godot": [
+        3.4,
+        3.15,
+        1.45
+      ],
+      "collision_owner": "self",
+      "note": "00/01 非 Boss 共用；safe_box_proxy"
+    },
+    {
+      "component_id": "ENV-EXPEDITION-VAULT-CONDUIT",
+      "aliases": [],
+      "slug": "vault_conduit",
+      "category": "粗电缆管道",
+      "slot_role": "room_type_component",
+      "source_package_id": "ENV-EXPEDITION-VAULT-CONDUIT",
+      "prefab_asset_id": "ENV-EXPEDITION-VAULT-CONDUIT",
+      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/vault/conduit/env_vault_conduit_root_top3d.tscn",
+      "bounds_size_m_godot": [
+        5.0,
+        1.12,
+        1.1
+      ],
+      "collision_owner": "self",
+      "note": "00/01 非 Boss 共用；segmented_box_proxy"
+    },
+    {
+      "component_id": "ENV-EXPEDITION-VAULT-ARMORED-BIN",
+      "aliases": [],
+      "slug": "vault_armored_bin",
+      "category": "装甲储物箱",
+      "slot_role": "room_type_component",
+      "source_package_id": "ENV-EXPEDITION-VAULT-ARMORED-BIN",
+      "prefab_asset_id": "ENV-EXPEDITION-VAULT-ARMORED-BIN",
+      "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/vault/armored_bin/env_vault_armored_bin_root_top3d.tscn",
+      "bounds_size_m_godot": [
+        3.15,
+        1.85,
+        1.52
+      ],
+      "collision_owner": "self",
+      "note": "00/01 非 Boss 共用；segmented_box_proxy"
     }
   ],
   "room_type_sources": [

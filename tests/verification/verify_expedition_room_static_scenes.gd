@@ -405,6 +405,7 @@ func _check_room07_plan_difference(room: DungeonRoom3D, root: Node3D) -> void:
 	var differences: Array[String] = []
 	# 2026-12-03：业主手摆的宝箱点位是**合法新增件**，不算结构差项；
 	# 但要单独计数并断言 3 个 —— 否则「点位被删光」会静默通过。
+	var vault := {}
 	var chest_spots := 0
 	var roles: Dictionary = {}
 	for value in room.authored_layout_instances:
@@ -439,7 +440,15 @@ func _check_room07_plan_difference(room: DungeonRoom3D, root: Node3D) -> void:
 			if piece is ChestSpot3D:
 				chest_spots += 1
 				continue
+			# 已批准的 07 陈设只由正式场景持有。核对确切组合和独立包装，不能吞掉未知差项。
+			var cid := str(piece.get_meta("authored_component_id", ""))
+			if cid.begins_with("ENV-EXPEDITION-VAULT-") and paths.get(cid, "") == piece.scene_file_path and piece.has_node("CollisionBody"):
+				var key := cid.trim_prefix("ENV-EXPEDITION-VAULT-")
+				vault[key] = int(vault.get(key, 0)) + 1
+				continue
 			differences.append("extra name=%s path=%s room_position=%s" % [instance_name, piece.scene_file_path, str(root.transform * piece.position)])
+	_check(vault == {"LOCKER-BANK": 3, "DATA-CORE": 1, "ARMORED-BIN": 1,
+		"CONDUIT": 5}, "room_07 保留 5 个落地件与 5 段管道，中央不得恢复独立障碍")
 	_check(chest_spots == 3, "room_07 手摆宝箱点位应为 3 个，实得 %d" % chest_spots)
 	print("ROOM07_PLAN_DIFF plan=%d roles=%s prefab=%d direct=%d metadata=%d differences=%d" % [room.authored_layout_instances.size(), str(roles), live.size(), root.get_child_count(), int(_metadata_value(root, "layout_instance_total", -1)), differences.size()])
 	for difference in differences:

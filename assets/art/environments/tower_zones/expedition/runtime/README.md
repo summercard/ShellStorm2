@@ -1,7 +1,10 @@
 # Expedition runtime
 
-`远征关卡01` 目前**不产出整区 PackedScene**：房间壳体由
-`src/world3d/DungeonRoom3D.gd` 的 `_build_authored_layout_shell()` 按摆位清单逐实例装配。
+远征 00、01 共用 `room_instances/expedition_01/f00_<room_id>_static_layout.tscn`。`DungeonRoom3D` 优先加载正式场景，再对齐房间并接入运行时门和交互；不把 00 复制成另一套房间。
+`art_source/environments/tower_zones/expedition/source/` 下的房型与具体布局 JSON 及 `data/layouts/expedition/` 运行投影用于初始化与追溯，不得用整屋重生成覆盖手调摆放。
+
+2026-12-14 起，两关非 Boss 房移除家具、非建筑陈设和附属碰撞，4 个隐藏模板复用清场后的壳体。地墙、顶盖、桥体、灯光、门和真实交互保留。安全屋套件仅借用 `floor_base`，主塔仍使用 15 包。Boss 深井不变。共享组件目录 `tower_zones/shared/runtime/shell_component_catalog.json` 共 197 条；房型 `room_type_components/runtime_manifest.json` 与导出清单各 94 条。
+
 `远征关卡01` 是稳定编号；将来若要新增整区运行资产，沿用 `zone_expedition_vNNN.tscn`
 这类稳定文件名，不把可变设定名写进路径。
 
@@ -32,7 +35,7 @@
 
 ## `room_instances/` —— 逐具体房间的运行时装配清单
 
-按 `04-battle-room-runtime-assembler` 的「房间输出」要求，**每个具体房间**一份：
+02、03、04、05、06、09、10 的非空清单记录当前引用。01、08 原清单为 `null`，07 无该清单，均以正式静态场景为准。下列为历史归档结构，`acceptance/` 中原日志只代表当时的装配：
 
 ```text
 room_instances/<room_id>/
@@ -40,10 +43,12 @@ room_instances/<room_id>/
 └─ acceptance/
    ├─ replay_verification_log.txt # 房型重放验收日志
    ├─ runtime_material_probe.txt  # 运行时逐表面材质探针日志
-   └─ runtime_doors.txt           # 运行时门位探针日志（权威门位）
+   └─ runtime_doors.txt           # 运行时门位探针日志（当时种子）
 ```
 
-已登记四房（2026-09-27 导入拼装）：
+当前初始化：办公室 v009 默认 93，03 继承默认；桥房 v010 默认 174；连廊 v012 默认 76，04 用独立 106 实例；数据库 v014 默认 58，规划加角墙和实墙共 80。初始化数量不是当前静态摆放数。
+
+### 历史导入样例（2026-09-27，非现行装配）
 
 | room_id | 房型 | 组件库 | 装配分支 | 实例数 | 主层地砖 | 门扇节点 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -52,13 +57,13 @@ room_instances/<room_id>/
 | `f00_room_09` | `office_60x70` | `v009` | `room_type_layout_replay` | 106 | 48（通用 C01/C02） | 2 |
 | `f00_boss` | `boss_50x40` | `v011` | `room_type_layout_replay` | 210 | 80（通用 C01/C02） | 2 |
 
-> 组件库版本为 2026-09-27 同轮升版后的**当前源**：`office_room` `v006 → v009`、`bridge_room` `v007 → v010`、
+> 组件库版本为 2026-09-27 同轮升版后的当时源版本：`office_room` `v006 → v009`、`bridge_room` `v007 → v010`、
 > `boss_room` `v008 → v011`（旧目录保留为提亮前历史源，见设计页 §3.1.1）。运行时路径**不带版本号**，
 > 版本只写在 `source/`、`asset_manifest.json`、PackedScene `metadata/asset_version`、本目录清单与场景账本。
 
-清单里 `assembly_route` 取三分支之一：`room_type_layout_replay`（分支 A0，直接重放房型
+当时的 `assembly_route` 按以下三分支记录初始化：`room_type_layout_replay`（分支 A0，直接重放房型
 `component_instances.json`）、`blender_layout_replay`（分支 A，具体房间有差异布局）、
-`whitebox_direct_assembly`（分支 B，白盒直装）。本关四房**全部走 A0** —— 具体房间白模与
+`whitebox_direct_assembly`（分支 B，白盒直装）。表中四房当时全部走 A0 —— 具体房间白模与
 房型默认尺寸、门槽与必需设施一致，无 `instance_overrides`。
 
 清单记录：房间编号/种类/白模源/组件源、逐组件稳定 PackedScene 引用与碰撞责任、
@@ -68,8 +73,8 @@ room_instances/<room_id>/
 （设计页 §4.4），静态兜底样例推导的相邻面只作对照（`door_apertures_static_reference`）。
 门位方向口径沿用跨语言红线：`+y` → 南、`−y` → 北。
 
-⚠ 本目录**只放清单与验收证据**，不放过程源、白盒源或整屋 GLB。过程源仍在
-`source/room_instances/<room_id>/v###/`。
+⚠ 当前 `room_instances/` 包含正式静态场景、旧编辑器布局、清单与验收证据，不放过程源、白盒源或整屋 GLB。具体房间制作源路径为
+`art_source/environments/tower_zones/expedition/source/room_instances/<room_id>/v###/`。
 
 ## 顶盖遮光件（TOP COVER）—— 封顶必须带碰撞
 

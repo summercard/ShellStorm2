@@ -5,15 +5,6 @@
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/common_components/wall_door_5m/wall_door_5m_root_top3d.tscn" id="3_gb6f5"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/wall_t1110_5m/wall_t1110_5m_root_top3d.tscn" id="4_5yt7f"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/wall_t970_5m/wall_t970_5m_root_top3d.tscn" id="5_odlwr"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/locker_bank/locker_bank_root_top3d.tscn" id="6_74fsd"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/planting_perimeter/planting_perimeter_root_top3d.tscn" id="7_if2ks"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/power_cabinet_bank/power_cabinet_bank_root_top3d.tscn" id="8_dvg3r"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/prep_bench/prep_bench_root_top3d.tscn" id="9_wxb33"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/printer_station/printer_station_root_top3d.tscn" id="10_k4cne"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/shelving/shelving_root_top3d.tscn" id="11_kjigu"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/totem_column/totem_column_root_top3d.tscn" id="12_p5bs5"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/water_and_supply_corner/water_and_supply_corner_root_top3d.tscn" id="13_35a3r"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/work_cluster/work_cluster_root_top3d.tscn" id="14_pq4nd"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/floor_zone_mark/floor_zone_mark_root_top3d.tscn" id="15_8vnvu"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/common_components/floor_tile_5m/floor_tile_r01_c02_root_top3d.tscn" id="16_8mijh"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/common_components/floor_tile_5m/floor_tile_r01_c01_root_top3d.tscn" id="17_fvajq"]
@@ -40,7 +31,7 @@ metadata/authored_layout_door_wall_count = 1
 metadata/authored_layout_floor_tile_count = 48
 metadata/authored_layout_exclusive_count = 0
 metadata/authored_layout_multi_level_count = 0
-metadata/authored_layout_room_type_component_count = 29
+metadata/authored_layout_room_type_component_count = 13
 metadata/authored_layout_promoted_walls = Array[String](["wall_east_0@west"])
 metadata/snapshot_tower_wall_door_offset_east = 2.5
 metadata/snapshot_tower_wall_door_offset_west = 2.5
@@ -287,66 +278,6 @@ metadata/grid_unit_m = 5.0
 metadata/authored_component_id = "ENV-EXPEDITION-L01-OFFICE-WALL_T615_5M"
 metadata/authored_source_component_id = "ENV-EXPEDITION-L01-OFFICE-WALL_T615_5M"
 metadata/shadow_policy = "cast_and_receive"
-
-[node name="locker_bank_north" parent="." unique_id=536469190 instance=ExtResource("6_74fsd")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -12.499998, 0, 19.095001)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-OFFICE-LOCKER_BANK"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="planting_perimeter" parent="." unique_id=1942097409 instance=ExtResource("7_if2ks")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.75009984, 0, 1.7482002)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-OFFICE-PLANTING_PERIMETER"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="power_cabinet_bank_south" parent="." unique_id=1108104792 instance=ExtResource("8_dvg3r")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 13.399998, 0, -19.255001)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-OFFICE-POWER_CABINET_BANK"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="prep_bench_east" parent="." unique_id=1889081043 instance=ExtResource("9_wxb33")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -14.070002, 0, -17.499998)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-OFFICE-PREP_BENCH"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="printer_station" parent="." unique_id=196783848 instance=ExtResource("10_k4cne")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 10.969998, 0, -19.147501)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-OFFICE-PRINTER_STATION"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="shelving_south" parent="." unique_id=192878923 instance=ExtResource("11_kjigu")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -12.500002, 0, -19.199999)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-OFFICE-SHELVING"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="totem_column" parent="." unique_id=36096774 instance=ExtResource("12_p5bs5")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 11.600002, 0, 17.199999)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-OFFICE-TOTEM_COLUMN"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="water_and_supply_corner" parent="." unique_id=961058513 instance=ExtResource("13_35a3r")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -12.309999, 0, 15.880001)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-OFFICE-WATER_AND_SUPPLY_CORNER"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="work_cluster_a" parent="." unique_id=1443252236 instance=ExtResource("14_pq4nd")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6.499999, 0, -9.290001)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-OFFICE-WORK_CLUSTER"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="work_cluster_b" parent="." unique_id=633069430 instance=ExtResource("14_pq4nd")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -6.500001, 0, -10.109999)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-OFFICE-WORK_CLUSTER"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="work_cluster_c" parent="." unique_id=1925579367 instance=ExtResource("14_pq4nd")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6.5000005, 0, 4.7099996)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-OFFICE-WORK_CLUSTER"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="work_cluster_d" parent="." unique_id=216442320 instance=ExtResource("14_pq4nd")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -6.4999995, 0, 3.8900006)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-OFFICE-WORK_CLUSTER"
-metadata/authored_slot_role = "room_type_component"
 
 [node name="floor_zone_mark" parent="." unique_id=816742092 instance=ExtResource("15_8vnvu")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.09999939, 0.022, 7)

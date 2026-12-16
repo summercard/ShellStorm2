@@ -4,8 +4,8 @@
   "source_library": "ShellStorm2/art_source/environments/tower_zones/expedition/source/common_components/v005",
   "max_variants_per_family": 3,
   "sim_tol_m": 0.1,
-  "package_count": 242,
-  "component_count": 35,
+  "package_count": 174,
+  "component_count": 17,
   "families": [
     {
       "family": "tile_upper",
@@ -274,184 +274,6 @@
       ]
     },
     {
-      "family": "lower_control",
-      "variants_before": 6,
-      "variants_after": 1,
-      "merged_deltas_m": [],
-      "representatives": [
-        {
-          "component_id": "ENV-EXPEDITION-L01-BRIDGE-LOWER_CONTROL_-1_0",
-          "slug": "lower_control_-1_0",
-          "bounds_size_m": [
-            1.33,
-            1.515,
-            2.6
-          ],
-          "absorbed": [
-            "lower_control_-1_1",
-            "lower_control_-1_2",
-            "lower_control_1_0",
-            "lower_control_1_1",
-            "lower_control_1_2"
-          ]
-        }
-      ]
-    },
-    {
-      "family": "underbridge_service_bay",
-      "variants_before": 6,
-      "variants_after": 1,
-      "merged_deltas_m": [],
-      "representatives": [
-        {
-          "component_id": "ENV-EXPEDITION-L01-BRIDGE-UNDERBRIDGE_SERVICE_BAY_-1_0",
-          "slug": "underbridge_service_bay_-1_0",
-          "bounds_size_m": [
-            0.993,
-            6.3,
-            9.4
-          ],
-          "absorbed": [
-            "underbridge_service_bay_-1_1",
-            "underbridge_service_bay_-1_2",
-            "underbridge_service_bay_1_0",
-            "underbridge_service_bay_1_1",
-            "underbridge_service_bay_1_2"
-          ]
-        }
-      ]
-    },
-    {
-      "family": "upper_bank",
-      "variants_before": 6,
-      "variants_after": 2,
-      "merged_deltas_m": [],
-      "representatives": [
-        {
-          "component_id": "ENV-EXPEDITION-L01-BRIDGE-UPPER_BANK_-1_1",
-          "slug": "upper_bank_-1_1",
-          "bounds_size_m": [
-            1.515,
-            2.63,
-            5.45
-          ],
-          "absorbed": [
-            "upper_bank_-1_2",
-            "upper_bank_1_1",
-            "upper_bank_1_2"
-          ]
-        },
-        {
-          "component_id": "ENV-EXPEDITION-L01-BRIDGE-UPPER_BANK_-1_0",
-          "slug": "upper_bank_-1_0",
-          "bounds_size_m": [
-            1.535,
-            2.63,
-            6.197
-          ],
-          "absorbed": [
-            "upper_bank_1_0"
-          ]
-        }
-      ]
-    },
-    {
-      "family": "vertical_service",
-      "variants_before": 6,
-      "variants_after": 1,
-      "merged_deltas_m": [],
-      "representatives": [
-        {
-          "component_id": "ENV-EXPEDITION-L01-BRIDGE-VERTICAL_SERVICE_-1_-10",
-          "slug": "vertical_service_-1_-10",
-          "bounds_size_m": [
-            1.65,
-            2.2,
-            6.05
-          ],
-          "absorbed": [
-            "vertical_service_-1_0",
-            "vertical_service_-1_10",
-            "vertical_service_1_-10",
-            "vertical_service_1_0",
-            "vertical_service_1_10"
-          ]
-        }
-      ]
-    },
-    {
-      "family": "coolant",
-      "variants_before": 6,
-      "variants_after": 1,
-      "merged_deltas_m": [],
-      "representatives": [
-        {
-          "component_id": "ENV-EXPEDITION-L01-BRIDGE-COOLANT_-1_0",
-          "slug": "coolant_-1_0",
-          "bounds_size_m": [
-            0.94,
-            5.36,
-            2.47
-          ],
-          "absorbed": [
-            "coolant_-1_1",
-            "coolant_-1_2",
-            "coolant_1_0",
-            "coolant_1_1",
-            "coolant_1_2"
-          ]
-        }
-      ]
-    },
-    {
-      "family": "deep_cables",
-      "variants_before": 6,
-      "variants_after": 1,
-      "merged_deltas_m": [],
-      "representatives": [
-        {
-          "component_id": "ENV-EXPEDITION-L01-BRIDGE-DEEP_CABLES_-1_0",
-          "slug": "deep_cables_-1_0",
-          "bounds_size_m": [
-            2.298,
-            4.138,
-            7.773
-          ],
-          "absorbed": [
-            "deep_cables_-1_1",
-            "deep_cables_-1_2",
-            "deep_cables_1_0",
-            "deep_cables_1_1",
-            "deep_cables_1_2"
-          ]
-        }
-      ]
-    },
-    {
-      "family": "header_cables",
-      "variants_before": 6,
-      "variants_after": 1,
-      "merged_deltas_m": [],
-      "representatives": [
-        {
-          "component_id": "ENV-EXPEDITION-L01-BRIDGE-HEADER_CABLES_-1_0",
-          "slug": "header_cables_-1_0",
-          "bounds_size_m": [
-            0.8,
-            6.553,
-            4.393
-          ],
-          "absorbed": [
-            "header_cables_-1_1",
-            "header_cables_-1_2",
-            "header_cables_1_0",
-            "header_cables_1_1",
-            "header_cables_1_2"
-          ]
-        }
-      ]
-    },
-    {
       "family": "low_platform",
       "variants_before": 6,
       "variants_after": 2,
@@ -481,30 +303,6 @@
             "low_platform_-1_2",
             "low_platform_1_0",
             "low_platform_1_2"
-          ]
-        }
-      ]
-    },
-    {
-      "family": "torn_header",
-      "variants_before": 6,
-      "variants_after": 1,
-      "merged_deltas_m": [],
-      "representatives": [
-        {
-          "component_id": "ENV-EXPEDITION-L01-BRIDGE-TORN_HEADER_-1_0",
-          "slug": "torn_header_-1_0",
-          "bounds_size_m": [
-            0.08,
-            4.4,
-            4.3
-          ],
-          "absorbed": [
-            "torn_header_-1_1",
-            "torn_header_-1_2",
-            "torn_header_1_0",
-            "torn_header_1_1",
-            "torn_header_1_2"
           ]
         }
       ]
@@ -549,28 +347,6 @@
             "platform_edge_-1_15",
             "platform_edge_1_-15",
             "platform_edge_1_15"
-          ]
-        }
-      ]
-    },
-    {
-      "family": "bank_crate",
-      "variants_before": 4,
-      "variants_after": 1,
-      "merged_deltas_m": [],
-      "representatives": [
-        {
-          "component_id": "ENV-EXPEDITION-L01-BRIDGE-BANK_CRATE_-1_0",
-          "slug": "bank_crate_-1_0",
-          "bounds_size_m": [
-            1.6,
-            1.675,
-            1.555
-          ],
-          "absorbed": [
-            "bank_crate_-1_1",
-            "bank_crate_1_0",
-            "bank_crate_1_1"
           ]
         }
       ]
@@ -636,126 +412,6 @@
       ]
     },
     {
-      "family": "end_crate",
-      "variants_before": 2,
-      "variants_after": 1,
-      "merged_deltas_m": [],
-      "representatives": [
-        {
-          "component_id": "ENV-EXPEDITION-L01-BRIDGE-END_CRATE_-1",
-          "slug": "end_crate_-1",
-          "bounds_size_m": [
-            2.15,
-            1.675,
-            1.555
-          ],
-          "absorbed": [
-            "end_crate_1"
-          ]
-        }
-      ]
-    },
-    {
-      "family": "end_power",
-      "variants_before": 2,
-      "variants_after": 1,
-      "merged_deltas_m": [],
-      "representatives": [
-        {
-          "component_id": "ENV-EXPEDITION-L01-BRIDGE-END_POWER_-1",
-          "slug": "end_power_-1",
-          "bounds_size_m": [
-            2.78,
-            1.535,
-            5.258
-          ],
-          "absorbed": [
-            "end_power_1"
-          ]
-        }
-      ]
-    },
-    {
-      "family": "near_crate",
-      "variants_before": 2,
-      "variants_after": 1,
-      "merged_deltas_m": [],
-      "representatives": [
-        {
-          "component_id": "ENV-EXPEDITION-L01-BRIDGE-NEAR_CRATE_-1",
-          "slug": "near_crate_-1",
-          "bounds_size_m": [
-            2.612,
-            1.791,
-            1.555
-          ],
-          "absorbed": [
-            "near_crate_1"
-          ]
-        }
-      ]
-    },
-    {
-      "family": "near_server",
-      "variants_before": 2,
-      "variants_after": 1,
-      "merged_deltas_m": [],
-      "representatives": [
-        {
-          "component_id": "ENV-EXPEDITION-L01-BRIDGE-NEAR_SERVER_-1",
-          "slug": "near_server_-1",
-          "bounds_size_m": [
-            1.515,
-            2.68,
-            5.05
-          ],
-          "absorbed": [
-            "near_server_1"
-          ]
-        }
-      ]
-    },
-    {
-      "family": "partition_box",
-      "variants_before": 2,
-      "variants_after": 1,
-      "merged_deltas_m": [],
-      "representatives": [
-        {
-          "component_id": "ENV-EXPEDITION-L01-BRIDGE-PARTITION_BOX_-1",
-          "slug": "partition_box_-1",
-          "bounds_size_m": [
-            1.65,
-            1.675,
-            1.555
-          ],
-          "absorbed": [
-            "partition_box_1"
-          ]
-        }
-      ]
-    },
-    {
-      "family": "upper_console",
-      "variants_before": 2,
-      "variants_after": 1,
-      "merged_deltas_m": [],
-      "representatives": [
-        {
-          "component_id": "ENV-EXPEDITION-L01-BRIDGE-UPPER_CONSOLE_-1",
-          "slug": "upper_console_-1",
-          "bounds_size_m": [
-            1.155,
-            1.12,
-            2.485
-          ],
-          "absorbed": [
-            "upper_console_1"
-          ]
-        }
-      ]
-    },
-    {
       "family": "bridge_service_transom",
       "variants_before": 2,
       "variants_after": 1,
@@ -796,26 +452,6 @@
       ]
     },
     {
-      "family": "deep_trunk",
-      "variants_before": 2,
-      "variants_after": 1,
-      "merged_deltas_m": [],
-      "representatives": [
-        {
-          "component_id": "ENV-EXPEDITION-L01-BRIDGE-DEEP_TRUNK_-1",
-          "slug": "deep_trunk_-1",
-          "bounds_size_m": [
-            1.79,
-            28.0,
-            0.7
-          ],
-          "absorbed": [
-            "deep_trunk_1"
-          ]
-        }
-      ]
-    },
-    {
       "family": "mid_gallery",
       "variants_before": 2,
       "variants_after": 1,
@@ -834,26 +470,6 @@
           ]
         }
       ]
-    },
-    {
-      "family": "wall_service_header",
-      "variants_before": 2,
-      "variants_after": 1,
-      "merged_deltas_m": [],
-      "representatives": [
-        {
-          "component_id": "ENV-EXPEDITION-L01-BRIDGE-WALL_SERVICE_HEADER_-1",
-          "slug": "wall_service_header_-1",
-          "bounds_size_m": [
-            1.6,
-            28.0,
-            0.98
-          ],
-          "absorbed": [
-            "wall_service_header_1"
-          ]
-        }
-      ]
     }
   ],
   "validation": {
@@ -867,18 +483,10 @@
       "platform_edge",
       "shaft_column",
       "wall",
-      "bank_crate",
-      "lower_control",
-      "underbridge_service_bay",
-      "upper_bank",
-      "vertical_service",
       "tile_lower",
       "tile_upper",
-      "coolant",
-      "deep_cables",
-      "header_cables",
-      "low_platform",
-      "torn_header"
+      "low_platform"
     ]
-  }
+  },
+  "validation_basis": "命名、朝向和锁旋计数是原拆分批次历史检查，不是当前验收；超限族仅列现存族。"
 }

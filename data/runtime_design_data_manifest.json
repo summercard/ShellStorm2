@@ -84,7 +84,7 @@
     {
       "source": "art_source/design/whitebox/tower_zones/expedition_00/v001/data/floors/floor_00.json",
       "runtime": "data/level_plans/expedition_00/floors/floor_00.json",
-      "sha256": "8436ee7ddbc8e4de329a1d22bf9170e49920ac86bd23702a7bf57f31460c6175"
+      "sha256": "6bd2c55a93c5d923e4b859beed78a93456c898d82db16dd9a3c9fc16079c3e30"
     },
     {
       "source": "art_source/design/whitebox/tower_zones/expedition_00/v001/data/level_plan.json",
@@ -279,22 +279,22 @@
     {
       "source": "art_source/environments/tower_zones/expedition/source/common_components/v009/component_instances.json",
       "runtime": "data/layouts/expedition/v009/component_instances.json",
-      "sha256": "fa5b68cd75de04732a5447d2d0b22de5ede444921290a879d259c5110a3d0baa"
+      "sha256": "744f7a5202d56b69462a719a09bd2ca971a223950d931de4db5cebbcbb8aa73a"
     },
     {
       "source": "art_source/environments/tower_zones/expedition/source/common_components/v010/component_instances.json",
       "runtime": "data/layouts/expedition/v010/component_instances.json",
-      "sha256": "19ccd967486d86b68b53d27981616d897d309bc12d6eb41ada27958a5e456d06"
+      "sha256": "d613680fbba73e8b5369114202a337e983f17ec9ae131efdcc09695d2a9ab4a6"
     },
     {
       "source": "art_source/environments/tower_zones/expedition/source/common_components/v014/component_instances.json",
       "runtime": "data/layouts/expedition/v014/component_instances.json",
-      "sha256": "9d327bbc06014317e5493f0e7e19529b493a68fd78e742e396b106ce0c688671"
+      "sha256": "17d098dbdab12fd44f227a393daa90c2de4f68b5d38873bd70a689c25e398137"
     },
     {
       "source": "art_source/environments/tower_zones/expedition/source/common_components/v012/component_instances.json",
       "runtime": "data/layouts/expedition/v012/component_instances.json",
-      "sha256": "db96af3f21eb37a11fec16500aff2c09bb4a3a89cb2c55d237ce2a625d4274f3"
+      "sha256": "ed1cdbd3de62f409f9a16c714b57dcb0490e1ebf1a89863a58301099d9d1db70"
     },
     {
       "source": "art_source/environments/tower_zones/expedition/source/common_components/v011/component_instances.json",
@@ -304,12 +304,12 @@
     {
       "source": "art_source/environments/tower_zones/expedition/source/room_instances/f00_room_03/v001/room_layout.json",
       "runtime": "data/layouts/expedition/f00_room_03/room_layout.json",
-      "sha256": "98bdc33a7f15132835070265fe410ae0aa69225a99c27e2e95e02b40e21b9098"
+      "sha256": "510e63b3e04b86483c20e638e876fe24e907f03619bd27f00f4aabf8174376af"
     },
     {
       "source": "art_source/environments/tower_zones/expedition/source/room_instances/f00_room_04/v001/room_layout.json",
       "runtime": "data/layouts/expedition/f00_room_04/room_layout.json",
-      "sha256": "50006f2889fc52f37a7442d2a80d484f8534bb88e2f42266fe332644f4f037e7"
+      "sha256": "1d9c0dc69475718dd0f366a87b82a05476c2cbeb0ab89da49328492b7f0701b2"
     },
     {
       "source": "art_source/environments/tower_zones/rooftop/source/layouts/100f_decorated_v001/rooftop_100f_decorated_layout_v001.json",

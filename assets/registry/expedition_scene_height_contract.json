@@ -103,34 +103,36 @@
       "forbidden_for_level_ids": ["expedition_03", "expedition_01"]
     },
     {
-      "contract_id": "expedition_03_manor_h28",
+      "contract_id": "expedition_03_manor_h129",
       "level_ids": ["expedition_03"],
       "logical_wall_height_m": 2.8,
-      "visual_wall_height_m": 2.8,
+      "visual_wall_height_m": 12.9,
       "visual_top_clearance_m": 0.0,
       "floor_spacing_m": 12.0,
-      "collision_policy": "component_or_manor_shell_2p8",
+      "collision_policy": "full_height_component_segmented_portal",
       "runtime_upper_perimeter": {
         "bottom_m": 2.8,
-        "top_m": 11.9,
+        "top_m": 12.9,
         "inner_half_thickness_m": 0.15,
         "collision_layer": 1,
-        "scope": "runtime_room_perimeter_only"
+        "scope": "integrated_perimeter_above_finish",
+        "finished_floor_m": 0.1
       },
-      "asset_family": "manor_h28",
+      "asset_family": "manor_h129",
       "runtime_wall_owner": "ManorShellPlan",
       "allowed_runtime_wall_families": [
         "manor_wall_standard",
         "manor_wall_door",
         "manor_wall_window",
-        "manor_wall_door_boss"
+        "manor_wall_door_boss",
+        "manor_wall_corner_l"
       ],
       "source_roots": [
-        "art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wall_standard/",
-        "art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wall_door/",
-        "art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wall_window/",
-        "art_source/environments/tower_zones/expedition/source/common_components/v019/component_packages/manor_door_double/",
-        "art_source/environments/tower_zones/expedition/source/common_components/v020/component_packages/manor_wall_door_boss/"
+        "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_wall_standard/",
+        "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_wall_door/",
+        "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_wall_window/",
+        "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_door_double/",
+        "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_wall_door_boss/"
       ],
       "runtime_roots": [
         "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wall_standard/",
@@ -143,6 +145,7 @@
         "ENV-EXP03-MANOR-WALL-DOOR",
         "ENV-EXP03-MANOR-WALL-WINDOW",
         "ENV-EXP03-MANOR-WALL-DOOR-BOSS",
+        "ENV-EXP03-MANOR-WALL-CORNER-L",
         "ENV-EXP03-MANOR-DOOR-DOUBLE"
       ],
       "forbidden_for_level_ids": ["expedition_01"]

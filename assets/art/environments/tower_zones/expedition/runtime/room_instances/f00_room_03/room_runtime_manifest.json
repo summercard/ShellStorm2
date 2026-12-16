@@ -1,530 +1,531 @@
 {
- "schema": "shellstorm2.expedition.room_runtime_manifest.v001",
- "room_id": "f00_room_03",
- "room_key": "room_03",
- "room_type": "COMMON_ROOM",
- "room_role": "main",
- "content_type": "COMBAT",
- "assembly_route": "room_type_layout_replay",
- "assembly_route_note": "保留 room_type_layout_replay 作为历史初始化路线标识；具体初始化输入属于分支 A：room_layout.json 以 v009 component_instances.json 为 base_layout，并明确 remove filing_run_west（106→105）。当前正式 Godot TSCN 已接管布局，允许手改，不能再按 JSON 自动回灌。",
- "level": {
-  "level_id": "expedition_01",
-  "block_id": "expedition",
-  "floor_index": 0,
-  "grid_unit_m": 5.0,
-  "wall_thickness_m": 0.3,
-  "visible_wall_height_m": 11.9,
-  "generator": "res://src/map/FloorPlanGenerator.gd::generate_expedition",
-  "geometry_is_generated_at_runtime": false,
-  "geometry_note": "房内正式视觉布局加载 godot_references.formal_tscn 的稳定组件实例；关卡规划、门状态与承重等仍由原运行层负责。本次不改变静态加载或拒绝逻辑。"
- },
- "sources": {
-  "whitebox_level_plan": "res://source/art/whitebox/tower_zones/expedition_01/v001/data/level_plan.json",
-  "whitebox_floor_plan": "res://source/art/whitebox/tower_zones/expedition_01/v001/data/floors/floor_00.json",
-  "room_template": "res://source/art/whitebox/tower_zones/expedition_01/v001/data/room_templates/office_60x70.json",
-  "template_id": "office_60x70",
-  "template_variant": "",
-  "component_instances": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_instances.json",
-  "component_library_version": "v009",
-  "component_library_room_type": "OFFICE_ROOM",
-  "component_library_source_blend_sha256": "83c1e268ddecd6a8c292f4f7078a2965ade92a29d979e076c1a4a26db736c485",
-  "rotation_axis": "Z_blender (世界垂直轴；房间平面为 XY)",
-  "runtime_component_manifest": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/runtime_manifest.json",
-  "component_export_manifest": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/export_manifest.json",
-  "component_export_manifest_note": "逐组件 GLB 与 source_sha256/glb_sha256 的导出追溯；全库数量以该清单为准，不作为 room_03 实例数或本轮加载验收结果。",
-  "room_layout": "res://art_source/environments/tower_zones/expedition/source/room_instances/f00_room_03/v001/room_layout.json",
-  "source_component_catalog": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_catalog.json"
- },
- "godot_references": {
-  "layout_asset_id": "ENV-EXPEDITION-L01-OFFICE-ROOM03-PORT-CLEARANCE-LAYOUT",
-  "formal_tscn": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_03_static_layout.tscn",
-  "component_resolution_scope": "下表保留 OFFICE v009 的25个组件定义用于来源追溯，不代表正式 TSCN 全部引用。正式引用以 TSCN ext_resource 为准，包含共享门墙和两种通用地砖；缺席的顶部组件仍有 Prefab，不自动回填。",
-  "component_catalog": "res://assets/art/environments/tower_zones/shared/runtime/shell_component_catalog.json",
-  "scene": "res://scenes/ExpeditionLevel01_3D.tscn",
-  "room_node_path": "Blocks/Expedition/room_03",
-  "art_root_node": "AuthoredLayoutArtRoot",
-  "component_resolution": {
-   "ENV-EXPEDITION-L01-OFFICE-CEILING_DECK_5M": {
-    "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/ceiling_deck_5m/ceiling_deck_5m_root_top3d.tscn",
-    "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/ceiling_deck_5m/ceiling_deck_5m_visual_top3d.glb",
-    "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/ceiling_deck_5m/ceiling_deck_5m.blend",
-    "collision_owner": "none",
-    "collision_policy": "visual_only",
-    "bounds_size_m_godot": [
-     30.0,
-     0.393,
-     5.0
+  "schema": "shellstorm2.expedition.room_runtime_manifest.v001",
+  "room_id": "f00_room_03",
+  "room_key": "room_03",
+  "room_type": "COMMON_ROOM",
+  "room_role": "main",
+  "content_type": "COMBAT",
+  "assembly_route": "room_type_layout_replay",
+  "assembly_route_note": "仅记录初始化路径。远征 00/01 正式摆位及设备以 formal_tscn 为准，不用初始化清单覆盖手调。03 的实例表和覆盖均为空，继承 v009。",
+  "level": {
+    "level_id": "expedition_01",
+    "block_id": "expedition",
+    "floor_index": 0,
+    "grid_unit_m": 5.0,
+    "wall_thickness_m": 0.3,
+    "visible_wall_height_m": 11.9,
+    "generator": "res://src/map/FloorPlanGenerator.gd::generate_expedition",
+    "geometry_is_generated_at_runtime": false,
+    "geometry_note": "正式房内美术来自静态场景；布局规划、承重、门状态及交互仍由原运行层处理。",
+    "shared_layout_level_ids": [
+      "expedition_00",
+      "expedition_01"
     ]
-   },
-   "ENV-EXPEDITION-L01-OFFICE-CEILING_LIGHTING": {
-    "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/ceiling_lighting/ceiling_lighting_root_top3d.tscn",
-    "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/ceiling_lighting/ceiling_lighting_visual_top3d.glb",
-    "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/ceiling_lighting/ceiling_lighting.blend",
-    "collision_owner": "none",
-    "collision_policy": "visual_only",
-    "bounds_size_m_godot": [
-     28.8,
-     0.455,
-     30.34
-    ]
-   },
-   "ENV-EXPEDITION-L01-OFFICE-CEILING_RING_BEAM": {
-    "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/ceiling_ring_beam/ceiling_ring_beam_root_top3d.tscn",
-    "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/ceiling_ring_beam/ceiling_ring_beam_visual_top3d.glb",
-    "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/ceiling_ring_beam/ceiling_ring_beam.blend",
-    "collision_owner": "none",
-    "collision_policy": "visual_only",
-    "bounds_size_m_godot": [
-     30.0,
-     0.6,
-     40.0
-    ]
-   },
-   "ENV-EXPEDITION-L01-OFFICE-CEILING_SERVICE_CABLE_TRAY": {
-    "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/ceiling_service_cable_tray/ceiling_service_cable_tray_root_top3d.tscn",
-    "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/ceiling_service_cable_tray/ceiling_service_cable_tray_visual_top3d.glb",
-    "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/ceiling_service_cable_tray/ceiling_service_cable_tray.blend",
-    "collision_owner": "none",
-    "collision_policy": "visual_only",
-    "bounds_size_m_godot": [
-     14.46,
-     1.11,
-     38.6
-    ]
-   },
-   "ENV-EXPEDITION-L01-OFFICE-CEILING_SERVICE_DUCT": {
-    "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/ceiling_service_duct/ceiling_service_duct_root_top3d.tscn",
-    "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/ceiling_service_duct/ceiling_service_duct_visual_top3d.glb",
-    "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/ceiling_service_duct/ceiling_service_duct.blend",
-    "collision_owner": "none",
-    "collision_policy": "visual_only",
-    "bounds_size_m_godot": [
-     1.308,
-     0.858,
-     37.8
-    ]
-   },
-   "ENV-EXPEDITION-L01-OFFICE-CEILING_SERVICE_PIPE_RUN": {
-    "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/ceiling_service_pipe_run/ceiling_service_pipe_run_root_top3d.tscn",
-    "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/ceiling_service_pipe_run/ceiling_service_pipe_run_visual_top3d.glb",
-    "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/ceiling_service_pipe_run/ceiling_service_pipe_run.blend",
-    "collision_owner": "none",
-    "collision_policy": "visual_only",
-    "bounds_size_m_godot": [
-     22.92,
-     1.244,
-     38.0
-    ]
-   },
-   "ENV-EXPEDITION-L01-OFFICE-CORNER_GUARD": {
-    "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/corner_guard/corner_guard_root_top3d.tscn",
-    "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/corner_guard/corner_guard_visual_top3d.glb",
-    "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/corner_guard/corner_guard.blend",
-    "collision_owner": "none",
-    "collision_policy": "visual_only",
-    "bounds_size_m_godot": [
-     29.62,
-     2.2,
-     39.62
-    ]
-   },
-   "ENV-EXPEDITION-L01-OFFICE-DOOR_WALL": {
-    "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/door_wall/door_wall_root_top3d.tscn",
-    "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/door_wall/door_wall_visual_top3d.glb",
-    "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/door_wall/door_wall.blend",
-    "collision_owner": "room_door_owned",
-    "collision_policy": "split_door_wall_proxy",
-    "bounds_size_m_godot": [
-     5.0,
-     11.9,
-     0.615
-    ]
-   },
-   "ENV-EXPEDITION-L01-OFFICE-FILING_RUN": {
-    "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/filing_run/filing_run_root_top3d.tscn",
-    "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/filing_run/filing_run_visual_top3d.glb",
-    "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/filing_run/filing_run.blend",
-    "collision_owner": "self",
-    "collision_policy": "safe_box_proxy",
-    "bounds_size_m_godot": [
-     0.765,
-     3.05,
-     39.38
-    ]
-   },
-   "ENV-EXPEDITION-L01-OFFICE-FLOOR_SERVICE": {
-    "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/floor_service/floor_service_root_top3d.tscn",
-    "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/floor_service/floor_service_visual_top3d.glb",
-    "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/floor_service/floor_service.blend",
-    "collision_owner": "none",
-    "collision_policy": "visual_only",
-    "bounds_size_m_godot": [
-     27.0,
-     0.028,
-     38.0
-    ]
-   },
-   "ENV-EXPEDITION-L01-OFFICE-FLOOR_TILE_5M": {
-    "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/floor_tile_5m/floor_tile_5m_root_top3d.tscn",
-    "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/floor_tile_5m/floor_tile_5m_visual_top3d.glb",
-    "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/floor_tile_5m/floor_tile_5m.blend",
-    "collision_owner": "floor_support",
-    "collision_policy": "external_floor_support",
-    "bounds_size_m_godot": [
-     5.0,
-     0.407,
-     5.0
-    ]
-   },
-   "ENV-EXPEDITION-L01-OFFICE-FLOOR_ZONE_MARK": {
-    "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/floor_zone_mark/floor_zone_mark_root_top3d.tscn",
-    "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/floor_zone_mark/floor_zone_mark_visual_top3d.glb",
-    "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/floor_zone_mark/floor_zone_mark.blend",
-    "collision_owner": "none",
-    "collision_policy": "visual_only",
-    "bounds_size_m_godot": [
-     26.816,
-     0.092,
-     20.216
-    ]
-   },
-   "ENV-EXPEDITION-L01-OFFICE-LOCKER_BANK": {
-    "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/locker_bank/locker_bank_root_top3d.tscn",
-    "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/locker_bank/locker_bank_visual_top3d.glb",
-    "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/locker_bank/locker_bank.blend",
-    "collision_owner": "self",
-    "collision_policy": "safe_box_proxy",
-    "bounds_size_m_godot": [
-     2.1,
-     2.56,
-     0.81
-    ]
-   },
-   "ENV-EXPEDITION-L01-OFFICE-PLANTING_PERIMETER": {
-    "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/planting_perimeter/planting_perimeter_root_top3d.tscn",
-    "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/planting_perimeter/planting_perimeter_visual_top3d.glb",
-    "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/planting_perimeter/planting_perimeter.blend",
-    "collision_owner": "none",
-    "collision_policy": "visual_only",
-    "bounds_size_m_godot": [
-     28.206,
-     1.34,
-     35.598
-    ]
-   },
-   "ENV-EXPEDITION-L01-OFFICE-POWER_CABINET_BANK": {
-    "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/power_cabinet_bank/power_cabinet_bank_root_top3d.tscn",
-    "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/power_cabinet_bank/power_cabinet_bank_visual_top3d.glb",
-    "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/power_cabinet_bank/power_cabinet_bank.blend",
-    "collision_owner": "self",
-    "collision_policy": "safe_box_proxy",
-    "bounds_size_m_godot": [
-     3.1,
-     3.82,
-     0.91
-    ]
-   },
-   "ENV-EXPEDITION-L01-OFFICE-PREP_BENCH": {
-    "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/prep_bench/prep_bench_root_top3d.tscn",
-    "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/prep_bench/prep_bench_visual_top3d.glb",
-    "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/prep_bench/prep_bench.blend",
-    "collision_owner": "self",
-    "collision_policy": "safe_box_proxy",
-    "bounds_size_m_godot": [
-     0.9,
-     1.91,
-     3.4
-    ]
-   },
-   "ENV-EXPEDITION-L01-OFFICE-PRINTER_STATION": {
-    "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/printer_station/printer_station_root_top3d.tscn",
-    "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/printer_station/printer_station_visual_top3d.glb",
-    "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/printer_station/printer_station.blend",
-    "collision_owner": "self",
-    "collision_policy": "safe_box_proxy",
-    "bounds_size_m_godot": [
-     1.66,
-     2.39,
-     0.965
-    ]
-   },
-   "ENV-EXPEDITION-L01-OFFICE-SHELVING": {
-    "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/shelving/shelving_root_top3d.tscn",
-    "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/shelving/shelving_visual_top3d.glb",
-    "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/shelving/shelving.blend",
-    "collision_owner": "self",
-    "collision_policy": "safe_box_proxy",
-    "bounds_size_m_godot": [
-     1.8,
-     2.68,
-     0.6
-    ]
-   },
-   "ENV-EXPEDITION-L01-OFFICE-TOTEM_COLUMN": {
-    "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/totem_column/totem_column_root_top3d.tscn",
-    "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/totem_column/totem_column_visual_top3d.glb",
-    "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/totem_column/totem_column.blend",
-    "collision_owner": "self",
-    "collision_policy": "safe_box_proxy",
-    "bounds_size_m_godot": [
-     0.86,
-     2.98,
-     0.86
-    ]
-   },
-   "ENV-EXPEDITION-L01-OFFICE-WALL_T1110_5M": {
-    "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/wall_t1110_5m/wall_t1110_5m_root_top3d.tscn",
-    "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/wall_t1110_5m/wall_t1110_5m_visual_top3d.glb",
-    "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/wall_t1110_5m/wall_t1110_5m.blend",
-    "collision_owner": "self",
-    "collision_policy": "structural_box_proxy",
-    "bounds_size_m_godot": [
-     5.0,
-     11.9,
-     1.11
-    ]
-   },
-   "ENV-EXPEDITION-L01-OFFICE-WALL_T615_5M": {
-    "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/wall_t615_5m/wall_t615_5m_root_top3d.tscn",
-    "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/wall_t615_5m/wall_t615_5m_visual_top3d.glb",
-    "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/wall_t615_5m/wall_t615_5m.blend",
-    "collision_owner": "self",
-    "collision_policy": "structural_box_proxy",
-    "bounds_size_m_godot": [
-     0.615,
-     11.9,
-     5.0
-    ]
-   },
-   "ENV-EXPEDITION-L01-OFFICE-WALL_T970_5M": {
-    "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/wall_t970_5m/wall_t970_5m_root_top3d.tscn",
-    "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/wall_t970_5m/wall_t970_5m_visual_top3d.glb",
-    "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/wall_t970_5m/wall_t970_5m.blend",
-    "collision_owner": "self",
-    "collision_policy": "structural_box_proxy",
-    "bounds_size_m_godot": [
-     5.0,
-     11.9,
-     0.97
-    ]
-   },
-   "ENV-EXPEDITION-L01-OFFICE-WALL_TOP_SERVICE": {
-    "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/wall_top_service/wall_top_service_root_top3d.tscn",
-    "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/wall_top_service/wall_top_service_visual_top3d.glb",
-    "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/wall_top_service/wall_top_service.blend",
-    "collision_owner": "self",
-    "collision_policy": "structural_box_proxy",
-    "bounds_size_m_godot": [
-     29.4,
-     0.7,
-     39.4
-    ]
-   },
-   "ENV-EXPEDITION-L01-OFFICE-WATER_AND_SUPPLY_CORNER": {
-    "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/water_and_supply_corner/water_and_supply_corner_root_top3d.tscn",
-    "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/water_and_supply_corner/water_and_supply_corner_visual_top3d.glb",
-    "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/water_and_supply_corner/water_and_supply_corner.blend",
-    "collision_owner": "self",
-    "collision_policy": "safe_box_proxy",
-    "bounds_size_m_godot": [
-     3.62,
-     1.88,
-     3.36
-    ]
-   },
-   "ENV-EXPEDITION-L01-OFFICE-WORK_CLUSTER": {
-    "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/work_cluster/work_cluster_root_top3d.tscn",
-    "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/work_cluster/work_cluster_visual_top3d.glb",
-    "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/work_cluster/work_cluster.blend",
-    "collision_owner": "self",
-    "collision_policy": "safe_box_proxy",
-    "bounds_size_m_godot": [
-     5.8,
-     1.67,
-     2.44
-    ]
-   }
-  }
- },
- "assembly": {
-  "authored_layout_shell": true,
-  "instance_total": 105,
-  "instance_total_source": "formal_tscn.metadata.layout_instance_total",
-  "count_semantics_note": "105仅转述根元数据，与初始化解析数一致；实际PackedScene组件实例根为100。根角色元数据之和104亦不等于105；保留原文件事实，不将旧计数认定为当前节点实测。",
-  "initialization_layout_counts": {
-   "base_instance_count": 106,
-   "resolved_instance_count": 105,
-   "removed_instance_ids": ["filing_run_west"],
-   "source": "room_layout.validation"
   },
-  "role_counts_planned": {
-   "door_wall": 1,
-   "solid_wall": 28,
-   "room_type_component": 28,
-   "floor_tile": 48
-  },
-  "role_counts_planned_source": "room_layout resolved base JSON（106 - remove filing_run_west = 105）",
-  "runtime_role_counts": {
-   "floor_tile": null,
-   "room_type_component": null,
-   "unresolved_instances": null
-  },
-  "runtime_role_counts_note": "本轮仅静态核对，未运行 Godot 探针；不得将根 metadata 或历史日志写成当前运行实测。",
-  "formal_layout_differences": {
-   "absent_from_base_instance_ids": ["wall_west_0", "filing_run_west", "ceiling_lighting", "ceiling_service_cable_tray", "ceiling_service_duct", "ceiling_service_pipe_run"],
-   "json_override_removed_instance_ids": ["filing_run_west"],
-   "note": "其余5个实例也不在正式 TSCN 中；记录当前布局差异，不据此推断删除授权或资源丢失，不补写 override、不恢复组件。105 是根元数据，100 是实际组件实例根；48个替换地砖已经包含在100中，不是105与100差额的原因。"
-  },
-  "formal_tscn_counts": {
-   "layout_instance_total": 105,
-   "component_instance_roots": 100,
-   "unique_component_ids": 22,
-   "component_roles_by_current_catalog": {
-    "floor_tile": 48,
-    "solid_wall": 26,
-    "door_wall": 2,
-    "room_type_component": 24
-   },
-   "node_declarations": 106,
-   "metadata_role_counts": {
-    "solid_wall": 27,
-    "door_wall": 1,
-    "floor_tile": 48,
-    "room_type_component": 28
-   },
-   "runtime_floor_tile_replacement_count": 48,
-   "room_device_node_count": 2,
-   "connection_port_count": 2,
-   "source": "f00_room_03_static_layout.tscn"
-  },
-  "envelope_local": {
-   "coordinate_contract": "godot_local_xz_vertical_y",
-   "min_m": [
-    -15.15,
-    -5.95,
-    -20.15
-   ],
-   "max_m": [
-    15.15,
-    11.674,
-    20.15
-   ],
-   "size_m": [
-    30.3,
-    17.624,
-    40.3
-   ],
-   "note": "历史视觉包络记录，未随正式 TSCN 手改重新测量；本轮不作为当前轮廓或通行判据，也不据此改动资产。"
-  },
-  "door_probe": {
-   "probe_scene": "res://_scratch/palette_shift/probe_runtime_doors.tscn",
-   "probe_script": "res://_scratch/palette_shift/probe_runtime_doors.gd",
-   "run_seed": 77001199,
-   "room_center_world_m": [
-    45.0,
-    0.0,
-    10.0
-   ],
-   "declared_sides": [
-    "north",
-    "south"
-   ],
-   "log": "acceptance/runtime_doors.txt"
-  },
-  "door_apertures_source": "以下 door_probe、door_apertures 与 door_apertures_static_reference 均为旧版历史记录，不代表当前端口。本轮仅核对正式 TSCN 的 ConnectionPorts：Port_A target=room_02，Port_B target=room_04；不裁定方向/坐标差异，不修改端口、轮廓或静态布局。",
-  "door_evidence_status": "historical_not_revalidated",
-  "door_apertures": [
-   {
-    "side": "north",
-    "side_convention": "平面 +y → 南 / −y → 北（设计页 §4.3 跨语言红线）",
-    "connect_to": "room_02",
-    "aperture_center_local_m": [
-     -2.5,
-     0.0,
-     -20.0
+  "sources": {
+    "whitebox_level_plan": "res://art_source/design/whitebox/tower_zones/expedition_01/v001/data/level_plan.json",
+    "whitebox_floor_plan": "res://art_source/design/whitebox/tower_zones/expedition_01/v001/data/floors/floor_00.json",
+    "room_template": "res://art_source/design/whitebox/tower_zones/expedition_01/v001/data/room_templates/office_60x70.json",
+    "template_id": "office_60x70",
+    "template_variant": "",
+    "component_instances": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_instances.json",
+    "component_library_version": "v009",
+    "component_library_room_type": "OFFICE_ROOM",
+    "component_library_source_blend_sha256": "91c15dbe7bf25ca14552b301ebffe01cc62450afcea12385d7422663ff25fc8c",
+    "rotation_axis": "Z_blender (世界垂直轴；房间平面为 XY)",
+    "runtime_component_manifest": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/runtime_manifest.json",
+    "component_export_manifest": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/export_manifest.json",
+    "component_export_manifest_note": "全库 94 条导出追溯，不是逐房实例数。旧导出指纹未重签。",
+    "room_layout": "res://art_source/environments/tower_zones/expedition/source/room_instances/f00_room_03/v001/room_layout.json",
+    "source_component_catalog": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_catalog.json",
+    "component_library_source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/expedition_office_room_components_source_v009.blend",
+    "component_library_source_note": "混合库文件当前字节指纹，仅供来源核查；未重签历史拆分或导出记录。",
+    "source_component_catalog_sha256": "5cd57e1eced54ecd9ef3de072e02af89800e897c2167e3725a879ded7e6ea4e0",
+    "default_component_instances": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_instances.json",
+    "missing_independent_blend_ids": [
+      "ENV-EXPEDITION-L01-OFFICE-CEILING_LIGHTING",
+      "ENV-EXPEDITION-L01-OFFICE-CEILING_RING_BEAM",
+      "ENV-EXPEDITION-L01-OFFICE-CEILING_SERVICE_CABLE_TRAY",
+      "ENV-EXPEDITION-L01-OFFICE-CEILING_SERVICE_DUCT",
+      "ENV-EXPEDITION-L01-OFFICE-CEILING_SERVICE_PIPE_RUN",
+      "ENV-EXPEDITION-L01-OFFICE-WALL_TOP_SERVICE"
     ],
-    "aperture_center_world_m": [
-     42.5,
-     0.0,
-     -10.0
-    ],
-    "local_origin": "房间中心（DungeonRoom3D 原点），Godot 局部 XZ 平面 + Y 竖直",
-    "contract": {
-     "width_m": 2.2,
-     "height_m": 2.5,
-     "clear_floor_gap_m": 0.0,
-     "bottom_z_m": 0.3,
-     "lintel_bottom_z_m": 2.8
+    "missing_independent_blend_note": "这些独立制作源在清场前就缺失；source_blend 保留原登记路径供追溯，非可加载文件。混合母版、正式 Prefab 和 GLB 保留。"
+  },
+  "godot_references": {
+    "layout_asset_id": "ENV-EXPEDITION-L01-OFFICE-ROOM03-PORT-CLEARANCE-LAYOUT",
+    "formal_tscn": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_03_static_layout.tscn",
+    "component_resolution_scope": "OFFICE_ROOM v009 的 15 个定义，按组件 ID 对照运行清单；不等于正式场景实例，通用件、设备与嵌套件以场景引用为准。 当期新增件由 vault_review 与公共目录按 ID 解析。",
+    "component_catalog": "res://assets/art/environments/tower_zones/shared/runtime/shell_component_catalog.json",
+    "scene": "res://scenes/ExpeditionLevel01_3D.tscn",
+    "room_node_path": "Blocks/Expedition/room_03",
+    "art_root_node": "AuthoredLayoutArtRoot",
+    "component_resolution": {
+      "ENV-EXPEDITION-L01-OFFICE-CEILING_DECK_5M": {
+        "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/ceiling_deck_5m/ceiling_deck_5m_root_top3d.tscn",
+        "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/ceiling_deck_5m/ceiling_deck_5m_visual_top3d.glb",
+        "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/ceiling_deck_5m/ceiling_deck_5m.blend",
+        "collision_owner": "self",
+        "collision_policy": "structural_box_proxy",
+        "bounds_size_m_godot": [
+          30.0,
+          0.393,
+          5.0
+        ]
+      },
+      "ENV-EXPEDITION-L01-OFFICE-CEILING_LIGHTING": {
+        "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/ceiling_lighting/ceiling_lighting_root_top3d.tscn",
+        "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/ceiling_lighting/ceiling_lighting_visual_top3d.glb",
+        "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/ceiling_lighting/ceiling_lighting.blend",
+        "collision_owner": "self",
+        "collision_policy": "structural_box_proxy",
+        "bounds_size_m_godot": [
+          28.8,
+          0.455,
+          30.34
+        ]
+      },
+      "ENV-EXPEDITION-L01-OFFICE-CEILING_RING_BEAM": {
+        "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/ceiling_ring_beam/ceiling_ring_beam_root_top3d.tscn",
+        "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/ceiling_ring_beam/ceiling_ring_beam_visual_top3d.glb",
+        "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/ceiling_ring_beam/ceiling_ring_beam.blend",
+        "collision_owner": "self",
+        "collision_policy": "structural_box_proxy",
+        "bounds_size_m_godot": [
+          30.0,
+          0.6,
+          40.0
+        ]
+      },
+      "ENV-EXPEDITION-L01-OFFICE-CEILING_SERVICE_CABLE_TRAY": {
+        "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/ceiling_service_cable_tray/ceiling_service_cable_tray_root_top3d.tscn",
+        "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/ceiling_service_cable_tray/ceiling_service_cable_tray_visual_top3d.glb",
+        "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/ceiling_service_cable_tray/ceiling_service_cable_tray.blend",
+        "collision_owner": "self",
+        "collision_policy": "structural_box_proxy",
+        "bounds_size_m_godot": [
+          14.46,
+          1.11,
+          38.6
+        ]
+      },
+      "ENV-EXPEDITION-L01-OFFICE-CEILING_SERVICE_DUCT": {
+        "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/ceiling_service_duct/ceiling_service_duct_root_top3d.tscn",
+        "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/ceiling_service_duct/ceiling_service_duct_visual_top3d.glb",
+        "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/ceiling_service_duct/ceiling_service_duct.blend",
+        "collision_owner": "self",
+        "collision_policy": "structural_box_proxy",
+        "bounds_size_m_godot": [
+          1.308,
+          0.858,
+          37.8
+        ]
+      },
+      "ENV-EXPEDITION-L01-OFFICE-CEILING_SERVICE_PIPE_RUN": {
+        "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/ceiling_service_pipe_run/ceiling_service_pipe_run_root_top3d.tscn",
+        "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/ceiling_service_pipe_run/ceiling_service_pipe_run_visual_top3d.glb",
+        "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/ceiling_service_pipe_run/ceiling_service_pipe_run.blend",
+        "collision_owner": "self",
+        "collision_policy": "structural_box_proxy",
+        "bounds_size_m_godot": [
+          22.92,
+          1.244,
+          38.0
+        ]
+      },
+      "ENV-EXPEDITION-L01-OFFICE-CORNER_GUARD": {
+        "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/corner_guard/corner_guard_root_top3d.tscn",
+        "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/corner_guard/corner_guard_visual_top3d.glb",
+        "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/corner_guard/corner_guard.blend",
+        "collision_owner": "none",
+        "collision_policy": "visual_only",
+        "bounds_size_m_godot": [
+          29.62,
+          2.2,
+          39.62
+        ]
+      },
+      "ENV-EXPEDITION-L01-OFFICE-DOOR_WALL": {
+        "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/door_wall/door_wall_root_top3d.tscn",
+        "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/door_wall/door_wall_visual_top3d.glb",
+        "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/door_wall/door_wall.blend",
+        "collision_owner": "room_door_owned",
+        "collision_policy": "split_door_wall_proxy",
+        "bounds_size_m_godot": [
+          5.0,
+          11.9,
+          0.615
+        ]
+      },
+      "ENV-EXPEDITION-L01-OFFICE-FLOOR_SERVICE": {
+        "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/floor_service/floor_service_root_top3d.tscn",
+        "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/floor_service/floor_service_visual_top3d.glb",
+        "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/floor_service/floor_service.blend",
+        "collision_owner": "none",
+        "collision_policy": "visual_only",
+        "bounds_size_m_godot": [
+          27.0,
+          0.028,
+          38.0
+        ]
+      },
+      "ENV-EXPEDITION-L01-OFFICE-FLOOR_TILE_5M": {
+        "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/floor_tile_5m/floor_tile_5m_root_top3d.tscn",
+        "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/floor_tile_5m/floor_tile_5m_visual_top3d.glb",
+        "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/floor_tile_5m/floor_tile_5m.blend",
+        "collision_owner": "floor_support",
+        "collision_policy": "external_floor_support",
+        "bounds_size_m_godot": [
+          5.0,
+          0.407,
+          5.0
+        ]
+      },
+      "ENV-EXPEDITION-L01-OFFICE-FLOOR_ZONE_MARK": {
+        "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/floor_zone_mark/floor_zone_mark_root_top3d.tscn",
+        "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/floor_zone_mark/floor_zone_mark_visual_top3d.glb",
+        "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/floor_zone_mark/floor_zone_mark.blend",
+        "collision_owner": "none",
+        "collision_policy": "visual_only",
+        "bounds_size_m_godot": [
+          26.816,
+          0.092,
+          20.216
+        ]
+      },
+      "ENV-EXPEDITION-L01-OFFICE-WALL_T1110_5M": {
+        "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/wall_t1110_5m/wall_t1110_5m_root_top3d.tscn",
+        "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/wall_t1110_5m/wall_t1110_5m_visual_top3d.glb",
+        "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/wall_t1110_5m/wall_t1110_5m.blend",
+        "collision_owner": "self",
+        "collision_policy": "structural_box_proxy",
+        "bounds_size_m_godot": [
+          5.0,
+          11.9,
+          1.11
+        ]
+      },
+      "ENV-EXPEDITION-L01-OFFICE-WALL_T615_5M": {
+        "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/wall_t615_5m/wall_t615_5m_root_top3d.tscn",
+        "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/wall_t615_5m/wall_t615_5m_visual_top3d.glb",
+        "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/wall_t615_5m/wall_t615_5m.blend",
+        "collision_owner": "self",
+        "collision_policy": "structural_box_proxy",
+        "bounds_size_m_godot": [
+          0.615,
+          11.9,
+          5.0
+        ]
+      },
+      "ENV-EXPEDITION-L01-OFFICE-WALL_T970_5M": {
+        "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/wall_t970_5m/wall_t970_5m_root_top3d.tscn",
+        "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/wall_t970_5m/wall_t970_5m_visual_top3d.glb",
+        "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/wall_t970_5m/wall_t970_5m.blend",
+        "collision_owner": "self",
+        "collision_policy": "structural_box_proxy",
+        "bounds_size_m_godot": [
+          5.0,
+          11.9,
+          0.97
+        ]
+      },
+      "ENV-EXPEDITION-L01-OFFICE-WALL_TOP_SERVICE": {
+        "prefab_path": "res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/wall_top_service/wall_top_service_root_top3d.tscn",
+        "visual_glb": "res://assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/wall_top_service/wall_top_service_visual_top3d.glb",
+        "source_blend": "res://art_source/environments/tower_zones/expedition/source/common_components/v009/component_packages/wall_top_service/wall_top_service.blend",
+        "collision_owner": "self",
+        "collision_policy": "structural_box_proxy",
+        "bounds_size_m_godot": [
+          29.4,
+          0.7,
+          39.4
+        ]
+      }
+    }
+  },
+  "assembly": {
+    "authored_layout_shell": true,
+    "instance_total": 93,
+    "instance_total_source": "FloorPlanGenerator 规划总数，含共享壳投影，不是静态场景实例数。",
+    "initialization_layout_counts": {
+      "base_instance_count": 93,
+      "resolved_instance_count": 93,
+      "removed_instance_ids": []
     },
-    "carrier": "RoomDoor3D（门扇视觉与开合动画的唯一拥有者）",
-    "wall_owner": "DungeonRoom3D._build_authored_layout_shell（按本局门槽 lane 把实墙提升为门墙，门洞处不得有几何）"
-   },
-   {
-    "side": "south",
-    "side_convention": "平面 +y → 南 / −y → 北（设计页 §4.3 跨语言红线）",
-    "connect_to": "room_04",
-    "aperture_center_local_m": [
-     -2.5,
-     0.0,
-     20.0
-    ],
-    "aperture_center_world_m": [
-     42.5,
-     0.0,
-     30.0
-    ],
-    "local_origin": "房间中心（DungeonRoom3D 原点），Godot 局部 XZ 平面 + Y 竖直",
-    "contract": {
-     "width_m": 2.2,
-     "height_m": 2.5,
-     "clear_floor_gap_m": 0.0,
-     "bottom_z_m": 0.3,
-     "lintel_bottom_z_m": 2.8
+    "role_counts_planned": {
+      "door_wall": 1,
+      "solid_wall": 27,
+      "room_type_component": 17,
+      "floor_tile": 48
     },
-    "carrier": "RoomDoor3D（门扇视觉与开合动画的唯一拥有者）",
-    "wall_owner": "DungeonRoom3D._build_authored_layout_shell（按本局门槽 lane 把实墙提升为门墙，门洞处不得有几何）"
-   }
-  ],
-  "door_apertures_static_reference": {
-   "note": "floor_00.json 兜底样例 + 主路主拓扑的几何推导结果，仅供对照，**非**实跑门位。",
-   "sides": {
-    "west": "room_02",
-    "north": "room_04"
-   }
-  },
-  "collision_responsibility": {
-   "floor_support": "TowerFloorStage3D（collision_policy=external_floor_support）",
-   "walls_and_props": "逐组件 PackedScene 自带静态碰撞；visual_only 件（门扇/地砖视觉件）无碰撞",
-   "door_passage": "RoomDoor3D（门扇沿 Y 抬升 1.25→4.07 m，门洞处无碰撞）",
-   "runtime_floor_tile_swap": {
-    "policy": "主层地砖一律在运行时换通用棋盘砖",
-    "replacement_ids": [
-     "ENV-BATTLE-COMMON-FLOOR-TILE-R01-C01",
-     "ENV-BATTLE-COMMON-FLOOR-TILE-R01-C02"
+    "role_counts_planned_source": "清场后四组运行快照，已与初始化表和共享壳投影交叉核对。",
+    "formal_tscn_counts": {
+      "layout_instance_total": 137,
+      "component_instance_roots": 117,
+      "top_level_scene_instances": 117,
+      "unique_component_ids": 17,
+      "component_roles_by_current_catalog": {
+        "door_wall": 2,
+        "solid_wall": 25,
+        "room_type_component": 36,
+        "floor_tile": 48
+      },
+      "outside_catalog_instances": 6,
+      "connection_port_count": 2,
+      "sha256": "dc7ef902b0880cb09114d34d4015a25514d387f64cc90887ca814e4eccee06e4",
+      "source": "f00_room_03_static_layout.tscn"
+    },
+    "count_semantics_note": "layout_instance_total 是历史根元数据。component_instance_roots 统计文件内全部外部场景实例（含嵌套），角色及唯一 ID 只数公共目录可识别者。",
+    "runtime_role_counts": {
+      "": 80,
+      "room_type_component": 36
+    },
+    "runtime_role_counts_note": "对齐后美术根下直接带场景路径的子节点，按实例角色元数据计；空键为未标角色，不补猜。",
+    "runtime_scene_roots": 116,
+    "collision_responsibility": {
+      "floor_support": "TowerFloorStage3D（collision_policy=external_floor_support）",
+      "walls_and_props": "逐组件 PackedScene 自带静态碰撞；visual_only 件（门扇/地砖视觉件）无碰撞",
+      "door_passage": "RoomDoor3D 管理门扇；端口对位不等同于门洞通行验收。",
+      "runtime_floor_tile_swap": {
+        "policy": "仅适用于动态初始化，不能覆盖正式场景手调；数量按规划主层砖。",
+        "replacement_ids": [
+          "ENV-BATTLE-COMMON-FLOOR-TILE-R01-C01",
+          "ENV-BATTLE-COMMON-FLOOR-TILE-R01-C02"
+        ],
+        "expected_count": 48,
+        "pit_bottom_tiles_excluded": false
+      }
+    },
+    "door_apertures_static_reference": {
+      "note": "01 白盒原始方向，仅列已连接端口，不代表旋转后的门向。",
+      "sides": {
+        "west": "room_02",
+        "east": "room_04"
+      }
+    },
+    "door_apertures_source": "下列为 01 种子 77001199 新朝向对齐后的实际连接端口（房间局部 XZ）与门中心（世界 XYZ），不是通行测量。",
+    "door_apertures": [
+      {
+        "port_id": "A",
+        "side": "west",
+        "target_room_id": "room_02",
+        "position_m": [
+          -15.0,
+          -2.5
+        ],
+        "outward": [
+          -1.0,
+          0.0
+        ],
+        "door_world_m": [
+          75.0,
+          0.0,
+          -42.5
+        ]
+      },
+      {
+        "port_id": "B",
+        "side": "east",
+        "target_room_id": "room_04",
+        "position_m": [
+          15.0,
+          -2.5
+        ],
+        "outward": [
+          1.0,
+          0.0
+        ],
+        "door_world_m": [
+          105.0,
+          0.0,
+          -42.5
+        ]
+      }
     ],
-    "expected_count": 48,
-    "pit_bottom_tiles_excluded": false
-   }
-  }
- },
- "acceptance": {
-  "evidence_status": "historical_not_revalidated",
-  "evidence_note": "本节 result/checks/log 均保留旧批次证据，不代表本轮静态核对后的 Godot 运行验收。未重跑场景、门净空、包络或材质探针。",
-  "verification_scene": "res://tests/verification/verify_expedition_room_type_component_replay.tscn",
-  "result": "ROOM_TYPE_COMPONENT_REPLAY_OK checks=2051",
-  "log": "acceptance/replay_verification_log.txt",
-  "material_probe_log": "acceptance/runtime_material_probe.txt",
-  "runtime_material_probe_sheet": "res://outputs/room_type_runtime_probe_after_import.png",
-  "checks": {
-   "packed_scene_loadable": {
-    "loaded": 98,
-    "instantiated": 98,
-    "palette_materials": 194
-   },
-   "runtime_unresolved_instances": 0,
-   "runtime_door_nodes": 2,
-   "door_aperture_projection_coverage_pct": 0
+    "historical_reference": {
+      "envelope_local": {
+        "coordinate_contract": "godot_local_xz_vertical_y",
+        "min_m": [
+          -15.15,
+          -5.95,
+          -20.15
+        ],
+        "max_m": [
+          15.15,
+          11.674,
+          20.15
+        ],
+        "size_m": [
+          30.3,
+          17.624,
+          40.3
+        ],
+        "note": "历史视觉包络记录，未随正式 TSCN 手改重新测量；本轮不作为当前轮廓或通行判据，也不据此改动资产。"
+      },
+      "door_probe": {
+        "probe_scene": "res://_scratch/palette_shift/probe_runtime_doors.tscn",
+        "probe_script": "res://_scratch/palette_shift/probe_runtime_doors.gd",
+        "run_seed": 77001199,
+        "room_center_world_m": [
+          45.0,
+          0.0,
+          10.0
+        ],
+        "declared_sides": [
+          "north",
+          "south"
+        ],
+        "log": "acceptance/runtime_doors.txt"
+      },
+      "door_apertures_source": "以下 door_probe、door_apertures 与 door_apertures_static_reference 均为旧版历史记录，不代表当前端口。本轮仅核对正式 TSCN 的 ConnectionPorts：Port_A target=room_02，Port_B target=room_04；不裁定方向/坐标差异，不修改端口、轮廓或静态布局。",
+      "door_apertures": [
+        {
+          "side": "north",
+          "side_convention": "平面 +y → 南 / −y → 北（设计页 §4.3 跨语言红线）",
+          "connect_to": "room_02",
+          "aperture_center_local_m": [
+            -2.5,
+            0.0,
+            -20.0
+          ],
+          "aperture_center_world_m": [
+            42.5,
+            0.0,
+            -10.0
+          ],
+          "local_origin": "房间中心（DungeonRoom3D 原点），Godot 局部 XZ 平面 + Y 竖直",
+          "contract": {
+            "width_m": 2.2,
+            "height_m": 2.5,
+            "clear_floor_gap_m": 0.0,
+            "bottom_z_m": 0.3,
+            "lintel_bottom_z_m": 2.8
+          },
+          "carrier": "RoomDoor3D（门扇视觉与开合动画的唯一拥有者）",
+          "wall_owner": "DungeonRoom3D._build_authored_layout_shell（按本局门槽 lane 把实墙提升为门墙，门洞处不得有几何）"
+        },
+        {
+          "side": "south",
+          "side_convention": "平面 +y → 南 / −y → 北（设计页 §4.3 跨语言红线）",
+          "connect_to": "room_04",
+          "aperture_center_local_m": [
+            -2.5,
+            0.0,
+            20.0
+          ],
+          "aperture_center_world_m": [
+            42.5,
+            0.0,
+            30.0
+          ],
+          "local_origin": "房间中心（DungeonRoom3D 原点），Godot 局部 XZ 平面 + Y 竖直",
+          "contract": {
+            "width_m": 2.2,
+            "height_m": 2.5,
+            "clear_floor_gap_m": 0.0,
+            "bottom_z_m": 0.3,
+            "lintel_bottom_z_m": 2.8
+          },
+          "carrier": "RoomDoor3D（门扇视觉与开合动画的唯一拥有者）",
+          "wall_owner": "DungeonRoom3D._build_authored_layout_shell（按本局门槽 lane 把实墙提升为门墙，门洞处不得有几何）"
+        }
+      ],
+      "door_apertures_static_reference": {
+        "note": "floor_00.json 兜底样例 + 主路主拓扑的几何推导结果，仅供对照，**非**实跑门位。",
+        "sides": {
+          "west": "room_02",
+          "north": "room_04"
+        }
+      },
+      "status": "历史测量与旧静态推导，仅供追溯，不作当前包络或门位。"
+    }
   },
-  "level_invocation": "expo01 每局由 ExpeditionLevel01_3D.tscn → TowerDescent3D → FloorPlanGenerator 生成并调用；本房在级别白模中登记为主路房间。"
- }
+  "acceptance": {
+    "evidence_status": "historical_not_revalidated",
+    "evidence_note": "此处保留旧验收原数及路径，不代表清场后重放、材质或通行已通过。本次仅按下列差集核对。",
+    "verification_scene": "res://tests/verification/verify_expedition_room_type_component_replay.tscn",
+    "result": "ROOM_TYPE_COMPONENT_REPLAY_OK checks=2051",
+    "log": "acceptance/replay_verification_log.txt",
+    "material_probe_log": "acceptance/runtime_material_probe.txt",
+    "runtime_material_probe_sheet": "res://outputs/room_type_runtime_probe_after_import.png",
+    "checks": {
+      "packed_scene_loadable": {
+        "loaded": 98,
+        "instantiated": 98,
+        "palette_materials": 194
+      },
+      "runtime_unresolved_instances": 0,
+      "runtime_door_nodes": 2,
+      "door_aperture_projection_coverage_pct": 0
+    },
+    "level_invocation": "expo01 每局由 ExpeditionLevel01_3D.tscn → TowerDescent3D → FloorPlanGenerator 生成并调用；本房在级别白模中登记为主路房间。"
+  },
+  "retirement_check": {
+    "record": "2026-12-14_exp00_01_furniture_retire",
+    "samples": [
+      "00_77032875",
+      "00_77032875_legacy",
+      "01_77001199",
+      "01_77001199_legacy"
+    ],
+    "removed_instances": 26,
+    "removed_collision_shapes": 25,
+    "removed_spawn_envelopes": 25,
+    "scope": "00/01 新旧朝向各一组。保留实例位置与端口未变，减少的阻挡均能归属已撤实例。"
+  },
+  "vault_review": {
+    "formal_tscn": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_03_static_layout.tscn",
+    "shared_levels": [
+      "expedition_00",
+      "expedition_01"
+    ],
+    "asset_family": "expedition_01_high_walls",
+    "version": "v001",
+    "art_name": "档案库区",
+    "source": "art_source/environments/tower_zones/expedition/source/vault/v001/component_catalog.json",
+    "current_placements": "formal_tscn",
+    "instances": 32,
+    "shapes": 80,
+    "new_triangles": 18880,
+    "furniture_by_id": {
+      "ENV-EXPEDITION-VAULT-LOCKER-BANK": 10,
+      "ENV-EXPEDITION-VAULT-ARMORED-CRATE": 2,
+      "ENV-EXPEDITION-VAULT-DATA-CORE": 6,
+      "ENV-EXPEDITION-VAULT-ARMORED-BIN": 2,
+      "ENV-EXPEDITION-VAULT-CARGO-RACK": 2,
+      "ENV-EXPEDITION-VAULT-CONDUIT": 10
+    },
+    "screen_samples": {
+      "00": 72320,
+      "01": 87588,
+      "00_review": 126114
+    },
+    "footprint_m": [
+      30.0,
+      40.0
+    ],
+    "route_m": 27.4,
+    "formal_tscn_counts": {
+      "layout_instance_total": 137,
+      "component_instance_roots": 117,
+      "top_level_scene_instances": 117,
+      "unique_component_ids": 17,
+      "component_roles_by_current_catalog": {
+        "door_wall": 2,
+        "solid_wall": 25,
+        "room_type_component": 36,
+        "floor_tile": 48
+      },
+      "outside_catalog_instances": 6,
+      "connection_port_count": 2,
+      "sha256": "dc7ef902b0880cb09114d34d4015a25514d387f64cc90887ca814e4eccee06e4",
+      "source": "f00_room_03_static_layout.tscn"
+    },
+    "room_type": "f00_room_03_static_layout.tscn",
+    "scene_entry": "res://scenes/ExpeditionLevel01_3D.tscn",
+    "door": "res://assets/art/environments/tower_zones/expedition/runtime/vault/door_leaf/env_vault_door_leaf_root_top3d.tscn",
+    "collision_owner": "component prefab / moving door owned by RoomDoor3D",
+    "test": "verify_expedition_level01_flow --furnishing-only",
+    "notes": "陈设按仓储套件统计，含高架管线；同屏面数为主视口场景采样，不是帧率保证。 成对数据库机柜绕房间局部 Y 轴旋转 45°，碰撞随实例一起旋转。"
+  }
 }

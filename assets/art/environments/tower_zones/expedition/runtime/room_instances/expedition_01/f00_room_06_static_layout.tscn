@@ -1,27 +1,17 @@
 [gd_scene format=3 uid="uid://jjkr2db3qd3o"]
 
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/vault/armored_bin/env_vault_armored_bin_root_top3d.tscn" id="vk_armored_bin"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/vault/cargo_rack/env_vault_cargo_rack_root_top3d.tscn" id="vk_cargo_rack"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/vault/conduit/env_vault_conduit_root_top3d.tscn" id="vk_conduit"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/vault/data_core/env_vault_data_core_root_top3d.tscn" id="vk_data_core"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/vault/locker_bank/env_vault_locker_bank_root_top3d.tscn" id="vk_locker_bank"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/vault/robot_arm/env_vault_robot_arm_root_top3d.tscn" id="vk_robot_arm"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/ceiling_deck_40m/ceiling_deck_40m_root_top3d.tscn" id="2_pix2k"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/repair_island/repair_island_root_top3d.tscn" id="9_pgw6g"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/corner_guard/corner_guard_root_top3d.tscn" id="10_aixpn"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/common_components/floor_tile_5m/floor_tile_r01_c01_root_top3d.tscn" id="11_qvqff"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/common_components/floor_tile_5m/floor_tile_r01_c02_root_top3d.tscn" id="12_7me4y"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/equipment_rack/equipment_rack_root_top3d.tscn" id="13_ft4y7"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/floor_detail_a/floor_detail_a_root_top3d.tscn" id="14_3y156"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/floor_detail_b/floor_detail_b_root_top3d.tscn" id="15_wcyf3"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/island_cart/island_cart_root_top3d.tscn" id="16_aixpn"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/raised_service_a/raised_service_a_root_top3d.tscn" id="17_djdnr"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/raised_service_b/raised_service_b_root_top3d.tscn" id="18_ihpws"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/server_rack_a/server_rack_a_root_top3d.tscn" id="19_t7764"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/server_rack_b/server_rack_b_root_top3d.tscn" id="20_gpaui"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/server_rack_c/server_rack_c_root_top3d.tscn" id="21_p1k2n"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/server_rack_d/server_rack_d_root_top3d.tscn" id="22_ciugn"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/service_cart/service_cart_root_top3d.tscn" id="24_j4xj8"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/cable_reel/cable_reel_root_top3d.tscn" id="25_6ew6e"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/service_terminal/service_terminal_root_top3d.tscn" id="26_3xlq3"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/shelf/shelf_root_top3d.tscn" id="27_3glxw"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/shelving/shelving_root_top3d.tscn" id="28_tx3c8"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/workbench_a/workbench_a_root_top3d.tscn" id="33_ksar3"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/workbench_b/workbench_b_root_top3d.tscn" id="34_ar6dn"]
 [ext_resource type="PackedScene" path="res://assets/art/props/dungeon_3d/prp_corner_l_5m.tscn" id="35_ph377"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/common_components/wall_standard_5m/wall_standard_5m_root_top3d.tscn" id="36_qt5y6"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/common_components/wall_door_5m/wall_door_5m_root_top3d.tscn" id="37_3logn"]
@@ -31,13 +21,16 @@
 [ext_resource type="PackedScene" path="res://scenes/world3d/ChestSpot3D.tscn" id="910_chest_spot"]
 
 [node name="ExpeditionRoomStaticLayout" type="Node3D" unique_id=192594339]
+metadata/vault_kit_version = "v001"
+metadata/interior_depth_below_walk_m = 0.0
+metadata/vault_furnishing_count = 22
 metadata/room_ceiling_bottom_m = 16.93142
 metadata/room_wall_height_m = 12.0
 metadata/asset_id = "ENV-EXPEDITION-L01-DB-ROOM-TYPE-LAYOUT"
 metadata/asset_version = "v014"
 metadata/authored_room_id = "room_06"
 metadata/authored_layout_shell = true
-metadata/layout_instance_total = 108
+metadata/layout_instance_total = 130
 metadata/authored_layout_asset_id = "ENV-EXPEDITION-L01-DB-ROOM-TYPE-LAYOUT"
 metadata/authored_layout_version = "v014"
 metadata/authored_layout_room_id = "room_06"
@@ -47,7 +40,7 @@ metadata/authored_layout_door_wall_count = 1
 metadata/authored_layout_floor_tile_count = 42
 metadata/authored_layout_exclusive_count = 0
 metadata/authored_layout_multi_level_count = 0
-metadata/authored_layout_room_type_component_count = 44
+metadata/authored_layout_room_type_component_count = 26
 metadata/authored_layout_promoted_walls = Array[String](["GenericShell_DOORWALL_south_ym185_m132.5@north"])
 metadata/snapshot_tower_wall_door_offset_north = -2.5
 metadata/snapshot_tower_wall_door_offset_south = -2.5
@@ -63,11 +56,6 @@ metadata/authored_room_devices = true
 [node name="ENV-EXPEDITION-L01-DB-CEILING_DECK_-2" parent="." unique_id=1978805913 instance=ExtResource("2_pix2k")]
 transform = Transform3D(-4.3711374e-08, 0, 8.422764, 0, 1, 0, -0.9999997, 0, -3.681707e-07, -1.0166388, 16.93142, -8.9436604e-08)
 metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-CEILING_DECK_40M"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="ENV-EXPEDITION-L01-DB-CENTER_DOUBLE_SIDED_REPAIR_ISLAND" parent="." unique_id=893736971 instance=ExtResource("9_pgw6g")]
-transform = Transform3D(0.43049532, 0, 0.9025928, 0, 1, 0, -0.9025928, 0, 0.43049532, 7.4000096, 0, 1.3652339)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-REPAIR_ISLAND"
 metadata/authored_slot_role = "room_type_component"
 
 [node name="ENV-EXPEDITION-L01-DB-CORNER_GUARD" parent="." unique_id=1142186587 instance=ExtResource("10_aixpn")]
@@ -327,11 +315,6 @@ metadata/walk_plane_snap_y = -0.081
 metadata/authored_component_id = "ENV-BATTLE-COMMON-FLOOR-TILE-R01-C02"
 metadata/authored_source_component_id = "ENV-EXPEDITION-L01-DB-FLOOR_TILE_5M_B"
 
-[node name="ENV-EXPEDITION-L01-DB-EQUIPMENT_RACK_NE" parent="." unique_id=2074449658 instance=ExtResource("13_ft4y7")]
-transform = Transform3D(-0.06487647, 0, -0.9978933, 0, 1, 0, 0.9978933, 0, -0.06487647, 9.06915, 0, -3.4018025)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-EQUIPMENT_RACK"
-metadata/authored_slot_role = "room_type_component"
-
 [node name="ENV-EXPEDITION-L01-DB-FLOOR_CONDUIT_RUN" parent="." unique_id=936337952 instance=ExtResource("14_3y156")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.5, 0.045, 2.9812202e-08)
 metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-FLOOR_DETAIL_A"
@@ -340,116 +323,6 @@ metadata/authored_slot_role = "room_type_component"
 [node name="ENV-EXPEDITION-L01-DB-FLOOR_HAZARD_EDGING" parent="." unique_id=505833101 instance=ExtResource("15_wcyf3")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.0046, 0.0075, 5.485445e-11)
 metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-FLOOR_DETAIL_B"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="ENV-EXPEDITION-L01-DB-ISLAND_CART_EAST" parent="." unique_id=1369449619 instance=ExtResource("16_aixpn")]
-transform = Transform3D(0.99527836, 0, 0.097062126, 0, 1, 0, -0.097062126, 0, 0.99527836, 8.532478, -0.0085, -5.4375615)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-ISLAND_CART"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="ENV-EXPEDITION-L01-DB-ISLAND_CART_WEST" parent="." unique_id=1536732710 instance=ExtResource("16_aixpn")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 5.1645565, -0.0085, 4.308496)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-ISLAND_CART"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="ENV-EXPEDITION-L01-DB-RAISED_SERVICE_GANTRY" parent="." unique_id=1183484592 instance=ExtResource("17_djdnr")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 6.122595, 0.58, -9.6)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-RAISED_SERVICE_A"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="ENV-EXPEDITION-L01-DB-RAISED_SERVICE_PLATFORM" parent="." unique_id=1900026598 instance=ExtResource("18_ihpws")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7.1550183, 0, -9.6)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-RAISED_SERVICE_B"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="ENV-EXPEDITION-L01-DB-REAR_SERVER_00" parent="." unique_id=798474322 instance=ExtResource("19_t7764")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -13.441596, 0, 16.5)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-SERVER_RACK_A"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="ENV-EXPEDITION-L01-DB-REAR_SERVER_01" parent="." unique_id=1591283357 instance=ExtResource("20_gpaui")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -13.441596, 0, 14.3)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-SERVER_RACK_B"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="ENV-EXPEDITION-L01-DB-REAR_SERVER_02" parent="." unique_id=1383583820 instance=ExtResource("20_gpaui")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -13.441596, 0, 12.1)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-SERVER_RACK_B"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="ENV-EXPEDITION-L01-DB-REAR_SERVER_03" parent="." unique_id=613269371 instance=ExtResource("20_gpaui")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -13.441596, 0, 9.9)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-SERVER_RACK_B"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="ENV-EXPEDITION-L01-DB-REAR_SERVER_04" parent="." unique_id=649295775 instance=ExtResource("21_p1k2n")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -13.441596, 0, 7.7)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-SERVER_RACK_C"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="ENV-EXPEDITION-L01-DB-REAR_SERVER_05" parent="." unique_id=1387832054 instance=ExtResource("22_ciugn")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -13.441596, 0, 5.5)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-SERVER_RACK_D"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="ENV-EXPEDITION-L01-DB-REAR_SERVICE_CART_00" parent="." unique_id=678466915 instance=ExtResource("24_j4xj8")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -12.057522, -0.0085, 16.5)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-SERVICE_CART"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="ENV-EXPEDITION-L01-DB-REAR_SERVICE_CART_01" parent="." unique_id=983714160 instance=ExtResource("24_j4xj8")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -12.057522, -0.0085, 11)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-SERVICE_CART"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="ENV-EXPEDITION-L01-DB-REAR_SERVICE_CART_02" parent="." unique_id=4365418 instance=ExtResource("24_j4xj8")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -12.057522, -0.0085, 5.5)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-SERVICE_CART"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="ENV-EXPEDITION-L01-DB-RIGHT_FRONT_CABLE_REEL_00" parent="." unique_id=1466495249 instance=ExtResource("25_6ew6e")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9.4, -0.0085, -17.3)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-CABLE_REEL"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="ENV-EXPEDITION-L01-DB-RIGHT_FRONT_CABLE_REEL_01" parent="." unique_id=248697313 instance=ExtResource("25_6ew6e")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9.4, -0.0085, -18.3)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-CABLE_REEL"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="ENV-EXPEDITION-L01-DB-RIGHT_FRONT_SERVICE_TERMINAL" parent="." unique_id=1669514954 instance=ExtResource("26_3xlq3")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9.5175, 0, -15.2)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-SERVICE_TERMINAL"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="ENV-EXPEDITION-L01-DB-RIGHT_FRONT_SHELF_00" parent="." unique_id=1533399540 instance=ExtResource("27_3glxw")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 8.4, 0, -13.2)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-SHELF"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="ENV-EXPEDITION-L01-DB-RIGHT_FRONT_SHELF_01" parent="." unique_id=2004502162 instance=ExtResource("27_3glxw")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 8.4, 0, -15.2)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-SHELF"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="ENV-EXPEDITION-L01-DB-RIGHT_FRONT_SHELF_02" parent="." unique_id=1404994726 instance=ExtResource("27_3glxw")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 8.4, 0, -17.2)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-SHELF"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="ENV-EXPEDITION-L01-DB-SHELVING_HEAVY_NORTH" parent="." unique_id=1138943306 instance=ExtResource("28_tx3c8")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3.9758234, 0, 12.6908045)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-SHELVING"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="ENV-EXPEDITION-L01-DB-WORKBENCH_L_EAST" parent="." unique_id=261412314 instance=ExtResource("33_ksar3")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10.756401, 0.045, -12.360362)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-WORKBENCH_A"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="ENV-EXPEDITION-L01-DB-WORKBENCH_WEST" parent="." unique_id=808824747 instance=ExtResource("34_ar6dn")]
-transform = Transform3D(-0.71683764, 0, 0.6972401, 0, 1, 0, -0.6972401, 0, -0.71683764, 2.7972991, 0, 18.076786)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-DB-WORKBENCH_B"
 metadata/authored_slot_role = "room_type_component"
 
 [node name="Imported_CornerL5M_GenericShell_CORNER_ROOM_06_NE" parent="." unique_id=1526793666 instance=ExtResource("35_ph377")]
@@ -668,3 +541,140 @@ transform = Transform3D(0.06414374, 0, -0.99794066, 0, 1, 0, 0.99794066, 0, 0.06
 
 [node name="ChestSpot_03" parent="." unique_id=1123030976 instance=ExtResource("910_chest_spot")]
 transform = Transform3D(0.08090684, 0, 0.9967217, 0, 1, 0, -0.9967217, 0, 0.08090684, -11.911051, 0, 0.0598917)
+
+[node name="Vault_01_locker_bank" parent="." instance=ExtResource("vk_locker_bank")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14, 0, -14.07)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "room_06_Vault_01_locker_bank"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-LOCKER-BANK"
+
+[node name="Vault_02_locker_bank" parent="." instance=ExtResource("vk_locker_bank")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14, 0, -17.43)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "room_06_Vault_02_locker_bank"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-LOCKER-BANK"
+
+[node name="Vault_05_cargo_rack" parent="." instance=ExtResource("vk_cargo_rack")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13.91, 0, -7.19)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "room_06_Vault_05_cargo_rack"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-CARGO-RACK"
+
+[node name="Vault_06_cargo_rack" parent="." instance=ExtResource("vk_cargo_rack")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13.91, 0, -10.65)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "room_06_Vault_06_cargo_rack"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-CARGO-RACK"
+
+[node name="Vault_09_data_core" parent="." instance=ExtResource("vk_data_core")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13.19, 0, 14.74)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "room_06_Vault_09_data_core"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-DATA-CORE"
+
+[node name="Vault_10_data_core" parent="." instance=ExtResource("vk_data_core")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13.19, 0, 10.28)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "room_06_Vault_10_data_core"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-DATA-CORE"
+
+[node name="Vault_13_robot_arm" parent="." instance=ExtResource("vk_robot_arm")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.34, 0, 17.17)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "room_06_Vault_13_robot_arm"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-ROBOT-ARM"
+
+[node name="Vault_16_data_core" parent="." instance=ExtResource("vk_data_core")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.17, 0, -17.36)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "room_06_Vault_16_data_core"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-DATA-CORE"
+
+[node name="Vault_17_data_core" parent="." instance=ExtResource("vk_data_core")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.17, 0, -12.92)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "room_06_Vault_17_data_core"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-DATA-CORE"
+
+[node name="Vault_19_locker_bank" parent="." instance=ExtResource("vk_locker_bank")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.95, 0, -8.89)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "room_06_Vault_19_locker_bank"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-LOCKER-BANK"
+
+[node name="Vault_21_robot_arm" parent="." instance=ExtResource("vk_robot_arm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.29, 0, 0.68)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "room_06_Vault_21_robot_arm"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-ROBOT-ARM"
+
+[node name="Vault_22_armored_bin" parent="." instance=ExtResource("vk_armored_bin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.805, 0, 3.39)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "room_06_Vault_22_armored_bin"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-ARMORED-BIN"
+
+[node name="Vault_23_armored_bin" parent="." instance=ExtResource("vk_armored_bin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.015, 0, 3.39)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "room_06_Vault_23_armored_bin"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-ARMORED-BIN"
+
+[node name="Vault_24_cargo_rack" parent="." instance=ExtResource("vk_cargo_rack")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.87, 0, -2.94)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "room_06_Vault_24_cargo_rack"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-CARGO-RACK"
+
+[node name="Vault_27_conduit" parent="." instance=ExtResource("vk_conduit")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.3, 5.13, -15)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "room_06_Vault_27_conduit"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-CONDUIT"
+
+[node name="Vault_28_conduit" parent="." instance=ExtResource("vk_conduit")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.3, 5.13, -10)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "room_06_Vault_28_conduit"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-CONDUIT"
+
+[node name="Vault_29_conduit" parent="." instance=ExtResource("vk_conduit")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.3, 5.13, -5)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "room_06_Vault_29_conduit"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-CONDUIT"
+
+[node name="Vault_30_conduit" parent="." instance=ExtResource("vk_conduit")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.3, 5.13, 0)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "room_06_Vault_30_conduit"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-CONDUIT"
+
+[node name="Vault_31_conduit" parent="." instance=ExtResource("vk_conduit")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.3, 5.13, 5)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "room_06_Vault_31_conduit"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-CONDUIT"
+
+[node name="Vault_32_conduit" parent="." instance=ExtResource("vk_conduit")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.3, 5.13, 10)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "room_06_Vault_32_conduit"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-CONDUIT"
+
+[node name="Vault_33_conduit" parent="." instance=ExtResource("vk_conduit")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.3, 5.13, 15)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "room_06_Vault_33_conduit"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-CONDUIT"
+
+[node name="Vault_34_conduit" parent="." instance=ExtResource("vk_conduit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.53, 5.13, -19.3)
+metadata/authored_slot_role = "room_type_component"
+metadata/authored_instance_id = "room_06_Vault_34_conduit"
+metadata/authored_component_id = "ENV-EXPEDITION-VAULT-CONDUIT"
+
+[node name="ImportedModel" parent="GenericShell_WALL_north_ym145_m127_5" index="0"]
+position = Vector3(0.0035, 0, -0.0095)
+
+[editable path="GenericShell_WALL_north_ym145_m127_5"]

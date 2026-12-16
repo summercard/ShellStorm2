@@ -98,6 +98,378 @@ const SIDE_DIRECTIONS := {
 	"east": Vector3(1.0, 0.0, 0.0),
 }
 
+## 00 / 01 与重放共用。清单来自退役前的 331 个手摆实例（含嵌套副本）和 173 个规划实例。
+## 不从退役后的注册表推导禁用集：改名、跨房借件、裸模型和脱离原父节点的旧碰撞也要查。
+class RetiredFurnishings extends RefCounted:
+	const EXP_ROOT := "res://assets/art/environments/tower_zones/expedition/"
+	const ENTRY_ROOT := "res://assets/art/environments/tower_zones/battle/runtime/entry_safe_room/"
+	const BASE_ROOT := "res://assets/art/environments/base_facility_3d/runtime/env_base99_remaining_facilities/"
+	const ENTRY_SLUGS := "debris_papers north_server_00 north_server_01 north_server_02 north_server_03 north_server_04 north_server_05 east_repair_bay east_robot_arm office_planter maintenance_chair north_broken_core"
+	const FAMILIES := {
+		"l_corridor": ["CORRIDOR", "access_console_a access_console_b crate hanging_cable_a hanging_cable_b hanging_cable_c hanging_cable_d hanging_cable_e high_pipe_a high_pipe_b high_pipe_c pipe_riser planter server_gallery server_rack service_cart_a service_cart_b wall_label"],
+		"db_room": ["DB", "cable_coil cable_reel equipment_rack island_cart raised_service_a raised_service_b repair_island server_bus server_rack_a server_rack_b server_rack_c server_rack_d service_cart service_terminal shelf shelving wall_screen wall_service workbench_a workbench_b"],
+		"office_room": ["OFFICE", "filing_run locker_bank planting_perimeter power_cabinet_bank prep_bench printer_station shelving totem_column water_and_supply_corner work_cluster"],
+		"bridge_room": ["BRIDGE", "bank_crate coolant deep_cables deep_trunk end_crate end_power header_cables lower_control near_crate near_server partition_box torn_header underbridge_service_bay upper_bank_z5450 upper_bank_z6197 upper_console vertical_service wall_service_header"],
+	}
+	const VAULT_INSTANCES_AND_SHAPES := {
+		"start": [7, 22],
+		"room_01": [26, 73],
+		"room_02": [23, 67],
+		"room_03": [32, 80],
+		"room_04": [34, 95],
+		"room_05": [20, 54],
+		"room_06": [22, 68],
+		"room_07": [10, 26],
+		"room_08": [35, 94],
+		"room_09": [19, 52],
+		"room_10": [19, 44],
+		"extraction": [11, 27],
+	}
+
+	# 保留的结构基线不包含新套件；分别核算新陈设和其真实阻挡。
+	const MAIN_ROOMS := {
+		"start": [33 - 12, 9, 0],
+		"room_01": [152 - 43, 72, 0],
+		"room_02": [93 - 23, 42, 4],
+		"room_03": [111 - 26, 48, 4],
+		"room_04": [146 - 35, 60, 0],
+		"room_05": [230 - 53, 48, 90],
+		"room_06": [97 - 24, 42, 4],
+		"room_07": [50 - 0, 25, 0],
+		"room_08": [198 - 73, 72, 0],
+		"room_09": [97 - 13, 48, 6],
+		"room_10": [101 - 29, 42, 4],
+		"extraction": [39 - 0, 25, 0],
+	}
+	# 只按完整名称命中，不用 contains("crate") 等模糊条件误伤易碎物或宝箱。
+	const INSTANCE_NAMES := [
+		["ENV-EXPEDITION-L-CORRIDOR-", "CONSOLE_00 CONSOLE_01 CONSOLE_02 CONSOLE_03 CRATE_00 CRATE_01 CRATE_02 CRATE_03 CRATE_04"],
+		["ENV-EXPEDITION-L-CORRIDOR-", "HANGING_CABLE_GALLERY_A HANGING_CABLE_GALLERY_B HANGING_CABLE_SOUTH_A HANGING_CABLE_SOUTH_B"],
+		["ENV-EXPEDITION-L-CORRIDOR-", "HANGING_CABLE_TURN HIGH_PIPE_EAST_00 HIGH_PIPE_EAST_01 HIGH_PIPE_EAST_02 HIGH_PIPE_EAST_03"],
+		["ENV-EXPEDITION-L-CORRIDOR-", "HIGH_PIPE_EAST_04 HIGH_PIPE_EAST_05 HIGH_PIPE_EAST_06 HIGH_PIPE_EAST_07 HIGH_PIPE_REAR_00"],
+		["ENV-EXPEDITION-L-CORRIDOR-", "HIGH_PIPE_REAR_01 HIGH_PIPE_REAR_02 HIGH_PIPE_REAR_03 HIGH_PIPE_REAR_04 HIGH_PIPE_REAR_05"],
+		["ENV-EXPEDITION-L-CORRIDOR-", "HIGH_PIPE_REAR_06 HIGH_PIPE_REAR_07 HIGH_PIPE_REAR_08 PIPE_RISER_00 PIPE_RISER_01 PIPE_RISER_02"],
+		["ENV-EXPEDITION-L-CORRIDOR-", "PIPE_RISER_03 PIPE_RISER_04 PIPE_RISER_05 PLANTER_00 PLANTER_01 PLANTER_02 SERVER_00 SERVER_01"],
+		["ENV-EXPEDITION-L-CORRIDOR-", "SERVER_02 SERVER_03 SERVER_04 SERVER_05 SERVER_GALLERY SERVER_GALLERY2 SERVER_GALLERY3"],
+		["ENV-EXPEDITION-L-CORRIDOR-", "SERVER_GALLERY4 SERVICE_CART_GALLERY SERVICE_CART_GALLERY2 SERVICE_CART_SOUTH"],
+		["ENV-EXPEDITION-L-CORRIDOR-", "SERVICE_CART_SOUTH2 SERVICE_CART_SOUTH3 SERVICE_CART_SOUTH4 WALL_LABEL_GALLERY WALL_LABEL_SOUTH"],
+		["ENV-EXPEDITION-L01-DB-", "CABLE_COIL_WALL CENTER_DOUBLE_SIDED_REPAIR_ISLAND CENTER_DOUBLE_SIDED_REPAIR_ISLAND2"],
+		["ENV-EXPEDITION-L01-DB-", "EQUIPMENT_RACK_NE EQUIPMENT_RACK_NE2 ISLAND_CART_EAST ISLAND_CART_WEST RAISED_SERVICE_GANTRY"],
+		["ENV-EXPEDITION-L01-DB-", "RAISED_SERVICE_PLATFORM REAR_SERVER_00 REAR_SERVER_01 REAR_SERVER_02 REAR_SERVER_03"],
+		["ENV-EXPEDITION-L01-DB-", "REAR_SERVER_04 REAR_SERVER_05 REAR_SERVER_BUS REAR_SERVICE_CART_00 REAR_SERVICE_CART_01"],
+		["ENV-EXPEDITION-L01-DB-", "REAR_SERVICE_CART_02 REAR_SERVICE_CART_03 RIGHT_FRONT_CABLE_REEL_00 RIGHT_FRONT_CABLE_REEL_01"],
+		["ENV-EXPEDITION-L01-DB-", "RIGHT_FRONT_SERVICE_TERMINAL RIGHT_FRONT_SHELF_00 RIGHT_FRONT_SHELF_01 RIGHT_FRONT_SHELF_02"],
+		["ENV-EXPEDITION-L01-DB-", "SHELVING_HEAVY_NORTH SHELVING_HEAVY_NORTH2 WALL_SCREEN_BANK WALL_SERVICE_RUN WORKBENCH_L_EAST"],
+		["ENV-EXPEDITION-L01-DB-", "WORKBENCH_WEST"],
+		["ROOM04_U_DECOR_", "00_ACCESS_CONSOLE_A 01_ACCESS_CONSOLE_B 02_CRATE 03_HANGING_CABLE_A 04_HANGING_CABLE_C"],
+		["ROOM04_U_DECOR_", "05_HANGING_CABLE_E 06_HIGH_PIPE_A 07_HIGH_PIPE_A 08_HIGH_PIPE_B 09_HIGH_PIPE_C 10_PIPE_RISER"],
+		["ROOM04_U_DECOR_", "11_PLANTER 12_SERVER_GALLERY 12_SERVER_GALLERY2 13_SERVER_RACK 14_SERVICE_CART_A"],
+		["ROOM04_U_DECOR_", "15_SERVICE_CART_B 15_SERVICE_CART_B2 15_SERVICE_CART_B3 16_WALL_LABEL"],
+		["RoomTypeComponent", "ServerRackA ServerRackA2 ServerRackA3 ServerRackA4 ServerRackA5 ServerRackA6 ServerRackA7"],
+		["RoomTypeComponent", "ServiceCart ServiceCart2 ServiceCart3 Shelving Shelving2 Shelving3 Shelving4 Shelving5 Shelving6"],
+		["EquipmentFill_NW_", "generator_019 generator_020 generator_021 generator_022 locker_006 locker_007 locker_008"],
+		["EquipmentFill_NW_", "locker_009 locker_010 locker_011 locker_012 locker_013 power_000 power_001 power_002 power_003"],
+		["EquipmentFill_NW_", "power_004 power_005 tank_014 tank_015 tank_016 tank_017 tank_018"],
+		["EquipmentFill_SE_", "generator_044 generator_045 generator_046 generator_047 locker_030 locker_031 locker_032"],
+		["EquipmentFill_SE_", "locker_033 locker_034 locker_035 locker_036 locker_037 locker_038 power_023 power_024 power_025"],
+		["EquipmentFill_SE_", "power_026 power_027 power_028 power_029 tank_039 tank_040 tank_041 tank_042 tank_043"],
+		["SafeRoomPackage_", "debris_papers east_repair_bay east_robot_arm maintenance_chair north_broken_core north_server_00"],
+		["SafeRoomPackage_", "north_server_01 north_server_02 north_server_03 north_server_04 north_server_05 north_server_06"],
+		["SafeRoomPackage_", "north_server_07 office_planter"],
+		["work_cluster_", "a a2 a3 b b2 c d d2 d3 d4 d5 d6 d7"],
+		["", "bank_crate_-1_0 bank_crate_-1_1 bank_crate_1_0 bank_crate_1_1 coolant_-1_0 coolant_-1_1"],
+		["", "coolant_-1_2 coolant_1_0 coolant_1_1 coolant_1_2 deep_cables_-1_0 deep_cables_-1_1"],
+		["", "deep_cables_-1_2 deep_cables_1_0 deep_cables_1_1 deep_cables_1_2 deep_trunk_-1 deep_trunk_1"],
+		["", "end_crate_-1 end_crate_1 end_power_-1 end_power_1 filing_run_west header_cables_-1_0"],
+		["", "header_cables_-1_1 header_cables_-1_2 header_cables_1_0 header_cables_1_1 header_cables_1_2"],
+		["", "locker_bank_north locker_bank_north2 lower_control_-1_0 lower_control_-1_1 lower_control_-1_2"],
+		["", "lower_control_1_0 lower_control_1_1 lower_control_1_2 near_crate_-1 near_crate_1 near_server_-1"],
+		["", "near_server_1 partition_box_-1 partition_box_1 planting_perimeter power_cabinet_bank_south"],
+		["", "prep_bench_east prep_bench_east2 printer_station shelving_south shelving_south2 shelving_south3"],
+		["", "torn_header_-1_0 torn_header_-1_1 torn_header_-1_2 torn_header_1_0 torn_header_1_1"],
+		["", "torn_header_1_2 totem_column totem_column2 underbridge_service_bay_-1_0"],
+		["", "underbridge_service_bay_-1_1 underbridge_service_bay_-1_2 underbridge_service_bay_1_0"],
+		["", "underbridge_service_bay_1_1 underbridge_service_bay_1_2 upper_bank_-1_0 upper_bank_-1_1"],
+		["", "upper_bank_-1_2 upper_bank_1_0 upper_bank_1_1 upper_bank_1_2 upper_console_-1 upper_console_1"],
+		["", "vertical_service_-1_-10 vertical_service_-1_0 vertical_service_-1_10 vertical_service_1_-10"],
+		["", "vertical_service_1_0 vertical_service_1_10 wall_service_header_-1 wall_service_header_1"],
+		["", "water_and_supply_corner"],
+	]
+	# 退役包的 58 个 BoxShape3D 去重；283 个随手摆实例入场的形状均在此集合内。
+	const OLD_BOX_SIZES := [
+		Vector3(0.7, 1.99, 0.768), Vector3(0.765, 2.832, 4.53), Vector3(0.82, 1.0885, 1.265),
+		Vector3(0.86, 2.98, 0.86), Vector3(0.9, 1.91, 3.4), Vector3(0.9983, 1.8117, 1.033),
+		Vector3(1.0294, 1.83, 1.043), Vector3(1.035, 3.185, 0.985), Vector3(1.04, 0.9085, 0.84),
+		Vector3(1.0725, 2.265, 1.1), Vector3(1.12, 1.69, 1.57), Vector3(1.155, 2.485, 1.12),
+		Vector3(1.1572, 1.6931, 1.187), Vector3(1.2, 1.44, 0.675), Vector3(1.21, 1.02, 0.9275),
+		Vector3(1.28, 1.1985, 0.935), Vector3(1.33, 2.6, 1.515), Vector3(1.41, 1.99, 4.4),
+		Vector3(1.42, 3.696, 1.3384), Vector3(1.515, 5.05, 2.68), Vector3(1.515, 5.45, 2.63),
+		Vector3(1.535, 6.197, 2.63), Vector3(1.57, 1.69, 1.12), Vector3(1.6, 1.555, 1.675),
+		Vector3(1.64, 3.02, 1.46), Vector3(1.65, 1.555, 1.675), Vector3(1.65, 6.05, 2.2),
+		Vector3(1.66, 2.39, 0.965), Vector3(1.72, 2.59, 0.76), Vector3(1.8, 2.68, 0.6),
+		Vector3(1.85, 3.46, 5.5), Vector3(1.8878, 3.696, 1.8792), Vector3(1.987999, 2.312500, 1.987786),
+		Vector3(14.1, 3.46, 1.75), Vector3(2.1, 2.56, 0.81), Vector3(2.117, 3.944, 1.6603),
+		Vector3(2.15, 1.555, 1.675), Vector3(2.15, 9.656, 1.9408), Vector3(2.264500, 1.750134, 3.100000),
+		Vector3(2.612, 1.555, 1.791), Vector3(2.7533, 2.75, 4.375), Vector3(2.78, 3.05, 1.067),
+		Vector3(2.78, 5.258, 1.535), Vector3(3.1, 3.82, 0.91), Vector3(3.62, 1.88, 3.36),
+		Vector3(4.06, 3.93, 0.48), Vector3(4.115, 3.2, 0.82), Vector3(4.8, 1.07, 3.55),
+		Vector3(5.8, 1.67, 2.44), Vector3(6.8, 1.92, 3.02),
+	]
+	var component_ids: Dictionary = {}
+	var paths: Dictionary = {}
+	var names: Dictionary = {}
+
+	func _init() -> void:
+		for family: String in FAMILIES:
+			var spec: Array = FAMILIES[family]
+			for slug: String in str(spec[1]).split(" "):
+				var id := "ENV-EXPEDITION-L01-%s-%s" % [spec[0], slug.to_upper()]
+				var prefab := EXP_ROOT + "runtime/room_type_components/%s/%s/%s_root_top3d.tscn" % [family, slug, slug]
+				component_ids[id] = prefab
+				_register(prefab, slug)
+		for slug: String in ENTRY_SLUGS.split(" "):
+			_register(ENTRY_ROOT + "%s/%s_root_top3d.tscn" % [slug, slug], slug)
+		for slug: String in ["backup_generator", "industrial_water_tank"]:
+			_register(BASE_ROOT + "%s/%s_root_top3d.tscn" % [slug, slug], slug)
+		for group: Array in INSTANCE_NAMES:
+			for suffix: String in str(group[1]).split(" "):
+				names[str(group[0]) + suffix] = true
+
+	func _register(prefab: String, slug: String) -> void:
+		paths[prefab] = true
+		paths[prefab.replace("/runtime/", "/components/").replace("_root_top3d.tscn", "_visual_top3d.glb")] = true
+		paths[EXP_ROOT + "components_kit/%s/%s_visual_top3d.glb" % [slug, slug]] = true
+
+	func _retired_slug(family: String, slug: String) -> bool:
+		return FAMILIES.has(family) and slug in str(FAMILIES[family][1]).split(" ")
+
+	func retired_record(item: Dictionary, registry := false) -> bool:
+		for key in ["component_id", "prefab_asset_id", "asset_id", "source_component_id", "source_package_id"]:
+			if component_ids.has(str(item.get(key, ""))):
+				return true
+		# 共享的 12 个入口包和 2 个基地设施仅限远征禁摆，不要求从其它场景或公共表删除。
+		if not registry:
+			for key in ["name", "instance_id", "source_package_id"]:
+				if names.has(str(item.get(key, ""))):
+					return true
+		for key in ["prefab_path", "visual_glb"]:
+			var path := str(item.get(key, ""))
+			if paths.has(path) and (not registry or path.contains("/room_type_components/")):
+				return true
+		var family := str(item.get("room_type", "")).to_lower()
+		return _retired_slug(family, str(item.get("slug", item.get("component_slug", ""))))
+
+	func _residue(node: Node) -> String:
+		if names.has(str(node.name)) or paths.has(node.scene_file_path):
+			return "实例或预制件"
+		for key in [&"asset_id", &"authored_component_id", &"authored_source_component_id", &"component_id"]:
+			if node.has_meta(key):
+				var id := str(node.get_meta(key))
+				if component_ids.has(id) or id in ["ENV-BASE99-OPTIMIZED-V021::backup_generator", "ENV-BASE99-OPTIMIZED-V021::industrial_water_tank"]:
+					return id
+		if node.has_meta("component_slug") and _retired_slug(str(node.get_meta("room_type", "")).to_lower(), str(node.get_meta("component_slug"))):
+			return "房型组件"
+		if node.has_meta("room_package_id") or node.has_meta("package_id") or node.get_meta("asset_id", "") == "ENV-BATTLE-L01-SAFE-ENTRY":
+			var slug := str(node.get_meta("room_package_id", node.get_meta("slug", "")))
+			if slug in ENTRY_SLUGS.split(" ") or str(node.get_meta("package_id", "")).trim_prefix("esr_") in ENTRY_SLUGS.split(" "):
+				return "入口设施"
+		if node is MeshInstance3D:
+			var mesh := (node as MeshInstance3D).mesh
+			if mesh != null and paths.has(mesh.resource_path.get_slice("::", 0)):
+				return "模型"
+		if node is CollisionShape3D and (node as CollisionShape3D).shape is BoxShape3D:
+			var size := ((node as CollisionShape3D).shape as BoxShape3D).size
+			for retired: Vector3 in OLD_BOX_SIZES:
+				if size.is_equal_approx(retired):
+					return "附属碰撞 %s" % str(size)
+		return ""
+
+	func room_issues(room: DungeonRoom3D) -> Array[String]:
+		var issues: Array[String] = []
+		var id := room.room_id
+		var root := room._authored_static_layout_root()
+		if root == null or not bool(room.get_meta("static_layout_scene_loaded", false)):
+			issues.append("%s 缺正式手摆房壳，不能验证陈设更替" % id)
+		elif MAIN_ROOMS.has(id):
+			if root.scene_file_path != TowerDescent3D.expedition_static_layout_path("expedition_01", id):
+				issues.append("%s 未使用共用正式布局：%s" % [id, root.scene_file_path])
+			_check_structure(room, root, issues)
+		else:
+			# 秘密子图会重铺墙槽；只验真实借壳及其后代，不把主路的墙件总数套给它。
+			var source := str(root.get_meta("authored_layout_room_id", ""))
+			var borrowed := 0
+			for child in root.get_children():
+				if MAIN_ROOMS.has(source) and child.scene_file_path == TowerDescent3D.expedition_static_layout_path("expedition_01", source) and child.has_node("RoomCeilingLight"):
+					borrowed += 1
+			if borrowed != 1 or (id.begins_with("secret_extraction_") != (source == "extraction")):
+				issues.append("%s 共用支线房壳不符：%s × %d" % [id, source, borrowed])
+		for item: Dictionary in room.authored_layout_instances:
+			if retired_record(item):
+				issues.append("%s 规划残留：%s" % [id, str(item)])
+		# 扫整个房间，包括借壳深层、RuntimeDetail 和已禁用/不可见的实体；不依赖 owner。
+		for node in room.find_children("*", "", true, false):
+			var reason := _residue(node)
+			if not reason.is_empty():
+				issues.append("%s 陈设残留（%s）：%s %s" % [id, reason, room.get_path_to(node), node.scene_file_path])
+		return issues
+
+	func _check_structure(room: DungeonRoom3D, root: Node3D, issues: Array[String]) -> void:
+		var id := room.room_id
+		var expected: Array = MAIN_ROOMS[id]
+		var floors := 0
+		var components := 0
+		var roofs := 0
+		var vault_count := 0
+		var vault_shapes := 0
+		var accents: Array[Rect2] = []
+		var diagonal_cores := 0
+		var enclosures := 0
+		var bridge := {}
+		for piece in root.get_children():
+			var file := piece.scene_file_path.get_file()
+			if file.begins_with("floor_tile_") and file.ends_with("_root_top3d.tscn"):
+				floors += 1
+			if not file.is_empty() and piece.get_meta("authored_slot_role", "") == "room_type_component":
+				if piece.scene_file_path.begins_with(EXP_ROOT + "runtime/vault/"):
+					vault_count += 1
+					var cid := str(piece.get_meta("component_id", ""))
+					if not cid.begins_with("ENV-EXPEDITION-VAULT-") or cid != piece.get_meta("authored_component_id", "") or not (piece as Node3D).scale.is_equal_approx(Vector3.ONE):
+						issues.append("%s 陈设身份或缩放不符：%s" % [id, piece.name])
+					var furniture := piece as Node3D
+					var yaw := rad_to_deg(furniture.rotation.y)
+					if absf(furniture.basis.x.z) > 0.001 and absf(furniture.basis.x.x) > 0.001:
+						if id not in ["room_01", "room_03"] or cid != "ENV-EXPEDITION-VAULT-DATA-CORE" or absf(yaw - 45.0) > 0.01:
+							issues.append("非约定斜角陈设：%s/%s" % [id, piece.name])
+						diagonal_cores += 1
+					if cid in ["ENV-EXPEDITION-VAULT-ARMORED-CRATE", "ENV-EXPEDITION-VAULT-ARMORED-BIN", "ENV-EXPEDITION-VAULT-CARGO-RACK"]:
+						var extent: Vector3 = furniture.get_meta("bounds_size_m", Vector3.ZERO)
+						var bounds := furniture.transform * AABB(-extent * 0.5, extent)
+						if extent.x <= 0.0 or extent.z <= 0.0:
+							issues.append("箱架缺平面尺寸：%s/%s" % [id, piece.name])
+						accents.append(Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z))
+					var body := piece.get_node_or_null("CollisionBody") as StaticBody3D
+					if body == null or body.collision_layer != 1 or body.collision_mask != 0 or body.get_child_count() == 0:
+						issues.append("%s 缺陈设阻挡：%s" % [id, piece.name])
+						continue
+					for proxy in body.get_children():
+						var shape := proxy as CollisionShape3D
+						if shape == null or shape.disabled or not (shape.shape is BoxShape3D):
+							issues.append("%s 阻挡形状无效：%s" % [id, piece.name])
+						else:
+							vault_shapes += 1
+				else:
+					components += 1
+			if file.begins_with("ceiling_deck_") or piece.name == &"RoomRoof":
+				roofs += 1
+			if id == "room_05" and piece.scene_file_path.begins_with(EXP_ROOT + "runtime/room_type_components/bridge_room/"):
+				var slug := file.trim_suffix("_root_top3d.tscn")
+				bridge[slug] = int(bridge.get(slug, 0)) + 1
+				if slug in ["bridge_guardrail", "half_partition", "shaft_column"]:
+					_check_blocker(piece, "CollisionBody/CollisionShape", issues)
+			if id == "room_08" and str(piece.name).begins_with("EquipmentEnclosure_") and file == "wall_standard_5m_root_top3d.tscn":
+				enclosures += 1
+				_check_blocker(piece, "WallStandardCollision/CollisionShape3D", issues)
+		# 两类箱子与货架混摆也算一组。任意三件连排必有一件同时邻接至少两件。
+		if accents.size() > 6 or diagonal_cores != (2 if id in ["room_01", "room_03"] else 0):
+			issues.append("%s 箱架过密或斜角机列不符：%d / %d" % [id, accents.size(), diagonal_cores])
+		for i in accents.size():
+			var neighbors := 0
+			for j in accents.size():
+				if i == j:
+					continue
+				var gap := (accents[i].get_center() - accents[j].get_center()).abs() - (accents[i].size + accents[j].size) * 0.5
+				if gap.max(Vector2.ZERO).length() <= 2.0:
+					neighbors += 1
+			if neighbors > 1:
+				issues.append("%s 箱架连续摆放超过两件" % id)
+		if [vault_count, vault_shapes] != VAULT_INSTANCES_AND_SHAPES[id] or root.get_meta("vault_furnishing_count", -1) != vault_count:
+			issues.append("%s 新陈设/分段代理不符：%d/%d" % [id, vault_count, vault_shapes])
+		if floors != int(expected[1]) or components != int(expected[2]) or roofs != 1:
+			issues.append("%s 手摆地砖/房型件/顶盖组不符：%d/%d/%d" % [id, floors, components, roofs])
+		if not (root.get_node_or_null("RoomCeilingLight") is WastelandLight3D and root.get_node_or_null("RoomLightSwitch3D") is RoomLightSwitch3D):
+			issues.append("%s 缺原顶灯或开关" % id)
+		if id.begins_with("room_") and room._authored_chest_spots().size() != 3:
+			issues.append("%s 未保留 3 个手摆箱点" % id)
+		if id == "room_05":
+			var keep := {"tile_lower": 36, "bridge_guardrail": 2, "half_partition": 2, "bridge_service_transom": 2, "shaft_column": 8}
+			for slug: String in keep:
+				if bridge.get(slug, 0) != keep[slug]:
+					issues.append("桥房应保留 %s × %d" % [slug, keep[slug]])
+		if id == "room_08":
+			var marker := root.get_node_or_null("ServiceStation_Merchant_00") as Marker3D
+			var config: Dictionary = marker.get_meta("service_station_config", {}) if marker != null else {}
+			_check_enclosure_caps(root, issues)
+			if enclosures != 15 or config.get("type") != "merchant" or bool(config.get("trade_extraction", true)):
+				issues.append("08 应保留 15 段内部围挡和不解锁交易撤离的商人锚点")
+			if room._detail_built:
+				var merchant := room.get_node_or_null("RuntimeDetail/AuthoredServiceStation_merchant") as ServiceStation3D
+				if merchant == null or merchant.station_type != "merchant" or merchant.unlocks_trade_extraction:
+					issues.append("08 详情缺原商人实体或误开交易撤离")
+		if id == "room_09" and root.get_meta("room_type", "") != "EVENT":
+			issues.append("09 原事件房身份丢失")
+		if id == "start":
+			var floor_base := root.get_node_or_null("SafeRoomPackage_floor_base") as Node3D
+			if int(room.get_meta("safe_room_package_count", -1)) != 1 or root.find_children("SafeRoomPackage_*", "", true, false).size() != 1:
+				issues.append("远征入口仅保留 1 个房间包")
+			if floor_base == null or floor_base.scene_file_path != ENTRY_ROOT + "floor_base/floor_base_root_top3d.tscn" or floor_base.get_meta("asset_id", "") != "ENV-BATTLE-L01-SAFE-ENTRY" or not floor_base.has_node("ImportedModel"):
+				issues.append("入口缺原 floor_base 结构底板")
+			elif int(floor_base.get_meta("collision_shape_count", -1)) != 0 or not floor_base.find_children("*", "StaticBody3D", true, false).is_empty() or not floor_base.find_children("*", "CollisionShape3D", true, false).is_empty():
+				issues.append("floor_base 包内不得持有阻挡，承重仍归楼面舞台")
+			var sign_node := room.get_node_or_null(DungeonRoom3D.SAFE_ROOM_EXIT_SIGN_NODE_NAME)
+			if sign_node == null or sign_node.get_meta("exit_sign_asset_id", "") != DungeonRoom3D.SAFE_ROOM_EXIT_SIGN_ASSET_ID:
+				issues.append("远征入口 EXIT 标牌丢失")
+
+	# 在原美术根的局部坐标中验证。新旧局整体旋转不改变两舱边界。
+	func _check_enclosure_caps(root: Node3D, issues: Array[String]) -> void:
+		var bays := {
+			"NW": Rect2(-20.0, -22.5, 20.0, 15.0),
+			"SE": Rect2(-5.0, 7.5, 25.0, 15.0),
+		}
+		var pipe_count := 0
+		for bay: String in bays:
+			var area: Rect2 = bays[bay]
+			var deck_y := 4.672 if bay == "NW" else 3.688
+			var group := root.get_node_or_null("EnclosureCap_" + bay) as Node3D
+			if group == null or not group.visible or not group.transform.is_equal_approx(Transform3D.IDENTITY):
+				issues.append("08 缺封舱盖板组：" + bay)
+				continue
+			var pending := {}
+			for x in int(area.size.x / 5.0):
+				for z in int(area.size.y / 5.0):
+					var center := area.position + Vector2(x, z) * 5.0 + Vector2(2.5, 2.5)
+					pending[Vector3(center.x, deck_y, center.y)] = true
+			for node in group.get_children():
+				var panel := node as Node3D
+				if panel == null or not panel.visible or panel.get_meta("asset_id", "") != "ENV-EXPEDITION-COMMON-CEILING-DECK-5M" or not panel.basis.is_equal_approx(Basis.IDENTITY) or not pending.erase(panel.position):
+					issues.append("08 顶板位置、身份或朝向错误：" + bay)
+					continue
+				_check_blocker(panel, "CollisionBody/CollisionShape3D", issues)
+				var body := panel.get_node_or_null("CollisionBody") as StaticBody3D
+				if body == null or bool(body.get_meta("camera_ceiling_occluder", true)):
+					issues.append("08 舱盖不能把过道相机压进隔间：" + bay)
+			if not pending.is_empty():
+				issues.append("08 封舱盖板未铺满：" + bay)
+			for child in root.get_children():
+				var part := child as Node3D
+				if part == null or not part.scene_file_path.begins_with(EXP_ROOT + "runtime/vault/"):
+					continue
+				if not area.has_point(Vector2(part.position.x, part.position.z)):
+					continue
+				if part.position.y < deck_y + 0.23 or part.get_meta("component_id", "") != "ENV-EXPEDITION-VAULT-CONDUIT":
+					issues.append("08 封舱内不得残留陈设：" + str(part.name))
+				else:
+					pipe_count += 1
+		if pipe_count != 13:
+			issues.append("08 顶部管道必须完整：%d/13" % pipe_count)
+
+	func _check_blocker(piece: Node, path: String, issues: Array[String]) -> void:
+		var shape := piece.get_node_or_null(path) as CollisionShape3D
+		var body := shape.get_parent() as StaticBody3D if shape != null else null
+		if body == null or (body.collision_layer & 1) == 0 or shape.disabled or not shape.shape is BoxShape3D:
+			issues.append("保留结构缺原世界碰撞：%s" % piece.name)
+
+
+var _retired := RetiredFurnishings.new()
 var _expedition_snapshot: Dictionary = {}
 
 
@@ -1045,12 +1417,11 @@ func _verify_safe_room(tower: TowerDescent3D, failures: Array[String]) -> Dungeo
 		failures.append("安全房门墙不是 %d 段：%s" % [expected_door_wall_count, snapshot])
 	if int(snapshot.get("safe_room_floor_tile_count", -1)) != 9:
 		failures.append("安全房地砖不是 9 块：%s" % snapshot)
-	# 期望值由常量推出，不硬编码数字：房间包清单会随美术需求增删（2026-09-20 已由
-	# 17 减到 15），硬编码会在每次去件时误红。此处只盯「清单里的包全部装配成功」。
-	var expected_package_count := DungeonRoom3D.SAFE_ROOM_PACKAGE_IDS.size()
+	# 仅远征静态入口退役设施；主塔的程序化包清单仍单独实测。
+	var expected_package_count := 1
 	if int(snapshot.get("safe_room_package_count", -1)) != expected_package_count:
 		failures.append("安全房房间包不是 %d 个：%s" % [expected_package_count, snapshot])
-	_verify_safe_room_facility_blocking(start_room, expected_package_count, failures)
+	_verify_tower_package_control(failures)
 	if start_room.doors.size() != 2:
 		failures.append("安全房必须保留双门结构：%s" % [start_room.doors])
 	else:
@@ -1168,6 +1539,24 @@ func _verify_safe_room_exit_sign(
 		failures.append("EXIT 标牌沿门法向占地 %.3f 不符 %.2f" % [depth_extent, expect_depth])
 	if absf(width_extent - expect_width) > 0.05:
 		failures.append("EXIT 标牌平行门洞长边 %.3f 不符 %.2f" % [width_extent, expect_width])
+
+
+## 用原装配入口验证共享包和碰撞，不把主塔家具放回远征或其物理世界。
+func _verify_tower_package_control(failures: Array[String]) -> void:
+	var viewport := SubViewport.new()
+	viewport.own_world_3d = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(viewport)
+	var sample := DungeonRoom3D.new()
+	viewport.add_child(sample)
+	var art := Node3D.new()
+	art.name = "SafeRoomArtRoot"
+	sample.add_child(art)
+	var placed := sample._build_safe_room_packages(art)
+	if DungeonRoom3D.SAFE_ROOM_PACKAGE_IDS.size() != 15 or placed != 15:
+		failures.append("主塔共享安全房仍须装齐原 15 包，实得 %d" % placed)
+	_verify_safe_room_facility_blocking(sample, 15, failures)
+	viewport.free()
 
 
 ## 2026-09-20：安全房房间包补齐了「内嵌玩法阻挡」（范例 B：模型 + 碰撞同包）。
@@ -1315,6 +1704,7 @@ func _verify_spawn_and_search(tower: TowerDescent3D, failures: Array[String]) ->
 			failures.append("远征关卡场景树里没有 Enemy3D 节点")
 	# 旧搜索设施的实体也已撤除；搜刮/储藏房型本身仍保留。
 	for room in _furnishing_rooms(tower, failures):
+		room.ensure_shell_built()
 		room.ensure_detail_built()
 		_check_no_automatic_furniture(room, failures)
 
@@ -1331,7 +1721,7 @@ func _furnishing_rooms(tower: TowerDescent3D, failures: Array[String]) -> Array[
 		failures.append("家具验收缺秘密子图")
 		return rooms
 	var branches := tower._secret_branch.get("_branch_rooms") as Dictionary
-	if branches.is_empty() or not branches.has("secret_extraction_0"):
+	if branches.is_empty() or not branches.has("secret_0_0") or not branches.has("secret_extraction_0"):
 		failures.append("家具验收没有覆盖秘密房及秘密撤离屋")
 	for row: Dictionary in branches.values():
 		var room := row.get("room") as DungeonRoom3D
@@ -1347,6 +1737,8 @@ func _check_no_automatic_furniture(room: DungeonRoom3D, failures: Array[String])
 		failures.append("%s 未继承关闭自动家具能力" % room.room_id)
 	if not room._detail_built or room.get_node_or_null("RuntimeDetail") == null:
 		failures.append("%s 详情未构建，不能证明箱柜已移除" % room.room_id)
+	if room.room_id != "boss":
+		failures.append_array(_retired.room_issues(room))
 	# 检查真实节点，而不是只查 searchable 标志。普通替身箱和隐藏的旧交互箱同样失败。
 	for node in room.find_children("*", "", true, false):
 		if node is RoomFurniture3D or node.is_in_group("room_prop_3d") or node.is_in_group("searchable_prop_3d"):
@@ -1390,11 +1782,16 @@ func _verify_furnishing_only(failures: Array[String]) -> void:
 			room.apply_runtime_detail_state({"containers": old_containers})
 			room.ensure_detail_built()
 			_check_no_automatic_furniture(room, failures)
+			var first_detail := room.get_node_or_null("RuntimeDetail")
+			var first_id := first_detail.get_instance_id() if first_detail != null else 0
 			await get_tree().physics_frame
 			await get_tree().physics_frame
 			room._unload_runtime_detail()
 			room.ensure_detail_built()
 			_check_no_automatic_furniture(room, failures)
+			var rebuilt := room.get_node_or_null("RuntimeDetail")
+			if room.room_id != "boss" and (first_id == 0 or rebuilt == null or rebuilt.get_instance_id() == first_id):
+				failures.append("%s/%s 未实际卸载并重建详情" % [level, room.room_id])
 			restored_rooms += 1
 			await get_tree().physics_frame
 			await get_tree().physics_frame
@@ -1439,6 +1836,7 @@ func _verify_furnishing_only(failures: Array[String]) -> void:
 		tower.queue_free()
 		await get_tree().process_frame
 		await get_tree().physics_frame
+	_verify_tower_package_control(failures)
 	# 未声明开关的房间仍按 3 + 2 生成普通箱柜；显式关闭的搜刮房连追加名额也为 0。
 	for enabled in [true, false]:
 		var sample := DungeonRoom3D.new()

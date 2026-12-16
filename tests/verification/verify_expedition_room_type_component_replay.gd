@@ -3,6 +3,7 @@ extends Node
 ## 地砖保留作者保存的 identity / position / color，不据两色总数宣称源布局棋盘合法。
 ## 默认与 --legacy 共用判据，分别覆盖新战局 180° 与无朝向字段旧快照 0°。
 
+const FLOW_QA := preload("res://tests/verification/verify_expedition_level01_flow.gd")
 const GENERATOR := preload("res://src/map/FloorPlanGenerator.gd")
 const STATIC_VERIFIER := preload("res://tests/verification/verify_expedition_room_static_scenes.gd")
 const EXPEDITION_SCENE: PackedScene = preload("res://scenes/ExpeditionLevel01_3D.tscn")
@@ -14,7 +15,7 @@ const MANIFEST_PATH := (
 const PALETTE_PATH := "res://assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png"
 const LEVEL_ID := "expedition_01"
 const RUN_SEED := 77001199
-const EXPECTED_COMPONENTS := 155
+const EXPECTED_COMPONENTS := 94
 const COMMON_FLOOR_IDS := [
 	"ENV-BATTLE-COMMON-FLOOR-TILE-R01-C01",
 	"ENV-BATTLE-COMMON-FLOOR-TILE-R01-C02",
@@ -29,10 +30,10 @@ const TARGETS := {
 	},
 	"room_08": {
 		"template_id": "corridor_45x40",
-		"expected_instances": 123,
+		"expected_instances": 76,
 		"expected_floor_tiles": 42,
 		"expected_common_floor_tiles": 42,
-		"expected_room_type_components": 47,
+		"expected_room_type_components": 0,
 		"expected_solid_walls": 34,
 		"expected_door_walls": 0,
 		"expected_version": "v012",
@@ -41,10 +42,10 @@ const TARGETS := {
 	"room_04": {
 		"template_id": "corridor_45x40",
 		"template_variant": "u_turn",
-		"expected_instances": 123,
+		"expected_instances": 106,
 		"expected_floor_tiles": 60,
 		"expected_common_floor_tiles": 60,
-		"expected_room_type_components": 17,
+		"expected_room_type_components": 0,
 		"expected_solid_walls": 46,
 		"expected_door_walls": 0,
 		"expected_version": "v001",
@@ -52,12 +53,12 @@ const TARGETS := {
 	},
 	"room_03": {
 		"template_id": "office_60x70",
-		"expected_instances": 105,
+		"expected_instances": 93,
 		"expected_floor_tiles": 48,
 		"expected_common_floor_tiles": 48,
 		# 2026-10-12 顶盖规范：office 的 `wall_top_service` 从 solid_wall 改判
 		# room_type_component（水平顶盖不是墙，不进墙/门槽 lane 台账）。+1 / -1。
-		"expected_room_type_components": 29,
+		"expected_room_type_components": 17,
 		"expected_solid_walls": 27,
 		"expected_door_walls": 1,
 		"expected_version": "v001",
@@ -65,10 +66,10 @@ const TARGETS := {
 	},
 	"room_05": {
 		"template_id": "bridge_60x50",
-		"expected_instances": 242,
+		"expected_instances": 174,
 		"expected_floor_tiles": 48,
 		"expected_common_floor_tiles": 48,
-		"expected_room_type_components": 158,
+		"expected_room_type_components": 90,
 		"expected_solid_walls": 36,
 		"expected_door_walls": 0,
 		"expected_version": "v010",
@@ -76,11 +77,11 @@ const TARGETS := {
 	},
 	"room_09": {
 		"template_id": "office_60x70",
-		"expected_instances": 106,
+		"expected_instances": 93,
 		"expected_floor_tiles": 48,
 		"expected_common_floor_tiles": 48,
 		# 同 room_03：office 顶盖件改判 room_type_component。
-		"expected_room_type_components": 30,
+		"expected_room_type_components": 17,
 		"expected_solid_walls": 27,
 		"expected_door_walls": 1,
 		"expected_version": "v009",
@@ -91,12 +92,12 @@ const TARGETS := {
 	},
 	"room_02": {
 		"template_id": "db_70x50",
-		"expected_instances": 108,
-		"expected_source_instances": 86,
+		"expected_instances": 80,
+		"expected_source_instances": 58,
 		"expected_corner_walls": 6,
 		"expected_floor_tiles": 42,
 		"expected_common_floor_tiles": 42,
-		"expected_room_type_components": 44,
+		"expected_room_type_components": 16,
 		"expected_solid_walls": 16,
 		"expected_door_walls": 0,
 		"expected_version": "v014",
@@ -104,12 +105,12 @@ const TARGETS := {
 	},
 	"room_06": {
 		"template_id": "db_70x50",
-		"expected_instances": 108,
-		"expected_source_instances": 86,
+		"expected_instances": 80,
+		"expected_source_instances": 58,
 		"expected_corner_walls": 6,
 		"expected_floor_tiles": 42,
 		"expected_common_floor_tiles": 42,
-		"expected_room_type_components": 44,
+		"expected_room_type_components": 16,
 		"expected_solid_walls": 16,
 		"expected_door_walls": 0,
 		"expected_version": "v014",
@@ -117,12 +118,12 @@ const TARGETS := {
 	},
 	"room_10": {
 		"template_id": "db_70x50",
-		"expected_instances": 108,
-		"expected_source_instances": 86,
+		"expected_instances": 80,
+		"expected_source_instances": 58,
 		"expected_corner_walls": 6,
 		"expected_floor_tiles": 42,
 		"expected_common_floor_tiles": 42,
-		"expected_room_type_components": 44,
+		"expected_room_type_components": 16,
 		"expected_solid_walls": 16,
 		"expected_door_walls": 0,
 		"expected_version": "v014",
@@ -130,6 +131,7 @@ const TARGETS := {
 	},
 }
 
+var _retired := FLOW_QA.RetiredFurnishings.new()
 var failures: Array[String] = []
 var checks := 0
 
@@ -175,12 +177,71 @@ func _finish(exit_code: int) -> void:
 	queue_free()
 
 
+## 155 条旧 manifest 只含 61 种退役件；另 5 种走廊吊线只在旧公共表登记。
+func _check_furnishing_catalog() -> Dictionary:
+	var catalog := _read_json(STATIC_VERIFIER.CATALOG_PATH)
+	var entries: Array = catalog.get("components", [])
+	var vault_ids := ["DOOR-LEAF", "ARMORED-CRATE", "ROBOT-ARM", "DATA-CORE", "LOCKER-BANK", "CARGO-RACK", "CONDUIT", "ARMORED-BIN"]
+	_check(entries.size() == 197 + vault_ids.size() and int(catalog.get("component_count", -1)) == entries.size(), "公共表：197 个既有组件和 8 个仓储组件")
+	_check(_retired.component_ids.size() == 66 and _retired.names.size() == 283, "退役前态身份样本不完整")
+	var registered := {}
+	for item: Dictionary in entries:
+		var id := str(item.get("component_id", ""))
+		_check(not id.is_empty() and not registered.has(id) and not _retired.retired_record(item, true), "公共表 ID 缺失、重复或仍登记退役件：%s" % id)
+		for alias in item.get("aliases", []):
+			_check(not _retired.component_ids.has(str(alias)), "公共表别名复活退役件：%s" % str(alias))
+		registered[id] = str(item.get("prefab_path", ""))
+	# 退役的是注册与装配资格。预览、工具示例或特效仍可直接引用保留的资源文件。
+	for id: String in _retired.component_ids:
+		_check(not registered.has(id) and not registered.values().has(_retired.component_ids[id]), "公共表仍登记退役 ID 或路径：%s" % id)
+	for suffix in vault_ids:
+		var id := "ENV-EXPEDITION-VAULT-" + str(suffix)
+		_check(registered.has(id) and ResourceLoader.exists(registered[id], "PackedScene"), "缺仓储预制件：" + id)
+	return registered
+
+
+## 先查保存态，防止手摆旧件在装配时被隐藏/剔除而漏检。暗门副本只在此时计数。
+func _check_saved_furnishings() -> void:
+	var secrets := {"room_03": "SecretDoor_S1", "room_06": "SecretDoor_S2", "room_07": "SecretDoor_S3", "room_10": "SecretDoor_S4"}
+	for room_id: String in FLOW_QA.RetiredFurnishings.MAIN_ROOMS:
+		var packed := load(TowerDescent3D.expedition_static_layout_path(LEVEL_ID, room_id)) as PackedScene
+		_check(packed != null, "%s 家具验收无法加载正式场景" % room_id)
+		if packed == null:
+			continue
+		var state := packed.get_state()
+		var total := 0
+		var doors := 0
+		for index in state.get_node_count():
+			var prefab := state.get_node_instance(index)
+			var node_name := str(state.get_node_name(index))
+			var path := prefab.resource_path if prefab != null else ""
+			if prefab != null:
+				total += 1
+			if _retired.paths.has(path) or _retired.names.has(node_name):
+				_check(false, "%s 手摆陈设残留：%s %s" % [room_id, state.get_node_path(index), path])
+			if path.ends_with("/secret_door/secret_door_root_top3d.tscn"):
+				doors += 1
+				_check(node_name == secrets.get(room_id, ""), "%s 暗门点位身份错误：%s" % [room_id, node_name])
+		var expected: int = FLOW_QA.RetiredFurnishings.MAIN_ROOMS[room_id][0]
+		# 退役后的历史实例数不含仓储套件；07 / 08 各删一个重复门框，08 另有两组舱盖。
+		expected += int(FLOW_QA.RetiredFurnishings.VAULT_INSTANCES_AND_SHAPES[room_id][0])
+		if room_id in ["room_07", "room_08"]:
+			expected -= 1
+		if room_id == "room_08":
+			expected += 12 + 15
+		_check(total == expected, "%s 正式场景实例数应为 %d，实得 %d" % [room_id, expected, total])
+		_check(doors == (1 if secrets.has(room_id) else 0), "%s 原暗门点位数量不符" % room_id)
+
+
 func _check_runtime_prefabs() -> void:
+	var registered := _check_furnishing_catalog()
+	_check_saved_furnishings()
 	var manifest := _read_json(MANIFEST_PATH)
 	_check(not manifest.is_empty(), "运行时 manifest 必须可读")
 	if manifest.is_empty():
 		return
 	var records := manifest.get("records", []) as Array
+	_check(int(manifest.get("catalog_component_count", -1)) == registered.size(), "manifest 必须同步公共表数量")
 	_check(int(manifest.get("component_count", -1)) == records.size(), "清单实数必须等于登记数")
 	_check(records.size() == EXPECTED_COMPONENTS, "PackedScene 清单应为 %d，实得 %d" % [EXPECTED_COMPONENTS, records.size()])
 	var ids: Dictionary = {}
@@ -194,6 +255,7 @@ func _check_runtime_prefabs() -> void:
 		_check(not component_id.is_empty(), "运行时组件不得缺 component_id")
 		_check(not ids.has(component_id), "运行时组件 ID 不得重复：%s" % component_id)
 		ids[component_id] = true
+		_check(not _retired.retired_record(record) and registered.get(component_id, "") == prefab_path, "清单含退役件或与公共表不符：%s" % component_id)
 		_check(ResourceLoader.exists(prefab_path), "%s 的 PackedScene 路径必须存在" % component_id)
 		if not ResourceLoader.exists(prefab_path):
 			continue
@@ -247,6 +309,9 @@ func _check_plan_record(room_id: String, record: Dictionary, expected: Dictionar
 		_check(str(record.get("room_type", record.get("type", ""))) == "BOSS" and not TowerDescent3D.expedition_static_layout_path(LEVEL_ID, room_id).is_empty(), "共享首领房必须有正式场景")
 		return
 	var instances := record.get("authored_layout_instances", []) as Array
+	for item: Dictionary in instances:
+		if _retired.retired_record(item):
+			_check(false, "%s 规划含退役陈设：%s" % [room_id, str(item)])
 	_check(bool(record.get("authored_layout_shell", false)), "%s 必须启用 authored_layout_shell" % room_id)
 	_check(str(record.get("authored_layout_version", "")) == str(expected["expected_version"]), "%s 房型版本应为 %s" % [room_id, expected["expected_version"]])
 	_check(str(record.get("authored_layout_asset_id", "")) == str(expected["expected_asset_id"]), "%s 房型 asset_id 不符" % room_id)
@@ -327,7 +392,8 @@ func _check_source_plan_contract(room_id: String, instances: Array, expected: Di
 			if not removed.has(str(item.get("instance_id", ""))):
 				declared.append(item)
 	if room_id == "room_03":
-		_check(removed.size() == 1 and removed.has("filing_run_west"), "room_03 源覆写必须仅 remove filing_run_west")
+		_check(source.get("base_layout", "") == "res://data/layouts/expedition/v009/component_instances.json" and source.get("instances") == [], "room_03 必须继承 v009 原布局")
+		_check(removed.is_empty() and source.get("instance_overrides") == [] and validation.get("removed_instance_ids") == [] and int(validation.get("base_instance_count", -1)) == 93, "room_03 基底已退役文件柜，应原样承接 93 件，不再 remove")
 	var declared_total := int(validation.get("resolved_instance_count", validation.get("instance_count", -1)))
 	_check(declared_total == declared.size(), "%s 源 validation 与真实规划条目不符：declared=%d resolved=%d" % [room_id, declared_total, declared.size()])
 	var by_name: Dictionary = {}
@@ -339,13 +405,15 @@ func _check_source_plan_contract(room_id: String, instances: Array, expected: Di
 	for value in declared:
 		var item := value as Dictionary
 		var instance_name := str(item.get("instance_id", ""))
+		if _retired.retired_record(item):
+			_check(false, "%s 源规划仍有退役件：%s" % [room_id, instance_name])
 		var planned := by_name.get(instance_name, {}) as Dictionary
 		_check(not planned.is_empty() and str(planned.get("component_id", "")) == str(item.get("component_id", "")), "%s 源实例必须原样承接 identity：%s" % [room_id, instance_name])
 	for instance_name in removed:
 		_check(not by_name.has(instance_name), "%s 已 remove 的源实例不得出现在规划：%s" % [room_id, instance_name])
 	if str(expected["template_id"]) == "db_70x50":
-		# v014 validation=86（floor42 + 房型44）；db_01 源轮廓周长140m=28槽，
-		# 六个凸角各占两槽，剩16实墙。86+6+16=108，不从 live/TSCN 倒推。
+		# v014 validation=58（floor42 + 房型16）；db_01 源轮廓周长140m=28槽，
+		# 六个凸角各占两槽，剩16实墙。58+6+16=80，不从 live/TSCN 倒推。
 		var verifier := STATIC_VERIFIER.new()
 		var source_roles: Dictionary = {}
 		for value in declared:
@@ -390,6 +458,16 @@ func _check_live_expedition_rooms() -> void:
 			_check(room != null, "真实远征场景必须生成 %s" % room_id)
 			if room != null:
 				_check_runtime_room(room_id, room, TARGETS[room_id] as Dictionary)
+		# 新局和 --legacy 都抽取完整非 Boss 主路，不把入口和撤离屋强套进模板回放。
+		for room_id: String in FLOW_QA.RetiredFurnishings.MAIN_ROOMS:
+			if "--room01-only" in OS.get_cmdline_user_args() and room_id != "room_01":
+				continue
+			var room := block.get_node_or_null(room_id) as DungeonRoom3D
+			_check(room != null, "手摆验收缺房间：%s" % room_id)
+			if room != null:
+				room.ensure_shell_built()
+				var issues := _retired.room_issues(room)
+				_check(issues.is_empty(), "%s 运行时手摆与碰撞：%s" % [room_id, "; ".join(issues)])
 	tower.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame

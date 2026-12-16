@@ -11,32 +11,14 @@
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/common_components/wall_standard_5m/wall_standard_5m_root_top3d.tscn" id="9_yc2ld"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/wall_x780/wall_x780_root_top3d.tscn" id="10_xg5ta"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/common_components/wall_door_5m/wall_door_5m_root_top3d.tscn" id="11_2lt78"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/bank_crate/bank_crate_root_top3d.tscn" id="12_wd0ub"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/end_crate/end_crate_root_top3d.tscn" id="13_afxhw"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/end_power/end_power_root_top3d.tscn" id="14_h4gpx"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/lower_control/lower_control_root_top3d.tscn" id="15_yexi5"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/near_crate/near_crate_root_top3d.tscn" id="16_8amwm"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/near_server/near_server_root_top3d.tscn" id="17_cmygx"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/partition_box/partition_box_root_top3d.tscn" id="18_2c4ff"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/underbridge_service_bay/underbridge_service_bay_root_top3d.tscn" id="19_cvw72"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/upper_bank_z6197/upper_bank_z6197_root_top3d.tscn" id="20_edu7y"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/upper_bank_z5450/upper_bank_z5450_root_top3d.tscn" id="21_riyad"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/upper_console/upper_console_root_top3d.tscn" id="22_ppcnr"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/vertical_service/vertical_service_root_top3d.tscn" id="23_e7o17"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/tile_lower/tile_lower_root_top3d.tscn" id="24_egn41"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/common_components/floor_tile_5m/floor_tile_r01_c02_root_top3d.tscn" id="25_pq55p"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/common_components/floor_tile_5m/floor_tile_r01_c01_root_top3d.tscn" id="26_fmj5s"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/bridge_service_transom/bridge_service_transom_root_top3d.tscn" id="27_whfaa"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/coolant/coolant_root_top3d.tscn" id="28_jokxk"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/cross_gantry/cross_gantry_root_top3d.tscn" id="29_8fjbh"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/deep_cables/deep_cables_root_top3d.tscn" id="30_64fyg"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/deep_trunk/deep_trunk_root_top3d.tscn" id="31_mr4fo"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/header_cables/header_cables_root_top3d.tscn" id="32_dowg1"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/low_platform_z6005/low_platform_z6005_root_top3d.tscn" id="33_0in8e"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/low_platform_z4805/low_platform_z4805_root_top3d.tscn" id="34_lt73k"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/mid_gallery/mid_gallery_root_top3d.tscn" id="35_rbh6a"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/torn_header/torn_header_root_top3d.tscn" id="36_28gbh"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/wall_service_header/wall_service_header_root_top3d.tscn" id="37_0e2n6"]
 [ext_resource type="Script" uid="uid://dmwls48f10kdl" path="res://src/world3d/WastelandLight3D.gd" id="900_authored_light"]
 [ext_resource type="Script" uid="uid://dgieqgeh1moll" path="res://src/world3d/RoomLightSwitch3D.gd" id="901_authored_switch"]
 
@@ -55,7 +37,7 @@ metadata/authored_layout_door_wall_count = 1
 metadata/authored_layout_floor_tile_count = 48
 metadata/authored_layout_exclusive_count = 0
 metadata/authored_layout_multi_level_count = 0
-metadata/authored_layout_room_type_component_count = 158
+metadata/authored_layout_room_type_component_count = 90
 metadata/authored_layout_promoted_walls = Array[String](["wall_south_-1@north"])
 metadata/snapshot_tower_wall_door_offset_north = 2.5
 metadata/snapshot_tower_wall_door_offset_south = 2.5
@@ -586,206 +568,6 @@ metadata/authored_component_id = "ENV-SHARED-GENERIC-WALL-STANDARD-5M"
 metadata/authored_source_component_id = "ENV-EXPEDITION-L01-BRIDGE-WALL_X670"
 metadata/shadow_policy = "cast_and_receive"
 
-[node name="bank_crate_-1_0" parent="." unique_id=754091729 instance=ExtResource("12_wd0ub")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -11.400002, -0.035, -18.012499)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-BANK_CRATE"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="bank_crate_-1_1" parent="." unique_id=775082114 instance=ExtResource("12_wd0ub")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -9.582363, -0.050658345, -18.0125)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-BANK_CRATE"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="bank_crate_1_0" parent="." unique_id=773511326 instance=ExtResource("12_wd0ub")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -11.399998, -0.035, 25.987501)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-BANK_CRATE"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="bank_crate_1_1" parent="." unique_id=951686244 instance=ExtResource("12_wd0ub")]
-transform = Transform3D(-0.92949355, 0, 0.36883837, 0, 1, 0, -0.36883837, 0, -0.92949355, -9.45932, 0.001835227, 25.209034)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-BANK_CRATE"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="end_crate_-1" parent="." unique_id=1066891361 instance=ExtResource("13_afxhw")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -3.0000024, -0.035, -28.576002)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-END_CRATE"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="end_crate_1" parent="." unique_id=1713520527 instance=ExtResource("13_afxhw")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -2.9999976, -0.035, 27.4875)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-END_CRATE"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="end_power_-1" parent="." unique_id=225125342 instance=ExtResource("14_h4gpx")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -5.9000025, -0.0075, -28.1875)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-END_POWER"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="end_power_1" parent="." unique_id=1282587790 instance=ExtResource("14_h4gpx")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -5.8999977, -0.0075, 28.1875)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-END_POWER"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="lower_control_-1_0" parent="." unique_id=1931075412 instance=ExtResource("15_yexi5")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 9.099999, -7.34, -9.452501)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-LOWER_CONTROL"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="lower_control_-1_1" parent="." unique_id=1520956837 instance=ExtResource("15_yexi5")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 9.1, -8.54, 2.0474992)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-LOWER_CONTROL"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="lower_control_-1_2" parent="." unique_id=1973909344 instance=ExtResource("15_yexi5")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 9.100001, -7.34, 11.047499)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-LOWER_CONTROL"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="lower_control_1_0" parent="." unique_id=100988134 instance=ExtResource("15_yexi5")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -9.100001, -7.34, -9.452499)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-LOWER_CONTROL"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="lower_control_1_1" parent="." unique_id=992224010 instance=ExtResource("15_yexi5")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -9.1, -8.54, 2.0475006)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-LOWER_CONTROL"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="lower_control_1_2" parent="." unique_id=987830337 instance=ExtResource("15_yexi5")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -9.099999, -7.34, 11.047501)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-LOWER_CONTROL"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="near_crate_-1" parent="." unique_id=1261542515 instance=ExtResource("16_8amwm")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 9.999998, -0.035, -25.0346)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-NEAR_CRATE"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="near_crate_1" parent="." unique_id=1008490674 instance=ExtResource("16_8amwm")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 10.000002, -0.035, 24.9654)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-NEAR_CRATE"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="near_server_-1" parent="." unique_id=1346211271 instance=ExtResource("17_cmygx")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 12.797498, 0, -19.500002)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-NEAR_SERVER"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="near_server_1" parent="." unique_id=1980841671 instance=ExtResource("17_cmygx")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 12.797502, 0, 19.499998)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-NEAR_SERVER"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="partition_box_-1" parent="." unique_id=1006228120 instance=ExtResource("18_2c4ff")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6.7999983, -0.035, -20.2125)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-PARTITION_BOX"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="partition_box_1" parent="." unique_id=1002442292 instance=ExtResource("18_2c4ff")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6.800002, -0.035, 20.1875)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-PARTITION_BOX"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="underbridge_service_bay_-1_0" parent="." unique_id=858069091 instance=ExtResource("19_cvw72")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4.571299, -11.3, -10)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-UNDERBRIDGE_SERVICE_BAY"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="underbridge_service_bay_-1_1" parent="." unique_id=432032927 instance=ExtResource("19_cvw72")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4.5713, -11.3, -3.9963575e-07)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-UNDERBRIDGE_SERVICE_BAY"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="underbridge_service_bay_-1_2" parent="." unique_id=1679602701 instance=ExtResource("19_cvw72")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4.571301, -11.3, 10)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-UNDERBRIDGE_SERVICE_BAY"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="underbridge_service_bay_1_0" parent="." unique_id=1820131644 instance=ExtResource("19_cvw72")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -4.571301, -11.3, -10)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-UNDERBRIDGE_SERVICE_BAY"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="underbridge_service_bay_1_1" parent="." unique_id=1110944359 instance=ExtResource("19_cvw72")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -4.5713, -11.3, 3.9963575e-07)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-UNDERBRIDGE_SERVICE_BAY"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="underbridge_service_bay_1_2" parent="." unique_id=292302471 instance=ExtResource("19_cvw72")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -4.571299, -11.3, 10)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-UNDERBRIDGE_SERVICE_BAY"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="upper_bank_-1_0" parent="." unique_id=1156858132 instance=ExtResource("20_edu7y")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -12.787502, -0.1475, -24.749998)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-UPPER_BANK_Z6197"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="upper_bank_-1_1" parent="." unique_id=1844017811 instance=ExtResource("21_riyad")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -12.797502, 0, -21.999998)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-UPPER_BANK_Z5450"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="upper_bank_-1_2" parent="." unique_id=369429129 instance=ExtResource("21_riyad")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -12.797502, 0, -19.249998)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-UPPER_BANK_Z5450"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="upper_bank_1_0" parent="." unique_id=1962922426 instance=ExtResource("20_edu7y")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -12.787498, -0.1475, 19.250002)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-UPPER_BANK_Z6197"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="upper_bank_1_1" parent="." unique_id=1955419108 instance=ExtResource("21_riyad")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -12.797498, 0, 22.000002)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-UPPER_BANK_Z5450"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="upper_bank_1_2" parent="." unique_id=825185449 instance=ExtResource("21_riyad")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -12.797498, 0, 24.750002)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-UPPER_BANK_Z5450"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="upper_console_-1" parent="." unique_id=357584819 instance=ExtResource("22_ppcnr")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -12.952616, 0, -27.49507)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-UPPER_CONSOLE"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="upper_console_1" parent="." unique_id=1251928423 instance=ExtResource("22_ppcnr")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -10.3724985, 0, 17.3)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-UPPER_CONSOLE"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="vertical_service_-1_-10" parent="." unique_id=2145938260 instance=ExtResource("23_e7o17")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 14.174999, -12, -10.000001)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-VERTICAL_SERVICE"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="vertical_service_-1_0" parent="." unique_id=1186671508 instance=ExtResource("23_e7o17")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 14.175, -12, -1.2392179e-06)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-VERTICAL_SERVICE"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="vertical_service_-1_10" parent="." unique_id=1119731535 instance=ExtResource("23_e7o17")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 14.175001, -12, 9.999999)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-VERTICAL_SERVICE"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="vertical_service_1_-10" parent="." unique_id=960358298 instance=ExtResource("23_e7o17")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -14.175001, -12, -9.999999)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-VERTICAL_SERVICE"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="vertical_service_1_0" parent="." unique_id=1139201056 instance=ExtResource("23_e7o17")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -14.175, -12, 1.2392179e-06)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-VERTICAL_SERVICE"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="vertical_service_1_10" parent="." unique_id=600963521 instance=ExtResource("23_e7o17")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -14.174999, -12, 10.000001)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-VERTICAL_SERVICE"
-metadata/authored_slot_role = "room_type_component"
-
 [node name="tile_lower_-1_-1" parent="." unique_id=204049019 instance=ExtResource("24_egn41")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 2.4999998, -12.32, -2.5000002)
 metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-TILE_LOWER"
@@ -1264,36 +1046,6 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.22
 metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-BRIDGE_SERVICE_TRANSOM"
 metadata/authored_slot_role = "room_type_component"
 
-[node name="coolant_-1_0" parent="." unique_id=956203147 instance=ExtResource("28_jokxk")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6.999999, -8.4, -10.880001)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-COOLANT"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="coolant_-1_1" parent="." unique_id=952178287 instance=ExtResource("28_jokxk")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 7, -9.6, -0.8800006)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-COOLANT"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="coolant_-1_2" parent="." unique_id=1150241107 instance=ExtResource("28_jokxk")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 7.0000005, -8.4, 7.1199994)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-COOLANT"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="coolant_1_0" parent="." unique_id=1678959992 instance=ExtResource("28_jokxk")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -7.000001, -8.4, -10.879999)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-COOLANT"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="coolant_1_1" parent="." unique_id=264856212 instance=ExtResource("28_jokxk")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -7, -9.6, -0.8799994)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-COOLANT"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="coolant_1_2" parent="." unique_id=1575757239 instance=ExtResource("28_jokxk")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -6.9999995, -8.4, 7.1200004)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-COOLANT"
-metadata/authored_slot_role = "room_type_component"
-
 [node name="cross_gantry_-1" parent="." unique_id=1840786309 instance=ExtResource("29_8fjbh")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 9.5, -12, -3.8000007)
 metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-CROSS_GANTRY"
@@ -1302,76 +1054,6 @@ metadata/authored_slot_role = "room_type_component"
 [node name="cross_gantry_1" parent="." unique_id=801408165 instance=ExtResource("29_8fjbh")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -9.5, -12, -3.7999992)
 metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-CROSS_GANTRY"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="deep_cables_-1_0" parent="." unique_id=1377839439 instance=ExtResource("30_64fyg")]
-transform = Transform3D(-0.93736106, -0.34835938, -8.194671e-08, -0.34835938, 0.93736106, -3.0454544e-08, 8.742278e-08, 0, -1, 8.231099, -8.05, -9.000001)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-DEEP_CABLES"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="deep_cables_-1_1" parent="." unique_id=1052929423 instance=ExtResource("30_64fyg")]
-transform = Transform3D(-0.9169626, -0.39897314, -8.016342e-08, -0.39897314, 0.9169626, -3.487934e-08, 8.742278e-08, 0, -1, 8.2311, -8.05, 2.9999993)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-DEEP_CABLES"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="deep_cables_-1_2" parent="." unique_id=1104881085 instance=ExtResource("30_64fyg")]
-transform = Transform3D(-0.9333175, -0.35905218, -8.159321e-08, -0.35905218, 0.9333175, -3.1389337e-08, 8.742278e-08, 0, -1, 8.231101, -8.05, 9.999999)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-DEEP_CABLES"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="deep_cables_1_0" parent="." unique_id=2089672504 instance=ExtResource("30_64fyg")]
-transform = Transform3D(-0.8472425, 0.53120637, -7.406829e-08, 0.53120637, 0.8472425, 4.6439535e-08, 8.742278e-08, 0, -1, -8.231101, -8.05, -8.999999)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-DEEP_CABLES"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="deep_cables_1_1" parent="." unique_id=934255840 instance=ExtResource("30_64fyg")]
-transform = Transform3D(-0.9142822, 0.4050778, -7.992909e-08, 0.4050778, 0.9142822, 3.5413024e-08, 8.742278e-08, 0, -1, -8.2311, -8.05, 3.0000007)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-DEEP_CABLES"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="deep_cables_1_2" parent="." unique_id=2043772285 instance=ExtResource("30_64fyg")]
-transform = Transform3D(-0.85416853, 0.5199963, -7.4673785e-08, 0.5199963, 0.85416853, 4.545952e-08, 8.742278e-08, 0, -1, -8.231099, -8.05, 10.000001)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-DEEP_CABLES"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="deep_trunk_-1" parent="." unique_id=446341470 instance=ExtResource("31_mr4fo")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 8.545, -11.05, -7.470276e-07)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-DEEP_TRUNK"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="deep_trunk_1" parent="." unique_id=62393679 instance=ExtResource("31_mr4fo")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -8.545, -11.05, 7.470276e-07)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-DEEP_TRUNK"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="header_cables_-1_0" parent="." unique_id=1328918250 instance=ExtResource("32_dowg1")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 12.684999, 4.355, -9.800001)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-HEADER_CABLES"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="header_cables_-1_1" parent="." unique_id=1864371511 instance=ExtResource("32_dowg1")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 12.685, 4.355, -0.80000114)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-HEADER_CABLES"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="header_cables_-1_2" parent="." unique_id=1221706760 instance=ExtResource("32_dowg1")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 12.685001, 4.355, 8.199999)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-HEADER_CABLES"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="header_cables_1_0" parent="." unique_id=877964183 instance=ExtResource("32_dowg1")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -12.685001, 4.355, -9.799999)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-HEADER_CABLES"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="header_cables_1_1" parent="." unique_id=1954054141 instance=ExtResource("32_dowg1")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -12.685, 4.355, -0.7999989)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-HEADER_CABLES"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="header_cables_1_2" parent="." unique_id=1123161260 instance=ExtResource("32_dowg1")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -12.684999, 4.355, 8.200001)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-HEADER_CABLES"
 metadata/authored_slot_role = "room_type_component"
 
 [node name="low_platform_-1_0" parent="." unique_id=1050503116 instance=ExtResource("33_0in8e")]
@@ -1412,46 +1094,6 @@ metadata/authored_slot_role = "room_type_component"
 [node name="mid_gallery_1" parent="." unique_id=1468280277 instance=ExtResource("35_rbh6a")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -13.45, -12, 1.1758364e-06)
 metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-MID_GALLERY"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="torn_header_-1_0" parent="." unique_id=1655079659 instance=ExtResource("36_28gbh")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 13.459999, 6.4, -10.100001)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-TORN_HEADER"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="torn_header_-1_1" parent="." unique_id=1233947002 instance=ExtResource("36_28gbh")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 13.46, 6.4, -1.1000012)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-TORN_HEADER"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="torn_header_-1_2" parent="." unique_id=1597253212 instance=ExtResource("36_28gbh")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 13.460001, 6.4, 7.899999)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-TORN_HEADER"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="torn_header_1_0" parent="." unique_id=7273288 instance=ExtResource("36_28gbh")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -13.540001, 6.4, -10.099999)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-TORN_HEADER"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="torn_header_1_1" parent="." unique_id=1357677106 instance=ExtResource("36_28gbh")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -13.54, 6.4, -1.0999988)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-TORN_HEADER"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="torn_header_1_2" parent="." unique_id=871986522 instance=ExtResource("36_28gbh")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -13.539999, 6.4, 7.900001)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-TORN_HEADER"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="wall_service_header_-1" parent="." unique_id=1748688055 instance=ExtResource("37_0e2n6")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 13.9, 8.06, -1.2151766e-06)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-WALL_SERVICE_HEADER"
-metadata/authored_slot_role = "room_type_component"
-
-[node name="wall_service_header_1" parent="." unique_id=820297991 instance=ExtResource("37_0e2n6")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -13.9, 8.06, 1.2151766e-06)
-metadata/authored_component_id = "ENV-EXPEDITION-L01-BRIDGE-WALL_SERVICE_HEADER"
 metadata/authored_slot_role = "room_type_component"
 
 [node name="ConnectionPorts" type="Node3D" parent="." unique_id=1712489047]
