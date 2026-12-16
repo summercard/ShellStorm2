@@ -1,0 +1,36 @@
+{
+  "no": "14",
+  "slug": "manor_bed",
+  "id": "ENV-EXP03-MANOR-BED",
+  "zh": "四柱双人床",
+  "family": "bed",
+  "target": "1.8×2.0床垫",
+  "main_windows": [
+    "wood",
+    "ivory",
+    "tuft"
+  ],
+  "max_source_tris": 5100,
+  "zone": "卧室",
+  "xy": [
+    327,
+    397
+  ],
+  "existing_ledger_row": [
+    "998",
+    "v017",
+    "manor_bed"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "future prefab outline / preserve authored interaction",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "a6ca2f30074d24d3cec54f52361193658fde1252442ffa5946dbdf01704d13a3",
+  "relative_source": "component_packages/manor_bed/manor_bed_source_v024.blend",
+  "mesh_signatures": [
+    "287b8156586465dd419efd9fb9bde9c880b90bc41f0b9c31fb2f547ccc7c8985"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

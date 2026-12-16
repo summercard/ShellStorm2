@@ -223,6 +223,8 @@ var stair_hole_sides: Array[String] = []
 # 房间自带正式地砖的区域（当前仅入口安全房 3×3 格）。只从通用可视地砖里挖掉，
 # 承重碰撞不受影响，仍由 _build_support() 用 _hole_rects() 铺满整个房间地面。
 var additional_visual_holes: Array[Rect2] = []
+## Optional bottom-anchored visual, grid metric unchanged; not an extra collider.
+var apron_tile: PackedScene
 ## Self-supporting authored rooms (deep shafts) own their floor collisions.
 ## Remove the underlying stage slab as well as its visual tiles in these footprints.
 var authored_support_holes: Array[Rect2] = []
@@ -957,6 +959,8 @@ func _build_floor() -> void:
 		if polished
 		else FLOOR_SCENE
 	)
+	if apron_tile != null:
+		floor_scene = apron_tile
 	var mesh := _mesh_from_scene(floor_scene)
 	if mesh == null:
 		push_error("Tower floor module GLB has no MeshInstance3D")
@@ -967,7 +971,7 @@ func _build_floor() -> void:
 	# 顶端），要下沉整板厚；旧砖/抛光砖是「几何中心」原点，下沉半板厚即可。
 	# 两条口径分开写，避免无谓改动旧层的槽位相位。
 	var floor_visual_y := -FLOOR_THICKNESS * 0.5
-	if uses_rooftop_floor:
+	if uses_rooftop_floor or apron_tile != null:
 		floor_visual_y = _floor_visual_origin_y(mesh)
 	# 国际象棋棋盘式地砖：按 (x_index + z_index) % 2 分流到浅/深两套 MultiMesh。
 	var light_transforms: Array[Transform3D] = []

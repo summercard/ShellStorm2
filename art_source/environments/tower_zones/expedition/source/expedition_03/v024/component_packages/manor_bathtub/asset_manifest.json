@@ -1,0 +1,35 @@
+{
+  "no": "18",
+  "slug": "manor_bathtub",
+  "id": "ENV-EXP03-MANOR-BATHTUB",
+  "zh": "独立瓷浴缸",
+  "family": "bath",
+  "target": "1.7×0.84×0.80",
+  "main_windows": [
+    "china",
+    "gold"
+  ],
+  "max_source_tris": 2900,
+  "zone": "盥洗",
+  "xy": [
+    1320,
+    127
+  ],
+  "existing_ledger_row": [
+    "1011",
+    "v017",
+    "manor_bathtub"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "future prefab outline / preserve authored interaction",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "3eb9e9831b91bd8194284e90b19d8915c6bd57b0f481ffd2537234e3018e6fbb",
+  "relative_source": "component_packages/manor_bathtub/manor_bathtub_source_v024.blend",
+  "mesh_signatures": [
+    "5e46fb0b185e8e41996a3b456d15a3f33606224e8c2cfe99c220f6a1a5d16844"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

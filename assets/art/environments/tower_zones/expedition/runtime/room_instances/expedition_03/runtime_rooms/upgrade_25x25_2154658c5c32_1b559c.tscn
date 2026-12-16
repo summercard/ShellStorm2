@@ -1,5 +1,8 @@
 [gd_scene format=3 uid="uid://dmgot84ks10h8"]
 
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/common_components/manor_pennant/env_manor_pennant_root_top3d.tscn" id="salon_26"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/common_components/manor_tea_long/env_manor_tea_long_root_top3d.tscn" id="salon_29"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/common_components/manor_writing_desk/env_manor_writing_desk_root_top3d.tscn" id="salon_31"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/common_components/manor_floor_wood/env_manor_floor_wood_root_top3d.tscn" id="1_s1rkf"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wall_standard/env_manor_wall_standard_root_top3d.tscn" id="2_7hrou"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wall_window/env_manor_wall_window_root_top3d.tscn" id="3_1q8yj"]
@@ -119,6 +122,8 @@ metadata/furnishing_theme_label = "卧室"
 metadata/authored_theme = "更衣客房"
 metadata/authored_layout_batch = "2026-11-01_remaining_themed"
 metadata/layout_instance_total = 1
+metadata/manor_art_revision = "v024"
+metadata/manor_composition = "前厅 · 客房和梳写台"
 
 [node name="ArtComponents" type="Node3D" parent="." unique_id=1112200140]
 
@@ -322,7 +327,7 @@ omni_range = 6.75
 omni_attenuation = 1.45
 
 [node name="Theme_009_Wall_wardrobe" parent="ArtComponents/ThemedLayout" unique_id=1217649361 instance=ExtResource("6_6q8wt")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7013464, 0.1, -11.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.1, -11.78)
 metadata/theme_placement = "更衣客房"
 
 [node name="LayoutCollision" type="StaticBody3D" parent="ArtComponents/ThemedLayout/Theme_009_Wall_wardrobe" unique_id=147633378]
@@ -332,7 +337,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.265, 0)
 shape = SubResource("BoxShape3D_e2a5n")
 
 [node name="Theme_010_WallGreen" parent="ArtComponents/ThemedLayout" unique_id=1616989799 instance=ExtResource("9_7t74b")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 4.846346, 0.1, -9.735321)
+transform = Transform3D(1.18, 0, 0, 0, 1.18, 0, 0, 0, 1.18, 2.5, 0.1, -10.32)
 metadata/theme_placement = "更衣客房"
 
 [node name="LayoutCollision" type="StaticBody3D" parent="ArtComponents/ThemedLayout/Theme_010_WallGreen" unique_id=1063589769]
@@ -388,7 +393,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68786, 0)
 shape = SubResource("BoxShape3D_fy6b6")
 
 [node name="Theme_018_BedroomCarpet" parent="ArtComponents/ThemedLayout" unique_id=1605984364 instance=ExtResource("5_hrpry")]
-transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, -6, 0.112, -5)
+transform = Transform3D(1.15, 0, 0, 0, 0.24, 0, 0, 0, 1.15, -6, 0.101, -5)
 metadata/theme_placement = "更衣客房"
 
 [node name="Theme_019_GuestBed" parent="ArtComponents/ThemedLayout" unique_id=454922854 instance=ExtResource("5_7t74b")]
@@ -444,7 +449,7 @@ omni_range = 6.75
 omni_attenuation = 1.45
 
 [node name="Theme_024_BedBench" parent="ArtComponents/ThemedLayout" unique_id=713689552 instance=ExtResource("8_uflq8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.1, -3.1)
+transform = Transform3D(1.2247335, 0, -0.19397874, 0, 1.24, 0, 0.19397874, 0, 1.2247335, -6.44, 0.1, -3.32)
 metadata/theme_placement = "更衣客房"
 
 [node name="LayoutCollision" type="StaticBody3D" parent="ArtComponents/ThemedLayout/Theme_024_BedBench" unique_id=363662990]
@@ -454,7 +459,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.285, 0)
 shape = SubResource("BoxShape3D_mp3xs")
 
 [node name="Theme_025_BedroomCarpet" parent="ArtComponents/ThemedLayout" unique_id=2038883315 instance=ExtResource("5_hrpry")]
-transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, 6, 0.112, -5)
+transform = Transform3D(1.15, 0, 0, 0, 0.24, 0, 0, 0, 1.15, 6, 0.101, -5)
 metadata/theme_placement = "更衣客房"
 
 [node name="Theme_026_GuestBed" parent="ArtComponents/ThemedLayout" unique_id=70157207 instance=ExtResource("5_7t74b")]
@@ -510,7 +515,7 @@ omni_range = 6.75
 omni_attenuation = 1.45
 
 [node name="Theme_031_BedBench" parent="ArtComponents/ThemedLayout" unique_id=2007011445 instance=ExtResource("8_uflq8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.1, -3.1)
+transform = Transform3D(1.2247335, 0, 0.19397874, 0, 1.24, 0, -0.19397874, 0, 1.2247335, 6.44, 0.1, -3.32)
 metadata/theme_placement = "更衣客房"
 
 [node name="LayoutCollision" type="StaticBody3D" parent="ArtComponents/ThemedLayout/Theme_031_BedBench" unique_id=1084062637]
@@ -519,8 +524,8 @@ metadata/theme_placement = "更衣客房"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.285, 0)
 shape = SubResource("BoxShape3D_ck8w4")
 
-[node name="Theme_032_RestCorner_Table" parent="ArtComponents/ThemedLayout" unique_id=273652308 instance=ExtResource("14_lesrb")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.1, 6)
+[node name="Theme_032_RestCorner_Table" parent="ArtComponents/ThemedLayout" unique_id=273652308 instance=ExtResource("salon_29")]
+transform = Transform3D(0, 0, 1.04, 0, 1.04, 0, -1.04, 0, 0, -6, 0.1, 6)
 metadata/theme_placement = "更衣客房"
 
 [node name="LayoutCollision" type="StaticBody3D" parent="ArtComponents/ThemedLayout/Theme_032_RestCorner_Table" unique_id=1061705560]
@@ -530,12 +535,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2477775, 0)
 shape = SubResource("BoxShape3D_v2pd3")
 
 [node name="Theme_033_RestCorner_Flowers" parent="ArtComponents/ThemedLayout" unique_id=1851960379 instance=ExtResource("15_x8csg")]
-transform = Transform3D(0.625, 0, 0, 0, 0.625, 0, 0, 0, 0.625, -6, 0.6, 6)
+transform = Transform3D(0, 0, 0.625, 0, 0.625, 0, -0.625, 0, 0, -6, 0.7032, 6)
 metadata/theme_placement = "更衣客房"
 metadata/authored_prop_scale = 1.25
 
 [node name="Theme_034_RestCorner_SeatA" parent="ArtComponents/ThemedLayout" unique_id=843620643 instance=ExtResource("16_31dxh")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7.8, 0.1, 6)
+transform = Transform3D(0.191013, 0, 1.0832885, 0, 1.1, 0, -1.0832885, 0, 0.191013, -7.59, 0.1, 5.71)
 metadata/theme_placement = "更衣客房"
 
 [node name="LayoutCollision" type="StaticBody3D" parent="ArtComponents/ThemedLayout/Theme_034_RestCorner_SeatA" unique_id=36564675]
@@ -545,7 +550,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.545, 0)
 shape = SubResource("BoxShape3D_rm33n")
 
 [node name="Theme_035_RestCorner_SeatB" parent="ArtComponents/ThemedLayout" unique_id=1680751218 instance=ExtResource("16_31dxh")]
-transform = Transform3D(0.2797545, 0, -0.96007156, 0, 1, 0, 0.96007156, 0, 0.2797545, -4.350708, 0.1, 5.8886395)
+transform = Transform3D(0.48651756, 0, -0.98656002, 0, 1.1, 0, 0.98656002, 0, 0.48651756, -4.41, 0.1, 6.1786)
 metadata/theme_placement = "更衣客房"
 
 [node name="LayoutCollision" type="StaticBody3D" parent="ArtComponents/ThemedLayout/Theme_035_RestCorner_SeatB" unique_id=1407552031]
@@ -555,11 +560,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.545, 0)
 shape = SubResource("BoxShape3D_06f55")
 
 [node name="Theme_036_ReadingCarpet" parent="ArtComponents/ThemedLayout" unique_id=1592889877 instance=ExtResource("5_hrpry")]
-transform = Transform3D(-7.0734906e-08, 0, 2.1177447, 0, 1, 0, -1.618226, 0, -9.256956e-08, -6, 0.112, 6)
+transform = Transform3D(0, 0, 1, 0, 0.24, 0, -1, 0, 0, -6, 0.101, 6)
 metadata/theme_placement = "更衣客房"
 
 [node name="Theme_037_DressingCabinet" parent="ArtComponents/ThemedLayout" unique_id=588841978 instance=ExtResource("6_6q8wt")]
-transform = Transform3D(0.011102166, 0, -0.99993837, 0, 1, 0, 0.99993837, 0, 0.011102166, 11.645075, 0.1, 5.1473536)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7.92, 0.1, 2.72)
 metadata/theme_placement = "更衣客房"
 
 [node name="LayoutCollision" type="StaticBody3D" parent="ArtComponents/ThemedLayout/Theme_037_DressingCabinet" unique_id=1067691860]
@@ -688,8 +693,8 @@ transform = Transform3D(1.4906101e-08, 0, -1.25, 0, 1.25, 0, 1.25, 0, 1.4906101e
 metadata/theme_placement = "更衣客房"
 metadata/authored_prop_scale = 1.25
 
-[node name="Theme_062_BedroomWritingDesk" parent="ArtComponents/ThemedLayout" unique_id=1907180492 instance=ExtResource("6_3chit")]
-transform = Transform3D(1.7137845, 0, 1.0309911, 0, 2, 0, -1.0309911, 0, 1.7137845, -7.019771, 0.1, 0.86142826)
+[node name="Theme_062_BedroomWritingDesk" parent="ArtComponents/ThemedLayout" unique_id=1907180492 instance=ExtResource("salon_31")]
+transform = Transform3D(1.0677856, 0, 0.45324811, 0, 1.16, 0, -0.45324811, 0, 1.0677856, -7.15, 0.1, 1.19)
 metadata/theme_placement = "更衣客房"
 
 [node name="LayoutCollision" type="StaticBody3D" parent="ArtComponents/ThemedLayout/Theme_062_BedroomWritingDesk" unique_id=131108876]
@@ -699,22 +704,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
 shape = SubResource("BoxShape3D_8230u")
 
 [node name="Theme_063_BedroomWritingDesk_Documents" parent="ArtComponents/ThemedLayout" unique_id=554600977 instance=ExtResource("7_8wa6a")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.253483, 1.7999995, 0.63692856)
+transform = Transform3D(0.98373579, 0, 0.61470635, 0, 1.16, 0, -0.61470635, 0, 0.98373579, -6.6588186, 1.086, 0.98150587)
 metadata/theme_placement = "更衣客房"
 
 [node name="Theme_064_BedroomWritingDesk_Lamp" parent="ArtComponents/ThemedLayout" unique_id=1877356556 instance=ExtResource("6_7t74b")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -7.798704, 1.8, 1.2472467)
+transform = Transform3D(1.1745642, 0, 0.49857292, 0, 1.276, 0, -0.49857292, 0, 1.1745642, -7.6411814, 1.086, 1.3984941)
 metadata/theme_placement = "更衣客房"
 
 [node name="BedroomWritingDesk_Lamp_Light" type="OmniLight3D" parent="ArtComponents/ThemedLayout" unique_id=1707807219]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.3, 1.4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6411814, 1.76228, 1.3984941)
 light_color = Color(1, 0.7, 0.4, 1)
 light_energy = 2.5
 omni_range = 6.75
 omni_attenuation = 1.45
 
 [node name="Theme_065_BedroomWardrobe" parent="ArtComponents/ThemedLayout" unique_id=1285842161 instance=ExtResource("6_6q8wt")]
-transform = Transform3D(0.019967854, 0, -0.9998006, 0, 1, 0, 0.9998006, 0, 0.019967854, 11.9537325, 0.1, 0)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.06, 0.1, 2.72)
 metadata/theme_placement = "更衣客房"
 
 [node name="LayoutCollision" type="StaticBody3D" parent="ArtComponents/ThemedLayout/Theme_065_BedroomWardrobe" unique_id=1115656649]
@@ -724,7 +729,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.265, 0)
 shape = SubResource("BoxShape3D_y8orq")
 
 [node name="Theme_066_GuestLuggage" parent="ArtComponents/ThemedLayout" unique_id=1890365183 instance=ExtResource("21_8wa6a")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 7, 0.1, 8.931432)
+transform = Transform3D(1.2686076, 0, -0.76225635, 0, 1.48, 0, 0.76225635, 0, 1.2686076, 6.67, 0.1, 7.19)
 metadata/theme_placement = "更衣客房"
 
 [node name="LayoutCollision" type="StaticBody3D" parent="ArtComponents/ThemedLayout/Theme_066_GuestLuggage" unique_id=1750812161]
@@ -734,7 +739,20 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83479, 0)
 shape = SubResource("BoxShape3D_7734t")
 
 [node name="manor_painting" parent="ArtComponents" unique_id=1054933238 instance=ExtResource("21_lesrb")]
-transform = Transform3D(2.4591281, 0.5203444, 0, -0.65206736, 1.9623637, 0, 0, 0, 0.92412466, -7.156935, 0.39872122, -12.172096)
+transform = Transform3D(2.4591281, 0, 0, 0, 1.9623637, 0, 0, 0, 0.92412466, -7.156935, 1.42, -12.201)
 metadata/scene_builder_component = true
 metadata/component_id = "ENV-EXP03-MANOR-PAINTING"
 metadata/slot_role = "furnishing"
+[node name="ManorDetails" type="Node3D" parent="ArtComponents"]
+
+[node name="Maison_01_painting" parent="ArtComponents/ManorDetails" instance=ExtResource("21_lesrb")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12.201, 3.7, 0)
+
+[node name="Maison_02_painting" parent="ArtComponents/ManorDetails" instance=ExtResource("21_lesrb")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.201, 3.7, 0)
+
+[node name="Maison_03_pennant" parent="ArtComponents/ManorDetails" instance=ExtResource("salon_26")]
+transform = Transform3D(1.24, 0, 0, 0, 1.24, 0, 0, 0, 1.24, -6, 3.67, -12.20368)
+
+[node name="Maison_04_pennant" parent="ArtComponents/ManorDetails" instance=ExtResource("salon_26")]
+transform = Transform3D(1.24, 0, 0, 0, 1.24, 0, 0, 0, 1.24, 6, 3.67, -12.20368)

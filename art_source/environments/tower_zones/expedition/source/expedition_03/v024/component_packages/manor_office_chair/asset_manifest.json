@@ -1,0 +1,35 @@
+{
+  "no": "32",
+  "slug": "manor_office_chair",
+  "id": "ENV-EXP03-MANOR-OFFICE-CHAIR",
+  "zh": "菱格书椅",
+  "family": "seat",
+  "target": "0.83×0.85×1.09",
+  "main_windows": [
+    "tuft",
+    "wood"
+  ],
+  "max_source_tris": 2400,
+  "zone": "书房",
+  "xy": [
+    1273,
+    570
+  ],
+  "existing_ledger_row": [
+    "993",
+    "v017",
+    "manor_office_chair"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "future prefab outline / preserve authored interaction",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "c564c15fce374bb509c53be08f816cc24facbba1817af8ed907a8607af59d925",
+  "relative_source": "component_packages/manor_office_chair/manor_office_chair_source_v024.blend",
+  "mesh_signatures": [
+    "c93833c574e443aa79fbdfb476993fb0c7d64a00619421f61fbfc027c2aa1952"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

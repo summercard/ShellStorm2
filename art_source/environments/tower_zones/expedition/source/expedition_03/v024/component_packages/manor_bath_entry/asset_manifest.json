@@ -1,0 +1,31 @@
+{
+  "no": "39",
+  "slug": "manor_bath_entry",
+  "id": "ENV-EXP03-MANOR-BATH-ENTRY",
+  "zh": "内门及隔断",
+  "family": "partition",
+  "target": "5×2.8/净宽1.2",
+  "main_windows": [
+    "rib",
+    "wood"
+  ],
+  "max_source_tris": 1450,
+  "zone": "盥洗",
+  "xy": [
+    1165,
+    287
+  ],
+  "existing_ledger_row": null,
+  "status": "new / proposal only",
+  "collision": "future prefab outline / preserve authored interaction",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "02a80e3c719cf54eacff30741386717c28abff5c02a9b9eddc1806d47cc7090f",
+  "relative_source": "component_packages/manor_bath_entry/manor_bath_entry_source_v024.blend",
+  "mesh_signatures": [
+    "e4d854aa845c5cf210f51e370cb5d5723c24f6099497beab172ff69f1cc173dd"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

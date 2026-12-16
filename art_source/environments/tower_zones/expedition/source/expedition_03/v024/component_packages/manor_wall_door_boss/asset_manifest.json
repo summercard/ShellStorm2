@@ -1,0 +1,38 @@
+{
+  "no": "08",
+  "slug": "manor_wall_door_boss",
+  "id": "ENV-EXP03-MANOR-WALL-DOOR-BOSS",
+  "zh": "冠饰门墙",
+  "family": "portal",
+  "target": "5×12.9/净宽3",
+  "main_windows": [
+    "upper",
+    "mid",
+    "lower",
+    "gold"
+  ],
+  "max_source_tris": 3200,
+  "zone": "备选",
+  "xy": [
+    0,
+    0
+  ],
+  "existing_ledger_row": [
+    "1020",
+    "v020",
+    "manor_wall_door_boss"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "segmented piers & lintel",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "2d873e24cb61faecbd0509c6897f973da6eafdd18fb4aa819a82c01486b311b0",
+  "relative_source": "component_packages/manor_wall_door_boss/manor_wall_door_boss_source_v024.blend",
+  "mesh_signatures": [
+    "456276224c755ab7daac3883b9f4e55cddb2cc9208a8a1aa3a456de4d644bb28",
+    "d4957107c842722daaf3189f496cd7c7ef21f98d280fbd7fc92d546faf26e8f6"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

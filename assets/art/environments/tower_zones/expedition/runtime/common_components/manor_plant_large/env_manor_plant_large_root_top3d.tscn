@@ -1,7 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/common_components/manor_plant_large/env_manor_plant_large_visual_top3d.glb" id="1"]
-
 [ext_resource type="Script" path="res://src/world3d/ReactiveProp3D.gd" id="2_reactive"]
 
 [node name="manor_plant_large" type="Node3D"]
@@ -9,19 +8,20 @@ script = ExtResource("2_reactive")
 prop_kind = "planter"
 max_hp = 90
 metadata/asset_id = "ENV-EXP03-MANOR-PLANT-LARGE"
-metadata/asset_version = "v017"
+metadata/asset_version = "v024"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "大型常绿盆栽"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_plant_large/manor_plant_large_source_v017.blend"
+metadata/display_name_zh = "散叶盆栽"
+metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_plant_large/manor_plant_large_source_v024.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
 metadata/collision_owner = "ReactiveProp3D"
 metadata/collision_policy = "reactive_prop"
 metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(1.5438, 1.60985, 1.51167)
+metadata/bounds_size_m = Vector3(1.581238, 1.776191, 1.60858)
 metadata/room_owned_geometry = false
 metadata/preserve_authored_palette = true
+metadata/atlas_uv = true
 metadata/component_family = "plant"
 metadata/grid_unit_m = 0.0
 

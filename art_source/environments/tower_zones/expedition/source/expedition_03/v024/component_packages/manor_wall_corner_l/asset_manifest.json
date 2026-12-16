@@ -1,0 +1,33 @@
+{
+  "no": "07",
+  "slug": "manor_wall_corner_l",
+  "id": "ENV-EXP03-MANOR-WALL-CORNER-L",
+  "zh": "双臂转角",
+  "family": "return",
+  "target": "5+5×12.9",
+  "main_windows": [
+    "upper",
+    "mid",
+    "lower"
+  ],
+  "max_source_tris": 3600,
+  "zone": "四角",
+  "xy": [
+    100,
+    40
+  ],
+  "existing_ledger_row": null,
+  "status": "new / proposal only",
+  "collision": "two separate arms",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "c147459b2f9214393d8e756faf81a37642f98d716b50bdedd5366ea95fa5bf3e",
+  "relative_source": "component_packages/manor_wall_corner_l/manor_wall_corner_l_source_v024.blend",
+  "mesh_signatures": [
+    "1b5d3902327a423d9c224795f10b6bf7a49c60edabc4e4879cb249a7022fa325",
+    "4aefd0a4672e306436d36f4bb501bb9d1abf140e3e26f2bcb55cad003436ab1c"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

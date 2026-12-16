@@ -1,0 +1,35 @@
+{
+  "no": "25",
+  "slug": "manor_painting",
+  "id": "ENV-EXP03-MANOR-PAINTING",
+  "zh": "日暮古堡挂画",
+  "family": "art",
+  "target": "2.32×1.32",
+  "main_windows": [
+    "painting",
+    "gold"
+  ],
+  "max_source_tris": 1750,
+  "zone": "北主景",
+  "xy": [
+    781,
+    77
+  ],
+  "existing_ledger_row": [
+    "1004",
+    "v017",
+    "manor_painting"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "no blocker / visual",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "e54e3e82790bef0498a3a7528edb7e61582527511c431f2bc5d0afc3a98480f5",
+  "relative_source": "component_packages/manor_painting/manor_painting_source_v024.blend",
+  "mesh_signatures": [
+    "53a66b5f79f8f138bd890ad9bc63b480ef473e199c8121ec5aea7d1449a4cb30"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

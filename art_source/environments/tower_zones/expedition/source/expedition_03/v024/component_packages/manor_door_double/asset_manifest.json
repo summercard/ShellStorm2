@@ -1,0 +1,36 @@
+{
+  "no": "09",
+  "slug": "manor_door_double",
+  "id": "ENV-EXP03-MANOR-DOOR-DOUBLE",
+  "zh": "黄铜双滑木门",
+  "family": "leaf",
+  "target": "2.2×2.8",
+  "main_windows": [
+    "door",
+    "gold"
+  ],
+  "max_source_tris": 2300,
+  "zone": "南东入口",
+  "xy": [
+    887,
+    925
+  ],
+  "existing_ledger_row": [
+    "985",
+    "v019",
+    "manor_door_double"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "door state / RoomDoor3D",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "9cb5dc453e0596fc41c34808168ec6aec9255f06250a6f622f632b3bed515e13",
+  "relative_source": "component_packages/manor_door_double/manor_door_double_source_v024.blend",
+  "mesh_signatures": [
+    "daa31bd229b04a593300335fa4157dddfe09ed9f29aec72bd01710df41cab911",
+    "e77ec4e8e07ef669b44d73816269e627bb7a6a51090ddb3d45e360b9021aa485"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

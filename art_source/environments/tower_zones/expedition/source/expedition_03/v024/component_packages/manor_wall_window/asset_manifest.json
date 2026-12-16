@@ -1,0 +1,38 @@
+{
+  "no": "06",
+  "slug": "manor_wall_window",
+  "id": "ENV-EXP03-MANOR-WALL-WINDOW",
+  "zh": "铅格窗墙",
+  "family": "straight",
+  "target": "5×12.9",
+  "main_windows": [
+    "upper",
+    "mid",
+    "lower",
+    "blue"
+  ],
+  "max_source_tris": 3000,
+  "zone": "备选",
+  "xy": [
+    374,
+    113
+  ],
+  "existing_ledger_row": [
+    "981",
+    "v017",
+    "manor_wall_window"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "future prefab outline / preserve authored interaction",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "af2979c23aa3a9380ce25a65194edfd3f3b68ffe5ca30d4c07b615e755793071",
+  "relative_source": "component_packages/manor_wall_window/manor_wall_window_source_v024.blend",
+  "mesh_signatures": [
+    "8b31294def93336d68a8ed6c99c6ce21bb9da0e9d44de0cd255d436d036c54e2",
+    "d4957107c842722daaf3189f496cd7c7ef21f98d280fbd7fc92d546faf26e8f6"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

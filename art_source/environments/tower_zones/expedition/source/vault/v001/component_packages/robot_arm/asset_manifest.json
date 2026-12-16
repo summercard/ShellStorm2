@@ -1,0 +1,116 @@
+{
+  "asset_id": "ENV-EXPEDITION-VAULT-ROBOT-ARM",
+  "component_id": "ENV-EXPEDITION-VAULT-ROBOT-ARM",
+  "name": "机械臂",
+  "slug": "robot_arm",
+  "collection": "包_机械臂",
+  "root_object": "原点_机械臂",
+  "component_family": "robot_arm",
+  "version": "v001",
+  "front_axis": "+Z",
+  "anchor": "bottom_center",
+  "origin_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "allowed_rotations_y_deg": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "max_triangles": 2050,
+  "emissive_mesh": false,
+  "reference_structure": "大：黄漆双臂、三圆枢轴、双回路软管、对夹爪和底座。",
+  "formal_levels": [
+    "expedition_00",
+    "expedition_01"
+  ],
+  "asset_family": "expedition_01_high_walls",
+  "origin_contract": "bottom_center",
+  "bounds_size_m_godot": [
+    4.75,
+    4.65,
+    2.55
+  ],
+  "collision_policy": "segmented_box_proxy",
+  "collision_owner": "self",
+  "collision_shapes": 6,
+  "collision_boxes": [
+    [
+      0.755,
+      0.15,
+      0,
+      2.55,
+      0.3,
+      2.55
+    ],
+    [
+      0.755,
+      0.76,
+      0,
+      2,
+      0.92,
+      1.92
+    ],
+    [
+      2.105,
+      0.67,
+      -0.17,
+      0.54,
+      0.78,
+      0.8
+    ],
+    [
+      1.345,
+      2.34,
+      0,
+      1.01,
+      2.24,
+      0.69
+    ],
+    [
+      0.2,
+      3.84,
+      0,
+      3.95,
+      0.65,
+      0.59
+    ],
+    [
+      -1.71,
+      2.97,
+      0,
+      1.19,
+      1.27,
+      0.51
+    ]
+  ],
+  "source_blend": "art_source/environments/tower_zones/expedition/source/vault/v001/component_packages/robot_arm/robot_arm_v001.blend",
+  "optimized_blend": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/robot_arm_optimized_v001.blend",
+  "source_sha256": "6846fec4e11df64b647c32020ce1a00dbaf83605bcb0913df70c4490d45d1254",
+  "optimized_sha256": "19828294a97d282aecba3c65105de0ce94d22fd722ab213cbbfa0e2e1b5d3590",
+  "runtime_glb": "assets/art/environments/tower_zones/expedition/components/vault/robot_arm/env_vault_robot_arm_visual_top3d.glb",
+  "runtime_scene": "res://assets/art/environments/tower_zones/expedition/runtime/vault/robot_arm/env_vault_robot_arm_root_top3d.tscn",
+  "runtime_glb_sha256": "34979fca3d9cc6dc5422e8bc07a9665bcfee01e458b03438e99a6014bd41a16d",
+  "prefab_sha256": "2329b604cb13302bf0a4162c52617f7956f7461385d43f1d578adbebfb9cf616",
+  "runtime_version": "v001",
+  "exported": true,
+  "runtime_integrated": true,
+  "triangles": 1524,
+  "atlas": "AtlasUV; lower half x1/y2; palette alternate UV2",
+  "export_manifest": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/export_manifest.json",
+  "uses": [
+    "start",
+    "room_01",
+    "room_02",
+    "room_04",
+    "room_05",
+    "room_06",
+    "room_08",
+    "room_09",
+    "room_10"
+  ],
+  "instance_count": 12
+}

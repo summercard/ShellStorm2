@@ -1,0 +1,76 @@
+{
+  "asset_id": "ENV-EXPEDITION-VAULT-CARGO-RACK",
+  "component_id": "ENV-EXPEDITION-VAULT-CARGO-RACK",
+  "name": "货物架子",
+  "slug": "cargo_rack",
+  "collection": "包_货物架子",
+  "root_object": "原点_货物架子",
+  "component_family": "cargo_rack",
+  "version": "v001",
+  "front_axis": "+Z",
+  "anchor": "bottom_center",
+  "origin_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "allowed_rotations_y_deg": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "max_triangles": 780,
+  "emissive_mesh": false,
+  "reference_structure": "中：橙色开架、型材立柱、斜撑、三层有间隙，货物仅固定展示。",
+  "formal_levels": [
+    "expedition_00",
+    "expedition_01"
+  ],
+  "asset_family": "expedition_01_high_walls",
+  "origin_contract": "bottom_center",
+  "bounds_size_m_godot": [
+    3.4,
+    3.15,
+    1.45
+  ],
+  "collision_policy": "safe_box_proxy",
+  "collision_owner": "self",
+  "collision_shapes": 1,
+  "collision_boxes": [
+    [
+      0,
+      1.545,
+      0,
+      3.245,
+      3.09,
+      1.325
+    ]
+  ],
+  "source_blend": "art_source/environments/tower_zones/expedition/source/vault/v001/component_packages/cargo_rack/cargo_rack_v001.blend",
+  "optimized_blend": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/cargo_rack_optimized_v001.blend",
+  "source_sha256": "6f76484188612ea981b5513722ea489fc7d7ae36f416e82c43dd6cee9080566f",
+  "optimized_sha256": "d2cbc753aa325b3e0ed46a66a63d3373761632ff661c4dbd884711737ca02546",
+  "runtime_glb": "assets/art/environments/tower_zones/expedition/components/vault/cargo_rack/env_vault_cargo_rack_visual_top3d.glb",
+  "runtime_scene": "res://assets/art/environments/tower_zones/expedition/runtime/vault/cargo_rack/env_vault_cargo_rack_root_top3d.tscn",
+  "runtime_glb_sha256": "5106fdf9a0f5699c0b9fa37122567e31d80deceb4d80b0861b8c45c2c0375723",
+  "prefab_sha256": "729791d3193eac3e1a8b49d7882249da02821926f5d800e250c1c1da0d2c7625",
+  "runtime_version": "v001",
+  "exported": true,
+  "runtime_integrated": true,
+  "triangles": 610,
+  "atlas": "AtlasUV; lower half x1/y2; palette alternate UV2",
+  "export_manifest": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/export_manifest.json",
+  "uses": [
+    "room_01",
+    "room_02",
+    "room_03",
+    "room_04",
+    "room_05",
+    "room_06",
+    "room_08",
+    "room_09",
+    "room_10"
+  ],
+  "instance_count": 22
+}

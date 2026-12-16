@@ -1,0 +1,56 @@
+{
+  "no": "47",
+  "slug": "manor_reception_desk",
+  "id": "ENV-EXP03-MANOR-RECEPTION-DESK",
+  "zh": "弧形格栅接待台",
+  "family": "reception_desk",
+  "collision": "ReactiveProp3D",
+  "target": "Vector3(5.58029, 1.26683, 1.3175) Godot",
+  "zone": "原承托 / 互动配套",
+  "relative_source": "component_packages/manor_reception_desk/manor_reception_desk_source_v024.blend",
+  "max_source_tris": 1600,
+  "albedo": "source/albedo.png",
+  "before": {
+    "tris": 512,
+    "bounds": [
+      [
+        -2.790145,
+        -0.65875,
+        0.0
+      ],
+      [
+        2.790145,
+        0.65875,
+        1.26683
+      ]
+    ],
+    "surfaces": 3
+  },
+  "after": {
+    "tris": 436,
+    "bounds": [
+      [
+        -2.790145,
+        -0.65875,
+        0.0
+      ],
+      [
+        2.790145,
+        0.65875,
+        1.26683
+      ]
+    ],
+    "surfaces": 1
+  },
+  "faces_removed": 38,
+  "source_sha256": "53479e9dcc90febd4472e832a164b0f39e9f8148e906494d8655fe121bed3d6d",
+  "optimized_sha256": "3dea9b797d22cc7f10c4115841915625d2c9eff1ce1c71e8bbf4ff27557a153e",
+  "glb_sha256": "e0a9b638c37e39196dfe0c4273fd4a16930b1bb58d60ae501f8399ef036d55f6",
+  "surface_roles": {
+    "Part_A": [
+      "Base"
+    ]
+  },
+  "version": "v024",
+  "stage": "S3_export"
+}

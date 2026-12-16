@@ -1,11 +1,13 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/Dungeon3D.tscn" id="1_base"]
 [ext_resource type="Script" path="res://src/world3d/TowerDescent3D.gd" id="2_tower"]
 [ext_resource type="Resource" path="res://data/map_themes/iron_frontier.tres" id="3_gameplay"]
 [ext_resource type="Resource" path="res://assets/art/environments/dungeon_3d/env_iron_frontier_kit_top3d_v001.tres" id="4_visual"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_01_door_leaf/door_leaf_root_top3d.tscn" id="5_door"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/vault/door_leaf/env_vault_door_leaf_root_top3d.tscn" id="5_door"]
 [ext_resource type="Resource" path="res://data/color_grading/base_99f.tres" id="6_color"]
+
+[ext_resource type="Script" path="res://src/presentation/ExpeditionInteriorDrawRange.gd" id="vault_draw_range"]
 
 [sub_resource type="Environment" id="Environment_editor_runtime_match"]
 background_mode = 1
@@ -62,3 +64,6 @@ metadata/asset_ids = Array[String]([])
 metadata/runtime_owner = "TowerDescent3D"
 metadata/source_blends = Array[String]([])
 metadata/production_stage = "whitebox"
+
+[node name="VaultDrawRange" type="Node" parent="."]
+script = ExtResource("vault_draw_range")

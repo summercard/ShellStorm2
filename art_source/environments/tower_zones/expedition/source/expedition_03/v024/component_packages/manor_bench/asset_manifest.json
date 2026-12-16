@@ -1,0 +1,56 @@
+{
+  "no": "45",
+  "slug": "manor_bench",
+  "id": "ENV-EXP03-MANOR-BENCH",
+  "zh": "红绒床尾凳",
+  "family": "bench",
+  "collision": "godot_wrapper",
+  "target": "Vector3(1.5, 0.57, 0.45) Godot",
+  "zone": "原承托 / 互动配套",
+  "relative_source": "component_packages/manor_bench/manor_bench_source_v024.blend",
+  "max_source_tris": 1600,
+  "albedo": "source/albedo.png",
+  "before": {
+    "tris": 580,
+    "bounds": [
+      [
+        -0.75,
+        -0.225,
+        0.0
+      ],
+      [
+        0.75,
+        0.225,
+        0.57
+      ]
+    ],
+    "surfaces": 3
+  },
+  "after": {
+    "tris": 564,
+    "bounds": [
+      [
+        -0.75,
+        -0.225,
+        0.0
+      ],
+      [
+        0.75,
+        0.225,
+        0.57
+      ]
+    ],
+    "surfaces": 1
+  },
+  "faces_removed": 2,
+  "source_sha256": "967b766c50ba5676870ee922efae1c97a6fdb1c4aac7a1bd9e2bc36031e3a7ad",
+  "optimized_sha256": "1c1891dc395ef2ca8db4e907697e7ce10ef5aea8bdb81190544b5741bc931e05",
+  "glb_sha256": "b8093032d7fda3968fd653790d7af36f1fe53aa4dbbc741b5823a10dbb5309eb",
+  "surface_roles": {
+    "Part_A": [
+      "Base"
+    ]
+  },
+  "version": "v024",
+  "stage": "S3_export"
+}

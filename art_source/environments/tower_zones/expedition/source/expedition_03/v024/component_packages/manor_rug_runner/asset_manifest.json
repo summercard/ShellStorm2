@@ -1,0 +1,34 @@
+{
+  "no": "24",
+  "slug": "manor_rug_runner",
+  "id": "ENV-EXP03-MANOR-RUG-RUNNER",
+  "zh": "门厅跑毯",
+  "family": "textile",
+  "target": "2.4×3.1",
+  "main_windows": [
+    "rug"
+  ],
+  "max_source_tris": 60,
+  "zone": "入口",
+  "xy": [
+    749,
+    945
+  ],
+  "existing_ledger_row": [
+    "988",
+    "v021",
+    "manor_rug_runner"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "no blocker / visual",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "d56e7f632aecb60a32a781e87af2b2df8fcb4b92d293d63824314ef2b49f6765",
+  "relative_source": "component_packages/manor_rug_runner/manor_rug_runner_source_v024.blend",
+  "mesh_signatures": [
+    "0758128899b32a4811d615e02a19daea51e775f8f6cd624daca71e0f33a69c6d"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

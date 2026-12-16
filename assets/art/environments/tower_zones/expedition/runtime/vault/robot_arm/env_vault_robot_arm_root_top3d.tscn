@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/vault/robot_arm/env_vault_robot_arm_visual_top3d.glb" id="1_model"]
+[ext_resource type="Material" path="res://assets/art/environments/tower_zones/expedition/runtime/vault/body.tres" id="2_body"]
+
+[sub_resource type="BoxShape3D" id="Box0"]
+size = Vector3(2.55, 0.3, 2.55)
+
+[sub_resource type="BoxShape3D" id="Box1"]
+size = Vector3(2, 0.92, 1.92)
+
+[sub_resource type="BoxShape3D" id="Box2"]
+size = Vector3(0.54, 0.78, 0.8)
+
+[sub_resource type="BoxShape3D" id="Box3"]
+size = Vector3(1.01, 2.24, 0.69)
+
+[sub_resource type="BoxShape3D" id="Box4"]
+size = Vector3(3.95, 0.65, 0.59)
+
+[sub_resource type="BoxShape3D" id="Box5"]
+size = Vector3(1.19, 1.27, 0.51)
+
+[node name="VaultRobotArm" type="Node3D"]
+metadata/asset_id = "ENV-EXPEDITION-VAULT-ROBOT-ARM"
+metadata/component_id = "ENV-EXPEDITION-VAULT-ROBOT-ARM"
+metadata/asset_version = "v001"
+metadata/asset_family = "expedition_01_high_walls"
+metadata/origin_contract = "bottom_center"
+metadata/forward_axis = "+Z"
+metadata/collision_owner = "self"
+metadata/collision_policy = "segmented_box_proxy"
+metadata/bounds_size_m = Vector3(4.75, 4.65, 2.55)
+metadata/preserve_authored_palette = true
+metadata/visual_only = false
+metadata/visual_triangles = 1524
+
+[node name="ImportedModel" parent="." instance=ExtResource("1_model")]
+
+[node name="Body" parent="ImportedModel/原点_机械臂" index="0"]
+material_override = ExtResource("2_body")
+
+[node name="CollisionBody" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Proxy00" type="CollisionShape3D" parent="CollisionBody"]
+position = Vector3(0.755, 0.15, 0)
+shape = SubResource("Box0")
+
+[node name="Proxy01" type="CollisionShape3D" parent="CollisionBody"]
+position = Vector3(0.755, 0.76, 0)
+shape = SubResource("Box1")
+
+[node name="Proxy02" type="CollisionShape3D" parent="CollisionBody"]
+position = Vector3(2.105, 0.67, -0.17)
+shape = SubResource("Box2")
+
+[node name="Proxy03" type="CollisionShape3D" parent="CollisionBody"]
+position = Vector3(1.345, 2.34, 0)
+shape = SubResource("Box3")
+
+[node name="Proxy04" type="CollisionShape3D" parent="CollisionBody"]
+position = Vector3(0.2, 3.84, 0)
+shape = SubResource("Box4")
+
+[node name="Proxy05" type="CollisionShape3D" parent="CollisionBody"]
+position = Vector3(-1.71, 2.97, 0)
+shape = SubResource("Box5")
+
+[editable path="ImportedModel"]

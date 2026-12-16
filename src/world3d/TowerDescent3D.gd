@@ -583,6 +583,8 @@ const BATTLE_LEVEL_ID := "battle_level01"
 @export var expedition_extraction_defense_enabled := true
 ## 幕墙是独立表现能力。场景可提供超出逻辑房框的围护包络（正式布局局部米）。
 @export var room_view_curtain_enabled := false
+## Optional authored 5 m floor surface outside rooms; support remains owned by the floor stage.
+@export var expedition_apron_tile: PackedScene
 ## Negative retains the historical level-specific base distance (including the 01 reference).
 @export var indoor_camera_base_pullback_m := -1.0
 @export var room_view_curtain_wall_thickness_m := FLOW_ROOM_WALL_THICKNESS_M
@@ -2510,6 +2512,8 @@ func _rebuild_floor_stage(floor_index: int, loading_frame_budget := false) -> vo
 	)
 	var stage = FLOOR_STAGE_SCRIPT.new()
 	stage.set("loading_frame_budget_enabled", loading_frame_budget)
+	if is_expedition() and expedition_apron_tile != null:
+		stage.set("apron_tile", expedition_apron_tile)
 	if not is_expedition() and floor_index == 1:
 		stage.set("east_closed_elevator_z", TOWER_GEOMETRY.CORE_CENTER_XZ.y)
 	stage.call(
@@ -7182,7 +7186,21 @@ func _sync_flow_room_doors(room: DungeonRoom3D, immediate := false) -> Dictionar
 	var openable_count := 0
 	var closed := 0
 	var sealed := _room_is_sealed(room.room_id)
+	var synced_sides := {}
+	for port: Dictionary in room.connection_ports:
+		if not port.has("owns_leaf"):
+			continue
+		var leaf := room.get_door_node_by_port(str(port.get("port_id", "")))
+		if not is_instance_valid(leaf):
+			continue
+		var linked := not str(port.get("target_room_id", "")).is_empty()
+		leaf.set_openable(linked and not sealed, immediate)
+		synced_sides[str(port.get("side", ""))] = true
+		openable_count += int(linked)
+		closed += int(not linked)
 	for direction_value in (room.door_targets as Dictionary).keys():
+		if synced_sides.has(direction_value):
+			continue
 		var direction := str(direction_value)
 		var target_id := str((room.door_targets as Dictionary)[direction_value])
 		var door := room.get_door_node(direction)
@@ -9141,6 +9159,12 @@ func _register_edge_topology(
 			(record["doors"] as Array).append(direction)
 		(record["door_targets"] as Dictionary)[direction] = str(pair[2])
 		(record["door_endpoint_owners"] as Dictionary)[direction] = bool(pair[3])
+		# An assembled flow wall can have both an inbound and an outbound edge.
+		# This record is local to the run; never write ownership into the whitebox.
+		if _flow_rules_active and kind == "horizontal" and bool(record.get("art_layer_keep_structure", false)):
+			var local_port := _record_connection_port_towards(record, str(pair[2]))
+			if not local_port.is_empty() and not str(local_port.get("port_id", "")).is_empty():
+				local_port["owns_leaf"] = bool(pair[3])
 
 
 func _record_connection_port_towards(record: Dictionary, target_room_id: String) -> Dictionary:
@@ -9195,7 +9219,9 @@ func _bind_shared_edge_doors() -> void:
 		var peer_side := str(sides.get(peer_id, ""))
 		if owner_side.is_empty() or peer_side.is_empty():
 			continue
-		if not owner.owns_door_endpoint(owner_side) or peer.owns_door_endpoint(peer_side):
+		var owner_port := owner.get_connection_port_towards(peer_id)
+		var peer_port := peer.get_connection_port_towards(owner_id)
+		if not bool(owner_port.get("owns_leaf", owner.owns_door_endpoint(owner_side))) or bool(peer_port.get("owns_leaf", peer.owns_door_endpoint(peer_side))):
 			continue
 		# 一墙多门时 `get_door_node(方向)` 只给该方向第一扇，会张冠李戴
 		# （room_04 的门会被指向"通向 room_03 的那扇"）。按端口取才精确 ——
@@ -9217,11 +9243,10 @@ func _bind_shared_edge_doors() -> void:
 		# 目标房是**正确**的。唯一依赖「键 == door.direction」的是
 		# `verify_door_passability` 测试 1，已随之改正。
 		var shared_door: RoomDoor3D = null
-		var owner_port := owner.get_connection_port_towards(peer_id)
 		var owner_port_id := str(owner_port.get("port_id", ""))
 		if not owner_port_id.is_empty():
 			shared_door = owner.get_door_node_by_port(owner_port_id)
-		if shared_door == null:
+		if shared_door == null and not owner_port.has("owns_leaf"):
 			shared_door = owner.get_door_node(owner_side)
 		if shared_door == null:
 			# 该边是 5m 通洞 / 坍塌（白盒里本来就没有墙件）⇒ 本来就没有门扇可共享。
@@ -9229,7 +9254,8 @@ func _bind_shared_edge_doors() -> void:
 			if _edge_expects_door_leaf(owner, owner_side):
 				push_error("TowerDescent3D: 边 %s 的唯一门实体缺失" % edge)
 			continue
-		peer.bind_shared_door(peer_side, shared_door)
+		var local_id := str(peer_port.get("port_id", "")) if peer_port.has("owns_leaf") else ""
+		peer.bind_shared_door(peer_side, shared_door, local_id)
 		shared_door.set_meta("shared_edge_key", edge)
 		shared_door.set_meta("shared_door_owner_room_id", owner_id)
 		shared_door.set_meta("shared_door_peer_room_id", peer_id)

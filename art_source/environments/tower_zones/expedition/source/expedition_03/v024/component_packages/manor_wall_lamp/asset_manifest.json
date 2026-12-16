@@ -1,0 +1,35 @@
+{
+  "no": "20",
+  "slug": "manor_wall_lamp",
+  "id": "ENV-EXP03-MANOR-WALL-LAMP",
+  "zh": "黄铜壁灯",
+  "family": "light",
+  "target": "0.38×0.54×0.72",
+  "main_windows": [
+    "gold",
+    "ivory"
+  ],
+  "max_source_tris": 1150,
+  "zone": "周界",
+  "xy": [
+    1412,
+    613
+  ],
+  "existing_ledger_row": [
+    "1006",
+    "v017",
+    "manor_wall_lamp"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "no blocker / visual",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "a352ede6ad3e7f75ca4a1178f959805511b9e34eb01d139fffaddc1db9bae33d",
+  "relative_source": "component_packages/manor_wall_lamp/manor_wall_lamp_source_v024.blend",
+  "mesh_signatures": [
+    "8604a145601cc7d7701505e6b2f216e7b1f17a6f7c55ecc16eaec6a201c78d9d"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://assets/art/environments/tower_zones/expedition/runtime/vault/vault.gdshader" id="1_mat"]
+[ext_resource type="Texture2D" path="res://assets/art/shared/textures/general/exp_vault_albedo.png" id="2_albedo"]
+[ext_resource type="Texture2D" path="res://assets/art/shared/textures/general/exp_vault_normal_gl.png" id="3_normal_gl"]
+[ext_resource type="Texture2D" path="res://assets/art/shared/textures/general/exp_vault_orm.png" id="4_orm"]
+
+[resource]
+resource_name = "Vault_lamps"
+shader = ExtResource("1_mat")
+shader_parameter/surface_color = ExtResource("2_albedo")
+shader_parameter/surface_normal = ExtResource("3_normal_gl")
+shader_parameter/surface_orm = ExtResource("4_orm")
+shader_parameter/glow = 1.88

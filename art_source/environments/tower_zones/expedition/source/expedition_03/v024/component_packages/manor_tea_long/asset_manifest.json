@@ -1,0 +1,31 @@
+{
+  "no": "29",
+  "slug": "manor_tea_long",
+  "id": "ENV-EXP03-MANOR-TEA-LONG",
+  "zh": "黄铜嵌线长茶几",
+  "family": "table",
+  "target": "1.95×0.86×0.58",
+  "main_windows": [
+    "wood",
+    "gold"
+  ],
+  "max_source_tris": 920,
+  "zone": "会客",
+  "xy": [
+    778,
+    525
+  ],
+  "existing_ledger_row": null,
+  "status": "new / proposal only",
+  "collision": "future prefab outline / preserve authored interaction",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "71c3a54ad807c77482ad1e83d3b4a53d1bdec808ec89a522af2765219bbfd2fa",
+  "relative_source": "component_packages/manor_tea_long/manor_tea_long_source_v024.blend",
+  "mesh_signatures": [
+    "c99f093c663d98f01f88cc7beec1590a9ffa43117e83735e4b5315092b004d8b"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

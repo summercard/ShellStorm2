@@ -1,0 +1,36 @@
+{
+  "no": "13",
+  "slug": "manor_sofa",
+  "id": "ENV-EXP03-MANOR-SOFA",
+  "zh": "卷臂长沙发",
+  "family": "seat",
+  "target": "3.13×1.0×1.1",
+  "main_windows": [
+    "tuft",
+    "velvet",
+    "ivory"
+  ],
+  "max_source_tris": 4700,
+  "zone": "会客",
+  "xy": [
+    637,
+    537
+  ],
+  "existing_ledger_row": [
+    "991",
+    "v017",
+    "manor_sofa"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "future prefab outline / preserve authored interaction",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "300673a68b20e0463a06463b8ebf33d483c4571d5fa8b3ff7973ab58eecb5788",
+  "relative_source": "component_packages/manor_sofa/manor_sofa_source_v024.blend",
+  "mesh_signatures": [
+    "9c01cf174990f92cd17335f97ff8dd5ea32b9c527202ae478e5a3e94ab59482b"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

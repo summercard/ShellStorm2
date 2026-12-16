@@ -1,0 +1,36 @@
+{
+  "no": "19",
+  "slug": "manor_vanity",
+  "id": "ENV-EXP03-MANOR-VANITY",
+  "zh": "双台盆盥洗台",
+  "family": "bath",
+  "target": "2.04×0.67×1.18",
+  "main_windows": [
+    "china",
+    "wood",
+    "gold"
+  ],
+  "max_source_tris": 3500,
+  "zone": "盥洗",
+  "xy": [
+    1374,
+    222
+  ],
+  "existing_ledger_row": [
+    "1012",
+    "v017",
+    "manor_vanity"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "future prefab outline / preserve authored interaction",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "87a04eda083fef409b8c0daccc7928e16be446dc0b74f38e913aed8273f78191",
+  "relative_source": "component_packages/manor_vanity/manor_vanity_source_v024.blend",
+  "mesh_signatures": [
+    "f4dfa72c3a183c92f340e0aac9dcc8631cca5237d50bf96929ddc76b12da945d"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

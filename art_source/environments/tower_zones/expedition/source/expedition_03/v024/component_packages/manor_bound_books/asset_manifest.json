@@ -1,0 +1,31 @@
+{
+  "no": "34",
+  "slug": "manor_bound_books",
+  "id": "ENV-EXP03-MANOR-BOUND-BOOKS",
+  "zh": "皮面书册",
+  "family": "deskset",
+  "target": "0.41×0.32",
+  "main_windows": [
+    "paper",
+    "wood"
+  ],
+  "max_source_tris": 450,
+  "zone": "桌面",
+  "xy": [
+    784,
+    556
+  ],
+  "existing_ledger_row": null,
+  "status": "new / proposal only",
+  "collision": "no blocker / visual",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "a33cc210f739a35025de7d065ff388db25d36b52f3b9cddc8246aae435818626",
+  "relative_source": "component_packages/manor_bound_books/manor_bound_books_source_v024.blend",
+  "mesh_signatures": [
+    "c8c6fbc77be92f179f8bbf296f283877e82966a1e6ed1e049d6c56430d30bd0d"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

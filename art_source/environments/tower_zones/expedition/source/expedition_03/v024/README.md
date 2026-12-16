@@ -1,0 +1,10 @@
+# 远征 03 · 无限公馆　/　S2 v024
+
+**S2 · Blender 源件审阅，待用户确认造型／色调；不接管正式房间。** 打开 `远征03_无限公馆_S2_v024.blend` 即可。此文件已内置颜色图，不依赖旁边的图片、组件包和脚本。首屏是南向剖视，选右上角场景 02 看 42 个独立可编辑定义，03 看门组动画（第 1 帧关、32 帧开、80 帧复位），04 查看 12.90 m 围护。按小键盘 0 可进出相机；F12 使用审阅照明。切换场景后若沿用自由视角，按 Home 或切换相机。选择网格后 Tab 编辑同一份数据；要做单件差异，先按需单用户化。
+
+- 参考：`assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/stair_lobby_15x15_703e12bd9aa8_4955df.tscn` 的南门和东门，`data/level_plans/expedition_03/room_templates/safe_15x15.json` 的四边合法中槽。静态 rt 示例为未连接的南北槽，不追加北门。保持房心净空、东侧退局门关闭；书桌避开东门，紧凑卫浴和壁炉是概念表达，非正式关卡改图。宝箱和退局按钮由游戏提供。坐标为 Blender 米制 XY 平面、+Z 上、正面 −Y，转换 (x,z,−y)。
+- 结构：新墙从地面到顶 12.9 m，核心 0.30 m；05 门墙的视觉顶口 2.8 m，白盒逻辑通行高 2.5 m，Boss 净高 2.5 m。07 转角两臂由角根沿 +X、+Y 各走 5 m，完成面外凸不改变端点。地砖 5×5×0.10 m，底面 −0.10。上墙在场景 01 图层排除，场景 04 共享数据并显示全高。内部卫浴为薄隔断，不冒充通用高墙。
+- 替换限制：这是新的 `exp03_h129_study` 审阅源，不是 `manor_h28` 的直接替代。游戏现行下段 2.8 m、独立上段至 11.9 m、层距 12 m；进入 S3 前必须处理上段、顶盖、黑幕、真实开门深度和旧材质覆写。两片门扇按左右半图原生制作，先错开滑轨再开合，使用现行门轨的中心终点；并非把一整扇缩为 0.55 复制两次。游戏绑定需另核。房间摆位、掩体、门禁、碰撞、灯控和保存均未导入或改写。
+- 依据 `plan.json` 逐件追踪：32 个已有 ID 保留正式登记，10 个新增标识为提案；`component_catalog.json` 和包内清单登记本次源签名，不能拿来覆盖正式预制件和运行签名。所有单件共享 `source/albedo.png`，只拿主文件看稿不需带这些文件。`source/source.jpg` 为唯一模型原回图，`source/prompt.txt` 为实际文字输入，`source/receipt.json` 的 raw 指向工程外任务包；归档中等哈希原件为同目录 source.jpg。`windows.json` 记录采样窗与裁排，`atlas.json` 冻结版面。未制作法线、金属度、优化或导出。
+- 重建（仅输出到不存在的新位置；不会重新付费）：从工程根执行 `blender --background --factory-startup --disable-autoexec --python-exit-code 25 --python scripts/blender/exp03_s2_v024/build.py -- art_source/environments/tower_zones/expedition/source/expedition_03/v024 <工程外已存在目录>/new.blend`。不要覆盖人工修改过的母版。`plan.json`、`review.json`、`windows.json`、`source/albedo.png` 是本地输入。`review.json` 只有首图，不能用作整关预检通过证明。
+- 归档签名：主文件 `7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f`；首图 `3f0b08fa70d0d7134a066f6865653c72d419c0623056d11ad763e448e6114c4a`。本次图册在工程同级 `ShellStorm2-work/outputs/exp03_manor_s2_v024/index.html`，原始检查记录在 `ShellStorm2-work/sessions/level_scene/expedition_03/manor_s2_v024/evidence/S2/`。

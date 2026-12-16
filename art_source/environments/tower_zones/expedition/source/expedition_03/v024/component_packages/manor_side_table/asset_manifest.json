@@ -1,0 +1,56 @@
+{
+  "no": "44",
+  "slug": "manor_side_table",
+  "id": "ENV-EXP03-MANOR-SIDE-TABLE",
+  "zh": "黄铜圆边几0.6m",
+  "family": "table",
+  "collision": "ReactiveProp3D",
+  "target": "Vector3(0.629259, 0.644627, 0.629259) Godot",
+  "zone": "原承托 / 互动配套",
+  "relative_source": "component_packages/manor_side_table/manor_side_table_source_v024.blend",
+  "max_source_tris": 1600,
+  "albedo": "source/albedo.png",
+  "before": {
+    "tris": 260,
+    "bounds": [
+      [
+        -0.31463,
+        -0.31463,
+        0.0
+      ],
+      [
+        0.31463,
+        0.31463,
+        0.64463
+      ]
+    ],
+    "surfaces": 2
+  },
+  "after": {
+    "tris": 260,
+    "bounds": [
+      [
+        -0.31463,
+        -0.31463,
+        0.0
+      ],
+      [
+        0.31463,
+        0.31463,
+        0.64463
+      ]
+    ],
+    "surfaces": 1
+  },
+  "faces_removed": 0,
+  "source_sha256": "f407435f62ed445efa289e7d3c725046302f125136e69da91307297b51f09dbc",
+  "optimized_sha256": "ddc2fab2db5c77f6c462301add427c5a00649989490f241179479948c649059b",
+  "glb_sha256": "fbe800b228797393250425ba8d9839fb2b451fd297549d02c0bdc17264c7f09f",
+  "surface_roles": {
+    "Part_A": [
+      "Base"
+    ]
+  },
+  "version": "v024",
+  "stage": "S3_export"
+}

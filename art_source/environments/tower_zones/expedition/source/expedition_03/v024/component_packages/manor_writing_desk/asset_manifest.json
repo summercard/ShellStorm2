@@ -1,0 +1,31 @@
+{
+  "no": "31",
+  "slug": "manor_writing_desk",
+  "id": "ENV-EXP03-MANOR-WRITING-DESK",
+  "zh": "弧边书桌",
+  "family": "table",
+  "target": "2.1×0.9×0.85",
+  "main_windows": [
+    "wood",
+    "gold"
+  ],
+  "max_source_tris": 1900,
+  "zone": "书房",
+  "xy": [
+    1189,
+    636
+  ],
+  "existing_ledger_row": null,
+  "status": "new / proposal only",
+  "collision": "future prefab outline / preserve authored interaction",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "e982c11180bf303530af781e572461c108317c28a6b84ad8fc904ad455932131",
+  "relative_source": "component_packages/manor_writing_desk/manor_writing_desk_source_v024.blend",
+  "mesh_signatures": [
+    "3583e7d5683a21026d736bf5308c9ea658b48118c77377090177bac5e11f6adb"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

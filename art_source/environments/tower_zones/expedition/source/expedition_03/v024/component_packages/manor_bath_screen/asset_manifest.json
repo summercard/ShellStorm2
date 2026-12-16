@@ -1,0 +1,35 @@
+{
+  "no": "38",
+  "slug": "manor_bath_screen",
+  "id": "ENV-EXP03-MANOR-BATH-SCREEN",
+  "zh": "护墙隔断",
+  "family": "partition",
+  "target": "5×0.16×2.8",
+  "main_windows": [
+    "rib",
+    "lower"
+  ],
+  "max_source_tris": 1100,
+  "zone": "盥洗",
+  "xy": [
+    1113,
+    202
+  ],
+  "existing_ledger_row": [
+    "1018",
+    "v017",
+    "manor_bath_screen"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "future prefab outline / preserve authored interaction",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "8f096d1b7282065cb0c45796872e18f49a3dfa802e2fe321afa0dc5c5b2bf64a",
+  "relative_source": "component_packages/manor_bath_screen/manor_bath_screen_source_v024.blend",
+  "mesh_signatures": [
+    "cdfc749a574235378694b087da134db2d8cd5d197e5f86f1be38ef3dbbf6b1ea"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

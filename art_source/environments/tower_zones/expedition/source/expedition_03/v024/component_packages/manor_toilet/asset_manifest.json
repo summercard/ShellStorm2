@@ -1,0 +1,34 @@
+{
+  "no": "37",
+  "slug": "manor_toilet",
+  "id": "ENV-EXP03-MANOR-TOILET",
+  "zh": "瓷座便器",
+  "family": "bath",
+  "target": "0.46×0.75×0.85",
+  "main_windows": [
+    "china"
+  ],
+  "max_source_tris": 1550,
+  "zone": "盥洗",
+  "xy": [
+    1160,
+    133
+  ],
+  "existing_ledger_row": [
+    "1014",
+    "v017",
+    "manor_toilet"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "future prefab outline / preserve authored interaction",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "27bdd7cc4a90ad6143f1e5f6c68ca7dbe5562119e3d9d30764da44195c69d43a",
+  "relative_source": "component_packages/manor_toilet/manor_toilet_source_v024.blend",
+  "mesh_signatures": [
+    "6ad9c11829250641d082bddeadec21d275da8d9d92388622df4eec9a70764ea5"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

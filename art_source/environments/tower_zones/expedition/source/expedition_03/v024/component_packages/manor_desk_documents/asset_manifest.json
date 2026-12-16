@@ -1,0 +1,35 @@
+{
+  "no": "33",
+  "slug": "manor_desk_documents",
+  "id": "ENV-EXP03-MANOR-DESK-DOCUMENTS",
+  "zh": "摊开的账簿",
+  "family": "deskset",
+  "target": "0.50×0.36",
+  "main_windows": [
+    "paper",
+    "cord"
+  ],
+  "max_source_tris": 570,
+  "zone": "桌面",
+  "xy": [
+    1202,
+    590
+  ],
+  "existing_ledger_row": [
+    "1017",
+    "v017",
+    "manor_desk_documents"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "no blocker / visual",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "ff3145b3059a5d8d18083631a63e32ebdc110ba725b14b608a6dc53b47436127",
+  "relative_source": "component_packages/manor_desk_documents/manor_desk_documents_source_v024.blend",
+  "mesh_signatures": [
+    "ab3484c34ad352d901575caba2cbf43e0091de038ee8251440be2084e2d71eaa"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

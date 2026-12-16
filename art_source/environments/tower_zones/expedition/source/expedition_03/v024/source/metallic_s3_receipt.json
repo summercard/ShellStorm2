@@ -1,0 +1,16 @@
+{
+  "model": "gemini-nano-banana-3",
+  "provider_id": "api-b10bb9a3-2daf-4c53-b4a9-752e1bb4",
+  "source_agent": "claude-code",
+  "guide_revision": "deaa38f4-823e-4a12-8ed8-2d9338a50f8d",
+  "receipt": "a4391a97-4c99-4545-b0fa-e13c4fa4bd73",
+  "invocation_id": "a4391a97-4c99-4545-b0fa-e13c4fa4bd73",
+  "images": 1,
+  "status": "complete",
+  "request": "text only 2K 1:1 / metallic_prompt.txt",
+  "raw": "evidence/S3/metallic/original.jpg",
+  "raw_sha256": "cfd917ad2e028bafc6e10b985e63cebad6708279604a81b8d30db3afe8ea7163",
+  "source_sha256": "e71dfffe9eedea1cd28c47bbfa0ab0f0f81e69871044b3269451ceb0604b0b22",
+  "runtime_sha256": "58bed8eb46c7093d5194175c9748c3cd531a77cf2df294eebc3501adf7d2b2e0",
+  "layout_sha256": "27989e89034fd59f65e05347909b73b82c3a8a480bc93a4b027eb3d18e75137f"
+}

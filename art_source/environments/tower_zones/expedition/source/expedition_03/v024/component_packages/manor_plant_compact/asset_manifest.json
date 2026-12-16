@@ -1,0 +1,35 @@
+{
+  "no": "36",
+  "slug": "manor_plant_compact",
+  "id": "ENV-EXP03-MANOR-PLANT-COMPACT",
+  "zh": "小型阔叶盆栽",
+  "family": "plant",
+  "target": "约0.9×1",
+  "main_windows": [
+    "plant",
+    "cord"
+  ],
+  "max_source_tris": 1300,
+  "zone": "书房",
+  "xy": [
+    1389,
+    734
+  ],
+  "existing_ledger_row": [
+    "1009",
+    "v017",
+    "manor_plant_compact"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "future prefab outline / preserve authored interaction",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "3afad3d0945862a3a2613f1fdbe2ef4e244781e282d07c043e47a58ed0c671f4",
+  "relative_source": "component_packages/manor_plant_compact/manor_plant_compact_source_v024.blend",
+  "mesh_signatures": [
+    "3cc3ab96f1662ce6915285ca5bbe8c279a34b69184addb6e81fdf22a2cf3ca36"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

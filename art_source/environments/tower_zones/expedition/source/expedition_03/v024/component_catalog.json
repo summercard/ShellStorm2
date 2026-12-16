@@ -1,0 +1,1450 @@
+{
+  "components": [
+    {
+      "no": "01",
+      "slug": "manor_floor_wood",
+      "id": "ENV-EXP03-MANOR-FLOOR-WOOD",
+      "zh": "人字拼木地板",
+      "family": "floor",
+      "target": "5×5×0.10",
+      "main_windows": [
+        "oak"
+      ],
+      "max_source_tris": 50,
+      "zone": "全屋",
+      "xy": [
+        461,
+        757
+      ],
+      "existing_ledger_row": [
+        "982",
+        "v017",
+        "manor_floor_wood"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "supported plane only",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "3e2a7521a2661fb5ec3c5f5ccdbb34f6c227fcb8ab6593703cc64352815b41b8",
+      "relative_source": "component_packages/manor_floor_wood/manor_floor_wood_source_v024.blend",
+      "mesh_signatures": [
+        "14e29465e9dba546ba8e45103afed32a8e0be053f68ddde8914993b6058348c8"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "02",
+      "slug": "manor_floor_stone",
+      "id": "ENV-EXP03-MANOR-FLOOR-STONE",
+      "zh": "青灰石地板",
+      "family": "floor",
+      "target": "5×5×0.10",
+      "main_windows": [
+        "slate"
+      ],
+      "max_source_tris": 240,
+      "zone": "备选",
+      "xy": [
+        0,
+        0
+      ],
+      "existing_ledger_row": [
+        "983",
+        "v017",
+        "manor_floor_stone"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "supported plane only",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "1d3dea7e927286621854781c999427c2a0f15846a3d6f950e953f31f9c2c20d0",
+      "relative_source": "component_packages/manor_floor_stone/manor_floor_stone_source_v024.blend",
+      "mesh_signatures": [
+        "c4149711ad09cbc0e232ee8356dd44dbc879578d45e6d60ced59a46bb51e9dff"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "03",
+      "slug": "manor_floor_bath",
+      "id": "ENV-EXP03-MANOR-FLOOR-BATH",
+      "zh": "黑白釉面地板",
+      "family": "floor",
+      "target": "5×5×0.10",
+      "main_windows": [
+        "check"
+      ],
+      "max_source_tris": 50,
+      "zone": "盥洗",
+      "xy": [
+        1204,
+        201
+      ],
+      "existing_ledger_row": [
+        "984",
+        "v017",
+        "manor_floor_bath"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "supported plane only",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "40da148a61a57de85290ce3ea0d48d367e101146aad2ad3c40eff9ca2ebe1bbc",
+      "relative_source": "component_packages/manor_floor_bath/manor_floor_bath_source_v024.blend",
+      "mesh_signatures": [
+        "6b3ad7e36704d8daecccde57903cbe5a7373d18e296778a271d04f4c2fafb738"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "04",
+      "slug": "manor_wall_standard",
+      "id": "ENV-EXP03-MANOR-WALL-STANDARD",
+      "zh": "双面实墙",
+      "family": "straight",
+      "target": "5×0.30×12.9",
+      "main_windows": [
+        "upper",
+        "mid",
+        "lower",
+        "rib"
+      ],
+      "max_source_tris": 1650,
+      "zone": "周界",
+      "xy": [
+        201,
+        104
+      ],
+      "existing_ledger_row": [
+        "979",
+        "v017",
+        "manor_wall_standard"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "a44717215e25979573c3630fd3e63682e007c9e334782165a2bd519d7a4a05d9",
+      "relative_source": "component_packages/manor_wall_standard/manor_wall_standard_source_v024.blend",
+      "mesh_signatures": [
+        "292d1d9b481293b508d2dd139063aba33bdeb11b601af8a7de145519f76c8134",
+        "d4957107c842722daaf3189f496cd7c7ef21f98d280fbd7fc92d546faf26e8f6"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "05",
+      "slug": "manor_wall_door",
+      "id": "ENV-EXP03-MANOR-WALL-DOOR",
+      "zh": "普通门墙",
+      "family": "portal",
+      "target": "5×12.9/净宽2.2",
+      "main_windows": [
+        "upper",
+        "mid",
+        "lower",
+        "rib"
+      ],
+      "max_source_tris": 1800,
+      "zone": "周界",
+      "xy": [
+        670,
+        896
+      ],
+      "existing_ledger_row": [
+        "980",
+        "v017",
+        "manor_wall_door"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "segmented piers & lintel",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "c4036971fd76ca33834527d092d0e4f8c014a02920b54020715bcc13b053e546",
+      "relative_source": "component_packages/manor_wall_door/manor_wall_door_source_v024.blend",
+      "mesh_signatures": [
+        "d4957107c842722daaf3189f496cd7c7ef21f98d280fbd7fc92d546faf26e8f6",
+        "de64e1d08d4489616d5c923adc55460bd680c40ccfaa5005aaf4d4883d287591"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "06",
+      "slug": "manor_wall_window",
+      "id": "ENV-EXP03-MANOR-WALL-WINDOW",
+      "zh": "铅格窗墙",
+      "family": "straight",
+      "target": "5×12.9",
+      "main_windows": [
+        "upper",
+        "mid",
+        "lower",
+        "blue"
+      ],
+      "max_source_tris": 3000,
+      "zone": "备选",
+      "xy": [
+        374,
+        113
+      ],
+      "existing_ledger_row": [
+        "981",
+        "v017",
+        "manor_wall_window"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "af2979c23aa3a9380ce25a65194edfd3f3b68ffe5ca30d4c07b615e755793071",
+      "relative_source": "component_packages/manor_wall_window/manor_wall_window_source_v024.blend",
+      "mesh_signatures": [
+        "8b31294def93336d68a8ed6c99c6ce21bb9da0e9d44de0cd255d436d036c54e2",
+        "d4957107c842722daaf3189f496cd7c7ef21f98d280fbd7fc92d546faf26e8f6"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "07",
+      "slug": "manor_wall_corner_l",
+      "id": "ENV-EXP03-MANOR-WALL-CORNER-L",
+      "zh": "双臂转角",
+      "family": "return",
+      "target": "5+5×12.9",
+      "main_windows": [
+        "upper",
+        "mid",
+        "lower"
+      ],
+      "max_source_tris": 3600,
+      "zone": "四角",
+      "xy": [
+        100,
+        40
+      ],
+      "existing_ledger_row": null,
+      "status": "new / proposal only",
+      "collision": "two separate arms",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "c147459b2f9214393d8e756faf81a37642f98d716b50bdedd5366ea95fa5bf3e",
+      "relative_source": "component_packages/manor_wall_corner_l/manor_wall_corner_l_source_v024.blend",
+      "mesh_signatures": [
+        "1b5d3902327a423d9c224795f10b6bf7a49c60edabc4e4879cb249a7022fa325",
+        "4aefd0a4672e306436d36f4bb501bb9d1abf140e3e26f2bcb55cad003436ab1c"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "08",
+      "slug": "manor_wall_door_boss",
+      "id": "ENV-EXP03-MANOR-WALL-DOOR-BOSS",
+      "zh": "冠饰门墙",
+      "family": "portal",
+      "target": "5×12.9/净宽3",
+      "main_windows": [
+        "upper",
+        "mid",
+        "lower",
+        "gold"
+      ],
+      "max_source_tris": 3200,
+      "zone": "备选",
+      "xy": [
+        0,
+        0
+      ],
+      "existing_ledger_row": [
+        "1020",
+        "v020",
+        "manor_wall_door_boss"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "segmented piers & lintel",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "2d873e24cb61faecbd0509c6897f973da6eafdd18fb4aa819a82c01486b311b0",
+      "relative_source": "component_packages/manor_wall_door_boss/manor_wall_door_boss_source_v024.blend",
+      "mesh_signatures": [
+        "456276224c755ab7daac3883b9f4e55cddb2cc9208a8a1aa3a456de4d644bb28",
+        "d4957107c842722daaf3189f496cd7c7ef21f98d280fbd7fc92d546faf26e8f6"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "09",
+      "slug": "manor_door_double",
+      "id": "ENV-EXP03-MANOR-DOOR-DOUBLE",
+      "zh": "黄铜双滑木门",
+      "family": "leaf",
+      "target": "2.2×2.8",
+      "main_windows": [
+        "door",
+        "gold"
+      ],
+      "max_source_tris": 2300,
+      "zone": "南东入口",
+      "xy": [
+        887,
+        925
+      ],
+      "existing_ledger_row": [
+        "985",
+        "v019",
+        "manor_door_double"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "door state / RoomDoor3D",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "9cb5dc453e0596fc41c34808168ec6aec9255f06250a6f622f632b3bed515e13",
+      "relative_source": "component_packages/manor_door_double/manor_door_double_source_v024.blend",
+      "mesh_signatures": [
+        "daa31bd229b04a593300335fa4157dddfe09ed9f29aec72bd01710df41cab911",
+        "e77ec4e8e07ef669b44d73816269e627bb7a6a51090ddb3d45e360b9021aa485"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "10",
+      "slug": "boss_door_ritual",
+      "id": "ENV-EXP03-BOSS-DOOR-RITUAL",
+      "zh": "仪式双滑门",
+      "family": "leaf",
+      "target": "3.0×2.5",
+      "main_windows": [
+        "door",
+        "iron",
+        "gold"
+      ],
+      "max_source_tris": 3100,
+      "zone": "备选",
+      "xy": [
+        0,
+        0
+      ],
+      "existing_ledger_row": [
+        "1019",
+        "v020",
+        "boss_door_ritual"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "door state / RoomDoor3D",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "ad233e6db5ecfa199ef34eb8400959fc85f82092583258eb978ae1a552a004f0",
+      "relative_source": "component_packages/boss_door_ritual/boss_door_ritual_source_v024.blend",
+      "mesh_signatures": [
+        "419428c4905c7037a3b8598a97d6823c03b614b6475be41b850d7294959308e6",
+        "717ae911062102b1e7a0e68c247274785fb4d13751e7f1d808fd8d9dd06cb648"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "11",
+      "slug": "manor_fireplace",
+      "id": "ENV-EXP03-MANOR-FIREPLACE",
+      "zh": "双柱炉台",
+      "family": "hearth",
+      "target": "3.3×1.05×1.88",
+      "main_windows": [
+        "stone",
+        "iron",
+        "flame"
+      ],
+      "max_source_tris": 4200,
+      "zone": "北主景",
+      "xy": [
+        755,
+        223
+      ],
+      "existing_ledger_row": null,
+      "status": "new / proposal only",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "b3368d9c85195ec37ecbd04963eafee52fdd18d60282245fd6fbfc40f5b2af11",
+      "relative_source": "component_packages/manor_fireplace/manor_fireplace_source_v024.blend",
+      "mesh_signatures": [
+        "d8d73f5fafb1e1d04c25ab4c2fff41584a8695f18d89f9388bb69fc40758c48b"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "12",
+      "slug": "manor_curtain_window",
+      "id": "ENV-EXP03-MANOR-CURTAIN-WINDOW",
+      "zh": "侧挽绒帘",
+      "family": "drape",
+      "target": "3.0×2.9",
+      "main_windows": [
+        "velvet",
+        "gold"
+      ],
+      "max_source_tris": 2500,
+      "zone": "西北窗",
+      "xy": [
+        442,
+        105
+      ],
+      "existing_ledger_row": null,
+      "status": "new / proposal only",
+      "collision": "no blocker / visual",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "524c9aa4fb704599029330f8d2dbbe42183177f91ad1f6934e2deccdd5fc8b5d",
+      "relative_source": "component_packages/manor_curtain_window/manor_curtain_window_source_v024.blend",
+      "mesh_signatures": [
+        "62d850c8a401c8907d055581df45150fb4e9183e708f9ce1ada1372e20a75174"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "13",
+      "slug": "manor_sofa",
+      "id": "ENV-EXP03-MANOR-SOFA",
+      "zh": "卷臂长沙发",
+      "family": "seat",
+      "target": "3.13×1.0×1.1",
+      "main_windows": [
+        "tuft",
+        "velvet",
+        "ivory"
+      ],
+      "max_source_tris": 4700,
+      "zone": "会客",
+      "xy": [
+        637,
+        537
+      ],
+      "existing_ledger_row": [
+        "991",
+        "v017",
+        "manor_sofa"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "300673a68b20e0463a06463b8ebf33d483c4571d5fa8b3ff7973ab58eecb5788",
+      "relative_source": "component_packages/manor_sofa/manor_sofa_source_v024.blend",
+      "mesh_signatures": [
+        "9c01cf174990f92cd17335f97ff8dd5ea32b9c527202ae478e5a3e94ab59482b"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "14",
+      "slug": "manor_bed",
+      "id": "ENV-EXP03-MANOR-BED",
+      "zh": "四柱双人床",
+      "family": "bed",
+      "target": "1.8×2.0床垫",
+      "main_windows": [
+        "wood",
+        "ivory",
+        "tuft"
+      ],
+      "max_source_tris": 5100,
+      "zone": "卧室",
+      "xy": [
+        327,
+        397
+      ],
+      "existing_ledger_row": [
+        "998",
+        "v017",
+        "manor_bed"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "a6ca2f30074d24d3cec54f52361193658fde1252442ffa5946dbdf01704d13a3",
+      "relative_source": "component_packages/manor_bed/manor_bed_source_v024.blend",
+      "mesh_signatures": [
+        "287b8156586465dd419efd9fb9bde9c880b90bc41f0b9c31fb2f547ccc7c8985"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "15",
+      "slug": "manor_coffee_table",
+      "id": "ENV-EXP03-MANOR-COFFEE-TABLE",
+      "zh": "黑石圆几",
+      "family": "table",
+      "target": "直径2.03",
+      "main_windows": [
+        "slate",
+        "wood"
+      ],
+      "max_source_tris": 2200,
+      "zone": "备选",
+      "xy": [
+        0,
+        0
+      ],
+      "existing_ledger_row": [
+        "994",
+        "v017",
+        "manor_coffee_table"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "e7c9d1ff9aa81af4ee9f2ea9545e1387cf8dcd1b908c592b874054945dad6e3c",
+      "relative_source": "component_packages/manor_coffee_table/manor_coffee_table_source_v024.blend",
+      "mesh_signatures": [
+        "1d3dd64266d1479d086e6e501513c562a2ca7dced2d9bec1d0181d0c93da5a00"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "16",
+      "slug": "manor_bookcase",
+      "id": "ENV-EXP03-MANOR-BOOKCASE",
+      "zh": "分层书柜",
+      "family": "cabinet",
+      "target": "1.34×0.5×2.17",
+      "main_windows": [
+        "wood",
+        "paper"
+      ],
+      "max_source_tris": 2900,
+      "zone": "书房",
+      "xy": [
+        1322,
+        385
+      ],
+      "existing_ledger_row": [
+        "1002",
+        "v017",
+        "manor_bookcase"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "160331c93f9f4fafbb52b5df7f8a3e36077de943c3faba808ceb487b610d00cd",
+      "relative_source": "component_packages/manor_bookcase/manor_bookcase_source_v024.blend",
+      "mesh_signatures": [
+        "6f3d6d511a5123e61782f0b743c461dfac04f42ac28f86d180c0a9d22297867f"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "17",
+      "slug": "manor_wardrobe",
+      "id": "ENV-EXP03-MANOR-WARDROBE",
+      "zh": "嵌板衣柜",
+      "family": "cabinet",
+      "target": "1.84×0.69×2.53",
+      "main_windows": [
+        "wood",
+        "gold"
+      ],
+      "max_source_tris": 1700,
+      "zone": "西南",
+      "xy": [
+        156,
+        694
+      ],
+      "existing_ledger_row": [
+        "1001",
+        "v017",
+        "manor_wardrobe"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "0425d532997306c7327fb2ff3c367cdf6b1ffaed42ec540ec9e3d199bcc0716b",
+      "relative_source": "component_packages/manor_wardrobe/manor_wardrobe_source_v024.blend",
+      "mesh_signatures": [
+        "20551f8d02ecbee5b1ba90ce37842debc171e057de1c533238a7e173c20fc82d"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "18",
+      "slug": "manor_bathtub",
+      "id": "ENV-EXP03-MANOR-BATHTUB",
+      "zh": "独立瓷浴缸",
+      "family": "bath",
+      "target": "1.7×0.84×0.80",
+      "main_windows": [
+        "china",
+        "gold"
+      ],
+      "max_source_tris": 2900,
+      "zone": "盥洗",
+      "xy": [
+        1320,
+        127
+      ],
+      "existing_ledger_row": [
+        "1011",
+        "v017",
+        "manor_bathtub"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "3eb9e9831b91bd8194284e90b19d8915c6bd57b0f481ffd2537234e3018e6fbb",
+      "relative_source": "component_packages/manor_bathtub/manor_bathtub_source_v024.blend",
+      "mesh_signatures": [
+        "5e46fb0b185e8e41996a3b456d15a3f33606224e8c2cfe99c220f6a1a5d16844"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "19",
+      "slug": "manor_vanity",
+      "id": "ENV-EXP03-MANOR-VANITY",
+      "zh": "双台盆盥洗台",
+      "family": "bath",
+      "target": "2.04×0.67×1.18",
+      "main_windows": [
+        "china",
+        "wood",
+        "gold"
+      ],
+      "max_source_tris": 3500,
+      "zone": "盥洗",
+      "xy": [
+        1374,
+        222
+      ],
+      "existing_ledger_row": [
+        "1012",
+        "v017",
+        "manor_vanity"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "87a04eda083fef409b8c0daccc7928e16be446dc0b74f38e913aed8273f78191",
+      "relative_source": "component_packages/manor_vanity/manor_vanity_source_v024.blend",
+      "mesh_signatures": [
+        "f4dfa72c3a183c92f340e0aac9dcc8631cca5237d50bf96929ddc76b12da945d"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "20",
+      "slug": "manor_wall_lamp",
+      "id": "ENV-EXP03-MANOR-WALL-LAMP",
+      "zh": "黄铜壁灯",
+      "family": "light",
+      "target": "0.38×0.54×0.72",
+      "main_windows": [
+        "gold",
+        "ivory"
+      ],
+      "max_source_tris": 1150,
+      "zone": "周界",
+      "xy": [
+        1412,
+        613
+      ],
+      "existing_ledger_row": [
+        "1006",
+        "v017",
+        "manor_wall_lamp"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "no blocker / visual",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "a352ede6ad3e7f75ca4a1178f959805511b9e34eb01d139fffaddc1db9bae33d",
+      "relative_source": "component_packages/manor_wall_lamp/manor_wall_lamp_source_v024.blend",
+      "mesh_signatures": [
+        "8604a145601cc7d7701505e6b2f216e7b1f17a6f7c55ecc16eaec6a201c78d9d"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "21",
+      "slug": "manor_table_lamp",
+      "id": "ENV-EXP03-MANOR-TABLE-LAMP",
+      "zh": "褶面台灯",
+      "family": "light",
+      "target": "0.4×0.7",
+      "main_windows": [
+        "ivory",
+        "gold"
+      ],
+      "max_source_tris": 1150,
+      "zone": "桌面",
+      "xy": [
+        206,
+        251
+      ],
+      "existing_ledger_row": [
+        "1007",
+        "v017",
+        "manor_table_lamp"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "no blocker / visual",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "04cb706c1d8dd0e7f8d405257d2b2aed5ea5ba0145dd2c263a74b20bc18ef93b",
+      "relative_source": "component_packages/manor_table_lamp/manor_table_lamp_source_v024.blend",
+      "mesh_signatures": [
+        "e25bc98f0e48500a38b9e2cbb0f477153b16cc8aad2879c1313448ca102b2a0a"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "22",
+      "slug": "manor_plant_large",
+      "id": "ENV-EXP03-MANOR-PLANT-LARGE",
+      "zh": "散叶盆栽",
+      "family": "plant",
+      "target": "约1.5×1.6",
+      "main_windows": [
+        "plant",
+        "cord"
+      ],
+      "max_source_tris": 2000,
+      "zone": "壁炉两侧",
+      "xy": [
+        571,
+        224
+      ],
+      "existing_ledger_row": [
+        "1008",
+        "v017",
+        "manor_plant_large"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "1600f2b3f4347ac1ceb16ac4179885a97c4f52314c686258f877a4872745762c",
+      "relative_source": "component_packages/manor_plant_large/manor_plant_large_source_v024.blend",
+      "mesh_signatures": [
+        "d34b30ef9e39e6d38059eeff0bd6984fa2c2ff7c54f5691f224a16a7e1ae36ef"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "23",
+      "slug": "manor_rug_lounge",
+      "id": "ENV-EXP03-MANOR-RUG-LOUNGE",
+      "zh": "百合会客毯",
+      "family": "textile",
+      "target": "5.6×6.0",
+      "main_windows": [
+        "rug"
+      ],
+      "max_source_tris": 60,
+      "zone": "会客",
+      "xy": [
+        803,
+        381
+      ],
+      "existing_ledger_row": [
+        "987",
+        "v021",
+        "manor_rug_lounge"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "no blocker / visual",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "cd6d75662fd1717e62a23903b82a3a71b13663862599514fc474bb2eea12059e",
+      "relative_source": "component_packages/manor_rug_lounge/manor_rug_lounge_source_v024.blend",
+      "mesh_signatures": [
+        "d0c3b212bdff5b1787267412aeb952ae111adb606b754021743e6f99a9dff96b"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "24",
+      "slug": "manor_rug_runner",
+      "id": "ENV-EXP03-MANOR-RUG-RUNNER",
+      "zh": "门厅跑毯",
+      "family": "textile",
+      "target": "2.4×3.1",
+      "main_windows": [
+        "rug"
+      ],
+      "max_source_tris": 60,
+      "zone": "入口",
+      "xy": [
+        749,
+        945
+      ],
+      "existing_ledger_row": [
+        "988",
+        "v021",
+        "manor_rug_runner"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "no blocker / visual",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "d56e7f632aecb60a32a781e87af2b2df8fcb4b92d293d63824314ef2b49f6765",
+      "relative_source": "component_packages/manor_rug_runner/manor_rug_runner_source_v024.blend",
+      "mesh_signatures": [
+        "0758128899b32a4811d615e02a19daea51e775f8f6cd624daca71e0f33a69c6d"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "25",
+      "slug": "manor_painting",
+      "id": "ENV-EXP03-MANOR-PAINTING",
+      "zh": "日暮古堡挂画",
+      "family": "art",
+      "target": "2.32×1.32",
+      "main_windows": [
+        "painting",
+        "gold"
+      ],
+      "max_source_tris": 1750,
+      "zone": "北主景",
+      "xy": [
+        781,
+        77
+      ],
+      "existing_ledger_row": [
+        "1004",
+        "v017",
+        "manor_painting"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "no blocker / visual",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "e54e3e82790bef0498a3a7528edb7e61582527511c431f2bc5d0afc3a98480f5",
+      "relative_source": "component_packages/manor_painting/manor_painting_source_v024.blend",
+      "mesh_signatures": [
+        "53a66b5f79f8f138bd890ad9bc63b480ef473e199c8121ec5aea7d1449a4cb30"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "26",
+      "slug": "manor_pennant",
+      "id": "ENV-EXP03-MANOR-PENNANT",
+      "zh": "百合燕尾旗",
+      "family": "art",
+      "target": "0.82×1.7",
+      "main_windows": [
+        "lily",
+        "gold"
+      ],
+      "max_source_tris": 750,
+      "zone": "北主景",
+      "xy": [
+        1011,
+        123
+      ],
+      "existing_ledger_row": null,
+      "status": "new / proposal only",
+      "collision": "no blocker / visual",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "7f63a4d036c790dae1fe3222f0206ab4fcae405bcb24880438547796256e1d12",
+      "relative_source": "component_packages/manor_pennant/manor_pennant_source_v024.blend",
+      "mesh_signatures": [
+        "1f1886e3d48732ef5d47b38b49a79acb306f5062beb6d8ca98daa3d864e8d18b"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "27",
+      "slug": "manor_candelabra",
+      "id": "ENV-EXP03-MANOR-CANDELABRA",
+      "zh": "三枝烛台",
+      "family": "light",
+      "target": "0.5×0.68",
+      "main_windows": [
+        "gold",
+        "flame"
+      ],
+      "max_source_tris": 1900,
+      "zone": "炉台",
+      "xy": [
+        675,
+        154
+      ],
+      "existing_ledger_row": [
+        "1016",
+        "v017",
+        "manor_candelabra"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "no blocker / visual",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "b1853bc40f13eac06273d63ced54fef7e296e59852b9bf1767bedfc62cd171db",
+      "relative_source": "component_packages/manor_candelabra/manor_candelabra_source_v024.blend",
+      "mesh_signatures": [
+        "41361c36d3f25eef03f678146fff2e4503c9665fa20ef81d1304b1c1bdb32856"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "28",
+      "slug": "manor_armchair",
+      "id": "ENV-EXP03-MANOR-ARMCHAIR",
+      "zh": "红绒扶手椅",
+      "family": "seat",
+      "target": "1.23×1.05×1.09",
+      "main_windows": [
+        "tuft",
+        "velvet"
+      ],
+      "max_source_tris": 3200,
+      "zone": "会客",
+      "xy": [
+        787,
+        699
+      ],
+      "existing_ledger_row": [
+        "992",
+        "v017",
+        "manor_armchair"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "6be33f8b5adef307633a8ec1a2d9408a9e6eae4afa896bf58a7983659bdc0230",
+      "relative_source": "component_packages/manor_armchair/manor_armchair_source_v024.blend",
+      "mesh_signatures": [
+        "9340dcdf9af4212417877cffa512b9971b3eca503a403c09bb58b1692e43a0a5"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "29",
+      "slug": "manor_tea_long",
+      "id": "ENV-EXP03-MANOR-TEA-LONG",
+      "zh": "黄铜嵌线长茶几",
+      "family": "table",
+      "target": "1.95×0.86×0.58",
+      "main_windows": [
+        "wood",
+        "gold"
+      ],
+      "max_source_tris": 920,
+      "zone": "会客",
+      "xy": [
+        778,
+        525
+      ],
+      "existing_ledger_row": null,
+      "status": "new / proposal only",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "71c3a54ad807c77482ad1e83d3b4a53d1bdec808ec89a522af2765219bbfd2fa",
+      "relative_source": "component_packages/manor_tea_long/manor_tea_long_source_v024.blend",
+      "mesh_signatures": [
+        "c99f093c663d98f01f88cc7beec1590a9ffa43117e83735e4b5315092b004d8b"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "30",
+      "slug": "manor_nightstand",
+      "id": "ENV-EXP03-MANOR-NIGHTSTAND",
+      "zh": "床头双屉柜",
+      "family": "cabinet",
+      "target": "0.6×0.59×0.61",
+      "main_windows": [
+        "wood",
+        "gold"
+      ],
+      "max_source_tris": 850,
+      "zone": "卧室",
+      "xy": [
+        218,
+        293
+      ],
+      "existing_ledger_row": [
+        "1000",
+        "v017",
+        "manor_nightstand"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "742a20c33ba8544181729763860ebd107294a80b36a19ea75ed20123071e51bc",
+      "relative_source": "component_packages/manor_nightstand/manor_nightstand_source_v024.blend",
+      "mesh_signatures": [
+        "3aeebfec8ceb57fe15b0807953138871ebdbcffda47843c7cba5427e0cdf6b26"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "31",
+      "slug": "manor_writing_desk",
+      "id": "ENV-EXP03-MANOR-WRITING-DESK",
+      "zh": "弧边书桌",
+      "family": "table",
+      "target": "2.1×0.9×0.85",
+      "main_windows": [
+        "wood",
+        "gold"
+      ],
+      "max_source_tris": 1900,
+      "zone": "书房",
+      "xy": [
+        1189,
+        636
+      ],
+      "existing_ledger_row": null,
+      "status": "new / proposal only",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "e982c11180bf303530af781e572461c108317c28a6b84ad8fc904ad455932131",
+      "relative_source": "component_packages/manor_writing_desk/manor_writing_desk_source_v024.blend",
+      "mesh_signatures": [
+        "3583e7d5683a21026d736bf5308c9ea658b48118c77377090177bac5e11f6adb"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "32",
+      "slug": "manor_office_chair",
+      "id": "ENV-EXP03-MANOR-OFFICE-CHAIR",
+      "zh": "菱格书椅",
+      "family": "seat",
+      "target": "0.83×0.85×1.09",
+      "main_windows": [
+        "tuft",
+        "wood"
+      ],
+      "max_source_tris": 2400,
+      "zone": "书房",
+      "xy": [
+        1273,
+        570
+      ],
+      "existing_ledger_row": [
+        "993",
+        "v017",
+        "manor_office_chair"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "c564c15fce374bb509c53be08f816cc24facbba1817af8ed907a8607af59d925",
+      "relative_source": "component_packages/manor_office_chair/manor_office_chair_source_v024.blend",
+      "mesh_signatures": [
+        "c93833c574e443aa79fbdfb476993fb0c7d64a00619421f61fbfc027c2aa1952"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "33",
+      "slug": "manor_desk_documents",
+      "id": "ENV-EXP03-MANOR-DESK-DOCUMENTS",
+      "zh": "摊开的账簿",
+      "family": "deskset",
+      "target": "0.50×0.36",
+      "main_windows": [
+        "paper",
+        "cord"
+      ],
+      "max_source_tris": 570,
+      "zone": "桌面",
+      "xy": [
+        1202,
+        590
+      ],
+      "existing_ledger_row": [
+        "1017",
+        "v017",
+        "manor_desk_documents"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "no blocker / visual",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "ff3145b3059a5d8d18083631a63e32ebdc110ba725b14b608a6dc53b47436127",
+      "relative_source": "component_packages/manor_desk_documents/manor_desk_documents_source_v024.blend",
+      "mesh_signatures": [
+        "ab3484c34ad352d901575caba2cbf43e0091de038ee8251440be2084e2d71eaa"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "34",
+      "slug": "manor_bound_books",
+      "id": "ENV-EXP03-MANOR-BOUND-BOOKS",
+      "zh": "皮面书册",
+      "family": "deskset",
+      "target": "0.41×0.32",
+      "main_windows": [
+        "paper",
+        "wood"
+      ],
+      "max_source_tris": 450,
+      "zone": "桌面",
+      "xy": [
+        784,
+        556
+      ],
+      "existing_ledger_row": null,
+      "status": "new / proposal only",
+      "collision": "no blocker / visual",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "a33cc210f739a35025de7d065ff388db25d36b52f3b9cddc8246aae435818626",
+      "relative_source": "component_packages/manor_bound_books/manor_bound_books_source_v024.blend",
+      "mesh_signatures": [
+        "c8c6fbc77be92f179f8bbf296f283877e82966a1e6ed1e049d6c56430d30bd0d"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "35",
+      "slug": "manor_flower_arrangement",
+      "id": "ENV-EXP03-MANOR-FLOWER-ARRANGEMENT",
+      "zh": "红玫瑰瓶花",
+      "family": "flowers",
+      "target": "0.5×0.53",
+      "main_windows": [
+        "plant",
+        "velvet"
+      ],
+      "max_source_tris": 2800,
+      "zone": "会客",
+      "xy": [
+        778,
+        490
+      ],
+      "existing_ledger_row": [
+        "1010",
+        "v021",
+        "manor_flower_arrangement"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "no blocker / visual",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "c3cb3c112029ae1908c36cf9a8a19702076f53157e00b3bda92f051541ce1ba1",
+      "relative_source": "component_packages/manor_flower_arrangement/manor_flower_arrangement_source_v024.blend",
+      "mesh_signatures": [
+        "52054f8be8b7695850c525ec99c2ca26caa8abc2400f7cf1dcbc0ebfed3b2521"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "36",
+      "slug": "manor_plant_compact",
+      "id": "ENV-EXP03-MANOR-PLANT-COMPACT",
+      "zh": "小型阔叶盆栽",
+      "family": "plant",
+      "target": "约0.9×1",
+      "main_windows": [
+        "plant",
+        "cord"
+      ],
+      "max_source_tris": 1300,
+      "zone": "书房",
+      "xy": [
+        1389,
+        734
+      ],
+      "existing_ledger_row": [
+        "1009",
+        "v017",
+        "manor_plant_compact"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "3afad3d0945862a3a2613f1fdbe2ef4e244781e282d07c043e47a58ed0c671f4",
+      "relative_source": "component_packages/manor_plant_compact/manor_plant_compact_source_v024.blend",
+      "mesh_signatures": [
+        "3cc3ab96f1662ce6915285ca5bbe8c279a34b69184addb6e81fdf22a2cf3ca36"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "37",
+      "slug": "manor_toilet",
+      "id": "ENV-EXP03-MANOR-TOILET",
+      "zh": "瓷座便器",
+      "family": "bath",
+      "target": "0.46×0.75×0.85",
+      "main_windows": [
+        "china"
+      ],
+      "max_source_tris": 1550,
+      "zone": "盥洗",
+      "xy": [
+        1160,
+        133
+      ],
+      "existing_ledger_row": [
+        "1014",
+        "v017",
+        "manor_toilet"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "27bdd7cc4a90ad6143f1e5f6c68ca7dbe5562119e3d9d30764da44195c69d43a",
+      "relative_source": "component_packages/manor_toilet/manor_toilet_source_v024.blend",
+      "mesh_signatures": [
+        "6ad9c11829250641d082bddeadec21d275da8d9d92388622df4eec9a70764ea5"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "38",
+      "slug": "manor_bath_screen",
+      "id": "ENV-EXP03-MANOR-BATH-SCREEN",
+      "zh": "护墙隔断",
+      "family": "partition",
+      "target": "5×0.16×2.8",
+      "main_windows": [
+        "rib",
+        "lower"
+      ],
+      "max_source_tris": 1100,
+      "zone": "盥洗",
+      "xy": [
+        1113,
+        202
+      ],
+      "existing_ledger_row": [
+        "1018",
+        "v017",
+        "manor_bath_screen"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "8f096d1b7282065cb0c45796872e18f49a3dfa802e2fe321afa0dc5c5b2bf64a",
+      "relative_source": "component_packages/manor_bath_screen/manor_bath_screen_source_v024.blend",
+      "mesh_signatures": [
+        "cdfc749a574235378694b087da134db2d8cd5d197e5f86f1be38ef3dbbf6b1ea"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "39",
+      "slug": "manor_bath_entry",
+      "id": "ENV-EXP03-MANOR-BATH-ENTRY",
+      "zh": "内门及隔断",
+      "family": "partition",
+      "target": "5×2.8/净宽1.2",
+      "main_windows": [
+        "rib",
+        "wood"
+      ],
+      "max_source_tris": 1450,
+      "zone": "盥洗",
+      "xy": [
+        1165,
+        287
+      ],
+      "existing_ledger_row": null,
+      "status": "new / proposal only",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "02a80e3c719cf54eacff30741386717c28abff5c02a9b9eddc1806d47cc7090f",
+      "relative_source": "component_packages/manor_bath_entry/manor_bath_entry_source_v024.blend",
+      "mesh_signatures": [
+        "e4d854aa845c5cf210f51e370cb5d5723c24f6099497beab172ff69f1cc173dd"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "40",
+      "slug": "manor_rug_bedroom",
+      "id": "ENV-EXP03-MANOR-RUG-BEDROOM",
+      "zh": "套间地毯",
+      "family": "textile",
+      "target": "3.5×4.3",
+      "main_windows": [
+        "rug"
+      ],
+      "max_source_tris": 60,
+      "zone": "卧室与书房",
+      "xy": [
+        429,
+        579
+      ],
+      "existing_ledger_row": [
+        "989",
+        "v022",
+        "manor_rug_bedroom"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "no blocker / visual",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "211b49743822bf7fe12d0aee6a8fe2cf95c21066c4a6a9305654d9cfb668d307",
+      "relative_source": "component_packages/manor_rug_bedroom/manor_rug_bedroom_source_v024.blend",
+      "mesh_signatures": [
+        "6d5f1f26ee47c5b5eaa44e5cbe0d6aaa24b22e0beb433e746fb7b19485910ca9"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "41",
+      "slug": "manor_portmanteau",
+      "id": "ENV-EXP03-MANOR-PORTMANTEAU",
+      "zh": "藤皮行李箱",
+      "family": "luggage",
+      "target": "1.15×0.65×0.62",
+      "main_windows": [
+        "wood",
+        "cord",
+        "gold"
+      ],
+      "max_source_tris": 1000,
+      "zone": "南侧",
+      "xy": [
+        1129,
+        827
+      ],
+      "existing_ledger_row": null,
+      "status": "new / proposal only",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "0d2eb07649ced6f5bba77524f3a27e359af5a500bf27332b9e52e86c98d6eb21",
+      "relative_source": "component_packages/manor_portmanteau/manor_portmanteau_source_v024.blend",
+      "mesh_signatures": [
+        "d8c64c977f654f1e265151ecde0b14065f19bfcccc60eb8730d59fc83052636e"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    },
+    {
+      "no": "42",
+      "slug": "manor_casement",
+      "id": "ENV-EXP03-MANOR-CASEMENT",
+      "zh": "嵌装夜窗",
+      "family": "wallhung",
+      "target": "2.52×2.1",
+      "main_windows": [
+        "blue",
+        "wood",
+        "gold"
+      ],
+      "max_source_tris": 1150,
+      "zone": "西北窗",
+      "xy": [
+        372,
+        150
+      ],
+      "existing_ledger_row": null,
+      "status": "new / proposal only",
+      "collision": "no blocker / visual",
+      "version": "v024",
+      "stage": "S2_review",
+      "runtime_integrated": false,
+      "source_sha256": "bb54a0c05eac232fd880da97d66588c3996263e59a2603d2fe252465c6d5f956",
+      "relative_source": "component_packages/manor_casement/manor_casement_source_v024.blend",
+      "mesh_signatures": [
+        "812248ac4134cbc0967e2bcb90d90e0a447d83186add0b40de54394a4580a793"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png"
+    }
+  ]
+}

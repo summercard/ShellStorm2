@@ -1,0 +1,32 @@
+{
+  "no": "41",
+  "slug": "manor_portmanteau",
+  "id": "ENV-EXP03-MANOR-PORTMANTEAU",
+  "zh": "藤皮行李箱",
+  "family": "luggage",
+  "target": "1.15×0.65×0.62",
+  "main_windows": [
+    "wood",
+    "cord",
+    "gold"
+  ],
+  "max_source_tris": 1000,
+  "zone": "南侧",
+  "xy": [
+    1129,
+    827
+  ],
+  "existing_ledger_row": null,
+  "status": "new / proposal only",
+  "collision": "future prefab outline / preserve authored interaction",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "0d2eb07649ced6f5bba77524f3a27e359af5a500bf27332b9e52e86c98d6eb21",
+  "relative_source": "component_packages/manor_portmanteau/manor_portmanteau_source_v024.blend",
+  "mesh_signatures": [
+    "d8c64c977f654f1e265151ecde0b14065f19bfcccc60eb8730d59fc83052636e"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

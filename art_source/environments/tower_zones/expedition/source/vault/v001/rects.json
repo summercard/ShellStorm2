@@ -1,0 +1,733 @@
+{
+  "floor": {
+    "cell": [
+      0,
+      0,
+      1024,
+      1024
+    ],
+    "area": [
+      5,
+      5,
+      1014,
+      1014
+    ],
+    "inset": 0,
+    "role": "tile",
+    "source": "unaltered orig 1024^2"
+  },
+  "wall_U": {
+    "cell": [
+      1024,
+      0,
+      640,
+      512
+    ],
+    "area": [
+      1031,
+      7,
+      626,
+      498
+    ],
+    "inset": 7,
+    "role": "wall",
+    "source": "wall y0..573"
+  },
+  "wall_M": {
+    "cell": [
+      1024,
+      512,
+      640,
+      512
+    ],
+    "area": [
+      1031,
+      519,
+      626,
+      498
+    ],
+    "inset": 7,
+    "role": "wall",
+    "source": "wall y573..1149"
+  },
+  "wall_L": {
+    "cell": [
+      1664,
+      0,
+      384,
+      640
+    ],
+    "area": [
+      1671,
+      7,
+      370,
+      626
+    ],
+    "inset": 7,
+    "role": "wall_rot",
+    "source": "wall y1149..1536 / CCW 90"
+  },
+  "rib": {
+    "cell": [
+      1664,
+      640,
+      384,
+      384
+    ],
+    "area": [
+      1671,
+      647,
+      370,
+      370
+    ],
+    "inset": 7,
+    "role": "wall",
+    "source": "seam / top / sides"
+  },
+  "door": {
+    "cell": [
+      0,
+      1024,
+      448,
+      512
+    ],
+    "area": [
+      7,
+      1031,
+      434,
+      498
+    ],
+    "inset": 7,
+    "role": "door",
+    "source": "Nano Banana 3 / four sheet metal panels rearranged / dial / stripe / 03"
+  },
+  "locker": {
+    "cell": [
+      448,
+      1024,
+      176,
+      512
+    ],
+    "area": [
+      455,
+      1031,
+      162,
+      498
+    ],
+    "inset": 7,
+    "role": "paint",
+    "source": "Nano Banana 3 / (241, 4, 321, 343) cool enamel finish"
+  },
+  "lockerb": {
+    "cell": [
+      624,
+      1024,
+      176,
+      512
+    ],
+    "area": [
+      631,
+      1031,
+      162,
+      498
+    ],
+    "inset": 7,
+    "role": "paint",
+    "source": "Nano Banana 3 / (326, 3, 404, 345) cool enamel finish"
+  },
+  "dbA": {
+    "cell": [
+      800,
+      1024,
+      208,
+      512
+    ],
+    "area": [
+      807,
+      1031,
+      194,
+      498
+    ],
+    "inset": 7,
+    "role": "electronic",
+    "source": "Nano Banana 3 / (585, 18, 711, 304) blade array / registered lamp masks"
+  },
+  "dbB": {
+    "cell": [
+      1008,
+      1024,
+      208,
+      512
+    ],
+    "area": [
+      1015,
+      1031,
+      194,
+      498
+    ],
+    "inset": 7,
+    "role": "electronic",
+    "source": "Nano Banana 3 / (730, 18, 855, 304) blade array / registered lamp masks"
+  },
+  "lcd": {
+    "cell": [
+      1216,
+      1024,
+      336,
+      168
+    ],
+    "area": [
+      1223,
+      1031,
+      322,
+      154
+    ],
+    "inset": 7,
+    "role": "lcd",
+    "source": "Nano Banana 3 / recomposed dial, readouts and controls"
+  },
+  "servercap": {
+    "cell": [
+      1216,
+      1192,
+      336,
+      184
+    ],
+    "area": [
+      1223,
+      1199,
+      322,
+      170
+    ],
+    "inset": 7,
+    "role": "paint",
+    "source": "Nano Banana 3 / (1274, 18, 1428, 181) cool enamel finish"
+  },
+  "lockcap": {
+    "cell": [
+      1216,
+      1376,
+      336,
+      160
+    ],
+    "area": [
+      1223,
+      1383,
+      322,
+      146
+    ],
+    "inset": 7,
+    "role": "paint",
+    "source": "Nano Banana 3 / (1274, 184, 1427, 341) cool enamel finish"
+  },
+  "lockerSide": {
+    "cell": [
+      1552,
+      1024,
+      248,
+      512
+    ],
+    "area": [
+      1559,
+      1031,
+      234,
+      498
+    ],
+    "inset": 7,
+    "role": "paint",
+    "source": "Nano Banana 3 / (1271, 5, 1432, 352) cool enamel finish"
+  },
+  "dbSide": {
+    "cell": [
+      1800,
+      1024,
+      248,
+      512
+    ],
+    "area": [
+      1807,
+      1031,
+      234,
+      498
+    ],
+    "inset": 7,
+    "role": "paint",
+    "source": "Nano Banana 3 / (1090, 9, 1247, 350) cool enamel finish"
+  },
+  "lid": {
+    "cell": [
+      0,
+      1536,
+      384,
+      288
+    ],
+    "area": [
+      7,
+      1543,
+      370,
+      274
+    ],
+    "inset": 7,
+    "role": "steel",
+    "source": "Nano Banana 3 / (10, 368, 350, 534) grade, apply reference accents"
+  },
+  "casefront": {
+    "cell": [
+      0,
+      1824,
+      208,
+      224
+    ],
+    "area": [
+      7,
+      1831,
+      194,
+      210
+    ],
+    "inset": 7,
+    "role": "steel",
+    "source": "Nano Banana 3 / (7, 546, 351, 713) grade, apply reference accents"
+  },
+  "caseside": {
+    "cell": [
+      208,
+      1824,
+      176,
+      224
+    ],
+    "area": [
+      215,
+      1831,
+      162,
+      210
+    ],
+    "inset": 7,
+    "role": "steel",
+    "source": "Nano Banana 3 / (365, 548, 716, 710) grade, apply reference accents"
+  },
+  "bin": {
+    "cell": [
+      384,
+      1536,
+      448,
+      172
+    ],
+    "area": [
+      391,
+      1543,
+      434,
+      158
+    ],
+    "inset": 7,
+    "role": "plum",
+    "source": "Nano Banana 3 / (367, 366, 714, 535) grade, apply reference accents"
+  },
+  "bintop": {
+    "cell": [
+      384,
+      1708,
+      448,
+      180
+    ],
+    "area": [
+      391,
+      1715,
+      434,
+      166
+    ],
+    "inset": 7,
+    "role": "plum",
+    "source": "Nano Banana 3 / (365, 546, 715, 710) grade, apply reference accents"
+  },
+  "binfoot": {
+    "cell": [
+      384,
+      1888,
+      448,
+      160
+    ],
+    "area": [
+      391,
+      1895,
+      434,
+      146
+    ],
+    "inset": 7,
+    "role": "plum",
+    "source": "Nano Banana 3 / (431, 619, 647, 709) grade, apply reference accents"
+  },
+  "binside": {
+    "cell": [
+      832,
+      1536,
+      208,
+      288
+    ],
+    "area": [
+      839,
+      1543,
+      194,
+      274
+    ],
+    "inset": 7,
+    "role": "plum",
+    "source": "Nano Banana 3 / (1269, 9, 1432, 354) painted over views2.png (565, 973, 712, 1174)"
+  },
+  "aux": {
+    "cell": [
+      832,
+      1824,
+      208,
+      224
+    ],
+    "area": [
+      839,
+      1831,
+      194,
+      210
+    ],
+    "inset": 7,
+    "role": "steel",
+    "source": "Nano Banana 3 / (926, 405, 1010, 488) grade, apply reference accents"
+  },
+  "arm": {
+    "cell": [
+      1040,
+      1536,
+      352,
+      144
+    ],
+    "area": [
+      1047,
+      1543,
+      338,
+      130
+    ],
+    "inset": 7,
+    "role": "yellow",
+    "source": "Nano Banana 3 / (754, 382, 1049, 550) grade, apply reference accents"
+  },
+  "hub": {
+    "cell": [
+      1040,
+      1680,
+      200,
+      200
+    ],
+    "area": [
+      1047,
+      1687,
+      186,
+      186
+    ],
+    "inset": 7,
+    "role": "steel",
+    "source": "Nano Banana 3 / mechanical rotary hub"
+  },
+  "flange": {
+    "cell": [
+      1240,
+      1680,
+      152,
+      152
+    ],
+    "area": [
+      1247,
+      1687,
+      138,
+      138
+    ],
+    "inset": 7,
+    "role": "brass",
+    "source": "Nano Banana 3 / brass rotary coupling"
+  },
+  "amber": {
+    "cell": [
+      1240,
+      1832,
+      152,
+      48
+    ],
+    "area": [
+      1246,
+      1838,
+      140,
+      36
+    ],
+    "inset": 6,
+    "role": "light",
+    "source": "local lamp mask"
+  },
+  "yellow": {
+    "cell": [
+      1040,
+      1880,
+      352,
+      88
+    ],
+    "area": [
+      1047,
+      1887,
+      338,
+      74
+    ],
+    "inset": 7,
+    "role": "yellow",
+    "source": "Nano Banana 3 / (725, 366, 1078, 412) grade, apply reference accents"
+  },
+  "stripe": {
+    "cell": [
+      1040,
+      1968,
+      352,
+      80
+    ],
+    "area": [
+      1047,
+      1975,
+      338,
+      66
+    ],
+    "inset": 7,
+    "role": "rubber",
+    "source": "Nano Banana 3 / warning chevrons"
+  },
+  "sack": {
+    "cell": [
+      1392,
+      1536,
+      208,
+      138
+    ],
+    "area": [
+      1399,
+      1543,
+      194,
+      124
+    ],
+    "inset": 7,
+    "role": "wrap",
+    "source": "Nano Banana 3 / (364, 544, 714, 714) painted over views2.png (159, 27, 272, 87)"
+  },
+  "bagtop": {
+    "cell": [
+      1600,
+      1536,
+      160,
+      138
+    ],
+    "area": [
+      1607,
+      1543,
+      146,
+      124
+    ],
+    "inset": 7,
+    "role": "wrap",
+    "source": "Nano Banana 3 / (364, 544, 714, 714) painted over views2.png (920, 120, 1028, 219)"
+  },
+  "case": {
+    "cell": [
+      1392,
+      1674,
+      208,
+      128
+    ],
+    "area": [
+      1399,
+      1681,
+      194,
+      114
+    ],
+    "inset": 7,
+    "role": "steel",
+    "source": "Nano Banana 3 / (7, 546, 351, 710) grade, apply reference accents"
+  },
+  "crate": {
+    "cell": [
+      1600,
+      1674,
+      160,
+      128
+    ],
+    "area": [
+      1607,
+      1681,
+      146,
+      114
+    ],
+    "inset": 7,
+    "role": "steel",
+    "source": "Nano Banana 3 / (365, 547, 716, 711) grade, apply reference accents"
+  },
+  "orange": {
+    "cell": [
+      1392,
+      1802,
+      368,
+      84
+    ],
+    "area": [
+      1399,
+      1809,
+      354,
+      70
+    ],
+    "inset": 7,
+    "role": "paint",
+    "source": "Nano Banana 3 / (721, 359, 1079, 414) grade, apply reference accents"
+  },
+  "pipe": {
+    "cell": [
+      1392,
+      1886,
+      368,
+      162
+    ],
+    "area": [
+      1399,
+      1893,
+      354,
+      148
+    ],
+    "inset": 7,
+    "role": "steel",
+    "source": "Nano Banana 3 / (1278, 190, 1422, 328) grade, apply reference accents"
+  },
+  "brass": {
+    "cell": [
+      1760,
+      1536,
+      288,
+      96
+    ],
+    "area": [
+      1767,
+      1543,
+      274,
+      82
+    ],
+    "inset": 7,
+    "role": "brass",
+    "source": "Nano Banana 3 / (1169, 592, 1253, 620) grade, apply reference accents"
+  },
+  "steel": {
+    "cell": [
+      1760,
+      1632,
+      288,
+      112
+    ],
+    "area": [
+      1767,
+      1639,
+      274,
+      98
+    ],
+    "inset": 7,
+    "role": "steel",
+    "source": "Nano Banana 3 / (1276, 179, 1426, 340) grade, apply reference accents"
+  },
+  "dark": {
+    "cell": [
+      1760,
+      1744,
+      288,
+      112
+    ],
+    "area": [
+      1767,
+      1751,
+      274,
+      98
+    ],
+    "inset": 7,
+    "role": "steel",
+    "source": "Nano Banana 3 / (1276, 182, 1426, 338) grade, apply reference accents"
+  },
+  "rubber": {
+    "cell": [
+      1760,
+      1856,
+      144,
+      112
+    ],
+    "area": [
+      1767,
+      1863,
+      130,
+      98
+    ],
+    "inset": 7,
+    "role": "rubber",
+    "source": "Nano Banana 3 / (1279, 188, 1424, 330) painted over procedural trim"
+  },
+  "grill": {
+    "cell": [
+      1904,
+      1856,
+      144,
+      112
+    ],
+    "area": [
+      1911,
+      1863,
+      130,
+      98
+    ],
+    "inset": 7,
+    "role": "steel",
+    "source": "Nano Banana 3 / (1103, 29, 1235, 67) grade, apply reference accents"
+  },
+  "cyan": {
+    "cell": [
+      1760,
+      1968,
+      96,
+      80
+    ],
+    "area": [
+      1767,
+      1975,
+      82,
+      66
+    ],
+    "inset": 7,
+    "role": "light",
+    "source": "local lamp mask"
+  },
+  "violet": {
+    "cell": [
+      1856,
+      1968,
+      96,
+      80
+    ],
+    "area": [
+      1863,
+      1975,
+      82,
+      66
+    ],
+    "inset": 7,
+    "role": "light",
+    "source": "local lamp mask"
+  },
+  "ice": {
+    "cell": [
+      1952,
+      1968,
+      96,
+      80
+    ],
+    "area": [
+      1959,
+      1975,
+      82,
+      66
+    ],
+    "inset": 7,
+    "role": "light",
+    "source": "local lamp mask"
+  }
+}

@@ -97,6 +97,7 @@ var _collision: CollisionShape3D
 var _prompt: Label3D
 var _status_indicator: RoomDoorStatus3D
 var _panel_visual_scene: PackedScene
+var _paired_slide_leaves := false
 var _motion_duration_s := DEFAULT_MOTION_DURATION_S
 var _collision_tracks_panel_motion := false
 var _manual_close_enabled := false
@@ -415,23 +416,27 @@ func _set_open_slide(opened: bool, changed: bool, immediate: bool) -> void:
 	_motion_tween = create_tween()
 	_motion_tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	_motion_tween.set_parallel(true)
-	if _panel != null:
-		_motion_tween.tween_property(
-			_panel, "position", Vector3(left_target, y, park_z), _motion_duration_s
-		)
-	if _panel_right != null:
-		_motion_tween.tween_property(
-			_panel_right,
-			"position",
-			Vector3(right_target, y, park_z + SLIDE_PANEL_DEPTH_OFFSET_M),
-			_motion_duration_s
-		)
+	_tween_leaf(_panel, Vector3(left_target, y, park_z), opened)
+	_tween_leaf(_panel_right, Vector3(right_target, y, park_z + SLIDE_PANEL_DEPTH_OFFSET_M), opened)
 	_motion_tween.finished.connect(
 		_on_slide_finished.bind(opened, left_target, right_target, park_z)
 	)
 	_refresh_prompt()
 	if opened and AudioManager != null:
 		AudioManager.play_sfx("door_open", -3.0)
+
+
+func _tween_leaf(panel: Node3D, target: Vector3, opened: bool) -> void:
+	if panel == null:
+		return
+	if not _paired_slide_leaves:
+		_motion_tween.tween_property(panel, "position", target, _motion_duration_s)
+		return
+	# Slide on the inner rail, then seat the leaf. Reversing halfway uses the current pose.
+	var lift := _motion_duration_s * 0.25
+	var slide := _motion_duration_s - lift
+	_motion_tween.tween_property(panel, "position:z", target.z, lift).set_delay(0.0 if opened else slide)
+	_motion_tween.tween_property(panel, "position:x", target.x, slide).set_delay(lift if opened else 0.0)
 
 
 ## 门板"收进门墙内侧"的局部 z 符号。
@@ -666,7 +671,16 @@ func _attach_panel_visual(panel: Node3D, width_scale: float, accent: Color) -> v
 		visual.name = "ImportedDoorVisual"
 		# 导入门以底边中心为原点；DoorPanel 动画根仍以门中心为基准。
 		visual.position.y = -_presentation_clear_height_m * 0.5
-		if not is_equal_approx(width_scale, 1.0):
+		if _opening_style == OPENING_STYLE_SLIDE and bool(visual.get_meta("paired_slide_leaves", false)):
+			# This prefab contains a full pair, not a single panel to squeeze twice.
+			var right := panel == _panel_right
+			var keep := visual.find_child("Part_Right" if right else "Part_Left", true, false) as MeshInstance3D
+			var discard := visual.find_child("Part_Left" if right else "Part_Right", true, false)
+			assert(keep != null and discard != null, "Paired slide prefab requires both leaf nodes")
+			discard.free()
+			keep.position = Vector3.ZERO
+			_paired_slide_leaves = true
+		elif not is_equal_approx(width_scale, 1.0):
 			visual.scale = Vector3(width_scale, 1.0, 1.0)
 		# 门板宽 2.2m 是美术包的名义尺寸；缩放后碰撞仍是完整的半个门洞。
 		panel.add_child(visual)

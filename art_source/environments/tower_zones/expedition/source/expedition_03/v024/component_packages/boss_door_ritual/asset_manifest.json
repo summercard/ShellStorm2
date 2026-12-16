@@ -1,0 +1,37 @@
+{
+  "no": "10",
+  "slug": "boss_door_ritual",
+  "id": "ENV-EXP03-BOSS-DOOR-RITUAL",
+  "zh": "仪式双滑门",
+  "family": "leaf",
+  "target": "3.0×2.5",
+  "main_windows": [
+    "door",
+    "iron",
+    "gold"
+  ],
+  "max_source_tris": 3100,
+  "zone": "备选",
+  "xy": [
+    0,
+    0
+  ],
+  "existing_ledger_row": [
+    "1019",
+    "v020",
+    "boss_door_ritual"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "door state / RoomDoor3D",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "ad233e6db5ecfa199ef34eb8400959fc85f82092583258eb978ae1a552a004f0",
+  "relative_source": "component_packages/boss_door_ritual/boss_door_ritual_source_v024.blend",
+  "mesh_signatures": [
+    "419428c4905c7037a3b8598a97d6823c03b614b6475be41b850d7294959308e6",
+    "717ae911062102b1e7a0e68c247274785fb4d13751e7f1d808fd8d9dd06cb648"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

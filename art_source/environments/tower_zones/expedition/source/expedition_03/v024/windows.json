@@ -1,0 +1,652 @@
+{
+  "oak": {
+    "cell": "floor",
+    "area": [
+      5,
+      5,
+      748,
+      1014
+    ],
+    "source_swatch": 1,
+    "crop": [
+      7,
+      7,
+      505,
+      505
+    ],
+    "ccw_deg": 0,
+    "color_multiplier": [
+      0.87,
+      0.75,
+      0.73
+    ],
+    "contrast": 1,
+    "remove_illumination": false,
+    "edge_blend": true
+  },
+  "slate": {
+    "cell": "floor",
+    "area": [
+      763,
+      5,
+      256,
+      502
+    ],
+    "source_swatch": 9,
+    "crop": [
+      7,
+      1031,
+      505,
+      1529
+    ],
+    "ccw_deg": 0,
+    "color_multiplier": [
+      1.05,
+      1.04,
+      1.09
+    ],
+    "contrast": 1,
+    "remove_illumination": false,
+    "edge_blend": true
+  },
+  "check": {
+    "cell": "floor",
+    "area": [
+      763,
+      517,
+      256,
+      502
+    ],
+    "source_swatch": 10,
+    "crop": [
+      516,
+      1028,
+      1020,
+      1532
+    ],
+    "ccw_deg": 0,
+    "color_multiplier": [
+      0.86,
+      0.83,
+      0.82
+    ],
+    "contrast": 1,
+    "remove_illumination": false,
+    "edge_blend": false
+  },
+  "upper": {
+    "cell": "wall_U",
+    "area": [
+      1031,
+      7,
+      626,
+      498
+    ],
+    "source_swatch": 2,
+    "crop": [
+      519,
+      7,
+      1017,
+      505
+    ],
+    "ccw_deg": 0,
+    "color_multiplier": [
+      0.58,
+      0.59,
+      0.67
+    ],
+    "contrast": 0.82,
+    "remove_illumination": false,
+    "edge_blend": true
+  },
+  "mid": {
+    "cell": "wall_M",
+    "area": [
+      1031,
+      519,
+      626,
+      498
+    ],
+    "source_swatch": 2,
+    "crop": [
+      519,
+      7,
+      1017,
+      505
+    ],
+    "ccw_deg": 0,
+    "color_multiplier": [
+      0.66,
+      0.61,
+      0.64
+    ],
+    "contrast": 0.84,
+    "remove_illumination": false,
+    "edge_blend": true
+  },
+  "lower": {
+    "cell": "wall_L",
+    "area": [
+      1671,
+      7,
+      370,
+      626
+    ],
+    "source_swatch": 2,
+    "crop": [
+      519,
+      7,
+      1017,
+      505
+    ],
+    "ccw_deg": 90,
+    "color_multiplier": [
+      0.89,
+      0.71,
+      0.75
+    ],
+    "contrast": 1,
+    "remove_illumination": false,
+    "edge_blend": true
+  },
+  "rib": {
+    "cell": "rib",
+    "area": [
+      1671,
+      647,
+      370,
+      370
+    ],
+    "source_swatch": 3,
+    "crop": [
+      1031,
+      7,
+      1529,
+      505
+    ],
+    "ccw_deg": 0,
+    "color_multiplier": [
+      0.71,
+      0.7,
+      0.77
+    ],
+    "contrast": 1,
+    "remove_illumination": false,
+    "edge_blend": false
+  },
+  "door": {
+    "cell": "door",
+    "area": [
+      7,
+      1031,
+      434,
+      498
+    ],
+    "source_swatch": 4,
+    "crop": [
+      1541,
+      5,
+      2043,
+      507
+    ],
+    "ccw_deg": 0,
+    "color_multiplier": [
+      0.87,
+      0.64,
+      0.67
+    ],
+    "contrast": 1,
+    "remove_illumination": false,
+    "edge_blend": false
+  },
+  "amber": {
+    "cell": "amber",
+    "area": [
+      1246,
+      1838,
+      140,
+      36
+    ],
+    "source_swatch": 8,
+    "crop": [
+      1570,
+      546,
+      2014,
+      990
+    ],
+    "ccw_deg": 0,
+    "color_multiplier": [
+      1.24,
+      1.1,
+      0.83
+    ],
+    "contrast": 1,
+    "remove_illumination": true,
+    "edge_blend": false
+  },
+  "gold": {
+    "cell": "steel",
+    "area": [
+      1767,
+      1639,
+      274,
+      98
+    ],
+    "source_swatch": 8,
+    "crop": [
+      1574,
+      550,
+      2010,
+      986
+    ],
+    "ccw_deg": 0,
+    "color_multiplier": [
+      1,
+      1,
+      1
+    ],
+    "contrast": 1,
+    "remove_illumination": true,
+    "edge_blend": false
+  },
+  "iron": {
+    "cell": "dark",
+    "area": [
+      1767,
+      1751,
+      274,
+      98
+    ],
+    "source_swatch": 15,
+    "crop": [
+      1031,
+      1543,
+      1529,
+      2041
+    ],
+    "ccw_deg": 0,
+    "color_multiplier": [
+      1,
+      1,
+      1
+    ],
+    "contrast": 1,
+    "remove_illumination": false,
+    "edge_blend": false
+  },
+  "rubber": {
+    "cell": "rubber",
+    "area": [
+      1767,
+      1863,
+      130,
+      98
+    ],
+    "source_swatch": 15,
+    "crop": [
+      1031,
+      1543,
+      1529,
+      2041
+    ],
+    "ccw_deg": 0,
+    "color_multiplier": [
+      0.54,
+      0.48,
+      0.55
+    ],
+    "contrast": 1,
+    "remove_illumination": false,
+    "edge_blend": false
+  },
+  "rug": {
+    "cell": "carpet",
+    "area": [
+      456,
+      1032,
+      560,
+      560
+    ],
+    "source_swatch": 5,
+    "crop": [
+      5,
+      517,
+      507,
+      1019
+    ],
+    "ccw_deg": 0,
+    "color_multiplier": [
+      0.88,
+      0.8,
+      0.83
+    ],
+    "contrast": 1,
+    "remove_illumination": false,
+    "edge_blend": false
+  },
+  "tuft": {
+    "cell": "quilt",
+    "area": [
+      1032,
+      1032,
+      400,
+      400
+    ],
+    "source_swatch": 6,
+    "crop": [
+      519,
+      519,
+      1017,
+      1017
+    ],
+    "ccw_deg": 0,
+    "color_multiplier": [
+      1.13,
+      0.81,
+      0.87
+    ],
+    "contrast": 0.69,
+    "remove_illumination": false,
+    "edge_blend": false
+  },
+  "painting": {
+    "cell": "portrait",
+    "area": [
+      1448,
+      1032,
+      592,
+      400
+    ],
+    "source_swatch": 13,
+    "crop": [
+      8,
+      1544,
+      504,
+      2040
+    ],
+    "ccw_deg": 0,
+    "color_multiplier": [
+      1,
+      1,
+      1
+    ],
+    "contrast": 1,
+    "remove_illumination": false,
+    "edge_blend": false
+  },
+  "wood": {
+    "cell": "timber",
+    "area": [
+      8,
+      1544,
+      432,
+      496
+    ],
+    "source_swatch": 3,
+    "crop": [
+      1031,
+      7,
+      1529,
+      505
+    ],
+    "ccw_deg": 0,
+    "color_multiplier": [
+      1,
+      1,
+      1
+    ],
+    "contrast": 1,
+    "remove_illumination": false,
+    "edge_blend": false
+  },
+  "velvet": {
+    "cell": "cloth",
+    "area": [
+      456,
+      1608,
+      304,
+      432
+    ],
+    "source_swatch": 7,
+    "crop": [
+      1031,
+      519,
+      1529,
+      1017
+    ],
+    "ccw_deg": 0,
+    "color_multiplier": [
+      1,
+      1,
+      1
+    ],
+    "contrast": 1,
+    "remove_illumination": false,
+    "edge_blend": false
+  },
+  "ivory": {
+    "cell": "linen",
+    "area": [
+      776,
+      1608,
+      240,
+      432
+    ],
+    "source_swatch": 12,
+    "crop": [
+      1543,
+      1031,
+      2041,
+      1529
+    ],
+    "ccw_deg": 0,
+    "color_multiplier": [
+      1,
+      1,
+      1
+    ],
+    "contrast": 1,
+    "remove_illumination": false,
+    "edge_blend": false
+  },
+  "lily": {
+    "cell": "crest",
+    "area": [
+      1032,
+      1448,
+      304,
+      376
+    ],
+    "source_swatch": 16,
+    "crop": [
+      1543,
+      1543,
+      2041,
+      2041
+    ],
+    "ccw_deg": 0,
+    "color_multiplier": [
+      1,
+      1,
+      1
+    ],
+    "contrast": 1,
+    "remove_illumination": false,
+    "edge_blend": false
+  },
+  "stone": {
+    "cell": "marble",
+    "area": [
+      1352,
+      1448,
+      400,
+      376
+    ],
+    "source_swatch": 11,
+    "crop": [
+      1031,
+      1031,
+      1529,
+      1529
+    ],
+    "ccw_deg": 0,
+    "color_multiplier": [
+      0.84,
+      0.73,
+      0.66
+    ],
+    "contrast": 1,
+    "remove_illumination": false,
+    "edge_blend": false
+  },
+  "plant": {
+    "cell": "leaf",
+    "area": [
+      1768,
+      1448,
+      272,
+      176
+    ],
+    "source_swatch": 14,
+    "crop": [
+      519,
+      1543,
+      1017,
+      2041
+    ],
+    "ccw_deg": 0,
+    "color_multiplier": [
+      1.52,
+      1.72,
+      1.03
+    ],
+    "contrast": 1,
+    "remove_illumination": false,
+    "edge_blend": false
+  },
+  "paper": {
+    "cell": "paper",
+    "area": [
+      1032,
+      1840,
+      200,
+      200
+    ],
+    "source_swatch": 12,
+    "crop": [
+      1543,
+      1031,
+      2041,
+      1529
+    ],
+    "ccw_deg": 0,
+    "color_multiplier": [
+      0.9,
+      0.79,
+      0.64
+    ],
+    "contrast": 1,
+    "remove_illumination": false,
+    "edge_blend": false
+  },
+  "flame": {
+    "cell": "hearth",
+    "area": [
+      1248,
+      1888,
+      136,
+      152
+    ],
+    "source_swatch": 8,
+    "crop": [
+      1576,
+      552,
+      2008,
+      984
+    ],
+    "ccw_deg": 0,
+    "color_multiplier": [
+      1.28,
+      0.84,
+      0.36
+    ],
+    "contrast": 1,
+    "remove_illumination": true,
+    "edge_blend": false
+  },
+  "china": {
+    "cell": "enamel",
+    "area": [
+      1400,
+      1840,
+      352,
+      200
+    ],
+    "source_swatch": 11,
+    "crop": [
+      1031,
+      1031,
+      1529,
+      1529
+    ],
+    "ccw_deg": 0,
+    "color_multiplier": [
+      0.97,
+      0.99,
+      1.06
+    ],
+    "contrast": 1,
+    "remove_illumination": false,
+    "edge_blend": false
+  },
+  "cord": {
+    "cell": "cord",
+    "area": [
+      1768,
+      1976,
+      128,
+      64
+    ],
+    "source_swatch": 3,
+    "crop": [
+      1031,
+      7,
+      1529,
+      505
+    ],
+    "ccw_deg": 0,
+    "color_multiplier": [
+      0.49,
+      0.54,
+      0.64
+    ],
+    "contrast": 1,
+    "remove_illumination": false,
+    "edge_blend": false
+  },
+  "blue": {
+    "cell": "pane",
+    "area": [
+      1912,
+      1864,
+      128,
+      176
+    ],
+    "source_swatch": 9,
+    "crop": [
+      7,
+      1031,
+      505,
+      1529
+    ],
+    "ccw_deg": 0,
+    "color_multiplier": [
+      0.86,
+      1.39,
+      2.24
+    ],
+    "contrast": 1,
+    "remove_illumination": false,
+    "edge_blend": false
+  }
+}

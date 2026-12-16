@@ -1,0 +1,38 @@
+{
+  "no": "04",
+  "slug": "manor_wall_standard",
+  "id": "ENV-EXP03-MANOR-WALL-STANDARD",
+  "zh": "双面实墙",
+  "family": "straight",
+  "target": "5×0.30×12.9",
+  "main_windows": [
+    "upper",
+    "mid",
+    "lower",
+    "rib"
+  ],
+  "max_source_tris": 1650,
+  "zone": "周界",
+  "xy": [
+    201,
+    104
+  ],
+  "existing_ledger_row": [
+    "979",
+    "v017",
+    "manor_wall_standard"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "future prefab outline / preserve authored interaction",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "a44717215e25979573c3630fd3e63682e007c9e334782165a2bd519d7a4a05d9",
+  "relative_source": "component_packages/manor_wall_standard/manor_wall_standard_source_v024.blend",
+  "mesh_signatures": [
+    "292d1d9b481293b508d2dd139063aba33bdeb11b601af8a7de145519f76c8134",
+    "d4957107c842722daaf3189f496cd7c7ef21f98d280fbd7fc92d546faf26e8f6"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

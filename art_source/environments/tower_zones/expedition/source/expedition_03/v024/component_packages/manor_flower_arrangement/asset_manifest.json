@@ -1,0 +1,35 @@
+{
+  "no": "35",
+  "slug": "manor_flower_arrangement",
+  "id": "ENV-EXP03-MANOR-FLOWER-ARRANGEMENT",
+  "zh": "红玫瑰瓶花",
+  "family": "flowers",
+  "target": "0.5×0.53",
+  "main_windows": [
+    "plant",
+    "velvet"
+  ],
+  "max_source_tris": 2800,
+  "zone": "会客",
+  "xy": [
+    778,
+    490
+  ],
+  "existing_ledger_row": [
+    "1010",
+    "v021",
+    "manor_flower_arrangement"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "no blocker / visual",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "c3cb3c112029ae1908c36cf9a8a19702076f53157e00b3bda92f051541ce1ba1",
+  "relative_source": "component_packages/manor_flower_arrangement/manor_flower_arrangement_source_v024.blend",
+  "mesh_signatures": [
+    "52054f8be8b7695850c525ec99c2ca26caa8abc2400f7cf1dcbc0ebfed3b2521"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

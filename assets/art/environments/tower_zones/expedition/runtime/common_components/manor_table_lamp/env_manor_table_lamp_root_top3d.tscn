@@ -1,7 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/common_components/manor_table_lamp/env_manor_table_lamp_visual_top3d.glb" id="1"]
-
 [ext_resource type="Script" path="res://src/world3d/ReactiveLamp3D.gd" id="2_reactive"]
 
 [node name="manor_table_lamp" type="Node3D"]
@@ -9,20 +8,24 @@ script = ExtResource("2_reactive")
 prop_kind = "lamp"
 max_hp = 1
 metadata/asset_id = "ENV-EXP03-MANOR-TABLE-LAMP"
-metadata/asset_version = "v017"
+metadata/asset_version = "v024"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "暖光黄铜台灯"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_table_lamp/manor_table_lamp_source_v017.blend"
+metadata/display_name_zh = "褶面台灯"
+metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_table_lamp/manor_table_lamp_source_v024.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
 metadata/collision_owner = "ReactiveProp3D"
 metadata/collision_policy = "reactive_prop"
 metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(0.384, 0.6975, 0.384)
+metadata/bounds_size_m = Vector3(0.41135, 0.715, 0.41135)
 metadata/room_owned_geometry = false
 metadata/preserve_authored_palette = true
+metadata/atlas_uv = true
 metadata/component_family = "lamp"
 metadata/grid_unit_m = 0.0
 
 [node name="Visual" parent="." instance=ExtResource("1")]
+
+[node name="LightAnchor" type="Marker3D" parent="."]
+position = Vector3(0, 0.55055, 0)

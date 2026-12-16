@@ -1,0 +1,444 @@
+{
+  "oak": {
+    "area": [
+      5,
+      5,
+      748,
+      1014
+    ],
+    "crop": [
+      7,
+      7,
+      505,
+      505
+    ],
+    "swatch": 1,
+    "ccw": 0,
+    "edge_blend": true
+  },
+  "slate": {
+    "area": [
+      763,
+      5,
+      256,
+      502
+    ],
+    "crop": [
+      7,
+      1031,
+      505,
+      1529
+    ],
+    "swatch": 9,
+    "ccw": 0,
+    "edge_blend": true
+  },
+  "check": {
+    "area": [
+      763,
+      517,
+      256,
+      502
+    ],
+    "crop": [
+      516,
+      1028,
+      1020,
+      1532
+    ],
+    "swatch": 10,
+    "ccw": 0,
+    "edge_blend": false
+  },
+  "upper": {
+    "area": [
+      1031,
+      7,
+      626,
+      498
+    ],
+    "crop": [
+      519,
+      7,
+      1017,
+      505
+    ],
+    "swatch": 2,
+    "ccw": 0,
+    "edge_blend": true
+  },
+  "mid": {
+    "area": [
+      1031,
+      519,
+      626,
+      498
+    ],
+    "crop": [
+      519,
+      7,
+      1017,
+      505
+    ],
+    "swatch": 2,
+    "ccw": 0,
+    "edge_blend": true
+  },
+  "lower": {
+    "area": [
+      1671,
+      7,
+      370,
+      626
+    ],
+    "crop": [
+      519,
+      7,
+      1017,
+      505
+    ],
+    "swatch": 2,
+    "ccw": 90,
+    "edge_blend": true
+  },
+  "rib": {
+    "area": [
+      1671,
+      647,
+      370,
+      370
+    ],
+    "crop": [
+      1031,
+      7,
+      1529,
+      505
+    ],
+    "swatch": 3,
+    "ccw": 0,
+    "edge_blend": false
+  },
+  "door": {
+    "area": [
+      7,
+      1031,
+      434,
+      498
+    ],
+    "crop": [
+      1541,
+      5,
+      2043,
+      507
+    ],
+    "swatch": 4,
+    "ccw": 0,
+    "edge_blend": false
+  },
+  "amber": {
+    "area": [
+      1246,
+      1838,
+      140,
+      36
+    ],
+    "crop": [
+      1570,
+      546,
+      2014,
+      990
+    ],
+    "swatch": 8,
+    "ccw": 0,
+    "edge_blend": false
+  },
+  "gold": {
+    "area": [
+      1767,
+      1639,
+      274,
+      98
+    ],
+    "crop": [
+      1574,
+      550,
+      2010,
+      986
+    ],
+    "swatch": 8,
+    "ccw": 0,
+    "edge_blend": false
+  },
+  "iron": {
+    "area": [
+      1767,
+      1751,
+      274,
+      98
+    ],
+    "crop": [
+      1031,
+      1543,
+      1529,
+      2041
+    ],
+    "swatch": 15,
+    "ccw": 0,
+    "edge_blend": false
+  },
+  "rubber": {
+    "area": [
+      1767,
+      1863,
+      130,
+      98
+    ],
+    "crop": [
+      1031,
+      1543,
+      1529,
+      2041
+    ],
+    "swatch": 15,
+    "ccw": 0,
+    "edge_blend": false
+  },
+  "rug": {
+    "area": [
+      456,
+      1032,
+      560,
+      560
+    ],
+    "crop": [
+      5,
+      517,
+      507,
+      1019
+    ],
+    "swatch": 5,
+    "ccw": 0,
+    "edge_blend": false
+  },
+  "tuft": {
+    "area": [
+      1032,
+      1032,
+      400,
+      400
+    ],
+    "crop": [
+      519,
+      519,
+      1017,
+      1017
+    ],
+    "swatch": 6,
+    "ccw": 0,
+    "edge_blend": false
+  },
+  "painting": {
+    "area": [
+      1448,
+      1032,
+      592,
+      400
+    ],
+    "crop": [
+      8,
+      1544,
+      504,
+      2040
+    ],
+    "swatch": 13,
+    "ccw": 0,
+    "edge_blend": false
+  },
+  "wood": {
+    "area": [
+      8,
+      1544,
+      432,
+      496
+    ],
+    "crop": [
+      1031,
+      7,
+      1529,
+      505
+    ],
+    "swatch": 3,
+    "ccw": 0,
+    "edge_blend": false
+  },
+  "velvet": {
+    "area": [
+      456,
+      1608,
+      304,
+      432
+    ],
+    "crop": [
+      1031,
+      519,
+      1529,
+      1017
+    ],
+    "swatch": 7,
+    "ccw": 0,
+    "edge_blend": false
+  },
+  "ivory": {
+    "area": [
+      776,
+      1608,
+      240,
+      432
+    ],
+    "crop": [
+      1543,
+      1031,
+      2041,
+      1529
+    ],
+    "swatch": 12,
+    "ccw": 0,
+    "edge_blend": false
+  },
+  "lily": {
+    "area": [
+      1032,
+      1448,
+      304,
+      376
+    ],
+    "crop": [
+      1543,
+      1543,
+      2041,
+      2041
+    ],
+    "swatch": 16,
+    "ccw": 0,
+    "edge_blend": false
+  },
+  "stone": {
+    "area": [
+      1352,
+      1448,
+      400,
+      376
+    ],
+    "crop": [
+      1031,
+      1031,
+      1529,
+      1529
+    ],
+    "swatch": 11,
+    "ccw": 0,
+    "edge_blend": false
+  },
+  "plant": {
+    "area": [
+      1768,
+      1448,
+      272,
+      176
+    ],
+    "crop": [
+      519,
+      1543,
+      1017,
+      2041
+    ],
+    "swatch": 14,
+    "ccw": 0,
+    "edge_blend": false
+  },
+  "paper": {
+    "area": [
+      1032,
+      1840,
+      200,
+      200
+    ],
+    "crop": [
+      1543,
+      1031,
+      2041,
+      1529
+    ],
+    "swatch": 12,
+    "ccw": 0,
+    "edge_blend": false
+  },
+  "flame": {
+    "area": [
+      1248,
+      1888,
+      136,
+      152
+    ],
+    "crop": [
+      1576,
+      552,
+      2008,
+      984
+    ],
+    "swatch": 8,
+    "ccw": 0,
+    "edge_blend": false
+  },
+  "china": {
+    "area": [
+      1400,
+      1840,
+      352,
+      200
+    ],
+    "crop": [
+      1031,
+      1031,
+      1529,
+      1529
+    ],
+    "swatch": 11,
+    "ccw": 0,
+    "edge_blend": false
+  },
+  "cord": {
+    "area": [
+      1768,
+      1976,
+      128,
+      64
+    ],
+    "crop": [
+      1031,
+      7,
+      1529,
+      505
+    ],
+    "swatch": 3,
+    "ccw": 0,
+    "edge_blend": false
+  },
+  "blue": {
+    "area": [
+      1912,
+      1864,
+      128,
+      176
+    ],
+    "crop": [
+      7,
+      1031,
+      505,
+      1529
+    ],
+    "swatch": 9,
+    "ccw": 0,
+    "edge_blend": false
+  }
+}

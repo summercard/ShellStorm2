@@ -1,0 +1,35 @@
+{
+  "no": "16",
+  "slug": "manor_bookcase",
+  "id": "ENV-EXP03-MANOR-BOOKCASE",
+  "zh": "分层书柜",
+  "family": "cabinet",
+  "target": "1.34×0.5×2.17",
+  "main_windows": [
+    "wood",
+    "paper"
+  ],
+  "max_source_tris": 2900,
+  "zone": "书房",
+  "xy": [
+    1322,
+    385
+  ],
+  "existing_ledger_row": [
+    "1002",
+    "v017",
+    "manor_bookcase"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "future prefab outline / preserve authored interaction",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "160331c93f9f4fafbb52b5df7f8a3e36077de943c3faba808ceb487b610d00cd",
+  "relative_source": "component_packages/manor_bookcase/manor_bookcase_source_v024.blend",
+  "mesh_signatures": [
+    "6f3d6d511a5123e61782f0b743c461dfac04f42ac28f86d180c0a9d22297867f"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

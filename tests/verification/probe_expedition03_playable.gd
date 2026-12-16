@@ -28,8 +28,10 @@ var _failures: Array[String] = []
 const WALL_LEAK_LIMIT := 500
 ## 门洞净宽/净高（幕墙开洞要与墙体切口同源，见 `DungeonRoom3D._build_wall()`）。
 const TOWER_GEOMETRY := preload("res://src/world3d/TowerGeometry3D.gd")
-## 与 `TowerDescent3D.CAMERA_HEIGHT_M` 同源：夹取只许动 x/z，高度必须仍是它。
+## 原始镜头基准及本关正式固定拉远；测试独立计算，不读取正被测量的相机位置。
 const CAMERA_HEIGHT_M := 10.262659
+const CAMERA_TRAILING_M := 4.914455
+const MANOR_PULLBACK_M := 2.6
 
 var _tower: TowerDescent3D
 
@@ -68,6 +70,13 @@ func _run() -> void:
 		if bool(_tower.get_meta("loading_scene_ready", false)):
 			break
 		await tree.process_frame
+	# 资源就绪不等于玩家镜头已接管。入场镜头期间夹取不会运行。
+	while Time.get_ticks_msec() < ready_deadline and (tree.paused or _tower.player == null or _tower.player.input_locked or _tower._has_camera_presentation_override()):
+		await tree.process_frame
+	if tree.paused or _tower.player == null or _tower.player.input_locked or _tower._has_camera_presentation_override():
+		_failures.append("未从入场镜头交给玩法镜头")
+		_finish()
+		return
 	for i in range(20):
 		await tree.physics_frame
 
@@ -366,6 +375,12 @@ func _verify_geometry(rooms: Dictionary) -> void:
 	var clamp_cases := 0
 	var outside_cases := 0
 	var height_drift := 0.0
+	var delta_to_focus := Vector2(CAMERA_HEIGHT_M - 0.45, CAMERA_TRAILING_M + 0.75)
+	var expected_height := CAMERA_HEIGHT_M + MANOR_PULLBACK_M * delta_to_focus.normalized().x
+	if not is_equal_approx(_tower.indoor_camera_base_pullback_m, MANOR_PULLBACK_M):
+		_failures.append("公馆基础拉远不再是 2.6m")
+	var previous_room := _tower._current_room_id
+	var previous_point := _tower.player.global_position
 	for room_key in rooms.keys():
 		var room := rooms[room_key] as DungeonRoom3D
 		if room == null or not is_instance_valid(room):
@@ -382,6 +397,8 @@ func _verify_geometry(rooms: Dictionary) -> void:
 			Vector3(rp.x - dims.x * 0.5 + 1.5, rp.y + 0.05, rp.z - dims.y * 0.5 + 1.5),
 		]
 		for probe in probes:
+			# 先让真实玩法镜头接管，再在四个物理帧后读取；入场过场不是玩法限位。
+			_tower._current_room_id = room.room_id
 			_tower.player.global_position = probe
 			_tower.player.velocity = Vector3.ZERO
 			for i in range(4):
@@ -394,9 +411,12 @@ func _verify_geometry(rooms: Dictionary) -> void:
 			# 基准取**玩家脚下**：探针把玩家摆在 `rp.y + 0.05`，用 `rp.y` 会白送 0.05m 假漂移。
 			height_drift = maxf(
 				height_drift,
-				absf(cam.y - (_tower.player.global_position.y + CAMERA_HEIGHT_M)))
+				absf(cam.y - (_tower.player.global_position.y + expected_height)))
 			clamp_cases += 1
-	_tower._current_room_id = rooms.keys()[0]
+	_tower.player.global_position = previous_point
+	_tower._current_room_id = previous_room
+	_tower._apply_indoor_camera_pose()
+	_tower._refresh_flow_view_mask(true)
 	print("PLAYABLE camera_clamp cases=%d outside=%d height_drift=%.3f" % [
 		clamp_cases, outside_cases, height_drift])
 	if clamp_cases == 0:
@@ -478,9 +498,10 @@ func _verify_geometry(rooms: Dictionary) -> void:
 				var lanes := curtain_room_node.get_wall_door_lanes(side)
 				lane_total += lanes.size()
 				# 幕墙每片的沿墙跨度 = 足迹边长 + 两侧各 (半墙厚 + gap)。
-				var span := (
-					(curtain_rect.size.x + 0.32) if along_x
-					else (curtain_rect.size.y + 0.32))
+				# 旧 0.32 来自 0.28 m 旧墙；现在墙芯 0.30 m、两端各另放 2 cm。
+				if not is_equal_approx(_tower.room_view_curtain_wall_thickness_m, 0.30):
+					_failures.append("公馆幕墙厚度契约错误")
+				var span := (curtain_rect.size.x if along_x else curtain_rect.size.y) + 0.30 + 2.0 * 0.02
 				expect_area += span * (curtain_top - curtain_bottom)
 				var panel := curtain.get_node_or_null(
 					"FlowViewWalls%s" % side.capitalize()) as MeshInstance3D

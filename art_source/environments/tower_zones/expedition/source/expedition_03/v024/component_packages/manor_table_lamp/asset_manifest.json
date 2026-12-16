@@ -1,0 +1,35 @@
+{
+  "no": "21",
+  "slug": "manor_table_lamp",
+  "id": "ENV-EXP03-MANOR-TABLE-LAMP",
+  "zh": "褶面台灯",
+  "family": "light",
+  "target": "0.4×0.7",
+  "main_windows": [
+    "ivory",
+    "gold"
+  ],
+  "max_source_tris": 1150,
+  "zone": "桌面",
+  "xy": [
+    206,
+    251
+  ],
+  "existing_ledger_row": [
+    "1007",
+    "v017",
+    "manor_table_lamp"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "no blocker / visual",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "04cb706c1d8dd0e7f8d405257d2b2aed5ea5ba0145dd2c263a74b20bc18ef93b",
+  "relative_source": "component_packages/manor_table_lamp/manor_table_lamp_source_v024.blend",
+  "mesh_signatures": [
+    "e25bc98f0e48500a38b9e2cbb0f477153b16cc8aad2879c1313448ca102b2a0a"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

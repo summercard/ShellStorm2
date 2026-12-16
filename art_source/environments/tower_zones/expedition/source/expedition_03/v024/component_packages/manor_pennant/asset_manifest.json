@@ -1,0 +1,31 @@
+{
+  "no": "26",
+  "slug": "manor_pennant",
+  "id": "ENV-EXP03-MANOR-PENNANT",
+  "zh": "百合燕尾旗",
+  "family": "art",
+  "target": "0.82×1.7",
+  "main_windows": [
+    "lily",
+    "gold"
+  ],
+  "max_source_tris": 750,
+  "zone": "北主景",
+  "xy": [
+    1011,
+    123
+  ],
+  "existing_ledger_row": null,
+  "status": "new / proposal only",
+  "collision": "no blocker / visual",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "7f63a4d036c790dae1fe3222f0206ab4fcae405bcb24880438547796256e1d12",
+  "relative_source": "component_packages/manor_pennant/manor_pennant_source_v024.blend",
+  "mesh_signatures": [
+    "1f1886e3d48732ef5d47b38b49a79acb306f5062beb6d8ca98daa3d864e8d18b"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

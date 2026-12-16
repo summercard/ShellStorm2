@@ -1,0 +1,38 @@
+{
+  "no": "05",
+  "slug": "manor_wall_door",
+  "id": "ENV-EXP03-MANOR-WALL-DOOR",
+  "zh": "普通门墙",
+  "family": "portal",
+  "target": "5×12.9/净宽2.2",
+  "main_windows": [
+    "upper",
+    "mid",
+    "lower",
+    "rib"
+  ],
+  "max_source_tris": 1800,
+  "zone": "周界",
+  "xy": [
+    670,
+    896
+  ],
+  "existing_ledger_row": [
+    "980",
+    "v017",
+    "manor_wall_door"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "segmented piers & lintel",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "c4036971fd76ca33834527d092d0e4f8c014a02920b54020715bcc13b053e546",
+  "relative_source": "component_packages/manor_wall_door/manor_wall_door_source_v024.blend",
+  "mesh_signatures": [
+    "d4957107c842722daaf3189f496cd7c7ef21f98d280fbd7fc92d546faf26e8f6",
+    "de64e1d08d4489616d5c923adc55460bd680c40ccfaa5005aaf4d4883d287591"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

@@ -1,0 +1,40 @@
+{
+  "schema": "shellstorm2.scene_review.r1",
+  "level": "expedition_03",
+  "run": "manor_s2_v024",
+  "rooms": [],
+  "maps": {
+    "albedo": {
+      "model": "gemini-nano-banana-3",
+      "receipt": "dca9f3b0-a7eb-4bf3-8100-6876e4d228d9",
+      "raw": "evidence/S2/nano-original/source.jpg",
+      "raw_sha256": "dd6a8be3f3b3a5cc64bbbe5b8b0779ff4c7a46109d962fa3b937a13c6dd2549b",
+      "source_sha256": "3f0b08fa70d0d7134a066f6865653c72d419c0623056d11ad763e448e6114c4a",
+      "runtime_sha256": "",
+      "layout_sha256": "27989e89034fd59f65e05347909b73b82c3a8a480bc93a4b027eb3d18e75137f"
+    },
+    "normal_gl": {
+      "model": "",
+      "receipt": "",
+      "raw": "",
+      "raw_sha256": "",
+      "source_sha256": "",
+      "runtime_sha256": "",
+      "layout_sha256": ""
+    },
+    "metallic": {
+      "model": "",
+      "receipt": "",
+      "raw": "",
+      "raw_sha256": "",
+      "source_sha256": "",
+      "runtime_sha256": "",
+      "layout_sha256": ""
+    }
+  },
+  "runtime_bindings": [],
+  "bindings_evidence": "",
+  "samples": [],
+  "samples_evidence": "",
+  "accents": []
+}

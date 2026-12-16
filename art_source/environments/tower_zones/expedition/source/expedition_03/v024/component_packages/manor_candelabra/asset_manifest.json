@@ -1,0 +1,35 @@
+{
+  "no": "27",
+  "slug": "manor_candelabra",
+  "id": "ENV-EXP03-MANOR-CANDELABRA",
+  "zh": "三枝烛台",
+  "family": "light",
+  "target": "0.5×0.68",
+  "main_windows": [
+    "gold",
+    "flame"
+  ],
+  "max_source_tris": 1900,
+  "zone": "炉台",
+  "xy": [
+    675,
+    154
+  ],
+  "existing_ledger_row": [
+    "1016",
+    "v017",
+    "manor_candelabra"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "no blocker / visual",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "b1853bc40f13eac06273d63ced54fef7e296e59852b9bf1767bedfc62cd171db",
+  "relative_source": "component_packages/manor_candelabra/manor_candelabra_source_v024.blend",
+  "mesh_signatures": [
+    "41361c36d3f25eef03f678146fff2e4503c9665fa20ef81d1304b1c1bdb32856"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

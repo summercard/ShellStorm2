@@ -1,0 +1,35 @@
+{
+  "no": "15",
+  "slug": "manor_coffee_table",
+  "id": "ENV-EXP03-MANOR-COFFEE-TABLE",
+  "zh": "黑石圆几",
+  "family": "table",
+  "target": "直径2.03",
+  "main_windows": [
+    "slate",
+    "wood"
+  ],
+  "max_source_tris": 2200,
+  "zone": "备选",
+  "xy": [
+    0,
+    0
+  ],
+  "existing_ledger_row": [
+    "994",
+    "v017",
+    "manor_coffee_table"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "future prefab outline / preserve authored interaction",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "e7c9d1ff9aa81af4ee9f2ea9545e1387cf8dcd1b908c592b874054945dad6e3c",
+  "relative_source": "component_packages/manor_coffee_table/manor_coffee_table_source_v024.blend",
+  "mesh_signatures": [
+    "1d3dd64266d1479d086e6e501513c562a2ca7dced2d9bec1d0181d0c93da5a00"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

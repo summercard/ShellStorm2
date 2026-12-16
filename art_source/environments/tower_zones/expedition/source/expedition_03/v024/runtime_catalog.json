@@ -1,0 +1,4455 @@
+{
+  "level": "expedition_03",
+  "components": [
+    {
+      "no": "01",
+      "slug": "manor_floor_wood",
+      "id": "ENV-EXP03-MANOR-FLOOR-WOOD",
+      "zh": "人字拼木地板",
+      "family": "floor",
+      "target": "5×5×0.10",
+      "main_windows": [
+        "oak"
+      ],
+      "max_source_tris": 50,
+      "zone": "全屋",
+      "xy": [
+        461,
+        757
+      ],
+      "existing_ledger_row": [
+        "982",
+        "v017",
+        "manor_floor_wood"
+      ],
+      "status": "S3 runtime",
+      "collision": "supported plane only",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "3e2a7521a2661fb5ec3c5f5ccdbb34f6c227fcb8ab6593703cc64352815b41b8",
+      "relative_source": "component_packages/manor_floor_wood/manor_floor_wood_source_v024.blend",
+      "mesh_signatures": [
+        "14e29465e9dba546ba8e45103afed32a8e0be053f68ddde8914993b6058348c8"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 12,
+        "bounds": [
+          [
+            -2.5,
+            -2.5,
+            0.0
+          ],
+          [
+            2.5,
+            2.5,
+            0.1
+          ]
+        ],
+        "surfaces": 1
+      },
+      "after": {
+        "tris": 10,
+        "bounds": [
+          [
+            -2.5,
+            -2.5,
+            0.0
+          ],
+          [
+            2.5,
+            2.5,
+            0.1
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 1,
+      "optimized_sha256": "c2afac4c67eb9aefa174011f30c43ebb5757a9eb699e43ea64adef3aaa8fc7cb",
+      "glb_sha256": "6e977cac9aff863520b69317ebba82c8c40a60c37d5c9020be3c28778b0d0842",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "godot_wrapper",
+      "collision_policy": "structural_box",
+      "shapes": [
+        [
+          [
+            0,
+            0.05,
+            0
+          ],
+          [
+            5,
+            0.1,
+            5
+          ]
+        ]
+      ],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_floor_wood/env_manor_floor_wood_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_floor_wood/env_manor_floor_wood_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_floor_wood/env_manor_floor_wood_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_floor_wood/env_manor_floor_wood_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_floor_wood/manor_floor_wood_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_floor_wood_optimized_v024.blend",
+      "prefab_sha256": "dee7adacca72f0f61100073af8a10cb0c185605e42b5c09a97d98f181ee01575"
+    },
+    {
+      "no": "02",
+      "slug": "manor_floor_stone",
+      "id": "ENV-EXP03-MANOR-FLOOR-STONE",
+      "zh": "青灰石地板",
+      "family": "floor",
+      "target": "5×5×0.10",
+      "main_windows": [
+        "slate"
+      ],
+      "max_source_tris": 240,
+      "zone": "备选",
+      "xy": [
+        0,
+        0
+      ],
+      "existing_ledger_row": [
+        "983",
+        "v017",
+        "manor_floor_stone"
+      ],
+      "status": "S3 runtime",
+      "collision": "supported plane only",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "1d3dea7e927286621854781c999427c2a0f15846a3d6f950e953f31f9c2c20d0",
+      "relative_source": "component_packages/manor_floor_stone/manor_floor_stone_source_v024.blend",
+      "mesh_signatures": [
+        "c4149711ad09cbc0e232ee8356dd44dbc879578d45e6d60ced59a46bb51e9dff"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 12,
+        "bounds": [
+          [
+            -2.5,
+            -2.5,
+            0.0
+          ],
+          [
+            2.5,
+            2.5,
+            0.1
+          ]
+        ],
+        "surfaces": 2
+      },
+      "after": {
+        "tris": 10,
+        "bounds": [
+          [
+            -2.5,
+            -2.5,
+            0.0
+          ],
+          [
+            2.5,
+            2.5,
+            0.1
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 1,
+      "optimized_sha256": "40cf68ea92bfca46cb705793ee57e35977efa187522ec2c03f722d02c4e18c9a",
+      "glb_sha256": "ccdd32ec8c17e44d04aee4acf18d2f5353d6eb1dc51c64b59ff1b2bd25147ddd",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "godot_wrapper",
+      "collision_policy": "structural_box",
+      "shapes": [
+        [
+          [
+            0,
+            0.05,
+            0
+          ],
+          [
+            5,
+            0.1,
+            5
+          ]
+        ]
+      ],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_floor_stone/env_manor_floor_stone_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_floor_stone/env_manor_floor_stone_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_floor_stone/env_manor_floor_stone_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_floor_stone/env_manor_floor_stone_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_floor_stone/manor_floor_stone_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_floor_stone_optimized_v024.blend",
+      "prefab_sha256": "3960fbd09c2cee730826da292474a8ed916dbb371acc78974861901a47430987"
+    },
+    {
+      "no": "03",
+      "slug": "manor_floor_bath",
+      "id": "ENV-EXP03-MANOR-FLOOR-BATH",
+      "zh": "黑白釉面地板",
+      "family": "floor",
+      "target": "5×5×0.10",
+      "main_windows": [
+        "check"
+      ],
+      "max_source_tris": 50,
+      "zone": "盥洗",
+      "xy": [
+        1204,
+        201
+      ],
+      "existing_ledger_row": [
+        "984",
+        "v017",
+        "manor_floor_bath"
+      ],
+      "status": "S3 runtime",
+      "collision": "supported plane only",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "40da148a61a57de85290ce3ea0d48d367e101146aad2ad3c40eff9ca2ebe1bbc",
+      "relative_source": "component_packages/manor_floor_bath/manor_floor_bath_source_v024.blend",
+      "mesh_signatures": [
+        "6b3ad7e36704d8daecccde57903cbe5a7373d18e296778a271d04f4c2fafb738"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 12,
+        "bounds": [
+          [
+            -2.5,
+            -2.5,
+            0.0
+          ],
+          [
+            2.5,
+            2.5,
+            0.1
+          ]
+        ],
+        "surfaces": 2
+      },
+      "after": {
+        "tris": 10,
+        "bounds": [
+          [
+            -2.5,
+            -2.5,
+            0.0
+          ],
+          [
+            2.5,
+            2.5,
+            0.1
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 1,
+      "optimized_sha256": "ed889c3e505fe245f70edd333ca541bc208dd2040b35a470479aa5210fa8a7ad",
+      "glb_sha256": "1868919d00670f6439983543059e0b8418e0b967c065e6f69d36d5d7bc261715",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "godot_wrapper",
+      "collision_policy": "structural_box",
+      "shapes": [
+        [
+          [
+            0,
+            0.05,
+            0
+          ],
+          [
+            5,
+            0.1,
+            5
+          ]
+        ]
+      ],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_floor_bath/env_manor_floor_bath_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_floor_bath/env_manor_floor_bath_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_floor_bath/env_manor_floor_bath_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_floor_bath/env_manor_floor_bath_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_floor_bath/manor_floor_bath_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_floor_bath_optimized_v024.blend",
+      "prefab_sha256": "318efc3a2e4c168aad4d09570294dcc7269166eeb8f1b1ff816918dfb216ff31"
+    },
+    {
+      "no": "04",
+      "slug": "manor_wall_standard",
+      "id": "ENV-EXP03-MANOR-WALL-STANDARD",
+      "zh": "双面实墙",
+      "family": "straight",
+      "target": "5×0.30×12.9",
+      "main_windows": [
+        "upper",
+        "mid",
+        "lower",
+        "rib"
+      ],
+      "max_source_tris": 1650,
+      "zone": "周界",
+      "xy": [
+        201,
+        104
+      ],
+      "existing_ledger_row": [
+        "979",
+        "v017",
+        "manor_wall_standard"
+      ],
+      "status": "S3 runtime",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "a44717215e25979573c3630fd3e63682e007c9e334782165a2bd519d7a4a05d9",
+      "relative_source": "component_packages/manor_wall_standard/manor_wall_standard_source_v024.blend",
+      "mesh_signatures": [
+        "292d1d9b481293b508d2dd139063aba33bdeb11b601af8a7de145519f76c8134",
+        "d4957107c842722daaf3189f496cd7c7ef21f98d280fbd7fc92d546faf26e8f6"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 1044,
+        "bounds": [
+          [
+            -2.5,
+            -0.28,
+            0.0
+          ],
+          [
+            2.5,
+            0.28,
+            12.9
+          ]
+        ],
+        "surfaces": 6
+      },
+      "after": {
+        "tris": 832,
+        "bounds": [
+          [
+            -2.5,
+            -0.28,
+            0.0
+          ],
+          [
+            2.5,
+            0.28,
+            12.9
+          ]
+        ],
+        "surfaces": 2
+      },
+      "faces_removed": 106,
+      "optimized_sha256": "6cf2f57cff74a8813cf711476a44d451d75f81703089c35ccf54359cf86c74cb",
+      "glb_sha256": "51c9d69dda627903ce306500ed26977d2db70f0a5c41b484ae80be61388bce08",
+      "surface_roles": {
+        "Part_High": [
+          "Base"
+        ],
+        "Part_Low": [
+          "Base"
+        ]
+      },
+      "collision_owner": "godot_wrapper",
+      "collision_policy": "structural_box",
+      "shapes": [
+        [
+          [
+            0,
+            6.45,
+            0
+          ],
+          [
+            5,
+            12.9,
+            0.3
+          ]
+        ]
+      ],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_wall_standard/env_manor_wall_standard_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wall_standard/env_manor_wall_standard_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_wall_standard/env_manor_wall_standard_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wall_standard/env_manor_wall_standard_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_wall_standard/manor_wall_standard_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_wall_standard_optimized_v024.blend",
+      "prefab_sha256": "cad9b23e195b8d46769ae2e3334c86304941d72bf051e814c2e51d782235cbde"
+    },
+    {
+      "no": "05",
+      "slug": "manor_wall_door",
+      "id": "ENV-EXP03-MANOR-WALL-DOOR",
+      "zh": "普通门墙",
+      "family": "portal",
+      "target": "5×12.9/净宽2.2",
+      "main_windows": [
+        "upper",
+        "mid",
+        "lower",
+        "rib"
+      ],
+      "max_source_tris": 1800,
+      "zone": "周界",
+      "xy": [
+        670,
+        896
+      ],
+      "existing_ledger_row": [
+        "980",
+        "v017",
+        "manor_wall_door"
+      ],
+      "status": "S3 runtime",
+      "collision": "segmented piers & lintel",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "c4036971fd76ca33834527d092d0e4f8c014a02920b54020715bcc13b053e546",
+      "relative_source": "component_packages/manor_wall_door/manor_wall_door_source_v024.blend",
+      "mesh_signatures": [
+        "d4957107c842722daaf3189f496cd7c7ef21f98d280fbd7fc92d546faf26e8f6",
+        "de64e1d08d4489616d5c923adc55460bd680c40ccfaa5005aaf4d4883d287591"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 732,
+        "bounds": [
+          [
+            -2.5,
+            -0.28,
+            0.0
+          ],
+          [
+            2.5,
+            0.28,
+            12.9
+          ]
+        ],
+        "surfaces": 6
+      },
+      "after": {
+        "tris": 556,
+        "bounds": [
+          [
+            -2.5,
+            -0.28,
+            0.0
+          ],
+          [
+            2.5,
+            0.28,
+            12.9
+          ]
+        ],
+        "surfaces": 2
+      },
+      "faces_removed": 88,
+      "optimized_sha256": "004f8e5b111b6c3c289867901ee1040a5882b794aeb0afe2c8a6dfd79b4d7a8c",
+      "glb_sha256": "6d58bcc63d40eebb1b574030b7b7d976b7905f96a670152cc1beabe238c8a829",
+      "surface_roles": {
+        "Part_High": [
+          "Base"
+        ],
+        "Part_Low": [
+          "Base"
+        ]
+      },
+      "collision_owner": "godot_wrapper",
+      "collision_policy": "segmented_door_piers",
+      "shapes": [
+        [
+          [
+            -1.8,
+            6.45,
+            0
+          ],
+          [
+            1.4,
+            12.9,
+            0.3
+          ]
+        ],
+        [
+          [
+            1.8,
+            6.45,
+            0
+          ],
+          [
+            1.4,
+            12.9,
+            0.3
+          ]
+        ],
+        [
+          [
+            0,
+            7.85,
+            0
+          ],
+          [
+            2.2,
+            10.100000000000001,
+            0.3
+          ]
+        ]
+      ],
+      "anchors": {
+        "Opening": [
+          0,
+          0,
+          0
+        ]
+      },
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_wall_door/env_manor_wall_door_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wall_door/env_manor_wall_door_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_wall_door/env_manor_wall_door_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wall_door/env_manor_wall_door_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_wall_door/manor_wall_door_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_wall_door_optimized_v024.blend",
+      "prefab_sha256": "1888cb9682cab6b2947ecc9bc457941eb0b34f73650ec7b5b20ea94d1195fe52"
+    },
+    {
+      "no": "06",
+      "slug": "manor_wall_window",
+      "id": "ENV-EXP03-MANOR-WALL-WINDOW",
+      "zh": "铅格窗墙",
+      "family": "straight",
+      "target": "5×12.9",
+      "main_windows": [
+        "upper",
+        "mid",
+        "lower",
+        "blue"
+      ],
+      "max_source_tris": 3000,
+      "zone": "备选",
+      "xy": [
+        374,
+        113
+      ],
+      "existing_ledger_row": [
+        "981",
+        "v017",
+        "manor_wall_window"
+      ],
+      "status": "S3 runtime",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "af2979c23aa3a9380ce25a65194edfd3f3b68ffe5ca30d4c07b615e755793071",
+      "relative_source": "component_packages/manor_wall_window/manor_wall_window_source_v024.blend",
+      "mesh_signatures": [
+        "8b31294def93336d68a8ed6c99c6ce21bb9da0e9d44de0cd255d436d036c54e2",
+        "d4957107c842722daaf3189f496cd7c7ef21f98d280fbd7fc92d546faf26e8f6"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 1284,
+        "bounds": [
+          [
+            -2.5,
+            -0.2935,
+            0.0
+          ],
+          [
+            2.5,
+            0.2935,
+            12.9
+          ]
+        ],
+        "surfaces": 7
+      },
+      "after": {
+        "tris": 1000,
+        "bounds": [
+          [
+            -2.5,
+            -0.2935,
+            0.0
+          ],
+          [
+            2.5,
+            0.2935,
+            12.9
+          ]
+        ],
+        "surfaces": 3
+      },
+      "faces_removed": 142,
+      "optimized_sha256": "26a4fab4d7a0abbb05f09aefed1553b31921a5e0e321088e6fd7149d9321e04c",
+      "glb_sha256": "289abb088d7fee43f2fc51cbd36b98dee8189deffe1f7b9f8dbd486f91aeb08d",
+      "surface_roles": {
+        "Part_High": [
+          "Base"
+        ],
+        "Part_Low": [
+          "Base",
+          "Cold"
+        ]
+      },
+      "collision_owner": "godot_wrapper",
+      "collision_policy": "structural_box",
+      "shapes": [
+        [
+          [
+            0,
+            6.45,
+            0
+          ],
+          [
+            5,
+            12.9,
+            0.3
+          ]
+        ]
+      ],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_wall_window/env_manor_wall_window_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wall_window/env_manor_wall_window_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_wall_window/env_manor_wall_window_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wall_window/env_manor_wall_window_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_wall_window/manor_wall_window_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_wall_window_optimized_v024.blend",
+      "prefab_sha256": "6ed47f6cc280bfb803ab3f1713f1fbd68cce06c603f9af8a696388b607818f10"
+    },
+    {
+      "no": "07",
+      "slug": "manor_wall_corner_l",
+      "id": "ENV-EXP03-MANOR-WALL-CORNER-L",
+      "zh": "双臂转角",
+      "family": "return",
+      "target": "5+5×12.9",
+      "main_windows": [
+        "upper",
+        "mid",
+        "lower"
+      ],
+      "max_source_tris": 3600,
+      "zone": "四角",
+      "xy": [
+        100,
+        40
+      ],
+      "existing_ledger_row": null,
+      "status": "S3 runtime",
+      "collision": "two separate arms",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "c147459b2f9214393d8e756faf81a37642f98d716b50bdedd5366ea95fa5bf3e",
+      "relative_source": "component_packages/manor_wall_corner_l/manor_wall_corner_l_source_v024.blend",
+      "mesh_signatures": [
+        "1b5d3902327a423d9c224795f10b6bf7a49c60edabc4e4879cb249a7022fa325",
+        "4aefd0a4672e306436d36f4bb501bb9d1abf140e3e26f2bcb55cad003436ab1c"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 2112,
+        "bounds": [
+          [
+            -0.28,
+            -0.28,
+            0.0
+          ],
+          [
+            5.0,
+            5.0,
+            12.900001
+          ]
+        ],
+        "surfaces": 6
+      },
+      "after": {
+        "tris": 1744,
+        "bounds": [
+          [
+            -0.28,
+            -0.28,
+            0.0
+          ],
+          [
+            5.0,
+            5.0,
+            12.900001
+          ]
+        ],
+        "surfaces": 2
+      },
+      "faces_removed": 184,
+      "optimized_sha256": "2cfdb2dd7555101c95334de7748e7cf04b51ce88771f0ee670122458937cdc47",
+      "glb_sha256": "e12ed97c2f839255a898f73208f73b099afe5677c1b51a764024e1719f5b54c9",
+      "surface_roles": {
+        "Part_High": [
+          "Base"
+        ],
+        "Part_Low": [
+          "Base"
+        ]
+      },
+      "collision_owner": "godot_wrapper",
+      "collision_policy": "segmented_corner",
+      "shapes": [
+        [
+          [
+            2.425,
+            6.45,
+            0
+          ],
+          [
+            5.15,
+            12.9,
+            0.3
+          ]
+        ],
+        [
+          [
+            0,
+            6.45,
+            -2.575
+          ],
+          [
+            0.3,
+            12.9,
+            4.85
+          ]
+        ]
+      ],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_wall_corner_l/env_manor_wall_corner_l_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wall_corner_l/env_manor_wall_corner_l_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_wall_corner_l/env_manor_wall_corner_l_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wall_corner_l/env_manor_wall_corner_l_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_wall_corner_l/manor_wall_corner_l_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_wall_corner_l_optimized_v024.blend",
+      "prefab_sha256": "a0e47d6f8a2bed9a647d4b318846cf3821cd3aac98ce9c3e8f28af1fae0d098f"
+    },
+    {
+      "no": "08",
+      "slug": "manor_wall_door_boss",
+      "id": "ENV-EXP03-MANOR-WALL-DOOR-BOSS",
+      "zh": "冠饰门墙",
+      "family": "portal",
+      "target": "5×12.9/净宽3",
+      "main_windows": [
+        "upper",
+        "mid",
+        "lower",
+        "gold"
+      ],
+      "max_source_tris": 3200,
+      "zone": "备选",
+      "xy": [
+        0,
+        0
+      ],
+      "existing_ledger_row": [
+        "1020",
+        "v020",
+        "manor_wall_door_boss"
+      ],
+      "status": "S3 runtime",
+      "collision": "segmented piers & lintel",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "2d873e24cb61faecbd0509c6897f973da6eafdd18fb4aa819a82c01486b311b0",
+      "relative_source": "component_packages/manor_wall_door_boss/manor_wall_door_boss_source_v024.blend",
+      "mesh_signatures": [
+        "456276224c755ab7daac3883b9f4e55cddb2cc9208a8a1aa3a456de4d644bb28",
+        "d4957107c842722daaf3189f496cd7c7ef21f98d280fbd7fc92d546faf26e8f6"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 1380,
+        "bounds": [
+          [
+            -2.5,
+            -0.413,
+            0.0
+          ],
+          [
+            2.5,
+            0.413,
+            12.9
+          ]
+        ],
+        "surfaces": 7
+      },
+      "after": {
+        "tris": 1204,
+        "bounds": [
+          [
+            -2.5,
+            -0.413,
+            0.0
+          ],
+          [
+            2.5,
+            0.413,
+            12.9
+          ]
+        ],
+        "surfaces": 3
+      },
+      "faces_removed": 88,
+      "optimized_sha256": "7b262318307ca5e576464d339e33d8dd256ddb566c13212ab7ad64cad03fd276",
+      "glb_sha256": "9e3f688aea42e193d2b551be59c5be38dd363cd6cc0468f59a30b7e5912e4503",
+      "surface_roles": {
+        "Part_High": [
+          "Base"
+        ],
+        "Part_Low": [
+          "Base",
+          "Ember"
+        ]
+      },
+      "collision_owner": "godot_wrapper",
+      "collision_policy": "segmented_door_piers",
+      "shapes": [
+        [
+          [
+            -2.0,
+            6.45,
+            0
+          ],
+          [
+            1.0,
+            12.9,
+            0.3
+          ]
+        ],
+        [
+          [
+            2.0,
+            6.45,
+            0
+          ],
+          [
+            1.0,
+            12.9,
+            0.3
+          ]
+        ],
+        [
+          [
+            0,
+            7.7,
+            0
+          ],
+          [
+            3,
+            10.4,
+            0.3
+          ]
+        ]
+      ],
+      "anchors": {
+        "Opening": [
+          0,
+          0,
+          0
+        ]
+      },
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_wall_door_boss/env_manor_wall_door_boss_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wall_door_boss/env_manor_wall_door_boss_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_wall_door_boss/env_manor_wall_door_boss_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wall_door_boss/env_manor_wall_door_boss_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_wall_door_boss/manor_wall_door_boss_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_wall_door_boss_optimized_v024.blend",
+      "prefab_sha256": "a00712448ca4bb8ff58da62f37c4261a028a2f3efc64ac9060360d8e1cc38981"
+    },
+    {
+      "no": "09",
+      "slug": "manor_door_double",
+      "id": "ENV-EXP03-MANOR-DOOR-DOUBLE",
+      "zh": "黄铜双滑木门",
+      "family": "leaf",
+      "target": "2.2×2.8",
+      "main_windows": [
+        "door",
+        "gold"
+      ],
+      "max_source_tris": 2300,
+      "zone": "南东入口",
+      "xy": [
+        887,
+        925
+      ],
+      "existing_ledger_row": [
+        "985",
+        "v019",
+        "manor_door_double"
+      ],
+      "status": "S3 runtime",
+      "collision": "door state / RoomDoor3D",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "9cb5dc453e0596fc41c34808168ec6aec9255f06250a6f622f632b3bed515e13",
+      "relative_source": "component_packages/manor_door_double/manor_door_double_source_v024.blend",
+      "mesh_signatures": [
+        "daa31bd229b04a593300335fa4157dddfe09ed9f29aec72bd01710df41cab911",
+        "e77ec4e8e07ef669b44d73816269e627bb7a6a51090ddb3d45e360b9021aa485"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 600,
+        "bounds": [
+          [
+            -1.1,
+            -0.069,
+            0.0
+          ],
+          [
+            1.1,
+            0.061,
+            2.8
+          ]
+        ],
+        "surfaces": 4
+      },
+      "after": {
+        "tris": 440,
+        "bounds": [
+          [
+            -1.1,
+            -0.069,
+            0.0
+          ],
+          [
+            1.1,
+            0.061,
+            2.8
+          ]
+        ],
+        "surfaces": 2
+      },
+      "faces_removed": 80,
+      "optimized_sha256": "a474a07590443fac57915cb4cc93b312fcb3910a9aded9624a3a2982dab532ef",
+      "glb_sha256": "90a8e29ccdc8ee43f7f9efee526c38ecd195d46036212fc3ae4c96778dfcec03",
+      "surface_roles": {
+        "Part_Left": [
+          "Base"
+        ],
+        "Part_Right": [
+          "Base"
+        ]
+      },
+      "collision_owner": "RoomDoor3D",
+      "collision_policy": "visual_only",
+      "shapes": [],
+      "anchors": {
+        "MeetingStile": [
+          0,
+          0,
+          0
+        ]
+      },
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_door_double/env_manor_door_double_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_door_double/env_manor_door_double_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_door_double/env_manor_door_double_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_door_double/env_manor_door_double_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_door_double/manor_door_double_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_door_double_optimized_v024.blend",
+      "prefab_sha256": "92c64f2b185461f353d61d30a5fd24d26bc0ae38de66cc8d8c85d629872ca0b0"
+    },
+    {
+      "no": "10",
+      "slug": "boss_door_ritual",
+      "id": "ENV-EXP03-BOSS-DOOR-RITUAL",
+      "zh": "仪式双滑门",
+      "family": "leaf",
+      "target": "3.0×2.5",
+      "main_windows": [
+        "door",
+        "iron",
+        "gold"
+      ],
+      "max_source_tris": 3100,
+      "zone": "备选",
+      "xy": [
+        0,
+        0
+      ],
+      "existing_ledger_row": [
+        "1019",
+        "v020",
+        "boss_door_ritual"
+      ],
+      "status": "S3 runtime",
+      "collision": "door state / RoomDoor3D",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "ad233e6db5ecfa199ef34eb8400959fc85f82092583258eb978ae1a552a004f0",
+      "relative_source": "component_packages/boss_door_ritual/boss_door_ritual_source_v024.blend",
+      "mesh_signatures": [
+        "419428c4905c7037a3b8598a97d6823c03b614b6475be41b850d7294959308e6",
+        "717ae911062102b1e7a0e68c247274785fb4d13751e7f1d808fd8d9dd06cb648"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 1096,
+        "bounds": [
+          [
+            -1.5,
+            -0.069,
+            0.0
+          ],
+          [
+            1.5,
+            0.061,
+            2.5
+          ]
+        ],
+        "surfaces": 4
+      },
+      "after": {
+        "tris": 936,
+        "bounds": [
+          [
+            -1.5,
+            -0.069,
+            0.0
+          ],
+          [
+            1.5,
+            0.061,
+            2.5
+          ]
+        ],
+        "surfaces": 2
+      },
+      "faces_removed": 80,
+      "optimized_sha256": "b36293504b00b0cc1452f7fcb83ff9545361a8fddb0ec825fa0382a74c1920de",
+      "glb_sha256": "d0ecca1030c49608cf5d35564badc139ec6d4c3162fa8b56751408c00e823968",
+      "surface_roles": {
+        "Part_Left": [
+          "Base"
+        ],
+        "Part_Right": [
+          "Base"
+        ]
+      },
+      "collision_owner": "RoomDoor3D",
+      "collision_policy": "visual_only",
+      "shapes": [],
+      "anchors": {
+        "MeetingStile": [
+          0,
+          0,
+          0
+        ]
+      },
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/boss_door_ritual/env_boss_door_ritual_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/boss_door_ritual/env_boss_door_ritual_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/boss_door_ritual/env_boss_door_ritual_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/boss_door_ritual/env_boss_door_ritual_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/boss_door_ritual/boss_door_ritual_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/boss_door_ritual_optimized_v024.blend",
+      "prefab_sha256": "76e34112fcfe7ffad9fb3709e9dee33bd1a340dc99b997622352c28689fb96ea"
+    },
+    {
+      "no": "11",
+      "slug": "manor_fireplace",
+      "id": "ENV-EXP03-MANOR-FIREPLACE",
+      "zh": "双柱炉台",
+      "family": "hearth",
+      "target": "3.3×1.05×1.88",
+      "main_windows": [
+        "stone",
+        "iron",
+        "flame"
+      ],
+      "max_source_tris": 4200,
+      "zone": "北主景",
+      "xy": [
+        755,
+        223
+      ],
+      "existing_ledger_row": null,
+      "status": "S3 runtime",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "b3368d9c85195ec37ecbd04963eafee52fdd18d60282245fd6fbfc40f5b2af11",
+      "relative_source": "component_packages/manor_fireplace/manor_fireplace_source_v024.blend",
+      "mesh_signatures": [
+        "d8d73f5fafb1e1d04c25ab4c2fff41584a8695f18d89f9388bb69fc40758c48b"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 1872,
+        "bounds": [
+          [
+            -1.65,
+            -0.62,
+            0.0
+          ],
+          [
+            1.65,
+            0.431,
+            1.88
+          ]
+        ],
+        "surfaces": 4
+      },
+      "after": {
+        "tris": 1752,
+        "bounds": [
+          [
+            -1.65,
+            -0.62,
+            0.0
+          ],
+          [
+            1.65,
+            0.431,
+            1.88
+          ]
+        ],
+        "surfaces": 2
+      },
+      "faces_removed": 51,
+      "optimized_sha256": "6da5783a5742e926a76c0c650d8bc6dbd634662cbe7e9985bcf007635798ddc4",
+      "glb_sha256": "23b01d1827fcda16ba6794353c4659fd4b6f00826677a6ed8fc744d7d8c6be0f",
+      "surface_roles": {
+        "Part_A": [
+          "Base",
+          "Ember"
+        ]
+      },
+      "collision_owner": "godot_wrapper",
+      "collision_policy": "segmented_hearth",
+      "shapes": [
+        [
+          [
+            0,
+            0.145,
+            0.094
+          ],
+          [
+            3.3,
+            0.29,
+            1.05
+          ]
+        ],
+        [
+          [
+            0,
+            1.085,
+            0.024
+          ],
+          [
+            3.14,
+            1.59,
+            0.8
+          ]
+        ]
+      ],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_fireplace/env_manor_fireplace_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_fireplace/env_manor_fireplace_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_fireplace/env_manor_fireplace_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_fireplace/env_manor_fireplace_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_fireplace/manor_fireplace_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_fireplace_optimized_v024.blend",
+      "prefab_sha256": "a903b4e5b56645c24a93b10d92511cce74c3877b34a1912e10f14f82559ff14c"
+    },
+    {
+      "no": "12",
+      "slug": "manor_curtain_window",
+      "id": "ENV-EXP03-MANOR-CURTAIN-WINDOW",
+      "zh": "侧挽绒帘",
+      "family": "drape",
+      "target": "3.0×2.9",
+      "main_windows": [
+        "velvet",
+        "gold"
+      ],
+      "max_source_tris": 2500,
+      "zone": "西北窗",
+      "xy": [
+        442,
+        105
+      ],
+      "existing_ledger_row": null,
+      "status": "S3 runtime",
+      "collision": "no blocker / visual",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "524c9aa4fb704599029330f8d2dbbe42183177f91ad1f6934e2deccdd5fc8b5d",
+      "relative_source": "component_packages/manor_curtain_window/manor_curtain_window_source_v024.blend",
+      "mesh_signatures": [
+        "62d850c8a401c8907d055581df45150fb4e9183e708f9ce1ada1372e20a75174"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 2128,
+        "bounds": [
+          [
+            -1.612,
+            -0.252043,
+            -0.016676
+          ],
+          [
+            1.612,
+            0.392,
+            2.903
+          ]
+        ],
+        "surfaces": 2
+      },
+      "after": {
+        "tris": 2128,
+        "bounds": [
+          [
+            -1.612,
+            -0.252043,
+            -0.016676
+          ],
+          [
+            1.612,
+            0.392,
+            2.903
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 0,
+      "optimized_sha256": "013df440314c0f360c99f7a9bd96a0822e67fb30bdc166493d1bb64adb3c3bb6",
+      "glb_sha256": "d23436950709adc0932f281fb293857d4bc94bca4d3ffac98820dfbe394b7d82",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "layout",
+      "collision_policy": "visual_only",
+      "shapes": [],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_curtain_window/env_manor_curtain_window_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_curtain_window/env_manor_curtain_window_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_curtain_window/env_manor_curtain_window_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_curtain_window/env_manor_curtain_window_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_curtain_window/manor_curtain_window_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_curtain_window_optimized_v024.blend",
+      "prefab_sha256": "1d9f56fc4196fedbf8ec314fca2a64fcfa4169b02cc9a0d1784b325fe4b10208"
+    },
+    {
+      "no": "13",
+      "slug": "manor_sofa",
+      "id": "ENV-EXP03-MANOR-SOFA",
+      "zh": "卷臂长沙发",
+      "family": "seat",
+      "target": "3.13×1.0×1.1",
+      "main_windows": [
+        "tuft",
+        "velvet",
+        "ivory"
+      ],
+      "max_source_tris": 4700,
+      "zone": "会客",
+      "xy": [
+        637,
+        537
+      ],
+      "existing_ledger_row": [
+        "991",
+        "v017",
+        "manor_sofa"
+      ],
+      "status": "S3 runtime",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "300673a68b20e0463a06463b8ebf33d483c4571d5fa8b3ff7973ab58eecb5788",
+      "relative_source": "component_packages/manor_sofa/manor_sofa_source_v024.blend",
+      "mesh_signatures": [
+        "9c01cf174990f92cd17335f97ff8dd5ea32b9c527202ae478e5a3e94ab59482b"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 3004,
+        "bounds": [
+          [
+            -1.574,
+            -0.503392,
+            0.0
+          ],
+          [
+            1.574,
+            0.52159,
+            1.105
+          ]
+        ],
+        "surfaces": 3
+      },
+      "after": {
+        "tris": 3004,
+        "bounds": [
+          [
+            -1.574,
+            -0.503392,
+            0.0
+          ],
+          [
+            1.574,
+            0.52159,
+            1.105
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 0,
+      "optimized_sha256": "25602098150b80a939499c3e423868fbe90192f64a5e2cc0ec21502d4ffbc831",
+      "glb_sha256": "2afdecdba76fb70ef6e2da93099e05a43d57aefb538c20be5a4e343e5cb68ad4",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "layout",
+      "collision_policy": "visual_only",
+      "shapes": [],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_sofa/env_manor_sofa_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_sofa/env_manor_sofa_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_sofa/env_manor_sofa_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_sofa/env_manor_sofa_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_sofa/manor_sofa_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_sofa_optimized_v024.blend",
+      "prefab_sha256": "2afce34d4875ba8bf86d78059f821d5045048da9ef0d2d795cd6fffde50fb716"
+    },
+    {
+      "no": "14",
+      "slug": "manor_bed",
+      "id": "ENV-EXP03-MANOR-BED",
+      "zh": "四柱双人床",
+      "family": "bed",
+      "target": "1.8×2.0床垫",
+      "main_windows": [
+        "wood",
+        "ivory",
+        "tuft"
+      ],
+      "max_source_tris": 5100,
+      "zone": "卧室",
+      "xy": [
+        327,
+        397
+      ],
+      "existing_ledger_row": [
+        "998",
+        "v017",
+        "manor_bed"
+      ],
+      "status": "S3 runtime",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "a6ca2f30074d24d3cec54f52361193658fde1252442ffa5946dbdf01704d13a3",
+      "relative_source": "component_packages/manor_bed/manor_bed_source_v024.blend",
+      "mesh_signatures": [
+        "287b8156586465dd419efd9fb9bde9c880b90bc41f0b9c31fb2f547ccc7c8985"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 3052,
+        "bounds": [
+          [
+            -1.067,
+            -1.112665,
+            0.0
+          ],
+          [
+            1.067,
+            1.112665,
+            1.808
+          ]
+        ],
+        "surfaces": 3
+      },
+      "after": {
+        "tris": 3018,
+        "bounds": [
+          [
+            -1.067,
+            -1.112665,
+            0.0
+          ],
+          [
+            1.067,
+            1.112665,
+            1.808
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 9,
+      "optimized_sha256": "92d46f0dba20f2f5fc177bb23690b318a92c45a3c6212d0d0edada3a39cd4ad4",
+      "glb_sha256": "22b87716f282bf79a2bf52fa807e5ba35888fd0e95ff7a9ba4462552fe8d17c4",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "layout",
+      "collision_policy": "visual_only",
+      "shapes": [],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_bed/env_manor_bed_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_bed/env_manor_bed_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_bed/env_manor_bed_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_bed/env_manor_bed_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_bed/manor_bed_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_bed_optimized_v024.blend",
+      "prefab_sha256": "fd2e26a8b456ef1dbc8ed17868f6b3825595e0070b4a94c45ebd4a119efca52a"
+    },
+    {
+      "no": "15",
+      "slug": "manor_coffee_table",
+      "id": "ENV-EXP03-MANOR-COFFEE-TABLE",
+      "zh": "黑石圆几",
+      "family": "table",
+      "target": "直径2.03",
+      "main_windows": [
+        "slate",
+        "wood"
+      ],
+      "max_source_tris": 2200,
+      "zone": "备选",
+      "xy": [
+        0,
+        0
+      ],
+      "existing_ledger_row": [
+        "994",
+        "v017",
+        "manor_coffee_table"
+      ],
+      "status": "S3 runtime",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "e7c9d1ff9aa81af4ee9f2ea9545e1387cf8dcd1b908c592b874054945dad6e3c",
+      "relative_source": "component_packages/manor_coffee_table/manor_coffee_table_source_v024.blend",
+      "mesh_signatures": [
+        "1d3dd64266d1479d086e6e501513c562a2ca7dced2d9bec1d0181d0c93da5a00"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 472,
+        "bounds": [
+          [
+            -1.015,
+            -1.015,
+            0.0
+          ],
+          [
+            1.015,
+            1.015,
+            0.567
+          ]
+        ],
+        "surfaces": 2
+      },
+      "after": {
+        "tris": 472,
+        "bounds": [
+          [
+            -1.015,
+            -1.015,
+            0.0
+          ],
+          [
+            1.015,
+            1.015,
+            0.567
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 0,
+      "optimized_sha256": "64df8336f76158ce3115bcc3fd2e38163655f2eb5b72a02b51b761c01d464564",
+      "glb_sha256": "4d877a9b9e4aebf22516eebc4263706b866e7d22ca1765327b6dbcd3c57b6bba",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "ReactiveProp3D",
+      "collision_policy": "reactive_prop",
+      "shapes": [],
+      "anchors": {
+        "Tabletop": [
+          0,
+          0.567,
+          0
+        ]
+      },
+      "kind": "furniture",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_coffee_table/env_manor_coffee_table_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_coffee_table/env_manor_coffee_table_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_coffee_table/env_manor_coffee_table_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_coffee_table/env_manor_coffee_table_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_coffee_table/manor_coffee_table_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_coffee_table_optimized_v024.blend",
+      "prefab_sha256": "e9f9e0340905e2f8932d84e1b999189da6242dfc3af95c902cec1f1f93f4b0cb"
+    },
+    {
+      "no": "16",
+      "slug": "manor_bookcase",
+      "id": "ENV-EXP03-MANOR-BOOKCASE",
+      "zh": "分层书柜",
+      "family": "cabinet",
+      "target": "1.34×0.5×2.17",
+      "main_windows": [
+        "wood",
+        "paper"
+      ],
+      "max_source_tris": 2900,
+      "zone": "书房",
+      "xy": [
+        1322,
+        385
+      ],
+      "existing_ledger_row": [
+        "1002",
+        "v017",
+        "manor_bookcase"
+      ],
+      "status": "S3 runtime",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "160331c93f9f4fafbb52b5df7f8a3e36077de943c3faba808ceb487b610d00cd",
+      "relative_source": "component_packages/manor_bookcase/manor_bookcase_source_v024.blend",
+      "mesh_signatures": [
+        "6f3d6d511a5123e61782f0b743c461dfac04f42ac28f86d180c0a9d22297867f"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 1848,
+        "bounds": [
+          [
+            -0.67,
+            -0.24875,
+            0.0
+          ],
+          [
+            0.67,
+            0.24875,
+            2.175
+          ]
+        ],
+        "surfaces": 3
+      },
+      "after": {
+        "tris": 834,
+        "bounds": [
+          [
+            -0.67,
+            -0.24875,
+            0.0
+          ],
+          [
+            0.67,
+            0.24875,
+            2.175
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 507,
+      "optimized_sha256": "aef45cbab42ea8a33d469df0a3c9c8db0c0a4c9bd5f1dc9cf29f9db0595455ba",
+      "glb_sha256": "701541f0eca5c45aa5f95ce3d62778ef2c093e9d005dad2800b4d34d2a509e24",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "ReactiveProp3D",
+      "collision_policy": "reactive_prop",
+      "shapes": [],
+      "anchors": {},
+      "kind": "bookcase",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_bookcase/env_manor_bookcase_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_bookcase/env_manor_bookcase_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_bookcase/env_manor_bookcase_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_bookcase/env_manor_bookcase_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_bookcase/manor_bookcase_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_bookcase_optimized_v024.blend",
+      "prefab_sha256": "327ef3c74176e764b767f2e7e6a0e954da7a430a2b0498b1e42ab46450558558"
+    },
+    {
+      "no": "17",
+      "slug": "manor_wardrobe",
+      "id": "ENV-EXP03-MANOR-WARDROBE",
+      "zh": "嵌板衣柜",
+      "family": "cabinet",
+      "target": "1.84×0.69×2.53",
+      "main_windows": [
+        "wood",
+        "gold"
+      ],
+      "max_source_tris": 1700,
+      "zone": "西南",
+      "xy": [
+        156,
+        694
+      ],
+      "existing_ledger_row": [
+        "1001",
+        "v017",
+        "manor_wardrobe"
+      ],
+      "status": "S3 runtime",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "0425d532997306c7327fb2ff3c367cdf6b1ffaed42ec540ec9e3d199bcc0716b",
+      "relative_source": "component_packages/manor_wardrobe/manor_wardrobe_source_v024.blend",
+      "mesh_signatures": [
+        "20551f8d02ecbee5b1ba90ce37842debc171e057de1c533238a7e173c20fc82d"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 796,
+        "bounds": [
+          [
+            -0.92,
+            -0.361,
+            0.0
+          ],
+          [
+            0.92,
+            0.3455,
+            2.53
+          ]
+        ],
+        "surfaces": 2
+      },
+      "after": {
+        "tris": 722,
+        "bounds": [
+          [
+            -0.92,
+            -0.361,
+            0.0
+          ],
+          [
+            0.92,
+            0.3455,
+            2.53
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 29,
+      "optimized_sha256": "8e176c2d0fe6f126002aeee975021f76c5b76ce2eb6108eea9852cdb8baec6e8",
+      "glb_sha256": "74d0c105fcb08b28045d1e5f84663a3a055862d995664eb2befbf0381b28a147",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "layout",
+      "collision_policy": "visual_only",
+      "shapes": [],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_wardrobe/env_manor_wardrobe_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wardrobe/env_manor_wardrobe_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_wardrobe/env_manor_wardrobe_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wardrobe/env_manor_wardrobe_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_wardrobe/manor_wardrobe_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_wardrobe_optimized_v024.blend",
+      "prefab_sha256": "d85df860b0ecf152ba748950f831918b5e41923792916374fde3a04691de0b5d"
+    },
+    {
+      "no": "18",
+      "slug": "manor_bathtub",
+      "id": "ENV-EXP03-MANOR-BATHTUB",
+      "zh": "独立瓷浴缸",
+      "family": "bath",
+      "target": "1.7×0.84×0.80",
+      "main_windows": [
+        "china",
+        "gold"
+      ],
+      "max_source_tris": 2900,
+      "zone": "盥洗",
+      "xy": [
+        1320,
+        127
+      ],
+      "existing_ledger_row": [
+        "1011",
+        "v017",
+        "manor_bathtub"
+      ],
+      "status": "S3 runtime",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "3eb9e9831b91bd8194284e90b19d8915c6bd57b0f481ffd2537234e3018e6fbb",
+      "relative_source": "component_packages/manor_bathtub/manor_bathtub_source_v024.blend",
+      "mesh_signatures": [
+        "5e46fb0b185e8e41996a3b456d15a3f33606224e8c2cfe99c220f6a1a5d16844"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 1192,
+        "bounds": [
+          [
+            -0.85,
+            -0.42,
+            0.0
+          ],
+          [
+            0.85,
+            0.42,
+            0.805
+          ]
+        ],
+        "surfaces": 2
+      },
+      "after": {
+        "tris": 1192,
+        "bounds": [
+          [
+            -0.85,
+            -0.42,
+            0.0
+          ],
+          [
+            0.85,
+            0.42,
+            0.805
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 0,
+      "optimized_sha256": "5f783009c91a0eb145731892edb0e080b44e85f754516f8879e1cde502d3330f",
+      "glb_sha256": "149a886ea0c51657ec662089e323b1a1b1c3d77de56a71826439a08826fd8065",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "layout",
+      "collision_policy": "visual_only",
+      "shapes": [],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_bathtub/env_manor_bathtub_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_bathtub/env_manor_bathtub_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_bathtub/env_manor_bathtub_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_bathtub/env_manor_bathtub_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_bathtub/manor_bathtub_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_bathtub_optimized_v024.blend",
+      "prefab_sha256": "f9a0f94fa9fa3c1f8e1b9796b9dde2c9dcb99f87c7c643d576b8aa2140998784"
+    },
+    {
+      "no": "19",
+      "slug": "manor_vanity",
+      "id": "ENV-EXP03-MANOR-VANITY",
+      "zh": "双台盆盥洗台",
+      "family": "bath",
+      "target": "2.04×0.67×1.18",
+      "main_windows": [
+        "china",
+        "wood",
+        "gold"
+      ],
+      "max_source_tris": 3500,
+      "zone": "盥洗",
+      "xy": [
+        1374,
+        222
+      ],
+      "existing_ledger_row": [
+        "1012",
+        "v017",
+        "manor_vanity"
+      ],
+      "status": "S3 runtime",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "87a04eda083fef409b8c0daccc7928e16be446dc0b74f38e913aed8273f78191",
+      "relative_source": "component_packages/manor_vanity/manor_vanity_source_v024.blend",
+      "mesh_signatures": [
+        "f4dfa72c3a183c92f340e0aac9dcc8631cca5237d50bf96929ddc76b12da945d"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 1832,
+        "bounds": [
+          [
+            -1.02,
+            -0.383,
+            0.0
+          ],
+          [
+            1.02,
+            0.335,
+            1.135
+          ]
+        ],
+        "surfaces": 3
+      },
+      "after": {
+        "tris": 1796,
+        "bounds": [
+          [
+            -1.02,
+            -0.383,
+            0.0
+          ],
+          [
+            1.02,
+            0.335,
+            1.135
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 18,
+      "optimized_sha256": "4d73a89d29b8be381eaee3f695aa8b8a9cc47154c5e886587e0516b99f4aa8fd",
+      "glb_sha256": "c8b2a7cc09431baebefaadcb2386abbe447e730c4956ca3dc8decdec5e9ba6ea",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "ReactiveProp3D",
+      "collision_policy": "reactive_prop",
+      "shapes": [],
+      "anchors": {
+        "Tabletop": [
+          0,
+          1.135,
+          0
+        ]
+      },
+      "kind": "furniture",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_vanity/env_manor_vanity_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_vanity/env_manor_vanity_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_vanity/env_manor_vanity_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_vanity/env_manor_vanity_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_vanity/manor_vanity_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_vanity_optimized_v024.blend",
+      "prefab_sha256": "0a357197095131f7b40413399031560e72f387365c52b49ced2912b7d1ac47a5"
+    },
+    {
+      "no": "20",
+      "slug": "manor_wall_lamp",
+      "id": "ENV-EXP03-MANOR-WALL-LAMP",
+      "zh": "黄铜壁灯",
+      "family": "light",
+      "target": "0.38×0.54×0.72",
+      "main_windows": [
+        "gold",
+        "ivory"
+      ],
+      "max_source_tris": 1150,
+      "zone": "周界",
+      "xy": [
+        1412,
+        613
+      ],
+      "existing_ledger_row": [
+        "1006",
+        "v017",
+        "manor_wall_lamp"
+      ],
+      "status": "S3 runtime",
+      "collision": "no blocker / visual",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "a352ede6ad3e7f75ca4a1178f959805511b9e34eb01d139fffaddc1db9bae33d",
+      "relative_source": "component_packages/manor_wall_lamp/manor_wall_lamp_source_v024.blend",
+      "mesh_signatures": [
+        "8604a145601cc7d7701505e6b2f216e7b1f17a6f7c55ecc16eaec6a201c78d9d"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 516,
+        "bounds": [
+          [
+            -0.205446,
+            -0.542446,
+            0.00639
+          ],
+          [
+            0.205446,
+            0.0,
+            0.675
+          ]
+        ],
+        "surfaces": 3
+      },
+      "after": {
+        "tris": 516,
+        "bounds": [
+          [
+            -0.205446,
+            -0.542446,
+            0.00639
+          ],
+          [
+            0.205446,
+            0.0,
+            0.675
+          ]
+        ],
+        "surfaces": 2
+      },
+      "faces_removed": 0,
+      "optimized_sha256": "d3e7b217f0eec925d9cc10243ccfe85e8eb2093d91ad1d3cb77d50afdedf5958",
+      "glb_sha256": "4f2af2f74dc8e28017e2eefc8fcd384a2dc8b4742179232404b5e43b00a1784f",
+      "surface_roles": {
+        "Part_A": [
+          "Base",
+          "Warm"
+        ]
+      },
+      "collision_owner": "layout",
+      "collision_policy": "visual_only",
+      "shapes": [],
+      "anchors": {
+        "LightAnchor": [
+          0,
+          0.5148297000000001,
+          0.34
+        ]
+      },
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_wall_lamp/env_manor_wall_lamp_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wall_lamp/env_manor_wall_lamp_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_wall_lamp/env_manor_wall_lamp_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wall_lamp/env_manor_wall_lamp_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_wall_lamp/manor_wall_lamp_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_wall_lamp_optimized_v024.blend",
+      "prefab_sha256": "33f4bc8df7ebfc4b735a3ff5e13ba53473ec1385596633f856c6678155dcc072"
+    },
+    {
+      "no": "21",
+      "slug": "manor_table_lamp",
+      "id": "ENV-EXP03-MANOR-TABLE-LAMP",
+      "zh": "褶面台灯",
+      "family": "light",
+      "target": "0.4×0.7",
+      "main_windows": [
+        "ivory",
+        "gold"
+      ],
+      "max_source_tris": 1150,
+      "zone": "桌面",
+      "xy": [
+        206,
+        251
+      ],
+      "existing_ledger_row": [
+        "1007",
+        "v017",
+        "manor_table_lamp"
+      ],
+      "status": "S3 runtime",
+      "collision": "no blocker / visual",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "04cb706c1d8dd0e7f8d405257d2b2aed5ea5ba0145dd2c263a74b20bc18ef93b",
+      "relative_source": "component_packages/manor_table_lamp/manor_table_lamp_source_v024.blend",
+      "mesh_signatures": [
+        "e25bc98f0e48500a38b9e2cbb0f477153b16cc8aad2879c1313448ca102b2a0a"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 572,
+        "bounds": [
+          [
+            -0.205446,
+            -0.205446,
+            0.0
+          ],
+          [
+            0.205446,
+            0.205446,
+            0.715
+          ]
+        ],
+        "surfaces": 3
+      },
+      "after": {
+        "tris": 260,
+        "bounds": [
+          [
+            -0.205675,
+            -0.205675,
+            0.0
+          ],
+          [
+            0.205675,
+            0.205675,
+            0.715
+          ]
+        ],
+        "surfaces": 2
+      },
+      "faces_removed": 0,
+      "optimized_sha256": "953ffccc5d64f9c9cdb5fb9f4eff6cad2b66c3d7e0963a13497530ee2e3b06bd",
+      "glb_sha256": "db9942c93786eb54bf6af81431b21c67dca19accfa803102d6e96b5a11a5d711",
+      "surface_roles": {
+        "Part_A": [
+          "Base",
+          "Warm"
+        ]
+      },
+      "collision_owner": "ReactiveProp3D",
+      "collision_policy": "reactive_prop",
+      "shapes": [],
+      "anchors": {
+        "LightAnchor": [
+          0,
+          0.55055,
+          0
+        ]
+      },
+      "kind": "lamp",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_table_lamp/env_manor_table_lamp_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_table_lamp/env_manor_table_lamp_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_table_lamp/env_manor_table_lamp_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_table_lamp/env_manor_table_lamp_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_table_lamp/manor_table_lamp_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_table_lamp_optimized_v024.blend",
+      "prefab_sha256": "4c6a4d596fd7521bbafd9b7b5be3e00a1959737bda80d0ebaa266d170d729b6f"
+    },
+    {
+      "no": "22",
+      "slug": "manor_plant_large",
+      "id": "ENV-EXP03-MANOR-PLANT-LARGE",
+      "zh": "散叶盆栽",
+      "family": "plant",
+      "target": "约1.5×1.6",
+      "main_windows": [
+        "plant",
+        "cord"
+      ],
+      "max_source_tris": 2000,
+      "zone": "壁炉两侧",
+      "xy": [
+        571,
+        224
+      ],
+      "existing_ledger_row": [
+        "1008",
+        "v017",
+        "manor_plant_large"
+      ],
+      "status": "S3 runtime",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "1600f2b3f4347ac1ceb16ac4179885a97c4f52314c686258f877a4872745762c",
+      "relative_source": "component_packages/manor_plant_large/manor_plant_large_source_v024.blend",
+      "mesh_signatures": [
+        "d34b30ef9e39e6d38059eeff0bd6984fa2c2ff7c54f5691f224a16a7e1ae36ef"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 1100,
+        "bounds": [
+          [
+            -0.760238,
+            -0.81461,
+            0.0
+          ],
+          [
+            0.821,
+            0.79397,
+            1.776191
+          ]
+        ],
+        "surfaces": 3
+      },
+      "after": {
+        "tris": 1100,
+        "bounds": [
+          [
+            -0.760238,
+            -0.81461,
+            0.0
+          ],
+          [
+            0.821,
+            0.79397,
+            1.776191
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 0,
+      "optimized_sha256": "f2e6dbed118c147c55c9c557f26345016ef985d5b96c3d649e26301e8d7320ff",
+      "glb_sha256": "b60b073dc8764797fe77c20342a6fa4e8e9fb35ab9973fd611a23fd407e42777",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "ReactiveProp3D",
+      "collision_policy": "reactive_prop",
+      "shapes": [],
+      "anchors": {},
+      "kind": "planter",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_plant_large/env_manor_plant_large_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_plant_large/env_manor_plant_large_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_plant_large/env_manor_plant_large_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_plant_large/env_manor_plant_large_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_plant_large/manor_plant_large_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_plant_large_optimized_v024.blend",
+      "prefab_sha256": "523dfb8cc07070ea332f51493418cb88be173a4c90ed1fe54885586960e77ed1"
+    },
+    {
+      "no": "23",
+      "slug": "manor_rug_lounge",
+      "id": "ENV-EXP03-MANOR-RUG-LOUNGE",
+      "zh": "百合会客毯",
+      "family": "textile",
+      "target": "5.6×6.0",
+      "main_windows": [
+        "rug"
+      ],
+      "max_source_tris": 60,
+      "zone": "会客",
+      "xy": [
+        803,
+        381
+      ],
+      "existing_ledger_row": [
+        "987",
+        "v021",
+        "manor_rug_lounge"
+      ],
+      "status": "S3 runtime",
+      "collision": "no blocker / visual",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "cd6d75662fd1717e62a23903b82a3a71b13663862599514fc474bb2eea12059e",
+      "relative_source": "component_packages/manor_rug_lounge/manor_rug_lounge_source_v024.blend",
+      "mesh_signatures": [
+        "d0c3b212bdff5b1787267412aeb952ae111adb606b754021743e6f99a9dff96b"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 12,
+        "bounds": [
+          [
+            -2.8,
+            -3.0,
+            0.0
+          ],
+          [
+            2.8,
+            3.0,
+            0.029
+          ]
+        ],
+        "surfaces": 2
+      },
+      "after": {
+        "tris": 10,
+        "bounds": [
+          [
+            -2.8,
+            -3.0,
+            0.0
+          ],
+          [
+            2.8,
+            3.0,
+            0.029
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 1,
+      "optimized_sha256": "6babd13d2748352ffeab370448dac64cbf2b12be9acaffacc78ccff9002e2e81",
+      "glb_sha256": "1b53ede5152cfa6e1197c9ca39437258ad177de2a56d1bd5d2bac9e0fdcbaacb",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "layout",
+      "collision_policy": "visual_only",
+      "shapes": [],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_rug_lounge/env_manor_rug_lounge_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_rug_lounge/env_manor_rug_lounge_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_rug_lounge/env_manor_rug_lounge_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_rug_lounge/env_manor_rug_lounge_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_rug_lounge/manor_rug_lounge_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_rug_lounge_optimized_v024.blend",
+      "prefab_sha256": "772136d717bc6defe7804637445f3de78dbe39b5a2b63776527f12a53798c078"
+    },
+    {
+      "no": "24",
+      "slug": "manor_rug_runner",
+      "id": "ENV-EXP03-MANOR-RUG-RUNNER",
+      "zh": "门厅跑毯",
+      "family": "textile",
+      "target": "2.4×3.1",
+      "main_windows": [
+        "rug"
+      ],
+      "max_source_tris": 60,
+      "zone": "入口",
+      "xy": [
+        749,
+        945
+      ],
+      "existing_ledger_row": [
+        "988",
+        "v021",
+        "manor_rug_runner"
+      ],
+      "status": "S3 runtime",
+      "collision": "no blocker / visual",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "d56e7f632aecb60a32a781e87af2b2df8fcb4b92d293d63824314ef2b49f6765",
+      "relative_source": "component_packages/manor_rug_runner/manor_rug_runner_source_v024.blend",
+      "mesh_signatures": [
+        "0758128899b32a4811d615e02a19daea51e775f8f6cd624daca71e0f33a69c6d"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 12,
+        "bounds": [
+          [
+            -1.2,
+            -1.55,
+            0.0
+          ],
+          [
+            1.2,
+            1.55,
+            0.029
+          ]
+        ],
+        "surfaces": 2
+      },
+      "after": {
+        "tris": 10,
+        "bounds": [
+          [
+            -1.2,
+            -1.55,
+            0.0
+          ],
+          [
+            1.2,
+            1.55,
+            0.029
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 1,
+      "optimized_sha256": "c18408a9a23f562eba3679c62f2d8046bcc839b8ba49d6f4c001fe75d442c32c",
+      "glb_sha256": "28f42d9b481fab8f441d607645253af9465ead20fcc0854be9b525e52b73a3d8",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "layout",
+      "collision_policy": "visual_only",
+      "shapes": [],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_rug_runner/env_manor_rug_runner_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_rug_runner/env_manor_rug_runner_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_rug_runner/env_manor_rug_runner_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_rug_runner/env_manor_rug_runner_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_rug_runner/manor_rug_runner_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_rug_runner_optimized_v024.blend",
+      "prefab_sha256": "63496033631b2ab590d604fab1edce510684d71614fbc3ec6b619db58ae9928d"
+    },
+    {
+      "no": "25",
+      "slug": "manor_painting",
+      "id": "ENV-EXP03-MANOR-PAINTING",
+      "zh": "日暮古堡挂画",
+      "family": "art",
+      "target": "2.32×1.32",
+      "main_windows": [
+        "painting",
+        "gold"
+      ],
+      "max_source_tris": 1750,
+      "zone": "北主景",
+      "xy": [
+        781,
+        77
+      ],
+      "existing_ledger_row": [
+        "1004",
+        "v017",
+        "manor_painting"
+      ],
+      "status": "S3 runtime",
+      "collision": "no blocker / visual",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "e54e3e82790bef0498a3a7528edb7e61582527511c431f2bc5d0afc3a98480f5",
+      "relative_source": "component_packages/manor_painting/manor_painting_source_v024.blend",
+      "mesh_signatures": [
+        "53a66b5f79f8f138bd890ad9bc63b480ef473e199c8121ec5aea7d1449a4cb30"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 1002,
+        "bounds": [
+          [
+            -1.191728,
+            -0.162872,
+            -0.028582
+          ],
+          [
+            1.198,
+            0.149,
+            1.298176
+          ]
+        ],
+        "surfaces": 2
+      },
+      "after": {
+        "tris": 976,
+        "bounds": [
+          [
+            -1.191728,
+            -0.162872,
+            -0.028582
+          ],
+          [
+            1.198,
+            0.149,
+            1.298176
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 13,
+      "optimized_sha256": "d86de65882816be48c9ca7fe1c9a2d9faacff94593c873a7a3f8ec0a2bfc0e2e",
+      "glb_sha256": "3965077e9f5ec04307d178dcb092cdb5e13fbbd72c1fba6ca321bf2083b9edd3",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "layout",
+      "collision_policy": "visual_only",
+      "shapes": [],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_painting/env_manor_painting_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_painting/env_manor_painting_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_painting/env_manor_painting_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_painting/env_manor_painting_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_painting/manor_painting_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_painting_optimized_v024.blend",
+      "prefab_sha256": "d37a33d0f6569860dac7b6c35d646970937fe381a4e92c971b40267c280bf1d7"
+    },
+    {
+      "no": "26",
+      "slug": "manor_pennant",
+      "id": "ENV-EXP03-MANOR-PENNANT",
+      "zh": "百合燕尾旗",
+      "family": "art",
+      "target": "0.82×1.7",
+      "main_windows": [
+        "lily",
+        "gold"
+      ],
+      "max_source_tris": 750,
+      "zone": "北主景",
+      "xy": [
+        1011,
+        123
+      ],
+      "existing_ledger_row": null,
+      "status": "S3 runtime",
+      "collision": "no blocker / visual",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "7f63a4d036c790dae1fe3222f0206ab4fcae405bcb24880438547796256e1d12",
+      "relative_source": "component_packages/manor_pennant/manor_pennant_source_v024.blend",
+      "mesh_signatures": [
+        "1f1886e3d48732ef5d47b38b49a79acb306f5062beb6d8ca98daa3d864e8d18b"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 296,
+        "bounds": [
+          [
+            -0.575,
+            -0.049,
+            0.0
+          ],
+          [
+            0.575,
+            0.118,
+            1.687
+          ]
+        ],
+        "surfaces": 2
+      },
+      "after": {
+        "tris": 296,
+        "bounds": [
+          [
+            -0.575,
+            -0.049,
+            0.0
+          ],
+          [
+            0.575,
+            0.118,
+            1.687
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 0,
+      "optimized_sha256": "a4f1c972b64ba933a68ff783a7c8b6d21df1bc6e15ca9be11ec697d9ede727b2",
+      "glb_sha256": "af7055ccef7011e8ea348fb8bf99dd7f96437e203a38a07f8fd8d23277e41fea",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "layout",
+      "collision_policy": "visual_only",
+      "shapes": [],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_pennant/env_manor_pennant_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_pennant/env_manor_pennant_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_pennant/env_manor_pennant_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_pennant/env_manor_pennant_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_pennant/manor_pennant_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_pennant_optimized_v024.blend",
+      "prefab_sha256": "818ae29481c71976cc4214c3efc2071438f35206095485631fa73750687e4c43"
+    },
+    {
+      "no": "27",
+      "slug": "manor_candelabra",
+      "id": "ENV-EXP03-MANOR-CANDELABRA",
+      "zh": "三枝烛台",
+      "family": "light",
+      "target": "0.5×0.68",
+      "main_windows": [
+        "gold",
+        "flame"
+      ],
+      "max_source_tris": 1900,
+      "zone": "炉台",
+      "xy": [
+        675,
+        154
+      ],
+      "existing_ledger_row": [
+        "1016",
+        "v017",
+        "manor_candelabra"
+      ],
+      "status": "S3 runtime",
+      "collision": "no blocker / visual",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "b1853bc40f13eac06273d63ced54fef7e296e59852b9bf1767bedfc62cd171db",
+      "relative_source": "component_packages/manor_candelabra/manor_candelabra_source_v024.blend",
+      "mesh_signatures": [
+        "41361c36d3f25eef03f678146fff2e4503c9665fa20ef81d1304b1c1bdb32856"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 688,
+        "bounds": [
+          [
+            -0.268959,
+            -0.137903,
+            0.0
+          ],
+          [
+            0.273,
+            0.137903,
+            0.742
+          ]
+        ],
+        "surfaces": 3
+      },
+      "after": {
+        "tris": 688,
+        "bounds": [
+          [
+            -0.268959,
+            -0.137903,
+            0.0
+          ],
+          [
+            0.273,
+            0.137903,
+            0.742
+          ]
+        ],
+        "surfaces": 2
+      },
+      "faces_removed": 0,
+      "optimized_sha256": "84c2f19918ac28ab6c6ca0116e2085d8dba4fcf33873527f67caf08a635da627",
+      "glb_sha256": "dd0859d65634ea153bec2483f4467f28e88ae776ba9c5f7fecd7f775c3fba1cc",
+      "surface_roles": {
+        "Part_A": [
+          "Base",
+          "Ember"
+        ]
+      },
+      "collision_owner": "ReactiveProp3D",
+      "collision_policy": "reactive_prop",
+      "shapes": [],
+      "anchors": {
+        "LightAnchor": [
+          0,
+          0.57134,
+          0
+        ]
+      },
+      "kind": "desktop",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_candelabra/env_manor_candelabra_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_candelabra/env_manor_candelabra_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_candelabra/env_manor_candelabra_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_candelabra/env_manor_candelabra_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_candelabra/manor_candelabra_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_candelabra_optimized_v024.blend",
+      "prefab_sha256": "8b412424544b8a2136c71dbee2eb245d63d2a61bc423f38adaa21da889255573"
+    },
+    {
+      "no": "28",
+      "slug": "manor_armchair",
+      "id": "ENV-EXP03-MANOR-ARMCHAIR",
+      "zh": "红绒扶手椅",
+      "family": "seat",
+      "target": "1.23×1.05×1.09",
+      "main_windows": [
+        "tuft",
+        "velvet"
+      ],
+      "max_source_tris": 3200,
+      "zone": "会客",
+      "xy": [
+        787,
+        699
+      ],
+      "existing_ledger_row": [
+        "992",
+        "v017",
+        "manor_armchair"
+      ],
+      "status": "S3 runtime",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "6be33f8b5adef307633a8ec1a2d9408a9e6eae4afa896bf58a7983659bdc0230",
+      "relative_source": "component_packages/manor_armchair/manor_armchair_source_v024.blend",
+      "mesh_signatures": [
+        "9340dcdf9af4212417877cffa512b9971b3eca503a403c09bb58b1692e43a0a5"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 2196,
+        "bounds": [
+          [
+            -0.624,
+            -0.528392,
+            0.0
+          ],
+          [
+            0.624,
+            0.54659,
+            1.105
+          ]
+        ],
+        "surfaces": 3
+      },
+      "after": {
+        "tris": 2196,
+        "bounds": [
+          [
+            -0.624,
+            -0.528392,
+            0.0
+          ],
+          [
+            0.624,
+            0.54659,
+            1.105
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 0,
+      "optimized_sha256": "154f566b4b04b2664a20c08307904a97b2d3f606956e5bae5f6324cbffaac47c",
+      "glb_sha256": "750240b5cae763a381fdc3e14e1310b09906b2282ff27862fb17f3987c677db9",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "layout",
+      "collision_policy": "visual_only",
+      "shapes": [],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_armchair/env_manor_armchair_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_armchair/env_manor_armchair_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_armchair/env_manor_armchair_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_armchair/env_manor_armchair_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_armchair/manor_armchair_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_armchair_optimized_v024.blend",
+      "prefab_sha256": "ae5545db0ba582d701efee054795bacddb1f8e5a63b1c051e00a90088e0c56db"
+    },
+    {
+      "no": "29",
+      "slug": "manor_tea_long",
+      "id": "ENV-EXP03-MANOR-TEA-LONG",
+      "zh": "黄铜嵌线长茶几",
+      "family": "table",
+      "target": "1.95×0.86×0.58",
+      "main_windows": [
+        "wood",
+        "gold"
+      ],
+      "max_source_tris": 920,
+      "zone": "会客",
+      "xy": [
+        778,
+        525
+      ],
+      "existing_ledger_row": null,
+      "status": "S3 runtime",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "71c3a54ad807c77482ad1e83d3b4a53d1bdec808ec89a522af2765219bbfd2fa",
+      "relative_source": "component_packages/manor_tea_long/manor_tea_long_source_v024.blend",
+      "mesh_signatures": [
+        "c99f093c663d98f01f88cc7beec1590a9ffa43117e83735e4b5315092b004d8b"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 788,
+        "bounds": [
+          [
+            -0.975,
+            -0.43,
+            0.0
+          ],
+          [
+            0.975,
+            0.43,
+            0.58
+          ]
+        ],
+        "surfaces": 2
+      },
+      "after": {
+        "tris": 788,
+        "bounds": [
+          [
+            -0.975,
+            -0.43,
+            0.0
+          ],
+          [
+            0.975,
+            0.43,
+            0.58
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 0,
+      "optimized_sha256": "b1349aea5ee7dfde8a83f166b8fff7a8fa985d6f6a574452b3c75fad9df7a67d",
+      "glb_sha256": "4a90a465cc8926b8ba7fe1e6b7b08e9ddeb6e8e409a011922de4d70f39ce1281",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "ReactiveProp3D",
+      "collision_policy": "reactive_prop",
+      "shapes": [],
+      "anchors": {
+        "Tabletop": [
+          0,
+          0.58,
+          0
+        ]
+      },
+      "kind": "furniture",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_tea_long/env_manor_tea_long_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_tea_long/env_manor_tea_long_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_tea_long/env_manor_tea_long_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_tea_long/env_manor_tea_long_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_tea_long/manor_tea_long_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_tea_long_optimized_v024.blend",
+      "prefab_sha256": "99c105364cfe07ea59e61498b1811c20ae2e45f16febc56e4b25993a24172bef"
+    },
+    {
+      "no": "30",
+      "slug": "manor_nightstand",
+      "id": "ENV-EXP03-MANOR-NIGHTSTAND",
+      "zh": "床头双屉柜",
+      "family": "cabinet",
+      "target": "0.6×0.59×0.61",
+      "main_windows": [
+        "wood",
+        "gold"
+      ],
+      "max_source_tris": 850,
+      "zone": "卧室",
+      "xy": [
+        218,
+        293
+      ],
+      "existing_ledger_row": [
+        "1000",
+        "v017",
+        "manor_nightstand"
+      ],
+      "status": "S3 runtime",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "742a20c33ba8544181729763860ebd107294a80b36a19ea75ed20123071e51bc",
+      "relative_source": "component_packages/manor_nightstand/manor_nightstand_source_v024.blend",
+      "mesh_signatures": [
+        "3aeebfec8ceb57fe15b0807953138871ebdbcffda47843c7cba5427e0cdf6b26"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 808,
+        "bounds": [
+          [
+            -0.301,
+            -0.333,
+            0.0
+          ],
+          [
+            0.301,
+            0.2945,
+            0.61
+          ]
+        ],
+        "surfaces": 2
+      },
+      "after": {
+        "tris": 748,
+        "bounds": [
+          [
+            -0.301,
+            -0.333,
+            0.0
+          ],
+          [
+            0.301,
+            0.2945,
+            0.61
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 22,
+      "optimized_sha256": "f4fbbdaa6abed6cee2d37cdc50f61431b6fc49e018c3bc925eef3aea7aa401ff",
+      "glb_sha256": "c4939984969f89225cdd6ff23c8b2ac739f345dfba82559538af26085f1d7173",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "ReactiveProp3D",
+      "collision_policy": "reactive_prop",
+      "shapes": [],
+      "anchors": {
+        "Tabletop": [
+          0,
+          0.61,
+          0
+        ]
+      },
+      "kind": "furniture",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_nightstand/env_manor_nightstand_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_nightstand/env_manor_nightstand_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_nightstand/env_manor_nightstand_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_nightstand/env_manor_nightstand_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_nightstand/manor_nightstand_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_nightstand_optimized_v024.blend",
+      "prefab_sha256": "fc2c3db6c51b06998a2e49c70b3117ae91b60c169abf59324356504b5cccaa0d"
+    },
+    {
+      "no": "31",
+      "slug": "manor_writing_desk",
+      "id": "ENV-EXP03-MANOR-WRITING-DESK",
+      "zh": "弧边书桌",
+      "family": "table",
+      "target": "2.1×0.9×0.85",
+      "main_windows": [
+        "wood",
+        "gold"
+      ],
+      "max_source_tris": 1900,
+      "zone": "书房",
+      "xy": [
+        1189,
+        636
+      ],
+      "existing_ledger_row": null,
+      "status": "S3 runtime",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "e982c11180bf303530af781e572461c108317c28a6b84ad8fc904ad455932131",
+      "relative_source": "component_packages/manor_writing_desk/manor_writing_desk_source_v024.blend",
+      "mesh_signatures": [
+        "3583e7d5683a21026d736bf5308c9ea658b48118c77377090177bac5e11f6adb"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 1364,
+        "bounds": [
+          [
+            -1.05,
+            -0.45,
+            0.0
+          ],
+          [
+            1.05,
+            0.45,
+            0.85
+          ]
+        ],
+        "surfaces": 2
+      },
+      "after": {
+        "tris": 1348,
+        "bounds": [
+          [
+            -1.05,
+            -0.45,
+            0.0
+          ],
+          [
+            1.05,
+            0.45,
+            0.85
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 8,
+      "optimized_sha256": "dcdb81fe1962ea3146fd4a3883a23db0f00ce521bff981fedbca52590261f7a2",
+      "glb_sha256": "3e388c142234e23469e73b42bc40ac907faeb9a85ba1c601040a944189e1a7a2",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "ReactiveProp3D",
+      "collision_policy": "reactive_prop",
+      "shapes": [],
+      "anchors": {
+        "Tabletop": [
+          0,
+          0.85,
+          0
+        ]
+      },
+      "kind": "furniture",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_writing_desk/env_manor_writing_desk_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_writing_desk/env_manor_writing_desk_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_writing_desk/env_manor_writing_desk_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_writing_desk/env_manor_writing_desk_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_writing_desk/manor_writing_desk_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_writing_desk_optimized_v024.blend",
+      "prefab_sha256": "150cbe015b439f1329bfcd212b6ee57f00cbd3143ae11e211fb686a3b99c5492"
+    },
+    {
+      "no": "32",
+      "slug": "manor_office_chair",
+      "id": "ENV-EXP03-MANOR-OFFICE-CHAIR",
+      "zh": "菱格书椅",
+      "family": "seat",
+      "target": "0.83×0.85×1.09",
+      "main_windows": [
+        "tuft",
+        "wood"
+      ],
+      "max_source_tris": 2400,
+      "zone": "书房",
+      "xy": [
+        1273,
+        570
+      ],
+      "existing_ledger_row": [
+        "993",
+        "v017",
+        "manor_office_chair"
+      ],
+      "status": "S3 runtime",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "c564c15fce374bb509c53be08f816cc24facbba1817af8ed907a8607af59d925",
+      "relative_source": "component_packages/manor_office_chair/manor_office_chair_source_v024.blend",
+      "mesh_signatures": [
+        "c93833c574e443aa79fbdfb476993fb0c7d64a00619421f61fbfc027c2aa1952"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 1160,
+        "bounds": [
+          [
+            -0.415,
+            -0.425,
+            0.0
+          ],
+          [
+            0.415,
+            0.433576,
+            1.13255
+          ]
+        ],
+        "surfaces": 3
+      },
+      "after": {
+        "tris": 1160,
+        "bounds": [
+          [
+            -0.415,
+            -0.425,
+            0.0
+          ],
+          [
+            0.415,
+            0.433576,
+            1.13255
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 0,
+      "optimized_sha256": "244a511f03870168a9386c55ed2bc6707499f5854c517d3d688f5b0400a0db17",
+      "glb_sha256": "fdb5088c9774ad48553d7b326d61c10625144e39cf8e996f22aee3c39156fa63",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "layout",
+      "collision_policy": "visual_only",
+      "shapes": [],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_office_chair/env_manor_office_chair_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_office_chair/env_manor_office_chair_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_office_chair/env_manor_office_chair_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_office_chair/env_manor_office_chair_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_office_chair/manor_office_chair_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_office_chair_optimized_v024.blend",
+      "prefab_sha256": "eb771541b846961304ca177e9d94add7e112ab1531a4a899aab6ff56d7a69675"
+    },
+    {
+      "no": "33",
+      "slug": "manor_desk_documents",
+      "id": "ENV-EXP03-MANOR-DESK-DOCUMENTS",
+      "zh": "摊开的账簿",
+      "family": "deskset",
+      "target": "0.50×0.36",
+      "main_windows": [
+        "paper",
+        "cord"
+      ],
+      "max_source_tris": 570,
+      "zone": "桌面",
+      "xy": [
+        1202,
+        590
+      ],
+      "existing_ledger_row": [
+        "1017",
+        "v017",
+        "manor_desk_documents"
+      ],
+      "status": "S3 runtime",
+      "collision": "no blocker / visual",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "ff3145b3059a5d8d18083631a63e32ebdc110ba725b14b608a6dc53b47436127",
+      "relative_source": "component_packages/manor_desk_documents/manor_desk_documents_source_v024.blend",
+      "mesh_signatures": [
+        "ab3484c34ad352d901575caba2cbf43e0091de038ee8251440be2084e2d71eaa"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 252,
+        "bounds": [
+          [
+            -0.256,
+            -0.175,
+            0.0
+          ],
+          [
+            0.256,
+            0.175,
+            0.070774
+          ]
+        ],
+        "surfaces": 3
+      },
+      "after": {
+        "tris": 212,
+        "bounds": [
+          [
+            -0.256,
+            -0.175,
+            0.0
+          ],
+          [
+            0.256,
+            0.175,
+            0.070774
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 20,
+      "optimized_sha256": "ee8866642da2678bfa9e3f96705687667f0f40f8a55358f2c0fb176cc867d97c",
+      "glb_sha256": "424547c095a5200a0f072ad5ca2dc7c3cb2e14b2ae42f491fe3c3a7cf2d93bef",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "ReactiveProp3D",
+      "collision_policy": "reactive_prop",
+      "shapes": [],
+      "anchors": {},
+      "kind": "desktop",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_desk_documents/env_manor_desk_documents_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_desk_documents/env_manor_desk_documents_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_desk_documents/env_manor_desk_documents_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_desk_documents/env_manor_desk_documents_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_desk_documents/manor_desk_documents_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_desk_documents_optimized_v024.blend",
+      "prefab_sha256": "c28e32eb8a3a8da4739d7f3da4fcf4989849f345d79cb96b477f765e0cb859c2"
+    },
+    {
+      "no": "34",
+      "slug": "manor_bound_books",
+      "id": "ENV-EXP03-MANOR-BOUND-BOOKS",
+      "zh": "皮面书册",
+      "family": "deskset",
+      "target": "0.41×0.32",
+      "main_windows": [
+        "paper",
+        "wood"
+      ],
+      "max_source_tris": 450,
+      "zone": "桌面",
+      "xy": [
+        784,
+        556
+      ],
+      "existing_ledger_row": null,
+      "status": "S3 runtime",
+      "collision": "no blocker / visual",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "a33cc210f739a35025de7d065ff388db25d36b52f3b9cddc8246aae435818626",
+      "relative_source": "component_packages/manor_bound_books/manor_bound_books_source_v024.blend",
+      "mesh_signatures": [
+        "c8c6fbc77be92f179f8bbf296f283877e82966a1e6ed1e049d6c56430d30bd0d"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 120,
+        "bounds": [
+          [
+            -0.189323,
+            -0.160915,
+            0.0
+          ],
+          [
+            0.234853,
+            0.192915,
+            0.136
+          ]
+        ],
+        "surfaces": 3
+      },
+      "after": {
+        "tris": 112,
+        "bounds": [
+          [
+            -0.189323,
+            -0.160915,
+            0.0
+          ],
+          [
+            0.234853,
+            0.192915,
+            0.136
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 4,
+      "optimized_sha256": "921ce278140753820db5ab236348d1f263c49815bd5a311ea21e345bf4c30183",
+      "glb_sha256": "f6e98d78b1e600fc18552586351ee36e677a4d6fe8f7709e745f4217bbc1363c",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "ReactiveProp3D",
+      "collision_policy": "reactive_prop",
+      "shapes": [],
+      "anchors": {},
+      "kind": "desktop",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_bound_books/env_manor_bound_books_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_bound_books/env_manor_bound_books_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_bound_books/env_manor_bound_books_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_bound_books/env_manor_bound_books_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_bound_books/manor_bound_books_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_bound_books_optimized_v024.blend",
+      "prefab_sha256": "0641a420e3c27afd5780c4280347ba8532930e35048b561a65bedccf3e6d22a8"
+    },
+    {
+      "no": "35",
+      "slug": "manor_flower_arrangement",
+      "id": "ENV-EXP03-MANOR-FLOWER-ARRANGEMENT",
+      "zh": "红玫瑰瓶花",
+      "family": "flowers",
+      "target": "0.5×0.53",
+      "main_windows": [
+        "plant",
+        "velvet"
+      ],
+      "max_source_tris": 2800,
+      "zone": "会客",
+      "xy": [
+        778,
+        490
+      ],
+      "existing_ledger_row": [
+        "1010",
+        "v021",
+        "manor_flower_arrangement"
+      ],
+      "status": "S3 runtime",
+      "collision": "no blocker / visual",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "c3cb3c112029ae1908c36cf9a8a19702076f53157e00b3bda92f051541ce1ba1",
+      "relative_source": "component_packages/manor_flower_arrangement/manor_flower_arrangement_source_v024.blend",
+      "mesh_signatures": [
+        "52054f8be8b7695850c525ec99c2ca26caa8abc2400f7cf1dcbc0ebfed3b2521"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 1900,
+        "bounds": [
+          [
+            -0.229943,
+            -0.238207,
+            0.0
+          ],
+          [
+            0.21711,
+            0.233539,
+            0.555
+          ]
+        ],
+        "surfaces": 2
+      },
+      "after": {
+        "tris": 720,
+        "bounds": [
+          [
+            -0.238657,
+            -0.228623,
+            0.0
+          ],
+          [
+            0.21711,
+            0.223956,
+            1.16677
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 0,
+      "optimized_sha256": "5b01d0525f9d869b7394c8987ec5d054bd9df2670d9e2ad4a457ba3937208433",
+      "glb_sha256": "6c8a7c3db4f728b9f25af602cfa451215de704acce744ab18d594a794bd0ceb5",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "ReactiveProp3D",
+      "collision_policy": "reactive_prop",
+      "shapes": [],
+      "anchors": {},
+      "kind": "planter",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_flower_arrangement/env_manor_flower_arrangement_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_flower_arrangement/env_manor_flower_arrangement_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_flower_arrangement/env_manor_flower_arrangement_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_flower_arrangement/env_manor_flower_arrangement_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_flower_arrangement/manor_flower_arrangement_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_flower_arrangement_optimized_v024.blend",
+      "prefab_sha256": "9c1a2ed331d102d60490abdbfaf0fd6746f462e7cd1af6d3c8d1b49bb0cf6147",
+      "interface_restore": "functional tall vase; S2 body 0.555m raised on a 0.61177m turned plinth"
+    },
+    {
+      "no": "36",
+      "slug": "manor_plant_compact",
+      "id": "ENV-EXP03-MANOR-PLANT-COMPACT",
+      "zh": "小型阔叶盆栽",
+      "family": "plant",
+      "target": "约0.9×1",
+      "main_windows": [
+        "plant",
+        "cord"
+      ],
+      "max_source_tris": 1300,
+      "zone": "书房",
+      "xy": [
+        1389,
+        734
+      ],
+      "existing_ledger_row": [
+        "1009",
+        "v017",
+        "manor_plant_compact"
+      ],
+      "status": "S3 runtime",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "3afad3d0945862a3a2613f1fdbe2ef4e244781e282d07c043e47a58ed0c671f4",
+      "relative_source": "component_packages/manor_plant_compact/manor_plant_compact_source_v024.blend",
+      "mesh_signatures": [
+        "3cc3ab96f1662ce6915285ca5bbe8c279a34b69184addb6e81fdf22a2cf3ca36"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 788,
+        "bounds": [
+          [
+            -0.491114,
+            -0.379768,
+            0.0
+          ],
+          [
+            0.530366,
+            0.512905,
+            1.134958
+          ]
+        ],
+        "surfaces": 3
+      },
+      "after": {
+        "tris": 788,
+        "bounds": [
+          [
+            -0.491114,
+            -0.379768,
+            0.0
+          ],
+          [
+            0.530366,
+            0.512905,
+            1.134958
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 0,
+      "optimized_sha256": "6fafe0cba8dc4acbdefa5a65726c5bc5939a18e9c43ec375cdcc7c4cdc145256",
+      "glb_sha256": "24bbf853dfb0f0bf5cb608c0ca0dbbfdcfd5f869c2fa48bf4d92e593eedbbe45",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "ReactiveProp3D",
+      "collision_policy": "reactive_prop",
+      "shapes": [],
+      "anchors": {},
+      "kind": "planter",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_plant_compact/env_manor_plant_compact_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_plant_compact/env_manor_plant_compact_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_plant_compact/env_manor_plant_compact_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_plant_compact/env_manor_plant_compact_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_plant_compact/manor_plant_compact_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_plant_compact_optimized_v024.blend",
+      "prefab_sha256": "b4d24c70606421733f4db4a221c46dd8065c6abc8c8c264245226a078e52b464"
+    },
+    {
+      "no": "37",
+      "slug": "manor_toilet",
+      "id": "ENV-EXP03-MANOR-TOILET",
+      "zh": "瓷座便器",
+      "family": "bath",
+      "target": "0.46×0.75×0.85",
+      "main_windows": [
+        "china"
+      ],
+      "max_source_tris": 1550,
+      "zone": "盥洗",
+      "xy": [
+        1160,
+        133
+      ],
+      "existing_ledger_row": [
+        "1014",
+        "v017",
+        "manor_toilet"
+      ],
+      "status": "S3 runtime",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "27bdd7cc4a90ad6143f1e5f6c68ca7dbe5562119e3d9d30764da44195c69d43a",
+      "relative_source": "component_packages/manor_toilet/manor_toilet_source_v024.blend",
+      "mesh_signatures": [
+        "6ad9c11829250641d082bddeadec21d275da8d9d92388622df4eec9a70764ea5"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 804,
+        "bounds": [
+          [
+            -0.233,
+            -0.357,
+            0.0
+          ],
+          [
+            0.233,
+            0.361,
+            0.849
+          ]
+        ],
+        "surfaces": 2
+      },
+      "after": {
+        "tris": 804,
+        "bounds": [
+          [
+            -0.233,
+            -0.357,
+            0.0
+          ],
+          [
+            0.233,
+            0.361,
+            0.849
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 0,
+      "optimized_sha256": "54c3da56187d14f7c1c263cfcc75b4c7846abbcb08670751d7864e81bc652129",
+      "glb_sha256": "8a2908bc5b8a416f0751fd0478f7a2d69b219275ac79c988039b032479e905c0",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "layout",
+      "collision_policy": "visual_only",
+      "shapes": [],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_toilet/env_manor_toilet_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_toilet/env_manor_toilet_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_toilet/env_manor_toilet_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_toilet/env_manor_toilet_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_toilet/manor_toilet_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_toilet_optimized_v024.blend",
+      "prefab_sha256": "04d700878b2706e521b08f8908d2760dc6b0ea4f20b1fcbb3c1659a33a32858d"
+    },
+    {
+      "no": "38",
+      "slug": "manor_bath_screen",
+      "id": "ENV-EXP03-MANOR-BATH-SCREEN",
+      "zh": "护墙隔断",
+      "family": "partition",
+      "target": "5×0.16×2.8",
+      "main_windows": [
+        "rib",
+        "lower"
+      ],
+      "max_source_tris": 1100,
+      "zone": "盥洗",
+      "xy": [
+        1113,
+        202
+      ],
+      "existing_ledger_row": [
+        "1018",
+        "v017",
+        "manor_bath_screen"
+      ],
+      "status": "S3 runtime",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "8f096d1b7282065cb0c45796872e18f49a3dfa802e2fe321afa0dc5c5b2bf64a",
+      "relative_source": "component_packages/manor_bath_screen/manor_bath_screen_source_v024.blend",
+      "mesh_signatures": [
+        "cdfc749a574235378694b087da134db2d8cd5d197e5f86f1be38ef3dbbf6b1ea"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 120,
+        "bounds": [
+          [
+            -2.47,
+            -0.1395,
+            0.0
+          ],
+          [
+            2.505,
+            0.1395,
+            2.8
+          ]
+        ],
+        "surfaces": 3
+      },
+      "after": {
+        "tris": 100,
+        "bounds": [
+          [
+            -2.47,
+            -0.1395,
+            0.0
+          ],
+          [
+            2.505,
+            0.1395,
+            2.8
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 10,
+      "optimized_sha256": "649037d3935d660b413382632d319357cff6b9b56b6bc092407aad2b5476a81c",
+      "glb_sha256": "6d3fc98e22710bb544f3f4f418ff5b4a26e355b316c18567b282bcdd0e159f2f",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "godot_wrapper",
+      "collision_policy": "structural_box",
+      "shapes": [
+        [
+          [
+            0.0175,
+            1.4,
+            0
+          ],
+          [
+            4.975,
+            2.8,
+            0.16
+          ]
+        ]
+      ],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_bath_screen/env_manor_bath_screen_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_bath_screen/env_manor_bath_screen_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_bath_screen/env_manor_bath_screen_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_bath_screen/env_manor_bath_screen_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_bath_screen/manor_bath_screen_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_bath_screen_optimized_v024.blend",
+      "prefab_sha256": "ea49681fd0785f455748d0cd59d1a48933fca9c81ecee545897ce34e177c8d47"
+    },
+    {
+      "no": "39",
+      "slug": "manor_bath_entry",
+      "id": "ENV-EXP03-MANOR-BATH-ENTRY",
+      "zh": "内门及隔断",
+      "family": "partition",
+      "target": "5×2.8/净宽1.2",
+      "main_windows": [
+        "rib",
+        "wood"
+      ],
+      "max_source_tris": 1450,
+      "zone": "盥洗",
+      "xy": [
+        1165,
+        287
+      ],
+      "existing_ledger_row": null,
+      "status": "S3 runtime",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "02a80e3c719cf54eacff30741386717c28abff5c02a9b9eddc1806d47cc7090f",
+      "relative_source": "component_packages/manor_bath_entry/manor_bath_entry_source_v024.blend",
+      "mesh_signatures": [
+        "e4d854aa845c5cf210f51e370cb5d5723c24f6099497beab172ff69f1cc173dd"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 424,
+        "bounds": [
+          [
+            -2.375,
+            -0.137,
+            0.0
+          ],
+          [
+            2.35,
+            1.007285,
+            2.8
+          ]
+        ],
+        "surfaces": 3
+      },
+      "after": {
+        "tris": 382,
+        "bounds": [
+          [
+            -2.375,
+            -0.137,
+            0.0
+          ],
+          [
+            2.35,
+            1.007285,
+            2.8
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 21,
+      "optimized_sha256": "d110103e794e7c528dfebc3e71c3a7e49b533c54749e1d121fd7cfec97626675",
+      "glb_sha256": "297f883b07fea09461ae1ac3584ccdbc2e482bb258be0901f0b058cf001214db",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "godot_wrapper",
+      "collision_policy": "segmented_door_piers",
+      "shapes": [
+        [
+          [
+            -2.2625,
+            1.4,
+            0
+          ],
+          [
+            0.225,
+            2.8,
+            0.16
+          ]
+        ],
+        [
+          [
+            0.7,
+            1.4,
+            0
+          ],
+          [
+            3.3,
+            2.8,
+            0.16
+          ]
+        ],
+        [
+          [
+            -1.55,
+            2.576,
+            0
+          ],
+          [
+            1.2,
+            0.448,
+            0.16
+          ]
+        ]
+      ],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_bath_entry/env_manor_bath_entry_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_bath_entry/env_manor_bath_entry_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_bath_entry/env_manor_bath_entry_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_bath_entry/env_manor_bath_entry_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_bath_entry/manor_bath_entry_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_bath_entry_optimized_v024.blend",
+      "prefab_sha256": "1899f1fa6a4b71b4c0d2bd7372cd36729cd7c89cf24c10c2c21a7289fcf9d4a3"
+    },
+    {
+      "no": "40",
+      "slug": "manor_rug_bedroom",
+      "id": "ENV-EXP03-MANOR-RUG-BEDROOM",
+      "zh": "套间地毯",
+      "family": "textile",
+      "target": "3.5×4.3",
+      "main_windows": [
+        "rug"
+      ],
+      "max_source_tris": 60,
+      "zone": "卧室与书房",
+      "xy": [
+        429,
+        579
+      ],
+      "existing_ledger_row": [
+        "989",
+        "v022",
+        "manor_rug_bedroom"
+      ],
+      "status": "S3 runtime",
+      "collision": "no blocker / visual",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "211b49743822bf7fe12d0aee6a8fe2cf95c21066c4a6a9305654d9cfb668d307",
+      "relative_source": "component_packages/manor_rug_bedroom/manor_rug_bedroom_source_v024.blend",
+      "mesh_signatures": [
+        "6d5f1f26ee47c5b5eaa44e5cbe0d6aaa24b22e0beb433e746fb7b19485910ca9"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 12,
+        "bounds": [
+          [
+            -1.75,
+            -2.15,
+            0.0
+          ],
+          [
+            1.75,
+            2.15,
+            0.029
+          ]
+        ],
+        "surfaces": 2
+      },
+      "after": {
+        "tris": 10,
+        "bounds": [
+          [
+            -1.75,
+            -2.15,
+            0.0
+          ],
+          [
+            1.75,
+            2.15,
+            0.029
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 1,
+      "optimized_sha256": "2eee586a869d9b3d581b321b0f6cee5c615ae590c40aefe1f128348cd62db616",
+      "glb_sha256": "1ac398bf87830a44f4c668b3f22b2ea21a635f4a7038bc972dc86923049dcdfa",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "layout",
+      "collision_policy": "visual_only",
+      "shapes": [],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_rug_bedroom/env_manor_rug_bedroom_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_rug_bedroom/env_manor_rug_bedroom_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_rug_bedroom/env_manor_rug_bedroom_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_rug_bedroom/env_manor_rug_bedroom_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_rug_bedroom/manor_rug_bedroom_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_rug_bedroom_optimized_v024.blend",
+      "prefab_sha256": "d5ae18961d609b6662eea1ae7c15f1c1bcd1f647fe95d8bc10e61afe31cf5781"
+    },
+    {
+      "no": "41",
+      "slug": "manor_portmanteau",
+      "id": "ENV-EXP03-MANOR-PORTMANTEAU",
+      "zh": "藤皮行李箱",
+      "family": "luggage",
+      "target": "1.15×0.65×0.62",
+      "main_windows": [
+        "wood",
+        "cord",
+        "gold"
+      ],
+      "max_source_tris": 1000,
+      "zone": "南侧",
+      "xy": [
+        1129,
+        827
+      ],
+      "existing_ledger_row": null,
+      "status": "S3 runtime",
+      "collision": "future prefab outline / preserve authored interaction",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "0d2eb07649ced6f5bba77524f3a27e359af5a500bf27332b9e52e86c98d6eb21",
+      "relative_source": "component_packages/manor_portmanteau/manor_portmanteau_source_v024.blend",
+      "mesh_signatures": [
+        "d8c64c977f654f1e265151ecde0b14065f19bfcccc60eb8730d59fc83052636e"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 396,
+        "bounds": [
+          [
+            -0.5755,
+            -0.37,
+            0.0
+          ],
+          [
+            0.5755,
+            0.3365,
+            0.616
+          ]
+        ],
+        "surfaces": 2
+      },
+      "after": {
+        "tris": 394,
+        "bounds": [
+          [
+            -0.5755,
+            -0.37,
+            0.0
+          ],
+          [
+            0.5755,
+            0.3365,
+            0.616
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 1,
+      "optimized_sha256": "0902e3a67348a8d9ea6d10c474bed510052f90e897111a6d351aa42b3bf6ce3b",
+      "glb_sha256": "cc4fd6ca6a182d433492dc4e1d7f2279be987951409e520fe324df227adc571a",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "collision_owner": "godot_wrapper",
+      "collision_policy": "structural_box",
+      "shapes": [
+        [
+          [
+            0,
+            0.308,
+            0.017
+          ],
+          [
+            1.15,
+            0.616,
+            0.69
+          ]
+        ]
+      ],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_portmanteau/env_manor_portmanteau_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_portmanteau/env_manor_portmanteau_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_portmanteau/env_manor_portmanteau_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_portmanteau/env_manor_portmanteau_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_portmanteau/manor_portmanteau_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_portmanteau_optimized_v024.blend",
+      "prefab_sha256": "6e310ae156fd736d9c14ce57e5fb96d338bc4a6f12ec3d597fc09ede632cac55"
+    },
+    {
+      "no": "42",
+      "slug": "manor_casement",
+      "id": "ENV-EXP03-MANOR-CASEMENT",
+      "zh": "嵌装夜窗",
+      "family": "wallhung",
+      "target": "2.52×2.1",
+      "main_windows": [
+        "blue",
+        "wood",
+        "gold"
+      ],
+      "max_source_tris": 1150,
+      "zone": "西北窗",
+      "xy": [
+        372,
+        150
+      ],
+      "existing_ledger_row": null,
+      "status": "S3 runtime",
+      "collision": "no blocker / visual",
+      "version": "v024",
+      "stage": "S3",
+      "runtime_integrated": true,
+      "source_sha256": "bb54a0c05eac232fd880da97d66588c3996263e59a2603d2fe252465c6d5f956",
+      "relative_source": "component_packages/manor_casement/manor_casement_source_v024.blend",
+      "mesh_signatures": [
+        "812248ac4134cbc0967e2bcb90d90e0a447d83186add0b40de54394a4580a793"
+      ],
+      "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 132,
+        "bounds": [
+          [
+            -1.3215,
+            -0.2475,
+            0.0
+          ],
+          [
+            1.3215,
+            0.0,
+            2.107
+          ]
+        ],
+        "surfaces": 4
+      },
+      "after": {
+        "tris": 96,
+        "bounds": [
+          [
+            -1.3215,
+            -0.2475,
+            0.0
+          ],
+          [
+            1.3215,
+            0.0,
+            2.107
+          ]
+        ],
+        "surfaces": 2
+      },
+      "faces_removed": 18,
+      "optimized_sha256": "a05c1f543739aa98325fc0a657a6c47da123c62ba8817528f6be4d991b2c2e0e",
+      "glb_sha256": "91b28431093eb5481c610c9645222357b284b52a551ff0e7d2eb215747d6e910",
+      "surface_roles": {
+        "Part_A": [
+          "Base",
+          "Cold"
+        ]
+      },
+      "collision_owner": "layout",
+      "collision_policy": "visual_only",
+      "shapes": [],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_casement/env_manor_casement_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_casement/env_manor_casement_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_casement/env_manor_casement_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_casement/env_manor_casement_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_casement/manor_casement_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_casement_optimized_v024.blend",
+      "prefab_sha256": "f7e92cce3dd957b6e0c280c7fbe4992d0689c2d8110fa16cfaf9c70199439f86"
+    },
+    {
+      "no": "43",
+      "slug": "manor_console",
+      "id": "ENV-EXP03-MANOR-CONSOLE",
+      "zh": "实木窄边桌",
+      "family": "table",
+      "collision": "ReactiveProp3D",
+      "target": "Vector3(1.34, 0.85, 0.4925) Godot",
+      "zone": "原承托 / 互动配套",
+      "relative_source": "component_packages/manor_console/manor_console_source_v024.blend",
+      "max_source_tris": 1600,
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 528,
+        "bounds": [
+          [
+            -0.67,
+            -0.24625,
+            0.0
+          ],
+          [
+            0.67,
+            0.24625,
+            0.85
+          ]
+        ],
+        "surfaces": 2
+      },
+      "after": {
+        "tris": 216,
+        "bounds": [
+          [
+            -0.67,
+            -0.24625,
+            0.0
+          ],
+          [
+            0.67,
+            0.24625,
+            0.85
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 10,
+      "source_sha256": "ee173b0924d3f8e0649484e1d68711c31e24e6edc5d823c4732523450c9fbfb2",
+      "optimized_sha256": "e6ee7ee225f2d449b98c8a4055215764a1d82db31af1b4cb88f8a199cf77f3b6",
+      "glb_sha256": "bba6abf67481035ec530cac3d8baad76f849b2ad5c4459e818d2180a44eee60b",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "version": "v024",
+      "stage": "S3",
+      "collision_owner": "ReactiveProp3D",
+      "collision_policy": "reactive_prop",
+      "shapes": [],
+      "anchors": {
+        "Tabletop": [
+          0,
+          0.85,
+          0
+        ]
+      },
+      "kind": "furniture",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_console/env_manor_console_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_console/env_manor_console_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_console/env_manor_console_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_console/env_manor_console_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_console/manor_console_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_console_optimized_v024.blend",
+      "prefab_sha256": "77f94eedf3d1f445da037a591a64650a5ae16d3bb65b4fb8513a892689c2edf4",
+      "runtime_integrated": true,
+      "status": "S3 runtime"
+    },
+    {
+      "no": "44",
+      "slug": "manor_side_table",
+      "id": "ENV-EXP03-MANOR-SIDE-TABLE",
+      "zh": "黄铜圆边几0.6m",
+      "family": "table",
+      "collision": "ReactiveProp3D",
+      "target": "Vector3(0.629259, 0.644627, 0.629259) Godot",
+      "zone": "原承托 / 互动配套",
+      "relative_source": "component_packages/manor_side_table/manor_side_table_source_v024.blend",
+      "max_source_tris": 1600,
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 260,
+        "bounds": [
+          [
+            -0.31463,
+            -0.31463,
+            0.0
+          ],
+          [
+            0.31463,
+            0.31463,
+            0.64463
+          ]
+        ],
+        "surfaces": 2
+      },
+      "after": {
+        "tris": 260,
+        "bounds": [
+          [
+            -0.31463,
+            -0.31463,
+            0.0
+          ],
+          [
+            0.31463,
+            0.31463,
+            0.64463
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 0,
+      "source_sha256": "f407435f62ed445efa289e7d3c725046302f125136e69da91307297b51f09dbc",
+      "optimized_sha256": "ddc2fab2db5c77f6c462301add427c5a00649989490f241179479948c649059b",
+      "glb_sha256": "fbe800b228797393250425ba8d9839fb2b451fd297549d02c0bdc17264c7f09f",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "version": "v024",
+      "stage": "S3",
+      "collision_owner": "ReactiveProp3D",
+      "collision_policy": "reactive_prop",
+      "shapes": [],
+      "anchors": {
+        "Tabletop": [
+          0,
+          0.64463,
+          0
+        ]
+      },
+      "kind": "furniture",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_side_table/env_manor_side_table_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_side_table/env_manor_side_table_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_side_table/env_manor_side_table_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_side_table/env_manor_side_table_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_side_table/manor_side_table_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_side_table_optimized_v024.blend",
+      "prefab_sha256": "50f7cd3b80cdefbc6ae1c8d96d20a91c029c87b2db0864c12e4be05c42eb8551",
+      "runtime_integrated": true,
+      "status": "S3 runtime"
+    },
+    {
+      "no": "45",
+      "slug": "manor_bench",
+      "id": "ENV-EXP03-MANOR-BENCH",
+      "zh": "红绒床尾凳",
+      "family": "bench",
+      "collision": "godot_wrapper",
+      "target": "Vector3(1.5, 0.57, 0.45) Godot",
+      "zone": "原承托 / 互动配套",
+      "relative_source": "component_packages/manor_bench/manor_bench_source_v024.blend",
+      "max_source_tris": 1600,
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 580,
+        "bounds": [
+          [
+            -0.75,
+            -0.225,
+            0.0
+          ],
+          [
+            0.75,
+            0.225,
+            0.57
+          ]
+        ],
+        "surfaces": 3
+      },
+      "after": {
+        "tris": 564,
+        "bounds": [
+          [
+            -0.75,
+            -0.225,
+            0.0
+          ],
+          [
+            0.75,
+            0.225,
+            0.57
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 2,
+      "source_sha256": "967b766c50ba5676870ee922efae1c97a6fdb1c4aac7a1bd9e2bc36031e3a7ad",
+      "optimized_sha256": "1c1891dc395ef2ca8db4e907697e7ce10ef5aea8bdb81190544b5741bc931e05",
+      "glb_sha256": "b8093032d7fda3968fd653790d7af36f1fe53aa4dbbc741b5823a10dbb5309eb",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "version": "v024",
+      "stage": "S3",
+      "collision_owner": "layout",
+      "collision_policy": "visual_only",
+      "shapes": [],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_bench/env_manor_bench_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_bench/env_manor_bench_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_bench/env_manor_bench_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_bench/env_manor_bench_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_bench/manor_bench_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_bench_optimized_v024.blend",
+      "prefab_sha256": "7e0f312e5d7c878ca1f1666c02d93c798094aa70144e7f33da592ba05b2e6afa",
+      "runtime_integrated": true,
+      "status": "S3 runtime"
+    },
+    {
+      "no": "46",
+      "slug": "manor_luggage_cart",
+      "id": "ENV-EXP03-MANOR-LUGGAGE-CART",
+      "zh": "黄铜行李车",
+      "family": "luggage_cart",
+      "collision": "godot_wrapper",
+      "target": "Vector3(1.05, 1.66958, 0.65) Godot",
+      "zone": "原承托 / 互动配套",
+      "relative_source": "component_packages/manor_luggage_cart/manor_luggage_cart_source_v024.blend",
+      "max_source_tris": 1600,
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 908,
+        "bounds": [
+          [
+            -0.525,
+            -0.325,
+            -0.0
+          ],
+          [
+            0.525,
+            0.325,
+            1.66958
+          ]
+        ],
+        "surfaces": 3
+      },
+      "after": {
+        "tris": 876,
+        "bounds": [
+          [
+            -0.525,
+            -0.325,
+            -0.0
+          ],
+          [
+            0.525,
+            0.325,
+            1.66958
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 8,
+      "source_sha256": "eb257527222ba5612fef90bfd874f668858c898ba4fdc7d9c752dc3238915fa9",
+      "optimized_sha256": "16a55c736868049b912c68ed6827f7bc5960b67f88aa5185029e78bc3d2bfd1e",
+      "glb_sha256": "1158599c8bcf7b87495b16ebd697759b5c9923bea5f53d3df9b1c83b5ac15781",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "version": "v024",
+      "stage": "S3",
+      "collision_owner": "layout",
+      "collision_policy": "visual_only",
+      "shapes": [],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_luggage_cart/env_manor_luggage_cart_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_luggage_cart/env_manor_luggage_cart_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_luggage_cart/env_manor_luggage_cart_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_luggage_cart/env_manor_luggage_cart_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_luggage_cart/manor_luggage_cart_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_luggage_cart_optimized_v024.blend",
+      "prefab_sha256": "a9cef8eec2e2319a98514920d79681f97f71676909bc593c0d3d618d2445fc9f",
+      "runtime_integrated": true,
+      "status": "S3 runtime"
+    },
+    {
+      "no": "47",
+      "slug": "manor_reception_desk",
+      "id": "ENV-EXP03-MANOR-RECEPTION-DESK",
+      "zh": "弧形格栅接待台",
+      "family": "reception_desk",
+      "collision": "ReactiveProp3D",
+      "target": "Vector3(5.58029, 1.26683, 1.3175) Godot",
+      "zone": "原承托 / 互动配套",
+      "relative_source": "component_packages/manor_reception_desk/manor_reception_desk_source_v024.blend",
+      "max_source_tris": 1600,
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 512,
+        "bounds": [
+          [
+            -2.790145,
+            -0.65875,
+            0.0
+          ],
+          [
+            2.790145,
+            0.65875,
+            1.26683
+          ]
+        ],
+        "surfaces": 3
+      },
+      "after": {
+        "tris": 436,
+        "bounds": [
+          [
+            -2.790145,
+            -0.65875,
+            0.0
+          ],
+          [
+            2.790145,
+            0.65875,
+            1.26683
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 38,
+      "source_sha256": "53479e9dcc90febd4472e832a164b0f39e9f8148e906494d8655fe121bed3d6d",
+      "optimized_sha256": "3dea9b797d22cc7f10c4115841915625d2c9eff1ce1c71e8bbf4ff27557a153e",
+      "glb_sha256": "e0a9b638c37e39196dfe0c4273fd4a16930b1bb58d60ae501f8399ef036d55f6",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "version": "v024",
+      "stage": "S3",
+      "collision_owner": "ReactiveProp3D",
+      "collision_policy": "reactive_prop",
+      "shapes": [],
+      "anchors": {
+        "Tabletop": [
+          0,
+          1.26683,
+          0
+        ]
+      },
+      "kind": "furniture",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_reception_desk/env_manor_reception_desk_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_reception_desk/env_manor_reception_desk_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_reception_desk/env_manor_reception_desk_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_reception_desk/env_manor_reception_desk_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_reception_desk/manor_reception_desk_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_reception_desk_optimized_v024.blend",
+      "prefab_sha256": "1eb78beda1367d3804be215e3ecbbf6e6190a862cb7e1c02eb2322ae59c46c86",
+      "runtime_integrated": true,
+      "status": "S3 runtime"
+    },
+    {
+      "no": "48",
+      "slug": "manor_entrance_mat",
+      "id": "ENV-EXP03-MANOR-ENTRANCE-MAT",
+      "zh": "半圆入口地垫",
+      "family": "entrance_mat",
+      "collision": "godot_wrapper",
+      "target": "Vector3(3, 0.024, 1.50039) Godot",
+      "zone": "原承托 / 互动配套",
+      "relative_source": "component_packages/manor_entrance_mat/manor_entrance_mat_source_v024.blend",
+      "max_source_tris": 1600,
+      "albedo": "source/albedo.png",
+      "before": {
+        "tris": 12,
+        "bounds": [
+          [
+            -1.5,
+            -0.75,
+            0.0
+          ],
+          [
+            1.5,
+            0.75,
+            0.024
+          ]
+        ],
+        "surfaces": 2
+      },
+      "after": {
+        "tris": 10,
+        "bounds": [
+          [
+            -1.5,
+            -0.75,
+            0.0
+          ],
+          [
+            1.5,
+            0.75,
+            0.024
+          ]
+        ],
+        "surfaces": 1
+      },
+      "faces_removed": 1,
+      "source_sha256": "cbd335885e502cfa3fafc4e723c18886fdb6c5ae3a7af728dae08203c9e7c32c",
+      "optimized_sha256": "00e19262f67917fe19108a29aca685370d7623cb6b1dd3efa0a6d53c9ea1c8d8",
+      "glb_sha256": "71e7efa62ca883ace7e396daff0f07aa62c857352988cd06083b83cb47acd636",
+      "surface_roles": {
+        "Part_A": [
+          "Base"
+        ]
+      },
+      "version": "v024",
+      "stage": "S3",
+      "collision_owner": "layout",
+      "collision_policy": "visual_only",
+      "shapes": [],
+      "anchors": {},
+      "kind": "",
+      "glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_entrance_mat/env_manor_entrance_mat_visual_top3d.glb",
+      "prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_entrance_mat/env_manor_entrance_mat_root_top3d.tscn",
+      "runtime_glb": "assets/art/environments/tower_zones/expedition/components/common_components/manor_entrance_mat/env_manor_entrance_mat_visual_top3d.glb",
+      "runtime_prefab": "assets/art/environments/tower_zones/expedition/runtime/common_components/manor_entrance_mat/env_manor_entrance_mat_root_top3d.tscn",
+      "source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_entrance_mat/manor_entrance_mat_source_v024.blend",
+      "optimized_source": "art_source/environments/tower_zones/expedition/source/expedition_03/v024/optimized/manor_entrance_mat_optimized_v024.blend",
+      "prefab_sha256": "3a968fbd1fea0e8647a629e4fd4bb8fe4bc4d510c65edc72c896b13a50085258",
+      "runtime_integrated": true,
+      "status": "S3 runtime"
+    }
+  ],
+  "maps": {
+    "albedo": {
+      "model": "gemini-nano-banana-3",
+      "receipt": "dca9f3b0-a7eb-4bf3-8100-6876e4d228d9",
+      "raw": "evidence/S3/albedo/original.jpg",
+      "raw_sha256": "dd6a8be3f3b3a5cc64bbbe5b8b0779ff4c7a46109d962fa3b937a13c6dd2549b",
+      "source_sha256": "3f0b08fa70d0d7134a066f6865653c72d419c0623056d11ad763e448e6114c4a",
+      "runtime_sha256": "0649b89de2266cd00e6b82fa066821aafb9a61a742d7116fbd8157c2b1c63a17",
+      "layout_sha256": "27989e89034fd59f65e05347909b73b82c3a8a480bc93a4b027eb3d18e75137f"
+    },
+    "normal_gl": {
+      "model": "gemini-nano-banana-3",
+      "receipt": "89d17454-7f4e-4d00-827d-f002bc18e1ba",
+      "raw": "evidence/S3/normal_gl/original.jpg",
+      "raw_sha256": "916a24ab7580ec891beaea6bdb2e85ff573f8077f1e1021214564861fd368511",
+      "source_sha256": "ceacbfe664ac8792a4723b85eee5d355f67b0997fe33f578e5f4a6358a905442",
+      "runtime_sha256": "87db15deeb8341c2660d380fd03953cffb1bc392811449a2850f2de0d9a6f397",
+      "layout_sha256": "27989e89034fd59f65e05347909b73b82c3a8a480bc93a4b027eb3d18e75137f"
+    },
+    "metallic": {
+      "model": "gemini-nano-banana-3",
+      "receipt": "a4391a97-4c99-4545-b0fa-e13c4fa4bd73",
+      "raw": "evidence/S3/metallic/original.jpg",
+      "raw_sha256": "cfd917ad2e028bafc6e10b985e63cebad6708279604a81b8d30db3afe8ea7163",
+      "source_sha256": "e71dfffe9eedea1cd28c47bbfa0ab0f0f81e69871044b3269451ceb0604b0b22",
+      "runtime_sha256": "58bed8eb46c7093d5194175c9748c3cd531a77cf2df294eebc3501adf7d2b2e0",
+      "layout_sha256": "27989e89034fd59f65e05347909b73b82c3a8a480bc93a4b027eb3d18e75137f"
+    }
+  }
+}

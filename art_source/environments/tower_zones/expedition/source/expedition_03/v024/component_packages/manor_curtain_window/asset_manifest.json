@@ -1,0 +1,31 @@
+{
+  "no": "12",
+  "slug": "manor_curtain_window",
+  "id": "ENV-EXP03-MANOR-CURTAIN-WINDOW",
+  "zh": "侧挽绒帘",
+  "family": "drape",
+  "target": "3.0×2.9",
+  "main_windows": [
+    "velvet",
+    "gold"
+  ],
+  "max_source_tris": 2500,
+  "zone": "西北窗",
+  "xy": [
+    442,
+    105
+  ],
+  "existing_ledger_row": null,
+  "status": "new / proposal only",
+  "collision": "no blocker / visual",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "524c9aa4fb704599029330f8d2dbbe42183177f91ad1f6934e2deccdd5fc8b5d",
+  "relative_source": "component_packages/manor_curtain_window/manor_curtain_window_source_v024.blend",
+  "mesh_signatures": [
+    "62d850c8a401c8907d055581df45150fb4e9183e708f9ce1ada1372e20a75174"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

@@ -1,0 +1,79 @@
+{
+  "asset_id": "ENV-EXPEDITION-VAULT-LOCKER-BANK",
+  "component_id": "ENV-EXPEDITION-VAULT-LOCKER-BANK",
+  "name": "储物柜",
+  "slug": "locker_bank",
+  "collection": "包_储物柜",
+  "root_object": "原点_储物柜",
+  "component_family": "locker_bank",
+  "version": "v001",
+  "front_axis": "+Z",
+  "anchor": "bottom_center",
+  "origin_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "allowed_rotations_y_deg": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "max_triangles": 520,
+  "emissive_mesh": true,
+  "reference_structure": "中：浅灰蓝三门并柜，气口、把手、独立柜顶。",
+  "formal_levels": [
+    "expedition_00",
+    "expedition_01"
+  ],
+  "asset_family": "expedition_01_high_walls",
+  "origin_contract": "bottom_center",
+  "bounds_size_m_godot": [
+    3.3,
+    3.1,
+    1.25
+  ],
+  "collision_policy": "safe_box_proxy",
+  "collision_owner": "self",
+  "collision_shapes": 1,
+  "collision_boxes": [
+    [
+      0,
+      1.526,
+      -0.016,
+      3.28,
+      3.052,
+      1.18
+    ]
+  ],
+  "source_blend": "art_source/environments/tower_zones/expedition/source/vault/v001/component_packages/locker_bank/locker_bank_v001.blend",
+  "optimized_blend": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/locker_bank_optimized_v001.blend",
+  "source_sha256": "52f8b4949c220445d594816a5135a2f777397ccc3e3ecf061c61644b9d10403a",
+  "optimized_sha256": "4285bf05e2debb8d4c1d2867af492efe6cb25964752057ea386601eec71cd065",
+  "runtime_glb": "assets/art/environments/tower_zones/expedition/components/vault/locker_bank/env_vault_locker_bank_visual_top3d.glb",
+  "runtime_scene": "res://assets/art/environments/tower_zones/expedition/runtime/vault/locker_bank/env_vault_locker_bank_root_top3d.tscn",
+  "runtime_glb_sha256": "d4465084b3d8e898482caaa615638e21d4168aa207d91634703f87db7fa9d16d",
+  "prefab_sha256": "20cd7c65e5b0ee32c2c3103575b450e34778af64d5dcfdc9b74501bc13c85d31",
+  "runtime_version": "v001",
+  "exported": true,
+  "runtime_integrated": true,
+  "triangles": 426,
+  "atlas": "AtlasUV; lower half x1/y2; palette alternate UV2",
+  "export_manifest": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/export_manifest.json",
+  "uses": [
+    "start",
+    "room_01",
+    "room_02",
+    "room_03",
+    "room_04",
+    "room_05",
+    "room_06",
+    "room_07",
+    "room_08",
+    "room_09",
+    "room_10",
+    "extraction"
+  ],
+  "instance_count": 61
+}

@@ -1,0 +1,34 @@
+{
+  "no": "23",
+  "slug": "manor_rug_lounge",
+  "id": "ENV-EXP03-MANOR-RUG-LOUNGE",
+  "zh": "百合会客毯",
+  "family": "textile",
+  "target": "5.6×6.0",
+  "main_windows": [
+    "rug"
+  ],
+  "max_source_tris": 60,
+  "zone": "会客",
+  "xy": [
+    803,
+    381
+  ],
+  "existing_ledger_row": [
+    "987",
+    "v021",
+    "manor_rug_lounge"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "no blocker / visual",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "cd6d75662fd1717e62a23903b82a3a71b13663862599514fc474bb2eea12059e",
+  "relative_source": "component_packages/manor_rug_lounge/manor_rug_lounge_source_v024.blend",
+  "mesh_signatures": [
+    "d0c3b212bdff5b1787267412aeb952ae111adb606b754021743e6f99a9dff96b"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

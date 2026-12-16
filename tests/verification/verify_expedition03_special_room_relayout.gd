@@ -44,6 +44,7 @@ func _ready() -> void:
 			await get_tree().process_frame
 			await get_tree().physics_frame
 		NavigationServer3D.map_force_update(tower.get_world_3d().navigation_map)
+		_check_paired_ports(rooms)
 		for room_id in ["n03", "n06"]:
 			_check_passage(tower, rooms.get(room_id) as DungeonRoom3D, room_id)
 		var floor_plan := (tower.get("_floor_plan_snapshots") as Dictionary).get(0, {}) as Dictionary
@@ -66,6 +67,31 @@ func _ready() -> void:
 		_check(_shop_sizes.size() == 2, "both shop sizes observed")
 	print("SPECIAL_ROOM_RELAYOUT %s checks=%d failures=%d flows=%d" % ["OK" if _failures == 0 else "FAIL", _checks, _failures, _flows.size()])
 	get_tree().quit(0 if _failures == 0 else 1)
+
+
+## The direction table alone cannot represent two connected gates on a single wall.
+## Compare the physical leaf with the whitebox endpoint and the peer, not just with its label.
+func _check_paired_ports(rooms: Dictionary) -> void:
+	for room: DungeonRoom3D in rooms.values():
+		var distinct := {}
+		for port: Dictionary in room.connection_ports:
+			var other_id := str(port.get("target_room_id", ""))
+			var width := float(port.get("door_width_m", 0.0))
+			if other_id.is_empty() or width <= 0.0 or width > 3.0:
+				continue
+			var other := rooms.get(other_id) as DungeonRoom3D
+			var name_pair := "%s -> %s" % [room.room_id, other_id]
+			var gate := room.get_door_node_by_port(str(port.port_id))
+			if not _check(is_instance_valid(gate) and is_instance_valid(other), name_pair + " missing gate"):
+				continue
+			_check(not distinct.has(gate), name_pair + " reused a different opening")
+			distinct[gate] = true
+			_check(room.get_door_node_towards(other_id) == gate and other.get_door_node_towards(room.room_id) == gate, name_pair + " shared owner")
+			var local := room.to_local(gate.global_position)
+			var anchor: Array = port.position_m
+			_check(Vector2(local.x, local.z).distance_to(Vector2(anchor[0], anchor[1])) <= .01, name_pair + " off anchor")
+			var nearest := room.get_nearest_door(gate.global_position)
+			_check(nearest.get("door") == gate and nearest.get("target_room_id") == other_id, name_pair + " wrong approach")
 
 
 func _verify_furnishing_sources() -> void:

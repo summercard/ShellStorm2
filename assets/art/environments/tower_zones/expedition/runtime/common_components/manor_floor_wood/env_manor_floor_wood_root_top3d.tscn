@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/common_components/manor_floor_wood/env_manor_floor_wood_visual_top3d.glb" id="1"]
 
@@ -7,10 +7,10 @@ size = Vector3(5, 0.1, 5)
 
 [node name="manor_floor_wood" type="Node3D"]
 metadata/asset_id = "ENV-EXP03-MANOR-FLOOR-WOOD"
-metadata/asset_version = "v017"
+metadata/asset_version = "v024"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "人字拼木地板5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_floor_wood/manor_floor_wood_source_v017.blend"
+metadata/display_name_zh = "人字拼木地板"
+metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/expedition_03/v024/component_packages/manor_floor_wood/manor_floor_wood_source_v024.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
@@ -20,6 +20,7 @@ metadata/collision_shape_count = 1
 metadata/bounds_size_m = Vector3(5, 0.1, 5)
 metadata/room_owned_geometry = false
 metadata/preserve_authored_palette = true
+metadata/atlas_uv = true
 metadata/component_family = "floor"
 metadata/grid_unit_m = 5.0
 

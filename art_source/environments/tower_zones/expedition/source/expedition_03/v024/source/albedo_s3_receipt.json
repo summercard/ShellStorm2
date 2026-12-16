@@ -1,0 +1,26 @@
+{
+  "model": "gemini-nano-banana-3",
+  "receipt": "dca9f3b0-a7eb-4bf3-8100-6876e4d228d9",
+  "raw": "evidence/S3/albedo/original.jpg",
+  "raw_sha256": "dd6a8be3f3b3a5cc64bbbe5b8b0779ff4c7a46109d962fa3b937a13c6dd2549b",
+  "source_sha256": "3f0b08fa70d0d7134a066f6865653c72d419c0623056d11ad763e448e6114c4a",
+  "runtime_sha256": "0649b89de2266cd00e6b82fa066821aafb9a61a742d7116fbd8157c2b1c63a17",
+  "layout_sha256": "27989e89034fd59f65e05347909b73b82c3a8a480bc93a4b027eb3d18e75137f",
+  "provider_id": "api-b10bb9a3-2daf-4c53-b4a9-752e1bb4",
+  "source_agent": "claude-code",
+  "guide_revision": "deaa38f4-823e-4a12-8ed8-2d9338a50f8d",
+  "status": "complete",
+  "images": 1,
+  "request": "text only / 2K 1:1 / manor-materials-16-r1",
+  "invocation_id": "dca9f3b0-a7eb-4bf3-8100-6876e4d228d9",
+  "xdt_image_urls": [
+    "cindy-media://blobs/dd6a8be3f3b3a5cc64bbbe5b8b0779ff4c7a46109d962fa3b937a13c6dd2549b.jpg"
+  ],
+  "image_size": [
+    2048,
+    2048
+  ],
+  "input_files": [],
+  "reference_sha256_local_only": "8e8626bb05b14e2f1ff9306d550a8cbd596083ebc5ccf97035ee081446d6f2b7",
+  "post": "windows.json: crop, resample, color/illumination correction, opposing-edge overlap for repeat, 90 degree CCW lower course, pad edges. No other image data."
+}

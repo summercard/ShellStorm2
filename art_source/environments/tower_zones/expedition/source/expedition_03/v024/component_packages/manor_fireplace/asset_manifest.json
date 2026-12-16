@@ -1,0 +1,32 @@
+{
+  "no": "11",
+  "slug": "manor_fireplace",
+  "id": "ENV-EXP03-MANOR-FIREPLACE",
+  "zh": "双柱炉台",
+  "family": "hearth",
+  "target": "3.3×1.05×1.88",
+  "main_windows": [
+    "stone",
+    "iron",
+    "flame"
+  ],
+  "max_source_tris": 4200,
+  "zone": "北主景",
+  "xy": [
+    755,
+    223
+  ],
+  "existing_ledger_row": null,
+  "status": "new / proposal only",
+  "collision": "future prefab outline / preserve authored interaction",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "b3368d9c85195ec37ecbd04963eafee52fdd18d60282245fd6fbfc40f5b2af11",
+  "relative_source": "component_packages/manor_fireplace/manor_fireplace_source_v024.blend",
+  "mesh_signatures": [
+    "d8d73f5fafb1e1d04c25ab4c2fff41584a8695f18d89f9388bb69fc40758c48b"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

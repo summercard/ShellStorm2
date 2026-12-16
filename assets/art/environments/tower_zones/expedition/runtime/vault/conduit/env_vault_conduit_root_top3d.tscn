@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/vault/conduit/env_vault_conduit_visual_top3d.glb" id="1_model"]
+[ext_resource type="Material" path="res://assets/art/environments/tower_zones/expedition/runtime/vault/body.tres" id="2_body"]
+
+[sub_resource type="BoxShape3D" id="Box0"]
+size = Vector3(5, 0.65, 0.65)
+
+[sub_resource type="BoxShape3D" id="Box1"]
+size = Vector3(0.46, 1.05, 1.09)
+
+[sub_resource type="BoxShape3D" id="Box2"]
+size = Vector3(0.46, 1.05, 1.09)
+
+[node name="VaultConduit" type="Node3D"]
+metadata/asset_id = "ENV-EXPEDITION-VAULT-CONDUIT"
+metadata/component_id = "ENV-EXPEDITION-VAULT-CONDUIT"
+metadata/asset_version = "v001"
+metadata/asset_family = "expedition_01_high_walls"
+metadata/origin_contract = "bottom_center"
+metadata/forward_axis = "+Z"
+metadata/collision_owner = "self"
+metadata/collision_policy = "segmented_box_proxy"
+metadata/bounds_size_m = Vector3(5, 1.12, 1.1)
+metadata/preserve_authored_palette = true
+metadata/visual_only = false
+metadata/visual_triangles = 548
+
+[node name="ImportedModel" parent="." instance=ExtResource("1_model")]
+
+[node name="Body" parent="ImportedModel/原点_粗电缆管道" index="0"]
+material_override = ExtResource("2_body")
+
+[node name="CollisionBody" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Proxy00" type="CollisionShape3D" parent="CollisionBody"]
+position = Vector3(0, 0.482, 0.094)
+shape = SubResource("Box0")
+
+[node name="Proxy01" type="CollisionShape3D" parent="CollisionBody"]
+position = Vector3(-1.138, 0.55, 0)
+shape = SubResource("Box1")
+
+[node name="Proxy02" type="CollisionShape3D" parent="CollisionBody"]
+position = Vector3(1.138, 0.55, 0)
+shape = SubResource("Box2")
+
+[editable path="ImportedModel"]

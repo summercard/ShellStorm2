@@ -1,0 +1,691 @@
+{
+  "scope": "2026-12-16 | expedition_00 + expedition_01",
+  "rooms": {
+    "start": {
+      "formal_tscn": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_start_static_layout.tscn",
+      "shared_levels": [
+        "expedition_00",
+        "expedition_01"
+      ],
+      "asset_family": "expedition_01_high_walls",
+      "version": "v001",
+      "art_name": "检修前室",
+      "source": "art_source/environments/tower_zones/expedition/source/vault/v001/component_catalog.json",
+      "current_placements": "formal_tscn",
+      "instances": 7,
+      "shapes": 22,
+      "new_triangles": 4926,
+      "furniture_by_id": {
+        "ENV-EXPEDITION-VAULT-LOCKER-BANK": 2,
+        "ENV-EXPEDITION-VAULT-DATA-CORE": 1,
+        "ENV-EXPEDITION-VAULT-ROBOT-ARM": 1,
+        "ENV-EXPEDITION-VAULT-ARMORED-BIN": 1,
+        "ENV-EXPEDITION-VAULT-CONDUIT": 2
+      },
+      "screen_samples": {
+        "00": 56815,
+        "01": 56815,
+        "00_review": 58915
+      },
+      "footprint_m": [
+        15.0,
+        15.0
+      ],
+      "route_m": 6.1,
+      "formal_tscn_counts": {
+        "layout_instance_total": null,
+        "component_instance_roots": 28,
+        "top_level_scene_instances": 27,
+        "unique_component_ids": 9,
+        "component_roles_by_current_catalog": {
+          "solid_wall": 2,
+          "door_wall": 2,
+          "corner_l": 4,
+          "door_leaf_preview": 2,
+          "room_type_component": 7
+        },
+        "outside_catalog_instances": 11,
+        "connection_port_count": 2,
+        "sha256": "6f8c5317dd8d7e10bb4b3aad2ab6bc91e08ab015b780acd5a18ad3590ccb57b5",
+        "source": "f00_start_static_layout.tscn"
+      },
+      "room_type": "f00_start_static_layout.tscn",
+      "scene_entry": "res://scenes/ExpeditionLevel01_3D.tscn",
+      "door": "res://assets/art/environments/tower_zones/expedition/runtime/vault/door_leaf/env_vault_door_leaf_root_top3d.tscn",
+      "collision_owner": "component prefab / moving door owned by RoomDoor3D",
+      "test": "verify_expedition_level01_flow --furnishing-only",
+      "notes": "陈设按仓储套件统计，含高架管线；同屏面数为主视口场景采样，不是帧率保证。"
+    },
+    "room_01": {
+      "formal_tscn": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_01_static_layout.tscn",
+      "shared_levels": [
+        "expedition_00",
+        "expedition_01"
+      ],
+      "asset_family": "expedition_01_high_walls",
+      "version": "v001",
+      "art_name": "斜切机房",
+      "source": "art_source/environments/tower_zones/expedition/source/vault/v001/component_catalog.json",
+      "current_placements": "formal_tscn",
+      "instances": 26,
+      "shapes": 73,
+      "new_triangles": 16344,
+      "furniture_by_id": {
+        "ENV-EXPEDITION-VAULT-DATA-CORE": 4,
+        "ENV-EXPEDITION-VAULT-LOCKER-BANK": 6,
+        "ENV-EXPEDITION-VAULT-ROBOT-ARM": 1,
+        "ENV-EXPEDITION-VAULT-CARGO-RACK": 2,
+        "ENV-EXPEDITION-VAULT-ARMORED-BIN": 2,
+        "ENV-EXPEDITION-VAULT-CONDUIT": 11
+      },
+      "screen_samples": {
+        "00": 46786,
+        "01": 55108,
+        "00_review": 98666
+      },
+      "footprint_m": [
+        40.0,
+        45.0
+      ],
+      "route_m": 47.8,
+      "formal_tscn_counts": {
+        "layout_instance_total": 191,
+        "component_instance_roots": 135,
+        "top_level_scene_instances": 134,
+        "unique_component_ids": 12,
+        "component_roles_by_current_catalog": {
+          "floor_tile": 72,
+          "solid_wall": 32,
+          "door_wall": 1,
+          "room_type_component": 26
+        },
+        "outside_catalog_instances": 4,
+        "connection_port_count": 4,
+        "sha256": "0825caf026c3a0f06b26c1c555e2a7228167f6b3260db1512dc3ff9bc285d8f7",
+        "source": "f00_room_01_static_layout.tscn"
+      },
+      "room_type": "f00_room_01_static_layout.tscn",
+      "scene_entry": "res://scenes/ExpeditionLevel01_3D.tscn",
+      "door": "res://assets/art/environments/tower_zones/expedition/runtime/vault/door_leaf/env_vault_door_leaf_root_top3d.tscn",
+      "collision_owner": "component prefab / moving door owned by RoomDoor3D",
+      "test": "verify_expedition_level01_flow --furnishing-only",
+      "notes": "陈设按仓储套件统计，含高架管线；同屏面数为主视口场景采样，不是帧率保证。 成对数据库机柜绕房间局部 Y 轴旋转 45°，碰撞随实例一起旋转。"
+    },
+    "room_02": {
+      "formal_tscn": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_02_static_layout.tscn",
+      "shared_levels": [
+        "expedition_00",
+        "expedition_01"
+      ],
+      "asset_family": "expedition_01_high_walls",
+      "version": "v001",
+      "art_name": "双工位机库",
+      "source": "art_source/environments/tower_zones/expedition/source/vault/v001/component_catalog.json",
+      "current_placements": "formal_tscn",
+      "instances": 23,
+      "shapes": 67,
+      "new_triangles": 15824,
+      "furniture_by_id": {
+        "ENV-EXPEDITION-VAULT-LOCKER-BANK": 6,
+        "ENV-EXPEDITION-VAULT-ROBOT-ARM": 2,
+        "ENV-EXPEDITION-VAULT-DATA-CORE": 4,
+        "ENV-EXPEDITION-VAULT-CARGO-RACK": 2,
+        "ENV-EXPEDITION-VAULT-ARMORED-BIN": 1,
+        "ENV-EXPEDITION-VAULT-CONDUIT": 8
+      },
+      "screen_samples": {
+        "00": 55806,
+        "01": 65684,
+        "00_review": 105312
+      },
+      "footprint_m": [
+        40.0,
+        30.0
+      ],
+      "route_m": 37.5,
+      "formal_tscn_counts": {
+        "layout_instance_total": 131,
+        "component_instance_roots": 93,
+        "top_level_scene_instances": 93,
+        "unique_component_ids": 15,
+        "component_roles_by_current_catalog": {
+          "room_type_component": 27,
+          "floor_tile": 42,
+          "corner_l": 6,
+          "solid_wall": 14,
+          "door_wall": 1
+        },
+        "outside_catalog_instances": 3,
+        "connection_port_count": 2,
+        "sha256": "77c3f377381946bbe8ae580ec93e83fb91f5791a60aa8d7fb3d5d760e5438181",
+        "source": "f00_room_02_static_layout.tscn"
+      },
+      "room_type": "f00_room_02_static_layout.tscn",
+      "scene_entry": "res://scenes/ExpeditionLevel01_3D.tscn",
+      "door": "res://assets/art/environments/tower_zones/expedition/runtime/vault/door_leaf/env_vault_door_leaf_root_top3d.tscn",
+      "collision_owner": "component prefab / moving door owned by RoomDoor3D",
+      "test": "verify_expedition_level01_flow --furnishing-only",
+      "notes": "陈设按仓储套件统计，含高架管线；同屏面数为主视口场景采样，不是帧率保证。"
+    },
+    "room_03": {
+      "formal_tscn": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_03_static_layout.tscn",
+      "shared_levels": [
+        "expedition_00",
+        "expedition_01"
+      ],
+      "asset_family": "expedition_01_high_walls",
+      "version": "v001",
+      "art_name": "档案库区",
+      "source": "art_source/environments/tower_zones/expedition/source/vault/v001/component_catalog.json",
+      "current_placements": "formal_tscn",
+      "instances": 32,
+      "shapes": 80,
+      "new_triangles": 18880,
+      "furniture_by_id": {
+        "ENV-EXPEDITION-VAULT-LOCKER-BANK": 10,
+        "ENV-EXPEDITION-VAULT-ARMORED-CRATE": 2,
+        "ENV-EXPEDITION-VAULT-DATA-CORE": 6,
+        "ENV-EXPEDITION-VAULT-ARMORED-BIN": 2,
+        "ENV-EXPEDITION-VAULT-CARGO-RACK": 2,
+        "ENV-EXPEDITION-VAULT-CONDUIT": 10
+      },
+      "screen_samples": {
+        "00": 72320,
+        "01": 87588,
+        "00_review": 126114
+      },
+      "footprint_m": [
+        30.0,
+        40.0
+      ],
+      "route_m": 27.4,
+      "formal_tscn_counts": {
+        "layout_instance_total": 137,
+        "component_instance_roots": 117,
+        "top_level_scene_instances": 117,
+        "unique_component_ids": 17,
+        "component_roles_by_current_catalog": {
+          "door_wall": 2,
+          "solid_wall": 25,
+          "room_type_component": 36,
+          "floor_tile": 48
+        },
+        "outside_catalog_instances": 6,
+        "connection_port_count": 2,
+        "sha256": "dc7ef902b0880cb09114d34d4015a25514d387f64cc90887ca814e4eccee06e4",
+        "source": "f00_room_03_static_layout.tscn"
+      },
+      "room_type": "f00_room_03_static_layout.tscn",
+      "scene_entry": "res://scenes/ExpeditionLevel01_3D.tscn",
+      "door": "res://assets/art/environments/tower_zones/expedition/runtime/vault/door_leaf/env_vault_door_leaf_root_top3d.tscn",
+      "collision_owner": "component prefab / moving door owned by RoomDoor3D",
+      "test": "verify_expedition_level01_flow --furnishing-only",
+      "notes": "陈设按仓储套件统计，含高架管线；同屏面数为主视口场景采样，不是帧率保证。 成对数据库机柜绕房间局部 Y 轴旋转 45°，碰撞随实例一起旋转。"
+    },
+    "room_04": {
+      "formal_tscn": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_04_static_layout.tscn",
+      "shared_levels": [
+        "expedition_00",
+        "expedition_01"
+      ],
+      "asset_family": "expedition_01_high_walls",
+      "version": "v001",
+      "art_name": "回形分拨",
+      "source": "art_source/environments/tower_zones/expedition/source/vault/v001/component_catalog.json",
+      "current_placements": "formal_tscn",
+      "instances": 34,
+      "shapes": 95,
+      "new_triangles": 21374,
+      "furniture_by_id": {
+        "ENV-EXPEDITION-VAULT-DATA-CORE": 6,
+        "ENV-EXPEDITION-VAULT-CARGO-RACK": 2,
+        "ENV-EXPEDITION-VAULT-LOCKER-BANK": 9,
+        "ENV-EXPEDITION-VAULT-ROBOT-ARM": 1,
+        "ENV-EXPEDITION-VAULT-ARMORED-BIN": 2,
+        "ENV-EXPEDITION-VAULT-CONDUIT": 14
+      },
+      "screen_samples": {
+        "00": 74336,
+        "01": 46434,
+        "00_review": 75988
+      },
+      "footprint_m": [
+        40.0,
+        45.0
+      ],
+      "route_m": 64.1,
+      "formal_tscn_counts": {
+        "layout_instance_total": 157,
+        "component_instance_roots": 145,
+        "top_level_scene_instances": 142,
+        "unique_component_ids": 11,
+        "component_roles_by_current_catalog": {
+          "floor_tile": 60,
+          "solid_wall": 44,
+          "door_wall": 1,
+          "room_type_component": 34
+        },
+        "outside_catalog_instances": 6,
+        "connection_port_count": 4,
+        "sha256": "a1e73441991bd54d615a917743858f5369f99cd1cacb1760c4f2234cc17c17f2",
+        "source": "f00_room_04_static_layout.tscn"
+      },
+      "room_type": "f00_room_04_static_layout.tscn",
+      "scene_entry": "res://scenes/ExpeditionLevel01_3D.tscn",
+      "door": "res://assets/art/environments/tower_zones/expedition/runtime/vault/door_leaf/env_vault_door_leaf_root_top3d.tscn",
+      "collision_owner": "component prefab / moving door owned by RoomDoor3D",
+      "test": "verify_expedition_level01_flow --furnishing-only",
+      "notes": "陈设按仓储套件统计，含高架管线；同屏面数为主视口场景采样，不是帧率保证。"
+    },
+    "room_05": {
+      "formal_tscn": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_05_static_layout.tscn",
+      "shared_levels": [
+        "expedition_00",
+        "expedition_01"
+      ],
+      "asset_family": "expedition_01_high_walls",
+      "version": "v001",
+      "art_name": "对向装卸",
+      "source": "art_source/environments/tower_zones/expedition/source/vault/v001/component_catalog.json",
+      "current_placements": "formal_tscn",
+      "instances": 20,
+      "shapes": 54,
+      "new_triangles": 13628,
+      "furniture_by_id": {
+        "ENV-EXPEDITION-VAULT-ROBOT-ARM": 2,
+        "ENV-EXPEDITION-VAULT-ARMORED-CRATE": 2,
+        "ENV-EXPEDITION-VAULT-DATA-CORE": 2,
+        "ENV-EXPEDITION-VAULT-LOCKER-BANK": 2,
+        "ENV-EXPEDITION-VAULT-CARGO-RACK": 4,
+        "ENV-EXPEDITION-VAULT-CONDUIT": 8
+      },
+      "screen_samples": {
+        "00": 138198,
+        "01": 140442,
+        "00_review": 190652
+      },
+      "footprint_m": [
+        30.0,
+        60.0
+      ],
+      "route_m": 59.4,
+      "formal_tscn_counts": {
+        "layout_instance_total": 262,
+        "component_instance_roots": 197,
+        "top_level_scene_instances": 196,
+        "unique_component_ids": 25,
+        "component_roles_by_current_catalog": {
+          "room_type_component": 110,
+          "solid_wall": 34,
+          "door_wall": 1,
+          "floor_tile": 48
+        },
+        "outside_catalog_instances": 4,
+        "connection_port_count": 2,
+        "sha256": "a001793a61623ad04c35a72abdc8c5660f970c861831d72679435ca7acab4df9",
+        "source": "f00_room_05_static_layout.tscn"
+      },
+      "room_type": "f00_room_05_static_layout.tscn",
+      "scene_entry": "res://scenes/ExpeditionLevel01_3D.tscn",
+      "door": "res://assets/art/environments/tower_zones/expedition/runtime/vault/door_leaf/env_vault_door_leaf_root_top3d.tscn",
+      "collision_owner": "component prefab / moving door owned by RoomDoor3D",
+      "test": "verify_expedition_level01_flow --furnishing-only",
+      "notes": "陈设按仓储套件统计，含高架管线；同屏面数为主视口场景采样，不是帧率保证。"
+    },
+    "room_06": {
+      "formal_tscn": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_06_static_layout.tscn",
+      "shared_levels": [
+        "expedition_00",
+        "expedition_01"
+      ],
+      "asset_family": "expedition_01_high_walls",
+      "version": "v001",
+      "art_name": "机列检修",
+      "source": "art_source/environments/tower_zones/expedition/source/vault/v001/component_catalog.json",
+      "current_placements": "formal_tscn",
+      "instances": 22,
+      "shapes": 68,
+      "new_triangles": 15556,
+      "furniture_by_id": {
+        "ENV-EXPEDITION-VAULT-LOCKER-BANK": 3,
+        "ENV-EXPEDITION-VAULT-CARGO-RACK": 3,
+        "ENV-EXPEDITION-VAULT-DATA-CORE": 4,
+        "ENV-EXPEDITION-VAULT-ROBOT-ARM": 2,
+        "ENV-EXPEDITION-VAULT-ARMORED-BIN": 2,
+        "ENV-EXPEDITION-VAULT-CONDUIT": 8
+      },
+      "screen_samples": {
+        "00": 60906,
+        "01": 102346,
+        "00_review": 111510
+      },
+      "footprint_m": [
+        30.0,
+        40.0
+      ],
+      "route_m": 37.5,
+      "formal_tscn_counts": {
+        "layout_instance_total": 130,
+        "component_instance_roots": 95,
+        "top_level_scene_instances": 95,
+        "unique_component_ids": 15,
+        "component_roles_by_current_catalog": {
+          "room_type_component": 26,
+          "floor_tile": 42,
+          "corner_l": 6,
+          "solid_wall": 14,
+          "door_wall": 1
+        },
+        "outside_catalog_instances": 6,
+        "connection_port_count": 2,
+        "sha256": "402fa5b445aa90ba062991ca610984df684ed3bda5743ec9911fba35a92c6d75",
+        "source": "f00_room_06_static_layout.tscn"
+      },
+      "room_type": "f00_room_06_static_layout.tscn",
+      "scene_entry": "res://scenes/ExpeditionLevel01_3D.tscn",
+      "door": "res://assets/art/environments/tower_zones/expedition/runtime/vault/door_leaf/env_vault_door_leaf_root_top3d.tscn",
+      "collision_owner": "component prefab / moving door owned by RoomDoor3D",
+      "test": "verify_expedition_level01_flow --furnishing-only",
+      "notes": "陈设按仓储套件统计，含高架管线；同屏面数为主视口场景采样，不是帧率保证。"
+    },
+    "room_07": {
+      "formal_tscn": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_07_static_layout.tscn",
+      "shared_levels": [
+        "expedition_00",
+        "expedition_01"
+      ],
+      "asset_family": "expedition_01_high_walls",
+      "version": "v001",
+      "art_name": "集散广场",
+      "source": "art_source/environments/tower_zones/expedition/source/vault/v001/component_catalog.json",
+      "current_placements": "formal_tscn",
+      "instances": 10,
+      "shapes": 26,
+      "new_triangles": 5472,
+      "furniture_by_id": {
+        "ENV-EXPEDITION-VAULT-LOCKER-BANK": 3,
+        "ENV-EXPEDITION-VAULT-DATA-CORE": 1,
+        "ENV-EXPEDITION-VAULT-ARMORED-BIN": 1,
+        "ENV-EXPEDITION-VAULT-CONDUIT": 5
+      },
+      "screen_samples": {
+        "00": 52068,
+        "01": 65494,
+        "00_review": 101862
+      },
+      "footprint_m": [
+        25.0,
+        25.0
+      ],
+      "route_m": 22.5,
+      "formal_tscn_counts": {
+        "layout_instance_total": 55,
+        "component_instance_roots": 59,
+        "top_level_scene_instances": 58,
+        "unique_component_ids": 9,
+        "component_roles_by_current_catalog": {
+          "corner_l": 2,
+          "solid_wall": 14,
+          "door_wall": 1,
+          "floor_tile": 25,
+          "room_type_component": 10
+        },
+        "outside_catalog_instances": 7,
+        "connection_port_count": 2,
+        "sha256": "bc6fd6eb1c8b98c1e7f307a80ca903a0c126092ea1e83e2356b24da5a155d167",
+        "source": "f00_room_07_static_layout.tscn"
+      },
+      "room_type": "f00_room_07_static_layout.tscn",
+      "scene_entry": "res://scenes/ExpeditionLevel01_3D.tscn",
+      "door": "res://assets/art/environments/tower_zones/expedition/runtime/vault/door_leaf/env_vault_door_leaf_root_top3d.tscn",
+      "collision_owner": "component prefab / moving door owned by RoomDoor3D",
+      "test": "verify_expedition_level01_flow --furnishing-only",
+      "notes": "陈设按仓储套件统计，含高架管线；同屏面数为主视口场景采样，不是帧率保证。"
+    },
+    "room_08": {
+      "formal_tscn": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_08_static_layout.tscn",
+      "shared_levels": [
+        "expedition_00",
+        "expedition_01"
+      ],
+      "asset_family": "expedition_01_high_walls",
+      "version": "v001",
+      "art_name": "封舱商站",
+      "source": "art_source/environments/tower_zones/expedition/source/vault/v001/component_catalog.json",
+      "current_placements": "formal_tscn",
+      "instances": 35,
+      "shapes": 94,
+      "new_triangles": 20446,
+      "furniture_by_id": {
+        "ENV-EXPEDITION-VAULT-DATA-CORE": 2,
+        "ENV-EXPEDITION-VAULT-LOCKER-BANK": 5,
+        "ENV-EXPEDITION-VAULT-ROBOT-ARM": 1,
+        "ENV-EXPEDITION-VAULT-ARMORED-BIN": 1,
+        "ENV-EXPEDITION-VAULT-ARMORED-CRATE": 1,
+        "ENV-EXPEDITION-VAULT-CARGO-RACK": 3,
+        "ENV-EXPEDITION-VAULT-CONDUIT": 22
+      },
+      "screen_samples": {
+        "00": 53284,
+        "01": 44596,
+        "00_review": 85566
+      },
+      "footprint_m": [
+        45.0,
+        40.0
+      ],
+      "route_m": 60.5,
+      "formal_tscn_counts": {
+        "layout_instance_total": 277,
+        "component_instance_roots": 186,
+        "top_level_scene_instances": 158,
+        "unique_component_ids": 13,
+        "component_roles_by_current_catalog": {
+          "floor_tile": 72,
+          "solid_wall": 47,
+          "door_wall": 1,
+          "room_type_component": 35
+        },
+        "outside_catalog_instances": 31,
+        "connection_port_count": 4,
+        "sha256": "681c184f7f3ae54b9af8792e03c28b21d1c811aa67a8e6af284f01c1d52c0b13",
+        "source": "f00_room_08_static_layout.tscn"
+      },
+      "room_type": "f00_room_08_static_layout.tscn",
+      "scene_entry": "res://scenes/ExpeditionLevel01_3D.tscn",
+      "door": "res://assets/art/environments/tower_zones/expedition/runtime/vault/door_leaf/env_vault_door_leaf_root_top3d.tscn",
+      "collision_owner": "component prefab / moving door owned by RoomDoor3D",
+      "test": "verify_expedition_level01_flow --furnishing-only",
+      "notes": "陈设按仓储套件统计，含高架管线；同屏面数为主视口场景采样，不是帧率保证。 两舱的 27 块结构顶板及遮光碰撞另计，13 段顶管已含在陈设内。",
+      "enclosure_covers": {
+        "asset_id": "ENV-EXPEDITION-COMMON-CEILING-DECK-5M",
+        "scene": "res://assets/art/environments/tower_zones/expedition/runtime/common_components/ceiling_deck_5m/ceiling_deck_5m_root_top3d.tscn",
+        "version": "v015",
+        "count_by_bay": {
+          "NW": 12,
+          "SE": 15
+        },
+        "triangles": 324,
+        "collision_shapes": 27,
+        "camera_ceiling_occluder": false,
+        "pipe_segments": {
+          "NW": 8,
+          "SE": 5
+        },
+        "interior_furniture": 0
+      }
+    },
+    "room_09": {
+      "formal_tscn": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_09_static_layout.tscn",
+      "shared_levels": [
+        "expedition_00",
+        "expedition_01"
+      ],
+      "asset_family": "expedition_01_high_walls",
+      "version": "v001",
+      "art_name": "频道大厅",
+      "source": "art_source/environments/tower_zones/expedition/source/vault/v001/component_catalog.json",
+      "current_placements": "formal_tscn",
+      "instances": 19,
+      "shapes": 52,
+      "new_triangles": 12420,
+      "furniture_by_id": {
+        "ENV-EXPEDITION-VAULT-DATA-CORE": 3,
+        "ENV-EXPEDITION-VAULT-LOCKER-BANK": 5,
+        "ENV-EXPEDITION-VAULT-CARGO-RACK": 2,
+        "ENV-EXPEDITION-VAULT-ROBOT-ARM": 1,
+        "ENV-EXPEDITION-VAULT-CONDUIT": 8
+      },
+      "screen_samples": {
+        "00": 79696,
+        "01": 77384,
+        "00_review": 131432
+      },
+      "footprint_m": [
+        30.0,
+        40.0
+      ],
+      "route_m": 27.4,
+      "formal_tscn_counts": {
+        "layout_instance_total": 125,
+        "component_instance_roots": 103,
+        "top_level_scene_instances": 103,
+        "unique_component_ids": 18,
+        "component_roles_by_current_catalog": {
+          "door_wall": 2,
+          "solid_wall": 25,
+          "room_type_component": 25,
+          "floor_tile": 48
+        },
+        "outside_catalog_instances": 3,
+        "connection_port_count": 2,
+        "sha256": "7701a4ee0f84e23b3135cd5826e5aeab5054405f3787da04b809e9ffe10288e3",
+        "source": "f00_room_09_static_layout.tscn"
+      },
+      "room_type": "f00_room_09_static_layout.tscn",
+      "scene_entry": "res://scenes/ExpeditionLevel01_3D.tscn",
+      "door": "res://assets/art/environments/tower_zones/expedition/runtime/vault/door_leaf/env_vault_door_leaf_root_top3d.tscn",
+      "collision_owner": "component prefab / moving door owned by RoomDoor3D",
+      "test": "verify_expedition_level01_flow --furnishing-only",
+      "notes": "陈设按仓储套件统计，含高架管线；同屏面数为主视口场景采样，不是帧率保证。"
+    },
+    "room_10": {
+      "formal_tscn": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_10_static_layout.tscn",
+      "shared_levels": [
+        "expedition_00",
+        "expedition_01"
+      ],
+      "asset_family": "expedition_01_high_walls",
+      "version": "v001",
+      "art_name": "整备长廊",
+      "source": "art_source/environments/tower_zones/expedition/source/vault/v001/component_catalog.json",
+      "current_placements": "formal_tscn",
+      "instances": 19,
+      "shapes": 44,
+      "new_triangles": 10840,
+      "furniture_by_id": {
+        "ENV-EXPEDITION-VAULT-LOCKER-BANK": 6,
+        "ENV-EXPEDITION-VAULT-CARGO-RACK": 2,
+        "ENV-EXPEDITION-VAULT-ROBOT-ARM": 1,
+        "ENV-EXPEDITION-VAULT-ARMORED-BIN": 2,
+        "ENV-EXPEDITION-VAULT-DATA-CORE": 1,
+        "ENV-EXPEDITION-VAULT-ARMORED-CRATE": 1,
+        "ENV-EXPEDITION-VAULT-CONDUIT": 6
+      },
+      "screen_samples": {
+        "00": 92095,
+        "01": 68828,
+        "00_review": 114496
+      },
+      "footprint_m": [
+        30.0,
+        40.0
+      ],
+      "route_m": 39.6,
+      "formal_tscn_counts": {
+        "layout_instance_total": 127,
+        "component_instance_roots": 91,
+        "top_level_scene_instances": 91,
+        "unique_component_ids": 16,
+        "component_roles_by_current_catalog": {
+          "room_type_component": 23,
+          "floor_tile": 42,
+          "corner_l": 6,
+          "solid_wall": 13,
+          "door_wall": 1
+        },
+        "outside_catalog_instances": 6,
+        "connection_port_count": 2,
+        "sha256": "00f4107b60ab540de8190f73295500aebeb9adac2d0ec5495af2988d067561db",
+        "source": "f00_room_10_static_layout.tscn"
+      },
+      "room_type": "f00_room_10_static_layout.tscn",
+      "scene_entry": "res://scenes/ExpeditionLevel01_3D.tscn",
+      "door": "res://assets/art/environments/tower_zones/expedition/runtime/vault/door_leaf/env_vault_door_leaf_root_top3d.tscn",
+      "collision_owner": "component prefab / moving door owned by RoomDoor3D",
+      "test": "verify_expedition_level01_flow --furnishing-only",
+      "notes": "陈设按仓储套件统计，含高架管线；同屏面数为主视口场景采样，不是帧率保证。"
+    },
+    "extraction": {
+      "formal_tscn": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_extraction_static_layout.tscn",
+      "shared_levels": [
+        "expedition_00",
+        "expedition_01"
+      ],
+      "asset_family": "expedition_01_high_walls",
+      "version": "v001",
+      "art_name": "撤离集结",
+      "source": "art_source/environments/tower_zones/expedition/source/vault/v001/component_catalog.json",
+      "current_placements": "formal_tscn",
+      "instances": 11,
+      "shapes": 27,
+      "new_triangles": 5750,
+      "furniture_by_id": {
+        "ENV-EXPEDITION-VAULT-LOCKER-BANK": 4,
+        "ENV-EXPEDITION-VAULT-DATA-CORE": 1,
+        "ENV-EXPEDITION-VAULT-ARMORED-BIN": 2,
+        "ENV-EXPEDITION-VAULT-CONDUIT": 4
+      },
+      "screen_samples": {
+        "00": 205272,
+        "01": 164777,
+        "00_review": 196492
+      },
+      "footprint_m": [
+        25.0,
+        25.0
+      ],
+      "route_m": 9.1,
+      "formal_tscn_counts": {
+        "layout_instance_total": 49,
+        "component_instance_roots": 50,
+        "top_level_scene_instances": 49,
+        "unique_component_ids": 6,
+        "component_roles_by_current_catalog": {
+          "corner_l": 4,
+          "solid_wall": 9,
+          "room_type_component": 11
+        },
+        "outside_catalog_instances": 26,
+        "connection_port_count": 1,
+        "sha256": "884d76f6e9d2ab20ff228184ca59a18b579173b195b2821599ad4140aef7e165",
+        "source": "f00_extraction_static_layout.tscn"
+      },
+      "room_type": "f00_extraction_static_layout.tscn",
+      "scene_entry": "res://scenes/ExpeditionLevel01_3D.tscn",
+      "door": "res://assets/art/environments/tower_zones/expedition/runtime/vault/door_leaf/env_vault_door_leaf_root_top3d.tscn",
+      "collision_owner": "component prefab / moving door owned by RoomDoor3D",
+      "test": "verify_expedition_level01_flow --furnishing-only",
+      "notes": "陈设按仓储套件统计，含高架管线；同屏面数为主视口场景采样，不是帧率保证。 00 入口两处采样仍超 20 万参考线；最高 205,272，改前同机位 206,068。"
+    }
+  },
+  "visual_only_door_entry": "scenes/ExpeditionLevel01_3D.tscn",
+  "nominal_opening_m": [
+    2.2,
+    2.5
+  ],
+  "logical_height_m": 12,
+  "visible_height_m": 11.9,
+  "whitebox": "art_source/design/whitebox/tower_zones/{level_id}/v001/data/floors/floor_00.json",
+  "static_layout_authority": "Godot PackedScene. Not an input for generating rooms."
+}

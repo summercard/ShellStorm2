@@ -1,0 +1,887 @@
+{
+  "components": {
+    "door_leaf": {
+      "asset_id": "ENV-EXPEDITION-VAULT-DOOR-LEAF",
+      "slug": "door_leaf",
+      "review_source": "D:\\ShellStorm2-work\\outputs\\2026-12-14_exp00_atlas_lab\\source\\component_packages\\door_leaf\\door_leaf.blend",
+      "review_hash_before": "e9ecd5a770a9597047fe8cf7cd6ac193c9ccde63eab0a4cb059ffe2085079fa2",
+      "review_hash_after": "e9ecd5a770a9597047fe8cf7cd6ac193c9ccde63eab0a4cb059ffe2085079fa2",
+      "source": "art_source/environments/tower_zones/expedition/source/vault/v001/component_packages/door_leaf/door_leaf_v001.blend",
+      "source_sha256_before": "e471f8b96c9434815299b9bbecefe5cfeddb55b388d4bee629ef6d021eb38534",
+      "source_sha256_after": "e471f8b96c9434815299b9bbecefe5cfeddb55b388d4bee629ef6d021eb38534",
+      "version": "v001",
+      "role": "optimized",
+      "optimized": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/door_leaf_optimized_v001.blend",
+      "optimized_sha256": "64671fca0762e3fbe19ec057d35d3170a02143a7cbbe65689a8ac63c91137b57",
+      "triangles_before": 236,
+      "triangles_after": 236,
+      "reduction_ratio": 0.0,
+      "budget": 300,
+      "budget_source": "component_plan.json",
+      "retention": "Preserved exposed edges, underside, articulation, seams and slots. Removed only faces strictly inside a sealed opaque convex part (>0.1 mm); no global reduction.",
+      "operations": {
+        "门扇_主体": {
+          "before": 212,
+          "after": 212,
+          "closed_convex_pieces": 3,
+          "fully_enclosed_faces": 0,
+          "loose_removed": 0,
+          "degenerate": 0
+        },
+        "门扇_UI灯光_柔和自发光": {
+          "before": 24,
+          "after": 24,
+          "closed_convex_pieces": 2,
+          "fully_enclosed_faces": 0,
+          "loose_removed": 0,
+          "degenerate": 0
+        }
+      },
+      "epsilon_m": 1e-07,
+      "bounds_blender": [
+        [
+          -1.1,
+          -0.09,
+          0.0
+        ],
+        [
+          1.1,
+          0.09,
+          2.492
+        ]
+      ],
+      "axis": "X,Y,Z -> X,Z,-Y; front +Z; bottom centre",
+      "glb": "assets/art/environments/tower_zones/expedition/components/vault/door_leaf/env_vault_door_leaf_visual_top3d.glb",
+      "glb_sha256": "242cbe847244bffef54bebd9a4c4b8d7184e01984a0209b19e7a494eb53e23a2",
+      "runtime_scene": "assets/art/environments/tower_zones/expedition/runtime/vault/door_leaf/env_vault_door_leaf_root_top3d.tscn",
+      "materials": [
+        "01_精工金属_紫色骨架",
+        "02_细腻哑光_青绿大面",
+        "04_柔和自发光_UI灯光"
+      ],
+      "runtime_triangles": 236,
+      "comparison": {
+        "render": "Cycles 256x256 4 spp seed 33, fixed orthographic views, identical materials + lights",
+        "pairs": {
+          "front": {
+            "mae_8bit_rgba": 0.00013,
+            "alpha_max": 0,
+            "bbox": [
+              54,
+              44,
+              202,
+              212
+            ]
+          },
+          "back": {
+            "mae_8bit_rgba": 5e-05,
+            "alpha_max": 0,
+            "bbox": [
+              54,
+              44,
+              202,
+              212
+            ]
+          },
+          "side": {
+            "mae_8bit_rgba": 0.0,
+            "alpha_max": 0,
+            "bbox": [
+              121,
+              45,
+              135,
+              211
+            ]
+          },
+          "play": {
+            "mae_8bit_rgba": 7e-05,
+            "alpha_max": 0,
+            "bbox": [
+              54,
+              76,
+              202,
+              180
+            ]
+          }
+        },
+        "bounds_match": true
+      }
+    },
+    "armored_crate": {
+      "asset_id": "ENV-EXPEDITION-VAULT-ARMORED-CRATE",
+      "slug": "armored_crate",
+      "review_source": "D:\\ShellStorm2-work\\outputs\\2026-12-14_exp00_atlas_lab\\source\\component_packages\\armored_crate\\armored_crate.blend",
+      "review_hash_before": "2f6d5d515f9d5f5620e490e9303af69673516edbbaa55ee58454b8ac56901aab",
+      "review_hash_after": "2f6d5d515f9d5f5620e490e9303af69673516edbbaa55ee58454b8ac56901aab",
+      "source": "art_source/environments/tower_zones/expedition/source/vault/v001/component_packages/armored_crate/armored_crate_v001.blend",
+      "source_sha256_before": "e0d599bcb6da4181f0deb070a7ab9e3f67506d9071cc988b0ea3d369fa2114a6",
+      "source_sha256_after": "e0d599bcb6da4181f0deb070a7ab9e3f67506d9071cc988b0ea3d369fa2114a6",
+      "version": "v001",
+      "role": "optimized",
+      "optimized": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/armored_crate_optimized_v001.blend",
+      "optimized_sha256": "2b925a340b1a214773b9595d4bcbc80d5db70d9f196235091d8b3a43605b67ec",
+      "triangles_before": 460,
+      "triangles_after": 398,
+      "reduction_ratio": 0.13478260869565217,
+      "budget": 510,
+      "budget_source": "component_plan.json",
+      "retention": "Preserved exposed edges, underside, articulation, seams and slots. Removed only faces strictly inside a sealed opaque convex part (>0.1 mm); no global reduction.",
+      "operations": {
+        "装甲箱子_主体": {
+          "before": 404,
+          "after": 342,
+          "closed_convex_pieces": 19,
+          "fully_enclosed_faces": 25,
+          "loose_removed": 0,
+          "degenerate": 0
+        },
+        "装甲箱子_UI灯光_柔和自发光": {
+          "before": 56,
+          "after": 56,
+          "closed_convex_pieces": 2,
+          "fully_enclosed_faces": 0,
+          "loose_removed": 0,
+          "degenerate": 0
+        }
+      },
+      "epsilon_m": 1e-07,
+      "bounds_blender": [
+        [
+          -1.05,
+          -0.81,
+          0.0
+        ],
+        [
+          1.05,
+          0.81,
+          1.28
+        ]
+      ],
+      "axis": "X,Y,Z -> X,Z,-Y; front +Z; bottom centre",
+      "glb": "assets/art/environments/tower_zones/expedition/components/vault/armored_crate/env_vault_armored_crate_visual_top3d.glb",
+      "glb_sha256": "a12a3c4b3d2f59004a4c4e652f5d4f7f496454c0dde0f0d81414bd0b25a2cb17",
+      "runtime_scene": "assets/art/environments/tower_zones/expedition/runtime/vault/armored_crate/env_vault_armored_crate_root_top3d.tscn",
+      "materials": [
+        "01_精工金属_紫色骨架",
+        "02_细腻哑光_青绿大面",
+        "04_柔和自发光_UI灯光"
+      ],
+      "runtime_triangles": 398,
+      "comparison": {
+        "render": "Cycles 256x256 4 spp seed 33, fixed orthographic views, identical materials + lights",
+        "pairs": {
+          "front": {
+            "mae_8bit_rgba": 1e-05,
+            "alpha_max": 0,
+            "bbox": [
+              44,
+              77,
+              212,
+              180
+            ]
+          },
+          "back": {
+            "mae_8bit_rgba": 7e-05,
+            "alpha_max": 0,
+            "bbox": [
+              44,
+              77,
+              212,
+              180
+            ]
+          },
+          "side": {
+            "mae_8bit_rgba": 4e-05,
+            "alpha_max": 0,
+            "bbox": [
+              63,
+              77,
+              193,
+              180
+            ]
+          },
+          "play": {
+            "mae_8bit_rgba": 0.0022,
+            "alpha_max": 0,
+            "bbox": [
+              41,
+              43,
+              215,
+              208
+            ]
+          }
+        },
+        "bounds_match": true
+      }
+    },
+    "robot_arm": {
+      "asset_id": "ENV-EXPEDITION-VAULT-ROBOT-ARM",
+      "slug": "robot_arm",
+      "review_source": "D:\\ShellStorm2-work\\outputs\\2026-12-14_exp00_atlas_lab\\source\\component_packages\\robot_arm\\robot_arm.blend",
+      "review_hash_before": "4126dbd0f92002cf873ff93e1c6063c36b4c94f492e64f8cf610b6b5e729706b",
+      "review_hash_after": "4126dbd0f92002cf873ff93e1c6063c36b4c94f492e64f8cf610b6b5e729706b",
+      "source": "art_source/environments/tower_zones/expedition/source/vault/v001/component_packages/robot_arm/robot_arm_v001.blend",
+      "source_sha256_before": "6846fec4e11df64b647c32020ce1a00dbaf83605bcb0913df70c4490d45d1254",
+      "source_sha256_after": "6846fec4e11df64b647c32020ce1a00dbaf83605bcb0913df70c4490d45d1254",
+      "version": "v001",
+      "role": "optimized",
+      "optimized": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/robot_arm_optimized_v001.blend",
+      "optimized_sha256": "19828294a97d282aecba3c65105de0ce94d22fd722ab213cbbfa0e2e1b5d3590",
+      "triangles_before": 1928,
+      "triangles_after": 1524,
+      "reduction_ratio": 0.2095435684647303,
+      "budget": 2050,
+      "budget_source": "component_plan.json",
+      "retention": "Preserved exposed edges, underside, articulation, seams and slots. Removed only faces strictly inside a sealed opaque convex part (>0.1 mm); no global reduction.",
+      "operations": {
+        "机械臂_主体": {
+          "before": 1928,
+          "after": 1524,
+          "closed_convex_pieces": 62,
+          "fully_enclosed_faces": 128,
+          "loose_removed": 0,
+          "degenerate": 0
+        }
+      },
+      "epsilon_m": 1e-07,
+      "bounds_blender": [
+        [
+          -2.375,
+          -1.275,
+          0.0
+        ],
+        [
+          2.375,
+          1.275,
+          4.65
+        ]
+      ],
+      "axis": "X,Y,Z -> X,Z,-Y; front +Z; bottom centre",
+      "glb": "assets/art/environments/tower_zones/expedition/components/vault/robot_arm/env_vault_robot_arm_visual_top3d.glb",
+      "glb_sha256": "34979fca3d9cc6dc5422e8bc07a9665bcfee01e458b03438e99a6014bd41a16d",
+      "runtime_scene": "assets/art/environments/tower_zones/expedition/runtime/vault/robot_arm/env_vault_robot_arm_root_top3d.tscn",
+      "materials": [
+        "01_精工金属_紫色骨架",
+        "02_细腻哑光_青绿大面"
+      ],
+      "runtime_triangles": 1524,
+      "comparison": {
+        "render": "Cycles 256x256 4 spp seed 33, fixed orthographic views, identical materials + lights",
+        "pairs": {
+          "front": {
+            "mae_8bit_rgba": 0.0196,
+            "alpha_max": 0,
+            "bbox": [
+              45,
+              46,
+              212,
+              210
+            ]
+          },
+          "back": {
+            "mae_8bit_rgba": 0.0253,
+            "alpha_max": 0,
+            "bbox": [
+              45,
+              46,
+              212,
+              210
+            ]
+          },
+          "side": {
+            "mae_8bit_rgba": 0.00133,
+            "alpha_max": 0,
+            "bbox": [
+              83,
+              46,
+              173,
+              210
+            ]
+          },
+          "play": {
+            "mae_8bit_rgba": 0.00676,
+            "alpha_max": 0,
+            "bbox": [
+              45,
+              67,
+              212,
+              212
+            ]
+          }
+        },
+        "bounds_match": true
+      }
+    },
+    "data_core": {
+      "asset_id": "ENV-EXPEDITION-VAULT-DATA-CORE",
+      "slug": "data_core",
+      "review_source": "D:\\ShellStorm2-work\\outputs\\2026-12-14_exp00_atlas_lab\\source\\component_packages\\data_core\\data_core.blend",
+      "review_hash_before": "423e608f180e052a50542c146b154e08ec2cfb20863e58d365bb4f2873222624",
+      "review_hash_after": "423e608f180e052a50542c146b154e08ec2cfb20863e58d365bb4f2873222624",
+      "source": "art_source/environments/tower_zones/expedition/source/vault/v001/component_packages/data_core/data_core_v001.blend",
+      "source_sha256_before": "a36e19e650269d92e4bdb99f289c916d5a0f72de7c0be9d155b16a714e0cdde4",
+      "source_sha256_after": "a36e19e650269d92e4bdb99f289c916d5a0f72de7c0be9d155b16a714e0cdde4",
+      "version": "v001",
+      "role": "optimized",
+      "optimized": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/data_core_optimized_v001.blend",
+      "optimized_sha256": "a79f72c4e4e8bf8cd8c50a39e2de2535da701daafd9cb2d231332f20809bee94",
+      "triangles_before": 1126,
+      "triangles_after": 1054,
+      "reduction_ratio": 0.06394316163410302,
+      "budget": 1250,
+      "budget_source": "component_plan.json",
+      "retention": "Preserved exposed edges, underside, articulation, seams and slots. Removed only faces strictly inside a sealed opaque convex part (>0.1 mm); no global reduction.",
+      "operations": {
+        "数据库_主体": {
+          "before": 996,
+          "after": 924,
+          "closed_convex_pieces": 26,
+          "fully_enclosed_faces": 18,
+          "loose_removed": 0,
+          "degenerate": 0
+        },
+        "数据库_UI灯光_柔和自发光": {
+          "before": 130,
+          "after": 130,
+          "closed_convex_pieces": 3,
+          "fully_enclosed_faces": 0,
+          "loose_removed": 0,
+          "degenerate": 0
+        }
+      },
+      "epsilon_m": 1e-07,
+      "bounds_blender": [
+        [
+          -2.2,
+          -1.45,
+          0.0
+        ],
+        [
+          2.2,
+          1.45,
+          3.96
+        ]
+      ],
+      "axis": "X,Y,Z -> X,Z,-Y; front +Z; bottom centre",
+      "glb": "assets/art/environments/tower_zones/expedition/components/vault/data_core/env_vault_data_core_visual_top3d.glb",
+      "glb_sha256": "004282bf160fb8c0101266650e69c301e2b7e02c38ac95d755106a4b16ea00c7",
+      "runtime_scene": "assets/art/environments/tower_zones/expedition/runtime/vault/data_core/env_vault_data_core_root_top3d.tscn",
+      "materials": [
+        "01_精工金属_紫色骨架",
+        "02_细腻哑光_青绿大面",
+        "03_清漆反光_紫粉点缀",
+        "04_柔和自发光_UI灯光"
+      ],
+      "runtime_triangles": 1054,
+      "comparison": {
+        "render": "Cycles 256x256 4 spp seed 33, fixed orthographic views, identical materials + lights",
+        "pairs": {
+          "front": {
+            "mae_8bit_rgba": 0.01258,
+            "alpha_max": 0,
+            "bbox": [
+              45,
+              53,
+              211,
+              203
+            ]
+          },
+          "back": {
+            "mae_8bit_rgba": 0.00019,
+            "alpha_max": 0,
+            "bbox": [
+              45,
+              53,
+              211,
+              203
+            ]
+          },
+          "side": {
+            "mae_8bit_rgba": 0.00465,
+            "alpha_max": 0,
+            "bbox": [
+              73,
+              53,
+              183,
+              203
+            ]
+          },
+          "play": {
+            "mae_8bit_rgba": 0.02415,
+            "alpha_max": 0,
+            "bbox": [
+              41,
+              47,
+              214,
+              218
+            ]
+          }
+        },
+        "bounds_match": true
+      }
+    },
+    "locker_bank": {
+      "asset_id": "ENV-EXPEDITION-VAULT-LOCKER-BANK",
+      "slug": "locker_bank",
+      "review_source": "D:\\ShellStorm2-work\\outputs\\2026-12-14_exp00_atlas_lab\\source\\component_packages\\locker_bank\\locker_bank.blend",
+      "review_hash_before": "16ef4053bcd7063f733818698baf0c2b2b6d5adf6c56b78b22aed8e2fc98598f",
+      "review_hash_after": "16ef4053bcd7063f733818698baf0c2b2b6d5adf6c56b78b22aed8e2fc98598f",
+      "source": "art_source/environments/tower_zones/expedition/source/vault/v001/component_packages/locker_bank/locker_bank_v001.blend",
+      "source_sha256_before": "52f8b4949c220445d594816a5135a2f777397ccc3e3ecf061c61644b9d10403a",
+      "source_sha256_after": "52f8b4949c220445d594816a5135a2f777397ccc3e3ecf061c61644b9d10403a",
+      "version": "v001",
+      "role": "optimized",
+      "optimized": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/locker_bank_optimized_v001.blend",
+      "optimized_sha256": "4285bf05e2debb8d4c1d2867af492efe6cb25964752057ea386601eec71cd065",
+      "triangles_before": 460,
+      "triangles_after": 426,
+      "reduction_ratio": 0.07391304347826087,
+      "budget": 520,
+      "budget_source": "component_plan.json",
+      "retention": "Preserved exposed edges, underside, articulation, seams and slots. Removed only faces strictly inside a sealed opaque convex part (>0.1 mm); no global reduction.",
+      "operations": {
+        "储物柜_主体": {
+          "before": 412,
+          "after": 378,
+          "closed_convex_pieces": 21,
+          "fully_enclosed_faces": 11,
+          "loose_removed": 0,
+          "degenerate": 0
+        },
+        "储物柜_UI灯光_柔和自发光": {
+          "before": 48,
+          "after": 48,
+          "closed_convex_pieces": 4,
+          "fully_enclosed_faces": 0,
+          "loose_removed": 0,
+          "degenerate": 0
+        }
+      },
+      "epsilon_m": 1e-07,
+      "bounds_blender": [
+        [
+          -1.65,
+          -0.625,
+          0.0
+        ],
+        [
+          1.65,
+          0.625,
+          3.1
+        ]
+      ],
+      "axis": "X,Y,Z -> X,Z,-Y; front +Z; bottom centre",
+      "glb": "assets/art/environments/tower_zones/expedition/components/vault/locker_bank/env_vault_locker_bank_visual_top3d.glb",
+      "glb_sha256": "d4465084b3d8e898482caaa615638e21d4168aa207d91634703f87db7fa9d16d",
+      "runtime_scene": "assets/art/environments/tower_zones/expedition/runtime/vault/locker_bank/env_vault_locker_bank_root_top3d.tscn",
+      "materials": [
+        "01_精工金属_紫色骨架",
+        "02_细腻哑光_青绿大面",
+        "04_柔和自发光_UI灯光"
+      ],
+      "runtime_triangles": 426,
+      "comparison": {
+        "render": "Cycles 256x256 4 spp seed 33, fixed orthographic views, identical materials + lights",
+        "pairs": {
+          "front": {
+            "mae_8bit_rgba": 0.12701,
+            "alpha_max": 0,
+            "bbox": [
+              44,
+              49,
+              212,
+              207
+            ]
+          },
+          "back": {
+            "mae_8bit_rgba": 0.11964,
+            "alpha_max": 0,
+            "bbox": [
+              44,
+              49,
+              212,
+              207
+            ]
+          },
+          "side": {
+            "mae_8bit_rgba": 0.05505,
+            "alpha_max": 0,
+            "bbox": [
+              96,
+              50,
+              160,
+              207
+            ]
+          },
+          "play": {
+            "mae_8bit_rgba": 0.08286,
+            "alpha_max": 0,
+            "bbox": [
+              43,
+              56,
+              213,
+              197
+            ]
+          }
+        },
+        "bounds_match": true
+      }
+    },
+    "cargo_rack": {
+      "asset_id": "ENV-EXPEDITION-VAULT-CARGO-RACK",
+      "slug": "cargo_rack",
+      "review_source": "D:\\ShellStorm2-work\\outputs\\2026-12-14_exp00_atlas_lab\\source\\component_packages\\cargo_rack\\cargo_rack.blend",
+      "review_hash_before": "3b21a7af19fccfdc2cde4b773d6303acff2eb64e9adf25bfb37372fe6792a37a",
+      "review_hash_after": "3b21a7af19fccfdc2cde4b773d6303acff2eb64e9adf25bfb37372fe6792a37a",
+      "source": "art_source/environments/tower_zones/expedition/source/vault/v001/component_packages/cargo_rack/cargo_rack_v001.blend",
+      "source_sha256_before": "6f76484188612ea981b5513722ea489fc7d7ae36f416e82c43dd6cee9080566f",
+      "source_sha256_after": "6f76484188612ea981b5513722ea489fc7d7ae36f416e82c43dd6cee9080566f",
+      "version": "v001",
+      "role": "optimized",
+      "optimized": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/cargo_rack_optimized_v001.blend",
+      "optimized_sha256": "d2cbc753aa325b3e0ed46a66a63d3373761632ff661c4dbd884711737ca02546",
+      "triangles_before": 740,
+      "triangles_after": 610,
+      "reduction_ratio": 0.17567567567567569,
+      "budget": 780,
+      "budget_source": "component_plan.json",
+      "retention": "Preserved exposed edges, underside, articulation, seams and slots. Removed only faces strictly inside a sealed opaque convex part (>0.1 mm); no global reduction.",
+      "operations": {
+        "货物架子_主体": {
+          "before": 740,
+          "after": 610,
+          "closed_convex_pieces": 59,
+          "fully_enclosed_faces": 65,
+          "loose_removed": 0,
+          "degenerate": 0
+        }
+      },
+      "epsilon_m": 1e-07,
+      "bounds_blender": [
+        [
+          -1.7,
+          -0.725,
+          0.0
+        ],
+        [
+          1.7,
+          0.725,
+          3.15
+        ]
+      ],
+      "axis": "X,Y,Z -> X,Z,-Y; front +Z; bottom centre",
+      "glb": "assets/art/environments/tower_zones/expedition/components/vault/cargo_rack/env_vault_cargo_rack_visual_top3d.glb",
+      "glb_sha256": "5106fdf9a0f5699c0b9fa37122567e31d80deceb4d80b0861b8c45c2c0375723",
+      "runtime_scene": "assets/art/environments/tower_zones/expedition/runtime/vault/cargo_rack/env_vault_cargo_rack_root_top3d.tscn",
+      "materials": [
+        "01_精工金属_紫色骨架",
+        "02_细腻哑光_青绿大面"
+      ],
+      "runtime_triangles": 610,
+      "comparison": {
+        "render": "Cycles 256x256 4 spp seed 33, fixed orthographic views, identical materials + lights",
+        "pairs": {
+          "front": {
+            "mae_8bit_rgba": 0.00016,
+            "alpha_max": 0,
+            "bbox": [
+              45,
+              50,
+              211,
+              206
+            ]
+          },
+          "back": {
+            "mae_8bit_rgba": 0.00011,
+            "alpha_max": 0,
+            "bbox": [
+              45,
+              50,
+              211,
+              206
+            ]
+          },
+          "side": {
+            "mae_8bit_rgba": 3e-05,
+            "alpha_max": 0,
+            "bbox": [
+              92,
+              50,
+              164,
+              206
+            ]
+          },
+          "play": {
+            "mae_8bit_rgba": 0.00013,
+            "alpha_max": 0,
+            "bbox": [
+              43,
+              56,
+              213,
+              204
+            ]
+          }
+        },
+        "bounds_match": true
+      }
+    },
+    "conduit": {
+      "asset_id": "ENV-EXPEDITION-VAULT-CONDUIT",
+      "slug": "conduit",
+      "review_source": "D:\\ShellStorm2-work\\outputs\\2026-12-14_exp00_atlas_lab\\source\\component_packages\\conduit\\conduit.blend",
+      "review_hash_before": "04bdf83b0567fde66aa60e018261dc5049c05779f88591fdc2473fe07a2ab506",
+      "review_hash_after": "04bdf83b0567fde66aa60e018261dc5049c05779f88591fdc2473fe07a2ab506",
+      "source": "art_source/environments/tower_zones/expedition/source/vault/v001/component_packages/conduit/conduit_v001.blend",
+      "source_sha256_before": "b9bac18c1dd386cbde4d03d84a071ba3748bd5a272ded5857ccf9244639d9f94",
+      "source_sha256_after": "b9bac18c1dd386cbde4d03d84a071ba3748bd5a272ded5857ccf9244639d9f94",
+      "version": "v001",
+      "role": "optimized",
+      "optimized": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/conduit_optimized_v001.blend",
+      "optimized_sha256": "9a542e0fdbf6d20f141296ee492321e96325bd32441c45c903a9d4a1abdf057f",
+      "triangles_before": 572,
+      "triangles_after": 548,
+      "reduction_ratio": 0.04195804195804196,
+      "budget": 760,
+      "budget_source": "component_plan.json",
+      "retention": "Preserved exposed edges, underside, articulation, seams and slots. Removed only faces strictly inside a sealed opaque convex part (>0.1 mm); no global reduction.",
+      "operations": {
+        "粗电缆管道_主体": {
+          "before": 572,
+          "after": 548,
+          "closed_convex_pieces": 21,
+          "fully_enclosed_faces": 12,
+          "loose_removed": 0,
+          "degenerate": 0
+        }
+      },
+      "epsilon_m": 1e-07,
+      "bounds_blender": [
+        [
+          -2.5,
+          -0.55,
+          0.0
+        ],
+        [
+          2.5,
+          0.55,
+          1.12
+        ]
+      ],
+      "axis": "X,Y,Z -> X,Z,-Y; front +Z; bottom centre",
+      "glb": "assets/art/environments/tower_zones/expedition/components/vault/conduit/env_vault_conduit_visual_top3d.glb",
+      "glb_sha256": "ac4b0cb86a52bbbb7dd4a52a5733e24477f9e99e506c198007995aa79450433f",
+      "runtime_scene": "assets/art/environments/tower_zones/expedition/runtime/vault/conduit/env_vault_conduit_root_top3d.tscn",
+      "materials": [
+        "01_精工金属_紫色骨架",
+        "02_细腻哑光_青绿大面"
+      ],
+      "runtime_triangles": 548,
+      "comparison": {
+        "render": "Cycles 256x256 4 spp seed 33, fixed orthographic views, identical materials + lights",
+        "pairs": {
+          "front": {
+            "mae_8bit_rgba": 0.00135,
+            "alpha_max": 0,
+            "bbox": [
+              44,
+              108,
+              211,
+              148
+            ]
+          },
+          "back": {
+            "mae_8bit_rgba": 1e-05,
+            "alpha_max": 0,
+            "bbox": [
+              44,
+              108,
+              211,
+              148
+            ]
+          },
+          "side": {
+            "mae_8bit_rgba": 3e-05,
+            "alpha_max": 0,
+            "bbox": [
+              109,
+              109,
+              147,
+              147
+            ]
+          },
+          "play": {
+            "mae_8bit_rgba": 0.00154,
+            "alpha_max": 0,
+            "bbox": [
+              44,
+              100,
+              212,
+              150
+            ]
+          }
+        },
+        "bounds_match": true
+      }
+    },
+    "armored_bin": {
+      "asset_id": "ENV-EXPEDITION-VAULT-ARMORED-BIN",
+      "slug": "armored_bin",
+      "review_source": "D:\\ShellStorm2-work\\outputs\\2026-12-14_exp00_atlas_lab\\source\\component_packages\\armored_bin\\armored_bin.blend",
+      "review_hash_before": "92e1b8c95b41d99d3e6d5dd4b0da7a4e7137c0a9263567e76d2f21f139f3559e",
+      "review_hash_after": "92e1b8c95b41d99d3e6d5dd4b0da7a4e7137c0a9263567e76d2f21f139f3559e",
+      "source": "art_source/environments/tower_zones/expedition/source/vault/v001/component_packages/armored_bin/armored_bin_v001.blend",
+      "source_sha256_before": "ab4e2de9364efba400238fedf22dc5254025e3665295f3842a74a27c04264a3a",
+      "source_sha256_after": "ab4e2de9364efba400238fedf22dc5254025e3665295f3842a74a27c04264a3a",
+      "version": "v001",
+      "role": "optimized",
+      "optimized": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/armored_bin_optimized_v001.blend",
+      "optimized_sha256": "fbbd1d9cf71f9d8c86b42893062127e8de4f33ee53a52e4927c87bf7f77cbc57",
+      "triangles_before": 428,
+      "triangles_after": 400,
+      "reduction_ratio": 0.06542056074766354,
+      "budget": 480,
+      "budget_source": "component_plan.json",
+      "retention": "Preserved exposed edges, underside, articulation, seams and slots. Removed only faces strictly inside a sealed opaque convex part (>0.1 mm); no global reduction.",
+      "operations": {
+        "装甲储物箱_主体": {
+          "before": 428,
+          "after": 400,
+          "closed_convex_pieces": 19,
+          "fully_enclosed_faces": 10,
+          "loose_removed": 0,
+          "degenerate": 0
+        }
+      },
+      "epsilon_m": 1e-07,
+      "bounds_blender": [
+        [
+          -1.575,
+          -0.76,
+          0.0
+        ],
+        [
+          1.575,
+          0.76,
+          1.85
+        ]
+      ],
+      "axis": "X,Y,Z -> X,Z,-Y; front +Z; bottom centre",
+      "glb": "assets/art/environments/tower_zones/expedition/components/vault/armored_bin/env_vault_armored_bin_visual_top3d.glb",
+      "glb_sha256": "aa449c1e55065599943679f8d14dad7a53a421f8da92bb9e819ffe3d6453d81c",
+      "runtime_scene": "assets/art/environments/tower_zones/expedition/runtime/vault/armored_bin/env_vault_armored_bin_root_top3d.tscn",
+      "materials": [
+        "01_精工金属_紫色骨架",
+        "02_细腻哑光_青绿大面"
+      ],
+      "runtime_triangles": 400,
+      "comparison": {
+        "render": "Cycles 256x256 4 spp seed 33, fixed orthographic views, identical materials + lights",
+        "pairs": {
+          "front": {
+            "mae_8bit_rgba": 0.03924,
+            "alpha_max": 0,
+            "bbox": [
+              44,
+              79,
+              212,
+              178
+            ]
+          },
+          "back": {
+            "mae_8bit_rgba": 2e-05,
+            "alpha_max": 0,
+            "bbox": [
+              44,
+              79,
+              212,
+              178
+            ]
+          },
+          "side": {
+            "mae_8bit_rgba": 0.00583,
+            "alpha_max": 0,
+            "bbox": [
+              87,
+              78,
+              169,
+              178
+            ]
+          },
+          "play": {
+            "mae_8bit_rgba": 0.02054,
+            "alpha_max": 0,
+            "bbox": [
+              43,
+              68,
+              214,
+              191
+            ]
+          }
+        },
+        "bounds_match": true
+      }
+    }
+  },
+  "runtime_textures": {
+    "assets/art/shared/textures/general/exp_vault_albedo.png": "27829635f64c7389706e60ddaa35d96231f3067badc55f9dc10148b0f0df40c4",
+    "assets/art/shared/textures/general/exp_vault_normal_gl.png": "05621d16f43de75e662d13190755bad579144f812394aac6c2b16f87883c7732",
+    "assets/art/shared/textures/general/exp_vault_orm.png": "f3f05dd30535ef141ebdecde88df05b7e309970fb1e67c113431f73083056678"
+  },
+  "external_palette": {
+    "assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png": "a6b1838fb80ad3ce7764e998bb1dfb70edf2b9315a4282da0fb2ae35ed266ce3"
+  },
+  "native_import": {
+    "errors": [],
+    "results": {
+      "armored_bin": {
+        "bounds": "[P: (-1.575, 0.0, -0.76), S: (3.15, 1.85, 1.52)]",
+        "meshes": 1,
+        "shapes": 3,
+        "triangles": 400
+      },
+      "armored_crate": {
+        "bounds": "[P: (-1.05, 0.0, -0.81), S: (2.1, 1.28, 1.62)]",
+        "meshes": 2,
+        "shapes": 1,
+        "triangles": 398
+      },
+      "cargo_rack": {
+        "bounds": "[P: (-1.7, 0.0, -0.725), S: (3.4, 3.15, 1.45)]",
+        "meshes": 1,
+        "shapes": 1,
+        "triangles": 610
+      },
+      "conduit": {
+        "bounds": "[P: (-2.5, 0.0, -0.55), S: (5.0, 1.12, 1.1)]",
+        "meshes": 1,
+        "shapes": 3,
+        "triangles": 548
+      },
+      "data_core": {
+        "bounds": "[P: (-2.2, 0.0, -1.45), S: (4.4, 3.96, 2.9)]",
+        "meshes": 2,
+        "shapes": 5,
+        "triangles": 1054
+      },
+      "door_leaf": {
+        "bounds": "[P: (-1.1, 0.0, -0.09), S: (2.2, 2.492, 0.18)]",
+        "meshes": 2,
+        "shapes": 0,
+        "triangles": 236
+      },
+      "locker_bank": {
+        "bounds": "[P: (-1.65, 0.0, -0.625), S: (3.3, 3.1, 1.25)]",
+        "meshes": 2,
+        "shapes": 1,
+        "triangles": 426
+      },
+      "robot_arm": {
+        "bounds": "[P: (-2.375, 0.0, -1.275), S: (4.75, 4.65, 2.55)]",
+        "meshes": 1,
+        "shapes": 6,
+        "triangles": 1524
+      }
+    },
+    "screen": "Windows"
+  }
+}

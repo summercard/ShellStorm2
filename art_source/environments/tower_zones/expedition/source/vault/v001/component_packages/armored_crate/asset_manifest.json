@@ -1,0 +1,71 @@
+{
+  "asset_id": "ENV-EXPEDITION-VAULT-ARMORED-CRATE",
+  "component_id": "ENV-EXPEDITION-VAULT-ARMORED-CRATE",
+  "name": "装甲箱子",
+  "slug": "armored_crate",
+  "collection": "包_装甲箱子",
+  "root_object": "原点_装甲箱子",
+  "component_family": "transport",
+  "version": "v001",
+  "front_axis": "+Z",
+  "anchor": "bottom_center",
+  "origin_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "allowed_rotations_y_deg": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "max_triangles": 510,
+  "emissive_mesh": true,
+  "reference_structure": "小：水平双青灯、角部金色扣具，单件三连。",
+  "formal_levels": [
+    "expedition_00",
+    "expedition_01"
+  ],
+  "asset_family": "expedition_01_high_walls",
+  "origin_contract": "bottom_center",
+  "bounds_size_m_godot": [
+    2.1,
+    1.28,
+    1.62
+  ],
+  "collision_policy": "safe_box_proxy",
+  "collision_owner": "self",
+  "collision_shapes": 1,
+  "collision_boxes": [
+    [
+      0,
+      0.62,
+      0,
+      2.045,
+      1.24,
+      1.573
+    ]
+  ],
+  "source_blend": "art_source/environments/tower_zones/expedition/source/vault/v001/component_packages/armored_crate/armored_crate_v001.blend",
+  "optimized_blend": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/armored_crate_optimized_v001.blend",
+  "source_sha256": "e0d599bcb6da4181f0deb070a7ab9e3f67506d9071cc988b0ea3d369fa2114a6",
+  "optimized_sha256": "2b925a340b1a214773b9595d4bcbc80d5db70d9f196235091d8b3a43605b67ec",
+  "runtime_glb": "assets/art/environments/tower_zones/expedition/components/vault/armored_crate/env_vault_armored_crate_visual_top3d.glb",
+  "runtime_scene": "res://assets/art/environments/tower_zones/expedition/runtime/vault/armored_crate/env_vault_armored_crate_root_top3d.tscn",
+  "runtime_glb_sha256": "a12a3c4b3d2f59004a4c4e652f5d4f7f496454c0dde0f0d81414bd0b25a2cb17",
+  "prefab_sha256": "d2a8b5da3c8dc4a8796a54b3ce8aa4a556ad1e28daccf0fccb85835204c93c37",
+  "runtime_version": "v001",
+  "exported": true,
+  "runtime_integrated": true,
+  "triangles": 398,
+  "atlas": "AtlasUV; lower half x1/y2; palette alternate UV2",
+  "export_manifest": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/export_manifest.json",
+  "uses": [
+    "room_03",
+    "room_05",
+    "room_08",
+    "room_10"
+  ],
+  "instance_count": 6
+}

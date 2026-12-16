@@ -1,0 +1,35 @@
+{
+  "no": "22",
+  "slug": "manor_plant_large",
+  "id": "ENV-EXP03-MANOR-PLANT-LARGE",
+  "zh": "散叶盆栽",
+  "family": "plant",
+  "target": "约1.5×1.6",
+  "main_windows": [
+    "plant",
+    "cord"
+  ],
+  "max_source_tris": 2000,
+  "zone": "壁炉两侧",
+  "xy": [
+    571,
+    224
+  ],
+  "existing_ledger_row": [
+    "1008",
+    "v017",
+    "manor_plant_large"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "future prefab outline / preserve authored interaction",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "1600f2b3f4347ac1ceb16ac4179885a97c4f52314c686258f877a4872745762c",
+  "relative_source": "component_packages/manor_plant_large/manor_plant_large_source_v024.blend",
+  "mesh_signatures": [
+    "d34b30ef9e39e6d38059eeff0bd6984fa2c2ff7c54f5691f224a16a7e1ae36ef"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

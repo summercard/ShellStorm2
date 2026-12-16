@@ -1,0 +1,35 @@
+{
+  "no": "30",
+  "slug": "manor_nightstand",
+  "id": "ENV-EXP03-MANOR-NIGHTSTAND",
+  "zh": "床头双屉柜",
+  "family": "cabinet",
+  "target": "0.6×0.59×0.61",
+  "main_windows": [
+    "wood",
+    "gold"
+  ],
+  "max_source_tris": 850,
+  "zone": "卧室",
+  "xy": [
+    218,
+    293
+  ],
+  "existing_ledger_row": [
+    "1000",
+    "v017",
+    "manor_nightstand"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "future prefab outline / preserve authored interaction",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "742a20c33ba8544181729763860ebd107294a80b36a19ea75ed20123071e51bc",
+  "relative_source": "component_packages/manor_nightstand/manor_nightstand_source_v024.blend",
+  "mesh_signatures": [
+    "3aeebfec8ceb57fe15b0807953138871ebdbcffda47843c7cba5427e0cdf6b26"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/vault/armored_crate/env_vault_armored_crate_visual_top3d.glb" id="1_model"]
+[ext_resource type="Material" path="res://assets/art/environments/tower_zones/expedition/runtime/vault/body.tres" id="2_body"]
+[ext_resource type="Material" path="res://assets/art/environments/tower_zones/expedition/runtime/vault/lamps.tres" id="3_lamp"]
+
+[sub_resource type="BoxShape3D" id="Box0"]
+size = Vector3(2.045, 1.24, 1.573)
+
+[node name="VaultArmoredCrate" type="Node3D"]
+metadata/asset_id = "ENV-EXPEDITION-VAULT-ARMORED-CRATE"
+metadata/component_id = "ENV-EXPEDITION-VAULT-ARMORED-CRATE"
+metadata/asset_version = "v001"
+metadata/asset_family = "expedition_01_high_walls"
+metadata/origin_contract = "bottom_center"
+metadata/forward_axis = "+Z"
+metadata/collision_owner = "self"
+metadata/collision_policy = "safe_box_proxy"
+metadata/bounds_size_m = Vector3(2.1, 1.28, 1.62)
+metadata/preserve_authored_palette = true
+metadata/visual_only = false
+metadata/visual_triangles = 398
+
+[node name="ImportedModel" parent="." instance=ExtResource("1_model")]
+
+[node name="Body" parent="ImportedModel/原点_装甲箱子" index="0"]
+material_override = ExtResource("2_body")
+
+[node name="Lamps" parent="ImportedModel/原点_装甲箱子" index="1"]
+material_override = ExtResource("3_lamp")
+
+[node name="CollisionBody" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Proxy00" type="CollisionShape3D" parent="CollisionBody"]
+position = Vector3(0, 0.62, 0)
+shape = SubResource("Box0")
+
+[editable path="ImportedModel"]

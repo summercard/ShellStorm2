@@ -1,0 +1,1064 @@
+{
+  "level_id": "expedition_03",
+  "block_id": "expedition",
+  "batch": "v024",
+  "stage": "S2",
+  "runtime_integrated": false,
+  "geometry_reference": "assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/stair_lobby_15x15_703e12bd9aa8_4955df.tscn",
+  "geometry_sha256": "2469e4fd857f3eabb003537cf2df6f26a44dc26e3ffce8d6ba12abb12e60dc7c",
+  "whitebox": "data/level_plans/expedition_03/room_templates/safe_15x15.json",
+  "whitebox_sha256": "4bb035ca86d18822c4aaf6a2b6519c9ce327250547b31501d72cb6596abac9ab",
+  "concept_sha256": "8e8626bb05b14e2f1ff9306d550a8cbd596083ebc5ccf97035ee081446d6f2b7",
+  "ledger_sha256": "c2e5f53db627eb68cad8a7bdbe3d4dc2569d49432a938bd83f4386058a88ae22",
+  "grid": 5.0,
+  "thickness": 0.3,
+  "common_wall": 12.9,
+  "wall_cut": 3.2501953125000003,
+  "normal_opening": [
+    2.2,
+    2.8
+  ],
+  "minimum_logical_clearance": 2.5,
+  "boss_opening": [
+    3,
+    2.5
+  ],
+  "godot_port_XZ": [
+    [
+      0,
+      7.5
+    ],
+    [
+      7.5,
+      0
+    ]
+  ],
+  "source_review_only": true,
+  "new_family": "exp03_h129_study",
+  "left_in_game": "manor_h28",
+  "limits": {
+    "target": 150000,
+    "max": 200000
+  },
+  "components": [
+    {
+      "no": "01",
+      "slug": "manor_floor_wood",
+      "id": "ENV-EXP03-MANOR-FLOOR-WOOD",
+      "zh": "人字拼木地板",
+      "family": "floor",
+      "target": "5×5×0.10",
+      "main_windows": [
+        "oak"
+      ],
+      "max_source_tris": 50,
+      "zone": "全屋",
+      "xy": [
+        461,
+        757
+      ],
+      "existing_ledger_row": [
+        "982",
+        "v017",
+        "manor_floor_wood"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "supported plane only"
+    },
+    {
+      "no": "02",
+      "slug": "manor_floor_stone",
+      "id": "ENV-EXP03-MANOR-FLOOR-STONE",
+      "zh": "青灰石地板",
+      "family": "floor",
+      "target": "5×5×0.10",
+      "main_windows": [
+        "slate"
+      ],
+      "max_source_tris": 240,
+      "zone": "备选",
+      "xy": [
+        0,
+        0
+      ],
+      "existing_ledger_row": [
+        "983",
+        "v017",
+        "manor_floor_stone"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "supported plane only"
+    },
+    {
+      "no": "03",
+      "slug": "manor_floor_bath",
+      "id": "ENV-EXP03-MANOR-FLOOR-BATH",
+      "zh": "黑白釉面地板",
+      "family": "floor",
+      "target": "5×5×0.10",
+      "main_windows": [
+        "check"
+      ],
+      "max_source_tris": 50,
+      "zone": "盥洗",
+      "xy": [
+        1204,
+        201
+      ],
+      "existing_ledger_row": [
+        "984",
+        "v017",
+        "manor_floor_bath"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "supported plane only"
+    },
+    {
+      "no": "04",
+      "slug": "manor_wall_standard",
+      "id": "ENV-EXP03-MANOR-WALL-STANDARD",
+      "zh": "双面实墙",
+      "family": "straight",
+      "target": "5×0.30×12.9",
+      "main_windows": [
+        "upper",
+        "mid",
+        "lower",
+        "rib"
+      ],
+      "max_source_tris": 1650,
+      "zone": "周界",
+      "xy": [
+        201,
+        104
+      ],
+      "existing_ledger_row": [
+        "979",
+        "v017",
+        "manor_wall_standard"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction"
+    },
+    {
+      "no": "05",
+      "slug": "manor_wall_door",
+      "id": "ENV-EXP03-MANOR-WALL-DOOR",
+      "zh": "普通门墙",
+      "family": "portal",
+      "target": "5×12.9/净宽2.2",
+      "main_windows": [
+        "upper",
+        "mid",
+        "lower",
+        "rib"
+      ],
+      "max_source_tris": 1800,
+      "zone": "周界",
+      "xy": [
+        670,
+        896
+      ],
+      "existing_ledger_row": [
+        "980",
+        "v017",
+        "manor_wall_door"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "segmented piers & lintel"
+    },
+    {
+      "no": "06",
+      "slug": "manor_wall_window",
+      "id": "ENV-EXP03-MANOR-WALL-WINDOW",
+      "zh": "铅格窗墙",
+      "family": "straight",
+      "target": "5×12.9",
+      "main_windows": [
+        "upper",
+        "mid",
+        "lower",
+        "blue"
+      ],
+      "max_source_tris": 3000,
+      "zone": "备选",
+      "xy": [
+        374,
+        113
+      ],
+      "existing_ledger_row": [
+        "981",
+        "v017",
+        "manor_wall_window"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction"
+    },
+    {
+      "no": "07",
+      "slug": "manor_wall_corner_l",
+      "id": "ENV-EXP03-MANOR-WALL-CORNER-L",
+      "zh": "双臂转角",
+      "family": "return",
+      "target": "5+5×12.9",
+      "main_windows": [
+        "upper",
+        "mid",
+        "lower"
+      ],
+      "max_source_tris": 3600,
+      "zone": "四角",
+      "xy": [
+        100,
+        40
+      ],
+      "existing_ledger_row": null,
+      "status": "new / proposal only",
+      "collision": "two separate arms"
+    },
+    {
+      "no": "08",
+      "slug": "manor_wall_door_boss",
+      "id": "ENV-EXP03-MANOR-WALL-DOOR-BOSS",
+      "zh": "冠饰门墙",
+      "family": "portal",
+      "target": "5×12.9/净宽3",
+      "main_windows": [
+        "upper",
+        "mid",
+        "lower",
+        "gold"
+      ],
+      "max_source_tris": 3200,
+      "zone": "备选",
+      "xy": [
+        0,
+        0
+      ],
+      "existing_ledger_row": [
+        "1020",
+        "v020",
+        "manor_wall_door_boss"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "segmented piers & lintel"
+    },
+    {
+      "no": "09",
+      "slug": "manor_door_double",
+      "id": "ENV-EXP03-MANOR-DOOR-DOUBLE",
+      "zh": "黄铜双滑木门",
+      "family": "leaf",
+      "target": "2.2×2.8",
+      "main_windows": [
+        "door",
+        "gold"
+      ],
+      "max_source_tris": 2300,
+      "zone": "南东入口",
+      "xy": [
+        887,
+        925
+      ],
+      "existing_ledger_row": [
+        "985",
+        "v019",
+        "manor_door_double"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "door state / RoomDoor3D"
+    },
+    {
+      "no": "10",
+      "slug": "boss_door_ritual",
+      "id": "ENV-EXP03-BOSS-DOOR-RITUAL",
+      "zh": "仪式双滑门",
+      "family": "leaf",
+      "target": "3.0×2.5",
+      "main_windows": [
+        "door",
+        "iron",
+        "gold"
+      ],
+      "max_source_tris": 3100,
+      "zone": "备选",
+      "xy": [
+        0,
+        0
+      ],
+      "existing_ledger_row": [
+        "1019",
+        "v020",
+        "boss_door_ritual"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "door state / RoomDoor3D"
+    },
+    {
+      "no": "11",
+      "slug": "manor_fireplace",
+      "id": "ENV-EXP03-MANOR-FIREPLACE",
+      "zh": "双柱炉台",
+      "family": "hearth",
+      "target": "3.3×1.05×1.88",
+      "main_windows": [
+        "stone",
+        "iron",
+        "flame"
+      ],
+      "max_source_tris": 4200,
+      "zone": "北主景",
+      "xy": [
+        755,
+        223
+      ],
+      "existing_ledger_row": null,
+      "status": "new / proposal only",
+      "collision": "future prefab outline / preserve authored interaction"
+    },
+    {
+      "no": "12",
+      "slug": "manor_curtain_window",
+      "id": "ENV-EXP03-MANOR-CURTAIN-WINDOW",
+      "zh": "侧挽绒帘",
+      "family": "drape",
+      "target": "3.0×2.9",
+      "main_windows": [
+        "velvet",
+        "gold"
+      ],
+      "max_source_tris": 2500,
+      "zone": "西北窗",
+      "xy": [
+        442,
+        105
+      ],
+      "existing_ledger_row": null,
+      "status": "new / proposal only",
+      "collision": "no blocker / visual"
+    },
+    {
+      "no": "13",
+      "slug": "manor_sofa",
+      "id": "ENV-EXP03-MANOR-SOFA",
+      "zh": "卷臂长沙发",
+      "family": "seat",
+      "target": "3.13×1.0×1.1",
+      "main_windows": [
+        "tuft",
+        "velvet",
+        "ivory"
+      ],
+      "max_source_tris": 4700,
+      "zone": "会客",
+      "xy": [
+        637,
+        537
+      ],
+      "existing_ledger_row": [
+        "991",
+        "v017",
+        "manor_sofa"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction"
+    },
+    {
+      "no": "14",
+      "slug": "manor_bed",
+      "id": "ENV-EXP03-MANOR-BED",
+      "zh": "四柱双人床",
+      "family": "bed",
+      "target": "1.8×2.0床垫",
+      "main_windows": [
+        "wood",
+        "ivory",
+        "tuft"
+      ],
+      "max_source_tris": 5100,
+      "zone": "卧室",
+      "xy": [
+        327,
+        397
+      ],
+      "existing_ledger_row": [
+        "998",
+        "v017",
+        "manor_bed"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction"
+    },
+    {
+      "no": "15",
+      "slug": "manor_coffee_table",
+      "id": "ENV-EXP03-MANOR-COFFEE-TABLE",
+      "zh": "黑石圆几",
+      "family": "table",
+      "target": "直径2.03",
+      "main_windows": [
+        "slate",
+        "wood"
+      ],
+      "max_source_tris": 2200,
+      "zone": "备选",
+      "xy": [
+        0,
+        0
+      ],
+      "existing_ledger_row": [
+        "994",
+        "v017",
+        "manor_coffee_table"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction"
+    },
+    {
+      "no": "16",
+      "slug": "manor_bookcase",
+      "id": "ENV-EXP03-MANOR-BOOKCASE",
+      "zh": "分层书柜",
+      "family": "cabinet",
+      "target": "1.34×0.5×2.17",
+      "main_windows": [
+        "wood",
+        "paper"
+      ],
+      "max_source_tris": 2900,
+      "zone": "书房",
+      "xy": [
+        1322,
+        385
+      ],
+      "existing_ledger_row": [
+        "1002",
+        "v017",
+        "manor_bookcase"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction"
+    },
+    {
+      "no": "17",
+      "slug": "manor_wardrobe",
+      "id": "ENV-EXP03-MANOR-WARDROBE",
+      "zh": "嵌板衣柜",
+      "family": "cabinet",
+      "target": "1.84×0.69×2.53",
+      "main_windows": [
+        "wood",
+        "gold"
+      ],
+      "max_source_tris": 1700,
+      "zone": "西南",
+      "xy": [
+        156,
+        694
+      ],
+      "existing_ledger_row": [
+        "1001",
+        "v017",
+        "manor_wardrobe"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction"
+    },
+    {
+      "no": "18",
+      "slug": "manor_bathtub",
+      "id": "ENV-EXP03-MANOR-BATHTUB",
+      "zh": "独立瓷浴缸",
+      "family": "bath",
+      "target": "1.7×0.84×0.80",
+      "main_windows": [
+        "china",
+        "gold"
+      ],
+      "max_source_tris": 2900,
+      "zone": "盥洗",
+      "xy": [
+        1320,
+        127
+      ],
+      "existing_ledger_row": [
+        "1011",
+        "v017",
+        "manor_bathtub"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction"
+    },
+    {
+      "no": "19",
+      "slug": "manor_vanity",
+      "id": "ENV-EXP03-MANOR-VANITY",
+      "zh": "双台盆盥洗台",
+      "family": "bath",
+      "target": "2.04×0.67×1.18",
+      "main_windows": [
+        "china",
+        "wood",
+        "gold"
+      ],
+      "max_source_tris": 3500,
+      "zone": "盥洗",
+      "xy": [
+        1374,
+        222
+      ],
+      "existing_ledger_row": [
+        "1012",
+        "v017",
+        "manor_vanity"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction"
+    },
+    {
+      "no": "20",
+      "slug": "manor_wall_lamp",
+      "id": "ENV-EXP03-MANOR-WALL-LAMP",
+      "zh": "黄铜壁灯",
+      "family": "light",
+      "target": "0.38×0.54×0.72",
+      "main_windows": [
+        "gold",
+        "ivory"
+      ],
+      "max_source_tris": 1150,
+      "zone": "周界",
+      "xy": [
+        1412,
+        613
+      ],
+      "existing_ledger_row": [
+        "1006",
+        "v017",
+        "manor_wall_lamp"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "no blocker / visual"
+    },
+    {
+      "no": "21",
+      "slug": "manor_table_lamp",
+      "id": "ENV-EXP03-MANOR-TABLE-LAMP",
+      "zh": "褶面台灯",
+      "family": "light",
+      "target": "0.4×0.7",
+      "main_windows": [
+        "ivory",
+        "gold"
+      ],
+      "max_source_tris": 1150,
+      "zone": "桌面",
+      "xy": [
+        206,
+        251
+      ],
+      "existing_ledger_row": [
+        "1007",
+        "v017",
+        "manor_table_lamp"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "no blocker / visual"
+    },
+    {
+      "no": "22",
+      "slug": "manor_plant_large",
+      "id": "ENV-EXP03-MANOR-PLANT-LARGE",
+      "zh": "散叶盆栽",
+      "family": "plant",
+      "target": "约1.5×1.6",
+      "main_windows": [
+        "plant",
+        "cord"
+      ],
+      "max_source_tris": 2000,
+      "zone": "壁炉两侧",
+      "xy": [
+        571,
+        224
+      ],
+      "existing_ledger_row": [
+        "1008",
+        "v017",
+        "manor_plant_large"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction"
+    },
+    {
+      "no": "23",
+      "slug": "manor_rug_lounge",
+      "id": "ENV-EXP03-MANOR-RUG-LOUNGE",
+      "zh": "百合会客毯",
+      "family": "textile",
+      "target": "5.6×6.0",
+      "main_windows": [
+        "rug"
+      ],
+      "max_source_tris": 60,
+      "zone": "会客",
+      "xy": [
+        803,
+        381
+      ],
+      "existing_ledger_row": [
+        "987",
+        "v021",
+        "manor_rug_lounge"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "no blocker / visual"
+    },
+    {
+      "no": "24",
+      "slug": "manor_rug_runner",
+      "id": "ENV-EXP03-MANOR-RUG-RUNNER",
+      "zh": "门厅跑毯",
+      "family": "textile",
+      "target": "2.4×3.1",
+      "main_windows": [
+        "rug"
+      ],
+      "max_source_tris": 60,
+      "zone": "入口",
+      "xy": [
+        749,
+        945
+      ],
+      "existing_ledger_row": [
+        "988",
+        "v021",
+        "manor_rug_runner"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "no blocker / visual"
+    },
+    {
+      "no": "25",
+      "slug": "manor_painting",
+      "id": "ENV-EXP03-MANOR-PAINTING",
+      "zh": "日暮古堡挂画",
+      "family": "art",
+      "target": "2.32×1.32",
+      "main_windows": [
+        "painting",
+        "gold"
+      ],
+      "max_source_tris": 1750,
+      "zone": "北主景",
+      "xy": [
+        781,
+        77
+      ],
+      "existing_ledger_row": [
+        "1004",
+        "v017",
+        "manor_painting"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "no blocker / visual"
+    },
+    {
+      "no": "26",
+      "slug": "manor_pennant",
+      "id": "ENV-EXP03-MANOR-PENNANT",
+      "zh": "百合燕尾旗",
+      "family": "art",
+      "target": "0.82×1.7",
+      "main_windows": [
+        "lily",
+        "gold"
+      ],
+      "max_source_tris": 750,
+      "zone": "北主景",
+      "xy": [
+        1011,
+        123
+      ],
+      "existing_ledger_row": null,
+      "status": "new / proposal only",
+      "collision": "no blocker / visual"
+    },
+    {
+      "no": "27",
+      "slug": "manor_candelabra",
+      "id": "ENV-EXP03-MANOR-CANDELABRA",
+      "zh": "三枝烛台",
+      "family": "light",
+      "target": "0.5×0.68",
+      "main_windows": [
+        "gold",
+        "flame"
+      ],
+      "max_source_tris": 1900,
+      "zone": "炉台",
+      "xy": [
+        675,
+        154
+      ],
+      "existing_ledger_row": [
+        "1016",
+        "v017",
+        "manor_candelabra"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "no blocker / visual"
+    },
+    {
+      "no": "28",
+      "slug": "manor_armchair",
+      "id": "ENV-EXP03-MANOR-ARMCHAIR",
+      "zh": "红绒扶手椅",
+      "family": "seat",
+      "target": "1.23×1.05×1.09",
+      "main_windows": [
+        "tuft",
+        "velvet"
+      ],
+      "max_source_tris": 3200,
+      "zone": "会客",
+      "xy": [
+        787,
+        699
+      ],
+      "existing_ledger_row": [
+        "992",
+        "v017",
+        "manor_armchair"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction"
+    },
+    {
+      "no": "29",
+      "slug": "manor_tea_long",
+      "id": "ENV-EXP03-MANOR-TEA-LONG",
+      "zh": "黄铜嵌线长茶几",
+      "family": "table",
+      "target": "1.95×0.86×0.58",
+      "main_windows": [
+        "wood",
+        "gold"
+      ],
+      "max_source_tris": 920,
+      "zone": "会客",
+      "xy": [
+        778,
+        525
+      ],
+      "existing_ledger_row": null,
+      "status": "new / proposal only",
+      "collision": "future prefab outline / preserve authored interaction"
+    },
+    {
+      "no": "30",
+      "slug": "manor_nightstand",
+      "id": "ENV-EXP03-MANOR-NIGHTSTAND",
+      "zh": "床头双屉柜",
+      "family": "cabinet",
+      "target": "0.6×0.59×0.61",
+      "main_windows": [
+        "wood",
+        "gold"
+      ],
+      "max_source_tris": 850,
+      "zone": "卧室",
+      "xy": [
+        218,
+        293
+      ],
+      "existing_ledger_row": [
+        "1000",
+        "v017",
+        "manor_nightstand"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction"
+    },
+    {
+      "no": "31",
+      "slug": "manor_writing_desk",
+      "id": "ENV-EXP03-MANOR-WRITING-DESK",
+      "zh": "弧边书桌",
+      "family": "table",
+      "target": "2.1×0.9×0.85",
+      "main_windows": [
+        "wood",
+        "gold"
+      ],
+      "max_source_tris": 1900,
+      "zone": "书房",
+      "xy": [
+        1189,
+        636
+      ],
+      "existing_ledger_row": null,
+      "status": "new / proposal only",
+      "collision": "future prefab outline / preserve authored interaction"
+    },
+    {
+      "no": "32",
+      "slug": "manor_office_chair",
+      "id": "ENV-EXP03-MANOR-OFFICE-CHAIR",
+      "zh": "菱格书椅",
+      "family": "seat",
+      "target": "0.83×0.85×1.09",
+      "main_windows": [
+        "tuft",
+        "wood"
+      ],
+      "max_source_tris": 2400,
+      "zone": "书房",
+      "xy": [
+        1273,
+        570
+      ],
+      "existing_ledger_row": [
+        "993",
+        "v017",
+        "manor_office_chair"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction"
+    },
+    {
+      "no": "33",
+      "slug": "manor_desk_documents",
+      "id": "ENV-EXP03-MANOR-DESK-DOCUMENTS",
+      "zh": "摊开的账簿",
+      "family": "deskset",
+      "target": "0.50×0.36",
+      "main_windows": [
+        "paper",
+        "cord"
+      ],
+      "max_source_tris": 570,
+      "zone": "桌面",
+      "xy": [
+        1202,
+        590
+      ],
+      "existing_ledger_row": [
+        "1017",
+        "v017",
+        "manor_desk_documents"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "no blocker / visual"
+    },
+    {
+      "no": "34",
+      "slug": "manor_bound_books",
+      "id": "ENV-EXP03-MANOR-BOUND-BOOKS",
+      "zh": "皮面书册",
+      "family": "deskset",
+      "target": "0.41×0.32",
+      "main_windows": [
+        "paper",
+        "wood"
+      ],
+      "max_source_tris": 450,
+      "zone": "桌面",
+      "xy": [
+        784,
+        556
+      ],
+      "existing_ledger_row": null,
+      "status": "new / proposal only",
+      "collision": "no blocker / visual"
+    },
+    {
+      "no": "35",
+      "slug": "manor_flower_arrangement",
+      "id": "ENV-EXP03-MANOR-FLOWER-ARRANGEMENT",
+      "zh": "红玫瑰瓶花",
+      "family": "flowers",
+      "target": "0.5×0.53",
+      "main_windows": [
+        "plant",
+        "velvet"
+      ],
+      "max_source_tris": 2800,
+      "zone": "会客",
+      "xy": [
+        778,
+        490
+      ],
+      "existing_ledger_row": [
+        "1010",
+        "v021",
+        "manor_flower_arrangement"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "no blocker / visual"
+    },
+    {
+      "no": "36",
+      "slug": "manor_plant_compact",
+      "id": "ENV-EXP03-MANOR-PLANT-COMPACT",
+      "zh": "小型阔叶盆栽",
+      "family": "plant",
+      "target": "约0.9×1",
+      "main_windows": [
+        "plant",
+        "cord"
+      ],
+      "max_source_tris": 1300,
+      "zone": "书房",
+      "xy": [
+        1389,
+        734
+      ],
+      "existing_ledger_row": [
+        "1009",
+        "v017",
+        "manor_plant_compact"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction"
+    },
+    {
+      "no": "37",
+      "slug": "manor_toilet",
+      "id": "ENV-EXP03-MANOR-TOILET",
+      "zh": "瓷座便器",
+      "family": "bath",
+      "target": "0.46×0.75×0.85",
+      "main_windows": [
+        "china"
+      ],
+      "max_source_tris": 1550,
+      "zone": "盥洗",
+      "xy": [
+        1160,
+        133
+      ],
+      "existing_ledger_row": [
+        "1014",
+        "v017",
+        "manor_toilet"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction"
+    },
+    {
+      "no": "38",
+      "slug": "manor_bath_screen",
+      "id": "ENV-EXP03-MANOR-BATH-SCREEN",
+      "zh": "护墙隔断",
+      "family": "partition",
+      "target": "5×0.16×2.8",
+      "main_windows": [
+        "rib",
+        "lower"
+      ],
+      "max_source_tris": 1100,
+      "zone": "盥洗",
+      "xy": [
+        1113,
+        202
+      ],
+      "existing_ledger_row": [
+        "1018",
+        "v017",
+        "manor_bath_screen"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "future prefab outline / preserve authored interaction"
+    },
+    {
+      "no": "39",
+      "slug": "manor_bath_entry",
+      "id": "ENV-EXP03-MANOR-BATH-ENTRY",
+      "zh": "内门及隔断",
+      "family": "partition",
+      "target": "5×2.8/净宽1.2",
+      "main_windows": [
+        "rib",
+        "wood"
+      ],
+      "max_source_tris": 1450,
+      "zone": "盥洗",
+      "xy": [
+        1165,
+        287
+      ],
+      "existing_ledger_row": null,
+      "status": "new / proposal only",
+      "collision": "future prefab outline / preserve authored interaction"
+    },
+    {
+      "no": "40",
+      "slug": "manor_rug_bedroom",
+      "id": "ENV-EXP03-MANOR-RUG-BEDROOM",
+      "zh": "套间地毯",
+      "family": "textile",
+      "target": "3.5×4.3",
+      "main_windows": [
+        "rug"
+      ],
+      "max_source_tris": 60,
+      "zone": "卧室与书房",
+      "xy": [
+        429,
+        579
+      ],
+      "existing_ledger_row": [
+        "989",
+        "v022",
+        "manor_rug_bedroom"
+      ],
+      "status": "rebuild / no overwrite",
+      "collision": "no blocker / visual"
+    },
+    {
+      "no": "41",
+      "slug": "manor_portmanteau",
+      "id": "ENV-EXP03-MANOR-PORTMANTEAU",
+      "zh": "藤皮行李箱",
+      "family": "luggage",
+      "target": "1.15×0.65×0.62",
+      "main_windows": [
+        "wood",
+        "cord",
+        "gold"
+      ],
+      "max_source_tris": 1000,
+      "zone": "南侧",
+      "xy": [
+        1129,
+        827
+      ],
+      "existing_ledger_row": null,
+      "status": "new / proposal only",
+      "collision": "future prefab outline / preserve authored interaction"
+    },
+    {
+      "no": "42",
+      "slug": "manor_casement",
+      "id": "ENV-EXP03-MANOR-CASEMENT",
+      "zh": "嵌装夜窗",
+      "family": "wallhung",
+      "target": "2.52×2.1",
+      "main_windows": [
+        "blue",
+        "wood",
+        "gold"
+      ],
+      "max_source_tris": 1150,
+      "zone": "西北窗",
+      "xy": [
+        372,
+        150
+      ],
+      "existing_ledger_row": null,
+      "status": "new / proposal only",
+      "collision": "no blocker / visual"
+    }
+  ]
+}

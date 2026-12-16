@@ -1,0 +1,93 @@
+{
+  "asset_id": "ENV-EXPEDITION-VAULT-ARMORED-BIN",
+  "component_id": "ENV-EXPEDITION-VAULT-ARMORED-BIN",
+  "name": "装甲储物箱",
+  "slug": "armored_bin",
+  "collection": "包_装甲储物箱",
+  "root_object": "原点_装甲储物箱",
+  "component_family": "transport",
+  "version": "v001",
+  "front_axis": "+Z",
+  "anchor": "bottom_center",
+  "origin_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "allowed_rotations_y_deg": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "max_triangles": 480,
+  "emissive_mesh": false,
+  "reference_structure": "中：斜肩、梅灰重甲、白色货运徽标、前橙扣和两条护带。",
+  "formal_levels": [
+    "expedition_00",
+    "expedition_01"
+  ],
+  "asset_family": "expedition_01_high_walls",
+  "origin_contract": "bottom_center",
+  "bounds_size_m_godot": [
+    3.15,
+    1.85,
+    1.52
+  ],
+  "collision_policy": "segmented_box_proxy",
+  "collision_owner": "self",
+  "collision_shapes": 3,
+  "collision_boxes": [
+    [
+      0,
+      0.49,
+      0,
+      3.106,
+      0.98,
+      1.469
+    ],
+    [
+      0,
+      1.37,
+      -0.315,
+      3.03,
+      0.78,
+      0.765
+    ],
+    [
+      0,
+      1.155,
+      0.285,
+      3.03,
+      0.35,
+      0.435
+    ]
+  ],
+  "source_blend": "art_source/environments/tower_zones/expedition/source/vault/v001/component_packages/armored_bin/armored_bin_v001.blend",
+  "optimized_blend": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/armored_bin_optimized_v001.blend",
+  "source_sha256": "ab4e2de9364efba400238fedf22dc5254025e3665295f3842a74a27c04264a3a",
+  "optimized_sha256": "fbbd1d9cf71f9d8c86b42893062127e8de4f33ee53a52e4927c87bf7f77cbc57",
+  "runtime_glb": "assets/art/environments/tower_zones/expedition/components/vault/armored_bin/env_vault_armored_bin_visual_top3d.glb",
+  "runtime_scene": "res://assets/art/environments/tower_zones/expedition/runtime/vault/armored_bin/env_vault_armored_bin_root_top3d.tscn",
+  "runtime_glb_sha256": "aa449c1e55065599943679f8d14dad7a53a421f8da92bb9e819ffe3d6453d81c",
+  "prefab_sha256": "0da86c7d89a69b52e4fc2be73497fb8d351ff3b5abc73be280749ec458dbe3cc",
+  "runtime_version": "v001",
+  "exported": true,
+  "runtime_integrated": true,
+  "triangles": 400,
+  "atlas": "AtlasUV; lower half x1/y2; palette alternate UV2",
+  "export_manifest": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/export_manifest.json",
+  "uses": [
+    "start",
+    "room_01",
+    "room_02",
+    "room_03",
+    "room_04",
+    "room_06",
+    "room_07",
+    "room_08",
+    "room_10",
+    "extraction"
+  ],
+  "instance_count": 16
+}

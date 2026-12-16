@@ -2015,6 +2015,19 @@ func get_nearest_door(player_position: Vector3, max_distance := 3.4) -> Dictiona
 	var nearest_distance := max_distance
 	var nearest: RoomDoor3D = null
 	var nearest_direction := ""
+	var nearest_target := ""
+	# The prebuilt lobby can still carry a legacy first-room target while its real port enters a corridor.
+	for port: Dictionary in connection_ports:
+		if not port.has("owns_leaf") and not art_layer_keep_structure:
+			continue
+		var candidate := get_door_node_by_port(str(port.get("port_id", "")))
+		if is_instance_valid(candidate):
+			var separation := player_position.distance_to(candidate.global_position)
+			if separation < nearest_distance:
+				nearest = candidate
+				nearest_distance = separation
+				nearest_direction = str(port.get("side", ""))
+				nearest_target = str(port.get("target_room_id", ""))
 	for direction_value in _door_nodes.keys():
 		var direction := str(direction_value)
 		var value: Variant = _door_nodes[direction_value]
@@ -2026,11 +2039,12 @@ func get_nearest_door(player_position: Vector3, max_distance := 3.4) -> Dictiona
 			nearest_distance = distance
 			nearest = door
 			nearest_direction = direction
+			nearest_target = str(door_targets.get(direction, nearest.target_room_id))
 	if nearest == null:
 		return {}
 	return {
 		"direction": nearest_direction,
-		"target_room_id": str(door_targets.get(nearest_direction, nearest.target_room_id)),
+		"target_room_id": nearest_target,
 		"is_open": nearest.is_open,
 		"distance": nearest_distance,
 		"door": nearest,
@@ -2062,9 +2076,15 @@ func owns_door_endpoint(direction: String) -> bool:
 	return true if not door_endpoint_owners.has(direction) else bool(door_endpoint_owners[direction])
 
 
-func bind_shared_door(direction: String, door: RoomDoor3D) -> void:
+func bind_shared_door(direction: String, door: RoomDoor3D, local_port_id := "") -> void:
 	if direction.is_empty() or door == null:
 		return
+	if not local_port_id.is_empty():
+		_door_nodes_by_port[local_port_id] = door
+		# The direction index represents just one destination; never replace it with a sibling port.
+		var port := get_connection_port_by_id(local_port_id)
+		if str(door_targets.get(direction, "")) != str(port.get("target_room_id", "")):
+			return
 	_door_nodes[direction] = door
 
 
@@ -3075,7 +3095,7 @@ func _build_door_for_port(port: Dictionary, dimensions: Vector2) -> bool:
 		return false
 	if authored_layout_asset_id == "ENV-BATTLE-BLOCK00-ART-LAYOUT-3D" and Block00MasterOfficeLayout3D.is_removed_door_pair(room_id, target_id):
 		return false
-	if not owns_door_endpoint(side):
+	if not bool(port.get("owns_leaf", owns_door_endpoint(side))):
 		return false
 	var raw_position := port.get("position_m", []) as Array
 	if raw_position.size() < 2:
@@ -3104,7 +3124,7 @@ func _build_door_for_port(port: Dictionary, dimensions: Vector2) -> bool:
 	# 门扇自身按 `Door_<方向>` 命名，同方向多门会重名（Godot 会加 @ 尾号），
 	# 这里补上 port_id 让节点名可读、也便于探针按端口定位。
 	door.name = "Door_%s_%s" % [side.capitalize(), port_id]
-	if not _door_nodes.has(side):
+	if not _door_nodes.has(side) or (port.has("owns_leaf") and str(door_targets.get(side, "")) == target_id):
 		_door_nodes[side] = door
 	_door_nodes_by_port[port_id] = door
 	return true
@@ -3131,6 +3151,9 @@ func get_door_node_by_port(port_id: String) -> RoomDoor3D:
 func get_door_node_towards(target_room_id: String) -> RoomDoor3D:
 	if target_room_id.is_empty():
 		return null
+	var port := get_connection_port_towards(target_room_id)
+	if port.has("owns_leaf"):
+		return get_door_node_by_port(str(port.get("port_id", "")))
 	for value in _door_nodes.values():
 		var door := value as RoomDoor3D
 		if door != null and door.target_room_id == target_room_id:
@@ -3819,8 +3842,11 @@ func _build_shell() -> void:
 		skipped_sides.append("east")
 	if not skipped_sides.is_empty():
 		set_meta("procedural_walls_skipped_sides", skipped_sides)
-	for direction in doors:
-		_build_door(direction, str(door_targets.get(direction, "")), dimensions)
+	if procedural_shell and art_layer_keep_structure and _has_authoritative_door_ports():
+		_build_runtime_doors_only()
+	else:
+		for direction in doors:
+			_build_door(direction, str(door_targets.get(direction, "")), dimensions)
 	# 程序化安全房（没有静态布局 TSCN 的关卡走这条路径，例如远征03 的入口房）
 	# 同样要有退出门内侧的 EXIT 霓虹灯标牌。
 	#
@@ -6254,6 +6280,13 @@ func _wall_door_lane(direction: String) -> float:
 ## `wall_door_lane_<side>` 的声明值，行为与旧实现一致。
 func get_wall_door_lanes(direction: String) -> Array:
 	var lanes: Array = []
+	# Both ends see the authored opening, including a leaf owned by the adjacent room.
+	for port: Dictionary in connection_ports:
+		if port.has("owns_leaf") and str(port.get("side", "")) == direction:
+			lanes.append(float(port.get("lane_m", 0.0)))
+	if not lanes.is_empty():
+		lanes.sort()
+		return lanes
 	var along_x := direction in ["north", "south"]
 	for value in find_children("*", "RoomDoor3D", true, false):
 		var door := value as RoomDoor3D

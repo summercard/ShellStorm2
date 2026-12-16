@@ -1,0 +1,56 @@
+{
+  "no": "48",
+  "slug": "manor_entrance_mat",
+  "id": "ENV-EXP03-MANOR-ENTRANCE-MAT",
+  "zh": "半圆入口地垫",
+  "family": "entrance_mat",
+  "collision": "godot_wrapper",
+  "target": "Vector3(3, 0.024, 1.50039) Godot",
+  "zone": "原承托 / 互动配套",
+  "relative_source": "component_packages/manor_entrance_mat/manor_entrance_mat_source_v024.blend",
+  "max_source_tris": 1600,
+  "albedo": "source/albedo.png",
+  "before": {
+    "tris": 12,
+    "bounds": [
+      [
+        -1.5,
+        -0.75,
+        0.0
+      ],
+      [
+        1.5,
+        0.75,
+        0.024
+      ]
+    ],
+    "surfaces": 2
+  },
+  "after": {
+    "tris": 10,
+    "bounds": [
+      [
+        -1.5,
+        -0.75,
+        0.0
+      ],
+      [
+        1.5,
+        0.75,
+        0.024
+      ]
+    ],
+    "surfaces": 1
+  },
+  "faces_removed": 1,
+  "source_sha256": "cbd335885e502cfa3fafc4e723c18886fdb6c5ae3a7af728dae08203c9e7c32c",
+  "optimized_sha256": "00e19262f67917fe19108a29aca685370d7623cb6b1dd3efa0a6d53c9ea1c8d8",
+  "glb_sha256": "71e7efa62ca883ace7e396daff0f07aa62c857352988cd06083b83cb47acd636",
+  "surface_roles": {
+    "Part_A": [
+      "Base"
+    ]
+  },
+  "version": "v024",
+  "stage": "S3_export"
+}

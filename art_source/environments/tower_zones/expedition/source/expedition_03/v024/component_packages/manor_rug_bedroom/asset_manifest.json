@@ -1,0 +1,34 @@
+{
+  "no": "40",
+  "slug": "manor_rug_bedroom",
+  "id": "ENV-EXP03-MANOR-RUG-BEDROOM",
+  "zh": "套间地毯",
+  "family": "textile",
+  "target": "3.5×4.3",
+  "main_windows": [
+    "rug"
+  ],
+  "max_source_tris": 60,
+  "zone": "卧室与书房",
+  "xy": [
+    429,
+    579
+  ],
+  "existing_ledger_row": [
+    "989",
+    "v022",
+    "manor_rug_bedroom"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "no blocker / visual",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "211b49743822bf7fe12d0aee6a8fe2cf95c21066c4a6a9305654d9cfb668d307",
+  "relative_source": "component_packages/manor_rug_bedroom/manor_rug_bedroom_source_v024.blend",
+  "mesh_signatures": [
+    "6d5f1f26ee47c5b5eaa44e5cbe0d6aaa24b22e0beb433e746fb7b19485910ca9"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

@@ -1,0 +1,32 @@
+{
+  "no": "42",
+  "slug": "manor_casement",
+  "id": "ENV-EXP03-MANOR-CASEMENT",
+  "zh": "嵌装夜窗",
+  "family": "wallhung",
+  "target": "2.52×2.1",
+  "main_windows": [
+    "blue",
+    "wood",
+    "gold"
+  ],
+  "max_source_tris": 1150,
+  "zone": "西北窗",
+  "xy": [
+    372,
+    150
+  ],
+  "existing_ledger_row": null,
+  "status": "new / proposal only",
+  "collision": "no blocker / visual",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "bb54a0c05eac232fd880da97d66588c3996263e59a2603d2fe252465c6d5f956",
+  "relative_source": "component_packages/manor_casement/manor_casement_source_v024.blend",
+  "mesh_signatures": [
+    "812248ac4134cbc0967e2bcb90d90e0a447d83186add0b40de54394a4580a793"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

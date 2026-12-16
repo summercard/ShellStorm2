@@ -1,0 +1,56 @@
+{
+  "no": "46",
+  "slug": "manor_luggage_cart",
+  "id": "ENV-EXP03-MANOR-LUGGAGE-CART",
+  "zh": "黄铜行李车",
+  "family": "luggage_cart",
+  "collision": "godot_wrapper",
+  "target": "Vector3(1.05, 1.66958, 0.65) Godot",
+  "zone": "原承托 / 互动配套",
+  "relative_source": "component_packages/manor_luggage_cart/manor_luggage_cart_source_v024.blend",
+  "max_source_tris": 1600,
+  "albedo": "source/albedo.png",
+  "before": {
+    "tris": 908,
+    "bounds": [
+      [
+        -0.525,
+        -0.325,
+        -0.0
+      ],
+      [
+        0.525,
+        0.325,
+        1.66958
+      ]
+    ],
+    "surfaces": 3
+  },
+  "after": {
+    "tris": 876,
+    "bounds": [
+      [
+        -0.525,
+        -0.325,
+        -0.0
+      ],
+      [
+        0.525,
+        0.325,
+        1.66958
+      ]
+    ],
+    "surfaces": 1
+  },
+  "faces_removed": 8,
+  "source_sha256": "eb257527222ba5612fef90bfd874f668858c898ba4fdc7d9c752dc3238915fa9",
+  "optimized_sha256": "16a55c736868049b912c68ed6827f7bc5960b67f88aa5185029e78bc3d2bfd1e",
+  "glb_sha256": "1158599c8bcf7b87495b16ebd697759b5c9923bea5f53d3df9b1c83b5ac15781",
+  "surface_roles": {
+    "Part_A": [
+      "Base"
+    ]
+  },
+  "version": "v024",
+  "stage": "S3_export"
+}

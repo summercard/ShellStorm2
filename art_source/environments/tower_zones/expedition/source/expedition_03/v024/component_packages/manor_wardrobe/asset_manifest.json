@@ -1,0 +1,35 @@
+{
+  "no": "17",
+  "slug": "manor_wardrobe",
+  "id": "ENV-EXP03-MANOR-WARDROBE",
+  "zh": "嵌板衣柜",
+  "family": "cabinet",
+  "target": "1.84×0.69×2.53",
+  "main_windows": [
+    "wood",
+    "gold"
+  ],
+  "max_source_tris": 1700,
+  "zone": "西南",
+  "xy": [
+    156,
+    694
+  ],
+  "existing_ledger_row": [
+    "1001",
+    "v017",
+    "manor_wardrobe"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "future prefab outline / preserve authored interaction",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "0425d532997306c7327fb2ff3c367cdf6b1ffaed42ec540ec9e3d199bcc0716b",
+  "relative_source": "component_packages/manor_wardrobe/manor_wardrobe_source_v024.blend",
+  "mesh_signatures": [
+    "20551f8d02ecbee5b1ba90ce37842debc171e057de1c533238a7e173c20fc82d"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

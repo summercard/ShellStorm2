@@ -1,0 +1,59 @@
+{
+  "asset_id": "ENV-EXPEDITION-VAULT-DOOR-LEAF",
+  "component_id": "ENV-EXPEDITION-VAULT-DOOR-LEAF",
+  "name": "门扇",
+  "slug": "door_leaf",
+  "collection": "包_门扇",
+  "root_object": "原点_门扇",
+  "component_family": "door_leaf",
+  "version": "v001",
+  "front_axis": "+Z",
+  "anchor": "bottom_center",
+  "origin_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "allowed_rotations_y_deg": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "max_triangles": 300,
+  "emissive_mesh": true,
+  "reference_structure": "03 四块门甲，信号灯和检修板；仅美术预览。",
+  "formal_levels": [
+    "expedition_00",
+    "expedition_01"
+  ],
+  "asset_family": "expedition_01_high_walls",
+  "origin_contract": "bottom_center",
+  "bounds_size_m_godot": [
+    2.2,
+    2.492,
+    0.18
+  ],
+  "collision_policy": "external_door_leaf",
+  "collision_owner": "RoomDoor3D",
+  "collision_shapes": 0,
+  "collision_boxes": [],
+  "source_blend": "art_source/environments/tower_zones/expedition/source/vault/v001/component_packages/door_leaf/door_leaf_v001.blend",
+  "optimized_blend": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/door_leaf_optimized_v001.blend",
+  "source_sha256": "e471f8b96c9434815299b9bbecefe5cfeddb55b388d4bee629ef6d021eb38534",
+  "optimized_sha256": "64671fca0762e3fbe19ec057d35d3170a02143a7cbbe65689a8ac63c91137b57",
+  "runtime_glb": "assets/art/environments/tower_zones/expedition/components/vault/door_leaf/env_vault_door_leaf_visual_top3d.glb",
+  "runtime_scene": "res://assets/art/environments/tower_zones/expedition/runtime/vault/door_leaf/env_vault_door_leaf_root_top3d.tscn",
+  "runtime_glb_sha256": "242cbe847244bffef54bebd9a4c4b8d7184e01984a0209b19e7a494eb53e23a2",
+  "prefab_sha256": "49787067d43d7de3a6ee56a5616c57b1bbd417534eac89c772c33ca8ed577467",
+  "runtime_version": "v001",
+  "exported": true,
+  "runtime_integrated": true,
+  "triangles": 236,
+  "atlas": "AtlasUV; lower half x1/y2; palette alternate UV2",
+  "export_manifest": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/export_manifest.json",
+  "uses": [
+    "scenes/ExpeditionLevel01_3D.tscn"
+  ],
+  "instance_count": "RoomDoor3D: dynamic shared edges"
+}

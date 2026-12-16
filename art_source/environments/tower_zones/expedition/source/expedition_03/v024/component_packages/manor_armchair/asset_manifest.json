@@ -1,0 +1,35 @@
+{
+  "no": "28",
+  "slug": "manor_armchair",
+  "id": "ENV-EXP03-MANOR-ARMCHAIR",
+  "zh": "红绒扶手椅",
+  "family": "seat",
+  "target": "1.23×1.05×1.09",
+  "main_windows": [
+    "tuft",
+    "velvet"
+  ],
+  "max_source_tris": 3200,
+  "zone": "会客",
+  "xy": [
+    787,
+    699
+  ],
+  "existing_ledger_row": [
+    "992",
+    "v017",
+    "manor_armchair"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "future prefab outline / preserve authored interaction",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "6be33f8b5adef307633a8ec1a2d9408a9e6eae4afa896bf58a7983659bdc0230",
+  "relative_source": "component_packages/manor_armchair/manor_armchair_source_v024.blend",
+  "mesh_signatures": [
+    "9340dcdf9af4212417877cffa512b9971b3eca503a403c09bb58b1692e43a0a5"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

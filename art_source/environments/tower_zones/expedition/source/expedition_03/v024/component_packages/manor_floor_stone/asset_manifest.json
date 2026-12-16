@@ -1,0 +1,34 @@
+{
+  "no": "02",
+  "slug": "manor_floor_stone",
+  "id": "ENV-EXP03-MANOR-FLOOR-STONE",
+  "zh": "青灰石地板",
+  "family": "floor",
+  "target": "5×5×0.10",
+  "main_windows": [
+    "slate"
+  ],
+  "max_source_tris": 240,
+  "zone": "备选",
+  "xy": [
+    0,
+    0
+  ],
+  "existing_ledger_row": [
+    "983",
+    "v017",
+    "manor_floor_stone"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "supported plane only",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "1d3dea7e927286621854781c999427c2a0f15846a3d6f950e953f31f9c2c20d0",
+  "relative_source": "component_packages/manor_floor_stone/manor_floor_stone_source_v024.blend",
+  "mesh_signatures": [
+    "c4149711ad09cbc0e232ee8356dd44dbc879578d45e6d60ced59a46bb51e9dff"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

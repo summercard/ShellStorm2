@@ -1,0 +1,47 @@
+{
+  "source": "Nano Banana 3 / text-generated equipment sheet, selectively cropped and reassembled against the two Image 2 orthographic boards. Existing floor/armor PBR master artwork unchanged. Color and stencils corrected locally.",
+  "image_model": "gemini-nano-banana-3",
+  "invocation_id": "c0d2dfc6-09a9-4b06-9743-f70b89c9e7e8",
+  "reference_transport": "native JSON accepts raw bytes, integrated adapter expands local references to data URLs. No successful model edit, no remote normal/metal generation.",
+  "sources": {
+    "nb3_equipment.jpg": "fc9558ce5180ed89728461a7f6c6c7db2e85bee392687041560b68122656f806",
+    "room.png": "adbc540a1d284e8decb6d588a0945c2e36b929fdeb209dde646abea88e35fc56",
+    "selected.png": "3d5ce649ab8d89601a3aacb021d08b27446f6ca61762e6aa926d9b190b6f50ad",
+    "views1.png": "1082f1492d0e8b4c044cced323555872f5d8a03e61eb09d033ed7fc323631a3a",
+    "views2.png": "fa7264f8fb27c25ba461dacd78542e65580d8a464d2a70f18d5a87fa156cb018"
+  },
+  "nb3_working_crop_coordinates": [
+    1440,
+    720
+  ],
+  "repainted_panels": 34,
+  "index": "rects.json (top left pixels, half-open cell and padded sample area)",
+  "atlas_size": [
+    2048,
+    2048
+  ],
+  "albedo_sha256_before_normal_orm": "a3e1ca60900c3fc10090d07e0e42b16f22ab5330a3b8938bf06404c299a4ab25",
+  "wall_fold_rows": [
+    0,
+    573,
+    1149,
+    1536
+  ],
+  "wall_L_CCW": 90,
+  "data": "Final albedo read back. Original matching floor and wall channels in upper half; lower half: local per-island masked height derivation (OpenGL +Y), material masks / painted metal, chips and roughness. Metallic standalone = ORM blue.",
+  "files": {
+    "vault_albedo.png": "a3e1ca60900c3fc10090d07e0e42b16f22ab5330a3b8938bf06404c299a4ab25",
+    "vault_normal_gl.png": "1b75df73009a26b85529b0d93030063d0192373b94a2f69dbb4b221c515952b2",
+    "vault_orm.png": "138df2438b1784739fa4458951ab6f17b7526e2b0f70a399ecaf10f3b991f4c5"
+  },
+  "runtime_crop": [
+    0,
+    1024,
+    2048,
+    1024
+  ],
+  "runtime_size": [
+    1024,
+    512
+  ]
+}

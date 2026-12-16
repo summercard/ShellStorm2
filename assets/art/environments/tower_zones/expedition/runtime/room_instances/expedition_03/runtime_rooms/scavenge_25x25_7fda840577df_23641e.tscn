@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/common_components/manor_painting/env_manor_painting_root_top3d.tscn" id="salon_25"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/common_components/manor_writing_desk/env_manor_writing_desk_root_top3d.tscn" id="salon_31"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/common_components/manor_floor_stone/env_manor_floor_stone_root_top3d.tscn" id="1_t67je"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/common_components/manor_floor_wood/env_manor_floor_wood_root_top3d.tscn" id="2_tms4x"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wall_standard/env_manor_wall_standard_root_top3d.tscn" id="3_xwpar"]
@@ -108,882 +110,424 @@ metadata/furnishing_theme = "kitchen"
 metadata/furnishing_theme_label = "厨房"
 metadata/authored_theme = "清点工作间"
 metadata/authored_layout_batch = "2026-11-01_remaining_themed"
+metadata/manor_art_revision = "v024"
+metadata/manor_composition = "清点室 · 双排书案"
 
 [node name="ArtComponents" type="Node3D" parent="." unique_id=813762481]
 
 [node name="Floor_00_00" type="Node3D" parent="ArtComponents" unique_id=1622942261 instance=ExtResource("1_t67je")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -10)
-metadata/asset_id = "ENV-EXP03-MANOR-FLOOR-STONE"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "深灰石材地板5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_floor_stone/manor_floor_stone_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5.06551, 0.104598, 5.28451)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "floor"
 metadata/grid_unit_m = 5.0
 
 [node name="Floor_01_00" type="Node3D" parent="ArtComponents" unique_id=1497773874 instance=ExtResource("1_t67je")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -10)
-metadata/asset_id = "ENV-EXP03-MANOR-FLOOR-STONE"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "深灰石材地板5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_floor_stone/manor_floor_stone_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5.06551, 0.104598, 5.28451)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "floor"
 metadata/grid_unit_m = 5.0
 
 [node name="Floor_02_00" type="Node3D" parent="ArtComponents" unique_id=8544148 instance=ExtResource("1_t67je")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
-metadata/asset_id = "ENV-EXP03-MANOR-FLOOR-STONE"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "深灰石材地板5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_floor_stone/manor_floor_stone_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5.06551, 0.104598, 5.28451)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "floor"
 metadata/grid_unit_m = 5.0
 
 [node name="Floor_03_00" type="Node3D" parent="ArtComponents" unique_id=1246218353 instance=ExtResource("1_t67je")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -10)
-metadata/asset_id = "ENV-EXP03-MANOR-FLOOR-STONE"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "深灰石材地板5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_floor_stone/manor_floor_stone_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5.06551, 0.104598, 5.28451)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "floor"
 metadata/grid_unit_m = 5.0
 
 [node name="Floor_04_00" type="Node3D" parent="ArtComponents" unique_id=455124589 instance=ExtResource("1_t67je")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -10)
-metadata/asset_id = "ENV-EXP03-MANOR-FLOOR-STONE"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "深灰石材地板5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_floor_stone/manor_floor_stone_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5.06551, 0.104598, 5.28451)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "floor"
 metadata/grid_unit_m = 5.0
 
 [node name="Floor_00_01" type="Node3D" parent="ArtComponents" unique_id=548569003 instance=ExtResource("1_t67je")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -5)
-metadata/asset_id = "ENV-EXP03-MANOR-FLOOR-STONE"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "深灰石材地板5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_floor_stone/manor_floor_stone_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5.06551, 0.104598, 5.28451)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "floor"
 metadata/grid_unit_m = 5.0
 
 [node name="Floor_01_01" type="Node3D" parent="ArtComponents" unique_id=817937428 instance=ExtResource("2_tms4x")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -5)
-metadata/asset_id = "ENV-EXP03-MANOR-FLOOR-WOOD"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "人字拼木地板5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_floor_wood/manor_floor_wood_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 0.1, 5)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "floor"
 metadata/grid_unit_m = 5.0
 
 [node name="Floor_02_01" type="Node3D" parent="ArtComponents" unique_id=1689754580 instance=ExtResource("2_tms4x")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)
-metadata/asset_id = "ENV-EXP03-MANOR-FLOOR-WOOD"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "人字拼木地板5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_floor_wood/manor_floor_wood_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 0.1, 5)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "floor"
 metadata/grid_unit_m = 5.0
 
 [node name="Floor_03_01" type="Node3D" parent="ArtComponents" unique_id=65663140 instance=ExtResource("2_tms4x")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -5)
-metadata/asset_id = "ENV-EXP03-MANOR-FLOOR-WOOD"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "人字拼木地板5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_floor_wood/manor_floor_wood_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 0.1, 5)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "floor"
 metadata/grid_unit_m = 5.0
 
 [node name="Floor_04_01" type="Node3D" parent="ArtComponents" unique_id=1497644969 instance=ExtResource("1_t67je")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -5)
-metadata/asset_id = "ENV-EXP03-MANOR-FLOOR-STONE"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "深灰石材地板5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_floor_stone/manor_floor_stone_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5.06551, 0.104598, 5.28451)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "floor"
 metadata/grid_unit_m = 5.0
 
 [node name="Floor_00_02" type="Node3D" parent="ArtComponents" unique_id=211137228 instance=ExtResource("1_t67je")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 0)
-metadata/asset_id = "ENV-EXP03-MANOR-FLOOR-STONE"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "深灰石材地板5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_floor_stone/manor_floor_stone_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5.06551, 0.104598, 5.28451)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "floor"
 metadata/grid_unit_m = 5.0
 
 [node name="Floor_01_02" type="Node3D" parent="ArtComponents" unique_id=497830418 instance=ExtResource("2_tms4x")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 0)
-metadata/asset_id = "ENV-EXP03-MANOR-FLOOR-WOOD"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "人字拼木地板5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_floor_wood/manor_floor_wood_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 0.1, 5)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "floor"
 metadata/grid_unit_m = 5.0
 
 [node name="Floor_02_02" type="Node3D" parent="ArtComponents" unique_id=1707595356 instance=ExtResource("2_tms4x")]
-metadata/asset_id = "ENV-EXP03-MANOR-FLOOR-WOOD"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "人字拼木地板5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_floor_wood/manor_floor_wood_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 0.1, 5)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "floor"
 metadata/grid_unit_m = 5.0
 
 [node name="Floor_03_02" type="Node3D" parent="ArtComponents" unique_id=1812268822 instance=ExtResource("2_tms4x")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 0)
-metadata/asset_id = "ENV-EXP03-MANOR-FLOOR-WOOD"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "人字拼木地板5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_floor_wood/manor_floor_wood_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 0.1, 5)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "floor"
 metadata/grid_unit_m = 5.0
 
 [node name="Floor_04_02" type="Node3D" parent="ArtComponents" unique_id=986182884 instance=ExtResource("1_t67je")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 0)
-metadata/asset_id = "ENV-EXP03-MANOR-FLOOR-STONE"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "深灰石材地板5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_floor_stone/manor_floor_stone_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5.06551, 0.104598, 5.28451)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "floor"
 metadata/grid_unit_m = 5.0
 
 [node name="Floor_00_03" type="Node3D" parent="ArtComponents" unique_id=1963804955 instance=ExtResource("1_t67je")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 5)
-metadata/asset_id = "ENV-EXP03-MANOR-FLOOR-STONE"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "深灰石材地板5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_floor_stone/manor_floor_stone_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5.06551, 0.104598, 5.28451)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "floor"
 metadata/grid_unit_m = 5.0
 
 [node name="Floor_01_03" type="Node3D" parent="ArtComponents" unique_id=44689230 instance=ExtResource("2_tms4x")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 5)
-metadata/asset_id = "ENV-EXP03-MANOR-FLOOR-WOOD"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "人字拼木地板5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_floor_wood/manor_floor_wood_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 0.1, 5)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "floor"
 metadata/grid_unit_m = 5.0
 
 [node name="Floor_02_03" type="Node3D" parent="ArtComponents" unique_id=484563188 instance=ExtResource("2_tms4x")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
-metadata/asset_id = "ENV-EXP03-MANOR-FLOOR-WOOD"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "人字拼木地板5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_floor_wood/manor_floor_wood_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 0.1, 5)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "floor"
 metadata/grid_unit_m = 5.0
 
 [node name="Floor_03_03" type="Node3D" parent="ArtComponents" unique_id=960907069 instance=ExtResource("2_tms4x")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 5)
-metadata/asset_id = "ENV-EXP03-MANOR-FLOOR-WOOD"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "人字拼木地板5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_floor_wood/manor_floor_wood_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 0.1, 5)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "floor"
 metadata/grid_unit_m = 5.0
 
 [node name="Floor_04_03" type="Node3D" parent="ArtComponents" unique_id=123769232 instance=ExtResource("1_t67je")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 5)
-metadata/asset_id = "ENV-EXP03-MANOR-FLOOR-STONE"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "深灰石材地板5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_floor_stone/manor_floor_stone_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5.06551, 0.104598, 5.28451)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "floor"
 metadata/grid_unit_m = 5.0
 
 [node name="Floor_00_04" type="Node3D" parent="ArtComponents" unique_id=528350754 instance=ExtResource("1_t67je")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 10)
-metadata/asset_id = "ENV-EXP03-MANOR-FLOOR-STONE"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "深灰石材地板5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_floor_stone/manor_floor_stone_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5.06551, 0.104598, 5.28451)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "floor"
 metadata/grid_unit_m = 5.0
 
 [node name="Floor_01_04" type="Node3D" parent="ArtComponents" unique_id=601655608 instance=ExtResource("1_t67je")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 10)
-metadata/asset_id = "ENV-EXP03-MANOR-FLOOR-STONE"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "深灰石材地板5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_floor_stone/manor_floor_stone_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5.06551, 0.104598, 5.28451)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "floor"
 metadata/grid_unit_m = 5.0
 
 [node name="Floor_02_04" type="Node3D" parent="ArtComponents" unique_id=557617053 instance=ExtResource("1_t67je")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
-metadata/asset_id = "ENV-EXP03-MANOR-FLOOR-STONE"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "深灰石材地板5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_floor_stone/manor_floor_stone_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5.06551, 0.104598, 5.28451)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "floor"
 metadata/grid_unit_m = 5.0
 
 [node name="Floor_03_04" type="Node3D" parent="ArtComponents" unique_id=541535336 instance=ExtResource("1_t67je")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 10)
-metadata/asset_id = "ENV-EXP03-MANOR-FLOOR-STONE"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "深灰石材地板5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_floor_stone/manor_floor_stone_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5.06551, 0.104598, 5.28451)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "floor"
 metadata/grid_unit_m = 5.0
 
 [node name="Floor_04_04" type="Node3D" parent="ArtComponents" unique_id=1901729039 instance=ExtResource("1_t67je")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 10)
-metadata/asset_id = "ENV-EXP03-MANOR-FLOOR-STONE"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "深灰石材地板5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_floor_stone/manor_floor_stone_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5.06551, 0.104598, 5.28451)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "floor"
 metadata/grid_unit_m = 5.0
 
 [node name="Wall_north_00" type="Node3D" parent="ArtComponents" unique_id=1455335882 instance=ExtResource("3_xwpar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -12.5)
-metadata/asset_id = "ENV-EXP03-MANOR-WALL-STANDARD"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "实木护墙模块5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wall_standard/manor_wall_standard_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 2.8, 0.5)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "wall"
 metadata/grid_unit_m = 5.0
 
 [node name="WindowWall_north_01" type="Node3D" parent="ArtComponents" unique_id=1436838825 instance=ExtResource("4_xb2dl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -12.5)
-metadata/asset_id = "ENV-EXP03-MANOR-WALL-WINDOW"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "铅条窗护墙模块5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wall_window/manor_wall_window_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 2.8, 0.61)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "wall"
 metadata/grid_unit_m = 5.0
 
 [node name="Wall_north_02" type="Node3D" parent="ArtComponents" unique_id=1674229434 instance=ExtResource("3_xwpar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12.5)
-metadata/asset_id = "ENV-EXP03-MANOR-WALL-STANDARD"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "实木护墙模块5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wall_standard/manor_wall_standard_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 2.8, 0.5)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "wall"
 metadata/grid_unit_m = 5.0
 
 [node name="WindowWall_north_03" type="Node3D" parent="ArtComponents" unique_id=2038743118 instance=ExtResource("4_xb2dl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -12.5)
-metadata/asset_id = "ENV-EXP03-MANOR-WALL-WINDOW"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "铅条窗护墙模块5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wall_window/manor_wall_window_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 2.8, 0.61)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "wall"
 metadata/grid_unit_m = 5.0
 
 [node name="Wall_north_04" type="Node3D" parent="ArtComponents" unique_id=715795706 instance=ExtResource("3_xwpar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -12.5)
-metadata/asset_id = "ENV-EXP03-MANOR-WALL-STANDARD"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "实木护墙模块5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wall_standard/manor_wall_standard_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 2.8, 0.5)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "wall"
 metadata/grid_unit_m = 5.0
 
 [node name="Wall_south_00" type="Node3D" parent="ArtComponents" unique_id=664084704 instance=ExtResource("3_xwpar")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -10, 0, 12.5)
-metadata/asset_id = "ENV-EXP03-MANOR-WALL-STANDARD"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "实木护墙模块5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wall_standard/manor_wall_standard_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 2.8, 0.5)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "wall"
 metadata/grid_unit_m = 5.0
 
 [node name="WindowWall_south_01" type="Node3D" parent="ArtComponents" unique_id=1832367463 instance=ExtResource("4_xb2dl")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -5, 0, 12.5)
-metadata/asset_id = "ENV-EXP03-MANOR-WALL-WINDOW"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "铅条窗护墙模块5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wall_window/manor_wall_window_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 2.8, 0.61)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "wall"
 metadata/grid_unit_m = 5.0
 
 [node name="DoorWall_south_02" type="Node3D" parent="ArtComponents" unique_id=359280949 instance=ExtResource("5_5ckm6")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 12.5)
-metadata/asset_id = "ENV-EXP03-MANOR-WALL-DOOR"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "通顶门墙模块5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wall_door/manor_wall_door_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "segmented_door_piers"
-metadata/collision_shape_count = 2
-metadata/bounds_size_m = Vector3(5, 2.8, 0.5)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "wall"
 metadata/grid_unit_m = 5.0
 
 [node name="WindowWall_south_03" type="Node3D" parent="ArtComponents" unique_id=173381052 instance=ExtResource("4_xb2dl")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 5, 0, 12.5)
-metadata/asset_id = "ENV-EXP03-MANOR-WALL-WINDOW"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "铅条窗护墙模块5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wall_window/manor_wall_window_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 2.8, 0.61)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "wall"
 metadata/grid_unit_m = 5.0
 
 [node name="Wall_south_04" type="Node3D" parent="ArtComponents" unique_id=806511935 instance=ExtResource("3_xwpar")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 10, 0, 12.5)
-metadata/asset_id = "ENV-EXP03-MANOR-WALL-STANDARD"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "实木护墙模块5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wall_standard/manor_wall_standard_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 2.8, 0.5)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "wall"
 metadata/grid_unit_m = 5.0
 
 [node name="Wall_west_00" type="Node3D" parent="ArtComponents" unique_id=818959686 instance=ExtResource("3_xwpar")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -12.5, 0, -10)
-metadata/asset_id = "ENV-EXP03-MANOR-WALL-STANDARD"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "实木护墙模块5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wall_standard/manor_wall_standard_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 2.8, 0.5)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "wall"
 metadata/grid_unit_m = 5.0
 
 [node name="WindowWall_west_01" type="Node3D" parent="ArtComponents" unique_id=878119832 instance=ExtResource("4_xb2dl")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -12.5, 0, -5)
-metadata/asset_id = "ENV-EXP03-MANOR-WALL-WINDOW"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "铅条窗护墙模块5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wall_window/manor_wall_window_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 2.8, 0.61)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "wall"
 metadata/grid_unit_m = 5.0
 
 [node name="Wall_west_02" type="Node3D" parent="ArtComponents" unique_id=332069118 instance=ExtResource("3_xwpar")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -12.5, 0, 0)
-metadata/asset_id = "ENV-EXP03-MANOR-WALL-STANDARD"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "实木护墙模块5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wall_standard/manor_wall_standard_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 2.8, 0.5)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "wall"
 metadata/grid_unit_m = 5.0
 
 [node name="WindowWall_west_03" type="Node3D" parent="ArtComponents" unique_id=1704152799 instance=ExtResource("4_xb2dl")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -12.5, 0, 5)
-metadata/asset_id = "ENV-EXP03-MANOR-WALL-WINDOW"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "铅条窗护墙模块5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wall_window/manor_wall_window_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 2.8, 0.61)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "wall"
 metadata/grid_unit_m = 5.0
 
 [node name="Wall_west_04" type="Node3D" parent="ArtComponents" unique_id=1867465376 instance=ExtResource("3_xwpar")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -12.5, 0, 10)
-metadata/asset_id = "ENV-EXP03-MANOR-WALL-STANDARD"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "实木护墙模块5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wall_standard/manor_wall_standard_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 2.8, 0.5)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "wall"
 metadata/grid_unit_m = 5.0
 
 [node name="Wall_east_00" type="Node3D" parent="ArtComponents" unique_id=1397390760 instance=ExtResource("3_xwpar")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12.5, 0, -10)
-metadata/asset_id = "ENV-EXP03-MANOR-WALL-STANDARD"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "实木护墙模块5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wall_standard/manor_wall_standard_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 2.8, 0.5)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "wall"
 metadata/grid_unit_m = 5.0
 
 [node name="WindowWall_east_01" type="Node3D" parent="ArtComponents" unique_id=611605667 instance=ExtResource("4_xb2dl")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12.5, 0, -5)
-metadata/asset_id = "ENV-EXP03-MANOR-WALL-WINDOW"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "铅条窗护墙模块5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wall_window/manor_wall_window_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 2.8, 0.61)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "wall"
 metadata/grid_unit_m = 5.0
 
 [node name="Wall_east_02" type="Node3D" parent="ArtComponents" unique_id=1245670083 instance=ExtResource("3_xwpar")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12.5, 0, 0)
-metadata/asset_id = "ENV-EXP03-MANOR-WALL-STANDARD"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "实木护墙模块5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wall_standard/manor_wall_standard_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 2.8, 0.5)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "wall"
 metadata/grid_unit_m = 5.0
 
 [node name="WindowWall_east_03" type="Node3D" parent="ArtComponents" unique_id=1383141392 instance=ExtResource("4_xb2dl")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12.5, 0, 5)
-metadata/asset_id = "ENV-EXP03-MANOR-WALL-WINDOW"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "铅条窗护墙模块5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wall_window/manor_wall_window_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 2.8, 0.61)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "wall"
 metadata/grid_unit_m = 5.0
 
 [node name="Wall_east_04" type="Node3D" parent="ArtComponents" unique_id=1701370988 instance=ExtResource("3_xwpar")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12.5, 0, 10)
-metadata/asset_id = "ENV-EXP03-MANOR-WALL-STANDARD"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "实木护墙模块5m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wall_standard/manor_wall_standard_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "structural_box"
-metadata/collision_shape_count = 1
-metadata/bounds_size_m = Vector3(5, 2.8, 0.5)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "wall"
 metadata/grid_unit_m = 5.0
 
 [node name="ThemedLayout" type="Node3D" parent="ArtComponents" unique_id=1515096861]
 
 [node name="Theme_001_Wall_wardrobe" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=2144041304 instance=ExtResource("6_6q6wl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.3, 0.1, -11.7)
-metadata/asset_id = "ENV-EXP03-MANOR-WARDROBE"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "嵌入式衣柜"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wardrobe/manor_wardrobe_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(1.84, 2.53, 0.6925)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "cabinet"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
@@ -995,21 +539,11 @@ shape = SubResource("BoxShape3D_6q6wl")
 
 [node name="Theme_002_Wall_console" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=156811326 instance=ExtResource("6_g072x")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 10.3, 0.1, -11.7)
-metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "实木窄边桌"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_console/manor_console_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(1.34, 0.85, 0.4925)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "table"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
@@ -1021,61 +555,31 @@ shape = SubResource("BoxShape3D_8nax4")
 
 [node name="Theme_003_WallDocuments" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=683184857 instance=ExtResource("8_8nax4")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 10.3, 1.8, -11.7)
-metadata/asset_id = "ENV-EXP03-MANOR-DESK-DOCUMENTS"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "前台文件陈设"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_desk_documents/manor_desk_documents_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(0.400506, 0.0505, 0.281344)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "desk_documents"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
 [node name="Theme_004_WallLamp_02" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=2058047817 instance=ExtResource("9_6pvx4")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 10.3, 1.8, -11.7)
-metadata/asset_id = "ENV-EXP03-MANOR-TABLE-LAMP"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "暖光黄铜台灯"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_table_lamp/manor_table_lamp_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(0.384, 0.6975, 0.384)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "lamp"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
 [node name="Theme_005_WallGreen" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1831282318 instance=ExtResource("11_h8mug")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 9.2427635, 0.1, -8.299062)
-metadata/asset_id = "ENV-EXP03-MANOR-PLANT-COMPACT"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "小型常绿盆栽"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_plant_compact/manor_plant_compact_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(0.968996, 1.37572, 0.996497)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "plant"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
@@ -1087,21 +591,11 @@ shape = SubResource("BoxShape3D_6pvx4")
 
 [node name="Theme_006_Wall_console" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1743563603 instance=ExtResource("6_g072x")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.5, 0.1, -9.099999)
-metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "实木窄边桌"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_console/manor_console_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(1.34, 0.85, 0.4925)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "table"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
@@ -1113,41 +607,21 @@ shape = SubResource("BoxShape3D_rssbh")
 
 [node name="Theme_007_WallDocuments" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=287947467 instance=ExtResource("8_8nax4")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.5, 1.8, -9.099999)
-metadata/asset_id = "ENV-EXP03-MANOR-DESK-DOCUMENTS"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "前台文件陈设"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_desk_documents/manor_desk_documents_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(0.400506, 0.0505, 0.281344)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "desk_documents"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
 [node name="Theme_008_WallLamp_03" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=118399549 instance=ExtResource("9_6pvx4")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.5, 1.8, -9.099999)
-metadata/asset_id = "ENV-EXP03-MANOR-TABLE-LAMP"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "暖光黄铜台灯"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_table_lamp/manor_table_lamp_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(0.384, 0.6975, 0.384)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "lamp"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
@@ -1160,21 +634,11 @@ omni_attenuation = 1.45
 
 [node name="Theme_009_Wall_wardrobe" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1262777751 instance=ExtResource("6_6q6wl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.1, -11.7)
-metadata/asset_id = "ENV-EXP03-MANOR-WARDROBE"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "嵌入式衣柜"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wardrobe/manor_wardrobe_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(1.84, 2.53, 0.6925)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "cabinet"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
@@ -1186,21 +650,11 @@ shape = SubResource("BoxShape3D_3601u")
 
 [node name="Theme_010_WallGreen" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1508116465 instance=ExtResource("11_h8mug")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.565667, 0.1, -10.135321)
-metadata/asset_id = "ENV-EXP03-MANOR-PLANT-COMPACT"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "小型常绿盆栽"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_plant_compact/manor_plant_compact_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(0.968996, 1.37572, 0.996497)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "plant"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
@@ -1212,21 +666,11 @@ shape = SubResource("BoxShape3D_td0av")
 
 [node name="Theme_011_Wall_console" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1928791023 instance=ExtResource("6_g072x")]
 transform = Transform3D(-2, 0, -1.7484555e-07, 0, 2, 0, 1.7484555e-07, 0, -2, -10.3, 0.1, 11.7)
-metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "实木窄边桌"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_console/manor_console_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(1.34, 0.85, 0.4925)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "table"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
@@ -1238,61 +682,31 @@ shape = SubResource("BoxShape3D_fm6so")
 
 [node name="Theme_012_WallDocuments" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1911998226 instance=ExtResource("8_8nax4")]
 transform = Transform3D(-2, 0, -1.7484555e-07, 0, 2, 0, 1.7484555e-07, 0, -2, -10.3, 1.8, 11.7)
-metadata/asset_id = "ENV-EXP03-MANOR-DESK-DOCUMENTS"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "前台文件陈设"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_desk_documents/manor_desk_documents_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(0.400506, 0.0505, 0.281344)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "desk_documents"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
 [node name="Theme_013_WallLamp_05" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1976889968 instance=ExtResource("9_6pvx4")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -10.3, 1.8, 11.7)
-metadata/asset_id = "ENV-EXP03-MANOR-TABLE-LAMP"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "暖光黄铜台灯"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_table_lamp/manor_table_lamp_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(0.384, 0.6975, 0.384)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "lamp"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
 [node name="Theme_014_Wall_console" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1934560520 instance=ExtResource("6_g072x")]
 transform = Transform3D(-2, 0, -1.7484555e-07, 0, 2, 0, 1.7484555e-07, 0, -2, 10.3, 0.1, 11.7)
-metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "实木窄边桌"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_console/manor_console_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(1.34, 0.85, 0.4925)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "table"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
@@ -1304,61 +718,31 @@ shape = SubResource("BoxShape3D_64cpt")
 
 [node name="Theme_015_WallDocuments" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=2125139643 instance=ExtResource("8_8nax4")]
 transform = Transform3D(-2, 0, -1.7484555e-07, 0, 2, 0, 1.7484555e-07, 0, -2, 10.3, 1.8, 11.7)
-metadata/asset_id = "ENV-EXP03-MANOR-DESK-DOCUMENTS"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "前台文件陈设"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_desk_documents/manor_desk_documents_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(0.400506, 0.0505, 0.281344)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "desk_documents"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
 [node name="Theme_016_WallLamp_06" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1826461308 instance=ExtResource("9_6pvx4")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 10.3, 1.8, 11.7)
-metadata/asset_id = "ENV-EXP03-MANOR-TABLE-LAMP"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "暖光黄铜台灯"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_table_lamp/manor_table_lamp_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(0.384, 0.6975, 0.384)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "lamp"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
 [node name="Theme_017_WallGreen" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=287084444 instance=ExtResource("11_h8mug")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 9.442763, 0.1, 10.099062)
-metadata/asset_id = "ENV-EXP03-MANOR-PLANT-COMPACT"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "小型常绿盆栽"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_plant_compact/manor_plant_compact_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(0.968996, 1.37572, 0.996497)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "plant"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
@@ -1370,21 +754,11 @@ shape = SubResource("BoxShape3D_tq2i8")
 
 [node name="Theme_018_Wall_wardrobe" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1155413587 instance=ExtResource("6_6q6wl")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -2.5, 0.1, 11.7)
-metadata/asset_id = "ENV-EXP03-MANOR-WARDROBE"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "嵌入式衣柜"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wardrobe/manor_wardrobe_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(1.84, 2.53, 0.6925)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "cabinet"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
@@ -1396,21 +770,11 @@ shape = SubResource("BoxShape3D_5nvj5")
 
 [node name="Theme_019_Wall_console" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1908137030 instance=ExtResource("6_g072x")]
 transform = Transform3D(-2, 0, -1.7484555e-07, 0, 2, 0, 1.7484555e-07, 0, -2, 2.5, 0.1, 9.099999)
-metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "实木窄边桌"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_console/manor_console_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(1.34, 0.85, 0.4925)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "table"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
@@ -1422,41 +786,21 @@ shape = SubResource("BoxShape3D_jalkj")
 
 [node name="Theme_020_WallDocuments" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1246451120 instance=ExtResource("8_8nax4")]
 transform = Transform3D(-2, 0, -1.7484555e-07, 0, 2, 0, 1.7484555e-07, 0, -2, 2.5, 1.8, 9.099999)
-metadata/asset_id = "ENV-EXP03-MANOR-DESK-DOCUMENTS"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "前台文件陈设"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_desk_documents/manor_desk_documents_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(0.400506, 0.0505, 0.281344)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "desk_documents"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
 [node name="Theme_021_WallLamp_08" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1951941404 instance=ExtResource("9_6pvx4")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.5, 1.8, 9.099999)
-metadata/asset_id = "ENV-EXP03-MANOR-TABLE-LAMP"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "暖光黄铜台灯"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_table_lamp/manor_table_lamp_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(0.384, 0.6975, 0.384)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "lamp"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
@@ -1469,21 +813,11 @@ omni_attenuation = 1.45
 
 [node name="Theme_022_WallGreen" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1637738780 instance=ExtResource("11_h8mug")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.565667, 0.1, 10.735321)
-metadata/asset_id = "ENV-EXP03-MANOR-PLANT-COMPACT"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "小型常绿盆栽"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_plant_compact/manor_plant_compact_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(0.968996, 1.37572, 0.996497)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "plant"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
@@ -1493,23 +827,13 @@ metadata/theme_placement = "清点工作间"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68786, 0)
 shape = SubResource("BoxShape3D_vnx1k")
 
-[node name="Theme_023_InventoryDesk" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=307108528 instance=ExtResource("6_g072x")]
-transform = Transform3D(-8.742278e-08, 0, 2, 0, 2, 0, -2, 0, -8.742278e-08, -6.5, 0.1, -6)
-metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
-metadata/asset_version = "v017"
+[node name="Theme_023_InventoryDesk" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=307108528 instance=ExtResource("salon_31")]
+transform = Transform3D(0, 0, 1.28, 0, 1.28, 0, -1.28, 0, 0, -6.5, 0.1, -5.53)
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "实木窄边桌"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_console/manor_console_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(1.34, 0.85, 0.4925)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "table"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
@@ -1520,69 +844,39 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
 shape = SubResource("BoxShape3D_o7ka7")
 
 [node name="Theme_024_InventoryDesk_Documents" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=2096077401 instance=ExtResource("8_8nax4")]
-transform = Transform3D(-8.742278e-08, 0, 2, 0, 2, 0, -2, 0, -8.742278e-08, -5.8999996, 1.8, -6)
-metadata/asset_id = "ENV-EXP03-MANOR-DESK-DOCUMENTS"
-metadata/asset_version = "v017"
+transform = Transform3D(-0.20023612, 0, 1.2642411, 0, 1.28, 0, -1.2642411, 0, -0.20023612, -6.5, 1.188, -6.1188)
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "前台文件陈设"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_desk_documents/manor_desk_documents_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(0.400506, 0.0505, 0.281344)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "desk_documents"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
 [node name="Theme_025_InventoryDesk_Lamp" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=32164705 instance=ExtResource("9_6pvx4")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -7.1000004, 1.8, -6)
-metadata/asset_id = "ENV-EXP03-MANOR-TABLE-LAMP"
-metadata/asset_version = "v017"
+transform = Transform3D(0, 0, 1.408, 0, 1.408, 0, -1.408, 0, 0, -6.5, 1.188, -4.9412)
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "暖光黄铜台灯"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_table_lamp/manor_table_lamp_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(0.384, 0.6975, 0.384)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "lamp"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
 [node name="InventoryDesk_Lamp_Light" type="OmniLight3D" parent="ArtComponents/ThemedLayout" unique_id=451790613]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 1.4, -6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 1.93424, -4.9412)
 light_color = Color(0.88, 0.83, 0.64, 1)
 light_energy = 2.5
 omni_range = 6.75
 omni_attenuation = 1.45
 
 [node name="Theme_026_InventorySeat" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=2037645581 instance=ExtResource("11_rssbh")]
-transform = Transform3D(-8.7422780e-08, 0, 2, 0, 2, 0, -2, 0, -8.7422780e-08, -3.968656, 0.1, -6)
-metadata/asset_id = "ENV-EXP03-MANOR-OFFICE-CHAIR"
-metadata/asset_version = "v017"
+transform = Transform3D(-0.25365226, 0, -1.1933401, 0, 1.22, 0, 1.1933401, 0, -0.25365226, -4.71, 0.1, -5.4)
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "前台办公椅"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_office_chair/manor_office_chair_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(0.75, 1.09, 0.795)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "seating"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
@@ -1593,42 +887,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.545, 0)
 shape = SubResource("BoxShape3D_uhhsr")
 
 [node name="Theme_027_WorkMat" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=972932823 instance=ExtResource("12_3601u")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.5, 0.112, -6)
-metadata/asset_id = "ENV-EXP03-MANOR-RUG-BEDROOM"
-metadata/asset_version = "v017"
+transform = Transform3D(0, 0, 0.89, 0, 0.24, 0, -0.89, 0, 0, -6.5, 0.101, -6)
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "卧室地毯3x4m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_rug_bedroom/manor_rug_bedroom_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(3, 0.053, 4)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "rug"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
-[node name="Theme_028_InventoryDesk" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=335361699 instance=ExtResource("6_g072x")]
-transform = Transform3D(-8.742278e-08, 0, 2, 0, 2, 0, -2, 0, -8.742278e-08, -6.5, 0.1, 6)
-metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
-metadata/asset_version = "v017"
+[node name="Theme_028_InventoryDesk" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=335361699 instance=ExtResource("salon_31")]
+transform = Transform3D(0, 0, 1.28, 0, 1.28, 0, -1.28, 0, 0, -6.5, 0.1, 5.53)
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "实木窄边桌"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_console/manor_console_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(1.34, 0.85, 0.4925)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "table"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
@@ -1639,69 +913,39 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
 shape = SubResource("BoxShape3D_si8dk")
 
 [node name="Theme_029_InventoryDesk_Documents" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=2098980778 instance=ExtResource("8_8nax4")]
-transform = Transform3D(-8.742278e-08, 0, 2, 0, 2, 0, -2, 0, -8.742278e-08, -5.8999996, 1.8, 6)
-metadata/asset_id = "ENV-EXP03-MANOR-DESK-DOCUMENTS"
-metadata/asset_version = "v017"
+transform = Transform3D(-0.20023612, 0, 1.2642411, 0, 1.28, 0, -1.2642411, 0, -0.20023612, -6.5, 1.188, 4.9412)
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "前台文件陈设"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_desk_documents/manor_desk_documents_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(0.400506, 0.0505, 0.281344)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "desk_documents"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
 [node name="Theme_030_InventoryDesk_Lamp" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=240112422 instance=ExtResource("9_6pvx4")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -7.1000004, 1.8, 6)
-metadata/asset_id = "ENV-EXP03-MANOR-TABLE-LAMP"
-metadata/asset_version = "v017"
+transform = Transform3D(0, 0, 1.408, 0, 1.408, 0, -1.408, 0, 0, -6.5, 1.188, 6.1188)
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "暖光黄铜台灯"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_table_lamp/manor_table_lamp_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(0.384, 0.6975, 0.384)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "lamp"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
 [node name="InventoryDesk_Lamp_Light2" type="OmniLight3D" parent="ArtComponents/ThemedLayout" unique_id=1257131895]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 1.4, 6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 1.93424, 6.1188)
 light_color = Color(0.88, 0.83, 0.64, 1)
 light_energy = 2.5
 omni_range = 6.75
 omni_attenuation = 1.45
 
 [node name="Theme_031_InventorySeat" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=910694479 instance=ExtResource("11_rssbh")]
-transform = Transform3D(-8.7422780e-08, 0, 2, 0, 2, 0, -2, 0, -8.7422780e-08, -3.968656, 0.1, 6)
-metadata/asset_id = "ENV-EXP03-MANOR-OFFICE-CHAIR"
-metadata/asset_version = "v017"
+transform = Transform3D(0.25365226, 0, -1.1933401, 0, 1.22, 0, 1.1933401, 0, 0.25365226, -4.71, 0.1, 5.4)
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "前台办公椅"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_office_chair/manor_office_chair_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(0.75, 1.09, 0.795)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "seating"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
@@ -1712,42 +956,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.545, 0)
 shape = SubResource("BoxShape3D_5b8hi")
 
 [node name="Theme_032_WorkMat" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1325310701 instance=ExtResource("12_3601u")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.5, 0.112, 6)
-metadata/asset_id = "ENV-EXP03-MANOR-RUG-BEDROOM"
-metadata/asset_version = "v017"
+transform = Transform3D(0, 0, 0.89, 0, 0.24, 0, -0.89, 0, 0, -6.5, 0.101, 6)
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "卧室地毯3x4m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_rug_bedroom/manor_rug_bedroom_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(3, 0.053, 4)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "rug"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
-[node name="Theme_033_InventoryDesk" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=776965662 instance=ExtResource("6_g072x")]
-transform = Transform3D(-8.742278e-08, 0, -2, 0, 2, 0, 2, 0, -8.742278e-08, 6.7, 0.1, -6)
-metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
-metadata/asset_version = "v017"
+[node name="Theme_033_InventoryDesk" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=776965662 instance=ExtResource("salon_31")]
+transform = Transform3D(0, 0, -1.28, 0, 1.28, 0, 1.28, 0, 0, 6.7, 0.1, -6.47)
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "实木窄边桌"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_console/manor_console_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(1.34, 0.85, 0.4925)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "table"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
@@ -1758,69 +982,39 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
 shape = SubResource("BoxShape3D_ul4oh")
 
 [node name="Theme_034_InventoryDesk_Documents" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1779267987 instance=ExtResource("8_8nax4")]
-transform = Transform3D(-8.742278e-08, 0, -2, 0, 2, 0, 2, 0, -8.742278e-08, 7.3, 1.8, -6)
-metadata/asset_id = "ENV-EXP03-MANOR-DESK-DOCUMENTS"
-metadata/asset_version = "v017"
+transform = Transform3D(0.20023612, 0, -1.2642411, 0, 1.28, 0, 1.2642411, 0, 0.20023612, 6.7, 1.188, -5.8812)
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "前台文件陈设"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_desk_documents/manor_desk_documents_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(0.400506, 0.0505, 0.281344)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "desk_documents"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
 [node name="Theme_035_InventoryDesk_Lamp" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1043070234 instance=ExtResource("9_6pvx4")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.0999994, 1.8, -6)
-metadata/asset_id = "ENV-EXP03-MANOR-TABLE-LAMP"
-metadata/asset_version = "v017"
+transform = Transform3D(0, 0, -1.408, 0, 1.408, 0, 1.408, 0, 0, 6.7, 1.188, -7.0588)
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "暖光黄铜台灯"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_table_lamp/manor_table_lamp_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(0.384, 0.6975, 0.384)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "lamp"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
 [node name="InventoryDesk_Lamp_Light3" type="OmniLight3D" parent="ArtComponents/ThemedLayout" unique_id=422089020]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 1.4, -6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7, 1.93424, -7.0588)
 light_color = Color(0.88, 0.83, 0.64, 1)
 light_energy = 2.5
 omni_range = 6.75
 omni_attenuation = 1.45
 
 [node name="Theme_036_InventorySeat" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=201864231 instance=ExtResource("11_rssbh")]
-transform = Transform3D(-8.7422780e-08, 0, -2, 0, 2, 0, 2, 0, -8.7422780e-08, 4.065999, 0.1, -6)
-metadata/asset_id = "ENV-EXP03-MANOR-OFFICE-CHAIR"
-metadata/asset_version = "v017"
+transform = Transform3D(0.25365226, 0, 1.1933401, 0, 1.22, 0, -1.1933401, 0, 0.25365226, 4.71, 0.1, -6.6)
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "前台办公椅"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_office_chair/manor_office_chair_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(0.75, 1.09, 0.795)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "seating"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
@@ -1831,42 +1025,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.545, 0)
 shape = SubResource("BoxShape3D_trbo3")
 
 [node name="Theme_037_WorkMat" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=43054769 instance=ExtResource("12_3601u")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 6.5, 0.112, -6)
-metadata/asset_id = "ENV-EXP03-MANOR-RUG-BEDROOM"
-metadata/asset_version = "v017"
+transform = Transform3D(0, 0, 0.89, 0, 0.24, 0, -0.89, 0, 0, 6.5, 0.101, -6)
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "卧室地毯3x4m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_rug_bedroom/manor_rug_bedroom_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(3, 0.053, 4)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "rug"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
-[node name="Theme_038_InventoryDesk" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1135552887 instance=ExtResource("6_g072x")]
-transform = Transform3D(-8.742278e-08, 0, -2, 0, 2, 0, 2, 0, -8.742278e-08, 6.7, 0.1, 6)
-metadata/asset_id = "ENV-EXP03-MANOR-CONSOLE"
-metadata/asset_version = "v017"
+[node name="Theme_038_InventoryDesk" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1135552887 instance=ExtResource("salon_31")]
+transform = Transform3D(0, 0, -1.28, 0, 1.28, 0, 1.28, 0, 0, 6.7, 0.1, 6.47)
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "实木窄边桌"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_console/manor_console_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(1.34, 0.85, 0.4925)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "table"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
@@ -1877,69 +1051,39 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
 shape = SubResource("BoxShape3D_g1de6")
 
 [node name="Theme_039_InventoryDesk_Documents" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=940189885 instance=ExtResource("8_8nax4")]
-transform = Transform3D(-8.742278e-08, 0, -2, 0, 2, 0, 2, 0, -8.742278e-08, 7.3, 1.8, 6)
-metadata/asset_id = "ENV-EXP03-MANOR-DESK-DOCUMENTS"
-metadata/asset_version = "v017"
+transform = Transform3D(0.20023612, 0, -1.2642411, 0, 1.28, 0, 1.2642411, 0, 0.20023612, 6.7, 1.188, 7.0588)
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "前台文件陈设"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_desk_documents/manor_desk_documents_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(0.400506, 0.0505, 0.281344)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "desk_documents"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
 [node name="Theme_040_InventoryDesk_Lamp" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=719785896 instance=ExtResource("9_6pvx4")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.0999994, 1.8, 6)
-metadata/asset_id = "ENV-EXP03-MANOR-TABLE-LAMP"
-metadata/asset_version = "v017"
+transform = Transform3D(0, 0, -1.408, 0, 1.408, 0, 1.408, 0, 0, 6.7, 1.188, 5.8812)
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "暖光黄铜台灯"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_table_lamp/manor_table_lamp_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(0.384, 0.6975, 0.384)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "lamp"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
 [node name="InventoryDesk_Lamp_Light4" type="OmniLight3D" parent="ArtComponents/ThemedLayout" unique_id=1450950710]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 1.4, 6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7, 1.93424, 5.8812)
 light_color = Color(0.88, 0.83, 0.64, 1)
 light_energy = 2.5
 omni_range = 6.75
 omni_attenuation = 1.45
 
 [node name="Theme_041_InventorySeat" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=2075566378 instance=ExtResource("11_rssbh")]
-transform = Transform3D(-8.7422780e-08, 0, -2, 0, 2, 0, 2, 0, -8.7422780e-08, 4.065999, 0.1, 6)
-metadata/asset_id = "ENV-EXP03-MANOR-OFFICE-CHAIR"
-metadata/asset_version = "v017"
+transform = Transform3D(-0.25365226, 0, 1.1933401, 0, 1.22, 0, -1.1933401, 0, -0.25365226, 4.71, 0.1, 6.6)
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "前台办公椅"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_office_chair/manor_office_chair_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(0.75, 1.09, 0.795)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "seating"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
@@ -1950,22 +1094,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.545, 0)
 shape = SubResource("BoxShape3D_1hev0")
 
 [node name="Theme_042_WorkMat" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1066207267 instance=ExtResource("12_3601u")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 6.5, 0.112, 6)
-metadata/asset_id = "ENV-EXP03-MANOR-RUG-BEDROOM"
-metadata/asset_version = "v017"
+transform = Transform3D(0, 0, 0.89, 0, 0.24, 0, -0.89, 0, 0, 6.5, 0.101, 6)
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "卧室地毯3x4m"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_rug_bedroom/manor_rug_bedroom_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(3, 0.053, 4)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "rug"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
@@ -2431,21 +1565,11 @@ metadata/authored_prop_scale = 1.25
 
 [node name="Theme_063_WorkStorage" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=2000908562 instance=ExtResource("6_6q6wl")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7, 0.1, 0)
-metadata/asset_id = "ENV-EXP03-MANOR-WARDROBE"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "嵌入式衣柜"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wardrobe/manor_wardrobe_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(1.84, 2.53, 0.6925)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "cabinet"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
@@ -2457,21 +1581,11 @@ shape = SubResource("BoxShape3D_ye6l1")
 
 [node name="Theme_064_WorkStorage" type="Node3D" parent="ArtComponents/ThemedLayout" unique_id=1912419648 instance=ExtResource("6_6q6wl")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7, 0.1, 0)
-metadata/asset_id = "ENV-EXP03-MANOR-WARDROBE"
-metadata/asset_version = "v017"
 metadata/level_id = "expedition_03"
-metadata/display_name_zh = "嵌入式衣柜"
-metadata/source_blend = "res://art_source/environments/tower_zones/expedition/source/common_components/v017/component_packages/manor_wardrobe/manor_wardrobe_source_v017.blend"
 metadata/origin_contract = "bottom_center"
 metadata/forward_axis = "+Z"
 metadata/up_axis = "+Y"
-metadata/collision_owner = "godot_wrapper"
-metadata/collision_policy = "visual_only"
-metadata/collision_shape_count = 0
-metadata/bounds_size_m = Vector3(1.84, 2.53, 0.6925)
 metadata/room_owned_geometry = false
-metadata/preserve_authored_palette = true
-metadata/component_family = "cabinet"
 metadata/grid_unit_m = 0.0
 metadata/theme_placement = "清点工作间"
 
@@ -2480,3 +1594,10 @@ metadata/theme_placement = "清点工作间"
 [node name="Shape" type="CollisionShape3D" parent="ArtComponents/ThemedLayout/Theme_064_WorkStorage/LayoutCollision" unique_id=488470618]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.265, 0)
 shape = SubResource("BoxShape3D_aeqr2")
+[node name="ManorDetails" type="Node3D" parent="ArtComponents"]
+
+[node name="Maison_01_painting" parent="ArtComponents/ManorDetails" instance=ExtResource("salon_25")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3.86, -12.201)
+
+[node name="Maison_02_painting" parent="ArtComponents/ManorDetails" instance=ExtResource("salon_25")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.86, -12.201)

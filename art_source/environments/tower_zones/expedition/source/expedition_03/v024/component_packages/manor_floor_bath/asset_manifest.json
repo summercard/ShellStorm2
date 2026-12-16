@@ -1,0 +1,34 @@
+{
+  "no": "03",
+  "slug": "manor_floor_bath",
+  "id": "ENV-EXP03-MANOR-FLOOR-BATH",
+  "zh": "黑白釉面地板",
+  "family": "floor",
+  "target": "5×5×0.10",
+  "main_windows": [
+    "check"
+  ],
+  "max_source_tris": 50,
+  "zone": "盥洗",
+  "xy": [
+    1204,
+    201
+  ],
+  "existing_ledger_row": [
+    "984",
+    "v017",
+    "manor_floor_bath"
+  ],
+  "status": "rebuild / no overwrite",
+  "collision": "supported plane only",
+  "version": "v024",
+  "stage": "S2_review",
+  "runtime_integrated": false,
+  "source_sha256": "40da148a61a57de85290ce3ea0d48d367e101146aad2ad3c40eff9ca2ebe1bbc",
+  "relative_source": "component_packages/manor_floor_bath/manor_floor_bath_source_v024.blend",
+  "mesh_signatures": [
+    "6b3ad7e36704d8daecccde57903cbe5a7373d18e296778a271d04f4c2fafb738"
+  ],
+  "checked_master": "7c30c0736cbb844629dc274c6861162e1d69fff30d79867bdd053bdb653c196f",
+  "albedo": "source/albedo.png"
+}

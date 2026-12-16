@@ -1,0 +1,95 @@
+{
+  "asset_id": "ENV-EXPEDITION-VAULT-CONDUIT",
+  "component_id": "ENV-EXPEDITION-VAULT-CONDUIT",
+  "name": "粗电缆管道",
+  "slug": "conduit",
+  "collection": "包_粗电缆管道",
+  "root_object": "原点_粗电缆管道",
+  "component_family": "conduit",
+  "version": "v001",
+  "front_axis": "+Z",
+  "anchor": "bottom_center",
+  "origin_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "allowed_rotations_y_deg": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "max_triangles": 760,
+  "emissive_mesh": false,
+  "reference_structure": "大：直通蓝钢管，双接箍、黄铜法兰与两座背挂，接口 5m。",
+  "formal_levels": [
+    "expedition_00",
+    "expedition_01"
+  ],
+  "asset_family": "expedition_01_high_walls",
+  "origin_contract": "bottom_center",
+  "bounds_size_m_godot": [
+    5.0,
+    1.12,
+    1.1
+  ],
+  "collision_policy": "segmented_box_proxy",
+  "collision_owner": "self",
+  "collision_shapes": 3,
+  "collision_boxes": [
+    [
+      0,
+      0.482,
+      0.094,
+      5,
+      0.65,
+      0.65
+    ],
+    [
+      -1.138,
+      0.55,
+      0,
+      0.46,
+      1.05,
+      1.09
+    ],
+    [
+      1.138,
+      0.55,
+      0,
+      0.46,
+      1.05,
+      1.09
+    ]
+  ],
+  "source_blend": "art_source/environments/tower_zones/expedition/source/vault/v001/component_packages/conduit/conduit_v001.blend",
+  "optimized_blend": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/conduit_optimized_v001.blend",
+  "source_sha256": "b9bac18c1dd386cbde4d03d84a071ba3748bd5a272ded5857ccf9244639d9f94",
+  "optimized_sha256": "9a542e0fdbf6d20f141296ee492321e96325bd32441c45c903a9d4a1abdf057f",
+  "runtime_glb": "assets/art/environments/tower_zones/expedition/components/vault/conduit/env_vault_conduit_visual_top3d.glb",
+  "runtime_scene": "res://assets/art/environments/tower_zones/expedition/runtime/vault/conduit/env_vault_conduit_root_top3d.tscn",
+  "runtime_glb_sha256": "ac4b0cb86a52bbbb7dd4a52a5733e24477f9e99e506c198007995aa79450433f",
+  "prefab_sha256": "f77f66b631f6630f9aa9e73a8eddcbb38cc7a9814571f88e0d04e6bf1e357058",
+  "runtime_version": "v001",
+  "exported": true,
+  "runtime_integrated": true,
+  "triangles": 548,
+  "atlas": "AtlasUV; lower half x1/y2; palette alternate UV2",
+  "export_manifest": "art_source/environments/tower_zones/expedition/source/vault/v001/export/v001/export_manifest.json",
+  "uses": [
+    "start",
+    "room_01",
+    "room_02",
+    "room_03",
+    "room_04",
+    "room_05",
+    "room_06",
+    "room_07",
+    "room_08",
+    "room_09",
+    "room_10",
+    "extraction"
+  ],
+  "instance_count": 106
+}
