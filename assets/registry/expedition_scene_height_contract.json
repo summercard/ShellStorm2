@@ -18,7 +18,9 @@
   "contracts": [
     {
       "contract_id": "expedition_01_high_walls",
-      "level_ids": ["expedition_01"],
+      "level_ids": [
+        "expedition_01"
+      ],
       "scope": "twelve_non_boss_formal_layouts_only",
       "logical_wall_height_m": 12.0,
       "visual_wall_height_m": 11.9,
@@ -86,25 +88,34 @@
     },
     {
       "contract_id": "expedition_tower_h12_legacy",
-      "level_ids": ["expedition_02"],
-      "special_scopes": ["expedition_01_boss", "historical_tower"],
+      "level_ids": [],
+      "special_scopes": [
+        "expedition_01_boss",
+        "historical_tower"
+      ],
       "logical_wall_height_m": 12.0,
       "visual_wall_height_m": 11.9,
       "visual_top_clearance_m": 0.1,
       "floor_spacing_m": 12.0,
       "collision_policy": "full_logical_height",
       "asset_family": "tower_h12",
-      "family_scope": "historical_tower_and_expedition_02_usage; expedition_01_non_boss_layouts_must_not_use_this_family",
+      "family_scope": "historical_tower_usage_only; expedition_02 new hospital level uses expedition_01_high_walls (same as expedition_00)",
       "allowed_runtime_wall_families": [
         "wall_standard_5m_h12",
         "wall_door_5m_h12",
         "wall_collapse_5m_h12"
       ],
-      "forbidden_for_level_ids": ["expedition_03", "expedition_01"]
+      "forbidden_for_level_ids": [
+        "expedition_03",
+        "expedition_01"
+      ],
+      "note": "2026-12-16：旧远征02（破败旅馆）已清理；新关「破旧医院」墙高同远征00（逻辑12.0/视觉11.9，expedition_01_high_walls）。本合约仅保留历史塔楼与远征01 Boss用途。"
     },
     {
       "contract_id": "expedition_03_manor_h129",
-      "level_ids": ["expedition_03"],
+      "level_ids": [
+        "expedition_03"
+      ],
       "logical_wall_height_m": 2.8,
       "visual_wall_height_m": 12.9,
       "visual_top_clearance_m": 0.0,
@@ -148,7 +159,9 @@
         "ENV-EXP03-MANOR-WALL-CORNER-L",
         "ENV-EXP03-MANOR-DOOR-DOUBLE"
       ],
-      "forbidden_for_level_ids": ["expedition_01"]
+      "forbidden_for_level_ids": [
+        "expedition_01"
+      ]
     }
   ],
   "non_matching_families": [
@@ -158,7 +171,7 @@
         "assets/art/environments/tower_zones/expedition/runtime/common_components/wall_standard_5m_h3/",
         "assets/art/environments/tower_zones/expedition/runtime/common_components/wall_door_5m_h3/"
       ],
-      "note": "远征02普通3m墙族；不属于远征01，也不属于远征03。"
+      "note": "远征02旧旅馆3m墙族（已随旧资产清理，仅历史）；不属于远征01，也不属于远征03。"
     },
     {
       "asset_family": "legacy_whitebox_template_ids",

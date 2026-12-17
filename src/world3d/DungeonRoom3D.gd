@@ -2634,69 +2634,6 @@ static func _is_door_wall_piece(node: Node3D) -> bool:
 	return str(node.get_meta("authored_component_id", "")).to_lower().contains("door_wall")
 
 
-func _raise_expedition_02_static_walls_to_ceiling(static_layout: Node3D) -> void:
-	if not _is_expedition_02_static_layout() or static_layout == null:
-		return
-	const CEILING_BOTTOM_Y_M := 4.0
-	const EXISTING_WALL_TOP_Y_M := 3.0
-	const EXTENSION_HEIGHT_M := CEILING_BOTTOM_Y_M - EXISTING_WALL_TOP_Y_M
-	if EXTENSION_HEIGHT_M <= 0.001:
-		return
-	var added := 0
-	for child in static_layout.get_children():
-		var wall := child as Node3D
-		if wall == null:
-			continue
-		var source := wall.scene_file_path
-		if not (
-			source.contains("wall_standard_5m_h3")
-			or source.contains("wall_door_5m_h3")
-		):
-			continue
-		var extension_name := "%s_CeilingExtensionH4" % wall.name
-		if static_layout.get_node_or_null(extension_name) != null:
-			continue
-		var mesh_instance := MeshInstance3D.new()
-		mesh_instance.name = extension_name
-		var box := BoxMesh.new()
-		box.size = Vector3(5.0, EXTENSION_HEIGHT_M, 0.3)
-		mesh_instance.mesh = box
-		mesh_instance.transform = Transform3D(
-			wall.transform.basis,
-			wall.transform.origin + Vector3.UP * (EXISTING_WALL_TOP_Y_M + EXTENSION_HEIGHT_M * 0.5)
-		)
-		mesh_instance.set_meta("expedition_02_wall_height_extension", true)
-		mesh_instance.set_meta("wall_height_m", CEILING_BOTTOM_Y_M)
-		var source_mesh := wall.find_child("ImportedModel", true, false)
-		var source_visual: MeshInstance3D = null
-		if source_mesh != null:
-			var source_visuals := source_mesh.find_children("*", "MeshInstance3D", true, false)
-			if not source_visuals.is_empty():
-				source_visual = source_visuals[0] as MeshInstance3D
-		if source_visual != null:
-			var source_material := source_visual.get_active_material(0)
-			if source_material != null:
-				mesh_instance.material_override = source_material
-		static_layout.add_child(mesh_instance)
-		var body := StaticBody3D.new()
-		body.name = "%s_Collision" % extension_name
-		body.collision_layer = 1
-		body.collision_mask = 0
-		body.set_meta("camera_lower_wall", true)
-		body.set_meta("expedition_02_wall_height_extension", true)
-		var collision := CollisionShape3D.new()
-		var shape := BoxShape3D.new()
-		shape.size = box.size
-		collision.shape = shape
-		body.transform = mesh_instance.transform
-		body.add_child(collision)
-		static_layout.add_child(body)
-		added += 1
-	if added > 0:
-		static_layout.set_meta("expedition_02_runtime_wall_height_m", CEILING_BOTTOM_Y_M)
-		static_layout.set_meta("expedition_02_runtime_wall_height_extension_count", added)
-
-
 ## 废门洞：门墙件落在本局**没有门**的侧上 ⇒ 补一段同侧实墙。
 ##
 ## 这一类洞是**烘焙时就留下的**，不是随机拼接造成的：办公室房型的源清单把自有的那扇门
@@ -2956,22 +2893,10 @@ func _expedition_static_layout_path() -> String:
 	return static_layout_scene_path if ResourceLoader.exists(static_layout_scene_path) else ""
 
 
-func _is_expedition_02_static_layout() -> bool:
-	return static_layout_scene_path.contains("/expedition_02/")
 
 
 func _build_runtime_doors_only() -> void:
 	var dimensions := get_dimensions()
-	# 远征02当前阶段先移除普通连接门：connection_ports 仍保留给路线、房间触发
-	# 和共享边校验，但不再生成 RoomDoor3D 门扇或门扇碰撞。入口安全房的
-	# 空目标方向是唯一例外，它仍生成无拓扑边的弃局门，供 expedition_retreat
-	# 绑定使用；这让“去掉门”和“安全房必须可退出”不互相冲突。
-	if _is_expedition_02_static_layout():
-		for direction in doors:
-			if str(door_targets.get(direction, "")).is_empty():
-				_build_door(direction, "", dimensions)
-		_apply_authored_runtime_door_contract(dimensions)
-		return
 	# 端口是设计源的**权威门位声明**（位置、所在墙、门宽都在里面），一墙多门也表达得了。
 	# 判据是「端口**带门位声明**」而不是「有 connection_ports」—— 理由见
 	# `_has_authoritative_door_ports()`：塔楼房间没有该字段，constrained 关卡的端口
@@ -3703,7 +3628,6 @@ func _build_shell() -> void:
 				_align_static_layout_to_room(static_layout)
 				if static_layout != null:
 					_filter_optional_room_roof(static_layout)
-					_raise_expedition_02_static_walls_to_ceiling(static_layout)
 					static_layout.name = (
 						"SafeRoomArtRoot" if room_id == "start" else "AuthoredLayoutArtRoot"
 					)

@@ -1,0 +1,30 @@
+{
+ "name": "albedo_source",
+ "endpoint": "magpie native sofunnyaikey /v1beta/models/gemini-nano-banana-3:generateContent",
+ "model": "gemini-nano-banana-3",
+ "responseId": "n1Qja4aWIKGK4vEPlKSooAY",
+ "createTime": "2026-12-17T03:18:55.527110Z",
+ "usageMetadata": {
+  "promptTokenCount": 981,
+  "candidatesTokenCount": 1680,
+  "totalTokenCount": 5694,
+  "trafficType": "ON_DEMAND",
+  "promptTokensDetails": [
+   {
+    "modality": "TEXT",
+    "tokenCount": 981
+   }
+  ],
+  "candidatesTokensDetails": [
+   {
+    "modality": "IMAGE",
+    "tokenCount": 1680
+   }
+  ],
+  "thoughtsTokenCount": 3033
+ },
+ "mimeType": "image/jpeg",
+ "raw_file": "albedo_source.jpg",
+ "seconds": 19.9,
+ "raw_in": "evidence/S2/nano-original/source.jpg"
+}

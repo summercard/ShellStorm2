@@ -1,7 +1,7 @@
 extends Node
 ## Scene-local depth budget for the enclosed vault kit. Keep the normal gameplay
 ## projection through the entire playable floor. No FOV, pose, layer or object changes.
-const MIN_DEPTH_M := 24.0
+@export_range(24.0, 520.0, 1.0) var minimum_depth_m := 24.0
 const FLOOR_MARGIN_M := 1.25
 
 var _level: TowerDescent3D
@@ -62,6 +62,6 @@ func _process(_delta: float) -> void:
 		_previous_far = camera.far
 	var bottom := room.global_position.y - float(art.get_meta("interior_depth_below_walk_m")) - FLOOR_MARGIN_M
 	var depth := (camera.global_position.y - bottom) / upper_slope
-	_applied_far = minf(_previous_far, maxf(MIN_DEPTH_M, ceilf(depth)))
+	_applied_far = minf(_previous_far, maxf(minimum_depth_m, ceilf(depth)))
 	if not is_equal_approx(_applied_far, camera.far):
 		camera.far = _applied_far

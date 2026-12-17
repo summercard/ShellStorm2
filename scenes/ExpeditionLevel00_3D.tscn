@@ -17,3 +17,6 @@ main_story_profile = "boss_test"
 metadata/display_name = "远征00 · CloseAI数据库"
 metadata/level_code = "远征关卡00"
 metadata/level_number = 0
+
+[node name="VaultDrawRange" parent="."]
+minimum_depth_m = 28.0

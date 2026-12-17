@@ -198,7 +198,6 @@ func _run_camera_owner_checks(failures: Array[String]) -> void:
 	var cases: Array[Dictionary] = [
 		{"path": "res://scenes/TowerDescent3D.tscn", "expected_offset": 0.0, "level_id": "expedition_01", "expedition": false},
 		{"path": "res://scenes/ExpeditionLevel01_3D.tscn", "expected_offset": 2.6, "level_id": "expedition_01", "expedition": true},
-		{"path": "res://scenes/ExpeditionLevel02_3D.tscn", "expected_offset": 0.0, "level_id": "expedition_02", "expedition": true},
 		{"path": "res://scenes/ExpeditionLevel03_3D.tscn", "expected_offset": 0.0, "level_id": "expedition_03", "expedition": true},
 		{"path": "res://scenes/ExpeditionLevel99_3D.tscn", "expected_offset": 0.0, "level_id": "99", "expedition": true},
 	]
@@ -260,31 +259,6 @@ func _run_camera_owner_checks(failures: Array[String]) -> void:
 			owner.call("_apply_indoor_camera_pose")
 			_owner_check(player.camera.global_position.distance_to(expected_position) < 0.0001,
 				failures, "其他关卡F12不得获得01固定偏移")
-		if level_id == "expedition_02":
-			_owner_check(
-				bool(owner.call("_uses_expedition_camera_profiles")),
-				failures,
-				"远征02 真实身份未启用 profile 相机分支"
-			)
-			# 远征02 的真实 profile 分支也必须在已入树的 world 上完成约束查询。
-			player.camera_feedback.look_offset = Vector3(0.1, 0.0, 0.0)
-			owner.call("_apply_indoor_camera_pose")
-			_owner_check(player.camera.global_position.is_finite(), failures, "远征02 world constrain query 后相机位置非法")
-			player.camera_feedback.look_offset = Vector3.ZERO
-			# 显式房间profile也不能被01的偏移污染；只推进生产profile读取，不造整关。
-			var room := DungeonRoom3D.new()
-			room.camera_profile = {"id": "camera_test_low", "height_m": 1.55, "trailing_m": 3.4}
-			# 只读房间profile不需要入树，避免触发与相机无关的房间构建。
-			owner.set("_room_by_id", {"camera_test_low": room})
-			owner.set("_current_room_id", "camera_test_low")
-			owner.call("_update_camera_profile", 10.0)
-			owner.set("_camera_trailing_current_m", 3.4)
-			owner.call("_apply_indoor_camera_pose")
-			_owner_check(player.camera.global_position.distance_to(Vector3(0, 1.55, 3.4)) < 0.0001,
-				failures, "远征02房间profile被01机位覆盖")
-			owner.set("_room_by_id", {})
-			owner.set("_current_room_id", "")
-			room.free()
 		if str(case["path"]).ends_with("ExpeditionLevel03_3D.tscn"):
 			# 真实 flow Owner 尚未生成房间；显式打开 flow 分支，确认无房间时夹取早退，
 			# 不把缺失房间误判为成功，也不让测试构造整关。

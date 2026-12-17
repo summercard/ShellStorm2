@@ -2,7 +2,7 @@ extends Node
 const MANAGER = preload("res://src/base/BaseManager.gd")
 const FIXTURE = preload("res://tests/verification/helpers/hologram_city_fixture.gd")
 const STORY = preload("res://src/narrative/MainStoryProgress.gd")
-const NAV_IDS := ["expedition_01", "expedition_03", "expedition_02", "expedition_04"]
+const NAV_IDS := ["expedition_01", "expedition_02", "expedition_04"]
 var failures: Array[String] = []
 func check(ok: bool, message: String) -> void:
 	if not ok: failures.append(message)
@@ -63,21 +63,24 @@ func _ready() -> void:
 	_verify_first_victory_checkpoint(manager)
 	BaseManager.data = manager.data
 	var locked := FIXTURE.create(self)
-	check(locked.menu.LEVEL_IDS == NAV_IDS, "首胜后四个入口顺序错误：%s" % [locked.menu.LEVEL_IDS])
-	for level_id: String in ["expedition_00", "99"]:
+	check(locked.menu.LEVEL_IDS == NAV_IDS, "首胜后正式入口顺序错误：%s" % [locked.menu.LEVEL_IDS])
+	for level_id: String in ["expedition_00", "expedition_03", "99"]:
 		check(GameDesignConfig.expedition_level(level_id).get("nav_visibility", "") == "hidden" and not locked.menu.LEVEL_IDS.has(level_id), "测试入口未隐藏：%s" % level_id)
 		locked.menu._enter_level(level_id)
 		check(GameDesignConfig.pending_expedition_level_id.is_empty(), "情报室不允许直接出发到隐藏入口：%s" % level_id)
 	check(locked.menu.entry_state("expedition_01") == locked.menu.ENTRY_OPEN, "首胜后01未开放")
 	locked.menu._progress = 1.0
 	locked.menu._process(0.0)
-	for level_id in ["expedition_03", "expedition_02", "expedition_04"]:
+	for level_id in ["expedition_02", "expedition_04"]:
 		check(locked.menu.entry_state(level_id) == locked.menu.ENTRY_LOCKED, "未安装钥匙时入口未锁定：" + level_id)
 		var index: int = locked.menu.LEVEL_IDS.find(level_id)
 		check(locked.menu._city.entry_hints[index].text.begins_with("尚未解锁"), "锁定入口牌面错误：" + level_id)
 		locked.menu._enter_level(level_id)
 		check(not locked.menu._departing and GameDesignConfig.pending_expedition_level_id.is_empty(), "锁定入口绕过门禁：" + level_id)
 		check(locked.menu._city.status.text.contains("尚未解锁"), "锁定入口缺拒绝反馈：" + level_id)
+	check(locked.menu.entry_state("expedition_03") == locked.menu.ENTRY_LOCKED, "正式权限未保留公馆的稀土钥匙门槛")
+	locked.menu._enter_level("expedition_03")
+	check(not locked.menu._departing and GameDesignConfig.pending_expedition_level_id.is_empty(), "隐藏公馆可从情报室旧回调出发")
 	# 已打开的菜单也要复查供电，包含确认之后、正式提交之前的断电。
 	locked.menu._enter_level("expedition_01")
 	check(locked.menu._departing and GameDesignConfig.pending_expedition_level_id == "expedition_01", "可用菜单未登记01出发")
@@ -158,8 +161,8 @@ func _ready() -> void:
 	_check_permissions(manager, false, true, false, "旧权限重载")
 	BaseManager.data = manager.data
 	var unlocked := FIXTURE.create(self)
-	check(unlocked.menu.LEVEL_IDS == NAV_IDS, "旧档四个入口顺序错误：%s" % [unlocked.menu.LEVEL_IDS])
-	check(unlocked.menu.entry_state("expedition_02") == unlocked.menu.ENTRY_OPEN, "旧明确02权限未兼容")
+	check(unlocked.menu.LEVEL_IDS == NAV_IDS, "旧档正式入口顺序错误：%s" % [unlocked.menu.LEVEL_IDS])
+	check(unlocked.menu.entry_state("expedition_02") == unlocked.menu.ENTRY_COMING_SOON, "旧明确02权限已兼容但旧场景已清理，应为 coming_soon")
 	unlocked.menu._progress = 1.0
 	unlocked.menu._process(0.0)
 	# 未登记目标的失败断言保留；另用真实04覆盖有权限但未制作的分支。

@@ -15,7 +15,11 @@ const ReturnAction = preload("res://src/ui/unstuck/ReturnToBaseAction.gd")
 const TRAINING_RANGE_SCENE_PATH := "res://scenes/TrainingRange3D.tscn"
 
 const EXPEDITION_LOADING_SCENE := "res://scenes/ExpeditionLoadingScreen.tscn"
-const EXPEDITION_TEST_LABELS := {"99": "远征99（测试）", "expedition_00": "远征00（测试）"}
+const EXPEDITION_TEST_LABELS := {
+	"99": "远征99（测试）",
+	"expedition_00": "远征00（测试）",
+	"expedition_03": "远征03（测试）",
+}
 
 const AA_LABELS := {
 	"off": "关闭",
@@ -87,6 +91,7 @@ var _syncing_controls := false
 var _reset_in_progress := false
 var _return_to_base_request_in_progress := false
 var expedition_00_button: Button
+var expedition_03_button: Button
 var _expedition_test_buttons: Dictionary[String, Button] = {}
 var _expedition_test_departing := false
 var _main_entry_request_id := -1
@@ -1137,7 +1142,16 @@ func _setup_expedition_test_buttons() -> void:
 	expedition_00_button.hide()
 	scene_testing_page.add_child(expedition_00_button)
 	scene_testing_page.move_child(expedition_00_button, expedition_99_button.get_index() + 1)
-	_expedition_test_buttons = {"99": expedition_99_button, "expedition_00": expedition_00_button}
+	expedition_03_button = Button.new()
+	expedition_03_button.name = "Expedition03Button"
+	expedition_03_button.hide()
+	scene_testing_page.add_child(expedition_03_button)
+	scene_testing_page.move_child(expedition_03_button, expedition_00_button.get_index() + 1)
+	_expedition_test_buttons = {
+		"99": expedition_99_button,
+		"expedition_00": expedition_00_button,
+		"expedition_03": expedition_03_button,
+	}
 	for level_id in _expedition_test_buttons:
 		var button := _expedition_test_buttons[level_id]
 		button.pressed.connect(_request_expedition_test.bind(level_id), CONNECT_DEFERRED)
@@ -1180,8 +1194,10 @@ func _request_expedition_test(level_id: String) -> void:
 		return
 	var entry := GameDesignConfig.expedition_level(level_id)
 	var target := str(entry.get("scene_3d", ""))
+	# 场景测试入口是编辑器内开发直通，不应要求玩家先推进主线或写入调试解锁覆盖。
+	# 正式情报室与 BaseManager 的解锁判断不经过这里。
 	if (
-		target.is_empty() or not BaseManager.is_expedition_level_unlocked(level_id)
+		target.is_empty()
 		or not ResourceLoader.exists(target, "PackedScene")
 		or not ResourceLoader.exists(EXPEDITION_LOADING_SCENE, "PackedScene")
 	):

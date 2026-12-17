@@ -1,0 +1,99 @@
+{
+  "schema": "shellstorm2.component_threeview_manifest",
+  "schema_version": 1,
+  "level_id": "expedition_02",
+  "batch": "hospital_3f_s2_v005",
+  "created": "2026-12-17",
+  "generator": {
+    "provider_id": "api-b10bb9a3-2daf-4c53-b4a9-752e1bb4",
+    "model_id": "gemini-nano-banana-3",
+    "mode": "2K 21:9 orthogonal turnaround"
+  },
+  "rule": "确认组件清单时先用 Nano Banana 3 出正交四向（正面/侧面/背面/俯视）三视图作为简模建模基准；组件在房间中的比例另行核对。",
+  "items": [
+    {
+      "no": "06",
+      "slug": "reception_booth",
+      "zh": "直角玻璃围合式导诊/收费前台",
+      "file": "06_reception_desk.jpg",
+      "receipt": "f1Qja4COAfCak7QP3IX3yQk",
+      "size_m": [
+        2.62,
+        1.72,
+        2.3
+      ],
+      "tier": "L",
+      "note": "按用户图2重出；方形直角围合+递物口+四框玻璃围栏+办公椅；取代v004弧形台"
+    },
+    {
+      "no": "07",
+      "slug": "medicine_shelf",
+      "zh": "双格开放药品架",
+      "file": "07_medicine_shelf.jpg",
+      "receipt": "ef7f87da-03d5-4874-bd6e-1d4e9251138a",
+      "size_m": [
+        1.9,
+        0.42,
+        2.1
+      ],
+      "tier": "L",
+      "note": "取自cindy会话v004原件，沿用"
+    },
+    {
+      "no": "08",
+      "slug": "dispensary_counter",
+      "zh": "配药台+吊柜",
+      "file": "02_dispensary_counter.jpg",
+      "receipt": "c3d8ebea-4e74-4ebe-bb70-33850f108307",
+      "size_m": [
+        2.6,
+        0.64,
+        0.92
+      ],
+      "tier": "L",
+      "note": "取自cindy会话v004原件，沿用"
+    },
+    {
+      "no": "09",
+      "slug": "waiting_chair_row",
+      "zh": "四人连排候诊椅",
+      "file": "03_waiting_chair_row.jpg",
+      "receipt": "e319e9be-e8af-43cc-911a-1215539be4af",
+      "size_m": [
+        2.24,
+        0.58,
+        0.9
+      ],
+      "tier": "M",
+      "note": "取自cindy会话v004原件，沿用"
+    },
+    {
+      "no": "10",
+      "slug": "folding_screen",
+      "zh": "三折医用屏风",
+      "file": "04_folding_screen.jpg",
+      "receipt": "c7c48c09-1e38-439e-966a-95bb7343f1a5",
+      "size_m": [
+        1.63,
+        0.5,
+        1.82
+      ],
+      "tier": "M",
+      "note": "取自cindy会话v004原件，沿用"
+    },
+    {
+      "no": "11",
+      "slug": "hospital_bed",
+      "zh": "病床",
+      "file": "05_hospital_bed.jpg",
+      "receipt": "42d49822-f0b1-4ede-8ef0-ebb6c5648ec5",
+      "size_m": [
+        2.05,
+        0.96,
+        1.04
+      ],
+      "tier": "M",
+      "note": "取自cindy会话v004原件，沿用"
+    }
+  ]
+}

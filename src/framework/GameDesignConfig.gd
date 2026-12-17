@@ -59,11 +59,11 @@ const FIRST_EXPEDITION_LEVEL_ID := "expedition_00"
 ## `nav_visibility` 决定它**要不要出现在情报室里**，缺省 `"always"`：
 ## - `"always"`：恒列出。适用于"玩家随时该看到"的关卡。
 ## - `"on_unlock"`：玩家解锁后才列出（仅保留给旧式可见性策略）。
-## - `"hidden"`：保留在清单，允许专用入口或开发接口，但不进入正式情报室导航（首战00、测试99）。
+## - `"hidden"`：保留在清单，允许专用入口或开发接口，但不进入正式情报室导航（首战00、测试03/99）。
 ## 注意这与"能不能真的出发"是两件事 —— 后者由 `unlock_policy` + 到达场景是否存在共同决定。
 ##
 ## `unlock_policy` 决定**能不能真的出发**，缺省 `"always"`：
-## - `"always"`：恒可进（远征01 / 99 / 目前的远征03）。
+## - `"always"`：恒可进（远征01 / 99）。
 ## - `"on_clear"`：通关 `unlock_required_clear` 指定关卡后解锁（旧式权限）。
 ## - `"main_story"`：由 BaseManager 根据主线快照中的 deposited key 判定。
 ##
@@ -91,10 +91,10 @@ const EXPEDITION_LEVELS: Array[Dictionary] = [
 	{
 		"level_id": "expedition_02",
 		"run_id": "expedition_02",
-		"display_name": "破败旅馆",
-		"setting_name": "破败旅馆",
-		"subtitle": "单层独立行动 · 阳台安全屋 → 挑高前厅 → 旅馆长廊 → T 字路口 → 两条支廊（第 1 层）",
-		"objective_line": "穿过坍塌门洞进入旅馆长廊，沿主轴北进，在 T 字路口选择一条支廊深入。",
+		"display_name": "破旧医院",
+		"setting_name": "破旧医院",
+		"subtitle": "三层独立楼层 · 门诊层 → 住院层 → 底层（旧旅馆资产已清理，新关设计与白盒制作中）",
+		"objective_line": "逐层下行，穿过破旧医院的三层楼，抵达底层撤离点。",
 		"scene_3d": "res://scenes/ExpeditionLevel02_3D.tscn",
 		"main_story_order": 3,
 		"nav_order": 30,
@@ -114,7 +114,7 @@ const EXPEDITION_LEVELS: Array[Dictionary] = [
 		"main_story_order": 2,
 		"nav_order": 20,
 		"nav_badge": "02  /  EXPEDITION",
-		"nav_visibility": "always",
+		"nav_visibility": "hidden",
 		"unlock_policy": "main_story",
 		"main_story_required_key": "mq_key_rare_earth",
 	},

@@ -9,7 +9,6 @@ extends Node
 ##   godot --headless --path . --scene res://tests/verification/probe_expedition_start_exit_sign.tscn
 
 const DEFAULT_EXPEDITION_SCENE := "res://scenes/ExpeditionLevel01_3D.tscn"
-const EXPEDITION_02_SCENE := "res://scenes/ExpeditionLevel02_3D.tscn"
 const RUN_SEED := 77001199
 const SIGN_NODE_NAME := "SafeRoomExitSign"
 const EXPECTED_ASSET_ID := "ENV-BATTLE-EXIT-NEON-SIGN"
@@ -19,19 +18,8 @@ var expedition_scene := DEFAULT_EXPEDITION_SCENE
 var failures: Array[String] = []
 
 
-func _read_args() -> void:
-	for raw in OS.get_cmdline_user_args():
-		var value := str(raw)
-		if value == EXPEDITION_02_SCENE:
-			expedition_scene = value
-
-
 func _ready() -> void:
-	_read_args()
-	var is_expedition_02 := expedition_scene == EXPEDITION_02_SCENE
-	print("=== 探针：%s 入口安全房 EXIT 标牌（静态布局路径）===" % (
-		"远征02 + H4楼梯" if is_expedition_02 else "远征01"
-	))
+	print("=== 探针：远征01 入口安全房 EXIT 标牌（静态布局路径）===")
 	var scene := load(expedition_scene) as PackedScene
 	if scene == null:
 		failures.append("入口远征场景加载失败：%s" % expedition_scene)
@@ -171,9 +159,6 @@ func _ready() -> void:
 		print("径向：门扇=%.3f  标牌中心=%.3f（应更靠房内）" % [radial_door, radial_sign])
 		if float(radial_sign) * float(normal.x + normal.z) >= float(radial_door) * float(normal.x + normal.z):
 			failures.append("标牌未落在门内侧：门径向=%.3f 牌径向=%.3f" % [radial_door, radial_sign])
-
-	if is_expedition_02:
-		await _verify_expedition_02_stair_exit(tower, start_room, retreat_direction)
 
 	_finish(tower)
 

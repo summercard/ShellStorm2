@@ -1,0 +1,30 @@
+{
+ "name": "06_reception_desk_threeview",
+ "endpoint": "magpie native sofunnyaikey /v1beta/models/gemini-nano-banana-3:generateContent",
+ "model": "gemini-nano-banana-3",
+ "responseId": "f1Qja4COAfCak7QP3IX3yQk",
+ "createTime": "2026-12-17T03:18:23.018176Z",
+ "usageMetadata": {
+  "promptTokenCount": 705,
+  "candidatesTokenCount": 1680,
+  "totalTokenCount": 5816,
+  "trafficType": "ON_DEMAND",
+  "promptTokensDetails": [
+   {
+    "modality": "TEXT",
+    "tokenCount": 705
+   }
+  ],
+  "candidatesTokensDetails": [
+   {
+    "modality": "IMAGE",
+    "tokenCount": 1680
+   }
+  ],
+  "thoughtsTokenCount": 3431
+ },
+ "mimeType": "image/jpeg",
+ "raw_file": "06_reception_desk_threeview.jpg",
+ "seconds": 32.5,
+ "raw_in": "evidence/S2/threeview/06_reception_desk.jpg"
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "shellstorm2.scene_review.r1",
+  "level": "expedition_02",
+  "run": "hospital_3f_s2_v005",
+  "rooms": [],
+  "maps": {
+    "albedo": {
+      "model": "gemini-nano-banana-3",
+      "receipt": "n1Qja4aWIKGK4vEPlKSooAY",
+      "raw": "evidence/S2/nano-original/source.jpg",
+      "raw_sha256": "c0bfdb231c0329b15810fbcd0da53fc812379ab09fcafc96e926ac7550b6e814",
+      "source_sha256": "8bb420d29e08997a27336075072cbf0e3f14a9ac5e28da1953306b0a3b66feeb",
+      "runtime_sha256": "b80756b42613bb31fce2a114bc44dbe82591c0e32e4967200b2f97f8a91baf82",
+      "layout_sha256": "2acc9997362246aca364d988b4e200c23e44473524d84982a5e85531c775c637"
+    },
+    "normal_gl": {
+      "model": "",
+      "receipt": "",
+      "raw": "",
+      "raw_sha256": "",
+      "source_sha256": "",
+      "runtime_sha256": "",
+      "layout_sha256": ""
+    },
+    "metallic": {
+      "model": "",
+      "receipt": "",
+      "raw": "",
+      "raw_sha256": "",
+      "source_sha256": "",
+      "runtime_sha256": "",
+      "layout_sha256": ""
+    }
+  },
+  "runtime_bindings": [],
+  "bindings_evidence": "",
+  "samples": [],
+  "samples_evidence": "",
+  "accents": [],
+  "blend_sha256": "42dba340324b7ea1c2ce197bb34be0ebaab5c28ad3d38d22fcb5ec9f63e33987"
+}

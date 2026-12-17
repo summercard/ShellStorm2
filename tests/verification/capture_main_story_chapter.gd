@@ -457,12 +457,12 @@ func _capture_map(player: Node3D) -> void:
 		states[id] = menu.entry_state(id)
 		if states[id] == "locked": locked += 1
 	_map_evidence = {"scene": "res://scenes/RogueMapSelectMenu.tscn", "fixture": false, "host_test_mode": true, "states": states, "installed_count": menu.call("_main_story_deposited_count")}
-	check(menu.LEVEL_IDS == ["expedition_01", "expedition_03", "expedition_02", "expedition_04"], "地图只列出原四个正式入口")
+	check(menu.LEVEL_IDS == ["expedition_01", "expedition_02", "expedition_04"], "地图只列出其余正式入口")
 	if _chapter_code == "031":
-		check(locked == 3 and states.get("expedition_01") == "open", "首胜后零钥匙时仅数据中心开放、三个入口红锁")
+		check(locked == 2 and states.get("expedition_01") == "open", "首胜后零钥匙时仅数据中心开放、两个入口红锁")
 	else:
-		check(states.get("expedition_03") == "open" and int(_map_evidence.installed_count) == 1, "真实安装后无限公馆开放且1/4")
-	await _save_frame("map_" + ("0of4_three_locks" if _chapter_code == "031" else "1of4_mansion_open"), player)
+		check(not states.has("expedition_03") and int(_map_evidence.installed_count) == 1, "真实安装后计数器为1/4，但公馆不再出现在正式地图入口")
+	await _save_frame("map_" + ("0of4_two_locks" if _chapter_code == "031" else "1of4_mansion_hidden"), player)
 	menu.queue_free()
 	await get_tree().process_frame
 	BaseManager.data.boss_defeated = previous_boss_defeated

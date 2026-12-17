@@ -3,9 +3,11 @@ extends Node
 const MAIN := preload("res://scenes/TowerDescent3D.tscn")
 const TARGET_99 := "res://scenes/ExpeditionLevel99_3D.tscn"
 const TARGET_00 := "res://scenes/ExpeditionLevel00_3D.tscn"
+const TARGET_03 := "res://scenes/ExpeditionLevel03_3D.tscn"
 var failures := 0
 var pad := "--pad" in OS.get_cmdline_user_args()
 var test_00 := "--expedition-00" in OS.get_cmdline_user_args()
+var test_03 := "--expedition-03" in OS.get_cmdline_user_args()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -27,6 +29,13 @@ func _run() -> void:
 	tower.test_mode = true
 	tower.run_seed_override = 77001199
 	GameEntryFlow.request_gameplay_entry(GameEntryFlow.REASON_SCENE_REENTRY, GameEntryFlow.SPAWN_BASE_99F)
+	if test_03:
+		# 隔离档内强制保留「未安装稀土钥匙」基线，验证编辑器测试入口不需要主线进度。
+		BaseManager.data.main_story = {}
+		BaseManager.data.expedition_unlocked_levels.erase("expedition_03")
+		BaseManager._debug_unlock_overrides_loaded = true
+		BaseManager._debug_unlock_overrides.erase("expedition_03")
+		check(GameDesignConfig.expedition_unlock_policy("expedition_03") == "main_story" and not BaseManager.is_expedition_level_unlocked("expedition_03"), "expedition_03 stays locked by formal main-story permission")
 	tree.root.add_child(tower)
 	tree.current_scene = tower
 	await tree.process_frame
@@ -39,7 +48,7 @@ func _run() -> void:
 	await _tap(KEY_ESCAPE, JOY_BUTTON_START, true)
 	check(menu.is_pause_open() and tree.paused, "Esc/Start opens real pause")
 	check(menu.scene_testing_button.is_visible_in_tree(), "scene testing entry is visible on pause main page")
-	check(not menu.expedition_00_button.is_visible_in_tree() and not menu.expedition_99_button.is_visible_in_tree(), "expedition tests are not exposed on the main pause page")
+	check(not menu.expedition_00_button.is_visible_in_tree() and not menu.expedition_03_button.is_visible_in_tree() and not menu.expedition_99_button.is_visible_in_tree(), "expedition tests are not exposed on the main pause page")
 	check(menu.resume_button.has_focus(), "resume owns default focus")
 	check(menu.graphics_button.is_visible_in_tree() and menu.controls_button.is_visible_in_tree() and menu.reset_game_save_button.is_visible_in_tree(), "other pause actions remain")
 	# Continue is the bottom action, so navigate up through the visible rows.
@@ -54,12 +63,24 @@ func _run() -> void:
 	await _tap(KEY_ENTER, JOY_BUTTON_A, true)
 	check(menu.scene_testing_page.visible and not menu.main_page.visible, "scene testing opens a child page")
 	var viewport_rect := get_viewport().get_visible_rect()
-	for row: Button in [menu.training_range_button, menu.expedition_99_button, menu.expedition_00_button, menu.scene_testing_back_button]:
+	for row: Button in [menu.training_range_button, menu.expedition_99_button, menu.expedition_00_button, menu.expedition_03_button, menu.scene_testing_back_button]:
 		check(row.is_visible_in_tree() and viewport_rect.encloses(row.get_global_rect()), "scene test row is visible and fits viewport: %s" % row.name)
 	check(menu.training_range_button.has_focus(), "scene testing defaults to training range")
-	var target_button := menu.expedition_00_button if test_00 else menu.expedition_99_button
-	var target_scene := TARGET_00 if test_00 else TARGET_99
-	var target_id := "expedition_00" if test_00 else "99"
+	var target_button: Button
+	var target_scene: String
+	var target_id: String
+	if test_00:
+		target_button = menu.expedition_00_button
+		target_scene = TARGET_00
+		target_id = "expedition_00"
+	elif test_03:
+		target_button = menu.expedition_03_button
+		target_scene = TARGET_03
+		target_id = "expedition_03"
+	else:
+		target_button = menu.expedition_99_button
+		target_scene = TARGET_99
+		target_id = "99"
 	for i in range(6):
 		if target_button.has_focus():
 			break
@@ -97,7 +118,7 @@ func _run() -> void:
 			check(get_viewport().get_texture().get_image().save_png(arrival_shot) == OK, "save actual expedition arrival frame")
 		var arrived_menu := tree.current_scene.get_node("HUD/PauseOverlay") as PauseMenu3D
 		await _tap(KEY_ESCAPE, JOY_BUTTON_START, true)
-		check(not arrived_menu.expedition_99_button.visible and not arrived_menu.expedition_00_button.visible, "expedition never exposes either test shortcut")
+		check(not arrived_menu.expedition_99_button.visible and not arrived_menu.expedition_00_button.visible and not arrived_menu.expedition_03_button.visible, "expedition never exposes any test shortcut")
 		if arrived_menu.is_pause_open():
 			await _tap(KEY_ESCAPE, JOY_BUTTON_START, true)
 	print("ESC_TEST_RESULT ", target_id, " ", "pad" if pad else "keyboard", " failures=", failures)

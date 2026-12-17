@@ -596,6 +596,7 @@
         "docs/v0.1/design/关卡进入与冷启动预热设计.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-17_expedition03_esc_test_entry.md",
         "docs/v0.1/development/2026-12-07_main_story_prologue_rebuild.md",
         "docs/v0.1/development/2026-09-18_level_teleport_entry_and_standalone_map.md",
         "docs/v0.1/development/2026-09-19_expedition_level01_buildout.md",
@@ -614,7 +615,7 @@
           "kind": "scene",
           "id": "verify_pause_expedition99",
           "suite": "manual",
-          "requires": "编辑器引擎，启动前隔离用户目录；默认远征99、键盘；用户参数 --expedition-00 改测远征00，--pad 切手柄事件；--allow-headless 仅逻辑验收，画面须真实窗口"
+          "requires": "编辑器引擎，启动前隔离用户目录；默认远征99、键盘；用户参数 --expedition-00 改测远征00，--expedition-03 改测远征03，--pad 切手柄事件；--allow-headless 仅逻辑验收，画面须真实窗口"
         },
         {
           "kind": "command",
@@ -695,10 +696,6 @@
         {
           "kind": "scene",
           "id": "verify_expedition_level01_flow"
-        },
-        {
-          "kind": "scene",
-          "id": "verify_expedition02_door_policy"
         }
       ],
       "status": "partial"

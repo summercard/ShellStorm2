@@ -1,0 +1,432 @@
+{
+ "floor": {
+  "cell": "floor",
+  "area": [
+   5,
+   5,
+   1014,
+   1014
+  ],
+  "ccw_deg": 0
+ },
+ "wall_U": {
+  "cell": "wall_U",
+  "area": [
+   1031,
+   7,
+   626,
+   498
+  ],
+  "ccw_deg": 0
+ },
+ "wall_M": {
+  "cell": "wall_M",
+  "area": [
+   1031,
+   519,
+   626,
+   498
+  ],
+  "ccw_deg": 0
+ },
+ "wall_L": {
+  "cell": "wall_L",
+  "area": [
+   1671,
+   7,
+   370,
+   626
+  ],
+  "ccw_deg": 90
+ },
+ "rib": {
+  "cell": "rib",
+  "area": [
+   1671,
+   647,
+   370,
+   370
+  ],
+  "ccw_deg": 0
+ },
+ "door": {
+  "cell": "door",
+  "area": [
+   7,
+   1031,
+   434,
+   498
+  ],
+  "ccw_deg": 0
+ },
+ "amber": {
+  "cell": "amber",
+  "area": [
+   1246,
+   1838,
+   140,
+   36
+  ],
+  "ccw_deg": 0
+ },
+ "steel": {
+  "cell": "steel",
+  "area": [
+   1767,
+   1639,
+   274,
+   98
+  ],
+  "ccw_deg": 0
+ },
+ "dark": {
+  "cell": "dark",
+  "area": [
+   1767,
+   1751,
+   274,
+   98
+  ],
+  "ccw_deg": 0
+ },
+ "rubber": {
+  "cell": "rubber",
+  "area": [
+   1767,
+   1863,
+   130,
+   98
+  ],
+  "ccw_deg": 0
+ },
+ "reed": {
+  "cell": "reed",
+  "area": [
+   455,
+   1031,
+   162,
+   498
+  ],
+  "ccw_deg": 0
+ },
+ "cab_metal": {
+  "cell": "cab_metal",
+  "area": [
+   631,
+   1031,
+   162,
+   498
+  ],
+  "ccw_deg": 0
+ },
+ "bench": {
+  "cell": "bench",
+  "area": [
+   807,
+   1031,
+   194,
+   498
+  ],
+  "ccw_deg": 0
+ },
+ "sign_board": {
+  "cell": "sign_board",
+  "area": [
+   1015,
+   1031,
+   194,
+   498
+  ],
+  "ccw_deg": 0
+ },
+ "gurney": {
+  "cell": "gurney",
+  "area": [
+   1223,
+   1031,
+   322,
+   154
+  ],
+  "ccw_deg": 0
+ },
+ "cabinet": {
+  "cell": "cabinet",
+  "area": [
+   1223,
+   1199,
+   322,
+   170
+  ],
+  "ccw_deg": 0
+ },
+ "tile_blue": {
+  "cell": "tile_blue",
+  "area": [
+   1223,
+   1383,
+   322,
+   146
+  ],
+  "ccw_deg": 0
+ },
+ "door_face": {
+  "cell": "door_face",
+  "area": [
+   1559,
+   1031,
+   234,
+   498
+  ],
+  "ccw_deg": 0
+ },
+ "steel_brushed": {
+  "cell": "steel_brushed",
+  "area": [
+   1807,
+   1031,
+   234,
+   498
+  ],
+  "ccw_deg": 0
+ },
+ "gunmetal": {
+  "cell": "gunmetal",
+  "area": [
+   7,
+   1543,
+   370,
+   274
+  ],
+  "ccw_deg": 0
+ },
+ "tire_rubber": {
+  "cell": "tire_rubber",
+  "area": [
+   7,
+   1831,
+   194,
+   210
+  ],
+  "ccw_deg": 0
+ },
+ "amber_lamp_ok": {
+  "cell": "amber_lamp_ok",
+  "area": [
+   215,
+   1831,
+   162,
+   210
+  ],
+  "ccw_deg": 0
+ },
+ "stain": {
+  "cell": "stain",
+  "area": [
+   391,
+   1543,
+   434,
+   158
+  ],
+  "ccw_deg": 0
+ },
+ "frost": {
+  "cell": "frost",
+  "area": [
+   391,
+   1715,
+   434,
+   166
+  ],
+  "ccw_deg": 0
+ },
+ "glass_dirty": {
+  "cell": "glass_dirty",
+  "area": [
+   391,
+   1895,
+   434,
+   146
+  ],
+  "ccw_deg": 0
+ },
+ "mattress": {
+  "cell": "mattress",
+  "area": [
+   839,
+   1543,
+   194,
+   274
+  ],
+  "ccw_deg": 0
+ },
+ "iv_stand": {
+  "cell": "iv_stand",
+  "area": [
+   839,
+   1831,
+   194,
+   210
+  ],
+  "ccw_deg": 0
+ },
+ "locker": {
+  "cell": "locker",
+  "area": [
+   1047,
+   1543,
+   338,
+   130
+  ],
+  "ccw_deg": 0
+ },
+ "locker_side": {
+  "cell": "locker_side",
+  "area": [
+   1047,
+   1687,
+   186,
+   186
+  ],
+  "ccw_deg": 0
+ },
+ "counter_top": {
+  "cell": "counter_top",
+  "area": [
+   1247,
+   1687,
+   138,
+   138
+  ],
+  "ccw_deg": 0
+ },
+ "screen": {
+  "cell": "screen",
+  "area": [
+   1047,
+   1887,
+   338,
+   74
+  ],
+  "ccw_deg": 0
+ },
+ "cart": {
+  "cell": "cart",
+  "area": [
+   1047,
+   1975,
+   338,
+   66
+  ],
+  "ccw_deg": 0
+ },
+ "pill_bottles": {
+  "cell": "pill_bottles",
+  "area": [
+   1399,
+   1543,
+   194,
+   124
+  ],
+  "ccw_deg": 0
+ },
+ "curtain": {
+  "cell": "curtain",
+  "area": [
+   1607,
+   1543,
+   146,
+   124
+  ],
+  "ccw_deg": 0
+ },
+ "floor_wet": {
+  "cell": "floor_wet",
+  "area": [
+   1399,
+   1681,
+   194,
+   114
+  ],
+  "ccw_deg": 0
+ },
+ "wall_dirty": {
+  "cell": "wall_dirty",
+  "area": [
+   1607,
+   1681,
+   146,
+   114
+  ],
+  "ccw_deg": 0
+ },
+ "ceiling_panel": {
+  "cell": "ceiling_panel",
+  "area": [
+   1399,
+   1809,
+   354,
+   70
+  ],
+  "ccw_deg": 0
+ },
+ "pipe_rust": {
+  "cell": "pipe_rust",
+  "area": [
+   1399,
+   1893,
+   354,
+   148
+  ],
+  "ccw_deg": 0
+ },
+ "warm_lamp": {
+  "cell": "warm_lamp",
+  "area": [
+   1767,
+   1543,
+   274,
+   82
+  ],
+  "ccw_deg": 0
+ },
+ "red_lamp": {
+  "cell": "red_lamp",
+  "area": [
+   1911,
+   1863,
+   130,
+   98
+  ],
+  "ccw_deg": 0
+ },
+ "white_panel": {
+  "cell": "white_panel",
+  "area": [
+   1767,
+   1975,
+   82,
+   66
+  ],
+  "ccw_deg": 0
+ },
+ "blue_panel": {
+  "cell": "blue_panel",
+  "area": [
+   1863,
+   1975,
+   82,
+   66
+  ],
+  "ccw_deg": 0
+ },
+ "black_panel": {
+  "cell": "black_panel",
+  "area": [
+   1959,
+   1975,
+   82,
+   66
+  ],
+  "ccw_deg": 0
+ }
+}

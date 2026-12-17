@@ -3031,7 +3031,8 @@ func _update_boss_camera_distance(delta: float) -> void:
 
 
 func _uses_expedition_camera_profiles() -> bool:
-	return is_expedition() and get_expedition_level_id() == "expedition_02"
+	# 远征02 旅馆旧版的固定方向 profile 相机已随旧资产清理；新关未接入前恒为 false。
+	return false
 
 
 func _camera_profile_number(
@@ -4349,46 +4350,6 @@ func _plan_world_position(plan: Dictionary, spec: Dictionary) -> Vector3:
 	return Vector3(planar.x, -FLOOR_HEIGHT * float(int(plan.get("floor_index", 2))) + float(spec.get("floor_offset_m", 0.0)), planar.y)
 
 
-func _expedition_02_camera_profile_for_spec(spec: Dictionary) -> Dictionary:
-	if get_expedition_level_id() != "expedition_02":
-		return {}
-	var key := str(spec.get("key", ""))
-	var profile_id := ""
-	var world_yaw := 0.0
-	var trailing := 3.10
-	if key == "entry":
-		profile_id = "balcony_entry"
-		trailing = 3.20
-	elif key in ["room_03", "room_04", "room_05", "room_06", "room_07"]:
-		profile_id = "guest_west_main"
-		world_yaw = 90.0
-	elif key in ["room_08", "room_09", "room_10", "room_11", "room_12"]:
-		profile_id = "guest_east_main"
-		world_yaw = -90.0
-	elif key in ["room_14"]:
-		profile_id = "branch_west"
-	elif key in ["room_15"]:
-		profile_id = "branch_east"
-	elif key in ["room_16", "room_17", "room_18", "room_19", "room_20"]:
-		profile_id = "guest_west_branch"
-		world_yaw = 90.0
-	elif key in ["room_21", "room_22", "room_23", "room_24", "room_25"]:
-		profile_id = "guest_east_branch"
-		world_yaw = -90.0
-	if profile_id.is_empty():
-		return {}
-	return {
-		"id": profile_id,
-		"height_m": 1.55,
-		"trailing_m": trailing,
-		"world_yaw_deg": world_yaw,
-		"look_height_m": 0.88,
-		"look_ahead_m": 0.75,
-		"transition_seconds": 1.0,
-		"source": "expedition_02_authored_camera_coverage",
-	}
-
-
 ## 远征房间静态布局场景（`f00_<runtime_room_id>_static_layout.tscn`）的路径。
 ##
 ## 目录按**关卡 id**派生，不写死。写死过一次（`EXPEDITION_PLAN_KEY` ⇒ `expedition_01`）：
@@ -4588,8 +4549,6 @@ func _append_plan_room_record(plan: Dictionary, spec: Dictionary, parent_id: Str
 	var authored_camera_profile := (
 		spec.get("camera_profile", {}) as Dictionary
 	).duplicate(true)
-	if authored_camera_profile.is_empty():
-		authored_camera_profile = _expedition_02_camera_profile_for_spec(spec)
 	record["camera_profile"] = authored_camera_profile
 	record["rotation_deg"] = float(spec.get("rotation_deg", 0.0))
 	record["floor_layout_id"] = str(plan.get("layout_id", ""))
@@ -9205,13 +9164,6 @@ func _bind_shared_edge_doors() -> void:
 		var peer := _room_by_id.get(peer_id) as DungeonRoom3D
 		if owner == null or peer == null:
 			continue
-		# 远征02当前阶段普通连接门不生成实体门扇；端口仍保留用于房间
-		# 触发、路线和静态门洞对账。不要在这里把“无门”重新报成缺门。
-		if (
-			owner.static_layout_scene_path.contains("/expedition_02/")
-			and peer.static_layout_scene_path.contains("/expedition_02/")
-		):
-			continue
 		if owner.authored_layout_asset_id == "ENV-BATTLE-BLOCK00-ART-LAYOUT-3D" and Block00MasterOfficeLayout3D.is_removed_door_pair(owner_id, peer_id):
 			continue
 		var edge := _edge_key(owner_id, peer_id)
@@ -9967,8 +9919,7 @@ func _install_atmosphere() -> void:
 	_atmosphere.call("set_fog_profile_override", atmosphere_fog_density_override, atmosphere_volumetric_fog_density_override)
 	add_child(_atmosphere)
 	_atmosphere.call("set_floor_number", _current_floor_number())
-	if get_expedition_level_id() == "expedition_02":
-		_atmosphere.call("set_expedition_dark_distant", true)
+	# 远征02 旅馆旧版的远景压暗已随旧资产清理；新关是否启用由新关数据/场景决定。
 
 
 ## 2026-11-18 主人要求：撤掉左侧整块引导卡（楼层号 / 目标文案 / 按键提示），

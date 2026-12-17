@@ -118,7 +118,7 @@
 ### 3.5 关卡生成 `src/map`（9 文件 / 7,174 行）
 
 - **链路**：关卡方案（`data/level_plans`）→ `LevelPlanLoader` → `FloorPlanGenerator` 生成 → `LevelPlanValidator` 校验 → `MonsterInjector` 注入刷怪 → 运行时落场景
-- **工具**：`scripts/build_expedition02_level_plan.py`、`probe_expedition01_plan_dump.gd`、`probe_expedition02_assembly.gd`、`probe_expedition_room_footprint*`
+- **工具**：`scripts/build_expedition03_level_plan.py`、`probe_expedition01_plan_dump.gd`、`probe_expedition_room_footprint*`
 - **实用逻辑**：
   - **`data/level_plans` 当前 0 个文件** —— 关卡方案没有落盘，靠程序生成或运行时内存，改关卡前必须先确认方案来源
   - 其余数据：`layouts` 2、`map_themes` 4、`spawn_boxes` 7
@@ -245,7 +245,7 @@
 | **WorkBuddy** | 工程助手 | `.workbuddy/`、`.workbuddy-ai/` | 与 Codex 并存 |
 | **探针套件** | 取证主力 | `tests/verification/*.gd`（130+ 个） | 命名规律：`probe_` 查参数、`capture_` 出图、`preview_` 看表现 |
 | **tools 探针** | 参数扫描 | `tools/probe_*.gd` + 同名 `.tscn` | 必须配 tscn 才能直跑 |
-| **构建脚本** | 关卡/资产生成 | `scripts/*.py`（20+ 个） | `build_expedition02_level_plan.py`、`assemble_block00_facilities.py` 等 |
+| **构建脚本** | 关卡/资产生成 | `scripts/*.py`（20+ 个） | `build_expedition03_level_plan.py`、`assemble_block00_facilities.py` 等 |
 | **工具链自检** | Python 单测 | `tests/tooling/test_*.py` | 校验脚本本身别写错 |
 | **Blender + 关卡插件** | 资产源 | `art_source/`（1,095 份 Blend） | 源不入包，Git+LFS |
 | **Git + LFS** | 版本管理 | `.gitattributes` | 大文件走 LFS |

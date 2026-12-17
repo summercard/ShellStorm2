@@ -54,7 +54,7 @@ func _ready() -> void:
 	await _shot("opening")
 	await get_tree().create_timer(0.6).timeout
 	_expect(menu._city.deployment > 0.25, "main tower stage not reached")
-	_expect(menu._city.site_reveal(1) == 0.0, "公馆入口在最终阶段前出现")
+	_expect(menu._city.site_reveal(1) == 0.0, "正式入口在最终阶段前出现")
 	await _shot("main_rising")
 	await get_tree().create_timer(0.7).timeout
 	_expect(menu._city.site_reveal(0) == 0.0 and menu._city.site_reveal(1) == 0.0, "entries appeared before final phase")
@@ -100,26 +100,27 @@ func _ready() -> void:
 	# 早期两边各写一份硬编码数组（菜单一份、城市一份），断言又各写死数字，
 	# 结果"多一个入口"这类错误反而被两个数字同时写死给掩盖了。
 	_expect(menu._city.sites.size() == menu.LEVEL_IDS.size(), "city entry count drifted from navigation list")
-	_expect(menu.LEVEL_IDS == ["expedition_01", "expedition_03", "expedition_02", "expedition_04"], "正式入口顺序错误或未隐藏测试入口")
+	_expect(menu.LEVEL_IDS == ["expedition_01", "expedition_02", "expedition_04"], "正式入口顺序错误或未隐藏测试入口")
 	_expect(GameDesignConfig.expedition_level("99").get("nav_visibility", "") == "hidden", "99配置未标记hidden")
-	_expect(menu._city.sites.size() == 4, "四个正式入口缺失（锁定项也必须可见）")
+	_expect(GameDesignConfig.expedition_level("expedition_03").get("nav_visibility", "") == "hidden", "03配置未标记hidden")
+	_expect(menu._city.sites.size() == 3, "正式入口缺失（锁定项也必须可见）")
 	_expect(menu.entry_state("expedition_01") == menu.ENTRY_OPEN, "首胜后01未开放")
-	_expect(menu.entry_state("expedition_03") == menu.ENTRY_LOCKED, "未安装稀土钥匙仍开放公馆")
+	_expect(menu.entry_state("expedition_03") == menu.ENTRY_LOCKED, "未安装稀土钥匙仍开放公馆正式权限")
 	_expect(menu.entry_state("expedition_04") == menu.ENTRY_LOCKED, "未安装旅馆钥匙时04未锁定")
 	if _is_unlocked_run():
-		_expect(menu.entry_state("expedition_02") == menu.ENTRY_OPEN, "旧档明确02权限未兼容")
+		_expect(menu.entry_state("expedition_02") == menu.ENTRY_COMING_SOON, "旧明确02权限已兼容但旧场景已清理，应为 coming_soon")
 	else:
-		_expect(menu.entry_state("expedition_02") == menu.ENTRY_LOCKED, "未安装公馆钥匙时旅馆未锁定")
-	var front: Vector2 = menu._camera.unproject_position(menu._city.markers[menu.LEVEL_IDS.find("expedition_03")].global_position)
+		_expect(menu.entry_state("expedition_02") == menu.ENTRY_LOCKED, "未安装公馆钥匙时破旧医院未锁定")
 	var rear: Vector2 = menu._camera.unproject_position(menu._city.markers[menu.LEVEL_IDS.find("expedition_02")].global_position)
-	_expect(rear.y < front.y and rear.x > front.x, "02 not behind left-front slot in reference region")
+	var front: Vector2 = menu._camera.unproject_position(menu._city.markers[menu.LEVEL_IDS.find("expedition_01")].global_position)
+	_expect(rear.y < front.y, "02 not behind the front row in reference region")
 	# 视廊遮挡：**可见性不能只靠"屏幕坐标在视口内"来证明**。
 	#
 	# `_pick()` 是射线与标记平面求交，不判遮挡；`unproject_position` 也不判。
 	# 于是"牌面被楼群整个挡住"这种缺陷会让上面每条断言都绿 —— 03 首次上线正是如此：
 	# 断言全过，截图里却找不到它。这里直接数"挡在镜头与牌面之间"的方块实例。
 	#
-	# 只约束**声明了 `sightline` 的入口**（当前正式入口为04）。01/03走主循环挖空的老路径、
+	# 只约束**声明了 `sightline` 的入口**（当前正式入口为04）。01走主循环挖空的老路径、
 	# 02 是历史上就有遮挡的既有观感，给它们补硬数量断言等于顺手改既有画面。
 	for i in menu.LEVEL_IDS.size():
 		var sightline := float(menu._city._anchors[i].get("sightline", 0.0))
@@ -154,7 +155,7 @@ func _ready() -> void:
 	pad.pressed = true
 	Input.parse_input_event(pad)
 	Input.flush_buffered_events()
-	_expect(menu.requests.back() == "expedition_03", "手柄确认未指向第二目标公馆")
+	_expect(menu.requests.back() == "expedition_02", "手柄确认未指向第二目标")
 	var cancel := InputEventAction.new()
 	cancel.action = "ui_cancel"
 	cancel.pressed = true
@@ -230,6 +231,7 @@ func _verify_tower() -> void:
 		if "--enter-99" in OS.get_cmdline_user_args():
 			_expect(not menu.LEVEL_IDS.has("99"), "测试99仍占正式导航入口")
 			_expect(GameDesignConfig.pending_expedition_level_id.is_empty(), "隐藏99检查改变待出发路由")
+		_expect(not menu.LEVEL_IDS.has("expedition_03"), "公馆仍占正式导航入口")
 		if "--enter-01" in OS.get_cmdline_user_args():
 			var index: int = menu.LEVEL_IDS.find("expedition_01")
 			var id: String = menu.LEVEL_IDS[index]

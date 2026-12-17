@@ -501,9 +501,6 @@ core_scenes=(
   verify_enemy_action_recovery
   verify_stairwell_turn_rail
   verify_base_lamp_dynamics
-  # 2026-11-06：远征02 门策略 / 钥匙经济。判据全在 level_plan.json 的两段数据上，
-  # 抹掉它们时运行时**静默**回退到「门要钥匙 + 开门弹命运卡」，没有任何日志。
-  verify_expedition02_door_policy
   # 2026-11-09：攻击姿态要站住（业主「一边攻击一边移动」）。判据是 `velocity`
   # 的刹车帧数、刹停后不再起速，以及"停下不许变成走不过来"。
   verify_enemy_attack_stance

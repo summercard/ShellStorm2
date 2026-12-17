@@ -109,7 +109,7 @@ func _ready() -> void:
 
 func _verify_projection() -> void:
 	var overrides := 0
-	for level_id in ["expedition_01", "expedition_02", "expedition_03"]:
+	for level_id in ["expedition_01", "expedition_03"]:
 		var source := LOADER.load_floor_plan(level_id, 0)
 		var normalized := LOADER.normalize_floor(level_id, 0)
 		_check(not source.is_empty() and not normalized.get("rooms", []).is_empty(), "归一测试源缺失：%s" % level_id)

@@ -64,6 +64,8 @@ func _check_compat_base(failures: Array[String]) -> void:
 				"Center/Panel/Margin/SceneTestingPage/Expedition99Button"
 			) == null:
 				failures.append("scene testing page has no expedition 99 entry")
+			if base_pause.expedition_00_button == null or base_pause.expedition_03_button == null:
+				failures.append("scene testing page has no expedition 00 or 03 entry")
 	for facility in get_tree().get_nodes_in_group("base_facility"):
 		if not base.is_ancestor_of(facility):
 			continue

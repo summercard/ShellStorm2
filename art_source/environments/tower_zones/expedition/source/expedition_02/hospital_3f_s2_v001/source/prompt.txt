@@ -1,0 +1,51 @@
+Create exactly one square 2048x2048 albedo texture source sheet for a derelict abandoned hospital (horror game, stylized realistic PBR base color). A perfectly aligned 6 by 6 grid of THIRTY-SIX equal square swatches, no margins, no gutter, no grid lines. Each square is one complete flat surface design filling its square edge to edge. Hand-painted premium stylized game material art, crisp, readable motifs, mostly muted sickly colors. Orthographic direct top-down scan, BASE COLOR ONLY: no 3D view, no perspective, no cast shadows, no ambient occlusion, no directional highlights or gradients, no objects standing up, no text, no letters, no numbers, no labels, no watermarks. Strictly 6 columns, 6 rows, exactly 36 equal squares flush touching.
+
+Row 1 left to right:
+(1) seamless 5m square floor: dirty pale gray-green ceramic hospital floor tiles, cracked grout, faint stains, grime in joints, tileable from all four edges.
+(2) upper wall plaster: pale sickly gray-green peeling plaster, flakes revealing darker concrete, water streaks.
+(3) middle wall band: faded teal-green painted band with mold blotches and scuffs.
+(4) lower wall: dirty white ceramic tiles 30cm square with yellowed grout and rust drip stains.
+(5) wall trim / skirting: brushed gray painted metal strip with rivets and chipped edge.
+(6) old hospital door face: pale mint-green painted steel door panel, small scratched rectangular vision slot, worn kick plate at bottom, no handle, no signage.
+
+Row 2 left to right:
+(1) amber indicator lamp lens, warm glowing amber-yellow glass with subtle glow.
+(2) brushed galvanized steel, dull silvery gray.
+(3) dark gunmetal steel, near-black blue-gray.
+(4) matte black rubber strip with fine ribs.
+(5) reception counter laminate: dirty pale beige wood-grain laminate with worn edges.
+(6) metal medicine cabinet front: cream painted steel cabinet doors with round vent holes and small handles.
+
+Row 3 left to right:
+(1) faded blue vinyl bench upholstery with tufted seams.
+(2) wall directory sign board: dark teal-gray enamel board with row of blank pale horizontal strips, NO text.
+(3) gurney sheet fabric: pale blue-green wrinkled cotton.
+(4) gray steel storage cabinet front with louvered vents.
+(5) old blue-green ceramic wainscot tile strip with white grout.
+(6) stainless steel brushed, slightly scratchy.
+
+Row 4 left to right:
+(1) brown-red rust and water streak stain decal painted over pale tile background.
+(2) cold frost surface: pale blue-white ice crystals and frost.
+(3) dirty old glass: translucent-looking gray-green smudged pane surface.
+(4) stained old hospital mattress fabric: pale gray-white woven ticking with yellow stains.
+(5) polished thin chrome metal for IV stands.
+(6) gray locker front with vents and worn paint.
+
+Row 5 left to right:
+(1) locker side panel: plain gray painted metal.
+(2) speckled pale gray countertop laminate.
+(3) old CRT-ish monitor screen: dark glassy panel with faint blue-gray scanlines, blank, no text.
+(4) painted pale green medical cart metal.
+(5) small medicine boxes and pill bottles pattern: scattered tiny white and blue boxes on a shelf background, no readable text.
+(6) faded green hospital privacy curtain fabric with vertical folds painted flat, slight stripes.
+
+Row 6 left to right:
+(1) wet dark concrete floor: gray concrete with dark damp patches and hairline cracks.
+(2) dirty wall stripe: off-white wall with grime band at bottom.
+(3) suspended ceiling tile: white acoustic tile grid, stained corners, 60cm squares.
+(4) rusty pipe metal: orange-brown rusted iron.
+(5) warm white lamp diffuser panel: soft warm-white frosted panel.
+(6) red emergency panel: dark red painted metal with worn spots.
+
+Exactly 6 columns, 6 rows, 36 equal squares, flush, no extra stripes, no labels, no numbers. The whole image is the texture itself.

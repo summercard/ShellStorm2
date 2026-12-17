@@ -32,8 +32,9 @@ func _verify_config_and_navigation() -> void:
 	_expect(ids == ["expedition_01", "expedition_03", "expedition_02", "expedition_04", "expedition_00", "99"], "配置导航排位错误")
 	var menu := MENU_SCRIPT.new() as RogueMapSelectMenu
 	menu._refresh_level_ids()
-	_expect(menu.LEVEL_IDS == ["expedition_01", "expedition_03", "expedition_02", "expedition_04"], "情报室只应列出原四个正式入口，不含00/99")
+	_expect(menu.LEVEL_IDS == ["expedition_01", "expedition_02", "expedition_04"], "情报室只应列出正式入口，不含03/00/99")
 	_expect(GameDesignConfig.expedition_level("99").get("nav_visibility", "") == "hidden", "99未标记hidden")
+	_expect(GameDesignConfig.expedition_level("expedition_03").get("nav_visibility", "") == "hidden", "03未标记hidden")
 	_expect(GameDesignConfig.expedition_level("expedition_01").get("nav_visibility", "") == "always", "01可见性错误")
 	_expect(GameDesignConfig.expedition_level("expedition_03").get("run_id", "") == "expedition_03", "公馆run_id被修改")
 	_expect(GameDesignConfig.expedition_level("expedition_03").get("scene_3d", "") == "res://scenes/ExpeditionLevel03_3D.tscn", "公馆场景路径被修改")
@@ -45,7 +46,8 @@ func _verify_post_victory_permissions_and_locks() -> void:
 	var menu := MENU_SCRIPT.new() as RogueMapSelectMenu
 	menu._refresh_level_ids()
 	_expect(menu.entry_state("expedition_01") == menu.ENTRY_OPEN, "首胜后01未开放")
-	_expect(menu.entry_state("expedition_03") == menu.ENTRY_LOCKED, "未安装钥匙时公馆未锁定")
+	_expect(not menu.LEVEL_IDS.has("expedition_03"), "公馆仍占情报室正式入口")
+	_expect(menu.entry_state("expedition_03") == menu.ENTRY_LOCKED, "未安装钥匙时公馆正式权限未锁定")
 	_expect(menu.entry_state("expedition_02") == menu.ENTRY_LOCKED, "未安装钥匙时旅馆未锁定")
 	_expect(menu.entry_state("expedition_04") == menu.ENTRY_LOCKED, "未安装钥匙时未知区域未先显示锁定")
 	menu._state = "active"
@@ -66,8 +68,10 @@ func _verify_deposited_key_unlocks() -> void:
 		}
 	}
 	var menu := MENU_SCRIPT.new() as RogueMapSelectMenu
-	_expect(menu.entry_state("expedition_03") == menu.ENTRY_OPEN, "稀土钥匙deposit后公馆未开放")
-	_expect(menu.entry_state("expedition_02") == menu.ENTRY_OPEN, "公馆钥匙deposit后旅馆未开放")
+	menu._refresh_level_ids()
+	_expect(not menu.LEVEL_IDS.has("expedition_03"), "稀土钥匙deposit后公馆仍出现在情报室")
+	_expect(menu.entry_state("expedition_03") == menu.ENTRY_OPEN, "稀土钥匙deposit后公馆正式权限未保留")
+	_expect(menu.entry_state("expedition_02") == menu.ENTRY_COMING_SOON, "破旧医院旧场景已清理、新场景未建时应为 coming_soon")
 	_expect(menu.entry_state("expedition_04") == menu.ENTRY_LOCKED, "未知区域缺旅馆钥匙时未锁定")
 	_expect(menu._main_story_deposited_count() == 2, "中心塔安装计数未来自deposited")
 	menu.free()
@@ -88,18 +92,18 @@ func _verify_lock_visual_contract() -> void:
 	var city := CITY_SCRIPT.new()
 	_expect(city.has_method("get_entry_visual_snapshot"), "城市缺少锁头快照接口")
 	_expect(city.has_method("refresh_entry_states"), "城市缺少状态刷新接口")
-	city.level_ids = ["expedition_01", "expedition_03", "expedition_02", "expedition_04"]
+	city.level_ids = ["expedition_01", "expedition_02", "expedition_04"]
 	add_child(city)
 	await get_tree().process_frame
-	_expect(city.lock_nodes.size() == 4, "四正式入口未生成四个几何锁头")
-	_expect(city.get_entry_visual_snapshot().get("lock_geometry", 0) == 4, "锁头快照未暴露几何数量")
+	_expect(city.lock_nodes.size() == 3, "三个正式入口未生成三个几何锁头")
+	_expect(city.get_entry_visual_snapshot().get("lock_geometry", 0) == 3, "锁头快照未暴露几何数量")
 	for lock: Node3D in city.lock_nodes:
 		_expect(lock.position.is_equal_approx(Vector3(0, 0, 0.25)), "锁头未居中到关卡牌面")
 		_expect(lock.scale.is_equal_approx(Vector3.ONE * 1.30), "锁头未按1.30倍放大")
 	for id in ["expedition_02", "expedition_04"]:
 		var scale_value := float(city.SITE_ANCHORS[id]["marker_scale"])
 		_expect(is_equal_approx(scale_value, 0.95), "后排图标未由0.78增至0.95")
-		_expect(scale_value <= float(city.SITE_ANCHORS["expedition_01"]["marker_scale"]) and scale_value <= float(city.SITE_ANCHORS["expedition_03"]["marker_scale"]), "后排图标比前排更大")
+		_expect(scale_value <= float(city.SITE_ANCHORS["expedition_01"]["marker_scale"]), "后排图标比前排更大")
 	var mode := {"locked": true}
 	city.entry_state_provider = func(_id: String) -> String: return "locked" if bool(mode.locked) else "open"
 	city.refresh_entry_states()
@@ -174,7 +178,7 @@ func _capture_visual_states() -> void:
 			var width := left.distance_to(right)
 			var body_left := camera.unproject_position(lock.to_global(Vector3(-0.62, -0.23, 0)))
 			var body_right := camera.unproject_position(lock.to_global(Vector3(0.62, -0.23, 0)))
-			if id in ["expedition_01", "expedition_03"]:
+			if id == "expedition_01":
 				front_width = minf(front_width, width)
 			else:
 				rear_width = maxf(rear_width, width)
@@ -184,8 +188,8 @@ func _capture_visual_states() -> void:
 			geometry.append({"id": id, "width_px": width, "body_width_px": body_left.distance_to(body_right), "marker_center": str(center), "lock_center": str(lock_center), "lock_visible": lock.is_visible_in_tree(), "name_position": str(menu._city.labels[i].position)})
 		_expect(rear_width <= front_width, "透视后后排牌面大于前排")
 		var snapshot: Dictionary = menu._city.get_entry_visual_snapshot()
-		_expect((snapshot.locked_ids as Array).size() == 3 - installed, "安装前后锁头数量错误")
-		_expect(menu.entry_state("expedition_03") == (menu.ENTRY_OPEN if installed == 1 else menu.ENTRY_LOCKED), "公馆安装前后权限改变错误")
+		_expect((snapshot.locked_ids as Array).size() == 2, "情报室正式入口锁头数量错误")
+		_expect(not menu.LEVEL_IDS.has("expedition_03"), "公馆仍出现在情报室")
 		captures.append({"installed": installed, "image": path, "geometry": geometry, "snapshot": snapshot})
 	var file := FileAccess.open(output.path_join("visual_report.json"), FileAccess.WRITE)
 	file.store_string(JSON.stringify({"captures": captures, "failures": failures, "display_server": DisplayServer.get_name(), "renderer": RenderingServer.get_current_rendering_method(), "user_data_dir": OS.get_user_data_dir(), "fixture": true, "scope": "真实设施与正式菜单，不是完整基地层贯通"}, "  "))

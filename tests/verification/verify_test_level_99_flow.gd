@@ -198,9 +198,9 @@ func _verify_menu_entry(failures: Array[String]) -> void:
 	var fixture: Dictionary = preload("res://tests/verification/helpers/hologram_city_fixture.gd").create(self)
 	var menu: RogueMapSelectMenu = fixture.menu
 	await get_tree().process_frame
-	var expected := ["expedition_01", "expedition_03", "expedition_02", "expedition_04"]
+	var expected := ["expedition_01", "expedition_02", "expedition_04"]
 	if menu.LEVEL_IDS != expected or menu._city == null or menu._city.labels.size() != expected.size():
-		failures.append("情报室必须只显示四个正式目标，不显示99")
+		failures.append("情报室必须只显示其余正式目标，不显示03/00/99")
 	if menu.entry_state("expedition_01") != menu.ENTRY_OPEN:
 		failures.append("情报室远征01不可出发")
 	menu._on_alternate_level_pressed(LEVEL_ID)
@@ -1243,7 +1243,7 @@ func _report(failures: Array[String]) -> void:
 			+ "standalone single-layer scene on Dungeon3D base with Blocks/Expedition only, "
 			+ "content bounds shrunk to the 4-room footprint with real raycast floor/walls, "
 			+ "free entry gate, STANDARD extraction beacon in the extraction room, "
-			+ "99F mission-operations lists four official targets and blocks the old test entry, "
+			+ "99F mission-operations lists remaining official targets and blocks 03/00/99 old test entries, "
 			+ "room_01 stays on the global formula while the boss room is authored "
 			+ "boss_content_id=boss_monitor002, "
 			+ "boss rooms excluded from spawn-plan authoring at both validator and runtime, "
