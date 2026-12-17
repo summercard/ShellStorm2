@@ -1197,6 +1197,10 @@ func _queue_runtime_autosave(reason: String) -> void:
 		BaseManager.queue_runtime_checkpoint(reason)
 
 
+func ai_current_room_id() -> String:
+	return _current_room_id
+
+
 # 运行时存档归属的独立地图 ID。默认空字符串即“旧塔楼/兼容”地图；
 # 独立副本（如 RogueMap01）覆盖为自身 ID，实现存档隔离与旧档兼容。
 func get_runtime_map_id() -> String:
@@ -4241,6 +4245,7 @@ func _warm_static_layout_pair(first: int) -> void:
 				paths.append(candidate)
 	if not paths.is_empty():
 		await LOADING_RESOURCE_WARMUP.warm_scenes(paths, get_tree(), _loading_scene_resources)
+		RuntimePerformanceManager.keep_layouts(paths)
 
 
 func _generate_layout_for_loading() -> void:
@@ -4310,14 +4315,24 @@ func _box_enemy_resource_plan(rooms: Array[DungeonRoom3D], include_common := fal
 				var box := SpawnBoxCatalog.resolve_placement_box(placements[index])
 				for spawn: Dictionary in box.get("spawns", []):
 					# 仅估算下限，不掷骰、不调用注入器、不产生预约或占位。
+					var count := maxi(0, int(spawn.get("count_min", 0))) * maxi(1, int(placements[index].get("box_count_multiplier", 1)))
 					if plan_actors:
-						actor_count += maxi(0, int(spawn.get("count_min", 0))) * maxi(1, int(placements[index].get("box_count_multiplier", 1)))
+						actor_count += count
 					var pool: Array = spawn.get("type_pool", [])
 					var candidates: Array = pool if not pool.is_empty() else [spawn.get("type", "")]
 					for kind: String in candidates:
 						if not MonsterInjector.is_authorable_enemy_type(kind):
 							continue
 						_add_enemy_and_recruits_resource_routes(paths, common, kind)
+						if index_preplaced and room.room_type == "COMBAT" and candidates.size() == 1:
+							var id := room.get_instance_id()
+							var jobs: Array = _nearby_presentation_jobs.get(id, [])
+							var route := "crt:" + kind if CRT_RULES.WAKE_VISUALS.has(kind) else EnemyAvatar3D.formal_normal_scene_path_for(kind)
+							if not route.is_empty():
+								for _n in mini(count, PREPLACED_RESERVE_LIMIT - jobs.size()):
+									jobs.append(route)
+								if not jobs.is_empty():
+									_nearby_presentation_jobs[id] = jobs
 		if actor_count >= PREPLACED_BUDGET_MIN_ACTORS:
 			_preplaced_nearby_targets[room.get_instance_id()] = mini(PREPLACED_RESERVE_LIMIT, actor_count)
 	return paths
@@ -4364,6 +4379,18 @@ func _warm_scene_group(paths: Dictionary, required: bool) -> Dictionary:
 
 
 ## 只持有 PackedScene 和依赖，不实例化。失败留给正式首用的现有装配路径处理。
+var _loading_enemy_report := {}
+var _reading_enemy_resources := false
+
+
+func begin_loading_enemy_resources() -> void:
+	if _reading_enemy_resources or not _loading_enemy_report.is_empty():
+		return
+	_reading_enemy_resources = true
+	_loading_enemy_report = await _warm_box_enemy_resources(get_room_warmup_targets())
+	_reading_enemy_resources = false
+
+
 func _warm_box_enemy_resources(rooms: Array[DungeonRoom3D]) -> Dictionary:
 	var started := Time.get_ticks_msec()
 	var paths := _box_enemy_resource_plan(rooms)
@@ -4400,8 +4427,15 @@ func _index_nearby_room_presentation(rooms: Array[DungeonRoom3D]) -> void:
 				if path == EnemyAvatar3D.formal_normal_scene_path_for(kind) and not CRT_RULES.PROFILES.has(kind):
 					normal_paths.append(path)
 					break
-		if not normal_paths.is_empty():
-			_nearby_presentation_jobs[room.get_instance_id()] = normal_paths + normal_paths
+		var id := room.get_instance_id()
+		var jobs: Array = _nearby_presentation_jobs.get(id, [])
+		for path in normal_paths:
+			if not jobs.has(path) and jobs.size() < PREPLACED_RESERVE_LIMIT:
+				jobs.append(path)
+				if jobs.size() < PREPLACED_RESERVE_LIMIT:
+					jobs.append(path)
+		if not jobs.is_empty():
+			_nearby_presentation_jobs[id] = jobs
 
 
 func _next_nearby_room_to_prepare(current: DungeonRoom3D, position: Vector3) -> DungeonRoom3D:
@@ -4441,7 +4475,10 @@ func _prepare_neighbor_presentation_step(current: DungeonRoom3D, position: Vecto
 	var path := str(jobs.pop_front())
 	if jobs.is_empty():
 		_nearby_presentation_jobs.erase(id)
-	return get_node(PRESENTATION_QUEUE.NODE_NAME).prepare_normal_model(path)
+	var queue := get_node(PRESENTATION_QUEUE.NODE_NAME)
+	if path.begins_with("crt:"):
+		return queue.prepare_crt(path.trim_prefix("crt:"))
+	return queue.prepare_normal_model(path, PREPLACED_RESERVE_LIMIT)
 
 
 func _prepare_preplaced_reserve(target: int) -> bool:
@@ -4473,6 +4510,35 @@ func _tick_nearby_room_preparation(delta: float) -> void:
 	_prepare_neighbor_presentation_step(current, player.global_position)
 
 
+func _draw_enemy_group(group: String, parent: Node, view_size: Vector2i, plan: Dictionary) -> Dictionary:
+	var crt := group == "crt"
+	var routes := EnemyWarmup.crt_first_draw_plan(plan) if crt else plan
+	var paths: Array = routes.loaded.keys() if crt else routes.keys()
+	var scenes: Array[Resource] = []
+	var cacheable := not paths.is_empty() and not ("--no-" + group + "-first-draw") in OS.get_cmdline_user_args()
+	for path: String in paths:
+		var scene := ResourceLoader.get_cached_ref(path)
+		if scene == null or (crt and not routes.loaded[path]):
+			cacheable = false
+			break
+		scenes.append(scene)
+	var signature := RuntimePerformanceManager.draw_signature(routes, view_size)
+	signature.append(scenes)
+	if cacheable:
+		var cached := RuntimePerformanceManager.reuse_draw(group, signature, _loading_scene_resources)
+		if not cached.is_empty():
+			return cached
+	var first := _loading_scene_resources.size()
+	var report: Dictionary
+	if crt:
+		report = await EnemyWarmup.warm_crt_first_draw(parent, view_size, plan, _loading_scene_resources)
+	else:
+		report = await EnemyWarmup.warm_normal_first_draw(parent, view_size, plan, _loading_scene_resources)
+	if cacheable:
+		RuntimePerformanceManager.retain_draw(group, signature, report, _loading_scene_resources.slice(first))
+	return report
+
+
 func warm_room_materials(parent: Node, view_size: Vector2i, frames_per_room: int, budget_ms: int) -> Dictionary:
 	var report := {"skipped": false, "rooms": 0, "total": 0, "elapsed_ms": 0, "truncated": "",
 		"roar_icon": {"completed": false, "reason": "not_started", "rendered_frames": 0, "alpha_states": [], "retained": false},
@@ -4498,8 +4564,11 @@ func warm_room_materials(parent: Node, view_size: Vector2i, frames_per_room: int
 				service_paths[path] = true
 		for path in room.get_clutter_warmup_paths():
 			clutter_paths[path] = true
+		if prepare_neighbors and room.room_type == "COMBAT":
+			room.prepare_streamed_navigation(room.room_id in _room_neighbors.get(_current_room_id, []))
 		if room.prepare_authored_navigation_mesh() != null:
 			navigation_meshes += 1
+			_fate_ui_resources.tick(false)
 			await get_tree().process_frame
 		if room.encounter.get("spawn_mode", "") != "preplaced":
 			continue
@@ -4529,24 +4598,35 @@ func warm_room_materials(parent: Node, view_size: Vector2i, frames_per_room: int
 	report["scene_prepare_ms"] = Time.get_ticks_msec() - scene_started
 	report["scenes_reused"] = clutter.values().count("reused") + services.values().count("reused")
 	report["scenes_missing"] = clutter_paths.size() + service_paths.size() - clutter.size() - services.size()
-	var box_resources := await _warm_box_enemy_resources(targets)
+	while _reading_enemy_resources:
+		await get_tree().process_frame
+	var box_resources := _loading_enemy_report
+	_loading_enemy_report = {}
+	if box_resources.is_empty() or not box_resources.get("completed", false):
+		box_resources = await _warm_box_enemy_resources(targets)
 	report["box_enemy_resources"] = box_resources
 	if prepare_neighbors:
 		_index_nearby_room_presentation(targets)
 		var current := _room_by_id.get(_current_room_id) as DungeonRoom3D
 		if current != null and player != null:
-			for _sample in range(2):
+			var deadline := Time.get_ticks_usec() + 2400
+			for _sample in PREPLACED_RESERVE_LIMIT * 2:
+				if _next_nearby_room_to_prepare(current, player.global_position) == null:
+					break
 				_prepare_neighbor_presentation_step(current, player.global_position)
-				await get_tree().process_frame
+				if Time.get_ticks_usec() >= deadline:
+					await get_tree().process_frame
+					deadline = Time.get_ticks_usec() + 2400
+			report["reserve"] = queue.get_snapshot()
 	if not is_instance_valid(parent) or not parent.is_inside_tree():
 		report["truncated"] = "interrupted"
 		return report
-	report["crt_first_draw"] = await EnemyWarmup.warm_crt_first_draw(parent, view_size, box_resources, _loading_scene_resources)
+	report["crt_first_draw"] = await _draw_enemy_group("crt", parent, view_size, box_resources)
 	if not is_instance_valid(parent) or not parent.is_inside_tree():
 		report["truncated"] = "interrupted"
 		return report
 	var normal_plan := EnemyWarmup.normal_first_draw_plan(_box_enemy_resource_plan(targets, true))
-	var normal_draw := await EnemyWarmup.warm_normal_first_draw(parent, view_size, normal_plan, _loading_scene_resources)
+	var normal_draw := await _draw_enemy_group("normal", parent, view_size, normal_plan)
 	report["normal_first_draw"] = normal_draw
 	if not is_instance_valid(parent) or not parent.is_inside_tree():
 		report["truncated"] = "interrupted"
@@ -4591,6 +4671,9 @@ func warm_room_materials(parent: Node, view_size: Vector2i, frames_per_room: int
 		# 快照给出的是装配 ID。只预绘对应外观，不把装配 ID 当成物品 ID 创建临时武器实例。
 		model_samples.push_front({"subtype": "gun_body", "assembly_id": gun_id, "id": gun_id})
 	var drawn_models: Array[String] = []
+	var variants := Projectile3D.BULLET_VISUAL_REGISTRY.keys()
+	variants.erase(visual_id)
+	report["extra_projectiles"] = []
 	var reward_visuals := TreasureChest3D.make_render_warmup_sample()
 	reward_visuals.position = Vector3(0.0, -1.0, -5.0)
 	camera.add_child(reward_visuals)
@@ -4600,9 +4683,15 @@ func warm_room_materials(parent: Node, view_size: Vector2i, frames_per_room: int
 		if budget_ms > 0 and Time.get_ticks_msec() - started > budget_ms:
 			report["truncated"] = "budget"
 			break
+		_fate_ui_resources.tick(false)
 		camera.global_position = room.global_position + Vector3(0, 2.6, 0)
 		var pool := get_node_or_null("ProjectilePool3D") as ProjectilePool3D
 		var round_sample: Projectile3D
+		if done > 0 and pool != null and not variants.is_empty():
+			var variant_id := str(variants.pop_front())
+			round_sample = pool.begin_render_warmup(camera.to_global(Vector3(0, 0, -4)), variant_id)
+			if round_sample != null:
+				report["extra_projectiles"].append(variant_id)
 		var display_sample: Node3D
 		# 首房已有宝箱、怪和弹体。后续每次仅提交一个显示模型，无拾取体、伤害或计时。
 		if done > 0 and done <= model_samples.size():
@@ -4648,9 +4737,9 @@ func warm_room_materials(parent: Node, view_size: Vector2i, frames_per_room: int
 			drawn_models.append(str(model_samples[done - 1]["id"]))
 			display_sample.free()
 		done += 1
+		if is_instance_valid(round_sample):
+			pool.finish_render_warmup(round_sample)
 		if done == 1:
-			if is_instance_valid(round_sample):
-				pool.finish_render_warmup(round_sample)
 			if is_instance_valid(avatar):
 				avatar.free()
 			for effect in effects:
@@ -8909,6 +8998,7 @@ func _reserve_preplaced_wave(room: DungeonRoom3D, configs: Array[Dictionary], ge
 	elif room.has_spawn_entry():
 		request["entry_local"] = room._spawn_entry_local
 		request["entry_port"] = room._spawn_entry_port.duplicate(true)
+	_nearby_presentation_jobs.erase(room.get_instance_id())
 	_preplaced_nearby_targets.erase(room.get_instance_id())
 	_preplaced_staged_actors[room.room_id] = actors
 	_reserved_room_spawns[room.room_id] = [request]

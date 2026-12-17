@@ -390,3 +390,8 @@ func get_debug_info() -> Dictionary:
 
 func _to_string() -> String:
 	return "[FateCard:%s %s(%s)]" % [card_id, card_name, rarity_name(card_rarity)]
+
+
+## 纯数值校验不依赖玩家场景，启动单例和存档读取共用。
+static func is_fate_snapshot_number(value: Variant, minimum: float, maximum: float, integer := false) -> bool:
+	return (value is int or value is float) and is_finite(float(value)) and float(value) >= minimum and float(value) <= maximum and (not integer or float(value) == floor(float(value)))

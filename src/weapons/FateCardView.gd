@@ -46,6 +46,7 @@ void fragment() {
 """
 
 ## 贴图缓存：stable_card_id -> Texture2D（null 表示确认无图，避免反复探测磁盘）
+const FACE_CACHE_LIMIT := 24
 static var _art_cache: Dictionary = {}
 static var _back_texture: Texture2D = null
 static var _back_probed := false
@@ -157,11 +158,16 @@ static func art_for(card: FateCard) -> Texture2D:
 		return null
 	var key := card.get_stable_card_id()
 	if _art_cache.has(key):
-		return _art_cache[key]
+		var hit := _art_cache[key] as Texture2D
+		_art_cache.erase(key)
+		_art_cache[key] = hit
+		return hit
 	var tex: Texture2D = null
 	if not key.is_empty():
 		var path := ART_FMT % key.trim_prefix("fate_")
 		tex = _ready_or_load_texture(path)
+	if _art_cache.size() >= FACE_CACHE_LIMIT:
+		_art_cache.erase(_art_cache.keys()[0])
 	_art_cache[key] = tex
 	return tex
 

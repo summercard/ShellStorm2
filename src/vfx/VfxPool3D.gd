@@ -77,50 +77,65 @@ const FX01_SPECIAL_OIL := &"VFX-SPECIAL-OIL-3D"
 const FX01_SPECIAL_BLAST := &"VFX-SPECIAL-BLAST-3D"
 
 const _REGISTRY := {
-	FX01_FAT_ENTRY_BREACH: preload("res://assets/art/vfx/combat_3d/vfx_fat_entry_breach_root_top3d.tscn"),
-	FX01_FAT_ZOMBIE_SLAM: preload("res://assets/art/vfx/combat_3d/vfx_fat_zombie_slam_root_top3d.tscn"),
-	FX01_SPECIAL_FIRE: preload("res://assets/art/vfx/combat_3d/vfx_special_fire_root_top3d.tscn"),
-	FX01_SPECIAL_OIL: preload("res://assets/art/vfx/combat_3d/vfx_special_oil_root_top3d.tscn"),
-	FX01_SPECIAL_BLAST: preload("res://assets/art/vfx/combat_3d/vfx_special_blast_root_top3d.tscn"),
-	FX01_BOOKCASE_LANDING_DUST: preload("res://assets/art/vfx/combat_3d/vfx_bookcase_landing_dust_root_top3d.tscn"),
-	FX01_AXE_CHARGE: preload("res://assets/art/vfx/combat_3d/vfx_axe_charge_root_top3d.tscn"),
-	FX01_AXE_CLEAVE: preload("res://assets/art/vfx/combat_3d/vfx_axe_cleave_root_top3d.tscn"),
-	FX01_AXE_IMPACT: preload("res://assets/art/vfx/combat_3d/vfx_axe_impact_root_top3d.tscn"),
-	FX01_BLADE_SWEEP: preload("res://assets/art/vfx/combat_3d/vfx_blade_sweep_root_top3d.tscn"),
-	FX01_BLADE_WHIRLWIND: preload("res://assets/art/vfx/combat_3d/vfx_blade_whirlwind_root_top3d.tscn"),
+	FX01_FAT_ENTRY_BREACH: "res://assets/art/vfx/combat_3d/vfx_fat_entry_breach_root_top3d.tscn",
+	FX01_FAT_ZOMBIE_SLAM: "res://assets/art/vfx/combat_3d/vfx_fat_zombie_slam_root_top3d.tscn",
+	FX01_SPECIAL_FIRE: "res://assets/art/vfx/combat_3d/vfx_special_fire_root_top3d.tscn",
+	FX01_SPECIAL_OIL: "res://assets/art/vfx/combat_3d/vfx_special_oil_root_top3d.tscn",
+	FX01_SPECIAL_BLAST: "res://assets/art/vfx/combat_3d/vfx_special_blast_root_top3d.tscn",
+	FX01_BOOKCASE_LANDING_DUST: "res://assets/art/vfx/combat_3d/vfx_bookcase_landing_dust_root_top3d.tscn",
+	FX01_AXE_CHARGE: "res://assets/art/vfx/combat_3d/vfx_axe_charge_root_top3d.tscn",
+	FX01_AXE_CLEAVE: "res://assets/art/vfx/combat_3d/vfx_axe_cleave_root_top3d.tscn",
+	FX01_AXE_IMPACT: "res://assets/art/vfx/combat_3d/vfx_axe_impact_root_top3d.tscn",
+	FX01_BLADE_SWEEP: "res://assets/art/vfx/combat_3d/vfx_blade_sweep_root_top3d.tscn",
+	FX01_BLADE_WHIRLWIND: "res://assets/art/vfx/combat_3d/vfx_blade_whirlwind_root_top3d.tscn",
 
-	FX01_FATE_FIRE: preload("res://assets/art/vfx/combat_3d/vfx_fate_fire_root_top3d.tscn"),
-	FX01_FATE_FROST: preload("res://assets/art/vfx/combat_3d/vfx_fate_frost_root_top3d.tscn"),
-	FX01_FATE_POISON: preload("res://assets/art/vfx/combat_3d/vfx_fate_poison_root_top3d.tscn"),
-	FX01_FATE_LIGHTNING: preload("res://assets/art/vfx/combat_3d/vfx_fate_lightning_root_top3d.tscn"),
-	FX01_FATE_ROCK_SHATTER: preload("res://assets/art/vfx/combat_3d/vfx_fate_rock_shatter_root_top3d.tscn"),
-	FX01_BOARD_DEBRIS: preload("res://assets/art/vfx/combat_3d/vfx_board_debris_root_top3d.tscn"),
-	FX01_TELEPORT_OUT: preload("res://assets/art/vfx/combat_3d/vfx_teleport_out_root_top3d.tscn"),
-	FX01_TELEPORT_IN: preload("res://assets/art/vfx/combat_3d/vfx_teleport_in_root_top3d.tscn"),
-	FX01_HOLOGRAM_ENTRY_SCAN: preload("res://assets/art/vfx/combat_3d/vfx_hologram_entry_scan_root_top3d.tscn"),
-	FX01_HOLOGRAM_ENTRY_MATERIALIZE: preload("res://assets/art/vfx/combat_3d/vfx_hologram_entry_materialize_root_top3d.tscn"),
-	FX01_BULLET_ELECTRIC: preload("res://assets/art/vfx/combat_3d/vfx_bullet_electric_root_top3d.tscn"),
-	FX01_ARMS_TAKER_FLOOR_CAST: preload("res://assets/art/vfx/combat_3d/vfx_arms_taker_floor_cast_root_top3d.tscn"),
-	FX01_MUZZLE_FLASH: preload("res://assets/art/vfx/combat_3d/vfx_library_muzzle_fire_root_top3d.tscn"),
-	FX01_IMPACT: preload("res://assets/art/vfx/combat_3d/vfx_impact_root_top3d.tscn"),
-	FX01_EXPLOSION: preload("res://assets/art/vfx/combat_3d/vfx_library_bullet_explosion_fire_root_top3d.tscn"),
-	FX01_FLASH_EXPLOSION_YELLOW: preload("res://assets/art/vfx/combat_3d/vfx_library_flash_explosion_yellow_root_top3d.tscn"),
-	FX01_MELEE_SLASH: preload("res://assets/art/vfx/combat_3d/vfx_library_sword_slash_thin_root_top3d.tscn"),
-	FX01_MELEE_IMPACT: preload("res://assets/art/vfx/combat_3d/vfx_library_sword_hit_root_top3d.tscn"),
-	FX01_SHELL_CASING: preload("res://assets/art/vfx/combat_3d/vfx_shell_casing_root_top3d.tscn"),
-	FX01_DEATH_BLAST: preload("res://assets/art/vfx/combat_3d/vfx_death_blast_root_top3d.tscn"),
-	FX01_ZOMBIE_GOO_DEATH: preload("res://assets/art/vfx/combat_3d/vfx_zombie_goo_death_root_top3d.tscn"),
-	FX01_METAL_SPARK_HIT: preload("res://assets/art/vfx/combat_3d/vfx_metal_spark_hit_root_top3d.tscn"),
-	FX02_DAMAGE_NUMBER: preload("res://assets/art/vfx/combat_3d/vfx_damage_number_root_top3d.tscn"),
-	FX02_HEAL_NUMBER: preload("res://assets/art/vfx/combat_3d/vfx_heal_number_root_top3d.tscn"),
+	FX01_FATE_FIRE: "res://assets/art/vfx/combat_3d/vfx_fate_fire_root_top3d.tscn",
+	FX01_FATE_FROST: "res://assets/art/vfx/combat_3d/vfx_fate_frost_root_top3d.tscn",
+	FX01_FATE_POISON: "res://assets/art/vfx/combat_3d/vfx_fate_poison_root_top3d.tscn",
+	FX01_FATE_LIGHTNING: "res://assets/art/vfx/combat_3d/vfx_fate_lightning_root_top3d.tscn",
+	FX01_FATE_ROCK_SHATTER: "res://assets/art/vfx/combat_3d/vfx_fate_rock_shatter_root_top3d.tscn",
+	FX01_BOARD_DEBRIS: "res://assets/art/vfx/combat_3d/vfx_board_debris_root_top3d.tscn",
+	FX01_TELEPORT_OUT: "res://assets/art/vfx/combat_3d/vfx_teleport_out_root_top3d.tscn",
+	FX01_TELEPORT_IN: "res://assets/art/vfx/combat_3d/vfx_teleport_in_root_top3d.tscn",
+	FX01_HOLOGRAM_ENTRY_SCAN: "res://assets/art/vfx/combat_3d/vfx_hologram_entry_scan_root_top3d.tscn",
+	FX01_HOLOGRAM_ENTRY_MATERIALIZE: "res://assets/art/vfx/combat_3d/vfx_hologram_entry_materialize_root_top3d.tscn",
+	FX01_BULLET_ELECTRIC: "res://assets/art/vfx/combat_3d/vfx_bullet_electric_root_top3d.tscn",
+	FX01_ARMS_TAKER_FLOOR_CAST: "res://assets/art/vfx/combat_3d/vfx_arms_taker_floor_cast_root_top3d.tscn",
+	FX01_MUZZLE_FLASH: "res://assets/art/vfx/combat_3d/vfx_library_muzzle_fire_root_top3d.tscn",
+	FX01_IMPACT: "res://assets/art/vfx/combat_3d/vfx_impact_root_top3d.tscn",
+	FX01_EXPLOSION: "res://assets/art/vfx/combat_3d/vfx_library_bullet_explosion_fire_root_top3d.tscn",
+	FX01_FLASH_EXPLOSION_YELLOW: "res://assets/art/vfx/combat_3d/vfx_library_flash_explosion_yellow_root_top3d.tscn",
+	FX01_MELEE_SLASH: "res://assets/art/vfx/combat_3d/vfx_library_sword_slash_thin_root_top3d.tscn",
+	FX01_MELEE_IMPACT: "res://assets/art/vfx/combat_3d/vfx_library_sword_hit_root_top3d.tscn",
+	FX01_SHELL_CASING: "res://assets/art/vfx/combat_3d/vfx_shell_casing_root_top3d.tscn",
+	FX01_DEATH_BLAST: "res://assets/art/vfx/combat_3d/vfx_death_blast_root_top3d.tscn",
+	FX01_ZOMBIE_GOO_DEATH: "res://assets/art/vfx/combat_3d/vfx_zombie_goo_death_root_top3d.tscn",
+	FX01_METAL_SPARK_HIT: "res://assets/art/vfx/combat_3d/vfx_metal_spark_hit_root_top3d.tscn",
+	FX02_DAMAGE_NUMBER: "res://assets/art/vfx/combat_3d/vfx_damage_number_root_top3d.tscn",
+	FX02_HEAL_NUMBER: "res://assets/art/vfx/combat_3d/vfx_heal_number_root_top3d.tscn",
 }
 
 
 static func create_unpooled(asset_id: StringName) -> VfxEffectBase3D:
 	if not _REGISTRY.has(asset_id):
 		return null
-	var packed: PackedScene = _REGISTRY[asset_id]
+	var path: String = _REGISTRY[asset_id]
+	var packed := ResourceLoader.get_cached_ref(path) as PackedScene
+	if packed == null:
+		packed = load(path) as PackedScene
+	if packed == null:
+		return null
 	return packed.instantiate() as VfxEffectBase3D
+
+
+static func warmup_paths() -> Array:
+	var paths := []
+	for key in COMBAT_PREWARM:
+		paths.append(_REGISTRY[key])
+	for path in _REGISTRY.values():
+		if not paths.has(path):
+			paths.append(path)
+	return paths
 
 
 static func has_effect(asset_id: StringName) -> bool:

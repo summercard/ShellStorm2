@@ -2185,7 +2185,7 @@ func get_character_fate_snapshot() -> Dictionary:
 
 
 static func is_fate_snapshot_number(value: Variant, minimum: float, maximum: float, integer := false) -> bool:
-	return (value is int or value is float) and is_finite(float(value)) and float(value) >= minimum and float(value) <= maximum and (not integer or float(value) == floor(float(value)))
+	return FateCard.is_fate_snapshot_number(value, minimum, maximum, integer)
 
 
 ## JSON 边界只接受默认模板声明的类型；缺字段兼容，错误类型/负计数拒绝。

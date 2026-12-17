@@ -323,11 +323,14 @@ func _start_resource_request() -> void:
 	if _target_scene.is_empty():
 		_show_failure("resource", "目标场景为空，无法读取")
 		return
+	RuntimePerformanceManager.mark_load("dependencies")
 	_resource_warmup_active = true
+	if _requires_loading_scene_ready_contract:
+		AudioManager.begin_event_audio()
+		RuntimePerformanceManager.plan_shared(self)
 	_set_status("正在读取 %s" % _destination_display_name())
 	var warm_error := await RESOURCE_WARMUP.warm(_target_scene, get_tree(), _warm_resources, _report_resource_warmup, _requires_loading_scene_ready_contract)
-	if warm_error == OK and _requires_loading_scene_ready_contract and DisplayServer.get_name() != "headless":
-		_event_audio_streams_ready = await AudioManager.warm_expedition_event_sounds()
+	RuntimePerformanceManager.mark_load("scene_read")
 	_resource_warmup_active = false
 	if not is_inside_tree() or is_queued_for_deletion():
 		return
@@ -384,6 +387,8 @@ func _accept_target_scene(packed: PackedScene) -> void:
 	if packed == null:
 		_show_failure("resource", "资源读取完成但不是 PackedScene")
 		return
+	if _requires_loading_scene_ready_contract and DisplayServer.get_name() != "headless":
+		RuntimePerformanceManager.retain_destination(packed)
 	_apply_progress(0.70)
 	_report_loading(0.70, "正在启动关卡")
 	_begin_scene_change(packed)
@@ -669,6 +674,11 @@ func _finish_loaded_scene(target: Node) -> void:
 	# 把「进关卡后第一时间要付的冷启动」全部挪到这里编译掉 —— 详见 `_drain_warmup()`。
 	# 🔴 必须 `await`：不 await 的话预热协程会在恢复操作之后继续跑，
 	#    玩家进门那一帧照样撞上没编译完的材质与特效（2026-11-07 实测漏 9 件 VFX）。
+	if _requires_loading_scene_ready_contract and DisplayServer.get_name() != "headless":
+		_event_audio_streams_ready = await AudioManager.warm_expedition_event_sounds()
+	if target.has_method("begin_loading_enemy_resources") and not _should_skip_delay() and not "--no-room-warm" in OS.get_cmdline_user_args():
+		target.call("begin_loading_enemy_resources")
+	RuntimePerformanceManager.mark_load("common_draw")
 	var warmup_report: Dictionary = await _drain_warmup(target)
 	target.set_meta("loading_warmup_report", warmup_report)
 	target.set_meta("loading_warmup_completed", bool(warmup_report.get("completed", true)))
@@ -676,14 +686,18 @@ func _finish_loaded_scene(target: Node) -> void:
 		push_warning("[ExpeditionLoadingScreen] 预热未完成即开圈：%s" % str(warmup_report))
 	# 逐房渲染预热必须排在 VFX/怪物之后：它只负责编译「这一间房自己的」材质管线，
 	# 而 VFX/怪物的材质是另一套，两者互不替代。
+	RuntimePerformanceManager.mark_load("room_draw")
 	var room_report: Dictionary = await _warm_room_materials(target)
 	if tree.current_scene != target or not _target_is_ready(target):
 		_finalizing = false
 		return
+	RuntimePerformanceManager.mark_load("room_ready")
 	target.set_meta("loading_room_warm_report", room_report)
 	var crt: Dictionary = room_report.get("crt_first_draw", {})
 	if crt.get("applicable", false):
-		if crt.get("completed", false):
+		if crt.get("reused", false):
+			print("[ExpeditionLoadingScreen] 复用 CRT 首绘")
+		elif crt.get("completed", false):
 			print("[ExpeditionLoadingScreen] CRT 首绘：%d 个本体、%d 种碎裂外观、%d 帧，%dms" % [
 				crt["bodies"], crt["break_variants"], crt["rendered_frames"], crt["elapsed_ms"]])
 		elif crt.get("reason", "") != "disabled":

@@ -542,6 +542,8 @@ var _furnishing_navigation_refresh_queued := false
 ## RuntimeDetail 每次重建都要重新挂导航 Region，但不应在输入未变化时重复提交导航面。
 ## `_furnishing_navigation_dirty` 由碰撞/细节生命周期变化置位；同输入且 Region 仍在树内时直接复用。
 var _furnishing_navigation_dirty := true
+var _navigation_revision := 0
+var _budget_navigation := false
 # 区块壳体地砖格心（5m 模数格）的半宽与命中容差。非矩形房（L / U / 工字桥）的凹口在
 # 摆位阶段就被 `point_in_polygon` 剔掉了砖，「格心集合」因此就是房内可用点的真源；
 # 触发盒的盒心吸附（`snap_box_center_to_tile`）也依赖这套格心：
@@ -971,6 +973,10 @@ func _room_wall_height_m() -> float:
 		return TOWER_GEOMETRY.FLOOR_HEIGHT_M
 	var declared := float(get_meta("room_wall_height_m", 0.0))
 	return declared if declared > 0.0 else 2.8
+
+
+func spatial_room_id() -> String:
+	return room_id
 
 
 func is_room_light_on() -> bool:
@@ -1478,6 +1484,7 @@ func _restore_treasure_chests() -> void:
 
 
 func _unload_runtime_detail() -> void:
+	_navigation_revision += 1
 	# Moving furnishings must be sampled before their subtree leaves the SceneTree.
 	capture_reactive_prop_states()
 	# 下次 detail 重建时需要把导航 Region 挂回新树；输入快照本身仍可复用。
@@ -7392,7 +7399,43 @@ func _restore_reactive_props() -> void:
 				_request_furnishing_navigation_refresh()
 
 
+static func _join_navigation(worker: Thread) -> void:
+	if worker.is_started():
+		worker.wait_to_finish()
+
+
+static func _navigation_data(dimensions: Vector2, blockers: Array, ports: Array) -> Dictionary:
+	var polygons := preload("res://src/world3d/RoomFurnishingNavigation.gd").rebuild(dimensions, blockers, ports)
+	return {"polygons": polygons, "mesh": _grid_mesh(dimensions, polygons)}
+
+
+func _store_navigation_data(result: Dictionary, dimensions: Vector2, blockers: Array[AABB], ports: Array) -> void:
+	var polygons: Array = result.polygons
+	if not polygons.is_empty():
+		set_meta("furnishing_navigation_polygons", polygons)
+		if result.mesh != null:
+			_prepared_navigation_mesh = result.mesh
+			_prepared_navigation_polygons = polygons
+	_navigation_dimensions = dimensions
+	_navigation_blockers = blockers
+	_navigation_ports = ports
+
+
+func prepare_streamed_navigation(first_neighbor: bool) -> void:
+	_budget_navigation = true
+	if not first_neighbor or _detail_built or _prepared_navigation_mesh != null:
+		return
+	# 只预建静态壳体。开门后仍核对同步完成的真实碰撞、家具和端口。
+	var blockers: Array[AABB] = []
+	var supports: Array[PackedVector3Array] = []
+	_collect_collision_snapshot(blockers, supports, false, 0)
+	var dimensions := get_dimensions()
+	var ports := connection_ports.duplicate(true)
+	_store_navigation_data(_navigation_data(dimensions, blockers, ports), dimensions, blockers, ports)
+
+
 func _request_furnishing_navigation_refresh() -> void:
+	_navigation_revision += 1
 	_furnishing_navigation_dirty = true
 	if _furnishing_navigation_refresh_queued:
 		return
@@ -7426,22 +7469,38 @@ func _refresh_furnishing_navigation() -> void:
 	_furnishing_navigation_refresh_queued = false
 	if not is_inside_tree() or not _detail_built or not _furnishing_navigation_dirty:
 		return
-	var collect_started_usec := Time.get_ticks_usec()
-	_collect_spawn_blockers()
-	var build_started_usec := Time.get_ticks_usec()
-	set_meta("furnishing_navigation_collect_ms", (build_started_usec - collect_started_usec) / 1000.0)
+	var revision := _navigation_revision
 	var dimensions := get_dimensions()
-	var same_inputs := dimensions == _navigation_dimensions and _navigation_blockers == _spawn_blockers and _navigation_ports == connection_ports
+	var ports := connection_ports.duplicate(true)
+	var blockers: Array[AABB] = []
+	var supports: Array[PackedVector3Array] = []
+	var refresh_started := Time.get_ticks_usec()
+	var peak := await _collect_collision_snapshot(blockers, supports, _budget_navigation, revision)
+	if peak < 0 or not is_inside_tree() or not _detail_built or revision != _navigation_revision:
+		return
+	set_meta("furnishing_navigation_collect_peak_ms", peak / 1000.0)
+	set_meta("furnishing_navigation_collect_ms", (Time.get_ticks_usec() - refresh_started) / 1000.0)
+	var build_started_usec := Time.get_ticks_usec()
+	var same_inputs := dimensions == _navigation_dimensions and _navigation_blockers == blockers and _navigation_ports == ports
 	if not same_inputs:
-		var polygons := preload("res://src/world3d/RoomFurnishingNavigation.gd").rebuild(
-			dimensions, _spawn_blockers, connection_ports
-		)
-		if not polygons.is_empty():
-			set_meta("furnishing_navigation_polygons", polygons)
-			_prepare_rebuilt_grid_mesh(dimensions, polygons)
-		_navigation_dimensions = dimensions
-		_navigation_blockers.assign(_spawn_blockers)
-		_navigation_ports = connection_ports.duplicate(true)
+		var result: Dictionary
+		var worker := Thread.new()
+		# 工作线程只处理独立数组和新建网格，主线程检查版本后再挂接。
+		if _budget_navigation and worker.start(_navigation_data.bind(dimensions, blockers, ports)) == OK:
+			var cleanup := _join_navigation.bind(worker)
+			tree_exiting.connect(cleanup, CONNECT_ONE_SHOT)
+			while worker.is_alive():
+				await get_tree().process_frame
+			if not worker.is_started():
+				return
+			tree_exiting.disconnect(cleanup)
+			build_started_usec = Time.get_ticks_usec()
+			result = worker.wait_to_finish()
+			if revision != _navigation_revision or not _detail_built:
+				return
+		else:
+			result = _navigation_data(dimensions, blockers, ports)
+		_store_navigation_data(result, dimensions, blockers, ports)
 		_spawn_reach_evaluated = false
 		_spawn_reach_probe_frame = -1
 	# 输入未变化时仍需为新 RuntimeDetail 挂一次 Region；但同一 detail 的重复请求
@@ -7449,8 +7508,8 @@ func _refresh_furnishing_navigation() -> void:
 	_build_runtime_navigation_surface(dimensions)
 	_furnishing_navigation_dirty = false
 	set_meta("furnishing_navigation_refresh_count", int(get_meta("furnishing_navigation_refresh_count", 0)) + 1)
-	# 单次重建耗时（毫秒）。detail 是流送时逐房重建的，这个数是**进房卡顿**的直接成本，
-	# 留给探针与验收读，避免以后再靠"感觉有点卡"来判断。
+	# 区分主线程提交与异步计算在内的总延迟。
+	set_meta("furnishing_navigation_total_ms", (Time.get_ticks_usec() - refresh_started) / 1000.0)
 	set_meta(
 		"furnishing_navigation_build_ms",
 		float(Time.get_ticks_usec() - build_started_usec) / 1000.0
@@ -7794,19 +7853,26 @@ func _restore_interactive_clutter() -> void:
 # 沿用旧顶点首次出现的顺序。
 # 非规则输入由通用构建路径处理。
 func _prepare_rebuilt_grid_mesh(dimensions: Vector2, polygons: Array) -> void:
-	const STEP := preload("res://src/world3d/RoomFurnishingNavigation.gd").STEP
-	if STEP != 0.5 or dimensions != dimensions.floor() or polygons.is_empty():
-		return
-	if dimensions.x < 2 or dimensions.y < 2 or dimensions.x > 256 or dimensions.y > 256:
-		return
 	if _prepared_navigation_mesh != null and _prepared_navigation_polygons == polygons:
 		_prepared_navigation_polygons = polygons
 		return
+	var mesh := _grid_mesh(dimensions, polygons)
+	if mesh != null:
+		_prepared_navigation_mesh = mesh
+		_prepared_navigation_polygons = polygons
+
+
+static func _grid_mesh(dimensions: Vector2, polygons: Array) -> NavigationMesh:
+	const STEP := preload("res://src/world3d/RoomFurnishingNavigation.gd").STEP
+	if STEP != 0.5 or dimensions != dimensions.floor() or polygons.is_empty():
+		return null
+	if dimensions.x < 2 or dimensions.y < 2 or dimensions.x > 256 or dimensions.y > 256:
+		return null
 	var origin := -dimensions * 0.5 + Vector2.ONE * STEP
 	var stride := int(dimensions.y / STEP) - 1
 	var indices := PackedInt32Array()
 	if indices.resize((int(dimensions.x / STEP) - 1) * stride) != OK:
-		return
+		return null
 	indices.fill(-1)
 	var offsets := PackedInt32Array([0, stride, stride + 1, 1])
 	var mesh := NavigationMesh.new()
@@ -7826,8 +7892,7 @@ func _prepare_rebuilt_grid_mesh(dimensions: Vector2, polygons: Array) -> void:
 			face[corner] = index
 		mesh.add_polygon(face)
 	mesh.vertices = vertices
-	_prepared_navigation_mesh = mesh
-	_prepared_navigation_polygons = polygons
+	return mesh
 
 
 func prepare_authored_navigation_mesh() -> NavigationMesh:
@@ -8810,12 +8875,17 @@ func _tile_footprint_covered(footprint: Rect2) -> bool:
 ## 同帧 ensure_detail_built 后物理空间可能尚未同步，直接读取实体碰撞形状的变换。
 ## 保守 AABB 也支持家具旋转；不把 Area3D 交互盒、camera-only 或地板当作障碍。
 func _collect_spawn_blockers() -> void:
+	_spawn_blockers.clear()
+	_spawn_support_triangles.clear()
+	_collect_collision_snapshot(_spawn_blockers, _spawn_support_triangles, false, 0)
+
+
+# 出生判定仍同步读取。导航独占输出，跨帧收集期间不暴露半份出生数据。
+func _collect_collision_snapshot(blockers: Array[AABB], supports: Array[PackedVector3Array], sliced: bool, revision: int) -> int:
 	# 每次都读取成员、启用状态、层、归属和精确相对变换；仅缓存资源局部数据。
 	for id in _spawn_concave_bounds.keys():
 		if _spawn_concave_bounds[id].resource.get_ref() == null:
 			_spawn_concave_bounds.erase(id)
-	_spawn_blockers.clear()
-	_spawn_support_triangles.clear()
 	# 共墙和 L 角可能由邻房拥有；按空间相交收集，而不是仅查本房子树。
 	var dimensions := get_dimensions()
 	var room_bounds := Rect2(-dimensions * 0.5, dimensions).grow(_spawn_clearance())
@@ -8831,7 +8901,19 @@ func _collect_spawn_blockers() -> void:
 	# 直接使用局部 X/Z 端点，避免临时矩形。
 	var room_min := room_bounds.position
 	var room_max := room_bounds.end
-	for value in preload("res://src/world3d/RuntimeCollisionIndex.gd").get_sources(root):
+	var started := Time.get_ticks_usec()
+	var sources := preload("res://src/world3d/RuntimeCollisionIndex.gd").get_sources(root)
+	var peak := 0
+	var checked := 0
+	for value in sources:
+		if sliced:
+			checked += 1
+			if checked % 64 == 0 and Time.get_ticks_usec() - started >= 1250:
+				peak = maxi(peak, Time.get_ticks_usec() - started)
+				await get_tree().process_frame
+				if not is_inside_tree() or revision != _navigation_revision:
+					return -1
+				started = Time.get_ticks_usec()
 		if not is_instance_valid(value):
 			continue
 		var collision := value as CollisionShape3D
@@ -8870,7 +8952,7 @@ func _collect_spawn_blockers() -> void:
 				var b := relative * faces[index + 1]
 				var c := relative * faces[index + 2]
 				if room_surface and (b - a).cross(c - a).normalized().y >= cos(deg_to_rad(44.0)):
-					_spawn_support_triangles.append(PackedVector3Array([a, b, c]))
+					supports.append(PackedVector3Array([a, b, c]))
 					continue
 				var triangle_bounds := AABB(a, Vector3.ZERO).expand(b).expand(c)
 				# 保留真正竖面/顶盖；每面独立包围，不把平台到高台的空隙填实。
@@ -8879,7 +8961,7 @@ func _collect_spawn_blockers() -> void:
 				if (triangle_end.y > SPAWN_GROUND_TOP_MAX_M and triangle_end.x >= room_min.x
 					and triangle_end.z >= room_min.y and triangle_bounds.position.x <= room_max.x
 					and triangle_bounds.position.z <= room_max.y):
-					_spawn_blockers.append(triangle_bounds)
+					blockers.append(triangle_bounds)
 			continue
 		# BoxShape 的局部包围盒由 size 精确决定，正常游戏无需向渲染器取调试网格。
 		var box := shape as BoxShape3D
@@ -8895,7 +8977,7 @@ func _collect_spawn_blockers() -> void:
 			or bounds_end.z <= room_min.y or bounds.position.x >= room_max.x
 			or bounds.position.z >= room_max.y):
 			continue
-		_spawn_blockers.append(bounds)
+		blockers.append(bounds)
 	if require_entry_reachable_spawn:
 		var art := _authored_static_layout_root()
 		if art != null:
@@ -8907,7 +8989,8 @@ func _collect_spawn_blockers() -> void:
 				if size.y <= SPAWN_GROUND_TOP_MAX_M:
 					continue
 				var local := AABB(Vector3(-size.x * 0.5, 0.0, -size.z * 0.5), size)
-				_spawn_blockers.append((world_to_room * (node as Node3D).global_transform) * local)
+				blockers.append((world_to_room * (node as Node3D).global_transform) * local)
+	return maxi(peak, Time.get_ticks_usec() - started)
 
 
 func _spawn_concave_local_bounds(shape: Shape3D) -> AABB:

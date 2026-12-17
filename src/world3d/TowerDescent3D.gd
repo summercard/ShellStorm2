@@ -8456,6 +8456,7 @@ func _warm_secret_sites_for_loading(floor_index: int) -> void:
 	if not paths.is_empty():
 		# 读不到时沿用原有的位点回退和逐房必需资源检查。
 		await LOADING_RESOURCE_WARMUP.warm_scenes(paths, get_tree(), _loading_scene_resources)
+		RuntimePerformanceManager.keep_layouts(paths)
 
 
 func _prepare_loading_pair(first: int, pair: Dictionary) -> void:
@@ -10585,6 +10586,12 @@ func _refresh_physical_location_authority(force := false) -> void:
 		var display_height := current_room.global_position.y if is_expedition() and current_room != null else -FLOOR_HEIGHT * float(floor_index)
 		minimap.set_current_floor_height(display_height)
 	var floor_changed := floor_index != _authoritative_floor_index
+	if floor_changed and not is_expedition() and not test_mode:
+		if _floor_number_from_index(floor_index) == 99:
+			AudioManager.begin_event_audio()
+			RuntimePerformanceManager.plan_shared(self, true, true)
+		else:
+			RuntimePerformanceManager.stop_idle_plan(self)
 	# 楼层未变化时也必须复核房间归属。角色可能先从100F进入99F基地阁楼：
 	# 此时物理楼层已经是1，但旧房间仍可能是start；若只按楼层变化刷新，
 	# 后续走到99F地面也永远不会把小地图、房间标签和存档房间同步为facility。

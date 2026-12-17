@@ -719,7 +719,7 @@ func import_fate_snapshot(value: Variant) -> bool:
 			if card == null or entry.get("orientation", "") not in ["UPRIGHT", "REVERSED"]:
 				return false
 			var roll: Variant = entry.get("orientation_roll")
-			if not Player3D.is_fate_snapshot_number(roll, 0.0, 1.0):
+			if not FateCard.is_fate_snapshot_number(roll, 0.0, 1.0):
 				return false
 			card.set_orientation(FateCard.Orientation.REVERSED if entry["orientation"] == "REVERSED" else FateCard.Orientation.UPRIGHT, float(roll))
 			# 效果参数只作完整性字段；执行参数永远从稳定ID的正式预设重建，
@@ -733,7 +733,7 @@ func import_fate_snapshot(value: Variant) -> bool:
 					card = WeaponTalentTree.installed_card(entry)
 				restored_cards.append(card)
 			else:
-				if not Player3D.is_fate_snapshot_number(row.get("currency_cost"), 0, 2147483647, true):
+				if not FateCard.is_fate_snapshot_number(row.get("currency_cost"), 0, 2147483647, true):
 					return false
 				restored_pending.append({"card": card, "currency_cost": int(row["currency_cost"])})
 	applied_cards.assign(restored_cards)

@@ -237,7 +237,9 @@ static func _cached_scene(path: String) -> PackedScene:
 	if scene == null:
 		scene = load(path) as PackedScene
 	if scene != null:
-		_scene_cache[path] = scene
+		# 跨关仅常驻普通基类。专属资源由当前关卡预热引用和活实例持有。
+		if path in FORMAL_NORMAL_SCENES.values():
+			_scene_cache[path] = scene
 	return scene
 
 
@@ -1070,19 +1072,18 @@ func prepare_crt_visual(prepared_scene: PackedScene = null) -> bool:
 		scene = _cached_scene(path) if _scene_cache.has(path) or ResourceLoader.has_cached(path) or ResourceLoader.exists(path) else null
 	if scene == null or scene.resource_path != path:
 		return false
-	var visual := scene.instantiate() as Node3D
-	if visual == null:
+	var prepared := {}
+	if use_world_model_reserve and prepared_scene == null:
+		var queue := preload("res://src/world3d/WorldPresentationQueue3D.gd").find_for(self)
+		if queue != null:
+			prepared = queue.take_crt(enemy_kind)
+	if prepared.is_empty():
+		prepared = build_crt_body(enemy_kind, scene)
+	if prepared.is_empty():
 		return false
-	var player := visual.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	if player == null or not player.has_animation(&"crt_off") or not player.has_animation(&"crt_boot") or absf(player.get_animation(&"crt_boot").length - CrtRules.BOOT_SECONDS) > 0.045:
-		visual.free()
-		push_warning("Invalid CRT wake clips: %s" % path)
-		return false
-	var skeletal := CrtSkeletal.new()
-	if not skeletal.setup(visual, player, enemy_kind):
-		visual.free()
-		push_warning("CRT 骨骼、蒙皮或屏幕契约不满足，不挂载该表现：%s" % path)
-		return false
+	var visual: Node3D = prepared.visual
+	var player: AnimationPlayer = prepared.player
+	var skeletal: CrtSkeletal = prepared.skeletal
 	_crt_skeletal = skeletal
 	_crt_visual = visual
 	_crt_animation = player
@@ -1092,6 +1093,25 @@ func prepare_crt_visual(prepared_scene: PackedScene = null) -> bool:
 		if is_instance_valid(proxy):
 			proxy.hide()
 	return true
+
+
+## 仅实例化离树蒙皮、校验动作并绑定屏幕材质。动画时钟仍由正式角色启动。
+static func build_crt_body(kind: String, scene: PackedScene) -> Dictionary:
+	var path := scene.resource_path
+	var visual := scene.instantiate() as Node3D
+	if visual == null:
+		return {}
+	var player := visual.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if player == null or not player.has_animation(&"crt_off") or not player.has_animation(&"crt_boot") or absf(player.get_animation(&"crt_boot").length - CrtRules.BOOT_SECONDS) > 0.045:
+		visual.free()
+		push_warning("Invalid CRT wake clips: %s" % path)
+		return {}
+	var skeletal := CrtSkeletal.new()
+	if not skeletal.setup(visual, player, kind):
+		visual.free()
+		push_warning("CRT 骨骼、蒙皮或屏幕契约不满足，不挂载该表现：%s" % path)
+		return {}
+	return {"visual": visual, "player": player, "skeletal": skeletal}
 
 
 ## Only used on a disposable presentation node in the loader's private viewport.

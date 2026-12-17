@@ -21,6 +21,8 @@ var _scene_transitioning := false
 
 func _ready() -> void:
 	Global.clear_pause_reasons()
+	AudioManager.begin_event_audio()
+	RuntimePerformanceManager.plan_shared(self, true, true)
 	player.set_combat_enabled(false)
 	player.presentation_state_changed.connect(_on_player_state_changed)
 	# 延迟 0.1s 触发基地音乐，避免与上一场景 _exit_tree 的状态写回抢时序。

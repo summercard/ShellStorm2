@@ -245,14 +245,18 @@ var _title_font_cache: FontVariation
 
 
 func _ready() -> void:
+	RuntimePerformanceManager.mark_load("startup_page")
 	layer = 128
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	UiCursorMode.bind_overlay(self, func() -> UiCursorMode.Presentation: return UiCursorMode.Presentation.HIDDEN)
+	if not _should_skip_delay():
+		_request_target_load()
 	_build_ui()
 	if _should_skip_delay():
 		_enter_game()
 		return
-	_request_target_load()
+	AudioManager.begin_event_audio()
+	RuntimePerformanceManager.plan_shared(self, false)
 
 
 func _process(delta: float) -> void:
@@ -372,6 +376,7 @@ func _change_to_target_scene() -> void:
 		_status_label.show()
 		push_error("[StartupLoadingScreen] 进入主场景失败")
 		return
+	RuntimePerformanceManager.mark_load("tower_instanced")
 	_set_progress(70.0)
 	if instance.has_method("hold_gameplay_for_startup_screen"):
 		instance.call("hold_gameplay_for_startup_screen", self)
@@ -391,7 +396,9 @@ func _finish_startup(scene: Node) -> void:
 	if not is_instance_valid(scene) or get_tree().current_scene != scene:
 		queue_free()
 		return
+	RuntimePerformanceManager.mark_load("world_ready")
 	_set_progress(75.0)
+	scene.call("prepare_startup_assets")
 	for frame in 2:
 		await get_tree().process_frame
 		await RenderingServer.frame_post_draw
@@ -399,13 +406,13 @@ func _finish_startup(scene: Node) -> void:
 			queue_free()
 			return
 		_set_progress(75.0 + (frame + 1) * 2.5)
-	scene.call("prepare_startup_assets")
 	while is_instance_valid(scene) and get_tree().current_scene == scene:
 		var progress := float(scene.call("startup_prewarm_progress"))
 		_set_progress(80.0 + progress * 20.0)
 		if progress >= 1.0:
 			break
 		await get_tree().process_frame
+	RuntimePerformanceManager.mark_load("startup_warm")
 	var fade_root := get_node_or_null("Root") as Control
 	if fade_root != null:
 		var fade := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)

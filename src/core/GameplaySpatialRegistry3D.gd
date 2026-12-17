@@ -301,11 +301,11 @@ func _add_to_bucket(key: int, instance_id: int) -> void:
 func _infer_room_id(node: Node) -> String:
 	var cursor: Node = node
 	while cursor != null:
-		if cursor is DungeonRoom3D:
-			return (cursor as DungeonRoom3D).room_id
+		if cursor.has_method("spatial_room_id"):
+			return cursor.call("spatial_room_id")
 		cursor = cursor.get_parent()
-	if node is Enemy3D:
-		return (node as Enemy3D).room_id
+	if node.has_method("spatial_enemy_room_id"):
+		return node.call("spatial_enemy_room_id")
 	return ""
 
 

@@ -1964,6 +1964,10 @@ func _update_illumination_status_text() -> void:
 	_illumination_status_label.modulate = ILLUMINATION_UI_COLORS.get(state, Color.WHITE) as Color
 
 
+func spatial_enemy_room_id() -> String:
+	return room_id
+
+
 func get_enemy_data() -> Dictionary:
 	var result := enemy_data.duplicate(true)
 	if result.is_empty():

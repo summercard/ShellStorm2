@@ -1,3 +1,4 @@
+- 2026-12-17 · PERFORMANCE-RUNTIME / WORLD-ENTRY · [启动、远征预热与首次交互](development/2026-12-17_resource_warmup.md)。常用短音效异步准备，普通和 CRT 实例按编成预备，首房导航分帧。启动总耗时与首次直进远征仍超目标，状态保持 `partial`。
 - 2026-12-16 · WORLD-PLAN / ASSET-PIPELINE · 远征03 [无限公馆 S3 v024](development/2026-12-16_exp03_manor_s3_v024.md)：20 种房间重排、7 种走廊保留，正式场景已接入，整关待 S4。
 - 2026-12-16 · WORLD-PLAN / ASSET-PIPELINE · 远征03 [无限公馆 S2 v024](development/2026-12-16_exp03_manor_s2_v024.md)：42 件与带色整房已交审，游戏内仍用存量资产。
 - 2026-12-16 · ASSET-PIPELINE / WORLD-PLAN · [场景四步交付 r8](development/2026-12-16_scene_delivery_r8.md)：[设计与白盒、带色整房、全关拼装和实机验收](10.1_3D场景美术生产流程.md#流程)。新通用墙目标 12.9 m，不改旧关。

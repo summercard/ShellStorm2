@@ -755,8 +755,8 @@ func _target_is_legal(enemy: CharacterBody3D, target: Node3D, require_room := fa
 		return not require_room
 	var cursor: Node = enemy
 	while cursor != null:
-		if cursor is Dungeon3D:
-			var current_room := str(cursor.get("_current_room_id"))
+		if cursor.has_method("ai_current_room_id"):
+			var current_room := str(cursor.call("ai_current_room_id"))
 			return current_room == enemy_room or (not require_room and current_room.is_empty())
 		cursor = cursor.get_parent()
 	return true

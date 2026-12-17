@@ -39,6 +39,15 @@ func _run() -> void:
 	_check(QUEUE.classify_bounds(frustum, _bounds_at(Vector3(0, 20, -10))) == QUEUE.OUTSIDE, "far object remains outside")
 	_check(QUEUE.classify_bounds(frustum, _bounds_at(Vector3(0, 0, 10))) == QUEUE.OUTSIDE, "behind camera remains outside")
 
+	var crt_scene := load(str(preload("res://src/enemy3d/CrtEnemyRules.gd").WAKE_VISUALS["crt_lasher"])) as PackedScene
+	_check(crt_scene != null and queue.prepare_crt("crt_lasher"), "cached CRT binds skeletal presentation before activation")
+	_check(queue.get_snapshot().crt_stock == 1 and queue.get_snapshot().crt_borrowed == 0, "CRT body stays in the world reserve")
+	var prepared_crt := EnemyAvatar3D.new()
+	add_child(prepared_crt)
+	prepared_crt.configure("crt_lasher", true, true)
+	_check(prepared_crt.has_crt_visual() and queue.get_snapshot().crt_stock == 0 and queue.get_snapshot().crt_borrowed == 1,
+		"real CRT avatar consumes exactly one prepared body")
+	prepared_crt.free()
 	var copies := EnemyAvatar3D.common_warmup_kinds()
 	var distinct := {}
 	for kind in copies:

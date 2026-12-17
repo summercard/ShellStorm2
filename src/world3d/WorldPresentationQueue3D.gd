@@ -15,6 +15,10 @@ const REQUIRED := 1
 
 var enabled := true
 var room_preparation_enabled := true
+const CRT_LIMIT := 6
+var _crt_stock: Array[Dictionary] = []
+var _crt_borrowed := 0
+var _crt_misses := 0
 var _normal_model_reserve: Dictionary[String, Array] = {}
 var _reserved_model_count := 0
 var _recent_models: Array[String] = []
@@ -80,8 +84,41 @@ func cancel(anchor: Node3D, slot: StringName) -> void:
 
 ## A reserve contains pristine visual nodes outside the SceneTree. The real
 ## avatar runs its normal initialization and owns the node after checkout.
-func prepare_normal_model(path: String) -> bool:
-	if not room_preparation_enabled or _reserved_model_count >= RESERVE_MODEL_LIMIT:
+func prepare_crt(kind: String) -> bool:
+	if not room_preparation_enabled:
+		return false
+	var path := str(preload("res://src/enemy3d/CrtEnemyRules.gd").WAKE_VISUALS.get(kind, ""))
+	var scene := ResourceLoader.get_cached_ref(path) as PackedScene
+	if scene == null:
+		return false
+	if _crt_stock.size() >= CRT_LIMIT:
+		for old in _crt_stock:
+			if old.kind != kind:
+				old.visual.free()
+				_crt_stock.erase(old)
+				break
+		if _crt_stock.size() >= CRT_LIMIT:
+			return false
+	var item := EnemyAvatar3D.build_crt_body(kind, scene)
+	if item.is_empty():
+		return false
+	item.kind = kind
+	_crt_stock.append(item)
+	return true
+
+
+func take_crt(kind: String) -> Dictionary:
+	for item in _crt_stock:
+		if item.kind == kind:
+			_crt_stock.erase(item)
+			_crt_borrowed += 1
+			return item
+	_crt_misses += 1
+	return {}
+
+
+func prepare_normal_model(path: String, limit := RESERVE_MODEL_LIMIT) -> bool:
+	if not room_preparation_enabled or _reserved_model_count >= limit:
 		return false
 	var scene := ResourceLoader.get_cached_ref(path) as PackedScene
 	if scene == null:
@@ -157,6 +194,9 @@ func _refill_normal_model(delta: float, started: int) -> void:
 
 
 func _exit_tree() -> void:
+	for item in _crt_stock:
+		item.visual.free()
+	_crt_stock.clear()
 	_recent_models.clear()
 	_refill_pending = false
 	for models: Array in _normal_model_reserve.values():
@@ -168,7 +208,8 @@ func _exit_tree() -> void:
 
 
 func get_snapshot() -> Dictionary:
-	return {"pending": _pending.size(), "required": _last_required, "prefetched": _last_prefetched,
+	return {"crt_stock": _crt_stock.size(), "crt_borrowed": _crt_borrowed, "crt_misses": _crt_misses,
+		"pending": _pending.size(), "required": _last_required, "prefetched": _last_prefetched,
 		"usec": _last_usec, "reserved_models": _reserved_model_count, "borrowed_models": _borrowed_model_count,
 		"refilled_models": _refilled_model_count, "model_misses": _missed_model_count,
 		"optional_visuals_submitted": _optional_visuals_submitted}
