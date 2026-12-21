@@ -505,6 +505,8 @@ func _on_tab_button_pressed(tab_id: TabId) -> void:
 	_select_tab(tab_id)
 
 func _select_tab(tab_id: TabId) -> void:
+	if _tab_pages.is_empty():
+		_build_ui()
 	_active_tab = tab_id
 	for key in _tab_buttons.keys():
 		var btn := _tab_buttons[key] as Button

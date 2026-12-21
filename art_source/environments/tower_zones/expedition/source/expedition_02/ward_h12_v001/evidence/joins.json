@@ -1,0 +1,75 @@
+{
+  "sha256": "f61512bd8cae6ea2691bbee4b82101b1cf22c537e3eafcef7d4b2ec6ff74e207",
+  "app": "5.2.2 LTS",
+  "floor_3x3": {
+    "pitch_m": 5,
+    "size_m": [
+      15,
+      15
+    ],
+    "down_rays": 89401,
+    "miss_or_height_error": 0
+  },
+  "precision_test": {
+    "float32_bvh_misses": 199,
+    "not_on_2_5m_joint": 0,
+    "max_nearest_triangle_distance_mm": 0.00011920928955078125,
+    "offset_mm": 0.05,
+    "offset_rays": 796,
+    "offset_misses": 0
+  },
+  "portal": [
+    {
+      "width_m": 2.2,
+      "height_m": 2.5,
+      "leaf_lift_m": 0,
+      "spacing_m": 0.02,
+      "open_rays": 0,
+      "unexpected_rays": 0
+    },
+    {
+      "width_m": 2.2,
+      "height_m": 2.5,
+      "leaf_lift_m": 1.25,
+      "spacing_m": 0.02,
+      "open_rays": 6820,
+      "unexpected_rays": 0
+    },
+    {
+      "width_m": 2.2,
+      "height_m": 2.5,
+      "leaf_lift_m": 2.51,
+      "spacing_m": 0.02,
+      "open_rays": 13750,
+      "unexpected_rays": 0
+    }
+  ],
+  "corners": [
+    {
+      "deg": 0,
+      "straight_bays": 2,
+      "wall_rays": 2786,
+      "misses": 0
+    },
+    {
+      "deg": 90,
+      "straight_bays": 2,
+      "wall_rays": 2786,
+      "misses": 0
+    },
+    {
+      "deg": 180,
+      "straight_bays": 2,
+      "wall_rays": 2786,
+      "misses": 0
+    },
+    {
+      "deg": 270,
+      "straight_bays": 2,
+      "wall_rays": 2786,
+      "misses": 0
+    }
+  ],
+  "note": "Exact cardinal basis used for seam tests to avoid single-precision sin(pi) drift on shared edges. Visual meshes tested independently by ray casting. No claim about engine collision or animation. Internal lifting leaf pocket is masked by header.",
+  "ok": true
+}

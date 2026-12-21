@@ -44,6 +44,9 @@ var _pool_tail_batches: Dictionary[MultiMesh, Array] = {}
 var _pool_tail_meshes: Dictionary[int, Transform3D] = {}
 var _pool_tail_started := false
 var _prewarm := false
+var _burst_only := false
+@onready var _splash: MeshInstance3D = $CombatSplash
+const SPLASH_DURATION := 1.1
 
 func _enter_tree() -> void:
 	for scene in [$LibraryBurst, $LibraryPool]:
@@ -92,20 +95,34 @@ static func _scale_curve_values(authored: Dictionary, gain: float) -> Dictionary
 
 func _on_activate(world_pos: Vector3, _color: Color, size: float, context: Dictionary) -> void:
 	_prewarm = bool(context.get("prewarm", false))
+	_burst_only = context.get("sparse", false)
 	lifetime = POOL_RECESSION_START_SEC + (0.0 if _prewarm else pool_recession_sec)
+	if _burst_only:
+		lifetime = 0.40
 	_reset_pool_tail()
 	_pool_started = false
 	_pool_source_time = 0.0
 	_pool_borrowed_steps.clear()
 	_burst.hide()
 	_pool.hide()
+	_splash.hide()
 	if _prewarm:
+		_splash.set_instance_shader_parameter(&"splash_age", 0.04)
+		_splash.show()
 		return
 	var floor_y := float(context.get("floor_y", world_pos.y - CALLER_LIFT_M))
 	_burst.scale = Vector3.ONE * maxf(0.0001, size * BODY_SCALE)
 	_pool_rest_scale = maxf(0.0001, size * POOL_SCALE)
 	_pool_rest_position = Vector3(world_pos.x, floor_y + FLOOR_LIFT_M, world_pos.z)
 	_pool.scale = Vector3.ONE * _pool_rest_scale
+	if context.get("combat_splash", false) and not _burst_only:
+		lifetime = SPLASH_DURATION
+		var force: Vector3 = context.get("direction", Vector3.ZERO)
+		_splash.rotation.y = atan2(-force.x, -force.z) if Vector2(force.x, force.z).length_squared() > 0.001 else 0.0
+		_splash.scale = Vector3.ONE * size
+		_splash.global_position = _pool_rest_position
+		_splash.set_instance_shader_parameter(&"splash_age", 0.0)
+		_splash.show()
 	_pool.global_position = _pool_rest_position
 	_burst.show()
 	_burst.call("play_exact", SEED)
@@ -140,7 +157,10 @@ func _on_tick(elapsed: float, _total: float) -> void:
 	if _burst_draw_pending:
 		_burst.call("_sync_emitters")
 		_burst_draw_pending = false
-	if _prewarm or elapsed < POOL_DELAY_SEC:
+	if _splash.visible:
+		_splash.set_instance_shader_parameter(&"splash_age", elapsed)
+		return
+	if _prewarm or _burst_only or elapsed < POOL_DELAY_SEC:
 		return
 	var source_end := POOL_HOLD_SOURCE_SEC if pool_recession_sec > 0.0 else POOL_SOURCE_SEC
 	var goal := maxf(1.0 / 60.0, minf(source_end, (elapsed - POOL_DELAY_SEC) * POOL_CLOCK))
@@ -239,6 +259,7 @@ func _reset_pool_tail() -> void:
 	_pool_tail_started = false
 
 func _on_lifetime_expired() -> void:
+	_splash.hide()
 	set_physics_process(false)
 	_burst_draw_pending = false
 	_burst_layers = []

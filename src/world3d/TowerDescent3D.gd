@@ -51,6 +51,8 @@ const ATMOSPHERE_SCRIPT := preload("res://src/world3d/TowerAtmosphere3D.gd")
 const DYNAMIC_ROOM_SCENE: PackedScene = preload("res://assets/art/environments/dungeon_3d/env_dungeon_runtime_kit_top3d.tscn")
 const ROOM_DOOR_SCENE: PackedScene = preload("res://assets/art/props/dungeon_3d/prp_room_door_3d.tscn")
 const SIMPLE_TRANSIT_DOOR_SCRIPT := preload("res://src/world3d/SimpleTransitDoor3D.gd")
+const EXP02_LOWER_GAMEPLAY_SCRIPT := preload("res://src/world3d/Expedition02LowerGameplay3D.gd")
+const EXP02_FLOOR3_GAMEPLAY_SCRIPT := preload("res://src/world3d/Expedition02Floor3Gameplay3D.gd")
 const TOWER_WALL_SCENE: PackedScene = preload(
 	"res://assets/art/environments/tower_descent_3d/components/env_tower_wall_solid_5m_top3d.glb"
 )
@@ -357,6 +359,7 @@ var _transition_upper_floor := -1
 var _transition_lower_floor := -1
 var _transition_progress := 0.0
 var _atmosphere: Node3D
+var _ward_light_rig: Node3D
 var _unlocked_elevator_floors: Dictionary = {99: true}
 var _elevator_overlay: Control
 var _elevator_facility: BaseFacility3D
@@ -513,6 +516,7 @@ var _camera_probe_accumulator := CAMERA_PROBE_IDLE_INTERVAL
 var _camera_probe_refresh_count := 0
 var _camera_probe_interval_s := CAMERA_PROBE_IDLE_INTERVAL
 var _camera_lower_wall_detected := false
+var _camera_door_plane_z := INF
 var _camera_lower_wall_retract_active := false
 var _camera_wall_look_direction := Vector3.ZERO
 var _camera_lower_wall_distance_m := -1.0
@@ -1428,6 +1432,11 @@ var _floor97_departing := false
 var _returning_to_tower03 := false
 var _expedition_entry_ceremony_prepared := false
 var _expedition_entry_ceremony_notified := false
+var _expedition_display_floor_number := -1
+var _expedition_display_floor_transitioning := false
+var gameplay_controllers_enabled := true
+var _expedition02_floor3_gameplay
+var _expedition02_lower_gameplay
 
 
 func _ready() -> void:
@@ -1545,6 +1554,8 @@ func _ready() -> void:
 	_install_tower_hud()
 	_install_world_time_hud()
 	_install_atmosphere()
+	_install_hospital_whitebox_lighting()
+	_ensure_expedition02_gameplay()
 	# The authored cloud prefab owns all visual geometry and motion. It only receives world bounds.
 	var outdoor_clouds := get_node_or_null("OutdoorClouds") as VfxCloudSea3D
 	if outdoor_clouds != null:
@@ -1651,6 +1662,12 @@ func _complete_expedition_loading(failed: bool, status: String) -> void:
 			_refresh_flow_view_mask(true)
 		minimap.configure(_records, _open_edges)
 	super(failed, status)
+
+
+func release_loading_scene() -> void:
+	super()
+	# Loading 期间装配段跳过玩法控制器；读取页放行后再按真实层号安装。
+	_ensure_expedition02_gameplay()
 
 
 ## 最近一次装配失败的真因（`_mark_expedition_bootstrap_failed` 写入）。
@@ -2188,9 +2205,13 @@ func _on_extraction_completed(beacon: ExtractionBeacon3D) -> void:
 
 
 func _process(delta: float) -> void:
-	if _expedition_bootstrap_failed:
+	# A scene change can remove this tree before its queued _process callback
+	# runs for the current frame (expedition loading screen does this). Do not
+	# touch tree services or freed room children after the host left the tree.
+	if not is_inside_tree() or _expedition_bootstrap_failed:
 		return
 	super(delta)
+	_update_hospital_whitebox_runtime(delta)
 	_sync_main_story_processing()
 	_tick_main_story_auto_extraction(delta)
 	# flow 门感应器的兜底绑定：装配收尾 / 续局回灌分别走不同路径，
@@ -2545,6 +2566,7 @@ func _rebuild_floor_stage(floor_index: int, loading_frame_budget := false) -> vo
 	var deep_well := _deep_shaft_well_hole(floor_index)
 	if deep_well.has_area():
 		exact_holes.append(deep_well)
+	exact_holes.append_array(_whitebox_floor_opening_rects(floor_index))
 	if not exact_holes.is_empty():
 		stage.set("exact_floor_holes", exact_holes)
 	stage.set("authored_support_holes", support_holes)
@@ -2936,8 +2958,9 @@ func _update_floor_visibility_state() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if player == null or not is_instance_valid(player):
+	if not is_inside_tree() or player == null or not is_instance_valid(player):
 		return
+	_update_expedition_pit_recovery()
 	_update_base_fog_transition(delta)
 	player.camera_feedback.suspended = _has_camera_presentation_override()
 	if _has_camera_presentation_override():
@@ -3171,6 +3194,14 @@ func _apply_indoor_camera_pose(delta := 0.0) -> void:
 			-CAMERA_LOOK_AHEAD_M
 		)
 		var safe_feedback := _constrain_camera_feedback_offset(player.camera.global_position, feedback_offset)
+		# A rearward cursor must not put the lens inside the lintel on the crossing frame.
+		# Keep the look vector intact and let the player walk out of this short clamp.
+		if _camera_lower_wall_retract_active and is_finite(_camera_door_plane_z):
+			var side := signf(_camera_profile_trailing_direction().z)
+			var depth := (_camera_door_plane_z - player.global_position.z) * side
+			if depth >= 0.0:
+				var lens_z := player.camera.global_position.z + safe_feedback.z
+				safe_feedback.z -= side * maxf(0.0, (lens_z - _camera_door_plane_z) * side + 1.15)
 		player.camera.global_position += safe_feedback
 		look_target += safe_feedback
 		player.camera.look_at(look_target, Vector3.UP)
@@ -3508,11 +3539,15 @@ func constrain_narrative_camera_slide(origin: Vector3, desired: Vector3) -> Vect
 
 
 func is_south_wall_camera_enabled() -> bool:
-	return GraphicsSettingsManager.is_debug_south_wall_camera_enabled(is_expedition())
+	return GraphicsSettingsManager.is_debug_south_wall_camera_enabled(
+		is_expedition(), get_expedition_level_id() if is_expedition() else ""
+	)
 
 
 func set_debug_south_wall_camera_enabled(enabled: bool) -> void:
-	GraphicsSettingsManager.set_debug_south_wall_camera_enabled(is_expedition(), enabled)
+	GraphicsSettingsManager.set_debug_south_wall_camera_enabled(
+		is_expedition(), enabled, get_expedition_level_id() if is_expedition() else ""
+	)
 
 
 func _update_camera_lower_wall_lift(delta: float, refresh_probe: bool = true) -> void:
@@ -3569,6 +3604,9 @@ func _update_camera_lower_wall_lift(delta: float, refresh_probe: bool = true) ->
 	if _camera_lower_wall_retract_active:
 		_camera_trailing_target_m = CAMERA_LOWER_WALL_MIN_TRAILING_M
 		_camera_wall_look_direction = _camera_profile_trailing_direction()
+		if is_finite(_camera_door_plane_z) and _camera_lower_wall_distance_m <= 0.6:
+			_camera_trailing_current_m = _camera_trailing_target_m
+			_camera_lift_current_m = _camera_lift_target_m
 	var response_rate := (
 		CAMERA_LOWER_WALL_LIFT_RISE_RATE
 		if _camera_lift_target_m > _camera_lift_current_m
@@ -3612,6 +3650,7 @@ func _update_camera_lower_wall_lift(delta: float, refresh_probe: bool = true) ->
 
 
 func _find_lower_camera_wall_distance() -> float:
+	_camera_door_plane_z = INF
 	if player == null or not player.is_inside_tree():
 		return -1.0
 	var trailing := _camera_profile_trailing_direction()
@@ -3653,6 +3692,8 @@ func _find_lower_camera_wall_distance() -> float:
 			if _is_camera_lower_wall(collider):
 				var planar_offset := hit_position - player.global_position
 				planar_offset.y = 0.0
+				if collider.get_meta("camera_snap_at_threshold", false) and planar_offset.dot(trailing) <= nearest_distance:
+					_camera_door_plane_z = (collider as Node3D).global_position.z
 				nearest_distance = minf(
 					nearest_distance,
 					maxf(0.0, planar_offset.dot(trailing))
@@ -3983,6 +4024,7 @@ func _build_records() -> void:
 	_edge_side_by_key.clear()
 	_edge_door_sides_by_key.clear()
 	_declared_edges.clear()
+	_open_passage_edges.clear()
 	_edge_kind_by_key.clear()
 	_room_floor_index.clear()
 	_floor_room_ids.clear()
@@ -4043,6 +4085,9 @@ func _build_records() -> void:
 
 func _build_expedition_records() -> void:
 	# 远征关卡不含 100F 天台、99F 基地与任何楼梯：入口安全房即起点，
+	# 同一显示楼面使用固定物理索引 0；逐层替换整个物理楼层。
+	if _expedition_display_floor_number < 0:
+		_select_expedition_display_floor()
 	# 复用 Dungeon3D 的 start 兼容位，避免重写上层房间索引逻辑。
 	_regenerate_floor_plans_for_current_seed()
 	var plan := _floor_plan_snapshots.get(EXPEDITION_LAYER_INDEX, {}) as Dictionary
@@ -4052,7 +4097,9 @@ func _build_expedition_records() -> void:
 		)
 		return
 	var entry_spec := _plan_spec(plan, "entry")
-	var first_main := _plan_spec(plan, "room_01")
+	# 主路首段可以是走廊；旧计划没有主路清单时保留原入口。
+	var main_keys := plan.get("main_path_keys", []) as Array
+	var first_main := _plan_spec(plan, str(main_keys[0]) if not main_keys.is_empty() else "room_01")
 	# flow 关卡判定要早于任何门策略查询（`_door_policies_for_record` 在建房间时就会用到）。
 	_flow_rules_active = str(plan.get("mode", "")) == "flow"
 	# 普通门和清房掉落由关卡计划配置；旧 economy.room_keys_enabled 不再参与运行。
@@ -4079,7 +4126,7 @@ func _build_expedition_records() -> void:
 		or str(entry_spec.get("id", "")).is_empty()
 		or str(first_main.get("id", "")).is_empty()
 	):
-		_mark_expedition_bootstrap_failed("远征规划缺少入口安全房或 01 号房")
+		_mark_expedition_bootstrap_failed("远征规划缺少入口安全房或主路首段")
 		return
 	# 关卡级怪物规则（数值绝对覆盖 + AI 手感参数）：与 plan 同寿命，切关/重建时整段替换。
 	# 未写本段的关卡得到空字典 ⇒ 数值与 AI 全部走原常量，行为逐字不变。
@@ -4125,7 +4172,7 @@ func _build_expedition_records() -> void:
 	# `_get_configured_base_door_bindings()` 取 `get_door_node(side)` 拿到 null，
 	# 「[E] 退出战局」整条交互静默消失。远征01 因为门画在静态美术 TSCN 里，绕过了这个坑。
 	# 补一条**无目标端口**让它走正常门扇构建路径。
-	if _flow_rules_active:
+	if _flow_rules_active or bool(entry_record.get("procedural_shell", false)):
 		_append_closed_arrival_door_port(entry_record, arrival_direction)
 	# 入口门是固定交通接口：不清房、不耗钥匙、不弹命运卡，保证开局动线不会被锁死。
 	# 其余 01→…→撤离 的门全部继承默认门策略，正常触发清房/钥匙/命运卡。
@@ -4217,12 +4264,13 @@ func _expedition_rotation_for_checkpoint(snapshot: Dictionary) -> int:
 
 ## New runs use the authored locks. Only an exact saved layout may opt into pre-lock geometry.
 func _generate_expedition_plan_for_checkpoint(level_id: String, rotation: int, snapshot: Dictionary) -> Dictionary:
-	var plan := FLOOR_PLAN_GENERATOR.generate_from_level_plan(level_id, 0, run_seed, rotation)
+	var displayed_floor := _expedition_display_floor_number if _expedition_display_floor_number >= 0 else 0
+	var plan := FLOOR_PLAN_GENERATOR.generate_from_level_plan(level_id, displayed_floor, run_seed, rotation)
 	if snapshot.is_empty() or not bool(plan.get("entry_port_locks_applied", false)):
 		return plan
 	if bool(plan.get("valid", false)) and _expedition_saved_layout_matches_plan(snapshot, plan):
 		return plan
-	var legacy := FLOOR_PLAN_GENERATOR.generate_from_level_plan(level_id, 0, run_seed, rotation, false)
+	var legacy := FLOOR_PLAN_GENERATOR.generate_from_level_plan(level_id, displayed_floor, run_seed, rotation, false)
 	if bool(legacy.get("valid", false)) and _expedition_saved_layout_matches_plan(snapshot, legacy):
 		return legacy
 	return plan
@@ -4266,6 +4314,8 @@ func _regenerate_floor_plans_for_current_seed() -> void:
 				"valid": false, "rooms": [],
 				"validation_errors": ["expedition_north_design_source_unavailable"],
 			}
+		if not expedition_plan.is_empty() and _expedition_supports_display_floor_switch():
+			expedition_plan["floor_index"] = EXPEDITION_LAYER_INDEX
 		if expedition_plan.is_empty():
 			expedition_plan = FLOOR_PLAN_GENERATOR.generate_expedition({
 				"run_seed": run_seed,
@@ -4517,6 +4567,11 @@ func _append_plan_room_record(plan: Dictionary, spec: Dictionary, parent_id: Str
 		# **只对 flow 房间落这个键**：塔楼没有模板概念，多写一个字段会让
 		# `describe()` 从 room_id 换成模板名，签名跟着变 —— 那是无谓的漂移。
 		record["template_id"] = str(spec.get("template_id", ""))
+		# S1 hospital shells are complete procedural whiteboxes, not missing authored art.
+		if bool(plan.get("rooms", []).size() > 0) and str(plan.get("room_generation", "")) == "procedural_shell_data_driven":
+			record["art_layer_keep_structure"] = false
+			record["whitebox_complete_shell"] = true
+			record["authored_room_light_removed"] = true
 	# 和平区（enemyless 房）：本房不刷怪、门策略全放行、开局即算已清。
 	#
 	# **必须与 `authored_layout_shell` 解耦**：那段分支是"整房组件清单"的入口，
@@ -4570,7 +4625,7 @@ func _append_plan_room_record(plan: Dictionary, spec: Dictionary, parent_id: Str
 		var layout_path := expedition_static_layout_path(
 			get_expedition_level_id(), runtime_room_id
 		)
-		if not ResourceLoader.exists(layout_path) and not has_runtime_room_art(layout_path):
+		if not bool(record.get("whitebox_complete_shell", false)) and not ResourceLoader.exists(layout_path) and not has_runtime_room_art(layout_path):
 			push_warning(
 				"[TowerDescent3D] 远征房间 `%s` 缺静态布局 %s —— 将回退到程序化生成（不是本关的美术）"
 				% [runtime_room_id, layout_path]
@@ -4677,6 +4732,28 @@ func _append_plan_room_record(plan: Dictionary, spec: Dictionary, parent_id: Str
 	# 不按关卡 ID 分支，未声明的房间仍保持默认 true。
 	if spec.has("fixed_lobby_clutter_enabled"):
 		record["fixed_lobby_clutter_enabled"] = bool(spec.get("fixed_lobby_clutter_enabled", true))
+	# Data-driven shell declarations are forwarded only when authored.
+	var wall_contract := plan.get("wall_contract", {}) as Dictionary
+	if not wall_contract.is_empty():
+		record["wall_contract"] = wall_contract.duplicate(true)
+		# Both the initial safe room and streamed rooms receive this contract.
+		if has_meta("ward_scene_dir") and record.has("floor_plan_key"):
+			var file := "f%02d_%s.tscn" % [int(record["floor_number"]), str(record["floor_plan_key"])]
+			record["wall_contract"]["ward_scene"] = str(get_meta("ward_scene_dir")).path_join(file)
+			record["wall_contract"]["ward_floor"] = record["floor_number"]
+		if has_meta("whitebox_near_wall_fade_m"):
+			record["wall_contract"]["near_wall_fade_m"] = float(get_meta("whitebox_near_wall_fade_m"))
+		record["room_wall_height_m"] = float(wall_contract.get("visual_wall_height_m", wall_contract.get("logical_wall_height_m", 0.0)))
+	record["room_role"] = str(spec.get("room_role", spec.get("role", "")))
+	record["room_name_zh"] = str(spec.get("room_name_zh", (plan.get("room_names_zh", {}) as Dictionary).get(str(spec.get("key", "")), "")))
+	if spec.has("floor_geometry"):
+		record["floor_geometry"] = (spec.get("floor_geometry", {}) as Dictionary).duplicate(true)
+	if spec.has("whitebox_furnishings"):
+		record["whitebox_furnishings"] = (spec.get("whitebox_furnishings", []) as Array).duplicate(true)
+	if bool(plan.get("furnishing", {}).get("authored_room_light_removed", false)):
+		record["authored_room_light_removed"] = true
+	if spec.has("authored_room_light_removed"):
+		record["authored_room_light_removed"] = bool(spec.get("authored_room_light_removed", false))
 
 
 func _uses_expedition_initial_light_roll(room_type: String, peaceful: bool) -> bool:
@@ -7376,6 +7453,8 @@ func _player_near_room_door(room: DungeonRoom3D) -> bool:
 ## ⚠️ 2026-10-30 起「清房」不等于「门推开」：清房只是把门从**不可开启**翻成
 ## **可开启**（见 `_sync_flow_room_doors`）。门板留在门洞里，玩家走近才开、走远自关。
 func _on_room_unsealed(room: DungeonRoom3D) -> void:
+	if is_instance_valid(_expedition02_lower_gameplay):
+		_expedition02_lower_gameplay.restore_pending_seal(room)
 	if not _flow_rules_active or room == null:
 		return
 	var report := _sync_flow_room_doors(room, false)
@@ -8557,6 +8636,25 @@ func _prepare_floor_bundle(floor_index: int) -> Dictionary:
 			continue
 		_declare_and_register_edge(parent_id, child_id, "horizontal")
 		declared_edges += 1
+	# 手工层的父子树不含回环。只把双端明确标记的通口登记为常开边，
+	# 普通侧室门继续沿用原先的开门流程。
+	for spec: Dictionary in plan.get("rooms", []):
+		var a := str(spec.get("id", ""))
+		for port: Dictionary in spec.get("connection_ports", []):
+			if not bool(port.get("open_passage", false)):
+				continue
+			var b := str(ids_by_key.get(str(port.get("target", "")), ""))
+			if b.is_empty() or a >= b:
+				continue
+			var peer_port := _record_connection_port_towards(_find_record(b), a)
+			if not bool(peer_port.get("open_passage", false)):
+				continue
+			var passage := _edge_key(a, b)
+			if not _edge_kind_by_key.has(passage):
+				_declare_and_register_edge(a, b, "horizontal")
+				declared_edges += 1
+			_open_passage_edges[passage] = true
+			_open_edges[passage] = true
 	if declared_edges == 0 and not (plan.get("rooms", []) as Array).is_empty():
 		push_warning("[TowerDescent3D] 计划没有声明任何连通边：%s" % str(plan.get("rooms", []).size()))
 
@@ -8812,6 +8910,7 @@ func _room_view_curtain_openings(
 	var origin := room.global_position
 	var axis_origin := origin.x if along_x else origin.z
 	var door_metrics: Dictionary[float, Vector2] = {}
+	var full_height := {}
 	for lane_value in room.get_wall_door_lanes(side):
 		door_metrics[float(lane_value)] = Vector2(origin.y, TOWER_GEOMETRY.DOOR_CLEAR_WIDTH_M)
 	for port: Dictionary in room.connection_ports:
@@ -8822,6 +8921,10 @@ func _room_view_curtain_openings(
 		var declared_lane := float(port.get("lane_m", 0.0))
 		var lane := declared_lane
 		var sill_y := origin.y + float(port.get("height_m", 0.0))
+		if bool(port.get("open_passage", false)):
+			full_height[lane] = true
+			door_metrics[lane] = Vector2(sill_y, float(port["door_width_m"]))
+			continue
 		var door := room.get_door_node_by_port(str(port.get("port_id", "")))
 		if door == null:
 			door = room.get_door_node_towards(target_id)
@@ -8848,7 +8951,7 @@ func _room_view_curtain_openings(
 		var from := maxf(u_start, axis_origin + lane - half_width)
 		var to := minf(u_end, axis_origin + lane + half_width)
 		var low := maxf(span.x, metrics.x + FLOW_VIEW_WALL_BOTTOM_M)
-		var high := minf(span.y, metrics.x + _room_view_curtain_opening_top_m(room))
+		var high := span.y if full_height.has(lane) else minf(span.y, metrics.x + _room_view_curtain_opening_top_m(room))
 		if to - from > 0.01 and high > low:
 			openings.append(Rect2(from, low, to - from, high - low))
 	openings.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.position.x < b.position.x)
@@ -9148,7 +9251,7 @@ func _edge_expects_door_leaf(room: DungeonRoom3D, side: String) -> bool:
 		if str(port.get("side", "")) != side:
 			continue
 		var width := float(port.get("door_width_m", 0.0))
-		if width > 0.0 and width <= 3.0:
+		if width > 0.0 and (width <= 3.0 or str(port.get("door_kind", "")) in ["double_slide", "barred_slide", "wide_slide"]):
 			return true
 	return false
 
@@ -9174,6 +9277,8 @@ func _bind_shared_edge_doors() -> void:
 			continue
 		var owner_port := owner.get_connection_port_towards(peer_id)
 		var peer_port := peer.get_connection_port_towards(owner_id)
+		if bool(owner_port.get("open_passage", false)):
+			continue
 		if not bool(owner_port.get("owns_leaf", owner.owns_door_endpoint(owner_side))) or bool(peer_port.get("owns_leaf", peer.owns_door_endpoint(peer_side))):
 			continue
 		# 一墙多门时 `get_door_node(方向)` 只给该方向第一扇，会张冠李戴
@@ -9266,7 +9371,16 @@ func _instantiate_dynamic_room(record: Dictionary) -> void:
 		"procedural_shell": bool(record.get("procedural_shell", false)),
 		"art_layer_keep_structure": bool(record.get("art_layer_keep_structure", false)),
 		"interactive_clutter": record.get("interactive_clutter", {}),
+		"wall_contract": record.get("wall_contract", {}),
+		"floor_geometry": record.get("floor_geometry", {}),
+		"room_role": str(record.get("room_role", "")),
+		"room_name_zh": str(record.get("room_name_zh", "")),
+		"whitebox_furnishings": record.get("whitebox_furnishings", []),
 	})
+	if record.has("room_wall_height_m"):
+		room.set_meta("room_wall_height_m", float(record["room_wall_height_m"]))
+	if bool(record.get("whitebox_complete_shell", false)):
+		room.set_meta("whitebox_complete_shell", true)
 	room.position = record["position"]
 	room.set_meta("template_rotation_deg", float(record.get("rotation_deg", 0.0)))
 	room.set_meta("floor_number", int(record.get("floor_number", _floor_number_from_index(int(record.get("floor_index", 0))))))
@@ -10370,6 +10484,12 @@ func _announce_floor_arrival(floor_number: int) -> void:
 			100: "100F  /  天台避风港", 99: "99F  /  归航基地", 98: "98F  /  失落前哨",
 		}.get(floor_number, "%dF  /  继续深入" % floor_number)
 	)
+	if is_expedition() and get_expedition_level_id() == "expedition_02":
+		_arrival_title.text = {
+			3: "3F   门诊区   /   找到西侧楼梯",
+			2: "2F   住院区   /   从东侧下楼",
+			1: "1F   急诊区   /   突围到西侧后院",
+		}.get(_expedition_display_floor_number, _arrival_title.text)
 	_arrival_title.modulate.a = 0.0
 	_arrival_tween = create_tween()
 	_arrival_tween.tween_property(_arrival_title, "modulate:a", 1.0, 0.35)
@@ -10523,7 +10643,7 @@ func _physical_floor_index() -> int:
 
 
 func _refresh_physical_location_authority(force := false) -> void:
-	if player == null:
+	if not is_inside_tree() or player == null or not is_instance_valid(player):
 		return
 	var floor_index := _physical_floor_index()
 	_expire_temporary_room_keys(str(100 - floor_index))
@@ -10915,6 +11035,8 @@ func _build_runtime_world_save_snapshot() -> Dictionary:
 		)
 	world_state["roaming_elite"] = _roaming_elite.export_snapshot()
 	_export_flow_integration_state(world_state)
+	if _expedition_supports_display_floor_switch() and _expedition_display_floor_number >= 0:
+		world_state["expedition_display_floor_number"] = _expedition_display_floor_number
 	return world_state
 
 
@@ -10931,6 +11053,10 @@ func _expedition_saved_layout_matches_plan(snapshot: Dictionary, plan: Dictionar
 	var rotation := _expedition_rotation_for_checkpoint(snapshot)
 	if rotation not in [0, 180] or rotation != int(plan.get("expedition_global_rotation_deg", 0)):
 		return false
+	if _expedition_supports_display_floor_switch():
+		var saved_display := int(state.get("expedition_display_floor_number", _expedition_display_floor_number))
+		if saved_display != int(plan.get("floor_number", -1)):
+			return false
 	var expected := str((state.get("floor_layout_ids", {}) as Dictionary).get("0", ""))
 	# 朝向相同不代表布局相同；无法证明历史几何一致时仅恢复携带物，不回灌世界坐标。
 	return not expected.is_empty() and expected == str(plan.get("layout_id", ""))
@@ -11395,3 +11521,317 @@ func _death_return_location_text() -> String:
 
 func _death_return_button_text() -> String:
 	return "确认结算并返回塔3天台" if is_expedition() and _expedition_entry_source == ExpeditionEntryContext.TOWER03 else super()
+
+
+
+# ---------------------------------------------------------------------------
+# Expedition 02 hospital whitebox runtime bridge. State is always derived from
+# the current plan, never from an asset id or a hard-coded room key.
+# ---------------------------------------------------------------------------
+func _expedition_declared_display_floors() -> Array[int]:
+	var rows: Array[int] = []
+	if not is_expedition():
+		return rows
+	var source := LevelPlanLoader.load_level_plan(get_expedition_level_id())
+	for entry in LevelPlanLoader.list_floors(source):
+		var number := int(entry.get("floor_number", 0))
+		if number != 0:
+			rows.append(number)
+	return rows
+
+
+func _expedition_supports_display_floor_switch() -> bool:
+	return _expedition_declared_display_floors().size() > 1
+
+
+func _select_expedition_display_floor() -> void:
+	var rows := _expedition_declared_display_floors()
+	if rows.is_empty():
+		_expedition_display_floor_number = 0
+		return
+	var restored := -1
+	if not _runtime_restore_snapshot.is_empty():
+		var state := _runtime_restore_snapshot.get("world_state", {}) as Dictionary
+		if state.has("expedition_display_floor_number"):
+			restored = int(state.get("expedition_display_floor_number", rows[0]))
+	if restored not in rows:
+		restored = rows[0]
+	_expedition_display_floor_number = restored
+
+
+func _expedition_next_display_floor() -> int:
+	var rows := _expedition_declared_display_floors()
+	var current := rows.find(_expedition_display_floor_number)
+	return rows[current + 1] if current >= 0 and current + 1 < rows.size() else -1
+
+
+func _whitebox_floor_opening_rects(floor_index: int) -> Array[Rect2]:
+	var result: Array[Rect2] = []
+	if not is_expedition():
+		return result
+	for record_value in _records:
+		var record := record_value as Dictionary
+		if int(record.get("floor_index", -1)) != floor_index:
+			continue
+		var geometry := record.get("floor_geometry", {}) as Dictionary
+		if str(geometry.get("schema", "")) != "shellstorm2.floor_opening.bridge_pit.v1":
+			continue
+		var opening := geometry.get("opening_size_m", [0.0, 0.0]) as Array
+		if opening.size() < 2:
+			continue
+		var width := float(opening[0])
+		var depth := float(opening[1])
+		var center := record.get("position", Vector3.ZERO) as Vector3
+		result.append(Rect2(center.x - width * 0.5, center.z - depth * 0.5, width, depth))
+	return result
+
+
+func _hospital_record_for_display_floor() -> Dictionary:
+	var plan := _floor_plan_snapshots.get(EXPEDITION_LAYER_INDEX, {}) as Dictionary
+	if plan.is_empty():
+		return {}
+	for record_value in _records:
+		var record := record_value as Dictionary
+		if int(record.get("floor_index", -1)) == EXPEDITION_LAYER_INDEX:
+			return record
+	return {}
+
+
+func _hospital_plan_theme() -> Dictionary:
+	var plan := _floor_plan_snapshots.get(EXPEDITION_LAYER_INDEX, {}) as Dictionary
+	return plan.get("lighting_theme", {}) as Dictionary
+
+
+func _color_from_theme(value: Variant, fallback: Color) -> Color:
+	if value is Color:
+		return value as Color
+	if value is Array and (value as Array).size() >= 3:
+		return Color(float((value as Array)[0]), float((value as Array)[1]), float((value as Array)[2]), 1.0)
+	return fallback
+
+
+func _install_hospital_whitebox_lighting() -> void:
+	if not is_expedition() or _expedition_declared_display_floors().is_empty():
+		return
+	# Only a data-declared theme drives the environment; absent means legacy layout.
+	var theme := _hospital_plan_theme()
+	if theme.is_empty() or world_environment == null or world_environment.environment == null:
+		return
+	_apply_hospital_floor_environment()
+	_schedule_hospital_environment_refresh()
+	if has_meta("ward_scene_dir") and player != null and not is_instance_valid(_ward_light_rig):
+		_ward_light_rig = preload("res://src/world3d/WardLighting3D.gd").install_focus(player)
+
+
+func _schedule_hospital_environment_refresh() -> void:
+	# Once more after every scene node _ready; atmosphere may settle during bootstrap.
+	if is_inside_tree():
+		get_tree().process_frame.connect(_apply_hospital_floor_environment, CONNECT_ONE_SHOT)
+
+
+func _apply_hospital_floor_environment() -> void:
+	if not is_inside_tree() or world_environment == null or world_environment.environment == null:
+		return
+	var theme := _hospital_plan_theme()
+	if theme.is_empty():
+		return
+	if has_meta("ward_scene_dir"):
+		theme = theme.duplicate()
+		theme["sun_energy"] = 0.0
+		theme["ambient_color"] = Color("80cedd")
+		theme["ambient_energy"] = 0.16
+		world_environment.environment.glow_intensity = 0.13
+		world_environment.environment.glow_hdr_threshold = 1.65
+	if _atmosphere != null and _atmosphere.has_method("set_scene_lighting_override"):
+		_atmosphere.call("set_scene_lighting_override", theme)
+		return
+	var environment := world_environment.environment
+	var ambient := _color_from_theme(theme.get("ambient_color"), Color(0.18, 0.22, 0.26))
+	var fog := _color_from_theme(theme.get("fog_color"), Color(0.11, 0.14, 0.17))
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.012, 0.016, 0.022)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = ambient
+	environment.ambient_light_energy = float(theme.get("ambient_energy", 0.085))
+	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.tonemap_exposure = 1.16
+	environment.fog_enabled = true
+	environment.fog_light_color = fog
+	environment.fog_light_energy = 0.13
+	environment.fog_density = float(theme.get("fog_density", 0.018))
+	if key_light != null:
+		key_light.light_color = _color_from_theme(theme.get("sun_color"), Color(0.70, 0.82, 0.92))
+		key_light.light_energy = float(theme.get("sun_energy", 0.16))
+	# This is a local floor seal in addition to the scene key light. It stays inside
+	# the hospital shell and is overridden if a future floor declares its own theme.
+	if _atmosphere != null and _atmosphere.has_method("set_expedition_dark_distant"):
+		_atmosphere.call("set_expedition_dark_distant", false)
+
+
+func _update_hospital_whitebox_runtime(delta: float) -> void:
+	if is_instance_valid(_ward_light_rig):
+		_ward_light_rig.global_position = player.global_position
+	if not is_expedition() or _expedition_declared_display_floors().is_empty():
+		return
+	for room_value in _room_by_id.values():
+		var room := room_value as DungeonRoom3D
+		if room != null and is_instance_valid(room) and room.has_method("_process_hospital_light_flicker"):
+			# Only streamed rooms animate; background shells remain settled.
+			if room.is_streamed():
+				room.call("_process_hospital_light_flicker", delta)
+	# The stair-exit room is not a normal combat objective: walk into it and
+	# hand off through the project's standard loading screen.
+	_handle_hospital_stair_exit()
+
+
+func _handle_hospital_stair_exit() -> void:
+	if _expedition_display_floor_transitioning or _expedition_loading_active or _completed or player == null:
+		return
+	var room := _room_by_id.get(_current_room_id) as DungeonRoom3D
+	if room == null:
+		return
+	var record := _find_record(room.room_id)
+	if str(record.get("room_role", "")) == "stair_exit":
+		var next_floor := _expedition_next_display_floor()
+		_begin_hospital_floor_transition(next_floor)
+
+
+func _ensure_expedition02_gameplay() -> void:
+	if not gameplay_controllers_enabled or not is_inside_tree():
+		return
+	if (
+		not is_expedition() or get_expedition_level_id() != "expedition_02"
+		or _expedition_loading_active
+	):
+		return
+	if not has_node("Expedition02Wayfinding"):
+		var signs := preload("res://src/world3d/Expedition02Wayfinding3D.gd").new()
+		signs.name = "Expedition02Wayfinding"
+		add_child(signs)
+		signs.setup(self, _expedition_display_floor_number)
+	if _expedition_display_floor_number in [1, 2]:
+		if not is_instance_valid(_expedition02_lower_gameplay):
+			_expedition02_lower_gameplay = EXP02_LOWER_GAMEPLAY_SCRIPT.new()
+			_expedition02_lower_gameplay.name = "Expedition02LowerGameplay"
+			add_child(_expedition02_lower_gameplay)
+			_expedition02_lower_gameplay.setup(self, _expedition_display_floor_number)
+		return
+	if _expedition_display_floor_number != 3 or is_instance_valid(_expedition02_floor3_gameplay):
+		return
+	var controller = EXP02_FLOOR3_GAMEPLAY_SCRIPT.new()
+	if controller == null:
+		return
+	controller.name = "Expedition02Floor3Gameplay"
+	add_child(controller)
+	_expedition02_floor3_gameplay = controller
+	controller.setup(self)
+
+
+func get_expedition02_lower_gameplay():
+	return _expedition02_lower_gameplay if is_instance_valid(_expedition02_lower_gameplay) else null
+
+
+func get_expedition02_floor3_gameplay():
+	return _expedition02_floor3_gameplay if is_instance_valid(_expedition02_floor3_gameplay) else null
+
+
+func _hospital_safe_player_position() -> Vector3:
+	var room := _room_by_id.get(_current_room_id) as DungeonRoom3D
+	if room != null and not room._is_bridge_pit_geometry():
+		return room.global_position + Vector3(0.0, 0.12, 0.0)
+	if room == null:
+		return Vector3(0, 0.12, 0)
+	var local := room.to_local(player.global_position)
+	var geometry := room.floor_geometry
+	var half_width := float(geometry.get("deck_width_m", 10.0)) * 0.5
+	var deck_axis := str(geometry.get("deck_axis", "z"))
+	if deck_axis == "x":
+		local.x = clampf(local.x, -20.0, 20.0)
+		local.z = clampf(local.z, -half_width + 1.1, half_width - 1.1)
+		if absf(local.x) < 16.2:
+			local.x = -16.2 if local.x < 0.0 else 16.2
+	else:
+		local.x = clampf(local.x, -half_width + 1.1, half_width - 1.1)
+		local.z = clampf(local.z, -20.0, 20.0)
+		if absf(local.z) < 16.2:
+			local.z = -16.2 if local.z < 0.0 else 16.2
+	local.y = 0.0
+	return room.to_global(local) + Vector3(0.0, 0.15, 0.0)
+
+
+func _update_expedition_pit_recovery() -> void:
+	if not is_expedition() or _expedition_declared_display_floors().is_empty():
+		return
+	var room := _room_by_id.get(_current_room_id) as DungeonRoom3D
+	if room == null or not room._is_bridge_pit_geometry():
+		return
+	if (player.global_position - room.global_position).y < -9.5:
+		player.global_position = _hospital_safe_player_position()
+		player.velocity = Vector3.ZERO
+
+
+func _begin_hospital_floor_transition(next_floor: int) -> void:
+	if next_floor < 0 or _expedition_display_floor_transitioning:
+		return
+	_expedition_display_floor_transitioning = true
+	set_scripted_input_hold(true, true, "expedition_descent")
+	var seed_value := run_seed
+	var rotation := _expedition_rotation_for_checkpoint({})
+	var next_plan := FLOOR_PLAN_GENERATOR.generate_from_level_plan(get_expedition_level_id(), next_floor, seed_value, rotation)
+	if next_plan.is_empty() or not bool(next_plan.get("valid", false)):
+		_expedition_display_floor_transitioning = false
+		set_scripted_input_hold(false, true, "expedition_descent")
+		status_label.text = "下一层读取失败，请重试。"
+		return
+	var next_layout := str(next_plan.get("layout_id", ""))
+	var carried := build_runtime_save_snapshot()
+	var next_snapshot := carried.duplicate(true)
+	next_snapshot.erase(Dungeon3D.MISSION_OPERATIONS_DEPARTURE_CARRY_KEY)
+	next_snapshot.erase(Dungeon3D.SUCCESSFUL_EXTRACTION_CARRY_KEY)
+	next_snapshot["current_floor_index"] = EXPEDITION_LAYER_INDEX
+	next_snapshot["current_room_id"] = "start"
+	next_snapshot["player_position"] = []
+	next_snapshot["player_rotation_y"] = 0.0
+	next_snapshot["edge_states"] = {}
+	next_snapshot["run_seed"] = seed_value
+	next_snapshot["run_id"] = _run_id
+	next_snapshot["runtime_map_id"] = get_runtime_map_id()
+	next_snapshot["world_restore_failed"] = false
+	next_snapshot["layout_id"] = next_layout
+	var world_state := next_snapshot.get("world_state", {}) as Dictionary
+	world_state["schema"] = "tower_world_state_v1"
+	world_state["committed_floor_indices"] = [EXPEDITION_LAYER_INDEX]
+	world_state["floor_layout_ids"] = {str(EXPEDITION_LAYER_INDEX): next_layout}
+	world_state["segment_runtime_state"] = {}
+	world_state["room_progress"] = {}
+	world_state["vertical_arrival_open"] = {}
+	world_state["initial_loop_gate_armed"] = false
+	world_state["initial_loop_gate_sealed"] = false
+	world_state["unloaded_segment_floor_indices"] = []
+	world_state["narrative_spawned_keys"] = {}
+	world_state["room_encounter_flow"] = {"fired": {}, "active": {}, "sealed": {}, "completed_history": [], "event_resolved": {}}
+	world_state["encounter_events"] = {"schema_version": 1, "next_instance_number": 1, "instances": []}
+	world_state["roaming_elite"] = {}
+	world_state["expedition_display_floor_number"] = next_floor
+	world_state.erase("expedition_global_rotation_deg")
+	next_snapshot["world_state"] = world_state
+	# Drop any queued write from the old floor before replacing the checkpoint.
+	if BaseManager != null:
+		if BaseManager.has_method("unregister_runtime_checkpoint_provider"):
+			BaseManager.unregister_runtime_checkpoint_provider(self, false)
+		if not BaseManager.set_active_run_checkpoint(next_snapshot, "expedition_descent"):
+			_expedition_display_floor_transitioning = false
+			set_scripted_input_hold(false, true, "expedition_descent")
+			if BaseManager.has_method("register_runtime_checkpoint_provider"):
+				BaseManager.register_runtime_checkpoint_provider(self)
+			status_label.text = "楼层切换存档失败，请重试。"
+			return
+	var level_id := get_expedition_level_id()
+	if not GameDesignConfig.select_expedition_level(level_id):
+		push_error("Expedition02: cannot select floor destination")
+		return
+	GameEntryFlow.request_gameplay_entry(GameEntryFlow.REASON_MISSION_OPERATIONS_TELEPORT)
+	get_tree().paused = false
+	if get_tree().change_scene_to_file("res://scenes/ExpeditionLoadingScreen.tscn") != OK:
+		push_error("Expedition02: loading scene unavailable")

@@ -25,6 +25,13 @@ EXP03_RUNTIME_PLAN = LEVEL_RUNTIME_ROOT / "expedition_03" / "level_plan.json"
 EXP03_TEMPLATE_ROOT = LEVEL_RUNTIME_ROOT / "expedition_03" / "room_templates"
 EXP03_SOURCE_TEMPLATE_ROOT = LEVEL_SOURCE_ROOT / "expedition_03" / "v001" / "data" / "room_templates"
 EXP01_ROOM_ROOT = Path("assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01")
+EXP02_FAMILY = "expedition_02_hospital_h12"
+EXP02_LOGICAL_WALL_M = 12.0
+EXP02_VISUAL_WALL_M = 12.0
+EXP02_SOURCE_PLAN = LEVEL_SOURCE_ROOT / "expedition_02" / "v001" / "data" / "level_plan.json"
+EXP02_RUNTIME_PLAN = LEVEL_RUNTIME_ROOT / "expedition_02" / "level_plan.json"
+EXP02_SOURCE_ROOT = LEVEL_SOURCE_ROOT / "expedition_02" / "v001"
+EXP02_WALKTHROUGH = Path("scenes/Expedition02S1Walkthrough.tscn")
 EXP01_FAMILY = "expedition_01_high_walls"
 EXP01_LOGICAL_WALL_M = 12.0
 EXP01_VISUAL_WALL_M = 11.9
@@ -291,6 +298,244 @@ def check_manor_prefabs(root: Path, errors: list[str]) -> int:
     return checked
 
 
+def _exp02_special_ports(hospital: dict[str, Any], errors: list[str]) -> set[tuple[str, str, float, str, str]] | None:
+    raw = hospital.get("door_contract", {}).get("special_doors")
+    if not isinstance(raw, list):
+        fail(errors, "expedition_02 contract must list door_contract.special_doors")
+        return None
+    expected: set[tuple[str, str, float, str, str]] = set()
+    pairs: set[frozenset[str]] = set()
+    for item in raw:
+        if not isinstance(item, dict):
+            fail(errors, "expedition_02 special door entry must be an object")
+            continue
+        rooms = item.get("rooms")
+        if not isinstance(rooms, list) or len(rooms) != 2 or not all(isinstance(room, str) and room for room in rooms):
+            fail(errors, f"expedition_02 special door must name two rooms: {item}")
+            continue
+        pair = frozenset(rooms)
+        if pair in pairs:
+            fail(errors, f"expedition_02 special door pair declared twice: {rooms}")
+            continue
+        pairs.add(pair)
+        width = float(item.get("width_m", -1.0))
+        kind = str(item.get("kind", ""))
+        mode = str(item.get("open_mode", ""))
+        if not kind or kind == "standard_lift" or mode not in ("flashlight", "manual"):
+            fail(errors, f"expedition_02 special door has invalid kind/mode: {item}")
+            continue
+        for from_room, to_room in ((rooms[0], rooms[1]), (rooms[1], rooms[0])):
+            expected.add((from_room, to_room, width, kind, mode))
+    return expected
+
+
+def check_exp02_whitebox(root: Path, contract: dict[str, Any], errors: list[str]) -> tuple[int, int, int]:
+    """Validate the connected S1 hospital whitebox contract without claiming S2-S4 art."""
+    source = check_level_plan_projection(errors, EXP02_SOURCE_PLAN, EXP02_RUNTIME_PLAN, "expedition_02 level_plan")
+    if source is None:
+        return 0, 0, 0
+    assert_close(errors, "expedition_02 floor_height_m", source.get("floor_height_m", -1.0), EXP02_LOGICAL_WALL_M)
+    assert_close(errors, "expedition_02 floor_spacing_m", source.get("floor_spacing_m", -1.0), 12.0)
+    assert_close(errors, "expedition_02 logical_wall_height_m", source.get("logical_wall_height_m", -1.0), EXP02_LOGICAL_WALL_M)
+    assert_close(errors, "expedition_02 visible_wall_height_m", source.get("visible_wall_height_m", -1.0), EXP02_VISUAL_WALL_M)
+    if source.get("asset_family") != EXP02_FAMILY:
+        fail(errors, f"expedition_02 level_plan asset_family must be {EXP02_FAMILY}")
+    if source.get("generation_policy", {}).get("runtime_enabled") is not True:
+        fail(errors, "expedition_02 S1 whitebox must declare runtime_enabled=true after formal runtime integration")
+    floors = source.get("floors", [])
+    if len(floors) != 3:
+        fail(errors, f"expedition_02 must declare three independent floors, got {len(floors)}")
+    room_counts_by_floor: dict[str, int] = {}
+    special_actual: set[tuple[str, str, float, str, str]] = set()
+    non_special_by_floor: dict[str, int] = {}
+    ports_by_floor: dict[str, int] = {}
+    template_count = 0
+    hospital = contract or {}
+    whitebox = hospital.get("s1_whitebox", {})
+    expected_special = _exp02_special_ports(hospital, errors)
+    for item in floors:
+        plan_rel = item.get("plan")
+        if not plan_rel:
+            fail(errors, "expedition_02 floor entry missing plan path")
+            continue
+        floor_path = EXP02_RUNTIME_PLAN.parent / plan_rel
+        floor_source_path = EXP02_SOURCE_PLAN.parent / plan_rel
+        floor = check_json_projection(errors, floor_source_path, floor_path, f"expedition_02 {plan_rel}")
+        if not isinstance(floor, dict):
+            continue
+        floor_number = floor.get("floor_number", item.get("floor_number"))
+        floor_label = str(floor_number)
+        room_counts_by_floor[floor_label] = len(floor.get("rooms", []))
+        contract_wall = floor.get("wall_contract", {})
+        assert_close(errors, f"{plan_rel}: logical wall", contract_wall.get("logical_wall_height_m", -1.0), EXP02_LOGICAL_WALL_M)
+        assert_close(errors, f"{plan_rel}: visual wall", contract_wall.get("visual_wall_height_m", -1.0), EXP02_VISUAL_WALL_M)
+        assert_close(errors, f"{plan_rel}: wall thickness", contract_wall.get("wall_thickness_m", -1.0), 0.3)
+        assert_close(errors, f"{plan_rel}: floor spacing", contract_wall.get("floor_spacing_m", -1.0), 12.0)
+        assert_close(errors, f"{plan_rel}: door width", contract_wall.get("door_width_m", -1.0), 2.2)
+        assert_close(errors, f"{plan_rel}: door clear height", contract_wall.get("door_clear_height_m", -1.0), 2.5)
+        assert_close(errors, f"{plan_rel}: door lintel bottom", contract_wall.get("door_lintel_bottom_m", -1.0), 2.8)
+        if floor.get("asset_family") != EXP02_FAMILY:
+            fail(errors, f"{plan_rel}: asset_family must be {EXP02_FAMILY}")
+        rooms = {r["key"]: r for r in floor.get("rooms", [])}
+        if floor_label in ("1","2"):
+            lanes = [r for r in rooms.values() if r["template_id"].startswith("lane_")]
+            if len(lanes) != {"1":12,"2":14}[floor_label] or any(min(r["size_m"]) != 5 for r in lanes):
+                fail(errors, f"expedition_02 {floor_label}F invalid corridor count or width")
+        for room in rooms.values():
+            for port in room.get("connection_ports", []):
+                port_ref = f"{plan_rel}/{room.get('key')} port {port.get('port_id')}"
+                width = float(port.get("door_width_m", -1.0))
+                kind = str(port.get("door_kind", "standard_lift"))
+                mode = str(port.get("door_open_mode", ""))
+                assert_close(errors, f"{port_ref}: door clear height", port.get("door_clear_height_m", -1.0), 2.5)
+                ports_by_floor[floor_label] = ports_by_floor.get(floor_label, 0) + 1
+                if floor_label in ("1", "2"):
+                    peer = rooms.get(port["target"], {})
+                    if "branch" not in (room["role"], peer.get("role")):
+                        if not (width == 5 and kind == "open_passage" and port.get("open_passage") and not mode):
+                            fail(errors, f"{port_ref}: main passage must be open at 5 m")
+                        continue
+                    if port.get("open_passage"):
+                        fail(errors, f"{port_ref}: side room needs a door")
+                if floor_label == "3" and room["template_id"] == "corridor_45x10" and rooms[port["target"]]["template_id"] == "corridor_45x10":
+                    if not (width == 5 and kind == "open_passage" and port.get("open_passage") and not mode):
+                        fail(errors, f"{port_ref}: 3F maze connections must be open at 5 m")
+                    continue
+                if width == 2.2 and kind == "standard_lift" and mode == "":
+                    non_special_by_floor[floor_label] = non_special_by_floor.get(floor_label, 0) + 1
+                    continue
+                special_actual.add((str(room.get("key", "")), str(port.get("target", "")), width, kind, mode))
+    room_count = sum(room_counts_by_floor.values())
+    expected_floor_rooms = {str(key): int(value) for key, value in whitebox.get("floor_room_counts", {}).items()}
+    if room_counts_by_floor != expected_floor_rooms:
+        fail(errors, f"expedition_02 S1 room counts by floor must be {expected_floor_rooms}, got {room_counts_by_floor}")
+    if whitebox.get("rooms") != room_count:
+        fail(errors, f"expedition_02 S1 contract rooms must equal declared room count {room_count}, got {whitebox.get('rooms')}")
+    if room_count != 71:
+        fail(errors, f"expedition_02 S1 must contain 71 rooms, got {room_count}")
+    if expected_special is not None:
+        if special_actual != expected_special:
+            fail(errors, f"expedition_02 special doors mismatch: missing={sorted(expected_special - special_actual)} unexpected={sorted(special_actual - expected_special)}")
+        floor_three_standard = non_special_by_floor.get("3", 0)
+        if floor_three_standard == 0:
+            fail(errors, "expedition_02 3F must keep standard 2.2 m doors alongside its special ports")
+        # 每条特殊边两端各 1 个端口（按 (room,target) 计 2 个）；配置声明了 6 条有向特殊端口：
+        # room_01→room_02 与 room_02→room_01（10 m 手电门），room_02→m1 与 m1→room_02（5 m 门），b0→room_04 与 room_04→b0（5 m 门）
+        # 即 3 条特殊边 × 2 端 = 6 个特殊端口。
+        if ports_by_floor.get("3", 0) != floor_three_standard + 36 + 6:
+            fail(errors, f"expedition_02 3F must declare standard ports plus 36 open and 6 directed special ports (3 special edges, both ends), got {ports_by_floor.get('3', 0)} total")
+        for floor_label in ("2", "1"):
+            if non_special_by_floor.get(floor_label, 0) != 6 or ports_by_floor.get(floor_label, 0) != {"2":46,"1":38}[floor_label]:
+                fail(errors, f"expedition_02 {floor_label}F requires three side doors and open passages")
+    for template in (EXP02_SOURCE_PLAN.parent / "room_templates").glob("*.json"):
+        template_count += 1
+        runtime_path = EXP02_RUNTIME_PLAN.parent / "room_templates" / template.name
+        data = check_json_projection(errors, template, runtime_path, f"expedition_02 template {template.name}")
+        if not isinstance(data, dict):
+            continue
+        assert_close(errors, f"expedition_02 template {template.name}: wall_height_m", data.get("wall_height_m", -1.0), EXP02_VISUAL_WALL_M)
+        assert_close(errors, f"expedition_02 template {template.name}: logical_wall_height_m", data.get("logical_wall_height_m", -1.0), EXP02_LOGICAL_WALL_M)
+        assert_close(errors, f"expedition_02 template {template.name}: visual_wall_height_m", data.get("visual_wall_height_m", -1.0), EXP02_VISUAL_WALL_M)
+        if data.get("asset_family") != EXP02_FAMILY:
+            fail(errors, f"expedition_02 template {template.name}: asset_family must be {EXP02_FAMILY}")
+        door = data.get("door_contract", {})
+        assert_close(errors, f"expedition_02 template {template.name}: door width", door.get("width_m", -1.0), 2.2)
+        assert_close(errors, f"expedition_02 template {template.name}: door clear height", door.get("height_m", -1.0), 2.5)
+        assert_close(errors, f"expedition_02 template {template.name}: door lintel", door.get("lintel_bottom_z_m", -1.0), 2.8)
+    geometry_rel = Path("validation/scene_geometry.json")
+    geometry = check_json_projection(errors, EXP02_SOURCE_ROOT / "data" / geometry_rel, EXP02_RUNTIME_PLAN.parent / geometry_rel, "expedition_02 scene_geometry")
+    furniture_by_floor: dict[str, int] = {}
+    furniture_count = 0
+    if isinstance(geometry, dict):
+        assert_close(errors, "expedition_02 scene_geometry wall_height_m", geometry.get("wall_height_m", -1.0), EXP02_VISUAL_WALL_M)
+        for floor in geometry.get("floors", []):
+            label = str(floor.get("floor_number", ""))
+            count = sum(1 for box in floor.get("boxes", []) if box.get("kind") == "furniture")
+            furniture_by_floor[label] = count
+            furniture_count += count
+        if furniture_count != 338:
+            fail(errors, f"expedition_02 S1 must contain 338 furniture boxes, got {furniture_count}")
+        if len(geometry.get("floors", [])) != 3:
+            fail(errors, "expedition_02 scene_geometry must contain three floors")
+    expected_furniture_by_floor = {str(key): int(value) for key, value in whitebox.get("floor_furniture_counts", {}).items()}
+    if furniture_by_floor != expected_furniture_by_floor:
+        fail(errors, f"expedition_02 S1 furniture by floor must be {expected_furniture_by_floor}, got {furniture_by_floor}")
+    if whitebox.get("furniture") != 338 or whitebox.get("furniture") != furniture_count:
+        fail(errors, f"expedition_02 S1 contract furniture must be 338 and match geometry {furniture_count}, got {whitebox.get('furniture')}")
+    furniture_count_furnishing = 0
+    furniture = check_json_projection(
+        errors,
+        EXP02_SOURCE_ROOT / "data" / "furnishing_placement.json",
+        EXP02_RUNTIME_PLAN.parent / "furnishing_placement.json",
+        "expedition_02 furnishing_placement",
+    )
+    if isinstance(furniture, dict):
+        per_category = {"small": 0, "medium": 0, "large": 0}
+        for floor in furniture.get("floors", []):
+            floor_furniture = 0
+            for room in floor.get("rooms", []):
+                instances = room.get("instances", [])
+                template = room.get("template_id", "")
+                expected = 0 if template.startswith("lane_") else 6
+                if template in ("room_20x20", "room_15x15"):
+                    expected = 8
+                if int(floor["floor_number"]) == 3:
+                    expected = {"room_01": 14, "room_02": 14, "branch_a": 9, "corner_hall": 10, "room_04": 13}.get(room["room_key"], expected)
+                if sum(item.get("asset_state") == "S1 structural whitebox" for item in instances) != max(0, expected - 6):
+                    fail(errors, f"expedition_02 {room['room_key']}: structural furniture count differs from approved layout")
+                if len(instances) != expected:
+                    fail(errors, f"expedition_02 {room.get('room_key')} must have {expected} furniture instances, got {len(instances)}")
+                floor_furniture += len(instances)
+                for instance in instances:
+                    category = instance.get("category")
+                    if category in per_category:
+                        per_category[category] += 1
+                    if instance.get("asset_state") not in ("S2 v005", "S1 placeholder", "S1 structural whitebox"):
+                        fail(errors, f"expedition_02 {instance.get('instance_id')}: unexpected furniture asset_state")
+            furniture_count_furnishing += floor_furniture
+            label = str(floor.get("floor_number", ""))
+            if furniture_by_floor.get(label) != floor_furniture:
+                fail(errors, f"expedition_02 furniture floor {label} count differs between placement ({floor_furniture}) and geometry ({furniture_by_floor.get(label)})")
+        expected_categories = {str(key): int(value) for key, value in whitebox.get("furniture_category_counts", {}).items()}
+        if per_category != expected_categories:
+            fail(errors, f"expedition_02 furniture category counts must be {expected_categories}, got {per_category}")
+        if furniture_count_furnishing != 338:
+            fail(errors, f"expedition_02 furnishing_placement must contain 338 instances, got {furniture_count_furnishing}")
+    for required in (
+        EXP02_SOURCE_ROOT / "blender" / "远征关卡02_破旧医院_S1_白盒_v001.blend",
+        EXP02_SOURCE_ROOT / "renders" / "floor1_top.png",
+        EXP02_SOURCE_ROOT / "renders" / "floor2_top.png",
+        EXP02_SOURCE_ROOT / "renders" / "floor3_top.png",
+        EXP02_SOURCE_ROOT / "renders" / "section_wall_door.png",
+        EXP02_SOURCE_ROOT / "renders" / "capture_manifest.json",
+        EXP02_WALKTHROUGH,
+    ):
+        if not (root / required).is_file():
+            fail(errors, f"expedition_02 S1 artifact missing: {required}")
+    for required in (
+        "scenes/ExpeditionLevel02_3D.tscn",
+        "docs/v0.1/design/refs/expedition02/远征关卡02平面图集.html",
+        "tests/verification/verify_expedition02_whitebox.tscn",
+    ):
+        if not (root / required).is_file():
+            fail(errors, f"expedition_02 integrated S1 artifact missing: {required}")
+    runtime_scene = root / "scenes/ExpeditionLevel02_3D.tscn"
+    if runtime_scene.is_file():
+        runtime_text = runtime_scene.read_text(encoding="utf-8")
+        for token in ('expedition_run_id = "expedition_02"', 'asset_family = "expedition_02_hospital_h12"', 'gameplay_stage = "whitebox"'):
+            if token not in runtime_text:
+                fail(errors, f"expedition_02 runtime scene missing contract token: {token}")
+    if hospital.get("asset_family") != EXP02_FAMILY:
+        fail(errors, "machine contract missing expedition_02_hospital_h12")
+    assert_close(errors, "expedition_02 contract logical wall", hospital.get("logical_wall_height_m", -1.0), EXP02_LOGICAL_WALL_M)
+    assert_close(errors, "expedition_02 contract visual wall", hospital.get("visual_wall_height_m", -1.0), EXP02_VISUAL_WALL_M)
+    if hospital.get("runtime_enabled") is not True:
+        fail(errors, "expedition_02 contract must declare runtime_enabled=true for connected S1 whitebox")
+    if hospital.get("scope") != "s1_whitebox_runtime_connected_formal_art_pending":
+        fail(errors, "expedition_02 contract scope must keep formal art/S2-S4 pending")
+    return template_count, room_count, len(floors)
+
+
 def main() -> int:
     global DEFAULT_ROOT
     parser = argparse.ArgumentParser(description=__doc__)
@@ -342,6 +587,11 @@ def main() -> int:
         fail(errors, "machine contract must require 12 expedition_01 non-Boss formal layouts")
     if legacy_contract.get("asset_family") != "tower_h12":
         fail(errors, "machine contract missing legacy tower_h12 contract")
+    exp02_template_count, exp02_room_count, exp02_floor_count = check_exp02_whitebox(
+        DEFAULT_ROOT,
+        contracts.get(EXP02_FAMILY, {}),
+        errors,
+    )
     manor_contract = contracts.get("expedition_03_manor_h129", {})
     if manor_contract.get("asset_family") != "manor_h129":
         fail(errors, "machine contract missing expedition_03_manor_h129")
@@ -376,6 +626,9 @@ def main() -> int:
         "expedition_01_templates_checked": exp01_template_count,
         "expedition_01_historical_wall_prefabs_checked": exp01_prefab_count,
         "expedition_01_boss_manifests_checked": manifest_count,
+        "expedition_02_s1_templates_checked": exp02_template_count,
+        "expedition_02_s1_rooms_checked": exp02_room_count,
+        "expedition_02_s1_floors_checked": exp02_floor_count,
         "expedition_03_templates_checked": exp03_template_count,
         "manor_prefabs_checked": manor_prefab_count,
         "forbidden_exp03_h12_hits": len(forbidden_hits),

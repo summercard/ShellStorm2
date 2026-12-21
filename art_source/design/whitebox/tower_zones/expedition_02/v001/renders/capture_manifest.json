@@ -1,0 +1,107 @@
+{
+  "schema": "shellstorm2.expedition02.s1_capture_manifest",
+  "schema_version": 1,
+  "level_id": "expedition_02",
+  "stage": "S1_whitebox",
+  "captured_at": "2026-12-19T17:56:38.290634+00:00",
+  "renderer": "Blender 5.2 LTS / EEVEE Next",
+  "coordinate_frame": {
+    "plan": "x east, y south; z up",
+    "image": "plan +y points down",
+    "unit": "m"
+  },
+  "wall_height_m": 12.0,
+  "door_contract": {
+    "width_m": 2.2,
+    "clear_height_m": 2.5,
+    "lintel_bottom_m": 2.8
+  },
+  "floors": [
+    {
+      "floor_number": 3,
+      "tag": "3F",
+      "name": "3F 门诊层",
+      "source_render": "renders/floor3_top.png",
+      "annotated_render": "renders/floor3_top_annotated.png",
+      "source_render_sha256": "8039611be61176ce5697e2844de623fa6408a3dd76a1c57aaf40785692f812ff",
+      "annotated_render_sha256": "ec90162da485c8f7baed5f2db3c701001fe5d633828e405f409698fa12cf1cd6",
+      "camera": {
+        "type": "ORTHOGRAPHIC_TOP_DOWN",
+        "center_m": [
+          40.0,
+          82.5
+        ],
+        "ortho_scale_m": 254.4,
+        "up_axis_in_image": "+y_plan_is_down"
+      },
+      "image_px": [
+        2000,
+        2000
+      ]
+    },
+    {
+      "floor_number": 2,
+      "tag": "2F",
+      "name": "2F 住院层",
+      "source_render": "renders/floor2_top.png",
+      "annotated_render": "renders/floor2_top_annotated.png",
+      "source_render_sha256": "fdd2c6f2e2f1c2d3651dc1a5e99277d96fad77f390c5b8289ee61e8f43883837",
+      "annotated_render_sha256": "4fb3cde6cdb9a00857c6b2b4907d4d7dbbc2a503138239a9bf9a2b3a37365b13",
+      "camera": {
+        "type": "ORTHOGRAPHIC_TOP_DOWN",
+        "center_m": [
+          80.0,
+          62.5
+        ],
+        "ortho_scale_m": 106.0,
+        "up_axis_in_image": "+y_plan_is_down"
+      },
+      "image_px": [
+        2000,
+        2000
+      ]
+    },
+    {
+      "floor_number": 1,
+      "tag": "1F",
+      "name": "1F 地下层",
+      "source_render": "renders/floor1_top.png",
+      "annotated_render": "renders/floor1_top_annotated.png",
+      "source_render_sha256": "c49d20ee30764a9feb88379e80f5d19082aa20a93a8a83bd973214c7a4420259",
+      "annotated_render_sha256": "56a0efd9952b311db8d2c05d20766da230ab46527261f7681556f2e78917de45",
+      "camera": {
+        "type": "ORTHOGRAPHIC_TOP_DOWN",
+        "center_m": [
+          85.0,
+          42.5
+        ],
+        "ortho_scale_m": 95.4,
+        "up_axis_in_image": "+y_plan_is_down"
+      },
+      "image_px": [
+        2000,
+        2000
+      ]
+    }
+  ],
+  "section": {
+    "source_render": "renders/section_wall_door.png",
+    "source_render_sha256": "c75d648a41030db384d3a293873806676adb83c1ff7d8a4036eb322c8fba998a",
+    "camera": {
+      "type": "ORTHOGRAPHIC",
+      "location_m": [
+        6.0,
+        -26.0,
+        7.6
+      ],
+      "target_m": [
+        0.0,
+        0.0,
+        6.0
+      ],
+      "ortho_scale_m": 18.0
+    },
+    "shows": "12.0 m wall, 2.2 m wide × 2.5 m clear door, lintel lower edge at 2.8 m"
+  },
+  "note": "对白盒顶视审阅图的采集清单；标注图仅叠加房名、主支线、门洞、角区禁摆框和家具占位色块，不改变底图。三层 71 个区块与 338 件白盒家具。怪物及演绎在 Godot 运行时测试。"
+}

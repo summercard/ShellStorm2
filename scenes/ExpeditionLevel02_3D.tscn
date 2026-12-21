@@ -1,0 +1,44 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/Dungeon3D.tscn" id="1_base"]
+[ext_resource type="Script" path="res://src/world3d/TowerDescent3D.gd" id="2_tower"]
+[ext_resource type="Resource" path="res://data/map_themes/iron_frontier.tres" id="3_gameplay"]
+[ext_resource type="Resource" path="res://assets/art/environments/dungeon_3d/env_iron_frontier_kit_top3d_v001.tres" id="4_visual"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/05.tscn" id="5_door"]
+
+[node name="ExpeditionLevel02_3D" instance=ExtResource("1_base")]
+script = ExtResource("2_tower")
+gameplay_theme = ExtResource("3_gameplay")
+visual_theme = ExtResource("4_visual")
+expedition_mode = true
+expedition_run_id = "expedition_02"
+expedition_plan_id = "expedition_02"
+room_door_opening_style = "slide"
+room_door_panel_visual = ExtResource("5_door")
+metadata/room_wall_height_m = 12.0
+metadata/whitebox_near_wall_fade_m = 0.0
+metadata/asset_family = "expedition_02_hospital_h12"
+metadata/gameplay_stage = "whitebox"
+metadata/ward_scene_dir = "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/rooms"
+metadata/art_status = "ward_rebuild_20261220"
+metadata/monster_status = "authored encounters"
+expedition_non_boss_combat_enabled = false
+expedition_extraction_defense_enabled = false
+room_view_curtain_enabled = false
+return_scene_path = "res://scenes/TowerDescent3D.tscn"
+
+[node name="Blocks" type="Node3D" parent="." index="9"]
+metadata/naming_contract = "WORLD-BLOCKS-r1"
+metadata/runtime_owner = "TowerDescent3D"
+
+[node name="Expedition" type="Node3D" parent="Blocks"]
+metadata/block_id = "expedition"
+metadata/display_name = "破旧医院"
+metadata/level_code = "远征关卡02"
+metadata/level_number = 2
+metadata/setting_name = "破旧医院"
+metadata/floor_range = "3F / 2F / 1F"
+metadata/asset_ids = Array[String]([])
+metadata/runtime_owner = "TowerDescent3D"
+metadata/source_blends = Array[String]([])
+metadata/production_stage = "whitebox"

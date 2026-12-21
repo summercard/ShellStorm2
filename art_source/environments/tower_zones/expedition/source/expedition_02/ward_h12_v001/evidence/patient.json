@@ -1,0 +1,7 @@
+{
+  "model": "gemini-nano-banana-3",
+  "prompt": "Use ONLY this original isometric concept for style reference. Build a NEW distinctive orthographic technical concept reference sheet for its game assets. Four aligned rows. EACH row has front elevation on left, right side view in middle, overhead plan on right, orthogonal no perspective. Every item entirely visible. Cool grey plain paper, no lettering or sizes. Readable silhouettes, handpainted stylized desaturated worn painted metal, dark edge seams, soft chamfered low poly forms with sophisticated detailing, practical construction. No people, no room image. Row1 hospital bed crumpled thin ivory mattress with folded teal blanket iron guard rails and wheels. Row2 turquoise three-panel folding privacy curtain with fabric pleats and curved steel corner poles, feet. Row3 small wheeled instrument trolley with instruments. Row4 worn mobile clinical stool, round padded seat, adjustable base.",
+  "id": "90d757a8-a544-4fa4-b720-8ddbf61d1a93",
+  "uri": "cindy-media://blobs/b23684ec3753b13f82152ea0deca549221e510537d16ca48b2c11920d64b1c80.jpg",
+  "sha256": "b23684ec3753b13f82152ea0deca549221e510537d16ca48b2c11920d64b1c80"
+}

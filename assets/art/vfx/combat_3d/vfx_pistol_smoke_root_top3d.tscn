@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/vfx/VfxPistolSmoke3D.gd" id="1_script"]
+[ext_resource type="Shader" path="res://assets/art/vfx/combat_3d/pistol_smoke.gdshader" id="2_shader"]
+[ext_resource type="Texture2D" path="res://assets/art/vfx/textures/vfx_fat_entry_breach_smoke.png" id="3_smoke"]
+
+[sub_resource type="ShaderMaterial" id="Dust"]
+shader = ExtResource("2_shader")
+shader_parameter/cloud = ExtResource("3_smoke")
+
+[sub_resource type="QuadMesh" id="Wisp"]
+material = SubResource("Dust")
+
+[sub_resource type="MultiMesh" id="Batch"]
+resource_local_to_scene = true
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("Wisp")
+
+[node name="VfxPistolSmoke3D" type="Node3D"]
+script = ExtResource("1_script")
+metadata/asset_id = "VFX-PISTOL-SMOKE-3D"
+metadata/asset_version = "v001"
+
+[node name="Clouds" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
+gi_mode = 0
+extra_cull_margin = 0.6
+multimesh = SubResource("Batch")

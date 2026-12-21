@@ -48,7 +48,7 @@ func _asset_id() -> String:
 
 ## 资产版本
 func _asset_version() -> String:
-	return "v002"
+	return "v003"
 
 
 ## 白方块基色
@@ -79,6 +79,10 @@ var _impact_row := -1
 var _second_row := -1
 var _module_row := -1
 var _visible_cubes := CUBE_COUNT
+var _weight := -1
+var _debris_span := HIT_LIFETIME
+var _surface := false
+var _sparse := false
 
 ## ── 白色方块（业主：4-5 颗）──────────────────────────────────────────────
 const CUBE_COUNT := 5
@@ -136,8 +140,20 @@ var _cube_size_ratios: Array[float] = []
 var _streak_dirs: Array[Vector3] = []
 
 
+@onready var _flash: MeshInstance3D = $PistolBurst
+var _pistol := false
+
+
 func _on_activate(_world_pos: Vector3, color: Color, _size: float, context: Dictionary) -> void:
 	lifetime = HIT_LIFETIME
+	_weight = int(context.get("weight", -1))
+	_surface = context.get("surface_hit", false)
+	_sparse = context.get("sparse", false)
+	_debris_span = HIT_LIFETIME
+	if _surface:
+		_debris_span = 0.17
+	elif _weight >= 0:
+		_debris_span = [0.145, 0.205, 0.265][_weight]
 	_normal = context.get("normal", Vector3.UP) as Vector3
 	if _normal.length_squared() < 0.0001:
 		_normal = Vector3.UP
@@ -154,11 +170,19 @@ func _on_activate(_world_pos: Vector3, color: Color, _size: float, context: Dict
 		for row in [_impact_row, _second_row, _module_row]:
 			if row >= 0:
 				lifetime = maxf(lifetime, IMPACT_DURATIONS[row])
+	_pistol = bool(context.get("pistol", false)) and count == 0
+	if _pistol:
+		lifetime = 0.11
+		_debris_span = lifetime
+		_flash.set_instance_shader_parameter(&"phase", fmod(_world_pos.x * 31.0 + _world_pos.z * 17.0, TAU))
+	_flash.visible = _pistol
 	_visible_cubes = CUBE_COUNT if count == 0 else maxi(1, 3 - count)
+	if _sparse:
+		_visible_cubes = mini(_visible_cubes, 2)
 	for i in _cubes.size():
 		_cubes[i].visible = i < _visible_cubes
 	for streak in _streaks:
-		streak.visible = count == 0
+		streak.visible = count == 0 and not _sparse
 	# 朝向：局部 +Y 对齐 normal（同 VfxImpact3D 口径）⇒ 局部 XZ 平面就是被击表面
 	global_transform = Transform3D(Basis(Quaternion(Vector3.UP, _normal)), global_position)
 	if count > 0:
@@ -269,7 +293,19 @@ func _reset_state(caller_color: Color) -> void:
 
 func _on_tick(elapsed: float, _total: float) -> void:
 	var size: float = effect_size
-	var lt: float = clampf(elapsed / lifetime, 0.0, 1.0)
+	# The glancing surface flecks skim the wall, the heavy fragments hang
+	# and fall back. Never move the contact pivot or a collision body.
+	if _surface:
+		size *= 0.76
+	elif _weight == 0:
+		size *= 0.82
+	if _pistol:
+		size *= 1.65
+		# 白芯在 46 ms 内熄灭，外围细火星继续向外飞，下一发仍能读出独立闪白。
+		_flash.visible = elapsed < 0.098
+		_flash.scale = Vector3.ONE * minf(3.5, size * (2.9 if _sparse else 3.85))
+		_flash.set_instance_shader_parameter(&"seconds", elapsed)
+	var lt: float = clampf(elapsed / minf(_debris_span, lifetime), 0.0, 1.0)
 	if _impact_row >= 0:
 		_tick_stamp(_impact, _impact_row, elapsed)
 	if _second_row >= 0:
@@ -277,6 +313,15 @@ func _on_tick(elapsed: float, _total: float) -> void:
 	if _module_row >= 0:
 		_tick_stamp(_module_impact, _module_row, elapsed)
 
+	# Keep the prefab's retirement time and the authored stamp clocks.
+	if lt >= 1.0 and _visible_cubes > 0:
+		for cube in _cubes:
+			cube.hide()
+		for streak in _streaks:
+			streak.hide()
+		_visible_cubes = 0
+	if _visible_cubes == 0:
+		return
 	# 白方块：过冲后收缩，沿法线向外喷
 	var cube_mul := _scale_mul(lt, CUBE_POP_RATIO, CUBE_SCALE_MIN, CUBE_SCALE_PEAK, CUBE_SCALE_END)
 	var cube_out := (CUBE_OUT_DIST + CUBE_SPREAD_DIST) * pow(lt, 0.75)
@@ -289,7 +334,9 @@ func _on_tick(elapsed: float, _total: float) -> void:
 		var direction := _cube_dirs[index]
 		var edge: float = size * CUBE_BASE * _cube_size_ratios[index] * maxf(0.0001, cube_mul)
 		cube.position = direction * (cube_out * size)
-		cube.scale = Vector3.ONE * edge
+		if _weight == 2:
+			cube.position += global_basis.inverse() * Vector3.UP * (elapsed * (2.1 + index * 0.28) - 10.5 * elapsed * elapsed)
+		cube.scale = Vector3.ONE * edge * (0.47 if _pistol else 1.0)
 		cube.rotation = Vector3(
 			direction.z * elapsed * 7.0, direction.x * elapsed * 5.0, direction.y * elapsed * 6.0
 		)
@@ -299,7 +346,14 @@ func _on_tick(elapsed: float, _total: float) -> void:
 	# 金色长条火星：前段快速射出去 + 从短粗拉成细长
 	var streak_reach := _reach(lt, STREAK_DIST_START, STREAK_DIST_END, STREAK_REACH_POW)
 	var streak_len: float = lerpf(STREAK_LENGTH_START, STREAK_LENGTH_END, pow(lt, 0.55))
+	if _weight == 2:
+		streak_len *= 1.35
+	elif _surface:
+		streak_len *= 1.6
 	var streak_width: float = lerpf(STREAK_WIDTH_START, STREAK_WIDTH_END, pow(lt, 0.6))
+	if _pistol:
+		streak_len *= 0.56
+		streak_width *= 0.70
 	var streak_alpha := 1.0
 	if lt > STREAK_FADE_START:
 		streak_alpha = 1.0 - (lt - STREAK_FADE_START) / (1.0 - STREAK_FADE_START)

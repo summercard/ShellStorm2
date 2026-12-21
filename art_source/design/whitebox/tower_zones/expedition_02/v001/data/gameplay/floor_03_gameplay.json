@@ -1,0 +1,662 @@
+{
+  "schema": "shellstorm2.expedition02.floor3_gameplay",
+  "schema_version": 2,
+  "level_id": "expedition_02",
+  "floor_number": 3,
+  "labels": {
+    "zombie": "病人僵尸",
+    "nurse": "怪物护士"
+  },
+  "first_wave": {
+    "room_key": "room_01",
+    "kind": "melee_chaser",
+    "count": 5,
+    "origin_local_m": [
+      1.0,
+      8.0
+    ],
+    "axis_local_m": [
+      -2.0,
+      1.0
+    ],
+    "spread_m": 3.02
+  },
+  "flashlight_door": {
+    "from_room_key": "room_01",
+    "to_room_key": "room_02",
+    "trigger_distance_m": 7.5,
+    "aim_dot_min": 0.68,
+    "rush": {
+      "kind": "melee_chaser",
+      "count": 8,
+      "origin_local_m": [
+        10.0,
+        13.0
+      ],
+      "axis_local_m": [
+        1.0,
+        0.0
+      ],
+      "spread_m": 1.2
+    }
+  },
+  "red_groups": [
+    {
+      "id": "north",
+      "room_key": "room_02",
+      "kind": "melee_chaser",
+      "count": 4,
+      "center_local_m": [
+        6.0,
+        -10.0
+      ],
+      "radius_m": 5.0,
+      "spread_m": 1.25,
+      "axis_local_m": [
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "south",
+      "room_key": "room_02",
+      "kind": "melee_chaser",
+      "count": 4,
+      "center_local_m": [
+        5.0,
+        10.0
+      ],
+      "radius_m": 5.0,
+      "spread_m": 1.25,
+      "axis_local_m": [
+        1.0,
+        0.0
+      ]
+    }
+  ],
+  "medic": {
+    "room_key": "branch_a",
+    "id": "exp02_f03_medic",
+    "name": "药房值班员",
+    "role": "医药 AI · 守在第3层药房",
+    "accent": [
+      0.58,
+      0.86,
+      0.78
+    ],
+    "text": "迷宫里的病人都在爬……那些护士，她们不从地面来。药我留了一份，拿上就走吧，抢救室不是病房。",
+    "position_local_m": [
+      -5.0,
+      -4.0
+    ],
+    "supplies": [
+      {
+        "item_id": "item_health_potion",
+        "count": 1
+      },
+      {
+        "item_id": "item_battery_s",
+        "count": 1
+      }
+    ]
+  },
+  "corridor_packs": [
+    {
+      "room_key": "m1",
+      "kind": "melee_chaser",
+      "count": 2,
+      "origin_local_m": [
+        2.0,
+        0.0
+      ],
+      "axis_local_m": [
+        1.0,
+        0.0
+      ],
+      "spread_m": 1.6
+    },
+    {
+      "room_key": "m2",
+      "kind": "melee_chaser",
+      "count": 3,
+      "origin_local_m": [
+        0.0,
+        0.0
+      ],
+      "axis_local_m": [
+        1.0,
+        0.0
+      ],
+      "spread_m": 1.6
+    },
+    {
+      "room_key": "t0",
+      "kind": "melee_chaser",
+      "count": 2,
+      "origin_local_m": [
+        4.0,
+        0.0
+      ],
+      "axis_local_m": [
+        1.0,
+        0.0
+      ],
+      "spread_m": 1.6
+    },
+    {
+      "room_key": "t1",
+      "kind": "melee_chaser",
+      "count": 2,
+      "origin_local_m": [
+        12.0,
+        0.0
+      ],
+      "axis_local_m": [
+        1.0,
+        0.0
+      ],
+      "spread_m": 1.6
+    },
+    {
+      "room_key": "t2",
+      "kind": "melee_chaser",
+      "count": 2,
+      "origin_local_m": [
+        -2.0,
+        0.0
+      ],
+      "axis_local_m": [
+        1.0,
+        0.0
+      ],
+      "spread_m": 1.6
+    },
+    {
+      "room_key": "b0",
+      "kind": "melee_chaser",
+      "count": 2,
+      "origin_local_m": [
+        -4.0,
+        0.0
+      ],
+      "axis_local_m": [
+        1.0,
+        0.0
+      ],
+      "spread_m": 1.6
+    },
+    {
+      "room_key": "b1",
+      "kind": "melee_chaser",
+      "count": 2,
+      "origin_local_m": [
+        0.0,
+        0.0
+      ],
+      "axis_local_m": [
+        1.0,
+        0.0
+      ],
+      "spread_m": 1.6
+    },
+    {
+      "room_key": "b2",
+      "kind": "melee_chaser",
+      "count": 3,
+      "origin_local_m": [
+        2.0,
+        0.0
+      ],
+      "axis_local_m": [
+        1.0,
+        0.0
+      ],
+      "spread_m": 1.6
+    },
+    {
+      "room_key": "m0",
+      "kind": "melee_chaser",
+      "count": 2,
+      "origin_local_m": [
+        -2.0,
+        0.0
+      ],
+      "axis_local_m": [
+        1.0,
+        0.0
+      ],
+      "spread_m": 1.6
+    },
+    {
+      "room_key": "v5",
+      "kind": "melee_chaser",
+      "count": 2,
+      "origin_local_m": [
+        0.0,
+        -8.0
+      ],
+      "axis_local_m": [
+        0.0,
+        1.0
+      ],
+      "spread_m": 1.6
+    },
+    {
+      "room_key": "v1",
+      "kind": "melee_chaser",
+      "count": 2,
+      "origin_local_m": [
+        0.0,
+        -10.0
+      ],
+      "axis_local_m": [
+        0.0,
+        1.0
+      ],
+      "spread_m": 1.6
+    },
+    {
+      "room_key": "v2",
+      "kind": "melee_chaser",
+      "count": 2,
+      "origin_local_m": [
+        0.0,
+        -8.0
+      ],
+      "axis_local_m": [
+        0.0,
+        1.0
+      ],
+      "spread_m": 1.6
+    },
+    {
+      "room_key": "v6",
+      "kind": "melee_chaser",
+      "count": 3,
+      "origin_local_m": [
+        0.0,
+        2.0
+      ],
+      "axis_local_m": [
+        0.0,
+        1.0
+      ],
+      "spread_m": 1.6
+    },
+    {
+      "room_key": "v3",
+      "kind": "melee_chaser",
+      "count": 3,
+      "origin_local_m": [
+        0.0,
+        0.0
+      ],
+      "axis_local_m": [
+        0.0,
+        1.0
+      ],
+      "spread_m": 1.6
+    },
+    {
+      "room_key": "v4",
+      "kind": "melee_chaser",
+      "count": 2,
+      "origin_local_m": [
+        0.0,
+        8.0
+      ],
+      "axis_local_m": [
+        0.0,
+        1.0
+      ],
+      "spread_m": 1.6
+    }
+  ],
+  "dead_end_packs": [
+    {
+      "room_key": "room_20_a1",
+      "count": 3,
+      "kind": "melee_chaser",
+      "origin_local_m": [
+        -3.0,
+        0.0
+      ],
+      "axis_local_m": [
+        1.0,
+        0.0
+      ],
+      "spread_m": 1.8
+    },
+    {
+      "room_key": "room_20_b1",
+      "count": 3,
+      "kind": "melee_chaser",
+      "origin_local_m": [
+        0.0,
+        -2.0
+      ],
+      "axis_local_m": [
+        1.0,
+        0.0
+      ],
+      "spread_m": 1.8
+    },
+    {
+      "room_key": "room_20_b3",
+      "count": 3,
+      "kind": "melee_chaser",
+      "origin_local_m": [
+        0.0,
+        2.0
+      ],
+      "axis_local_m": [
+        1.0,
+        0.0
+      ],
+      "spread_m": 1.8
+    },
+    {
+      "room_key": "room_20_b7",
+      "count": 3,
+      "kind": "melee_chaser",
+      "origin_local_m": [
+        0.0,
+        -2.0
+      ],
+      "axis_local_m": [
+        1.0,
+        0.0
+      ],
+      "spread_m": 1.8
+    },
+    {
+      "room_key": "room_20_b8",
+      "count": 4,
+      "kind": "melee_chaser",
+      "origin_local_m": [
+        0.0,
+        3.0
+      ],
+      "axis_local_m": [
+        1.0,
+        0.0
+      ],
+      "spread_m": 1.8
+    },
+    {
+      "room_key": "room_20_a2",
+      "count": 2,
+      "kind": "melee_chaser",
+      "origin_local_m": [
+        -4.0,
+        0.0
+      ],
+      "axis_local_m": [
+        0.0,
+        1.0
+      ],
+      "spread_m": 2.0
+    },
+    {
+      "room_key": "room_20_b4",
+      "count": 2,
+      "kind": "melee_chaser",
+      "origin_local_m": [
+        0.0,
+        -3.0
+      ],
+      "axis_local_m": [
+        1.0,
+        0.0
+      ],
+      "spread_m": 1.8
+    },
+    {
+      "room_key": "room_20_b6",
+      "count": 2,
+      "kind": "melee_chaser",
+      "origin_local_m": [
+        0.0,
+        3.0
+      ],
+      "axis_local_m": [
+        1.0,
+        0.0
+      ],
+      "spread_m": 1.8
+    },
+    {
+      "room_key": "room_20_b5",
+      "count": 3,
+      "kind": "melee_chaser",
+      "origin_local_m": [
+        0.0,
+        2.0
+      ],
+      "axis_local_m": [
+        1.0,
+        0.0
+      ],
+      "spread_m": 1.8
+    }
+  ],
+  "corner_ambush": {
+    "room_key": "corner_hall",
+    "trigger_local_m": [
+      0.0,
+      0.0
+    ],
+    "trigger_radius_m": 2.5,
+    "seal_on_trigger": true,
+    "zombie_kind": "melee_chaser",
+    "zombie_name": "病人僵尸",
+    "nurse_kind": "ranged_caster",
+    "nurse_name": "怪物护士",
+    "waves": [
+      {
+        "id": "w1",
+        "spawns": [
+          {
+            "room_key": "corner_hall",
+            "kind": "melee_chaser",
+            "count": 4,
+            "origin_local_m": [
+              8.0,
+              -8.0
+            ],
+            "axis_local_m": [
+              1.0,
+              1.0
+            ],
+            "spread_m": 1.5
+          },
+          {
+            "room_key": "corner_hall",
+            "kind": "ranged_caster",
+            "count": 2,
+            "origin_local_m": [
+              -5.0,
+              9.0
+            ],
+            "axis_local_m": [
+              1.0,
+              0.0
+            ],
+            "spread_m": 1.6
+          }
+        ]
+      },
+      {
+        "id": "w2",
+        "spawns": [
+          {
+            "room_key": "corner_hall",
+            "kind": "melee_chaser",
+            "count": 1,
+            "origin_local_m": [
+              -5.0,
+              4.0
+            ],
+            "axis_local_m": [
+              1.0,
+              0.0
+            ],
+            "spread_m": 1.0
+          },
+          {
+            "room_key": "corner_hall",
+            "kind": "ranged_caster",
+            "count": 3,
+            "origin_local_m": [
+              6.0,
+              4.0
+            ],
+            "axis_local_m": [
+              0.0,
+              1.0
+            ],
+            "spread_m": 1.6
+          }
+        ]
+      }
+    ]
+  },
+  "crawl_events": [
+    {
+      "id": "n1",
+      "trigger": "first_wave_cleared",
+      "delay_sec": 2.2,
+      "duration_sec": 3.0,
+      "kind": "ranged_caster",
+      "display_name": "怪物护士",
+      "from_room_key": "room_01",
+      "from_local_m": [
+        2.5,
+        -20.0
+      ],
+      "to_room_key": "room_02",
+      "to_local_m": [
+        10.0,
+        17.0
+      ]
+    },
+    {
+      "id": "n2",
+      "trigger": "corridor_enter",
+      "room_key": "m1",
+      "delay_sec": 0.8,
+      "duration_sec": 2.5,
+      "kind": "ranged_caster",
+      "display_name": "怪物护士",
+      "from_local_m": [
+        12.0,
+        -3.0
+      ],
+      "to_local_m": [
+        -12.0,
+        -3.0
+      ]
+    },
+    {
+      "id": "n3",
+      "trigger": "corridor_enter",
+      "room_key": "t1",
+      "delay_sec": 0.8,
+      "duration_sec": 2.5,
+      "kind": "ranged_caster",
+      "display_name": "怪物护士",
+      "from_local_m": [
+        -12.0,
+        -3.0
+      ],
+      "to_local_m": [
+        12.0,
+        -3.0
+      ]
+    },
+    {
+      "id": "n4",
+      "trigger": "corridor_enter",
+      "room_key": "v1",
+      "delay_sec": 0.8,
+      "duration_sec": 4.0,
+      "kind": "ranged_caster",
+      "display_name": "怪物护士",
+      "from_local_m": [
+        -3.0,
+        -18.0
+      ],
+      "to_local_m": [
+        -3.0,
+        18.0
+      ]
+    },
+    {
+      "id": "n5",
+      "trigger": "corridor_enter",
+      "room_key": "b1",
+      "delay_sec": 0.8,
+      "duration_sec": 2.5,
+      "kind": "ranged_caster",
+      "display_name": "怪物护士",
+      "from_local_m": [
+        -12.0,
+        -3.0
+      ],
+      "to_local_m": [
+        12.0,
+        -3.0
+      ]
+    },
+    {
+      "id": "n6",
+      "trigger": "corridor_enter",
+      "room_key": "b2",
+      "delay_sec": 0.8,
+      "duration_sec": 2.5,
+      "kind": "ranged_caster",
+      "display_name": "怪物护士",
+      "from_local_m": [
+        12.0,
+        -3.0
+      ],
+      "to_local_m": [
+        -12.0,
+        -3.0
+      ]
+    }
+  ],
+  "miniboss": {
+    "room_key": "room_04",
+    "boss_content_id": "boss_abyss_archivist_95",
+    "display_name": "抢救室吞噬者",
+    "temporary_asset": true,
+    "max_hp": 520,
+    "damage": 18,
+    "speed": 2.2,
+    "boss_scale": 0.92,
+    "position_local_m": [
+      0.0,
+      -8.0
+    ],
+    "minions": {
+      "kind": "melee_chaser",
+      "count": 10,
+      "origin_local_m": [
+        3.0,
+        -3.0
+      ],
+      "axis_local_m": [
+        0.0,
+        1.0
+      ],
+      "spread_m": 1.35
+    },
+    "hook": {
+      "interval_sec": 3.2,
+      "range_m": 16.0,
+      "pull_speed_mps": 9.0,
+      "eat_distance_m": 1.7
+    }
+  }
+}

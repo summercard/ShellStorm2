@@ -1,0 +1,7 @@
+{
+  "model": "gemini-nano-banana-3",
+  "id": "615d94ed-a3da-42a9-a298-b839b7dd300c",
+  "prompt": "Professional PBR game texture channel conversion. Exactly match input full square 2048x2048 atlas and every UV island with pixel alignment. No extra border, text, watermark or rearrangement. Preserve 8 by 8 tiling in top left quarter, all original lines and outlines. Return ONE full texture only. Output pure grayscale PBR METALLIC map. All non-metal areas must be pure black. Floor tiles, plaster, ceramic upper right, grout, grime, paint, glass, plastic, curtain, wood, rust and painted door are BLACK even in bright areas. White for unpainted steel fittings, door handle, screws, bare worn metal on pipe joints and cabinet pulls, lower right metal plates. Retain tiny accurate metallic chips but overall almost entirely solid black. Not roughness, not height, no light or shadow.",
+  "uri": "cindy-media://blobs/28bd37e7a932e6087ce0676b411014d7c8531ee506959fefe07e28dede21ec1f.jpg",
+  "sha256": "28bd37e7a932e6087ce0676b411014d7c8531ee506959fefe07e28dede21ec1f"
+}

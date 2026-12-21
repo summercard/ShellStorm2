@@ -1,0 +1,40 @@
+{
+  "endpoint": "/v1/magpie/native/sofunnyaikey/v1beta/models/gemini-nano-banana-3:generateContent",
+  "model": "gemini-nano-banana-3",
+  "requestedModel": "gemini-nano-banana-3",
+  "httpStatus": 200,
+  "seconds": 41.7,
+  "inputCount": 2,
+  "promptFile": "08_tree.txt",
+  "promptChars": 1097,
+  "returnedModelVersion": "gemini-nano-banana-3",
+  "responseId": "rAYka5XmFZ2I4vEPheiDgQo",
+  "createTime": "2026-12-17T15:58:36.357141Z",
+  "mimeType": "image/jpeg",
+  "usageMetadata": {
+    "promptTokenCount": 2467,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 5606,
+    "trafficType": "ON_DEMAND",
+    "promptTokensDetails": [
+      {
+        "modality": "IMAGE",
+        "tokenCount": 2240
+      },
+      {
+        "modality": "TEXT",
+        "tokenCount": 227
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "IMAGE",
+        "tokenCount": 1680
+      }
+    ],
+    "thoughtsTokenCount": 1459
+  },
+  "output": "_scratch/lighthouse_island_3d/generated/08_tree.jpg",
+  "sha256": "b44812837791ff947f0c03e8eda26387d70b08b4b0f0704e96624bdf326a47b6",
+  "text": ""
+}

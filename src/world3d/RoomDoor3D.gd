@@ -101,6 +101,10 @@ var _paired_slide_leaves := false
 var _motion_duration_s := DEFAULT_MOTION_DURATION_S
 var _collision_tracks_panel_motion := false
 var _manual_close_enabled := false
+var _manual_interaction_allowed := true
+var _door_kind := ""
+var _open_mode := ""
+var _barred_slide := false
 var _prompt_override := ""
 ## 叙事指定的一次性开门时长（0 = 不覆盖）。见 `set_narrative_open_duration()`。
 var _narrative_open_override_s := 0.0
@@ -234,7 +238,28 @@ func has_proximity_target() -> bool:
 
 
 func is_manual_interaction_enabled() -> bool:
-	return _proximity_target == null
+	return _manual_interaction_allowed and _proximity_target == null
+
+
+func set_manual_interaction_enabled(enabled: bool) -> void:
+	_manual_interaction_allowed = enabled
+	_refresh_prompt()
+
+
+## 端口语义只影响呈现与交互提示，不另立通行权限；权限仍归地图边与门策略。
+func set_door_semantics(kind: String, open_mode: String, barred := false) -> void:
+	_door_kind = kind
+	_open_mode = open_mode
+	_barred_slide = barred and _opening_style == OPENING_STYLE_SLIDE
+	_refresh_prompt()
+
+
+func get_door_kind() -> String:
+	return _door_kind
+
+
+func is_barred_slide() -> bool:
+	return _barred_slide
 
 
 ## 感应开合：近则开、远则关（带迟滞与延迟，避免门框上反复抽搐）。
@@ -556,16 +581,24 @@ func get_snapshot() -> Dictionary:
 		"panel_y": _panel.position.y if _panel != null else 0.0,
 		"collision_y": _collision.position.y if _collision != null else 0.0,
 		"opening_style": _opening_style,
+		"door_kind": _door_kind,
+		"open_mode": _open_mode,
+		"barred_slide": _barred_slide,
+		"manual_interaction_allowed": is_manual_interaction_enabled(),
+		"barred_rod_count": (
+			get_node("DoorPanel/BarredRods").get_child_count()
+			if get_node_or_null("DoorPanel/BarredRods") != null else 0
+		),
 		"panel_x": _panel.position.x if _panel != null else 0.0,
 		"second_panel_x": _panel_right.position.x if _panel_right != null else 0.0,
 		# 门板沿门法线的偏移。`slide` 开到位时它等于 `SLIDE_PARKED_WALL_INSET_M`，
 		# 是「门板没有埋进墙里、玩家看得见」的唯一可测判据。
 		"panel_z": _panel.position.z if _panel != null else 0.0,
-		"clear_width_m": TOWER_GEOMETRY.DOOR_CLEAR_WIDTH_M,
-		"clear_height_m": TOWER_GEOMETRY.DOOR_CLEAR_HEIGHT_M,
+		"clear_width_m": _presentation_clear_width_m,
+		"clear_height_m": _presentation_clear_height_m,
 		"panel_size": Vector3(
-			TOWER_GEOMETRY.DOOR_CLEAR_WIDTH_M,
-			TOWER_GEOMETRY.DOOR_CLEAR_HEIGHT_M,
+			_presentation_clear_width_m,
+			_presentation_clear_height_m,
 			PANEL_THICKNESS_M
 		),
 		"visual_asset_id": str(get_meta("visual_asset_id", "")),
@@ -594,6 +627,9 @@ func _refresh_prompt() -> void:
 	elif is_open:
 		_prompt.text = "通道已开启"
 		_prompt.modulate = Color(0.42, 0.92, 0.68)
+	elif _barred_slide:
+		_prompt.text = "[E] 开启铁栏门"
+		_prompt.modulate = Color(1.0, 0.72, 0.22)
 	elif requires_key:
 		_prompt.text = "[E] 开启通道"
 		_prompt.modulate = Color(1.0, 0.72, 0.22)
@@ -618,7 +654,9 @@ func _build(accent: Color) -> void:
 		# 每扇的可视宽度故意比半个门洞宽（SLIDE_PANEL_WIDTH_SCALE），
 		# 于是中间有真实重叠、不会露出那条竖缝（见该常量的注释）。
 		var quarter := clear_width * 0.25
-		var slide_scale := 0.5 * SLIDE_PANEL_WIDTH_SCALE
+		# 名义 2.2m prefab 等比缩放到每扇半宽；旧门宽 2.2 时仍为 0.55。
+		var imported_scale := clear_width * 0.25
+		var slide_scale := imported_scale if _panel_visual_scene != null else 0.5 * SLIDE_PANEL_WIDTH_SCALE
 		_panel = Node3D.new()
 		_panel.name = "DoorPanel"
 		_panel.position = Vector3(-quarter, clear_height * 0.5, 0.0)
@@ -631,6 +669,9 @@ func _build(accent: Color) -> void:
 		)
 		add_child(_panel_right)
 		_attach_panel_visual(_panel_right, slide_scale, accent)
+		if _barred_slide:
+			_add_barred_rods(_panel)
+			_add_barred_rods(_panel_right)
 	else:
 		_panel = Node3D.new()
 		_panel.name = "DoorPanel"
@@ -657,6 +698,32 @@ func _build(accent: Color) -> void:
 	# 默认不跑感应：塔楼 / 基地 / 远征01-02 的门永远拿不到 `_proximity_target`，
 	# 关掉 process 以免几百扇门每帧各跑一次判空。flow 门由 `set_proximity_target()` 打开。
 	set_process(false)
+
+
+func _add_barred_rods(panel: Node3D) -> void:
+	if panel == null or panel.has_node("BarredRods"):
+		return
+	var rods := Node3D.new()
+	rods.name = "BarredRods"
+	panel.add_child(rods)
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.12, 0.14, 0.15)
+	material.metallic = 0.82
+	material.roughness = 0.42
+	var span := _presentation_clear_width_m * 0.5 * SLIDE_PANEL_WIDTH_SCALE
+	var count := maxi(3, int(ceil(span / 0.34)) + 1)
+	for index in count:
+		var rod_mesh := BoxMesh.new()
+		rod_mesh.size = Vector3(0.048, _presentation_clear_height_m - 0.12, 0.06)
+		rod_mesh.material = material
+		var rod := MeshInstance3D.new()
+		rod.name = "Rod_%02d" % index
+		rod.mesh = rod_mesh
+		var t := float(index) / float(maxi(1, count - 1)) - 0.5
+		# 门板动画根的 y 在门洞中心，杆件直接作为其子节点，垂直居中即可。
+		rod.position = Vector3(t * span * 0.94, 0.0, -0.055)
+		rod.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		rods.add_child(rod)
 
 
 ## 给一扇门板挂视觉。`width_scale` < 1 用于双扇对开：把整扇门压成半宽。

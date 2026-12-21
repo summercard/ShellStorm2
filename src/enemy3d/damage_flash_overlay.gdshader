@@ -9,5 +9,8 @@ void fragment() {
 	SPECULAR = 0.0;
 	// Alpha supplies both the red tint and the linear decay of the added emission.
 	ALPHA = hit_flash * DAMAGE_FLASH_BLEND;
-	EMISSION = DAMAGE_FLASH_EMISSION / DAMAGE_FLASH_BLEND;
+	// Two-frame warm edge on top of the existing 120 ms red confirmation.
+	float edge = 1.0 - abs(dot(NORMAL, VIEW));
+	float contact = smoothstep(0.67, 0.94, hit_flash) * smoothstep(0.24, 0.87, edge);
+	EMISSION = DAMAGE_FLASH_EMISSION / DAMAGE_FLASH_BLEND + vec3(1.25, 1.04, 0.86) * contact;
 }

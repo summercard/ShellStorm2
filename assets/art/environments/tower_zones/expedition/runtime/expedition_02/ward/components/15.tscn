@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/15.res" id="1_t32l6"]
+
+[node name="Ward_15" type="Node3D" unique_id=67627643]
+metadata/asset_id = "expedition_02_ward_15"
+metadata/asset_version = "v001"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=570518699]
+mesh = ExtResource("1_t32l6")

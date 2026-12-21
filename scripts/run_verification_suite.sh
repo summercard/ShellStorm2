@@ -213,6 +213,7 @@ core_scenes=(
   verify_player3d_directional_motion
   verify_player3d_firing_motion
   verify_weapon_fire_feedback
+  verify_pistol_burst
   verify_player3d_weapon_switch
   verify_player3d_aim_beam
   verify_player3d_reload_motion
@@ -618,6 +619,17 @@ manual_scenes=(
   verify_expedition03_indoor_lighting
   verify_block00_facilities
   verify_debug_camera_hotkeys
+  # S1 白盒几何走查；须在 Autoload 前隔离 APPDATA/LOCALAPPDATA 后运行，不写正式存档。
+  verify_expedition02_s1_walkthrough
+  # S1 正式运行时三层白盒与 3F→2F→1F 正式读取切层；须在 Autoload 前隔离用户目录。
+  verify_expedition02_whitebox
+  # 3F 门诊层玩法逻辑探针（--headless，Autoload 前隔离用户目录）；不等于渲染或手感验收。
+  verify_expedition02_floor3_gameplay
+  # 正式 ExpeditionLoadingScreen 放行后安装 3F 控制器的逻辑探针（--headless，Autoload 前隔离用户目录）。
+  verify_expedition02_floor3_loading
+  # 住院与急诊回廊，实测踏圈、分组封门和击杀解封，须在进程启动前隔离用户数据。
+  verify_expedition02_lower_gameplay
+  verify_expedition02_serpent
 )
 
 # 退役入口保留显式清单，避免“未注册”与“已退役”混为一谈。

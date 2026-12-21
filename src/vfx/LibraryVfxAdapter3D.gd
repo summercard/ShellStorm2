@@ -15,6 +15,10 @@ extends "res://src/vfx/VfxEffectBase3D.gd"
 @export var allow_shot_color: bool = false
 
 @onready var library_effect: Node3D = $LibraryEffect
+const PISTOL_LIGHT_PEAK := 8.8
+const PISTOL_LIGHT_SECONDS := 0.043
+@onready var _pistol_light := get_node_or_null("MuzzleLight") as OmniLight3D
+@onready var _pistol_burst := get_node_or_null("PistolBurst") as MeshInstance3D
 var _forward := Vector3.FORWARD
 var _shot_gradients: Array[Dictionary] = []
 
@@ -84,6 +88,18 @@ func _ready() -> void:
 
 func _on_activate(_world_pos: Vector3, color: Color, size: float, context: Dictionary) -> void:
 	lifetime = source_lifetime
+	if _pistol_light != null:
+		var pistol := bool(context.get("pistol", false))
+		_pistol_burst.visible = pistol
+		_pistol_light.visible = pistol
+		_pistol_light.light_energy = PISTOL_LIGHT_PEAK if pistol else 0.0
+		if pistol:
+			lifetime = 0.075
+			_pistol_light.light_cull_mask = GameDesignConfig.LIGHT_MASK_WORLD_AND_PLAYER
+			_pistol_burst.position = Vector3.FORWARD * size * 0.12
+			_pistol_burst.scale = Vector3.ONE * size * 1.46
+			_pistol_burst.set_instance_shader_parameter(&"phase", float(context.get("shot_index", 0)) * 2.4)
+			_pistol_burst.set_instance_shader_parameter(&"seconds", 0.0)
 	_forward = context.get("forward", Vector3.FORWARD)
 	var fit := maxf(0.00001, size * source_to_game_scale)
 	var swing_sign := -1.0 if mirror_second_swing and int(context.get("combo_step", 1)) == 2 else 1.0
@@ -105,7 +121,11 @@ func _update_pose() -> void:
 		global_basis = Basis.looking_at(forward) * Basis(Vector3.UP, deg_to_rad(yaw_offset_degrees))
 	library_effect.position = Vector3.FORWARD * forward_offset_per_size * effect_size
 
-func _on_tick(_elapsed_time: float, _total: float) -> void:
+func _on_tick(elapsed_time: float, _total: float) -> void:
+	if _pistol_burst != null and _pistol_burst.visible:
+		_pistol_burst.set_instance_shader_parameter(&"seconds", elapsed_time)
+		_pistol_light.light_energy = PISTOL_LIGHT_PEAK * (1.0 - smoothstep(0.0, PISTOL_LIGHT_SECONDS, elapsed_time))
+		_pistol_light.visible = elapsed_time < PISTOL_LIGHT_SECONDS
 	if track_mount_rotation and has_follow_target():
 		_update_pose()
 
@@ -117,5 +137,9 @@ func _process(delta: float) -> void:
 		finish()
 
 func _on_lifetime_expired() -> void:
+	if _pistol_light != null:
+		_pistol_light.light_energy = 0.0
+		_pistol_light.hide()
+		_pistol_burst.hide()
 	library_effect.call("stop_exact", true)
 	library_effect.visible = false

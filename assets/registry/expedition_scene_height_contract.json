@@ -5,6 +5,7 @@
   "source_documents": [
     "docs/v0.1/design/远征墙高与场景资产路由规范.md",
     "docs/v0.1/design/远征关卡01设计.md",
+    "docs/v0.1/design/远征关卡02设计.md",
     "docs/v0.1/design/远征关卡03设计.md",
     "docs/v0.1/10_资产与内容规范.md",
     "docs/v0.1/10.1_3D场景美术生产流程.md"
@@ -99,7 +100,7 @@
       "floor_spacing_m": 12.0,
       "collision_policy": "full_logical_height",
       "asset_family": "tower_h12",
-      "family_scope": "historical_tower_usage_only; expedition_02 new hospital level uses expedition_01_high_walls (same as expedition_00)",
+      "family_scope": "historical_tower_usage_only; expedition_02 new hospital level uses expedition_02_hospital_h12 (S1 whitebox 12.0 m)",
       "allowed_runtime_wall_families": [
         "wall_standard_5m_h12",
         "wall_door_5m_h12",
@@ -109,7 +110,111 @@
         "expedition_03",
         "expedition_01"
       ],
-      "note": "2026-12-16：旧远征02（破败旅馆）已清理；新关「破旧医院」墙高同远征00（逻辑12.0/视觉11.9，expedition_01_high_walls）。本合约仅保留历史塔楼与远征01 Boss用途。"
+      "note": "2026-12-16：旧远征02（破败旅馆）已清理；新关「破旧医院」自 2026-12-17 起使用独立白盒口径 expedition_02_hospital_h12（逻辑/视觉 12.0 m）。本合约仅保留历史塔楼与远征01 Boss用途。"
+    },
+    {
+      "contract_id": "expedition_02_hospital_h12",
+      "level_ids": [
+        "expedition_02"
+      ],
+      "scope": "s1_whitebox_runtime_connected_formal_art_pending",
+      "logical_wall_height_m": 12.0,
+      "visual_wall_height_m": 12.0,
+      "visual_top_clearance_m": 0.0,
+      "floor_spacing_m": 12.0,
+      "wall_thickness_m": 0.3,
+      "collision_policy": "s1_whitebox_full_height_walls",
+      "asset_family": "expedition_02_hospital_h12",
+      "allowed_runtime_wall_families": [],
+      "runtime_enabled": true,
+      "source_roots": [
+        "art_source/design/whitebox/tower_zones/expedition_02/v001/",
+        "data/level_plans/expedition_02/"
+      ],
+      "s1_whitebox": {
+        "floors": 3,
+        "rooms": 71,
+        "furniture": 338,
+        "floor_room_counts": {
+          "3": 35,
+          "2": 19,
+          "1": 17
+        },
+        "floor_furniture_counts": {
+          "3": 266,
+          "2": 36,
+          "1": 36
+        },
+        "furniture_category_counts": {
+          "small": 90,
+          "medium": 90,
+          "large": 158
+        },
+        "additional_wall_banks": 68,
+        "per_room_furniture": {
+          "small": 2,
+          "medium": 2,
+          "large": 2
+        },
+        "walkthrough_scene": "scenes/Expedition02S1Walkthrough.tscn",
+        "runtime_scene": "scenes/ExpeditionLevel02_3D.tscn",
+        "esc_test_entry": "ESC → 场景测试 → 远征02（测试）",
+        "floor_handoff": "3F → 2F → 1F via ExpéditionLoadingScreen",
+        "blender_master": "art_source/design/whitebox/tower_zones/expedition_02/v001/blender/远征关卡02_破旧医院_S1_白盒_v001.blend",
+        "renders": [
+          "art_source/design/whitebox/tower_zones/expedition_02/v001/renders/floor1_top.png",
+          "art_source/design/whitebox/tower_zones/expedition_02/v001/renders/floor2_top.png",
+          "art_source/design/whitebox/tower_zones/expedition_02/v001/renders/floor3_top.png",
+          "art_source/design/whitebox/tower_zones/expedition_02/v001/renders/section_wall_door.png"
+        ],
+        "capture_manifest": "art_source/design/whitebox/tower_zones/expedition_02/v001/renders/capture_manifest.json",
+        "bridge": {
+          "template_id": "bridge_60x50",
+          "pit_depth_m": 12.0,
+          "deck_width_m": 10.0,
+          "deck_axis": "x",
+          "span_x_m": [
+            15.0,
+            45.0
+          ]
+        }
+      },
+      "door_contract": {
+        "width_m": 2.2,
+        "clear_height_m": 2.5,
+        "lintel_bottom_z_m": 2.8,
+        "door_leaves": "formal_runtime_RoomDoor3D_slide_panels",
+        "special_doors": [
+          {
+            "rooms": [
+              "room_01",
+              "room_02"
+            ],
+            "width_m": 10.0,
+            "kind": "double_slide",
+            "open_mode": "flashlight"
+          },
+          {
+            "rooms": [
+              "room_02",
+              "m1"
+            ],
+            "width_m": 5.0,
+            "kind": "double_slide",
+            "open_mode": "manual"
+          },
+          {
+            "rooms": [
+              "b0",
+              "room_04"
+            ],
+            "width_m": 5.0,
+            "kind": "double_slide",
+            "open_mode": "manual"
+          }
+        ]
+      },
+      "note": "3F 门诊层 35 区块。2F、1F 共 26 段净空走廊、36 处开放接缝，只有六间侧室设标准门。全关 338 件家具。"
     },
     {
       "contract_id": "expedition_03_manor_h129",
@@ -165,6 +270,10 @@
     }
   ],
   "non_matching_families": [
+    {
+      "asset_family": "expedition_02_hospital_h129_study",
+      "note": "S1 之前 3F S2 v005 使用的样板口径；不是正式运行时墙族，后续需按 expedition_02_hospital_h12 与 S1 房表复跑确认。"
+    },
     {
       "asset_family": "tower_h3",
       "example_runtime_roots": [

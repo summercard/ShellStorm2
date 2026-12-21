@@ -1,0 +1,7454 @@
+{
+ "schema": "shellstorm2.scene_review.r1",
+ "level": "expedition_02",
+ "run": "ward_rebuild_20261220",
+ "rooms": [
+  {
+   "id": "f03_entry",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_room_01",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_room_02",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_branch_a",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_t0",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_t2",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_t1",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_m0",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_m2",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_m1",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_b0",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_b1",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_b2",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_v5",
+   "variants": [
+    "r90"
+   ]
+  },
+  {
+   "id": "f03_v1",
+   "variants": [
+    "r90"
+   ]
+  },
+  {
+   "id": "f03_v2",
+   "variants": [
+    "r90"
+   ]
+  },
+  {
+   "id": "f03_v6",
+   "variants": [
+    "r90"
+   ]
+  },
+  {
+   "id": "f03_v3",
+   "variants": [
+    "r90"
+   ]
+  },
+  {
+   "id": "f03_v4",
+   "variants": [
+    "r90"
+   ]
+  },
+  {
+   "id": "f03_corner_hall",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_room_20_a1",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_room_20_a2",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_room_20_a3",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_room_20_a4",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_room_20_a5",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_room_20_b1",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_room_20_b2",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_room_20_b3",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_room_20_b4",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_room_20_b5",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_room_20_b6",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_room_20_b7",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_room_20_b8",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_room_04",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f03_exit_stair",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f02_entry",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f02_west",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f02_nw",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f02_up",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f02_sw",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f02_cross",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f02_n1",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f02_n2",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f02_s1",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f02_branch_c",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f02_n3",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f02_s2",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f02_branch_e",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f02_down",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f02_ne",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f02_branch_d",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f02_se",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f02_east",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f02_exit_stair",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f01_entry",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f01_e",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f01_s",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f01_ve",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f01_theatre",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f01_w",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f01_vm",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f01_m3",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f01_vw",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f01_branch_b",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f01_m2",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f01_rise",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f01_m1",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f01_top",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f01_fall",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f01_extraction",
+   "variants": [
+    "r0"
+   ]
+  },
+  {
+   "id": "f01_branch_a",
+   "variants": [
+    "r0"
+   ]
+  }
+ ],
+ "maps": {
+  "albedo": {
+   "model": "gemini-nano-banana-3",
+   "receipt": "04710095-11aa-4eae-a38d-f2bef4aadc52",
+   "raw": "evidence/wardcolor.jpg",
+   "raw_sha256": "6f5834297d8264f495831d3ff89316fa9a8edc8d3dc77ee9a9eb00ace6c5c78a",
+   "layout_sha256": "8ef6d78eaa740deb51e530dc2f7c4a40096fea6a045f759468288601caae5112",
+   "source_sha256": "2e9a8952f965fecdc3f9e4184e2aa1addc6d7578cba9bf95fbc1a5ef70f24424",
+   "runtime_sha256": "87d7b4a260e0458c07963ea80a089db01f804ff49539d45fb3fe38c0d88b43c9"
+  },
+  "normal_gl": {
+   "model": "gemini-nano-banana-3",
+   "receipt": "f5f58d2d-76ae-424c-ab78-9ba5b1fdbab0",
+   "raw": "evidence/normal_gl.jpg",
+   "raw_sha256": "b626f2d6c9d7e48948d6468398acd7f6f1394de2533f4f31731cfedfd122b1cf",
+   "layout_sha256": "8ef6d78eaa740deb51e530dc2f7c4a40096fea6a045f759468288601caae5112",
+   "source_sha256": "f5c32c77dfee51592a8090b5157f8d35c38123a914a097e8f67f7331c6e662a3",
+   "runtime_sha256": "ef93962ba17cac14170f0343d2d00ec5b4727ee4909ac0f03dfa853932551792"
+  },
+  "metallic": {
+   "model": "gemini-nano-banana-3",
+   "receipt": "615d94ed-a3da-42a9-a298-b839b7dd300c",
+   "raw": "evidence/metallic.jpg",
+   "raw_sha256": "28bd37e7a932e6087ce0676b411014d7c8531ee506959fefe07e28dede21ec1f",
+   "layout_sha256": "8ef6d78eaa740deb51e530dc2f7c4a40096fea6a045f759468288601caae5112",
+   "source_sha256": "505ebb138a4916b79f8f2e0bc1a74def014bb242b4cb6e65d1dd09131edecd00",
+   "runtime_sha256": "d044bfa96f5e9a03beadb8daf6b4eff81494211d60a4526f91725e311e1b6d71"
+  }
+ },
+ "runtime_bindings": [
+  {
+   "path": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/textures/albedo.png",
+   "sha256": "87d7b4a260e0458c07963ea80a089db01f804ff49539d45fb3fe38c0d88b43c9"
+  },
+  {
+   "path": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/textures/metallic.png",
+   "sha256": "d044bfa96f5e9a03beadb8daf6b4eff81494211d60a4526f91725e311e1b6d71"
+  },
+  {
+   "path": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/textures/normal_gl.png",
+   "sha256": "ef93962ba17cac14170f0343d2d00ec5b4727ee4909ac0f03dfa853932551792"
+  }
+ ],
+ "bindings_evidence": "evidence/survey/finalshots_20261220_035654/shots.json",
+ "samples": [
+  {
+   "room": "f03_entry",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 43516
+  },
+  {
+   "room": "f03_entry",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 48678
+  },
+  {
+   "room": "f03_entry",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 48398
+  },
+  {
+   "room": "f03_entry",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 44988
+  },
+  {
+   "room": "f03_entry",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 50799
+  },
+  {
+   "room": "f03_entry",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 52770
+  },
+  {
+   "room": "f03_entry",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 52374
+  },
+  {
+   "room": "f03_entry",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 49948
+  },
+  {
+   "room": "f03_entry",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 25787
+  },
+  {
+   "room": "f03_entry",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 30629
+  },
+  {
+   "room": "f03_entry",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 25216
+  },
+  {
+   "room": "f03_entry",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 22382
+  },
+  {
+   "room": "f03_entry",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 46009
+  },
+  {
+   "room": "f03_entry",
+   "variant": "r0",
+   "view": "door_room_01",
+   "triangles": 42155
+  },
+  {
+   "room": "f03_room_01",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 40458
+  },
+  {
+   "room": "f03_room_01",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 40832
+  },
+  {
+   "room": "f03_room_01",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 43670
+  },
+  {
+   "room": "f03_room_01",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 43237
+  },
+  {
+   "room": "f03_room_01",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 29507
+  },
+  {
+   "room": "f03_room_01",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 30192
+  },
+  {
+   "room": "f03_room_01",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 28749
+  },
+  {
+   "room": "f03_room_01",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 41371
+  },
+  {
+   "room": "f03_room_01",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 31643
+  },
+  {
+   "room": "f03_room_01",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 26370
+  },
+  {
+   "room": "f03_room_01",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 26315
+  },
+  {
+   "room": "f03_room_01",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 31352
+  },
+  {
+   "room": "f03_room_01",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 17430
+  },
+  {
+   "room": "f03_room_01",
+   "variant": "r0",
+   "view": "door_entry",
+   "triangles": 38642
+  },
+  {
+   "room": "f03_room_01",
+   "variant": "r0",
+   "view": "door_room_02",
+   "triangles": 37467
+  },
+  {
+   "room": "f03_room_02",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 51765
+  },
+  {
+   "room": "f03_room_02",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 55367
+  },
+  {
+   "room": "f03_room_02",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 51494
+  },
+  {
+   "room": "f03_room_02",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 48025
+  },
+  {
+   "room": "f03_room_02",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 38450
+  },
+  {
+   "room": "f03_room_02",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 23274
+  },
+  {
+   "room": "f03_room_02",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 10694
+  },
+  {
+   "room": "f03_room_02",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 23489
+  },
+  {
+   "room": "f03_room_02",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 48001
+  },
+  {
+   "room": "f03_room_02",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 25200
+  },
+  {
+   "room": "f03_room_02",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 19766
+  },
+  {
+   "room": "f03_room_02",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 23972
+  },
+  {
+   "room": "f03_room_02",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 2932
+  },
+  {
+   "room": "f03_room_02",
+   "variant": "r0",
+   "view": "door_room_01",
+   "triangles": 28384
+  },
+  {
+   "room": "f03_room_02",
+   "variant": "r0",
+   "view": "door_branch_a",
+   "triangles": 41725
+  },
+  {
+   "room": "f03_room_02",
+   "variant": "r0",
+   "view": "door_m1",
+   "triangles": 36710
+  },
+  {
+   "room": "f03_branch_a",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 24449
+  },
+  {
+   "room": "f03_branch_a",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 19817
+  },
+  {
+   "room": "f03_branch_a",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 23846
+  },
+  {
+   "room": "f03_branch_a",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 21876
+  },
+  {
+   "room": "f03_branch_a",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 45757
+  },
+  {
+   "room": "f03_branch_a",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 41263
+  },
+  {
+   "room": "f03_branch_a",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 42078
+  },
+  {
+   "room": "f03_branch_a",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 36243
+  },
+  {
+   "room": "f03_branch_a",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 39776
+  },
+  {
+   "room": "f03_branch_a",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 33128
+  },
+  {
+   "room": "f03_branch_a",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 38998
+  },
+  {
+   "room": "f03_branch_a",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 33813
+  },
+  {
+   "room": "f03_branch_a",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 21064
+  },
+  {
+   "room": "f03_branch_a",
+   "variant": "r0",
+   "view": "door_room_02",
+   "triangles": 35867
+  },
+  {
+   "room": "f03_t0",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 19614
+  },
+  {
+   "room": "f03_t0",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 19518
+  },
+  {
+   "room": "f03_t0",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 20771
+  },
+  {
+   "room": "f03_t0",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 29034
+  },
+  {
+   "room": "f03_t0",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 32203
+  },
+  {
+   "room": "f03_t0",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 36970
+  },
+  {
+   "room": "f03_t0",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 37575
+  },
+  {
+   "room": "f03_t0",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 39343
+  },
+  {
+   "room": "f03_t0",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 23809
+  },
+  {
+   "room": "f03_t0",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 24764
+  },
+  {
+   "room": "f03_t0",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 24269
+  },
+  {
+   "room": "f03_t0",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 31159
+  },
+  {
+   "room": "f03_t0",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 35372
+  },
+  {
+   "room": "f03_t0",
+   "variant": "r0",
+   "view": "door_t2",
+   "triangles": 21513
+  },
+  {
+   "room": "f03_t0",
+   "variant": "r0",
+   "view": "door_v5",
+   "triangles": 43664
+  },
+  {
+   "room": "f03_t2",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 19636
+  },
+  {
+   "room": "f03_t2",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 16728
+  },
+  {
+   "room": "f03_t2",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 19201
+  },
+  {
+   "room": "f03_t2",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 22425
+  },
+  {
+   "room": "f03_t2",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 36738
+  },
+  {
+   "room": "f03_t2",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 42788
+  },
+  {
+   "room": "f03_t2",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 39694
+  },
+  {
+   "room": "f03_t2",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 42052
+  },
+  {
+   "room": "f03_t2",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 37696
+  },
+  {
+   "room": "f03_t2",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 32460
+  },
+  {
+   "room": "f03_t2",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 27982
+  },
+  {
+   "room": "f03_t2",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 30667
+  },
+  {
+   "room": "f03_t2",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 41186
+  },
+  {
+   "room": "f03_t2",
+   "variant": "r0",
+   "view": "door_t0",
+   "triangles": 19868
+  },
+  {
+   "room": "f03_t2",
+   "variant": "r0",
+   "view": "door_t1",
+   "triangles": 22937
+  },
+  {
+   "room": "f03_t2",
+   "variant": "r0",
+   "view": "door_v1",
+   "triangles": 49674
+  },
+  {
+   "room": "f03_t2",
+   "variant": "r0",
+   "view": "door_corner_hall",
+   "triangles": 48269
+  },
+  {
+   "room": "f03_t1",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 19662
+  },
+  {
+   "room": "f03_t1",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 17740
+  },
+  {
+   "room": "f03_t1",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 17865
+  },
+  {
+   "room": "f03_t1",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 20247
+  },
+  {
+   "room": "f03_t1",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 36010
+  },
+  {
+   "room": "f03_t1",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 31601
+  },
+  {
+   "room": "f03_t1",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 34719
+  },
+  {
+   "room": "f03_t1",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 37831
+  },
+  {
+   "room": "f03_t1",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 25133
+  },
+  {
+   "room": "f03_t1",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 37260
+  },
+  {
+   "room": "f03_t1",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 36177
+  },
+  {
+   "room": "f03_t1",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 27655
+  },
+  {
+   "room": "f03_t1",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 34192
+  },
+  {
+   "room": "f03_t1",
+   "variant": "r0",
+   "view": "door_t2",
+   "triangles": 21642
+  },
+  {
+   "room": "f03_t1",
+   "variant": "r0",
+   "view": "door_v2",
+   "triangles": 38036
+  },
+  {
+   "room": "f03_m0",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 36607
+  },
+  {
+   "room": "f03_m0",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 37076
+  },
+  {
+   "room": "f03_m0",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 39626
+  },
+  {
+   "room": "f03_m0",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 41230
+  },
+  {
+   "room": "f03_m0",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 33585
+  },
+  {
+   "room": "f03_m0",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 35081
+  },
+  {
+   "room": "f03_m0",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 42009
+  },
+  {
+   "room": "f03_m0",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 47031
+  },
+  {
+   "room": "f03_m0",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 24189
+  },
+  {
+   "room": "f03_m0",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 22672
+  },
+  {
+   "room": "f03_m0",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 28453
+  },
+  {
+   "room": "f03_m0",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 32467
+  },
+  {
+   "room": "f03_m0",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 37623
+  },
+  {
+   "room": "f03_m0",
+   "variant": "r0",
+   "view": "door_m2",
+   "triangles": 27971
+  },
+  {
+   "room": "f03_m0",
+   "variant": "r0",
+   "view": "door_v5",
+   "triangles": 39685
+  },
+  {
+   "room": "f03_m0",
+   "variant": "r0",
+   "view": "door_v6",
+   "triangles": 40363
+  },
+  {
+   "room": "f03_m0",
+   "variant": "r0",
+   "view": "door_room_20_b1",
+   "triangles": 37280
+  },
+  {
+   "room": "f03_m2",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 26853
+  },
+  {
+   "room": "f03_m2",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 29628
+  },
+  {
+   "room": "f03_m2",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 40433
+  },
+  {
+   "room": "f03_m2",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 50822
+  },
+  {
+   "room": "f03_m2",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 40303
+  },
+  {
+   "room": "f03_m2",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 38448
+  },
+  {
+   "room": "f03_m2",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 52846
+  },
+  {
+   "room": "f03_m2",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 52532
+  },
+  {
+   "room": "f03_m2",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 28548
+  },
+  {
+   "room": "f03_m2",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 27918
+  },
+  {
+   "room": "f03_m2",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 31330
+  },
+  {
+   "room": "f03_m2",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 32968
+  },
+  {
+   "room": "f03_m2",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 38792
+  },
+  {
+   "room": "f03_m2",
+   "variant": "r0",
+   "view": "door_m0",
+   "triangles": 23843
+  },
+  {
+   "room": "f03_m2",
+   "variant": "r0",
+   "view": "door_m1",
+   "triangles": 39909
+  },
+  {
+   "room": "f03_m2",
+   "variant": "r0",
+   "view": "door_v1",
+   "triangles": 42602
+  },
+  {
+   "room": "f03_m2",
+   "variant": "r0",
+   "view": "door_v3",
+   "triangles": 50314
+  },
+  {
+   "room": "f03_m2",
+   "variant": "r0",
+   "view": "door_room_20_a3",
+   "triangles": 51465
+  },
+  {
+   "room": "f03_m2",
+   "variant": "r0",
+   "view": "door_room_20_b4",
+   "triangles": 45094
+  },
+  {
+   "room": "f03_m1",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 32086
+  },
+  {
+   "room": "f03_m1",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 34354
+  },
+  {
+   "room": "f03_m1",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 43832
+  },
+  {
+   "room": "f03_m1",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 52116
+  },
+  {
+   "room": "f03_m1",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 47312
+  },
+  {
+   "room": "f03_m1",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 51956
+  },
+  {
+   "room": "f03_m1",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 38063
+  },
+  {
+   "room": "f03_m1",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 43364
+  },
+  {
+   "room": "f03_m1",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 30430
+  },
+  {
+   "room": "f03_m1",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 44460
+  },
+  {
+   "room": "f03_m1",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 16809
+  },
+  {
+   "room": "f03_m1",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 25168
+  },
+  {
+   "room": "f03_m1",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 37856
+  },
+  {
+   "room": "f03_m1",
+   "variant": "r0",
+   "view": "door_room_02",
+   "triangles": 35318
+  },
+  {
+   "room": "f03_m1",
+   "variant": "r0",
+   "view": "door_m2",
+   "triangles": 38647
+  },
+  {
+   "room": "f03_m1",
+   "variant": "r0",
+   "view": "door_v2",
+   "triangles": 44088
+  },
+  {
+   "room": "f03_m1",
+   "variant": "r0",
+   "view": "door_v4",
+   "triangles": 46074
+  },
+  {
+   "room": "f03_m1",
+   "variant": "r0",
+   "view": "door_room_20_a5",
+   "triangles": 53634
+  },
+  {
+   "room": "f03_m1",
+   "variant": "r0",
+   "view": "door_room_20_b5",
+   "triangles": 46256
+  },
+  {
+   "room": "f03_b0",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 38916
+  },
+  {
+   "room": "f03_b0",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 40444
+  },
+  {
+   "room": "f03_b0",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 40322
+  },
+  {
+   "room": "f03_b0",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 44521
+  },
+  {
+   "room": "f03_b0",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 44269
+  },
+  {
+   "room": "f03_b0",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 39944
+  },
+  {
+   "room": "f03_b0",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 36650
+  },
+  {
+   "room": "f03_b0",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 36318
+  },
+  {
+   "room": "f03_b0",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 23745
+  },
+  {
+   "room": "f03_b0",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 18318
+  },
+  {
+   "room": "f03_b0",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 17172
+  },
+  {
+   "room": "f03_b0",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 24550
+  },
+  {
+   "room": "f03_b0",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 34263
+  },
+  {
+   "room": "f03_b0",
+   "variant": "r0",
+   "view": "door_b1",
+   "triangles": 26901
+  },
+  {
+   "room": "f03_b0",
+   "variant": "r0",
+   "view": "door_v6",
+   "triangles": 34480
+  },
+  {
+   "room": "f03_b0",
+   "variant": "r0",
+   "view": "door_room_20_b2",
+   "triangles": 52212
+  },
+  {
+   "room": "f03_b0",
+   "variant": "r0",
+   "view": "door_room_04",
+   "triangles": 48262
+  },
+  {
+   "room": "f03_b1",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 30294
+  },
+  {
+   "room": "f03_b1",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 33312
+  },
+  {
+   "room": "f03_b1",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 52601
+  },
+  {
+   "room": "f03_b1",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 45753
+  },
+  {
+   "room": "f03_b1",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 35838
+  },
+  {
+   "room": "f03_b1",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 33440
+  },
+  {
+   "room": "f03_b1",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 43392
+  },
+  {
+   "room": "f03_b1",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 42578
+  },
+  {
+   "room": "f03_b1",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 19630
+  },
+  {
+   "room": "f03_b1",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 16978
+  },
+  {
+   "room": "f03_b1",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 19096
+  },
+  {
+   "room": "f03_b1",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 20892
+  },
+  {
+   "room": "f03_b1",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 31620
+  },
+  {
+   "room": "f03_b1",
+   "variant": "r0",
+   "view": "door_b0",
+   "triangles": 24359
+  },
+  {
+   "room": "f03_b1",
+   "variant": "r0",
+   "view": "door_b2",
+   "triangles": 37932
+  },
+  {
+   "room": "f03_b1",
+   "variant": "r0",
+   "view": "door_v3",
+   "triangles": 41180
+  },
+  {
+   "room": "f03_b1",
+   "variant": "r0",
+   "view": "door_room_20_b6",
+   "triangles": 55252
+  },
+  {
+   "room": "f03_b2",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 38596
+  },
+  {
+   "room": "f03_b2",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 33594
+  },
+  {
+   "room": "f03_b2",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 49344
+  },
+  {
+   "room": "f03_b2",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 51524
+  },
+  {
+   "room": "f03_b2",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 43302
+  },
+  {
+   "room": "f03_b2",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 39151
+  },
+  {
+   "room": "f03_b2",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 39870
+  },
+  {
+   "room": "f03_b2",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 37907
+  },
+  {
+   "room": "f03_b2",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 25998
+  },
+  {
+   "room": "f03_b2",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 18082
+  },
+  {
+   "room": "f03_b2",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 17524
+  },
+  {
+   "room": "f03_b2",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 18918
+  },
+  {
+   "room": "f03_b2",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 36501
+  },
+  {
+   "room": "f03_b2",
+   "variant": "r0",
+   "view": "door_b1",
+   "triangles": 40684
+  },
+  {
+   "room": "f03_b2",
+   "variant": "r0",
+   "view": "door_v4",
+   "triangles": 35096
+  },
+  {
+   "room": "f03_b2",
+   "variant": "r0",
+   "view": "door_room_20_b7",
+   "triangles": 55607
+  },
+  {
+   "room": "f03_b2",
+   "variant": "r0",
+   "view": "door_room_20_b8",
+   "triangles": 53148
+  },
+  {
+   "room": "f03_v5",
+   "variant": "r90",
+   "view": "grid_00",
+   "triangles": 43388
+  },
+  {
+   "room": "f03_v5",
+   "variant": "r90",
+   "view": "grid_01",
+   "triangles": 45972
+  },
+  {
+   "room": "f03_v5",
+   "variant": "r90",
+   "view": "grid_02",
+   "triangles": 51877
+  },
+  {
+   "room": "f03_v5",
+   "variant": "r90",
+   "view": "grid_03",
+   "triangles": 51557
+  },
+  {
+   "room": "f03_v5",
+   "variant": "r90",
+   "view": "grid_04",
+   "triangles": 54523
+  },
+  {
+   "room": "f03_v5",
+   "variant": "r90",
+   "view": "grid_05",
+   "triangles": 51796
+  },
+  {
+   "room": "f03_v5",
+   "variant": "r90",
+   "view": "grid_06",
+   "triangles": 49096
+  },
+  {
+   "room": "f03_v5",
+   "variant": "r90",
+   "view": "grid_07",
+   "triangles": 49096
+  },
+  {
+   "room": "f03_v5",
+   "variant": "r90",
+   "view": "grid_08",
+   "triangles": 48987
+  },
+  {
+   "room": "f03_v5",
+   "variant": "r90",
+   "view": "grid_09",
+   "triangles": 44063
+  },
+  {
+   "room": "f03_v5",
+   "variant": "r90",
+   "view": "grid_10",
+   "triangles": 50971
+  },
+  {
+   "room": "f03_v5",
+   "variant": "r90",
+   "view": "grid_11",
+   "triangles": 50231
+  },
+  {
+   "room": "f03_v5",
+   "variant": "r90",
+   "view": "center",
+   "triangles": 49913
+  },
+  {
+   "room": "f03_v5",
+   "variant": "r90",
+   "view": "door_t0",
+   "triangles": 56899
+  },
+  {
+   "room": "f03_v5",
+   "variant": "r90",
+   "view": "door_m0",
+   "triangles": 45275
+  },
+  {
+   "room": "f03_v5",
+   "variant": "r90",
+   "view": "door_room_20_a1",
+   "triangles": 48995
+  },
+  {
+   "room": "f03_v1",
+   "variant": "r90",
+   "view": "grid_00",
+   "triangles": 54214
+  },
+  {
+   "room": "f03_v1",
+   "variant": "r90",
+   "view": "grid_01",
+   "triangles": 54712
+  },
+  {
+   "room": "f03_v1",
+   "variant": "r90",
+   "view": "grid_02",
+   "triangles": 54224
+  },
+  {
+   "room": "f03_v1",
+   "variant": "r90",
+   "view": "grid_03",
+   "triangles": 51739
+  },
+  {
+   "room": "f03_v1",
+   "variant": "r90",
+   "view": "grid_04",
+   "triangles": 50528
+  },
+  {
+   "room": "f03_v1",
+   "variant": "r90",
+   "view": "grid_05",
+   "triangles": 49328
+  },
+  {
+   "room": "f03_v1",
+   "variant": "r90",
+   "view": "grid_06",
+   "triangles": 47073
+  },
+  {
+   "room": "f03_v1",
+   "variant": "r90",
+   "view": "grid_07",
+   "triangles": 51810
+  },
+  {
+   "room": "f03_v1",
+   "variant": "r90",
+   "view": "grid_08",
+   "triangles": 49607
+  },
+  {
+   "room": "f03_v1",
+   "variant": "r90",
+   "view": "grid_09",
+   "triangles": 52738
+  },
+  {
+   "room": "f03_v1",
+   "variant": "r90",
+   "view": "grid_10",
+   "triangles": 61707
+  },
+  {
+   "room": "f03_v1",
+   "variant": "r90",
+   "view": "grid_11",
+   "triangles": 64232
+  },
+  {
+   "room": "f03_v1",
+   "variant": "r90",
+   "view": "center",
+   "triangles": 47073
+  },
+  {
+   "room": "f03_v1",
+   "variant": "r90",
+   "view": "door_t2",
+   "triangles": 66953
+  },
+  {
+   "room": "f03_v1",
+   "variant": "r90",
+   "view": "door_m2",
+   "triangles": 50560
+  },
+  {
+   "room": "f03_v1",
+   "variant": "r90",
+   "view": "door_corner_hall",
+   "triangles": 66644
+  },
+  {
+   "room": "f03_v1",
+   "variant": "r90",
+   "view": "door_room_20_a2",
+   "triangles": 59438
+  },
+  {
+   "room": "f03_v2",
+   "variant": "r90",
+   "view": "grid_00",
+   "triangles": 42644
+  },
+  {
+   "room": "f03_v2",
+   "variant": "r90",
+   "view": "grid_01",
+   "triangles": 41244
+  },
+  {
+   "room": "f03_v2",
+   "variant": "r90",
+   "view": "grid_02",
+   "triangles": 38745
+  },
+  {
+   "room": "f03_v2",
+   "variant": "r90",
+   "view": "grid_03",
+   "triangles": 42878
+  },
+  {
+   "room": "f03_v2",
+   "variant": "r90",
+   "view": "grid_04",
+   "triangles": 55386
+  },
+  {
+   "room": "f03_v2",
+   "variant": "r90",
+   "view": "grid_05",
+   "triangles": 50186
+  },
+  {
+   "room": "f03_v2",
+   "variant": "r90",
+   "view": "grid_06",
+   "triangles": 53036
+  },
+  {
+   "room": "f03_v2",
+   "variant": "r90",
+   "view": "grid_07",
+   "triangles": 54264
+  },
+  {
+   "room": "f03_v2",
+   "variant": "r90",
+   "view": "grid_08",
+   "triangles": 59015
+  },
+  {
+   "room": "f03_v2",
+   "variant": "r90",
+   "view": "grid_09",
+   "triangles": 60736
+  },
+  {
+   "room": "f03_v2",
+   "variant": "r90",
+   "view": "grid_10",
+   "triangles": 69718
+  },
+  {
+   "room": "f03_v2",
+   "variant": "r90",
+   "view": "grid_11",
+   "triangles": 69281
+  },
+  {
+   "room": "f03_v2",
+   "variant": "r90",
+   "view": "center",
+   "triangles": 50037
+  },
+  {
+   "room": "f03_v2",
+   "variant": "r90",
+   "view": "door_m1",
+   "triangles": 50494
+  },
+  {
+   "room": "f03_v2",
+   "variant": "r90",
+   "view": "door_t1",
+   "triangles": 52336
+  },
+  {
+   "room": "f03_v2",
+   "variant": "r90",
+   "view": "door_room_20_a4",
+   "triangles": 47282
+  },
+  {
+   "room": "f03_v2",
+   "variant": "r90",
+   "view": "door_room_20_a5",
+   "triangles": 58312
+  },
+  {
+   "room": "f03_v6",
+   "variant": "r90",
+   "view": "grid_00",
+   "triangles": 44862
+  },
+  {
+   "room": "f03_v6",
+   "variant": "r90",
+   "view": "grid_01",
+   "triangles": 46258
+  },
+  {
+   "room": "f03_v6",
+   "variant": "r90",
+   "view": "grid_02",
+   "triangles": 53887
+  },
+  {
+   "room": "f03_v6",
+   "variant": "r90",
+   "view": "grid_03",
+   "triangles": 53845
+  },
+  {
+   "room": "f03_v6",
+   "variant": "r90",
+   "view": "grid_04",
+   "triangles": 62457
+  },
+  {
+   "room": "f03_v6",
+   "variant": "r90",
+   "view": "grid_05",
+   "triangles": 60259
+  },
+  {
+   "room": "f03_v6",
+   "variant": "r90",
+   "view": "grid_06",
+   "triangles": 57933
+  },
+  {
+   "room": "f03_v6",
+   "variant": "r90",
+   "view": "grid_07",
+   "triangles": 56980
+  },
+  {
+   "room": "f03_v6",
+   "variant": "r90",
+   "view": "grid_08",
+   "triangles": 56628
+  },
+  {
+   "room": "f03_v6",
+   "variant": "r90",
+   "view": "grid_09",
+   "triangles": 56185
+  },
+  {
+   "room": "f03_v6",
+   "variant": "r90",
+   "view": "grid_10",
+   "triangles": 59369
+  },
+  {
+   "room": "f03_v6",
+   "variant": "r90",
+   "view": "grid_11",
+   "triangles": 60213
+  },
+  {
+   "room": "f03_v6",
+   "variant": "r90",
+   "view": "center",
+   "triangles": 55306
+  },
+  {
+   "room": "f03_v6",
+   "variant": "r90",
+   "view": "door_m0",
+   "triangles": 55163
+  },
+  {
+   "room": "f03_v6",
+   "variant": "r90",
+   "view": "door_b0",
+   "triangles": 49240
+  },
+  {
+   "room": "f03_v3",
+   "variant": "r90",
+   "view": "grid_00",
+   "triangles": 50122
+  },
+  {
+   "room": "f03_v3",
+   "variant": "r90",
+   "view": "grid_01",
+   "triangles": 47510
+  },
+  {
+   "room": "f03_v3",
+   "variant": "r90",
+   "view": "grid_02",
+   "triangles": 47982
+  },
+  {
+   "room": "f03_v3",
+   "variant": "r90",
+   "view": "grid_03",
+   "triangles": 48341
+  },
+  {
+   "room": "f03_v3",
+   "variant": "r90",
+   "view": "grid_04",
+   "triangles": 54796
+  },
+  {
+   "room": "f03_v3",
+   "variant": "r90",
+   "view": "grid_05",
+   "triangles": 52660
+  },
+  {
+   "room": "f03_v3",
+   "variant": "r90",
+   "view": "grid_06",
+   "triangles": 53202
+  },
+  {
+   "room": "f03_v3",
+   "variant": "r90",
+   "view": "grid_07",
+   "triangles": 58615
+  },
+  {
+   "room": "f03_v3",
+   "variant": "r90",
+   "view": "grid_08",
+   "triangles": 53037
+  },
+  {
+   "room": "f03_v3",
+   "variant": "r90",
+   "view": "grid_09",
+   "triangles": 54571
+  },
+  {
+   "room": "f03_v3",
+   "variant": "r90",
+   "view": "grid_10",
+   "triangles": 64937
+  },
+  {
+   "room": "f03_v3",
+   "variant": "r90",
+   "view": "grid_11",
+   "triangles": 67322
+  },
+  {
+   "room": "f03_v3",
+   "variant": "r90",
+   "view": "center",
+   "triangles": 51691
+  },
+  {
+   "room": "f03_v3",
+   "variant": "r90",
+   "view": "door_m2",
+   "triangles": 64735
+  },
+  {
+   "room": "f03_v3",
+   "variant": "r90",
+   "view": "door_b1",
+   "triangles": 47384
+  },
+  {
+   "room": "f03_v3",
+   "variant": "r90",
+   "view": "door_room_20_b3",
+   "triangles": 51218
+  },
+  {
+   "room": "f03_v4",
+   "variant": "r90",
+   "view": "grid_00",
+   "triangles": 42907
+  },
+  {
+   "room": "f03_v4",
+   "variant": "r90",
+   "view": "grid_01",
+   "triangles": 42999
+  },
+  {
+   "room": "f03_v4",
+   "variant": "r90",
+   "view": "grid_02",
+   "triangles": 38902
+  },
+  {
+   "room": "f03_v4",
+   "variant": "r90",
+   "view": "grid_03",
+   "triangles": 41342
+  },
+  {
+   "room": "f03_v4",
+   "variant": "r90",
+   "view": "grid_04",
+   "triangles": 57990
+  },
+  {
+   "room": "f03_v4",
+   "variant": "r90",
+   "view": "grid_05",
+   "triangles": 58148
+  },
+  {
+   "room": "f03_v4",
+   "variant": "r90",
+   "view": "grid_06",
+   "triangles": 52653
+  },
+  {
+   "room": "f03_v4",
+   "variant": "r90",
+   "view": "grid_07",
+   "triangles": 53881
+  },
+  {
+   "room": "f03_v4",
+   "variant": "r90",
+   "view": "grid_08",
+   "triangles": 66064
+  },
+  {
+   "room": "f03_v4",
+   "variant": "r90",
+   "view": "grid_09",
+   "triangles": 63693
+  },
+  {
+   "room": "f03_v4",
+   "variant": "r90",
+   "view": "grid_10",
+   "triangles": 70819
+  },
+  {
+   "room": "f03_v4",
+   "variant": "r90",
+   "view": "grid_11",
+   "triangles": 59538
+  },
+  {
+   "room": "f03_v4",
+   "variant": "r90",
+   "view": "center",
+   "triangles": 54295
+  },
+  {
+   "room": "f03_v4",
+   "variant": "r90",
+   "view": "door_m1",
+   "triangles": 65628
+  },
+  {
+   "room": "f03_v4",
+   "variant": "r90",
+   "view": "door_b2",
+   "triangles": 49622
+  },
+  {
+   "room": "f03_v4",
+   "variant": "r90",
+   "view": "door_room_20_b8",
+   "triangles": 59484
+  },
+  {
+   "room": "f03_corner_hall",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 66025
+  },
+  {
+   "room": "f03_corner_hall",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 62835
+  },
+  {
+   "room": "f03_corner_hall",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 66389
+  },
+  {
+   "room": "f03_corner_hall",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 59580
+  },
+  {
+   "room": "f03_corner_hall",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 66604
+  },
+  {
+   "room": "f03_corner_hall",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 61524
+  },
+  {
+   "room": "f03_corner_hall",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 59784
+  },
+  {
+   "room": "f03_corner_hall",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 51958
+  },
+  {
+   "room": "f03_corner_hall",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 35113
+  },
+  {
+   "room": "f03_corner_hall",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 24882
+  },
+  {
+   "room": "f03_corner_hall",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 28549
+  },
+  {
+   "room": "f03_corner_hall",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 30573
+  },
+  {
+   "room": "f03_corner_hall",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 24466
+  },
+  {
+   "room": "f03_corner_hall",
+   "variant": "r0",
+   "view": "door_t2",
+   "triangles": 37449
+  },
+  {
+   "room": "f03_corner_hall",
+   "variant": "r0",
+   "view": "door_v1",
+   "triangles": 35410
+  },
+  {
+   "room": "f03_corner_hall",
+   "variant": "r0",
+   "view": "door_room_20_a3",
+   "triangles": 33993
+  },
+  {
+   "room": "f03_room_20_a1",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 43070
+  },
+  {
+   "room": "f03_room_20_a1",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 47642
+  },
+  {
+   "room": "f03_room_20_a1",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 55455
+  },
+  {
+   "room": "f03_room_20_a1",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 55542
+  },
+  {
+   "room": "f03_room_20_a1",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 41375
+  },
+  {
+   "room": "f03_room_20_a1",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 44425
+  },
+  {
+   "room": "f03_room_20_a1",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 52825
+  },
+  {
+   "room": "f03_room_20_a1",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 46707
+  },
+  {
+   "room": "f03_room_20_a1",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 29706
+  },
+  {
+   "room": "f03_room_20_a1",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 28994
+  },
+  {
+   "room": "f03_room_20_a1",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 36870
+  },
+  {
+   "room": "f03_room_20_a1",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 27167
+  },
+  {
+   "room": "f03_room_20_a1",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 23522
+  },
+  {
+   "room": "f03_room_20_a1",
+   "variant": "r0",
+   "view": "door_v5",
+   "triangles": 37096
+  },
+  {
+   "room": "f03_room_20_a2",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 56585
+  },
+  {
+   "room": "f03_room_20_a2",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 60448
+  },
+  {
+   "room": "f03_room_20_a2",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 62814
+  },
+  {
+   "room": "f03_room_20_a2",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 62745
+  },
+  {
+   "room": "f03_room_20_a2",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 54454
+  },
+  {
+   "room": "f03_room_20_a2",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 52022
+  },
+  {
+   "room": "f03_room_20_a2",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 58189
+  },
+  {
+   "room": "f03_room_20_a2",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 63760
+  },
+  {
+   "room": "f03_room_20_a2",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 28742
+  },
+  {
+   "room": "f03_room_20_a2",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 30089
+  },
+  {
+   "room": "f03_room_20_a2",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 32488
+  },
+  {
+   "room": "f03_room_20_a2",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 24225
+  },
+  {
+   "room": "f03_room_20_a2",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 27455
+  },
+  {
+   "room": "f03_room_20_a2",
+   "variant": "r0",
+   "view": "door_v1",
+   "triangles": 49042
+  },
+  {
+   "room": "f03_room_20_a3",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 52231
+  },
+  {
+   "room": "f03_room_20_a3",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 51090
+  },
+  {
+   "room": "f03_room_20_a3",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 50451
+  },
+  {
+   "room": "f03_room_20_a3",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 41586
+  },
+  {
+   "room": "f03_room_20_a3",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 51702
+  },
+  {
+   "room": "f03_room_20_a3",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 52877
+  },
+  {
+   "room": "f03_room_20_a3",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 54398
+  },
+  {
+   "room": "f03_room_20_a3",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 49480
+  },
+  {
+   "room": "f03_room_20_a3",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 37078
+  },
+  {
+   "room": "f03_room_20_a3",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 37100
+  },
+  {
+   "room": "f03_room_20_a3",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 40406
+  },
+  {
+   "room": "f03_room_20_a3",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 31711
+  },
+  {
+   "room": "f03_room_20_a3",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 25607
+  },
+  {
+   "room": "f03_room_20_a3",
+   "variant": "r0",
+   "view": "door_corner_hall",
+   "triangles": 40359
+  },
+  {
+   "room": "f03_room_20_a3",
+   "variant": "r0",
+   "view": "door_m2",
+   "triangles": 39379
+  },
+  {
+   "room": "f03_room_20_a4",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 52438
+  },
+  {
+   "room": "f03_room_20_a4",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 52089
+  },
+  {
+   "room": "f03_room_20_a4",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 60500
+  },
+  {
+   "room": "f03_room_20_a4",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 56586
+  },
+  {
+   "room": "f03_room_20_a4",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 51940
+  },
+  {
+   "room": "f03_room_20_a4",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 54252
+  },
+  {
+   "room": "f03_room_20_a4",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 54272
+  },
+  {
+   "room": "f03_room_20_a4",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 54904
+  },
+  {
+   "room": "f03_room_20_a4",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 32610
+  },
+  {
+   "room": "f03_room_20_a4",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 29732
+  },
+  {
+   "room": "f03_room_20_a4",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 41261
+  },
+  {
+   "room": "f03_room_20_a4",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 31161
+  },
+  {
+   "room": "f03_room_20_a4",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 27547
+  },
+  {
+   "room": "f03_room_20_a4",
+   "variant": "r0",
+   "view": "door_v2",
+   "triangles": 40126
+  },
+  {
+   "room": "f03_room_20_a5",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 59781
+  },
+  {
+   "room": "f03_room_20_a5",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 64270
+  },
+  {
+   "room": "f03_room_20_a5",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 70499
+  },
+  {
+   "room": "f03_room_20_a5",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 66684
+  },
+  {
+   "room": "f03_room_20_a5",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 50860
+  },
+  {
+   "room": "f03_room_20_a5",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 53035
+  },
+  {
+   "room": "f03_room_20_a5",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 53495
+  },
+  {
+   "room": "f03_room_20_a5",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 48570
+  },
+  {
+   "room": "f03_room_20_a5",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 35828
+  },
+  {
+   "room": "f03_room_20_a5",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 33905
+  },
+  {
+   "room": "f03_room_20_a5",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 49128
+  },
+  {
+   "room": "f03_room_20_a5",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 37828
+  },
+  {
+   "room": "f03_room_20_a5",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 31648
+  },
+  {
+   "room": "f03_room_20_a5",
+   "variant": "r0",
+   "view": "door_v2",
+   "triangles": 36995
+  },
+  {
+   "room": "f03_room_20_a5",
+   "variant": "r0",
+   "view": "door_m1",
+   "triangles": 39494
+  },
+  {
+   "room": "f03_room_20_b1",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 42373
+  },
+  {
+   "room": "f03_room_20_b1",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 43183
+  },
+  {
+   "room": "f03_room_20_b1",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 56375
+  },
+  {
+   "room": "f03_room_20_b1",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 57544
+  },
+  {
+   "room": "f03_room_20_b1",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 40811
+  },
+  {
+   "room": "f03_room_20_b1",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 48549
+  },
+  {
+   "room": "f03_room_20_b1",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 53128
+  },
+  {
+   "room": "f03_room_20_b1",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 52703
+  },
+  {
+   "room": "f03_room_20_b1",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 27794
+  },
+  {
+   "room": "f03_room_20_b1",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 29376
+  },
+  {
+   "room": "f03_room_20_b1",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 37602
+  },
+  {
+   "room": "f03_room_20_b1",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 29267
+  },
+  {
+   "room": "f03_room_20_b1",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 28484
+  },
+  {
+   "room": "f03_room_20_b1",
+   "variant": "r0",
+   "view": "door_m0",
+   "triangles": 28724
+  },
+  {
+   "room": "f03_room_20_b2",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 53678
+  },
+  {
+   "room": "f03_room_20_b2",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 55144
+  },
+  {
+   "room": "f03_room_20_b2",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 63889
+  },
+  {
+   "room": "f03_room_20_b2",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 65523
+  },
+  {
+   "room": "f03_room_20_b2",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 48213
+  },
+  {
+   "room": "f03_room_20_b2",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 52672
+  },
+  {
+   "room": "f03_room_20_b2",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 58307
+  },
+  {
+   "room": "f03_room_20_b2",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 51934
+  },
+  {
+   "room": "f03_room_20_b2",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 31108
+  },
+  {
+   "room": "f03_room_20_b2",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 38375
+  },
+  {
+   "room": "f03_room_20_b2",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 43320
+  },
+  {
+   "room": "f03_room_20_b2",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 32208
+  },
+  {
+   "room": "f03_room_20_b2",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 37451
+  },
+  {
+   "room": "f03_room_20_b2",
+   "variant": "r0",
+   "view": "door_b0",
+   "triangles": 36740
+  },
+  {
+   "room": "f03_room_20_b3",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 56724
+  },
+  {
+   "room": "f03_room_20_b3",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 57011
+  },
+  {
+   "room": "f03_room_20_b3",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 68596
+  },
+  {
+   "room": "f03_room_20_b3",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 63244
+  },
+  {
+   "room": "f03_room_20_b3",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 56998
+  },
+  {
+   "room": "f03_room_20_b3",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 52670
+  },
+  {
+   "room": "f03_room_20_b3",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 56503
+  },
+  {
+   "room": "f03_room_20_b3",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 54502
+  },
+  {
+   "room": "f03_room_20_b3",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 32258
+  },
+  {
+   "room": "f03_room_20_b3",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 30611
+  },
+  {
+   "room": "f03_room_20_b3",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 33762
+  },
+  {
+   "room": "f03_room_20_b3",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 23069
+  },
+  {
+   "room": "f03_room_20_b3",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 31486
+  },
+  {
+   "room": "f03_room_20_b3",
+   "variant": "r0",
+   "view": "door_v3",
+   "triangles": 45326
+  },
+  {
+   "room": "f03_room_20_b4",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 59368
+  },
+  {
+   "room": "f03_room_20_b4",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 60238
+  },
+  {
+   "room": "f03_room_20_b4",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 77693
+  },
+  {
+   "room": "f03_room_20_b4",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 72579
+  },
+  {
+   "room": "f03_room_20_b4",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 56296
+  },
+  {
+   "room": "f03_room_20_b4",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 57101
+  },
+  {
+   "room": "f03_room_20_b4",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 61327
+  },
+  {
+   "room": "f03_room_20_b4",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 60518
+  },
+  {
+   "room": "f03_room_20_b4",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 36476
+  },
+  {
+   "room": "f03_room_20_b4",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 29571
+  },
+  {
+   "room": "f03_room_20_b4",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 42638
+  },
+  {
+   "room": "f03_room_20_b4",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 34948
+  },
+  {
+   "room": "f03_room_20_b4",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 31078
+  },
+  {
+   "room": "f03_room_20_b4",
+   "variant": "r0",
+   "view": "door_m2",
+   "triangles": 29034
+  },
+  {
+   "room": "f03_room_20_b5",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 68468
+  },
+  {
+   "room": "f03_room_20_b5",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 69068
+  },
+  {
+   "room": "f03_room_20_b5",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 76025
+  },
+  {
+   "room": "f03_room_20_b5",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 66866
+  },
+  {
+   "room": "f03_room_20_b5",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 57724
+  },
+  {
+   "room": "f03_room_20_b5",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 57612
+  },
+  {
+   "room": "f03_room_20_b5",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 63002
+  },
+  {
+   "room": "f03_room_20_b5",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 57533
+  },
+  {
+   "room": "f03_room_20_b5",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 35852
+  },
+  {
+   "room": "f03_room_20_b5",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 34489
+  },
+  {
+   "room": "f03_room_20_b5",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 39076
+  },
+  {
+   "room": "f03_room_20_b5",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 24373
+  },
+  {
+   "room": "f03_room_20_b5",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 31954
+  },
+  {
+   "room": "f03_room_20_b5",
+   "variant": "r0",
+   "view": "door_m1",
+   "triangles": 36993
+  },
+  {
+   "room": "f03_room_20_b6",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 66385
+  },
+  {
+   "room": "f03_room_20_b6",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 66318
+  },
+  {
+   "room": "f03_room_20_b6",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 72521
+  },
+  {
+   "room": "f03_room_20_b6",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 68861
+  },
+  {
+   "room": "f03_room_20_b6",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 47489
+  },
+  {
+   "room": "f03_room_20_b6",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 54379
+  },
+  {
+   "room": "f03_room_20_b6",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 54144
+  },
+  {
+   "room": "f03_room_20_b6",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 49419
+  },
+  {
+   "room": "f03_room_20_b6",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 35740
+  },
+  {
+   "room": "f03_room_20_b6",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 35192
+  },
+  {
+   "room": "f03_room_20_b6",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 47426
+  },
+  {
+   "room": "f03_room_20_b6",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 35918
+  },
+  {
+   "room": "f03_room_20_b6",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 32092
+  },
+  {
+   "room": "f03_room_20_b6",
+   "variant": "r0",
+   "view": "door_b1",
+   "triangles": 28256
+  },
+  {
+   "room": "f03_room_20_b7",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 65486
+  },
+  {
+   "room": "f03_room_20_b7",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 67600
+  },
+  {
+   "room": "f03_room_20_b7",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 70603
+  },
+  {
+   "room": "f03_room_20_b7",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 66358
+  },
+  {
+   "room": "f03_room_20_b7",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 50477
+  },
+  {
+   "room": "f03_room_20_b7",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 52012
+  },
+  {
+   "room": "f03_room_20_b7",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 55930
+  },
+  {
+   "room": "f03_room_20_b7",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 52026
+  },
+  {
+   "room": "f03_room_20_b7",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 36542
+  },
+  {
+   "room": "f03_room_20_b7",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 39437
+  },
+  {
+   "room": "f03_room_20_b7",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 44984
+  },
+  {
+   "room": "f03_room_20_b7",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 30516
+  },
+  {
+   "room": "f03_room_20_b7",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 35496
+  },
+  {
+   "room": "f03_room_20_b7",
+   "variant": "r0",
+   "view": "door_b2",
+   "triangles": 37904
+  },
+  {
+   "room": "f03_room_20_b8",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 52944
+  },
+  {
+   "room": "f03_room_20_b8",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 45403
+  },
+  {
+   "room": "f03_room_20_b8",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 46097
+  },
+  {
+   "room": "f03_room_20_b8",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 45681
+  },
+  {
+   "room": "f03_room_20_b8",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 51218
+  },
+  {
+   "room": "f03_room_20_b8",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 53602
+  },
+  {
+   "room": "f03_room_20_b8",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 49130
+  },
+  {
+   "room": "f03_room_20_b8",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 48522
+  },
+  {
+   "room": "f03_room_20_b8",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 43230
+  },
+  {
+   "room": "f03_room_20_b8",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 37303
+  },
+  {
+   "room": "f03_room_20_b8",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 42366
+  },
+  {
+   "room": "f03_room_20_b8",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 32060
+  },
+  {
+   "room": "f03_room_20_b8",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 28293
+  },
+  {
+   "room": "f03_room_20_b8",
+   "variant": "r0",
+   "view": "door_v4",
+   "triangles": 42437
+  },
+  {
+   "room": "f03_room_20_b8",
+   "variant": "r0",
+   "view": "door_b2",
+   "triangles": 38052
+  },
+  {
+   "room": "f03_room_04",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 36694
+  },
+  {
+   "room": "f03_room_04",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 35506
+  },
+  {
+   "room": "f03_room_04",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 41945
+  },
+  {
+   "room": "f03_room_04",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 45307
+  },
+  {
+   "room": "f03_room_04",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 37098
+  },
+  {
+   "room": "f03_room_04",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 38121
+  },
+  {
+   "room": "f03_room_04",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 36990
+  },
+  {
+   "room": "f03_room_04",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 41637
+  },
+  {
+   "room": "f03_room_04",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 29408
+  },
+  {
+   "room": "f03_room_04",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 28664
+  },
+  {
+   "room": "f03_room_04",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 23953
+  },
+  {
+   "room": "f03_room_04",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 25035
+  },
+  {
+   "room": "f03_room_04",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 13119
+  },
+  {
+   "room": "f03_room_04",
+   "variant": "r0",
+   "view": "door_b0",
+   "triangles": 30298
+  },
+  {
+   "room": "f03_room_04",
+   "variant": "r0",
+   "view": "door_exit_stair",
+   "triangles": 27973
+  },
+  {
+   "room": "f03_exit_stair",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 28890
+  },
+  {
+   "room": "f03_exit_stair",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 35324
+  },
+  {
+   "room": "f03_exit_stair",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 41038
+  },
+  {
+   "room": "f03_exit_stair",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 40566
+  },
+  {
+   "room": "f03_exit_stair",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 30719
+  },
+  {
+   "room": "f03_exit_stair",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 36702
+  },
+  {
+   "room": "f03_exit_stair",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 37250
+  },
+  {
+   "room": "f03_exit_stair",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 37906
+  },
+  {
+   "room": "f03_exit_stair",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 23348
+  },
+  {
+   "room": "f03_exit_stair",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 25384
+  },
+  {
+   "room": "f03_exit_stair",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 31747
+  },
+  {
+   "room": "f03_exit_stair",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 27770
+  },
+  {
+   "room": "f03_exit_stair",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 31887
+  },
+  {
+   "room": "f03_exit_stair",
+   "variant": "r0",
+   "view": "door_room_04",
+   "triangles": 30444
+  },
+  {
+   "room": "f02_entry",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 29929
+  },
+  {
+   "room": "f02_entry",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 36965
+  },
+  {
+   "room": "f02_entry",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 41643
+  },
+  {
+   "room": "f02_entry",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 45162
+  },
+  {
+   "room": "f02_entry",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 30024
+  },
+  {
+   "room": "f02_entry",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 40631
+  },
+  {
+   "room": "f02_entry",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 46417
+  },
+  {
+   "room": "f02_entry",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 48765
+  },
+  {
+   "room": "f02_entry",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 33352
+  },
+  {
+   "room": "f02_entry",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 37686
+  },
+  {
+   "room": "f02_entry",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 37463
+  },
+  {
+   "room": "f02_entry",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 37587
+  },
+  {
+   "room": "f02_entry",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 30566
+  },
+  {
+   "room": "f02_entry",
+   "variant": "r0",
+   "view": "door_west",
+   "triangles": 36468
+  },
+  {
+   "room": "f02_west",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 34949
+  },
+  {
+   "room": "f02_west",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 36000
+  },
+  {
+   "room": "f02_west",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 38710
+  },
+  {
+   "room": "f02_west",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 40953
+  },
+  {
+   "room": "f02_west",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 35037
+  },
+  {
+   "room": "f02_west",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 37819
+  },
+  {
+   "room": "f02_west",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 39002
+  },
+  {
+   "room": "f02_west",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 41601
+  },
+  {
+   "room": "f02_west",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 25217
+  },
+  {
+   "room": "f02_west",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 27987
+  },
+  {
+   "room": "f02_west",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 38630
+  },
+  {
+   "room": "f02_west",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 31397
+  },
+  {
+   "room": "f02_west",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 38651
+  },
+  {
+   "room": "f02_west",
+   "variant": "r0",
+   "view": "door_entry",
+   "triangles": 32984
+  },
+  {
+   "room": "f02_west",
+   "variant": "r0",
+   "view": "door_nw",
+   "triangles": 35541
+  },
+  {
+   "room": "f02_west",
+   "variant": "r0",
+   "view": "door_up",
+   "triangles": 37899
+  },
+  {
+   "room": "f02_west",
+   "variant": "r0",
+   "view": "door_sw",
+   "triangles": 39002
+  },
+  {
+   "room": "f02_west",
+   "variant": "r0",
+   "view": "door_cross",
+   "triangles": 41461
+  },
+  {
+   "room": "f02_nw",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 55008
+  },
+  {
+   "room": "f02_nw",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 55935
+  },
+  {
+   "room": "f02_nw",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 57043
+  },
+  {
+   "room": "f02_nw",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 59322
+  },
+  {
+   "room": "f02_nw",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 60627
+  },
+  {
+   "room": "f02_nw",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 58744
+  },
+  {
+   "room": "f02_nw",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 59403
+  },
+  {
+   "room": "f02_nw",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 60515
+  },
+  {
+   "room": "f02_nw",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 47746
+  },
+  {
+   "room": "f02_nw",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 46666
+  },
+  {
+   "room": "f02_nw",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 48992
+  },
+  {
+   "room": "f02_nw",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 48252
+  },
+  {
+   "room": "f02_nw",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 58604
+  },
+  {
+   "room": "f02_nw",
+   "variant": "r0",
+   "view": "door_west",
+   "triangles": 48217
+  },
+  {
+   "room": "f02_nw",
+   "variant": "r0",
+   "view": "door_n1",
+   "triangles": 56535
+  },
+  {
+   "room": "f02_up",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 68164
+  },
+  {
+   "room": "f02_up",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 66269
+  },
+  {
+   "room": "f02_up",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 62834
+  },
+  {
+   "room": "f02_up",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 66768
+  },
+  {
+   "room": "f02_up",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 68735
+  },
+  {
+   "room": "f02_up",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 67995
+  },
+  {
+   "room": "f02_up",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 66608
+  },
+  {
+   "room": "f02_up",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 69387
+  },
+  {
+   "room": "f02_up",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 53743
+  },
+  {
+   "room": "f02_up",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 51488
+  },
+  {
+   "room": "f02_up",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 51417
+  },
+  {
+   "room": "f02_up",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 51405
+  },
+  {
+   "room": "f02_up",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 67348
+  },
+  {
+   "room": "f02_up",
+   "variant": "r0",
+   "view": "door_west",
+   "triangles": 52968
+  },
+  {
+   "room": "f02_up",
+   "variant": "r0",
+   "view": "door_n2",
+   "triangles": 60771
+  },
+  {
+   "room": "f02_sw",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 62085
+  },
+  {
+   "room": "f02_sw",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 59678
+  },
+  {
+   "room": "f02_sw",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 61933
+  },
+  {
+   "room": "f02_sw",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 63472
+  },
+  {
+   "room": "f02_sw",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 60781
+  },
+  {
+   "room": "f02_sw",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 60181
+  },
+  {
+   "room": "f02_sw",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 59382
+  },
+  {
+   "room": "f02_sw",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 60921
+  },
+  {
+   "room": "f02_sw",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 49651
+  },
+  {
+   "room": "f02_sw",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 51190
+  },
+  {
+   "room": "f02_sw",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 51989
+  },
+  {
+   "room": "f02_sw",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 52857
+  },
+  {
+   "room": "f02_sw",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 61661
+  },
+  {
+   "room": "f02_sw",
+   "variant": "r0",
+   "view": "door_west",
+   "triangles": 58926
+  },
+  {
+   "room": "f02_sw",
+   "variant": "r0",
+   "view": "door_s1",
+   "triangles": 53469
+  },
+  {
+   "room": "f02_cross",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 72886
+  },
+  {
+   "room": "f02_cross",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 68200
+  },
+  {
+   "room": "f02_cross",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 67704
+  },
+  {
+   "room": "f02_cross",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 69372
+  },
+  {
+   "room": "f02_cross",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 63240
+  },
+  {
+   "room": "f02_cross",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 61841
+  },
+  {
+   "room": "f02_cross",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 64539
+  },
+  {
+   "room": "f02_cross",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 66806
+  },
+  {
+   "room": "f02_cross",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 49549
+  },
+  {
+   "room": "f02_cross",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 47730
+  },
+  {
+   "room": "f02_cross",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 47590
+  },
+  {
+   "room": "f02_cross",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 47742
+  },
+  {
+   "room": "f02_cross",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 62640
+  },
+  {
+   "room": "f02_cross",
+   "variant": "r0",
+   "view": "door_west",
+   "triangles": 61713
+  },
+  {
+   "room": "f02_cross",
+   "variant": "r0",
+   "view": "door_n2",
+   "triangles": 58157
+  },
+  {
+   "room": "f02_cross",
+   "variant": "r0",
+   "view": "door_s1",
+   "triangles": 51712
+  },
+  {
+   "room": "f02_n1",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 33182
+  },
+  {
+   "room": "f02_n1",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 42211
+  },
+  {
+   "room": "f02_n1",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 42902
+  },
+  {
+   "room": "f02_n1",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 40619
+  },
+  {
+   "room": "f02_n1",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 33106
+  },
+  {
+   "room": "f02_n1",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 41763
+  },
+  {
+   "room": "f02_n1",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 44121
+  },
+  {
+   "room": "f02_n1",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 40171
+  },
+  {
+   "room": "f02_n1",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 28211
+  },
+  {
+   "room": "f02_n1",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 43290
+  },
+  {
+   "room": "f02_n1",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 35561
+  },
+  {
+   "room": "f02_n1",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 33538
+  },
+  {
+   "room": "f02_n1",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 43709
+  },
+  {
+   "room": "f02_n1",
+   "variant": "r0",
+   "view": "door_nw",
+   "triangles": 43290
+  },
+  {
+   "room": "f02_n1",
+   "variant": "r0",
+   "view": "door_n2",
+   "triangles": 43225
+  },
+  {
+   "room": "f02_n1",
+   "variant": "r0",
+   "view": "door_branch_c",
+   "triangles": 44709
+  },
+  {
+   "room": "f02_n2",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 35227
+  },
+  {
+   "room": "f02_n2",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 47728
+  },
+  {
+   "room": "f02_n2",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 49275
+  },
+  {
+   "room": "f02_n2",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 36396
+  },
+  {
+   "room": "f02_n2",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 36906
+  },
+  {
+   "room": "f02_n2",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 39889
+  },
+  {
+   "room": "f02_n2",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 44116
+  },
+  {
+   "room": "f02_n2",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 36676
+  },
+  {
+   "room": "f02_n2",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 30273
+  },
+  {
+   "room": "f02_n2",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 44116
+  },
+  {
+   "room": "f02_n2",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 45589
+  },
+  {
+   "room": "f02_n2",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 40354
+  },
+  {
+   "room": "f02_n2",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 40462
+  },
+  {
+   "room": "f02_n2",
+   "variant": "r0",
+   "view": "door_n1",
+   "triangles": 41698
+  },
+  {
+   "room": "f02_n2",
+   "variant": "r0",
+   "view": "door_up",
+   "triangles": 37969
+  },
+  {
+   "room": "f02_n2",
+   "variant": "r0",
+   "view": "door_n3",
+   "triangles": 42329
+  },
+  {
+   "room": "f02_n2",
+   "variant": "r0",
+   "view": "door_cross",
+   "triangles": 39071
+  },
+  {
+   "room": "f02_s1",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 34199
+  },
+  {
+   "room": "f02_s1",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 39717
+  },
+  {
+   "room": "f02_s1",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 41903
+  },
+  {
+   "room": "f02_s1",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 39321
+  },
+  {
+   "room": "f02_s1",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 36365
+  },
+  {
+   "room": "f02_s1",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 40137
+  },
+  {
+   "room": "f02_s1",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 42583
+  },
+  {
+   "room": "f02_s1",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 39845
+  },
+  {
+   "room": "f02_s1",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 29317
+  },
+  {
+   "room": "f02_s1",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 33030
+  },
+  {
+   "room": "f02_s1",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 37214
+  },
+  {
+   "room": "f02_s1",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 34805
+  },
+  {
+   "room": "f02_s1",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 45377
+  },
+  {
+   "room": "f02_s1",
+   "variant": "r0",
+   "view": "door_sw",
+   "triangles": 37915
+  },
+  {
+   "room": "f02_s1",
+   "variant": "r0",
+   "view": "door_s2",
+   "triangles": 39617
+  },
+  {
+   "room": "f02_s1",
+   "variant": "r0",
+   "view": "door_cross",
+   "triangles": 39205
+  },
+  {
+   "room": "f02_s1",
+   "variant": "r0",
+   "view": "door_branch_e",
+   "triangles": 35699
+  },
+  {
+   "room": "f02_branch_c",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 22124
+  },
+  {
+   "room": "f02_branch_c",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 26141
+  },
+  {
+   "room": "f02_branch_c",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 26281
+  },
+  {
+   "room": "f02_branch_c",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 23634
+  },
+  {
+   "room": "f02_branch_c",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 34182
+  },
+  {
+   "room": "f02_branch_c",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 35849
+  },
+  {
+   "room": "f02_branch_c",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 35709
+  },
+  {
+   "room": "f02_branch_c",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 34182
+  },
+  {
+   "room": "f02_branch_c",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 38852
+  },
+  {
+   "room": "f02_branch_c",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 38203
+  },
+  {
+   "room": "f02_branch_c",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 33083
+  },
+  {
+   "room": "f02_branch_c",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 28842
+  },
+  {
+   "room": "f02_branch_c",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 33241
+  },
+  {
+   "room": "f02_branch_c",
+   "variant": "r0",
+   "view": "door_n1",
+   "triangles": 30768
+  },
+  {
+   "room": "f02_n3",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 41742
+  },
+  {
+   "room": "f02_n3",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 43913
+  },
+  {
+   "room": "f02_n3",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 45581
+  },
+  {
+   "room": "f02_n3",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 33575
+  },
+  {
+   "room": "f02_n3",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 43193
+  },
+  {
+   "room": "f02_n3",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 49099
+  },
+  {
+   "room": "f02_n3",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 46093
+  },
+  {
+   "room": "f02_n3",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 33859
+  },
+  {
+   "room": "f02_n3",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 37143
+  },
+  {
+   "room": "f02_n3",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 48471
+  },
+  {
+   "room": "f02_n3",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 46833
+  },
+  {
+   "room": "f02_n3",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 34971
+  },
+  {
+   "room": "f02_n3",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 46204
+  },
+  {
+   "room": "f02_n3",
+   "variant": "r0",
+   "view": "door_n2",
+   "triangles": 43053
+  },
+  {
+   "room": "f02_n3",
+   "variant": "r0",
+   "view": "door_down",
+   "triangles": 45616
+  },
+  {
+   "room": "f02_n3",
+   "variant": "r0",
+   "view": "door_ne",
+   "triangles": 43779
+  },
+  {
+   "room": "f02_n3",
+   "variant": "r0",
+   "view": "door_branch_d",
+   "triangles": 56628
+  },
+  {
+   "room": "f02_s2",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 39026
+  },
+  {
+   "room": "f02_s2",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 34689
+  },
+  {
+   "room": "f02_s2",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 32880
+  },
+  {
+   "room": "f02_s2",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 30414
+  },
+  {
+   "room": "f02_s2",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 39766
+  },
+  {
+   "room": "f02_s2",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 35289
+  },
+  {
+   "room": "f02_s2",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 33620
+  },
+  {
+   "room": "f02_s2",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 31154
+  },
+  {
+   "room": "f02_s2",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 31672
+  },
+  {
+   "room": "f02_s2",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 27124
+  },
+  {
+   "room": "f02_s2",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 26854
+  },
+  {
+   "room": "f02_s2",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 23648
+  },
+  {
+   "room": "f02_s2",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 35346
+  },
+  {
+   "room": "f02_s2",
+   "variant": "r0",
+   "view": "door_s1",
+   "triangles": 38785
+  },
+  {
+   "room": "f02_s2",
+   "variant": "r0",
+   "view": "door_se",
+   "triangles": 33032
+  },
+  {
+   "room": "f02_branch_e",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 58203
+  },
+  {
+   "room": "f02_branch_e",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 61809
+  },
+  {
+   "room": "f02_branch_e",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 62160
+  },
+  {
+   "room": "f02_branch_e",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 63239
+  },
+  {
+   "room": "f02_branch_e",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 59042
+  },
+  {
+   "room": "f02_branch_e",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 63175
+  },
+  {
+   "room": "f02_branch_e",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 65593
+  },
+  {
+   "room": "f02_branch_e",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 64218
+  },
+  {
+   "room": "f02_branch_e",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 34061
+  },
+  {
+   "room": "f02_branch_e",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 32721
+  },
+  {
+   "room": "f02_branch_e",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 31841
+  },
+  {
+   "room": "f02_branch_e",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 26473
+  },
+  {
+   "room": "f02_branch_e",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 38242
+  },
+  {
+   "room": "f02_branch_e",
+   "variant": "r0",
+   "view": "door_s1",
+   "triangles": 47997
+  },
+  {
+   "room": "f02_down",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 64780
+  },
+  {
+   "room": "f02_down",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 61842
+  },
+  {
+   "room": "f02_down",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 61982
+  },
+  {
+   "room": "f02_down",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 64989
+  },
+  {
+   "room": "f02_down",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 70386
+  },
+  {
+   "room": "f02_down",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 68847
+  },
+  {
+   "room": "f02_down",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 65189
+  },
+  {
+   "room": "f02_down",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 67596
+  },
+  {
+   "room": "f02_down",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 56693
+  },
+  {
+   "room": "f02_down",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 57433
+  },
+  {
+   "room": "f02_down",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 55906
+  },
+  {
+   "room": "f02_down",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 56494
+  },
+  {
+   "room": "f02_down",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 68568
+  },
+  {
+   "room": "f02_down",
+   "variant": "r0",
+   "view": "door_n3",
+   "triangles": 61102
+  },
+  {
+   "room": "f02_down",
+   "variant": "r0",
+   "view": "door_east",
+   "triangles": 56658
+  },
+  {
+   "room": "f02_ne",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 63391
+  },
+  {
+   "room": "f02_ne",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 59317
+  },
+  {
+   "room": "f02_ne",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 59765
+  },
+  {
+   "room": "f02_ne",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 60505
+  },
+  {
+   "room": "f02_ne",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 66586
+  },
+  {
+   "room": "f02_ne",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 64319
+  },
+  {
+   "room": "f02_ne",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 63072
+  },
+  {
+   "room": "f02_ne",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 64611
+  },
+  {
+   "room": "f02_ne",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 51669
+  },
+  {
+   "room": "f02_ne",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 52269
+  },
+  {
+   "room": "f02_ne",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 51726
+  },
+  {
+   "room": "f02_ne",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 52454
+  },
+  {
+   "room": "f02_ne",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 64412
+  },
+  {
+   "room": "f02_ne",
+   "variant": "r0",
+   "view": "door_n3",
+   "triangles": 58285
+  },
+  {
+   "room": "f02_ne",
+   "variant": "r0",
+   "view": "door_east",
+   "triangles": 51866
+  },
+  {
+   "room": "f02_branch_d",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 27114
+  },
+  {
+   "room": "f02_branch_d",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 28869
+  },
+  {
+   "room": "f02_branch_d",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 29009
+  },
+  {
+   "room": "f02_branch_d",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 23394
+  },
+  {
+   "room": "f02_branch_d",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 36136
+  },
+  {
+   "room": "f02_branch_d",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 38527
+  },
+  {
+   "room": "f02_branch_d",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 38387
+  },
+  {
+   "room": "f02_branch_d",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 37600
+  },
+  {
+   "room": "f02_branch_d",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 36369
+  },
+  {
+   "room": "f02_branch_d",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 38623
+  },
+  {
+   "room": "f02_branch_d",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 34147
+  },
+  {
+   "room": "f02_branch_d",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 32161
+  },
+  {
+   "room": "f02_branch_d",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 35919
+  },
+  {
+   "room": "f02_branch_d",
+   "variant": "r0",
+   "view": "door_n3",
+   "triangles": 31972
+  },
+  {
+   "room": "f02_se",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 58050
+  },
+  {
+   "room": "f02_se",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 60001
+  },
+  {
+   "room": "f02_se",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 58846
+  },
+  {
+   "room": "f02_se",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 61597
+  },
+  {
+   "room": "f02_se",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 56487
+  },
+  {
+   "room": "f02_se",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 56027
+  },
+  {
+   "room": "f02_se",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 52245
+  },
+  {
+   "room": "f02_se",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 52985
+  },
+  {
+   "room": "f02_se",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 47915
+  },
+  {
+   "room": "f02_se",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 47927
+  },
+  {
+   "room": "f02_se",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 47716
+  },
+  {
+   "room": "f02_se",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 47704
+  },
+  {
+   "room": "f02_se",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 54500
+  },
+  {
+   "room": "f02_se",
+   "variant": "r0",
+   "view": "door_east",
+   "triangles": 58106
+  },
+  {
+   "room": "f02_se",
+   "variant": "r0",
+   "view": "door_s2",
+   "triangles": 49407
+  },
+  {
+   "room": "f02_east",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 38490
+  },
+  {
+   "room": "f02_east",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 39702
+  },
+  {
+   "room": "f02_east",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 40280
+  },
+  {
+   "room": "f02_east",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 32313
+  },
+  {
+   "room": "f02_east",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 37874
+  },
+  {
+   "room": "f02_east",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 39830
+  },
+  {
+   "room": "f02_east",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 40560
+  },
+  {
+   "room": "f02_east",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 32325
+  },
+  {
+   "room": "f02_east",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 29510
+  },
+  {
+   "room": "f02_east",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 30738
+  },
+  {
+   "room": "f02_east",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 29941
+  },
+  {
+   "room": "f02_east",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 20966
+  },
+  {
+   "room": "f02_east",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 42908
+  },
+  {
+   "room": "f02_east",
+   "variant": "r0",
+   "view": "door_down",
+   "triangles": 39194
+  },
+  {
+   "room": "f02_east",
+   "variant": "r0",
+   "view": "door_ne",
+   "triangles": 39265
+  },
+  {
+   "room": "f02_east",
+   "variant": "r0",
+   "view": "door_se",
+   "triangles": 42908
+  },
+  {
+   "room": "f02_east",
+   "variant": "r0",
+   "view": "door_exit_stair",
+   "triangles": 32669
+  },
+  {
+   "room": "f02_exit_stair",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 42712
+  },
+  {
+   "room": "f02_exit_stair",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 41325
+  },
+  {
+   "room": "f02_exit_stair",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 33445
+  },
+  {
+   "room": "f02_exit_stair",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 30215
+  },
+  {
+   "room": "f02_exit_stair",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 52221
+  },
+  {
+   "room": "f02_exit_stair",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 47116
+  },
+  {
+   "room": "f02_exit_stair",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 40903
+  },
+  {
+   "room": "f02_exit_stair",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 30384
+  },
+  {
+   "room": "f02_exit_stair",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 32532
+  },
+  {
+   "room": "f02_exit_stair",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 30182
+  },
+  {
+   "room": "f02_exit_stair",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 25532
+  },
+  {
+   "room": "f02_exit_stair",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 16021
+  },
+  {
+   "room": "f02_exit_stair",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 30466
+  },
+  {
+   "room": "f02_exit_stair",
+   "variant": "r0",
+   "view": "door_east",
+   "triangles": 37226
+  },
+  {
+   "room": "f01_entry",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 53897
+  },
+  {
+   "room": "f01_entry",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 48824
+  },
+  {
+   "room": "f01_entry",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 43491
+  },
+  {
+   "room": "f01_entry",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 40636
+  },
+  {
+   "room": "f01_entry",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 64191
+  },
+  {
+   "room": "f01_entry",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 60048
+  },
+  {
+   "room": "f01_entry",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 49830
+  },
+  {
+   "room": "f01_entry",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 43005
+  },
+  {
+   "room": "f01_entry",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 41436
+  },
+  {
+   "room": "f01_entry",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 37715
+  },
+  {
+   "room": "f01_entry",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 23550
+  },
+  {
+   "room": "f01_entry",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 17477
+  },
+  {
+   "room": "f01_entry",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 43075
+  },
+  {
+   "room": "f01_entry",
+   "variant": "r0",
+   "view": "door_e",
+   "triangles": 52473
+  },
+  {
+   "room": "f01_e",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 40549
+  },
+  {
+   "room": "f01_e",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 41920
+  },
+  {
+   "room": "f01_e",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 42375
+  },
+  {
+   "room": "f01_e",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 49103
+  },
+  {
+   "room": "f01_e",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 42740
+  },
+  {
+   "room": "f01_e",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 44238
+  },
+  {
+   "room": "f01_e",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 44669
+  },
+  {
+   "room": "f01_e",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 51903
+  },
+  {
+   "room": "f01_e",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 32932
+  },
+  {
+   "room": "f01_e",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 37472
+  },
+  {
+   "room": "f01_e",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 36376
+  },
+  {
+   "room": "f01_e",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 28259
+  },
+  {
+   "room": "f01_e",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 44766
+  },
+  {
+   "room": "f01_e",
+   "variant": "r0",
+   "view": "door_entry",
+   "triangles": 47357
+  },
+  {
+   "room": "f01_e",
+   "variant": "r0",
+   "view": "door_s",
+   "triangles": 40229
+  },
+  {
+   "room": "f01_e",
+   "variant": "r0",
+   "view": "door_ve",
+   "triangles": 42432
+  },
+  {
+   "room": "f01_e",
+   "variant": "r0",
+   "view": "door_theatre",
+   "triangles": 35757
+  },
+  {
+   "room": "f01_s",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 40848
+  },
+  {
+   "room": "f01_s",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 39978
+  },
+  {
+   "room": "f01_s",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 41493
+  },
+  {
+   "room": "f01_s",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 37447
+  },
+  {
+   "room": "f01_s",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 38674
+  },
+  {
+   "room": "f01_s",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 39298
+  },
+  {
+   "room": "f01_s",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 41381
+  },
+  {
+   "room": "f01_s",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 38263
+  },
+  {
+   "room": "f01_s",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 34937
+  },
+  {
+   "room": "f01_s",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 34046
+  },
+  {
+   "room": "f01_s",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 36129
+  },
+  {
+   "room": "f01_s",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 31832
+  },
+  {
+   "room": "f01_s",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 36853
+  },
+  {
+   "room": "f01_s",
+   "variant": "r0",
+   "view": "door_e",
+   "triangles": 39257
+  },
+  {
+   "room": "f01_s",
+   "variant": "r0",
+   "view": "door_w",
+   "triangles": 40988
+  },
+  {
+   "room": "f01_s",
+   "variant": "r0",
+   "view": "door_vm",
+   "triangles": 36713
+  },
+  {
+   "room": "f01_ve",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 44813
+  },
+  {
+   "room": "f01_ve",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 48583
+  },
+  {
+   "room": "f01_ve",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 49323
+  },
+  {
+   "room": "f01_ve",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 48904
+  },
+  {
+   "room": "f01_ve",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 52469
+  },
+  {
+   "room": "f01_ve",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 51729
+  },
+  {
+   "room": "f01_ve",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 50930
+  },
+  {
+   "room": "f01_ve",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 53996
+  },
+  {
+   "room": "f01_ve",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 48240
+  },
+  {
+   "room": "f01_ve",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 48980
+  },
+  {
+   "room": "f01_ve",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 46666
+  },
+  {
+   "room": "f01_ve",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 47534
+  },
+  {
+   "room": "f01_ve",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 50930
+  },
+  {
+   "room": "f01_ve",
+   "variant": "r0",
+   "view": "door_e",
+   "triangles": 48345
+  },
+  {
+   "room": "f01_ve",
+   "variant": "r0",
+   "view": "door_m3",
+   "triangles": 48583
+  },
+  {
+   "room": "f01_theatre",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 64951
+  },
+  {
+   "room": "f01_theatre",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 62511
+  },
+  {
+   "room": "f01_theatre",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 74495
+  },
+  {
+   "room": "f01_theatre",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 71501
+  },
+  {
+   "room": "f01_theatre",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 62225
+  },
+  {
+   "room": "f01_theatre",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 61981
+  },
+  {
+   "room": "f01_theatre",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 60024
+  },
+  {
+   "room": "f01_theatre",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 62051
+  },
+  {
+   "room": "f01_theatre",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 31536
+  },
+  {
+   "room": "f01_theatre",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 31747
+  },
+  {
+   "room": "f01_theatre",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 26299
+  },
+  {
+   "room": "f01_theatre",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 23257
+  },
+  {
+   "room": "f01_theatre",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 39507
+  },
+  {
+   "room": "f01_theatre",
+   "variant": "r0",
+   "view": "door_e",
+   "triangles": 46294
+  },
+  {
+   "room": "f01_w",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 33147
+  },
+  {
+   "room": "f01_w",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 36896
+  },
+  {
+   "room": "f01_w",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 40692
+  },
+  {
+   "room": "f01_w",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 41460
+  },
+  {
+   "room": "f01_w",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 34179
+  },
+  {
+   "room": "f01_w",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 37928
+  },
+  {
+   "room": "f01_w",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 41676
+  },
+  {
+   "room": "f01_w",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 41612
+  },
+  {
+   "room": "f01_w",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 26813
+  },
+  {
+   "room": "f01_w",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 31936
+  },
+  {
+   "room": "f01_w",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 35625
+  },
+  {
+   "room": "f01_w",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 34961
+  },
+  {
+   "room": "f01_w",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 41181
+  },
+  {
+   "room": "f01_w",
+   "variant": "r0",
+   "view": "door_s",
+   "triangles": 41000
+  },
+  {
+   "room": "f01_w",
+   "variant": "r0",
+   "view": "door_vw",
+   "triangles": 37048
+  },
+  {
+   "room": "f01_w",
+   "variant": "r0",
+   "view": "door_branch_b",
+   "triangles": 37140
+  },
+  {
+   "room": "f01_vm",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 51791
+  },
+  {
+   "room": "f01_vm",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 53306
+  },
+  {
+   "room": "f01_vm",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 54058
+  },
+  {
+   "room": "f01_vm",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 54070
+  },
+  {
+   "room": "f01_vm",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 57436
+  },
+  {
+   "room": "f01_vm",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 56312
+  },
+  {
+   "room": "f01_vm",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 54925
+  },
+  {
+   "room": "f01_vm",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 55677
+  },
+  {
+   "room": "f01_vm",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 46964
+  },
+  {
+   "room": "f01_vm",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 46604
+  },
+  {
+   "room": "f01_vm",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 46744
+  },
+  {
+   "room": "f01_vm",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 46360
+  },
+  {
+   "room": "f01_vm",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 55653
+  },
+  {
+   "room": "f01_vm",
+   "variant": "r0",
+   "view": "door_s",
+   "triangles": 46768
+  },
+  {
+   "room": "f01_vm",
+   "variant": "r0",
+   "view": "door_m2",
+   "triangles": 53318
+  },
+  {
+   "room": "f01_m3",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 33234
+  },
+  {
+   "room": "f01_m3",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 35617
+  },
+  {
+   "room": "f01_m3",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 40331
+  },
+  {
+   "room": "f01_m3",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 30517
+  },
+  {
+   "room": "f01_m3",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 32739
+  },
+  {
+   "room": "f01_m3",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 36509
+  },
+  {
+   "room": "f01_m3",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 34539
+  },
+  {
+   "room": "f01_m3",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 31409
+  },
+  {
+   "room": "f01_m3",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 26772
+  },
+  {
+   "room": "f01_m3",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 29003
+  },
+  {
+   "room": "f01_m3",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 36066
+  },
+  {
+   "room": "f01_m3",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 23915
+  },
+  {
+   "room": "f01_m3",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 36113
+  },
+  {
+   "room": "f01_m3",
+   "variant": "r0",
+   "view": "door_ve",
+   "triangles": 36066
+  },
+  {
+   "room": "f01_m3",
+   "variant": "r0",
+   "view": "door_m2",
+   "triangles": 37028
+  },
+  {
+   "room": "f01_m3",
+   "variant": "r0",
+   "view": "door_rise",
+   "triangles": 34690
+  },
+  {
+   "room": "f01_vw",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 50906
+  },
+  {
+   "room": "f01_vw",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 54054
+  },
+  {
+   "room": "f01_vw",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 54958
+  },
+  {
+   "room": "f01_vw",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 56853
+  },
+  {
+   "room": "f01_vw",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 53096
+  },
+  {
+   "room": "f01_vw",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 52116
+  },
+  {
+   "room": "f01_vw",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 51744
+  },
+  {
+   "room": "f01_vw",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 52484
+  },
+  {
+   "room": "f01_vw",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 49334
+  },
+  {
+   "room": "f01_vw",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 49718
+  },
+  {
+   "room": "f01_vw",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 49305
+  },
+  {
+   "room": "f01_vw",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 49165
+  },
+  {
+   "room": "f01_vw",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 52844
+  },
+  {
+   "room": "f01_vw",
+   "variant": "r0",
+   "view": "door_w",
+   "triangles": 50897
+  },
+  {
+   "room": "f01_vw",
+   "variant": "r0",
+   "view": "door_m1",
+   "triangles": 54066
+  },
+  {
+   "room": "f01_branch_b",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 55260
+  },
+  {
+   "room": "f01_branch_b",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 59805
+  },
+  {
+   "room": "f01_branch_b",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 62539
+  },
+  {
+   "room": "f01_branch_b",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 59860
+  },
+  {
+   "room": "f01_branch_b",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 55825
+  },
+  {
+   "room": "f01_branch_b",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 60977
+  },
+  {
+   "room": "f01_branch_b",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 62516
+  },
+  {
+   "room": "f01_branch_b",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 63915
+  },
+  {
+   "room": "f01_branch_b",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 32150
+  },
+  {
+   "room": "f01_branch_b",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 32349
+  },
+  {
+   "room": "f01_branch_b",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 29155
+  },
+  {
+   "room": "f01_branch_b",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 26841
+  },
+  {
+   "room": "f01_branch_b",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 38690
+  },
+  {
+   "room": "f01_branch_b",
+   "variant": "r0",
+   "view": "door_w",
+   "triangles": 45101
+  },
+  {
+   "room": "f01_m2",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 32627
+  },
+  {
+   "room": "f01_m2",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 33715
+  },
+  {
+   "room": "f01_m2",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 37557
+  },
+  {
+   "room": "f01_m2",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 36065
+  },
+  {
+   "room": "f01_m2",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 32791
+  },
+  {
+   "room": "f01_m2",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 36957
+  },
+  {
+   "room": "f01_m2",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 40104
+  },
+  {
+   "room": "f01_m2",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 36357
+  },
+  {
+   "room": "f01_m2",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 26812
+  },
+  {
+   "room": "f01_m2",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 38508
+  },
+  {
+   "room": "f01_m2",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 40104
+  },
+  {
+   "room": "f01_m2",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 36369
+  },
+  {
+   "room": "f01_m2",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 34714
+  },
+  {
+   "room": "f01_m2",
+   "variant": "r0",
+   "view": "door_vm",
+   "triangles": 38800
+  },
+  {
+   "room": "f01_m2",
+   "variant": "r0",
+   "view": "door_m3",
+   "triangles": 36229
+  },
+  {
+   "room": "f01_m2",
+   "variant": "r0",
+   "view": "door_m1",
+   "triangles": 33578
+  },
+  {
+   "room": "f01_rise",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 49847
+  },
+  {
+   "room": "f01_rise",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 48689
+  },
+  {
+   "room": "f01_rise",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 49429
+  },
+  {
+   "room": "f01_rise",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 49382
+  },
+  {
+   "room": "f01_rise",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 54661
+  },
+  {
+   "room": "f01_rise",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 53451
+  },
+  {
+   "room": "f01_rise",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 52512
+  },
+  {
+   "room": "f01_rise",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 52420
+  },
+  {
+   "room": "f01_rise",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 45763
+  },
+  {
+   "room": "f01_rise",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 46503
+  },
+  {
+   "room": "f01_rise",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 47091
+  },
+  {
+   "room": "f01_rise",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 46707
+  },
+  {
+   "room": "f01_rise",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 53404
+  },
+  {
+   "room": "f01_rise",
+   "variant": "r0",
+   "view": "door_m3",
+   "triangles": 47983
+  },
+  {
+   "room": "f01_rise",
+   "variant": "r0",
+   "view": "door_top",
+   "triangles": 48689
+  },
+  {
+   "room": "f01_m1",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 35249
+  },
+  {
+   "room": "f01_m1",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 36160
+  },
+  {
+   "room": "f01_m1",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 37004
+  },
+  {
+   "room": "f01_m1",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 32283
+  },
+  {
+   "room": "f01_m1",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 36625
+  },
+  {
+   "room": "f01_m1",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 36808
+  },
+  {
+   "room": "f01_m1",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 38835
+  },
+  {
+   "room": "f01_m1",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 32459
+  },
+  {
+   "room": "f01_m1",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 25824
+  },
+  {
+   "room": "f01_m1",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 38707
+  },
+  {
+   "room": "f01_m1",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 30186
+  },
+  {
+   "room": "f01_m1",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 26852
+  },
+  {
+   "room": "f01_m1",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 37839
+  },
+  {
+   "room": "f01_m1",
+   "variant": "r0",
+   "view": "door_vw",
+   "triangles": 38335
+  },
+  {
+   "room": "f01_m1",
+   "variant": "r0",
+   "view": "door_m2",
+   "triangles": 35873
+  },
+  {
+   "room": "f01_m1",
+   "variant": "r0",
+   "view": "door_fall",
+   "triangles": 36184
+  },
+  {
+   "room": "f01_m1",
+   "variant": "r0",
+   "view": "door_extraction",
+   "triangles": 37065
+  },
+  {
+   "room": "f01_top",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 36663
+  },
+  {
+   "room": "f01_top",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 40393
+  },
+  {
+   "room": "f01_top",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 38254
+  },
+  {
+   "room": "f01_top",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 33843
+  },
+  {
+   "room": "f01_top",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 38307
+  },
+  {
+   "room": "f01_top",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 41296
+  },
+  {
+   "room": "f01_top",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 38266
+  },
+  {
+   "room": "f01_top",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 36274
+  },
+  {
+   "room": "f01_top",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 38307
+  },
+  {
+   "room": "f01_top",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 42188
+  },
+  {
+   "room": "f01_top",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 32885
+  },
+  {
+   "room": "f01_top",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 36274
+  },
+  {
+   "room": "f01_top",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 43335
+  },
+  {
+   "room": "f01_top",
+   "variant": "r0",
+   "view": "door_rise",
+   "triangles": 38752
+  },
+  {
+   "room": "f01_top",
+   "variant": "r0",
+   "view": "door_fall",
+   "triangles": 39697
+  },
+  {
+   "room": "f01_top",
+   "variant": "r0",
+   "view": "door_branch_a",
+   "triangles": 42173
+  },
+  {
+   "room": "f01_fall",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 48799
+  },
+  {
+   "room": "f01_fall",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 50736
+  },
+  {
+   "room": "f01_fall",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 53015
+  },
+  {
+   "room": "f01_fall",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 57445
+  },
+  {
+   "room": "f01_fall",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 58606
+  },
+  {
+   "room": "f01_fall",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 56595
+  },
+  {
+   "room": "f01_fall",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 59509
+  },
+  {
+   "room": "f01_fall",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 60261
+  },
+  {
+   "room": "f01_fall",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 47546
+  },
+  {
+   "room": "f01_fall",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 47558
+  },
+  {
+   "room": "f01_fall",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 49085
+  },
+  {
+   "room": "f01_fall",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 48345
+  },
+  {
+   "room": "f01_fall",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 57982
+  },
+  {
+   "room": "f01_fall",
+   "variant": "r0",
+   "view": "door_m1",
+   "triangles": 48286
+  },
+  {
+   "room": "f01_fall",
+   "variant": "r0",
+   "view": "door_top",
+   "triangles": 51372
+  },
+  {
+   "room": "f01_extraction",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 30859
+  },
+  {
+   "room": "f01_extraction",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 37715
+  },
+  {
+   "room": "f01_extraction",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 43329
+  },
+  {
+   "room": "f01_extraction",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 46476
+  },
+  {
+   "room": "f01_extraction",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 31394
+  },
+  {
+   "room": "f01_extraction",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 41785
+  },
+  {
+   "room": "f01_extraction",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 46855
+  },
+  {
+   "room": "f01_extraction",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 50754
+  },
+  {
+   "room": "f01_extraction",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 25405
+  },
+  {
+   "room": "f01_extraction",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 27672
+  },
+  {
+   "room": "f01_extraction",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 32497
+  },
+  {
+   "room": "f01_extraction",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 29818
+  },
+  {
+   "room": "f01_extraction",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 32080
+  },
+  {
+   "room": "f01_extraction",
+   "variant": "r0",
+   "view": "door_m1",
+   "triangles": 38065
+  },
+  {
+   "room": "f01_branch_a",
+   "variant": "r0",
+   "view": "grid_00",
+   "triangles": 24084
+  },
+  {
+   "room": "f01_branch_a",
+   "variant": "r0",
+   "view": "grid_01",
+   "triangles": 28101
+  },
+  {
+   "room": "f01_branch_a",
+   "variant": "r0",
+   "view": "grid_02",
+   "triangles": 28241
+  },
+  {
+   "room": "f01_branch_a",
+   "variant": "r0",
+   "view": "grid_03",
+   "triangles": 25314
+  },
+  {
+   "room": "f01_branch_a",
+   "variant": "r0",
+   "view": "grid_04",
+   "triangles": 36452
+  },
+  {
+   "room": "f01_branch_a",
+   "variant": "r0",
+   "view": "grid_05",
+   "triangles": 38119
+  },
+  {
+   "room": "f01_branch_a",
+   "variant": "r0",
+   "view": "grid_06",
+   "triangles": 37979
+  },
+  {
+   "room": "f01_branch_a",
+   "variant": "r0",
+   "view": "grid_07",
+   "triangles": 36452
+  },
+  {
+   "room": "f01_branch_a",
+   "variant": "r0",
+   "view": "grid_08",
+   "triangles": 37780
+  },
+  {
+   "room": "f01_branch_a",
+   "variant": "r0",
+   "view": "grid_09",
+   "triangles": 37891
+  },
+  {
+   "room": "f01_branch_a",
+   "variant": "r0",
+   "view": "grid_10",
+   "triangles": 36639
+  },
+  {
+   "room": "f01_branch_a",
+   "variant": "r0",
+   "view": "grid_11",
+   "triangles": 28600
+  },
+  {
+   "room": "f01_branch_a",
+   "variant": "r0",
+   "view": "center",
+   "triangles": 35041
+  },
+  {
+   "room": "f01_branch_a",
+   "variant": "r0",
+   "view": "door_top",
+   "triangles": 31270
+  }
+ ],
+ "samples_evidence": "evidence/survey/finalshots_20261220_035654/review_samples.json",
+ "accents": [
+  {
+   "room": "f03_entry",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_room_01",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_room_02",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_branch_a",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_t0",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_t2",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_t1",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_m0",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_m2",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_m1",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_b0",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_b1",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_b2",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_v5",
+   "variant": "r90",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_v1",
+   "variant": "r90",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_v2",
+   "variant": "r90",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_v6",
+   "variant": "r90",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_v3",
+   "variant": "r90",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_v4",
+   "variant": "r90",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_corner_hall",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_room_20_a1",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_room_20_a2",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_room_20_a3",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_room_20_a4",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_room_20_a5",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_room_20_b1",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_room_20_b2",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_room_20_b3",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_room_20_b4",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_room_20_b5",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_room_20_b6",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_room_20_b7",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_room_20_b8",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_room_04",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f03_exit_stair",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f02_entry",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f02_west",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f02_nw",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f02_up",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f02_sw",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f02_cross",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f02_n1",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f02_n2",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f02_s1",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f02_branch_c",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f02_n3",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f02_s2",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f02_branch_e",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f02_down",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f02_ne",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f02_branch_d",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f02_se",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f02_east",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f02_exit_stair",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f01_entry",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f01_e",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f01_s",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f01_ve",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f01_theatre",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f01_w",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f01_vm",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f01_m3",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f01_vw",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f01_branch_b",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f01_m2",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f01_rise",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f01_m1",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f01_top",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f01_fall",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f01_extraction",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  },
+  {
+   "room": "f01_branch_a",
+   "variant": "r0",
+   "count": 0,
+   "longest_run": 0
+  }
+ ]
+}

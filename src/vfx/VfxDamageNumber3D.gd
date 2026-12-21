@@ -18,6 +18,7 @@ extends "res://src/vfx/VfxEffectBase3D.gd"
 ##      drift           Vector3 升到终点时的水平漂移（米，XZ，可选）
 ##      pop_scale       float   出生瞬间的弹出缩放（可选，默认 1.0）
 ##      duration_scale  float   时长倍率（可选，默认 1.0）
+##      target_instance_id int  同目标连击错位，仅用于表现，不持有敌人节点
 
 const Style := preload("res://src/vfx/DamageNumberStyle.gd")
 
@@ -39,6 +40,11 @@ const FADE_OUT_START_RATIO := 0.62
 
 # 大量同帧命中时共享只读字形，字号、描边和动画仍由各 Label3D 持有。
 static var _damage_font: SystemFont
+# Label3D.offset 使用字形像素，镜头转向也能维持左右间距。世界出生点和漂移保持原样。
+const HIT_OFFSETS := [Vector2.ZERO, Vector2(-232, 58), Vector2(232, 58)]
+static var _numbers_by_target: Dictionary = {}
+var _target_id := 0
+var _critical := false
 var _label: Label3D
 var _rise_distance: float = BASE_RISE_DISTANCE
 var _drift: Vector3 = Vector3.ZERO
@@ -74,6 +80,8 @@ func _on_activate(_world_pos: Vector3, color: Color, _size: float, context: Dict
 	_label.text = str(context.get("text_value", "0"))
 	_label.font_size = Style.font_size_for(magnitude, critical)
 	_label.outline_size = Style.outline_size_for(magnitude, critical)
+	_critical = critical
+	_place_number(_context_int(context, "target_instance_id", 0))
 	# 颜色：调用方按 DamageNumberStyle 传入（暖白 / 元素色 / 暴击金）。基色 alpha 归一为 1，透明度全部由 transparency 承载
 	# —— Label3D 淡出必须走 transparency：描边不吃 modulate 的 alpha，只淡正文会留下勾边残影
 	#    （业主 2026-10-10）。`transparency = 1 - alpha` 与旧 `modulate.a = alpha` 逐值等价。
@@ -91,6 +99,59 @@ func _on_activate(_world_pos: Vector3, color: Color, _size: float, context: Dict
 	#   世界原点上方不到 1 米处（跟怪物所在楼层毫无关系，98F 尤甚）。
 	#   2026-10-16 实测确认并修复：`position = _origin_local + 偏移`。
 	_origin_local = position
+
+
+static func oldest_replaceable(live: Array, target_id: int) -> VfxDamageNumber3D:
+	var local: Array = _numbers_by_target.get(target_id, [])
+	var candidates := local if local.size() >= HIT_OFFSETS.size() and live.has(local.front()) else live
+	for number: VfxDamageNumber3D in candidates:
+		if is_instance_valid(number) and not number._critical:
+			return number
+	return candidates.front() as VfxDamageNumber3D
+
+
+func _place_number(target_id: int) -> void:
+	_release_number()
+	_label.offset = Vector2.ZERO
+	if target_id == 0:
+		return
+	_target_id = target_id
+	var numbers: Array = _numbers_by_target.get_or_add(target_id, [])
+	# 只回收先前已入池的数字。按命中先后腾出最早的普通数字，保留暴击。
+	if numbers.size() >= HIT_OFFSETS.size():
+		var oldest := oldest_replaceable(numbers, target_id)
+		if oldest.is_queued_for_deletion():
+			oldest._release_number()
+		else:
+			oldest.finish()
+	for offset: Vector2 in HIT_OFFSETS:
+		var taken := false
+		for number: VfxDamageNumber3D in numbers:
+			if number._label.offset == offset:
+				taken = true
+				break
+		if not taken:
+			_label.offset = offset
+			break
+	numbers.append(self)
+
+
+func _release_number() -> void:
+	if _target_id == 0:
+		return
+	var numbers: Array = _numbers_by_target[_target_id]
+	numbers.erase(self)
+	if numbers.is_empty():
+		_numbers_by_target.erase(_target_id)
+	_target_id = 0
+
+
+func _on_lifetime_expired() -> void:
+	_release_number()
+
+
+func _exit_tree() -> void:
+	_release_number()
 
 
 func _on_tick(elapsed: float, total: float) -> void:

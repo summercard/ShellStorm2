@@ -1,5 +1,5 @@
 {
- "asset_count": 1628,
+ "asset_count": 1629,
  "assets": {
   "ART-PALETTE-FACILITY-LOWLIGHT-DOPAMINE": {
    "c": "场景",
@@ -1732,9 +1732,9 @@
    "v": "6d745cf0bbd53ec4d5fc7998c5766bb3b531de8655df84e1c4739c6e8f404f5a"
   },
   "ENM-BOSS-ARCHIVIST-95": {
+   "v": "a05b08cd34096b5daaba0b6a340762e0e3266e8bc3118d3c633dc89e7448130f",
    "c": "敌人",
-   "d": "enemies",
-   "v": "cf2dc58ca34d7e35b0c8b16454151806941d644cfd1ac8cdbd926b82759752a9"
+   "d": "enemies"
   },
   "ENM-BOSS-FURNACE-WARDEN-90": {
    "c": "敌人",
@@ -1877,9 +1877,9 @@
    "v": "5ed40b726290f953947b2894b5b05450437cacc12a32e4ad8a55030477f52214"
   },
   "ENM-MELEE-FUNGBOAR01": {
+   "v": "4013ec3ecb93d69bb8a5ed68ea1384167ff8d0593f446df8efa02531f194950f",
    "c": "敌人",
-   "d": "enemies",
-   "v": "b0ba6c38fe6b1b2324ff2af867be8862b33d5250d5f54a8b5a96c94e1fe08586"
+   "d": "enemies"
   },
   "ENM-MELEE-KEYBULLET01": {
    "c": "敌人",
@@ -6622,9 +6622,9 @@
    "v": "b5179def0b5ab0931f405a7e8276f28f6ac4b45aa73389a15086e33a44da1cf1"
   },
   "ENV-TOWER-DOOR-LEAF-5M": {
+   "v": "7f0d76b1cef063dea5cd288e224359b0e5d723423d798297a8fb9c9322dc1471",
    "c": "场景",
-   "d": "scenes",
-   "v": "5f99845a37b631e2cafb329d67782ad533a22baaa864706450b9043bef9db66f"
+   "d": "scenes"
   },
   "ENV-TOWER-F97-CABLE-ANNEX": {
    "c": "场景",
@@ -6782,9 +6782,9 @@
    "v": "9bc5da71ed227a4b9523ca7d7b819ec27288307d46ac8eafbc71c8392af9d7d6"
   },
   "ITM-CONSUMABLE-ITEM-BATTERY-S": {
+   "v": "8e0dbcf0f5be2a85b8bf38de3d52da9cca87846dfcd5330badd6c8f4e75f06ac",
    "c": "道具",
-   "d": "props",
-   "v": "bacff7ed4e97421db422731cd2e6ea048004a45c304690a05053c8fdba06c981"
+   "d": "props"
   },
   "ITM-CONSUMABLE-ITEM-BEACON": {
    "c": "道具",
@@ -6797,9 +6797,9 @@
    "v": "2356a40d84c1d2e5627f8a46d3f962b2bc9b275cf666e707c671f21a0113626b"
   },
   "ITM-CONSUMABLE-ITEM-HEALTH-POTION": {
+   "v": "7f1b0955bfa8a6cf341b468150189b7ff37016a17d1e15704be19aeb68c16cd8",
    "c": "道具",
-   "d": "props",
-   "v": "809792ebefacf16bf45d58b7228928cf5aaba74f3fcd2cfb4d27e4b2fb040098"
+   "d": "props"
   },
   "ITM-CONTAINER-CONTAINER": {
    "c": "道具",
@@ -7187,9 +7187,9 @@
    "v": "fe7ddec52d37fafad73cdd0f2ea39e460a7e0d11d9b433ad3400bdf8247c53ae"
   },
   "PRP-DOOR": {
+   "v": "166e0be0f2c5cd0bb61a8cdee4536cb1ff15036db326802307870ce93e184417",
    "c": "场景道具",
-   "d": "scenes",
-   "v": "7c8a52709bf2cb6680dcff6b7242df828593690788090284eed0bd1f8ed03e28"
+   "d": "scenes"
   },
   "PRP-DUNGEON-GATE": {
    "c": "场景道具",
@@ -7449,7 +7449,7 @@
   "VFX-BULLET-STANDARD-3D": {
    "c": "子弹特效",
    "d": "vfx",
-   "v": "0329bfda4f76d9ce62b9e5596a70c5d42ba62e043f10e1f1f978596df6de1e74"
+   "v": "599df5b92c3a9556b775000e13b026770a97f22fef2c835008b04b915fb49dcd"
   },
   "VFX-BULLET-STICKY-3D": {
    "c": "子弹特效",
@@ -7639,7 +7639,7 @@
   "VFX-METAL-SPARK-HIT-3D": {
    "c": "特效",
    "d": "vfx",
-   "v": "62346fad7bd1e39c41b7fbeaf4dad6062379477c9d9593c70c3561cb68f1fc15"
+   "v": "24594f3d8a25465de4dedb0e9980a8adaaab0f765374791557f9ddcd8ff34cf1"
   },
   "VFX-MONSTER-ROAR-ICON-3D": {
    "c": "特效",
@@ -7654,7 +7654,7 @@
   "VFX-MUZZLE-FLASH-3D": {
    "c": "特效",
    "d": "vfx",
-   "v": "fc722abcd03e0a2d4313dae2084908206cafc2bb8ebb861723e95ab3595ae90f"
+   "v": "b3513febb88517028764e0958fd2716a70ce0e1b2491e929a01db580378d5c45"
   },
   "VFX-PLAYER-AIM-BEAM-3D": {
    "c": "特效",
@@ -7824,7 +7824,7 @@
   "VFX-ZOMBIE-GOO-DEATH-3D": {
    "c": "特效",
    "d": "vfx",
-   "v": "1d8e6a55cfdec71c0f5bc0fab4b7336abad9e12bfdd91259df7614d6c1a2f01d"
+   "v": "a01ca69baeec08ef5f570e840bc484bfb6bca483ad4d36c90436c5d571d3f117"
   },
   "WPN-ATT-ATTACH-BIG-MAG": {
    "c": "武器",
@@ -8140,9 +8140,14 @@
    "v": "286ddd14bec618315d6df7ccf0e4d206036e2abbbd6c9d5753860a404ca07757",
    "d": "scenes",
    "c": "场景"
+  },
+  "VFX-PISTOL-SMOKE-3D": {
+   "c": "特效",
+   "d": "vfx",
+   "v": "8d6afbb425787e055e6477828246a3e019598ce852fbec4c228c2cd3fd52349e"
   }
  },
- "captured_at": "2026-12-10T13:33:49",
+ "captured_at": "2026-12-18T13:18:40",
  "category_counts": {
   "UI": 28,
   "场景": 968,
@@ -8151,36 +8156,36 @@
   "子弹特效": 11,
   "敌人": 68,
   "武器": 45,
-  "特效": 76,
+  "特效": 77,
   "角色": 27,
   "道具": 45,
   "音乐": 9,
   "音效": 185
  },
  "column_digests": {
-  "1": "f1b77025d85f461b5661c6a760e65a09c27b83d3841050e764aba4b1a60b73c2",
-  "2": "b5c62cd58d1de247e2341cc9ad3a5ed4ed5073537034fab98482bd67aff4f0cc",
-  "3": "fb90036cfd470cbcc9c9db1375af3d82f5b32d67036d7200ffa7264021ed0b3c",
-  "4": "cfe543ce1472c68d74198ec718063458b79e1842a60972dbc9ccab70c3a2d844",
-  "5": "900d97bd6869d5ea5e085f24600e15eb0decee44b31cd8ea5199760fc1c42e38",
-  "6": "431aac590408fbdb71240af21c6cdcd36f732483a7d8e0e51b012287faeafb03",
-  "7": "8a1dc61bb0a742b47d6d942ef7b6e663f7c3f04e9dcad07c3cb49cdb6f8ec4ff",
-  "8": "e36aac9ad599e2d7e3db46f951365af420e92c609777ae10027ab65a6c855672",
-  "9": "82cd185023c06bdffa8a77e165f72681ed717198f4c22d184d37f36854ba6f0f",
-  "10": "9c8b996157848fb55a70aeb58500aa401909e0670e945fe8d4cba14c5bd488e8",
-  "11": "48dd79e8f5f516e082eb470005c50221c0e9895e3724b4793ec7f41a25dafd2a",
-  "12": "2b7ec41186038594c83d470c5a56757fefefd947782d4ffbdcfe8836bf5f4ef7",
-  "13": "08161b3a63a906b2300ab1838d9029f1f75da76e2c3deb0ca72817691c6f1f1c",
-  "14": "bc416c945fad4e3e34356f8188bcd853a94df8380bbbd684adb26da94b16dda5",
-  "15": "317066cc4a2fe188fff6f512978ed37ea4e6ca79ca2c4094bf7405c775427ad9",
-  "16": "ad8227de563f4e3ae76f7170c40474428de6d218979ece96fcd7325aad697d71",
-  "17": "eefc435e89d9973fde3cb8b2d147333788b0daa9b665c2b5348578853534fb86",
-  "20": "38e1b6a9574a7e20f5f03750edcf8303cac827b54e0c81bdbd7370a53770aff1",
-  "21": "0d0478ab57c7e2a8166683f8b54b515701756ecdb309346015164674b00a717e",
-  "22": "3d14ac94aeed661faa3faa0114db189057febcdbadab3e8e397a9151b52044a0",
-  "23": "ff971cfd44b9e53d80bdbe33ab58fcfcb442870826011ee3508325bb3702814d",
-  "24": "034de1f2713c1cf44a0cb96911d316b1e38f7c8b1ee1f8143713943594c741dd",
-  "25": "f4d2d7f944bf8faa9de0596f04841f064bf08268cea3f36eb05f3414ceac5b40"
+  "1": "5922da06b9d7887f3eba86b2a1ff820c1b7d885cb4173a5ce0f51d5f0d925a8d",
+  "2": "e12125354d44ee9b29f3b2c10c593b8a315a61d137e656fddab58a07852c8a7e",
+  "3": "ad82b8ae61aa5c9291eaa44655110996575f065bea30a7279ed3e6577bf04e1e",
+  "4": "2b7107eea5522e070c44699b9027c2395b5c42714472752d3d277de3999ca3d8",
+  "5": "64813a0dc98eae23482648048193d9725ce1acc5983d9d66e3a4aff3453b7a9b",
+  "6": "d3a78179c43ed4c5ada56047fa838c460ec10ac6ebce28fe542711848e4313eb",
+  "7": "261ff0ebcfc8b8daa4474abfa5b7efa6fe90a6583ca480d45e6689064b898d75",
+  "8": "08df49733a09e880335a51687a78705f1fbd905ee0286eb18359e89ebe428af3",
+  "9": "84ae40e96e0531ac2bca3dc5920d4927f4942db6fc0c6434036cac0f7d5a2af8",
+  "10": "f55de7d098c6cc472d631ca97a63992b140f4a0058f4963ababb5d0ed7824528",
+  "11": "d9f95ced6304d325be9db6260a0bd442ca3f9237edf12b8faffa927981debcf2",
+  "12": "3137cfdfd795835343cf140d5fa995e08ee8b094f17232d0cf6806a70481876b",
+  "13": "075bd8fa1e4ba64fd5760bb174dca3408c38f9eb9ca36d470737f4a1e69501a8",
+  "14": "3f8638353f79102f1b8aa8543c24718466930c32e9edd810d9cefe479bbe8b41",
+  "15": "0fb4b854a73112827837c908012cca29c02504bbc19fd2ced4f48abd213015a0",
+  "16": "b4912b67bc167754a6a008ae4a2899870f30e08c99ebe8bdb46a5f309e0e1689",
+  "17": "091d6717bc1c243bce7fa1e44bedbee45907d6df0a0f9c23c8e5a153d734c9d5",
+  "20": "1b418c77e2ab42cef3a2acc75c66501325d0a22f07f63699d9e89353213c81c2",
+  "21": "15707e9a60ab9943310dcfc4be1fdb1d4a69e191ae463e852b90a9e4dfeabdb3",
+  "22": "91ba7648cf610d04667cbbdb0f51d91d1301e651c58229e6ee1030877f23afb5",
+  "23": "ef097102e4eb61612273da00e487a359d180aedaeb80015f7b9612b4371bb78e",
+  "24": "a91a3ac19c4847683b079ddfb2a77c96b13b326e8fdca3cdc8291186cfddbe78",
+  "25": "90a5c776de4cec78140e93ca6d33b9fb1c1aff482cfece7774a01422cbef4035"
  },
  "columns": [
   "AssetID",
@@ -8294,6 +8299,18 @@
    ],
    "date": "2026-12-07",
    "operation": "豌豆武器母版与 K 页攻击对比"
+  },
+  {
+   "asset_ids": [
+    "VFX-MUZZLE-FLASH-3D",
+    "VFX-BULLET-STANDARD-3D",
+    "VFX-METAL-SPARK-HIT-3D",
+    "VFX-PISTOL-SMOKE-3D"
+   ],
+   "date": "2026-12-21",
+   "operation": "豌豆手枪喷闪、梭形面片、命中白芯与弹道留烟",
+   "record": "docs/v0.1/development/2026-12-21_pistol_burst.md",
+   "sheet": "3D-特效"
   }
  ],
  "derived_columns": [
@@ -8379,7 +8396,7 @@
   "3D-敌人": "b1a67e0b8ae5663e0fe9f4fee18ca31b10385e20b1930ecb92adec6e26ffec82",
   "3D-武器": "05dddee38c1783af3b2a0b5d7ce29e51f3c3add44a81494ca918aab619be1310",
   "3D-物品": "9fc161a00357ebe1d3d2054de92ddcb04f16e1d8a7ba797e2da2183175a2845f",
-  "3D-特效": "7d89080832deb63379041327caa30ac608a4d55772fb868daa1b95ab3b0591f2",
+  "3D-特效": "b521011f532b50fd37c0ec7feea076a3fd753fb0f9ec7b598b6afde977eff9c1",
   "3D-角色": "3f2ee8eb49eab5f4986a636dce574020c47599ec49bd6e5525a914f334cb9411",
   "3D-设施": "441e34563cacabf454429e7fd7f80ca67cfc18c32a09c5e0c83d4bda7a5ed73a",
   "3D-道具": "9d67d6eeff6602ee85c58ec125fbc1231a803f8a030d324ede49619fd8967d25",

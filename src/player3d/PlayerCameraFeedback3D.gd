@@ -7,6 +7,8 @@ const LOOK_FULL_DISTANCE := 0.90
 const LOOK_MAX_M := 1.65
 const LOOK_RESPONSE := 7.5
 const SHAKE_DURATION := 0.5
+const SHAKE_MERGE_SECONDS := 0.10
+const MAX_ENVIRONMENT_OFFSET := 0.30
 
 var look_offset := Vector3.ZERO
 var world_pose_managed := false
@@ -17,6 +19,7 @@ var _base_pose: Transform3D
 var _shake_remaining := 0.0
 var _shake_amplitude := 0.0
 var _shake_clock := 0.0
+var _shake_from_hit := false
 ## 当前这次震动的总时长。包络 `pow(remaining / _shake_duration, 2)` 必须除以**它自己那次**的时长：
 ## 写死 `SHAKE_DURATION` 的话，短震动（如开箱的 0.18s「砰」）会以 0.5 为分母算出
 ## 一个永远小于 0.13 的包络 ⇒ 振幅被压掉 87%，等于没震。
@@ -30,28 +33,40 @@ func configure(player: Player3D) -> void:
 
 
 func request_hit(damage: int, maximum: int) -> void:
-	if damage <= 0:
+	if damage <= 0 or suspended or bool(ProjectSettings.get_setting("accessibility/reduce_motion", false)):
 		return
 	var severity := clampf(float(damage) / float(maxi(maximum, 1)), 0.0, 1.0)
-	_shake_amplitude = maxf(_shake_amplitude, lerpf(0.11, 0.19, severity))
-	_shake_duration = SHAKE_DURATION
-	_shake_remaining = SHAKE_DURATION
-	_shake_clock = 0.0
+	_request_shake(lerpf(0.11, 0.19, severity), SHAKE_DURATION, true)
 
 
 ## 环境冲击（易碎物、开箱的「砰」这类**非受伤**的一次性震动）。
 ##
-## `duration` 缺省等于旧的 `SHAKE_DURATION`，所以既有调用方（`ReactiveProp3D`）行为逐字不变。
 ## 短促的一次性动作要传更短的时长 —— 开箱的弹开只有 0.14s，
 ## 若还按 0.5s 抖下去，玩家会读到"地震"而不是"箱子弹开"。
 func request_environment_impact(strength: float = 1.0, duration: float = SHAKE_DURATION, peak_offset: float = 0.035) -> void:
 	if suspended or _player == null or _player.current_hp <= 0 or strength <= 0.0:
 		return
-	var span := clampf(duration, 0.05, SHAKE_DURATION)
-	_shake_amplitude = maxf(_shake_amplitude, clampf(peak_offset, 0.0, 0.35) * minf(strength, 1.0))
-	# 时长取两者较大：正在挨打的震动不该被一次开箱截短。
-	_shake_duration = maxf(_shake_duration, span) if _shake_remaining > 0.0 else span
-	_shake_remaining = maxf(_shake_remaining, span)
+	if peak_offset <= 0.0 or bool(ProjectSettings.get_setting("accessibility/reduce_motion", false)):
+		return
+	_request_shake(minf(peak_offset, MAX_ENVIRONMENT_OFFSET) * minf(strength, 1.0),
+		clampf(duration, 0.05, SHAKE_DURATION), false)
+
+
+func _request_shake(peak: float, span: float, from_hit: bool) -> void:
+	# 受伤可抢占环境冲击，反向不行。同一拍内只取峰值，绝不重置相位或延长尾音。
+	if _shake_remaining > 0.0:
+		if _shake_from_hit and not from_hit:
+			return
+		if _shake_from_hit == from_hit and _shake_clock < SHAKE_MERGE_SECONDS:
+			_shake_amplitude = maxf(_shake_amplitude, peak)
+			return
+		# 较轻的碎物冲击也不能把仍然很强的余震截断，或沿用旧峰值再震一次。
+		if not from_hit and peak < _shake_amplitude * pow(_shake_remaining / _shake_duration, 2.0):
+			return
+	_shake_from_hit = from_hit
+	_shake_amplitude = peak
+	_shake_duration = span
+	_shake_remaining = span
 	_shake_clock = 0.0
 
 
@@ -103,7 +118,7 @@ func _physics_process(delta: float) -> void:
 	if not world_pose_managed and not suspended:
 		camera.transform = _base_pose
 		camera.global_position += look_offset
-	if suspended or not camera.current:
+	if suspended or not camera.current or _shake_remaining <= 0.0:
 		_shake_remaining = 0.0
 		_shake_amplitude = 0.0
 		return
@@ -111,9 +126,12 @@ func _physics_process(delta: float) -> void:
 	_shake_clock += delta
 	var envelope := pow(_shake_remaining / maxf(_shake_duration, 0.001), 2.0)
 	# Two deterministic frequencies give a sharp impact with a quick, soft tail.
-	camera.h_offset = (cos(_shake_clock * 139.0) * 0.72
-		+ cos(_shake_clock * 211.0) * 0.28) * _shake_amplitude * envelope
-	camera.v_offset = sin(_shake_clock * 173.0 + 0.7) * _shake_amplitude * envelope * 0.72
+	var offset := Vector2(
+		cos(_shake_clock * 139.0) * 0.72 + cos(_shake_clock * 211.0) * 0.28,
+		sin(_shake_clock * 173.0 + 0.7) * 0.72
+	).limit_length() * _shake_amplitude * envelope
+	camera.h_offset = offset.x
+	camera.v_offset = offset.y
 	if _shake_remaining <= 0.0:
 		_shake_amplitude = 0.0
 

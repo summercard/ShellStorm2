@@ -322,6 +322,8 @@ var _core: MeshInstance3D
 var _shell: MeshInstance3D
 var _appendages: Node3D
 var _tell_ring: MeshInstance3D
+const BLAST_EDGE := preload("res://src/enemy3d/blast_warning_edge.gdshader")
+static var _blast_edge_material: ShaderMaterial
 var _base_color := Color.WHITE
 var _core_material: StandardMaterial3D
 var _shell_material: StandardMaterial3D
@@ -341,6 +343,8 @@ var _distinction_anchors: Dictionary = {}
 var _formal_elite_root: Node3D
 const DamageFlash := preload("res://src/enemy3d/DamageFlash3D.gd")
 var _damage_flash := DamageFlash.new()
+const ImpactPose := preload("res://src/enemy3d/ImpactPose3D.gd")
+var _impact_pose: ImpactPose
 ## 普通与强化僵尸的双眼红光。
 var _eye_glow: StrongVariantEyeGlow3D
 ## 发光眼所挂的骨骼绑点（`BoneAttachment3D`，挂在 `Head` 骨上）。
@@ -440,9 +444,15 @@ func configure_elite_content(content_id: String, asset_id: String, scene_path: S
 func set_ai_state(state_id: String) -> void:
 	ai_state = state_id
 	if is_instance_valid(_tell_ring):
+		if state_id != "death_warning" and _blast_edge_material != null and _tell_ring.material_override == _blast_edge_material:
+			_tell_ring.material_override = null
+			_tell_ring.scale = Vector3.ONE
+			_tell_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		_tell_ring.visible = state_id == "telegraph" and not has_animated_boss()
 	if state_id == "dormant":
 		_damage_flash.clear()
+	if state_id in ["dormant", "attack", "telegraph"] and is_instance_valid(_impact_pose):
+		_impact_pose.reset()
 	if state_id == "attack" and enemy_kind == "crt_shooter" and _crt_skeletal != null \
 			and _crt_power_visual_phase == "active" and _crt_skeletal.death_clip == &"":
 		# 出手可发生在渲染同步之前；先定位这一帧的眼位，不派发任何玩法事件。
@@ -495,6 +505,25 @@ func flash_hit(play_hit_pose := true, damage_confirmed := false) -> void:
 	flash_elite_hit(play_hit_pose, not damage_confirmed)
 	if not damage_confirmed and _shell_material != null:
 		_shell_material.albedo_color = Color(1.0, 0.78, 0.60)
+
+
+func _ensure_impact_pose() -> bool:
+	if is_instance_valid(_impact_pose):
+		return true
+	if not has_formal_normal() or _base_kind not in ["melee_chaser", "ranged_caster", "fat_zombie03", "fat_zombie21"]:
+		return false
+	var rig := _find_formal_normal_skeleton()
+	if rig == null:
+		return false
+	_impact_pose = ImpactPose.new()
+	rig.add_child(_impact_pose)
+	return true
+
+
+func show_impact(direction: Vector3, weight: int) -> void:
+	direction.y = 0.0
+	if direction.length_squared() > 0.0001 and _ensure_impact_pose():
+		_impact_pose.impulse(direction, weight)
 
 
 func _damage_flash_meshes() -> Array[Node]:
@@ -576,6 +605,8 @@ func get_component_snapshot() -> Dictionary:
 
 func _process(delta: float) -> void:
 	_damage_flash.tick(delta)
+	if is_instance_valid(_impact_pose) and _impact_pose.active:
+		_impact_pose.advance(delta)
 	_elapsed += delta
 	# 强化怪的发光眼要等一帧：GLB 刚实例化时骨架位姿与挂点世界矩阵还没解析完。
 	# 见 `_setup_eye_socket` 的说明（同帧就算会把眼睛送到脚底）。
@@ -591,7 +622,8 @@ func _process(delta: float) -> void:
 	if has_formal_normal() or has_animated_boss() or has_animated_elite():
 		_root.position = Vector3.ZERO
 		_root.scale = Vector3.ONE
-		_tell_ring.visible = ai_state == "telegraph" and not has_animated_boss()
+		_tell_ring.visible = (ai_state == "telegraph" and not has_animated_boss()) \
+			or (ai_state == "death_warning" and _tell_ring.material_override != null)
 		return
 	var bob := sin(_elapsed * 3.3 + float(get_instance_id() % 11)) * 0.07
 	var hidden_offset := -0.58 if _base_kind == "ambusher" and not _ambush_revealed else 0.0
@@ -616,6 +648,7 @@ func _process(delta: float) -> void:
 
 
 func _rebuild(build_now := true, prefer_crt := false) -> void:
+	_impact_pose = null
 	_damage_flash.clear()
 	_crt_visual = null
 	_crt_animation = null
@@ -724,15 +757,17 @@ static var _state_ring_meshes: Dictionary = {}
 
 
 func _state_ring_mesh(width: float) -> TorusMesh:
-	if _state_ring_meshes.has(width):
-		return _state_ring_meshes[width] as TorusMesh
+	var key := -width if _base_kind in ["fat_zombie03", "fat_zombie21"] else width
+	if _state_ring_meshes.has(key):
+		return _state_ring_meshes[key] as TorusMesh
 	var ring_mesh := TorusMesh.new()
 	ring_mesh.inner_radius = width * 0.62
 	ring_mesh.outer_radius = width * 0.72
-	ring_mesh.rings = 16
+	# The fat zombie also projects this mesh to its full 5 m blast radius.
+	ring_mesh.rings = 64 if _base_kind in ["fat_zombie03", "fat_zombie21"] else 16
 	ring_mesh.ring_segments = 5
 	ring_mesh.material = _material(Color(1.0, 0.20, 0.08, 0.76), 0.0, 0.55, true, true)
-	_state_ring_meshes[width] = ring_mesh
+	_state_ring_meshes[key] = ring_mesh
 	return ring_mesh
 
 
@@ -1005,6 +1040,7 @@ func _apply_formal_tint() -> void:
 
 
 func disable_formal_normal() -> void:
+	_impact_pose = null
 	_damage_flash.clear()
 	if is_instance_valid(_formal_normal_root):
 		_root.remove_child(_formal_normal_root)
@@ -1034,9 +1070,24 @@ func has_animated_elite() -> bool:
 	return is_instance_valid(_formal_elite_root) and _formal_elite_root.has_method("sync_context")
 
 
-func sync_death_warning(elapsed: float, duration: float) -> void:
+func sync_death_warning(elapsed: float, duration: float, radius := 0.0) -> void:
+	if radius > 0.0 and is_instance_valid(_tell_ring) and _base_kind in ["fat_zombie03", "fat_zombie21"]:
+		if _blast_edge_material == null:
+			_blast_edge_material = ShaderMaterial.new()
+			_blast_edge_material.shader = BLAST_EDGE
+			_blast_edge_material.render_priority = 4
+		var size := (_tell_ring.mesh as TorusMesh).outer_radius
+		var factor := radius / (size * _root.global_basis.x.length())
+		_tell_ring.scale = Vector3(factor, 0.12, factor)
+		_tell_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_tell_ring.material_override = _blast_edge_material
+		_tell_ring.set_instance_shader_parameter(&"outer_size", size)
+		_tell_ring.set_instance_shader_parameter(&"charge_progress", clampf(elapsed / maxf(0.001, duration), 0.0, 1.0))
+		_tell_ring.show()
 	if has_formal_normal() and _formal_normal_root.has_method("sync_death_warning"):
 		_formal_normal_root.call("sync_death_warning", elapsed, duration)
+		if _base_kind in ["fat_zombie03", "fat_zombie21"] and _ensure_impact_pose():
+			_impact_pose.collapse(-global_basis.z, elapsed / maxf(duration, 0.001))
 
 
 func sync_elite_presentation(context: Dictionary) -> void:

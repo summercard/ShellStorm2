@@ -1,0 +1,1383 @@
+{
+  "schema": "shellstorm2.battle.floor_plan_whitebox",
+  "schema_version": 1,
+  "level_id": "expedition_02",
+  "mode": "authored",
+  "floor_number": 2,
+  "floor_index": 1,
+  "sequence_index": 1,
+  "entry_side": "west",
+  "exit_side": "east",
+  "reservations": [],
+  "spawn_boxes_only": false,
+  "asset_family": "expedition_02_hospital_h12",
+  "room_generation": "procedural_shell_data_driven",
+  "room_names_zh": {
+    "entry": "楼梯厅",
+    "west": "分流廊",
+    "nw": "西北支廊",
+    "up": "病床竖廊",
+    "sw": "南下廊",
+    "cross": "中央联络廊",
+    "n1": "北廊西段",
+    "n2": "北廊中段",
+    "s1": "南廊西段",
+    "branch_c": "术前室",
+    "n3": "北廊东段",
+    "s2": "南廊东段",
+    "branch_e": "药品库",
+    "down": "转运竖廊",
+    "ne": "东北支廊",
+    "branch_d": "隔离室",
+    "se": "折返廊",
+    "east": "下行廊",
+    "exit_stair": "下行楼梯间"
+  },
+  "wall_contract": {
+    "logical_wall_height_m": 12.0,
+    "visual_wall_height_m": 12.0,
+    "floor_spacing_m": 12.0,
+    "wall_thickness_m": 0.3,
+    "top_clearance_m": 0.0,
+    "collision_policy": "new_hospital_full_height_walls",
+    "door_width_m": 2.2,
+    "door_clear_height_m": 2.5,
+    "door_lintel_bottom_m": 2.8,
+    "finished_floor_z_m": 0.0
+  },
+  "lighting_theme": {
+    "main_color": [
+      1.0,
+      0.68,
+      0.35
+    ],
+    "ambient_color": [
+      0.17,
+      0.12,
+      0.085
+    ],
+    "ambient_energy": 0.14,
+    "sun_energy": 0.2,
+    "sun_color": [
+      1.0,
+      0.72,
+      0.45
+    ],
+    "fog_color": [
+      0.17,
+      0.13,
+      0.1
+    ],
+    "fog_density": 0.018,
+    "mood": "amber_flicker"
+  },
+  "preserved_exceptions": {
+    "bridge_pit_template": "",
+    "bridge_pit_depth_m": 12.0,
+    "bridge_deck_width_m": 10.0,
+    "bridge_deck_axis": "x",
+    "bridge_span_x_m": [
+      15.0,
+      45.0
+    ]
+  },
+  "rooms": [
+    {
+      "key": "entry",
+      "room_id": "start",
+      "legacy_room_id": "",
+      "room_type": "SAFE_ROOM",
+      "role": "stair_entry",
+      "parent_key": "",
+      "template_id": "safe_15x15",
+      "template_variant": "",
+      "center_m": [
+        37.5,
+        62.5
+      ],
+      "size_m": [
+        15.0,
+        15.0
+      ],
+      "template_rotation_deg": 0,
+      "content_type": "",
+      "connection_ports": [
+        {
+          "port_id": "A",
+          "target": "west",
+          "position_m": [
+            7.5,
+            0.0
+          ],
+          "outward": [
+            1.0,
+            0.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        }
+      ],
+      "procedural_shell": true,
+      "authored_layout_peaceful": true,
+      "room_role": "stair_entry",
+      "room_name_zh": "楼梯厅"
+    },
+    {
+      "key": "west",
+      "room_id": "f02_west",
+      "legacy_room_id": "",
+      "room_type": "COMMON_ROOM",
+      "role": "main",
+      "parent_key": "entry",
+      "template_id": "lane_35x5",
+      "template_variant": "",
+      "center_m": [
+        62.5,
+        62.5
+      ],
+      "size_m": [
+        35.0,
+        5.0
+      ],
+      "template_rotation_deg": 0,
+      "content_type": "COMBAT",
+      "connection_ports": [
+        {
+          "port_id": "A",
+          "target": "entry",
+          "position_m": [
+            -17.5,
+            0.0
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "B",
+          "target": "nw",
+          "position_m": [
+            -10.0,
+            -2.5
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "C",
+          "target": "up",
+          "position_m": [
+            10.0,
+            -2.5
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "D",
+          "target": "sw",
+          "position_m": [
+            5.0,
+            2.5
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "E",
+          "target": "cross",
+          "position_m": [
+            17.5,
+            0.0
+          ],
+          "outward": [
+            1.0,
+            0.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        }
+      ],
+      "procedural_shell": true,
+      "authored_layout_peaceful": true,
+      "room_role": "main",
+      "room_name_zh": "分流廊",
+      "lock_entry_port": false
+    },
+    {
+      "key": "nw",
+      "room_id": "f02_nw",
+      "legacy_room_id": "",
+      "room_type": "COMMON_ROOM",
+      "role": "main",
+      "parent_key": "west",
+      "template_id": "lane_5x15",
+      "template_variant": "",
+      "center_m": [
+        52.5,
+        52.5
+      ],
+      "size_m": [
+        5.0,
+        15.0
+      ],
+      "template_rotation_deg": 0,
+      "content_type": "COMBAT",
+      "connection_ports": [
+        {
+          "port_id": "A",
+          "target": "west",
+          "position_m": [
+            0.0,
+            7.5
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "B",
+          "target": "n1",
+          "position_m": [
+            0.0,
+            -7.5
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        }
+      ],
+      "procedural_shell": true,
+      "authored_layout_peaceful": true,
+      "room_role": "main",
+      "room_name_zh": "西北支廊",
+      "lock_entry_port": false
+    },
+    {
+      "key": "up",
+      "room_id": "f02_up",
+      "legacy_room_id": "",
+      "room_type": "COMMON_ROOM",
+      "role": "main",
+      "parent_key": "west",
+      "template_id": "lane_5x15",
+      "template_variant": "",
+      "center_m": [
+        72.5,
+        52.5
+      ],
+      "size_m": [
+        5.0,
+        15.0
+      ],
+      "template_rotation_deg": 0,
+      "content_type": "COMBAT",
+      "connection_ports": [
+        {
+          "port_id": "A",
+          "target": "west",
+          "position_m": [
+            0.0,
+            7.5
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "B",
+          "target": "n2",
+          "position_m": [
+            0.0,
+            -7.5
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        }
+      ],
+      "procedural_shell": true,
+      "authored_layout_peaceful": true,
+      "room_role": "main",
+      "room_name_zh": "病床竖廊",
+      "lock_entry_port": false
+    },
+    {
+      "key": "sw",
+      "room_id": "f02_sw",
+      "legacy_room_id": "",
+      "room_type": "COMMON_ROOM",
+      "role": "main",
+      "parent_key": "west",
+      "template_id": "lane_5x15",
+      "template_variant": "",
+      "center_m": [
+        67.5,
+        72.5
+      ],
+      "size_m": [
+        5.0,
+        15.0
+      ],
+      "template_rotation_deg": 0,
+      "content_type": "COMBAT",
+      "connection_ports": [
+        {
+          "port_id": "A",
+          "target": "west",
+          "position_m": [
+            0.0,
+            -7.5
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "B",
+          "target": "s1",
+          "position_m": [
+            0.0,
+            7.5
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        }
+      ],
+      "procedural_shell": true,
+      "authored_layout_peaceful": true,
+      "room_role": "main",
+      "room_name_zh": "南下廊",
+      "lock_entry_port": false
+    },
+    {
+      "key": "cross",
+      "room_id": "f02_cross",
+      "legacy_room_id": "",
+      "room_type": "COMMON_ROOM",
+      "role": "main",
+      "parent_key": "west",
+      "template_id": "lane_5x35",
+      "template_variant": "",
+      "center_m": [
+        82.5,
+        62.5
+      ],
+      "size_m": [
+        5.0,
+        35.0
+      ],
+      "template_rotation_deg": 0,
+      "content_type": "COMBAT",
+      "connection_ports": [
+        {
+          "port_id": "A",
+          "target": "west",
+          "position_m": [
+            -2.5,
+            0.0
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "B",
+          "target": "n2",
+          "position_m": [
+            0.0,
+            -17.5
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "C",
+          "target": "s1",
+          "position_m": [
+            0.0,
+            17.5
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        }
+      ],
+      "procedural_shell": true,
+      "authored_layout_peaceful": true,
+      "room_role": "main",
+      "room_name_zh": "中央联络廊",
+      "lock_entry_port": false
+    },
+    {
+      "key": "n1",
+      "room_id": "f02_n1",
+      "legacy_room_id": "",
+      "room_type": "COMMON_ROOM",
+      "role": "main",
+      "parent_key": "nw",
+      "template_id": "lane_20x5",
+      "template_variant": "",
+      "center_m": [
+        55.0,
+        42.5
+      ],
+      "size_m": [
+        20.0,
+        5.0
+      ],
+      "template_rotation_deg": 0,
+      "content_type": "COMBAT",
+      "connection_ports": [
+        {
+          "port_id": "A",
+          "target": "nw",
+          "position_m": [
+            -2.5,
+            2.5
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "B",
+          "target": "n2",
+          "position_m": [
+            10.0,
+            0.0
+          ],
+          "outward": [
+            1.0,
+            0.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "C",
+          "target": "branch_c",
+          "position_m": [
+            2.5,
+            -2.5
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ],
+          "door_width_m": 2.2,
+          "door_clear_height_m": 2.5,
+          "door_kind": "standard_lift",
+          "door_open_mode": ""
+        }
+      ],
+      "procedural_shell": true,
+      "authored_layout_peaceful": true,
+      "room_role": "main",
+      "room_name_zh": "北廊西段",
+      "lock_entry_port": false
+    },
+    {
+      "key": "n2",
+      "room_id": "f02_n2",
+      "legacy_room_id": "",
+      "room_type": "COMMON_ROOM",
+      "role": "main",
+      "parent_key": "up",
+      "template_id": "lane_25x5",
+      "template_variant": "",
+      "center_m": [
+        77.5,
+        42.5
+      ],
+      "size_m": [
+        25.0,
+        5.0
+      ],
+      "template_rotation_deg": 0,
+      "content_type": "COMBAT",
+      "connection_ports": [
+        {
+          "port_id": "A",
+          "target": "n1",
+          "position_m": [
+            -12.5,
+            0.0
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "B",
+          "target": "up",
+          "position_m": [
+            -5.0,
+            2.5
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "C",
+          "target": "n3",
+          "position_m": [
+            12.5,
+            0.0
+          ],
+          "outward": [
+            1.0,
+            0.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "D",
+          "target": "cross",
+          "position_m": [
+            5.0,
+            2.5
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        }
+      ],
+      "procedural_shell": true,
+      "authored_layout_peaceful": true,
+      "room_role": "main",
+      "room_name_zh": "北廊中段",
+      "lock_entry_port": false
+    },
+    {
+      "key": "s1",
+      "room_id": "f02_s1",
+      "legacy_room_id": "",
+      "room_type": "COMMON_ROOM",
+      "role": "main",
+      "parent_key": "sw",
+      "template_id": "lane_30x5",
+      "template_variant": "",
+      "center_m": [
+        75.0,
+        82.5
+      ],
+      "size_m": [
+        30.0,
+        5.0
+      ],
+      "template_rotation_deg": 0,
+      "content_type": "COMBAT",
+      "connection_ports": [
+        {
+          "port_id": "A",
+          "target": "sw",
+          "position_m": [
+            -7.5,
+            -2.5
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "B",
+          "target": "s2",
+          "position_m": [
+            15.0,
+            0.0
+          ],
+          "outward": [
+            1.0,
+            0.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "C",
+          "target": "cross",
+          "position_m": [
+            7.5,
+            -2.5
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "D",
+          "target": "branch_e",
+          "position_m": [
+            2.5,
+            2.5
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ],
+          "door_width_m": 2.2,
+          "door_clear_height_m": 2.5,
+          "door_kind": "standard_lift",
+          "door_open_mode": ""
+        }
+      ],
+      "procedural_shell": true,
+      "authored_layout_peaceful": true,
+      "room_role": "main",
+      "room_name_zh": "南廊西段",
+      "lock_entry_port": false
+    },
+    {
+      "key": "branch_c",
+      "room_id": "f02_branch_c",
+      "legacy_room_id": "",
+      "room_type": "COMMON_ROOM",
+      "role": "branch",
+      "parent_key": "n1",
+      "template_id": "room_15x15",
+      "template_variant": "",
+      "center_m": [
+        57.5,
+        32.5
+      ],
+      "size_m": [
+        15.0,
+        15.0
+      ],
+      "template_rotation_deg": 0,
+      "content_type": "ELITE",
+      "connection_ports": [
+        {
+          "port_id": "A",
+          "target": "n1",
+          "position_m": [
+            0.0,
+            7.5
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ],
+          "door_width_m": 2.2,
+          "door_clear_height_m": 2.5,
+          "door_kind": "standard_lift",
+          "door_open_mode": ""
+        }
+      ],
+      "procedural_shell": true,
+      "authored_layout_peaceful": true,
+      "room_role": "branch",
+      "room_name_zh": "术前室",
+      "lock_entry_port": false
+    },
+    {
+      "key": "n3",
+      "room_id": "f02_n3",
+      "legacy_room_id": "",
+      "room_type": "COMMON_ROOM",
+      "role": "main",
+      "parent_key": "n2",
+      "template_id": "lane_25x5",
+      "template_variant": "",
+      "center_m": [
+        102.5,
+        42.5
+      ],
+      "size_m": [
+        25.0,
+        5.0
+      ],
+      "template_rotation_deg": 0,
+      "content_type": "COMBAT",
+      "connection_ports": [
+        {
+          "port_id": "A",
+          "target": "n2",
+          "position_m": [
+            -12.5,
+            0.0
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "B",
+          "target": "down",
+          "position_m": [
+            -5.0,
+            2.5
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "C",
+          "target": "ne",
+          "position_m": [
+            5.0,
+            2.5
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "D",
+          "target": "branch_d",
+          "position_m": [
+            -5.0,
+            -2.5
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ],
+          "door_width_m": 2.2,
+          "door_clear_height_m": 2.5,
+          "door_kind": "standard_lift",
+          "door_open_mode": ""
+        }
+      ],
+      "procedural_shell": true,
+      "authored_layout_peaceful": true,
+      "room_role": "main",
+      "room_name_zh": "北廊东段",
+      "lock_entry_port": false
+    },
+    {
+      "key": "s2",
+      "room_id": "f02_s2",
+      "legacy_room_id": "",
+      "room_type": "COMMON_ROOM",
+      "role": "main",
+      "parent_key": "s1",
+      "template_id": "lane_20x5",
+      "template_variant": "",
+      "center_m": [
+        100.0,
+        82.5
+      ],
+      "size_m": [
+        20.0,
+        5.0
+      ],
+      "template_rotation_deg": 0,
+      "content_type": "COMBAT",
+      "connection_ports": [
+        {
+          "port_id": "A",
+          "target": "s1",
+          "position_m": [
+            -10.0,
+            0.0
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "B",
+          "target": "se",
+          "position_m": [
+            2.5,
+            -2.5
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        }
+      ],
+      "procedural_shell": true,
+      "authored_layout_peaceful": true,
+      "room_role": "main",
+      "room_name_zh": "南廊东段",
+      "lock_entry_port": false
+    },
+    {
+      "key": "branch_e",
+      "room_id": "f02_branch_e",
+      "legacy_room_id": "",
+      "room_type": "COMMON_ROOM",
+      "role": "branch",
+      "parent_key": "s1",
+      "template_id": "room_15x15",
+      "template_variant": "",
+      "center_m": [
+        77.5,
+        92.5
+      ],
+      "size_m": [
+        15.0,
+        15.0
+      ],
+      "template_rotation_deg": 0,
+      "content_type": "STORAGE",
+      "connection_ports": [
+        {
+          "port_id": "A",
+          "target": "s1",
+          "position_m": [
+            0.0,
+            -7.5
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ],
+          "door_width_m": 2.2,
+          "door_clear_height_m": 2.5,
+          "door_kind": "standard_lift",
+          "door_open_mode": ""
+        }
+      ],
+      "procedural_shell": true,
+      "authored_layout_peaceful": true,
+      "room_role": "branch",
+      "room_name_zh": "药品库",
+      "lock_entry_port": false
+    },
+    {
+      "key": "down",
+      "room_id": "f02_down",
+      "legacy_room_id": "",
+      "room_type": "COMMON_ROOM",
+      "role": "main",
+      "parent_key": "n3",
+      "template_id": "lane_5x15",
+      "template_variant": "",
+      "center_m": [
+        97.5,
+        52.5
+      ],
+      "size_m": [
+        5.0,
+        15.0
+      ],
+      "template_rotation_deg": 0,
+      "content_type": "COMBAT",
+      "connection_ports": [
+        {
+          "port_id": "A",
+          "target": "n3",
+          "position_m": [
+            0.0,
+            -7.5
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "B",
+          "target": "east",
+          "position_m": [
+            0.0,
+            7.5
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        }
+      ],
+      "procedural_shell": true,
+      "authored_layout_peaceful": true,
+      "room_role": "main",
+      "room_name_zh": "转运竖廊",
+      "lock_entry_port": false
+    },
+    {
+      "key": "ne",
+      "room_id": "f02_ne",
+      "legacy_room_id": "",
+      "room_type": "COMMON_ROOM",
+      "role": "main",
+      "parent_key": "n3",
+      "template_id": "lane_5x15",
+      "template_variant": "",
+      "center_m": [
+        107.5,
+        52.5
+      ],
+      "size_m": [
+        5.0,
+        15.0
+      ],
+      "template_rotation_deg": 0,
+      "content_type": "COMBAT",
+      "connection_ports": [
+        {
+          "port_id": "A",
+          "target": "n3",
+          "position_m": [
+            0.0,
+            -7.5
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "B",
+          "target": "east",
+          "position_m": [
+            0.0,
+            7.5
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        }
+      ],
+      "procedural_shell": true,
+      "authored_layout_peaceful": true,
+      "room_role": "main",
+      "room_name_zh": "东北支廊",
+      "lock_entry_port": false
+    },
+    {
+      "key": "branch_d",
+      "room_id": "f02_branch_d",
+      "legacy_room_id": "",
+      "room_type": "COMMON_ROOM",
+      "role": "branch",
+      "parent_key": "n3",
+      "template_id": "room_15x15",
+      "template_variant": "",
+      "center_m": [
+        97.5,
+        32.5
+      ],
+      "size_m": [
+        15.0,
+        15.0
+      ],
+      "template_rotation_deg": 0,
+      "content_type": "TRAP",
+      "connection_ports": [
+        {
+          "port_id": "A",
+          "target": "n3",
+          "position_m": [
+            0.0,
+            7.5
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ],
+          "door_width_m": 2.2,
+          "door_clear_height_m": 2.5,
+          "door_kind": "standard_lift",
+          "door_open_mode": ""
+        }
+      ],
+      "procedural_shell": true,
+      "authored_layout_peaceful": true,
+      "room_role": "branch",
+      "room_name_zh": "隔离室",
+      "lock_entry_port": false
+    },
+    {
+      "key": "se",
+      "room_id": "f02_se",
+      "legacy_room_id": "",
+      "room_type": "COMMON_ROOM",
+      "role": "main",
+      "parent_key": "s2",
+      "template_id": "lane_5x15",
+      "template_variant": "",
+      "center_m": [
+        102.5,
+        72.5
+      ],
+      "size_m": [
+        5.0,
+        15.0
+      ],
+      "template_rotation_deg": 0,
+      "content_type": "COMBAT",
+      "connection_ports": [
+        {
+          "port_id": "A",
+          "target": "east",
+          "position_m": [
+            0.0,
+            -7.5
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "B",
+          "target": "s2",
+          "position_m": [
+            0.0,
+            7.5
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        }
+      ],
+      "procedural_shell": true,
+      "authored_layout_peaceful": true,
+      "room_role": "main",
+      "room_name_zh": "折返廊",
+      "lock_entry_port": false
+    },
+    {
+      "key": "east",
+      "room_id": "f02_east",
+      "legacy_room_id": "",
+      "room_type": "COMMON_ROOM",
+      "role": "main",
+      "parent_key": "down",
+      "template_id": "lane_25x5",
+      "template_variant": "",
+      "center_m": [
+        102.5,
+        62.5
+      ],
+      "size_m": [
+        25.0,
+        5.0
+      ],
+      "template_rotation_deg": 0,
+      "content_type": "COMBAT",
+      "connection_ports": [
+        {
+          "port_id": "A",
+          "target": "down",
+          "position_m": [
+            -5.0,
+            -2.5
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "B",
+          "target": "ne",
+          "position_m": [
+            5.0,
+            -2.5
+          ],
+          "outward": [
+            0.0,
+            -1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "C",
+          "target": "se",
+          "position_m": [
+            0.0,
+            2.5
+          ],
+          "outward": [
+            0.0,
+            1.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        },
+        {
+          "port_id": "D",
+          "target": "exit_stair",
+          "position_m": [
+            12.5,
+            0.0
+          ],
+          "outward": [
+            1.0,
+            0.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        }
+      ],
+      "procedural_shell": true,
+      "authored_layout_peaceful": true,
+      "room_role": "main",
+      "room_name_zh": "下行廊",
+      "lock_entry_port": false
+    },
+    {
+      "key": "exit_stair",
+      "room_id": "f02_exit_stair",
+      "legacy_room_id": "",
+      "room_type": "SAFE_ROOM",
+      "role": "stair_exit",
+      "parent_key": "east",
+      "template_id": "safe_15x15",
+      "template_variant": "",
+      "center_m": [
+        122.5,
+        62.5
+      ],
+      "size_m": [
+        15.0,
+        15.0
+      ],
+      "template_rotation_deg": 0,
+      "content_type": "",
+      "connection_ports": [
+        {
+          "port_id": "A",
+          "target": "east",
+          "position_m": [
+            -7.5,
+            0.0
+          ],
+          "outward": [
+            -1.0,
+            0.0
+          ],
+          "door_width_m": 5.0,
+          "door_clear_height_m": 2.5,
+          "open_passage": true,
+          "door_kind": "open_passage",
+          "door_open_mode": ""
+        }
+      ],
+      "procedural_shell": true,
+      "authored_layout_peaceful": true,
+      "room_role": "stair_exit",
+      "room_name_zh": "下行楼梯间",
+      "lock_entry_port": false
+    }
+  ],
+  "main_path": [
+    "west",
+    "up",
+    "n2",
+    "n3",
+    "down",
+    "east"
+  ],
+  "edge_policy": []
+}

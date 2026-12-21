@@ -1,0 +1,4 @@
+Expedition 02 S1 whitebox source values
+walls=12.0 m thickness=0.3 m; door=2.2x2.5 m lintel_bottom=2.8 m
+floors=3 rooms=71 furniture=338
+lower corridors empty; furnished rooms: 2 small + 2 medium + 2 large plus authored cover; corners/door clearance/bridge pit excluded

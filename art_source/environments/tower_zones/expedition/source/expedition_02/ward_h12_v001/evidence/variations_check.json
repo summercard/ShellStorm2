@@ -1,0 +1,15 @@
+{
+  "sha256": "2b9809c9788160082c732f742d3273bf4fb618d8f7731e93286152201cea0d0b",
+  "rooms": [
+    {
+      "key": "branch_c",
+      "count": 8,
+      "ports": 1
+    },
+    {
+      "key": "theatre",
+      "count": 8,
+      "ports": 1
+    }
+  ]
+}

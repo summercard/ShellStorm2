@@ -1,0 +1,17 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/textures/albedo.png" id="1_m1y54"]
+[ext_resource type="Texture2D" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/textures/metallic.png" id="2_3o8pw"]
+[ext_resource type="Texture2D" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/textures/normal_gl.png" id="3_8tj3g"]
+
+[resource]
+resource_name = "porcelain"
+albedo_texture = ExtResource("1_m1y54")
+metallic = 0.83
+metallic_texture = ExtResource("2_3o8pw")
+roughness = 0.42
+normal_enabled = true
+normal_scale = 0.53
+normal_texture = ExtResource("3_8tj3g")
+texture_filter = 5
+texture_repeat = false

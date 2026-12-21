@@ -1,0 +1,701 @@
+{
+  "asset_family": "lighthouse_island",
+  "master_file": "I:\\工作项目\\shellstrom2\\ShellStorm2\\art_source\\environments\\lighthouse_island\\source\\lighthouse_island_master_v001.blend",
+  "checks": {
+    "library_hidden_by_default": true,
+    "mesh_rows": [
+      {
+        "object": "01_Lighthouse",
+        "triangles": 2114,
+        "polygons": 1025,
+        "vertices": 4164,
+        "atlas_uv_outside_cells": 0,
+        "degenerate_uv_polygons": 0,
+        "uv_cells_used": 13
+      },
+      {
+        "object": "02_FloorTile_Corner",
+        "triangles": 88,
+        "polygons": 56,
+        "vertices": 200,
+        "atlas_uv_outside_cells": 0,
+        "degenerate_uv_polygons": 0,
+        "uv_cells_used": 9
+      },
+      {
+        "object": "02_FloorTile_Grass",
+        "triangles": 88,
+        "polygons": 56,
+        "vertices": 200,
+        "atlas_uv_outside_cells": 0,
+        "degenerate_uv_polygons": 0,
+        "uv_cells_used": 8
+      },
+      {
+        "object": "02_FloorTile_LimestoneSlab",
+        "triangles": 38,
+        "polygons": 17,
+        "vertices": 72,
+        "atlas_uv_outside_cells": 0,
+        "degenerate_uv_polygons": 0,
+        "uv_cells_used": 4
+      },
+      {
+        "object": "02_FloorTile_RoseEdge",
+        "triangles": 88,
+        "polygons": 56,
+        "vertices": 200,
+        "atlas_uv_outside_cells": 0,
+        "degenerate_uv_polygons": 0,
+        "uv_cells_used": 9
+      },
+      {
+        "object": "03_StoneSteps",
+        "triangles": 444,
+        "polygons": 222,
+        "vertices": 888,
+        "atlas_uv_outside_cells": 0,
+        "degenerate_uv_polygons": 0,
+        "uv_cells_used": 6
+      },
+      {
+        "object": "03_StoneSteps_Short",
+        "triangles": 300,
+        "polygons": 150,
+        "vertices": 600,
+        "atlas_uv_outside_cells": 0,
+        "degenerate_uv_polygons": 0,
+        "uv_cells_used": 6
+      },
+      {
+        "object": "04_Grass_MossClump",
+        "triangles": 20,
+        "polygons": 20,
+        "vertices": 12,
+        "atlas_uv_outside_cells": 0,
+        "degenerate_uv_polygons": 0,
+        "uv_cells_used": 4
+      },
+      {
+        "object": "04_Grass_Tuft",
+        "triangles": 54,
+        "polygons": 54,
+        "vertices": 162,
+        "atlas_uv_outside_cells": 0,
+        "degenerate_uv_polygons": 0,
+        "uv_cells_used": 4
+      },
+      {
+        "object": "05_Rock_GrayBoulder",
+        "triangles": 100,
+        "polygons": 100,
+        "vertices": 54,
+        "atlas_uv_outside_cells": 0,
+        "degenerate_uv_polygons": 0,
+        "uv_cells_used": 7
+      },
+      {
+        "object": "05_Rock_LimestoneShard",
+        "triangles": 20,
+        "polygons": 20,
+        "vertices": 12,
+        "atlas_uv_outside_cells": 0,
+        "degenerate_uv_polygons": 0,
+        "uv_cells_used": 5
+      },
+      {
+        "object": "05_Rock_PinkCliff",
+        "triangles": 80,
+        "polygons": 80,
+        "vertices": 42,
+        "atlas_uv_outside_cells": 0,
+        "degenerate_uv_polygons": 0,
+        "uv_cells_used": 7
+      },
+      {
+        "object": "05_Rock_RoseChunk",
+        "triangles": 20,
+        "polygons": 20,
+        "vertices": 12,
+        "atlas_uv_outside_cells": 0,
+        "degenerate_uv_polygons": 0,
+        "uv_cells_used": 5
+      },
+      {
+        "object": "06_StonePillar",
+        "triangles": 386,
+        "polygons": 301,
+        "vertices": 748,
+        "atlas_uv_outside_cells": 0,
+        "degenerate_uv_polygons": 0,
+        "uv_cells_used": 14
+      },
+      {
+        "object": "07_CoastalTree",
+        "triangles": 736,
+        "polygons": 550,
+        "vertices": 798,
+        "atlas_uv_outside_cells": 0,
+        "degenerate_uv_polygons": 0,
+        "uv_cells_used": 8
+      },
+      {
+        "object": "08_WoodenBridge_Narrow",
+        "triangles": 992,
+        "polygons": 488,
+        "vertices": 1968,
+        "atlas_uv_outside_cells": 0,
+        "degenerate_uv_polygons": 0,
+        "uv_cells_used": 6
+      },
+      {
+        "object": "08_WoodenDock_Short",
+        "triangles": 992,
+        "polygons": 488,
+        "vertices": 1968,
+        "atlas_uv_outside_cells": 0,
+        "degenerate_uv_polygons": 0,
+        "uv_cells_used": 6
+      },
+      {
+        "object": "08_WoodenLanding",
+        "triangles": 992,
+        "polygons": 488,
+        "vertices": 1968,
+        "atlas_uv_outside_cells": 0,
+        "degenerate_uv_polygons": 0,
+        "uv_cells_used": 6
+      },
+      {
+        "object": "08_WoodenStairs",
+        "triangles": 1076,
+        "polygons": 530,
+        "vertices": 2136,
+        "atlas_uv_outside_cells": 0,
+        "degenerate_uv_polygons": 0,
+        "uv_cells_used": 6
+      },
+      {
+        "object": "08_WoodenStairs_Shore",
+        "triangles": 1076,
+        "polygons": 530,
+        "vertices": 2136,
+        "atlas_uv_outside_cells": 0,
+        "degenerate_uv_polygons": 0,
+        "uv_cells_used": 6
+      }
+    ],
+    "core_triangle_total": 9704,
+    "core_materials": [
+      "ATLAS_Lighthouse_Painted"
+    ],
+    "atlas": {
+      "name": "lighthouse_atlas.png",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "packed_bytes": 2255662,
+      "filepath": "//..\\textures\\lighthouse_atlas.png"
+    },
+    "assembly": {
+      "mesh_objects_including_environment": 130,
+      "linked_component_instances": 98,
+      "background_characters": 2,
+      "manifest_instance_count": 100,
+      "evaluated_triangles": 17958,
+      "manifest_triangles": 17958
+    },
+    "default_scene_camera": "Camera_Hero",
+    "render_engine": "CYCLES",
+    "nano_banana_3_receipts": [
+      {
+        "name": "01_components_breakdown.jpg",
+        "returned_model": "gemini-nano-banana-3",
+        "http_status": 200,
+        "response_id": "zQUka9PGC_yak7QPpePZ6A0",
+        "sha256": "ee39b187319b6e942d3e953fa23e43c1fd5adbd065c9e80d29b61e502be7a7de",
+        "raw_ok": true
+      },
+      {
+        "name": "02_lighthouse.jpg",
+        "returned_model": "gemini-nano-banana-3",
+        "http_status": 200,
+        "response_id": "NQYka5OaJLOM4vEP9vvIqAI",
+        "sha256": "0675e5f9506f3af432536123a82643992d6e56812f786191021f3507cc3c73ec",
+        "raw_ok": true
+      },
+      {
+        "name": "03_floor_tiles.jpg",
+        "returned_model": "gemini-nano-banana-3",
+        "http_status": 200,
+        "response_id": "NgYka_mOBcink7QPnuDd0Qc",
+        "sha256": "5441444db3a435be5ef3cc7e900629f7cd47767f41abd4be26c2fb9f4cbd43d2",
+        "raw_ok": true
+      },
+      {
+        "name": "04_stone_steps.jpg",
+        "returned_model": "gemini-nano-banana-3",
+        "http_status": 200,
+        "response_id": "NgYka8i_GquVk7QPxNSLiAo",
+        "sha256": "28619bf9a87097d7e0ba2771900bb7420b9fdc018b08c3ca5706b999969022d8",
+        "raw_ok": true
+      },
+      {
+        "name": "05_grass.jpg",
+        "returned_model": "gemini-nano-banana-3",
+        "http_status": 200,
+        "response_id": "NgYka6mDMf2E4vEPwKWy2AE",
+        "sha256": "89eeed71682202cb851debc338bb1b83bb0078f0bd7082c7a8452a2d9780aa34",
+        "raw_ok": true
+      },
+      {
+        "name": "06_rocks.jpg",
+        "returned_model": "gemini-nano-banana-3",
+        "http_status": 200,
+        "response_id": "dQYka7qZJp2I4vEPv-mDgQo",
+        "sha256": "2f4fe0558c495975350f3ce507f1c2d9be6bead7339de19d3b7dc81a03aa265c",
+        "raw_ok": true
+      },
+      {
+        "name": "07_stone_pillar.jpg",
+        "returned_model": "gemini-nano-banana-3",
+        "http_status": 200,
+        "response_id": "jgYka93qG9mJk7QPho370Ao",
+        "sha256": "db38050da0ebf5730287bf9f60a0556f68931cac335c932872fdf8559b44d30d",
+        "raw_ok": true
+      },
+      {
+        "name": "08_tree.jpg",
+        "returned_model": "gemini-nano-banana-3",
+        "http_status": 200,
+        "response_id": "rAYka5XmFZ2I4vEPheiDgQo",
+        "sha256": "b44812837791ff947f0c03e8eda26387d70b08b4b0f0704e96624bdf326a47b6",
+        "raw_ok": true
+      },
+      {
+        "name": "09_wooden_stairs.jpg",
+        "returned_model": "gemini-nano-banana-3",
+        "http_status": 200,
+        "response_id": "zwYka6D2Fp2I4vEPheiDgQo",
+        "sha256": "151f567f89b44a2d1f6ee8022aeef0cd3411542840444746d0da47fc34089d2b",
+        "raw_ok": true
+      },
+      {
+        "name": "10_material_atlas.jpg",
+        "returned_model": "gemini-nano-banana-3",
+        "http_status": 200,
+        "response_id": "Ggcka_GuOP2E4vEPwKWy2AE",
+        "sha256": "cda26521e727f54fd37c0d8660595c0958ed7edca3c68581ba233093d57ea4fd",
+        "raw_ok": true
+      }
+    ],
+    "atlas_packing": {
+      "source_jpg": "generated/nano_banana_3/10_material_atlas.jpg",
+      "source_sha256": "cda26521e727f54fd37c0d8660595c0958ed7edca3c68581ba233093d57ea4fd",
+      "png_sha256": "b4fcdea0cef946fc81563017ad823815e7487a00a5647dfdca717a2b94344ea7",
+      "note": "PNG is a lossless container re-encode of Nano Banana 3 raw JPEG pixels; no pixel recoloring"
+    },
+    "previews": {
+      "hero": {
+        "path": "previews/hero_island_v001.png",
+        "exists": true,
+        "format": "PNG",
+        "width": 1600,
+        "height": 900,
+        "bytes": 1614412,
+        "sha256": "0589ab0ce11541503d1e2c8d0fbbdf65e66ade2ab785c8e74098fa4fb8af87c3"
+      },
+      "top": {
+        "path": "previews/top_island_v001.png",
+        "exists": true,
+        "format": "PNG",
+        "width": 1600,
+        "height": 900,
+        "bytes": 1687565,
+        "sha256": "a7720493ffad7951539534baa3edf90518b19b230e6dcb643ce727e8c881e058"
+      },
+      "01_Lighthouse_front.png": {
+        "path": "previews/components_orthographic/01_Lighthouse_front.png",
+        "exists": true,
+        "format": "PNG",
+        "width": 560,
+        "height": 560,
+        "bytes": 334659,
+        "sha256": "5673d91d46a9217e8866351c14c6158c675d660094220587a754fe981fcb5280"
+      },
+      "01_Lighthouse_side.png": {
+        "path": "previews/components_orthographic/01_Lighthouse_side.png",
+        "exists": true,
+        "format": "PNG",
+        "width": 560,
+        "height": 560,
+        "bytes": 331910,
+        "sha256": "fefd9429d2c2a9cdbbce38623df5ea8a0948691a87e4423b5bc2041e81882156"
+      },
+      "01_Lighthouse_top.png": {
+        "path": "previews/components_orthographic/01_Lighthouse_top.png",
+        "exists": true,
+        "format": "PNG",
+        "width": 560,
+        "height": 560,
+        "bytes": 342694,
+        "sha256": "18b962c0e79ed00f9538675e573efc881abbaeaf1ab35e16caf5fc17fc98e75b"
+      },
+      "02_FloorTile_Grass_front.png": {
+        "path": "previews/components_orthographic/02_FloorTile_Grass_front.png",
+        "exists": true,
+        "format": "PNG",
+        "width": 560,
+        "height": 560,
+        "bytes": 327391,
+        "sha256": "781380e6170e2d3b7f58fa709a36f72c966184a0e628115ee26ef2cd7ee84bba"
+      },
+      "02_FloorTile_Grass_side.png": {
+        "path": "previews/components_orthographic/02_FloorTile_Grass_side.png",
+        "exists": true,
+        "format": "PNG",
+        "width": 560,
+        "height": 560,
+        "bytes": 325817,
+        "sha256": "febb264e5918f439ca53f91a73ddfcf5a2830784be51f11a4920443c8d258b19"
+      },
+      "02_FloorTile_Grass_top.png": {
+        "path": "previews/components_orthographic/02_FloorTile_Grass_top.png",
+        "exists": true,
+        "format": "PNG",
+        "width": 560,
+        "height": 560,
+        "bytes": 361891,
+        "sha256": "106e0410a538b744ac18ba0a3e5557d09dfc98c0ce643f4f82de1a81e98ac042"
+      },
+      "03_StoneSteps_front.png": {
+        "path": "previews/components_orthographic/03_StoneSteps_front.png",
+        "exists": true,
+        "format": "PNG",
+        "width": 560,
+        "height": 560,
+        "bytes": 327713,
+        "sha256": "77c0b9b40dc60ead728744820aab950deac2de6082628412162aabb59e5ca7e3"
+      },
+      "03_StoneSteps_side.png": {
+        "path": "previews/components_orthographic/03_StoneSteps_side.png",
+        "exists": true,
+        "format": "PNG",
+        "width": 560,
+        "height": 560,
+        "bytes": 329173,
+        "sha256": "cd470ab71ea1ef8704f5776453261de2f0895bd95937f4716387af8a1ddda625"
+      },
+      "03_StoneSteps_top.png": {
+        "path": "previews/components_orthographic/03_StoneSteps_top.png",
+        "exists": true,
+        "format": "PNG",
+        "width": 560,
+        "height": 560,
+        "bytes": 349438,
+        "sha256": "97b1a0adf287fa8181a060cf1582c6e24b9ddd33056b79b70d1d69cc8b840f96"
+      },
+      "04_Grass_Tuft_front.png": {
+        "path": "previews/components_orthographic/04_Grass_Tuft_front.png",
+        "exists": true,
+        "format": "PNG",
+        "width": 560,
+        "height": 560,
+        "bytes": 337012,
+        "sha256": "81372da6e7a2f197f57d68b7baac51506b5860bacb58b4bd9b20a23119233d8a"
+      },
+      "04_Grass_Tuft_side.png": {
+        "path": "previews/components_orthographic/04_Grass_Tuft_side.png",
+        "exists": true,
+        "format": "PNG",
+        "width": 560,
+        "height": 560,
+        "bytes": 337233,
+        "sha256": "32a56d37346088cf69c9ebe8591fc6fc13730d721ee5605251625e249c5f50ca"
+      },
+      "04_Grass_Tuft_top.png": {
+        "path": "previews/components_orthographic/04_Grass_Tuft_top.png",
+        "exists": true,
+        "format": "PNG",
+        "width": 560,
+        "height": 560,
+        "bytes": 351740,
+        "sha256": "1364ddfa1ca42afcbf09ee0235f855b14ac44a5adacb1a77a41b9651e33233d3"
+      },
+      "05_Rock_PinkCliff_front.png": {
+        "path": "previews/components_orthographic/05_Rock_PinkCliff_front.png",
+        "exists": true,
+        "format": "PNG",
+        "width": 560,
+        "height": 560,
+        "bytes": 346616,
+        "sha256": "fffc5ba7b55017f90595059ce053c2850a28214e76c5e8afcb28d71735707edd"
+      },
+      "05_Rock_PinkCliff_side.png": {
+        "path": "previews/components_orthographic/05_Rock_PinkCliff_side.png",
+        "exists": true,
+        "format": "PNG",
+        "width": 560,
+        "height": 560,
+        "bytes": 341156,
+        "sha256": "800e87924896db92dd4098267244524543ded7d8eef039487e016a8b0a180e34"
+      },
+      "05_Rock_PinkCliff_top.png": {
+        "path": "previews/components_orthographic/05_Rock_PinkCliff_top.png",
+        "exists": true,
+        "format": "PNG",
+        "width": 560,
+        "height": 560,
+        "bytes": 356331,
+        "sha256": "d65dc53f0d92508e60a831ca6003317f470cb6fbc65035b0803aeee5cb6dda00"
+      },
+      "06_StonePillar_front.png": {
+        "path": "previews/components_orthographic/06_StonePillar_front.png",
+        "exists": true,
+        "format": "PNG",
+        "width": 560,
+        "height": 560,
+        "bytes": 327318,
+        "sha256": "5ec42a8252bf1455713fd4448109f57a3a221f32da22323caf55aeafa4e5dad0"
+      },
+      "06_StonePillar_side.png": {
+        "path": "previews/components_orthographic/06_StonePillar_side.png",
+        "exists": true,
+        "format": "PNG",
+        "width": 560,
+        "height": 560,
+        "bytes": 323687,
+        "sha256": "7e36aad0695e69c5de0c0f45186f8db4974b332ddd5f89c87e39b76382f7f8b4"
+      },
+      "06_StonePillar_top.png": {
+        "path": "previews/components_orthographic/06_StonePillar_top.png",
+        "exists": true,
+        "format": "PNG",
+        "width": 560,
+        "height": 560,
+        "bytes": 336844,
+        "sha256": "bd8d3d0628a8a2fe8df7d09caeb2a1ada3596f6461ce825a94184da234d5f1ee"
+      },
+      "07_CoastalTree_front.png": {
+        "path": "previews/components_orthographic/07_CoastalTree_front.png",
+        "exists": true,
+        "format": "PNG",
+        "width": 560,
+        "height": 560,
+        "bytes": 359844,
+        "sha256": "068be76a98489dbd34b505a98d726aa277cd6a3b56c21c3e455ca8f2eb6a7b0d"
+      },
+      "07_CoastalTree_side.png": {
+        "path": "previews/components_orthographic/07_CoastalTree_side.png",
+        "exists": true,
+        "format": "PNG",
+        "width": 560,
+        "height": 560,
+        "bytes": 343653,
+        "sha256": "66f545e94be79d0c32b935ee41ba6382d47827e73e40939abbf008f6ce390138"
+      },
+      "07_CoastalTree_top.png": {
+        "path": "previews/components_orthographic/07_CoastalTree_top.png",
+        "exists": true,
+        "format": "PNG",
+        "width": 560,
+        "height": 560,
+        "bytes": 353123,
+        "sha256": "bb5b16c59436e17c5177fdb2e0b533e863c1756c26d4c4c019545ae35d493ccb"
+      },
+      "08_WoodenStairs_front.png": {
+        "path": "previews/components_orthographic/08_WoodenStairs_front.png",
+        "exists": true,
+        "format": "PNG",
+        "width": 560,
+        "height": 560,
+        "bytes": 346136,
+        "sha256": "1700941c0de3b075cfb57d7df552a8ed533bd758c792e86c122114b5d12fa9a4"
+      },
+      "08_WoodenStairs_side.png": {
+        "path": "previews/components_orthographic/08_WoodenStairs_side.png",
+        "exists": true,
+        "format": "PNG",
+        "width": 560,
+        "height": 560,
+        "bytes": 348171,
+        "sha256": "2ddfdb5978ce0b00ff47aea63d3865af920dc7f34151708a35b6e1e493fbfb06"
+      },
+      "08_WoodenStairs_top.png": {
+        "path": "previews/components_orthographic/08_WoodenStairs_top.png",
+        "exists": true,
+        "format": "PNG",
+        "width": 560,
+        "height": 560,
+        "bytes": 362278,
+        "sha256": "dcb9455ca509c516becebae1a4282d5bf95fcce878760d44b7fcc6a201b4f492"
+      }
+    },
+    "glb_exports": {
+      "01_Lighthouse": {
+        "path": "exports/output/01_Lighthouse.glb",
+        "bytes": 148204,
+        "sha256": "47a8ad715a5d2bbd4caad2febfd7f394b66ae4f3c27ca573d1d2b94cc89506cb",
+        "meshes": 1,
+        "images_embedded": 0,
+        "materials": 1
+      },
+      "02_FloorTile_Corner": {
+        "path": "exports/output/02_FloorTile_Corner.glb",
+        "bytes": 9196,
+        "sha256": "9686772f8082236766b7ce8ec59e8892ebd54a4c0bbfb8f535346d27f625a0c3",
+        "meshes": 1,
+        "images_embedded": 0,
+        "materials": 1
+      },
+      "02_FloorTile_Grass": {
+        "path": "exports/output/02_FloorTile_Grass.glb",
+        "bytes": 9196,
+        "sha256": "5484b40a5f65918c07cd4e0ca264c1dab4c6227e725d53a166f33202e660bbfe",
+        "meshes": 1,
+        "images_embedded": 0,
+        "materials": 1
+      },
+      "02_FloorTile_LimestoneSlab": {
+        "path": "exports/output/02_FloorTile_LimestoneSlab.glb",
+        "bytes": 4828,
+        "sha256": "ec421ef24eda07b28cb4f6f5b7746da02b83f7e155e7b4a838f75767574242b1",
+        "meshes": 1,
+        "images_embedded": 0,
+        "materials": 1
+      },
+      "02_FloorTile_RoseEdge": {
+        "path": "exports/output/02_FloorTile_RoseEdge.glb",
+        "bytes": 9204,
+        "sha256": "75f9bdd9bae28acde89f6fd75bbc2bf4d01c01b24a0d1296bc2360d9112a6450",
+        "meshes": 1,
+        "images_embedded": 0,
+        "materials": 1
+      },
+      "03_StoneSteps": {
+        "path": "exports/output/03_StoneSteps.glb",
+        "bytes": 33364,
+        "sha256": "498b3dfd944a6a53938a65b6aad1fd9861edfbc7112cdc03631bae1809ebbb4b",
+        "meshes": 1,
+        "images_embedded": 0,
+        "materials": 1
+      },
+      "03_StoneSteps_Short": {
+        "path": "exports/output/03_StoneSteps_Short.glb",
+        "bytes": 23292,
+        "sha256": "542383ab4dad34f254d28f1e0b960b4b67e3aeb1b6bc3201dba1b85cbf61e968",
+        "meshes": 1,
+        "images_embedded": 0,
+        "materials": 1
+      },
+      "04_Grass_MossClump": {
+        "path": "exports/output/04_Grass_MossClump.glb",
+        "bytes": 4288,
+        "sha256": "a02cbde2dfbd889448e13c33aceaf9db2ca65d5f4ed6c17adba6345693e01c30",
+        "meshes": 1,
+        "images_embedded": 0,
+        "materials": 1
+      },
+      "04_Grass_Tuft": {
+        "path": "exports/output/04_Grass_Tuft.glb",
+        "bytes": 7724,
+        "sha256": "068d1af9b55e0f45fa0597a20a4b09691c39374247977ad08123e7c8be65a1fe",
+        "meshes": 1,
+        "images_embedded": 0,
+        "materials": 1
+      },
+      "05_Rock_GrayBoulder": {
+        "path": "exports/output/05_Rock_GrayBoulder.glb",
+        "bytes": 12476,
+        "sha256": "82ee47454109c6a3705bd860ad5e17ffc462d31d662082569796a46f878a3de2",
+        "meshes": 1,
+        "images_embedded": 0,
+        "materials": 1
+      },
+      "05_Rock_LimestoneShard": {
+        "path": "exports/output/05_Rock_LimestoneShard.glb",
+        "bytes": 4300,
+        "sha256": "f293abda729dc9826c7ed6d6d76e38d0cf19879ec8f7d84e019aca9ddd30f7d8",
+        "meshes": 1,
+        "images_embedded": 0,
+        "materials": 1
+      },
+      "05_Rock_PinkCliff": {
+        "path": "exports/output/05_Rock_PinkCliff.glb",
+        "bytes": 10420,
+        "sha256": "0d923a36921a6715d95ae2d31a10c784dae243b4adc755a28758bdb001d8cde2",
+        "meshes": 1,
+        "images_embedded": 0,
+        "materials": 1
+      },
+      "05_Rock_RoseChunk": {
+        "path": "exports/output/05_Rock_RoseChunk.glb",
+        "bytes": 4284,
+        "sha256": "12619389f79cce45f5dbe6ac615e25f283b98baf2544eb0511a0a15041f1bd6e",
+        "meshes": 1,
+        "images_embedded": 0,
+        "materials": 1
+      },
+      "06_StonePillar": {
+        "path": "exports/output/06_StonePillar.glb",
+        "bytes": 36184,
+        "sha256": "26d0d912de9e426492f71f85ce689e310f02db3b02ac98f8a8e7ac632e717229",
+        "meshes": 1,
+        "images_embedded": 0,
+        "materials": 1
+      },
+      "07_CoastalTree": {
+        "path": "exports/output/07_CoastalTree.glb",
+        "bytes": 65448,
+        "sha256": "650b43a2f7c89e0776f42d763a679ca120cc1a8983bc7375756fe53d1145185d",
+        "meshes": 1,
+        "images_embedded": 0,
+        "materials": 1
+      },
+      "08_WoodenBridge_Narrow": {
+        "path": "exports/output/08_WoodenBridge_Narrow.glb",
+        "bytes": 71232,
+        "sha256": "883d3057c0867373de6a6c1180f97439c6ae76a5b0ff031b30d6deddbc382847",
+        "meshes": 1,
+        "images_embedded": 0,
+        "materials": 1
+      },
+      "08_WoodenDock_Short": {
+        "path": "exports/output/08_WoodenDock_Short.glb",
+        "bytes": 71212,
+        "sha256": "7dce7aacf1fd880106d050c9296b44fff24964fb95776f3ea71952ecd9a4007a",
+        "meshes": 1,
+        "images_embedded": 0,
+        "materials": 1
+      },
+      "08_WoodenLanding": {
+        "path": "exports/output/08_WoodenLanding.glb",
+        "bytes": 71216,
+        "sha256": "c7640ce120cdef334045a7dd042b15f912497f4e1ee015996cfe1fffbe65ae95",
+        "meshes": 1,
+        "images_embedded": 0,
+        "materials": 1
+      },
+      "08_WoodenStairs": {
+        "path": "exports/output/08_WoodenStairs.glb",
+        "bytes": 77088,
+        "sha256": "144ac38c567ccbb1f7e5711ec61ffd831feb3742101badadc98efab8bf9010ba",
+        "meshes": 1,
+        "images_embedded": 0,
+        "materials": 1
+      },
+      "08_WoodenStairs_Shore": {
+        "path": "exports/output/08_WoodenStairs_Shore.glb",
+        "bytes": 77120,
+        "sha256": "491afe7919c979969943c15e2873e25a933f0bd31c4cdd18841122dbf1a04d43",
+        "meshes": 1,
+        "images_embedded": 0,
+        "materials": 1
+      }
+    }
+  },
+  "failures": [],
+  "warnings": [],
+  "exit_code": 0
+}

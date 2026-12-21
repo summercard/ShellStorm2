@@ -1,0 +1,40 @@
+{
+  "endpoint": "/v1/magpie/native/sofunnyaikey/v1beta/models/gemini-nano-banana-3:generateContent",
+  "model": "gemini-nano-banana-3",
+  "requestedModel": "gemini-nano-banana-3",
+  "httpStatus": 200,
+  "seconds": 20.9,
+  "inputCount": 2,
+  "promptFile": "05_grass.txt",
+  "promptChars": 1157,
+  "returnedModelVersion": "gemini-nano-banana-3",
+  "responseId": "NgYka6mDMf2E4vEPwKWy2AE",
+  "createTime": "2026-12-17T15:56:38.803241Z",
+  "mimeType": "image/jpeg",
+  "usageMetadata": {
+    "promptTokenCount": 2492,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 6014,
+    "trafficType": "ON_DEMAND",
+    "promptTokensDetails": [
+      {
+        "modality": "IMAGE",
+        "tokenCount": 2240
+      },
+      {
+        "modality": "TEXT",
+        "tokenCount": 252
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "IMAGE",
+        "tokenCount": 1680
+      }
+    ],
+    "thoughtsTokenCount": 1842
+  },
+  "output": "_scratch/lighthouse_island_3d/generated/05_grass.jpg",
+  "sha256": "89eeed71682202cb851debc338bb1b83bb0078f0bd7082c7a8452a2d9780aa34",
+  "text": ""
+}

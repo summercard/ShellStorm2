@@ -1707,7 +1707,7 @@ func ensure_body_presentation() -> void:
 	avatar.attach_body()
 	avatar.set_ai_state(ai_state)
 	if ai_state == "death_warning":
-		avatar.sync_death_warning(_state_time, _death_warning_duration_sec)
+		_sync_blast_warning()
 	else:
 		_sync_ordinary_body(0.0)
 	_ensure_overhead_health_bar()
@@ -2256,12 +2256,16 @@ func _process(delta: float) -> void:
 			if is_instance_valid(_death_warning_vfx):
 				_death_warning_vfx.pause_charge_audio()
 			return
-		_death_warning_remaining_sec = maxf(0.0, _death_warning_remaining_sec - delta)
+		var before := _death_warning_remaining_sec
+		_death_warning_remaining_sec = maxf(0.0, before - delta)
 		_state_time = _death_warning_duration_sec - _death_warning_remaining_sec
+		var landing := _death_warning_duration_sec * 0.18
+		if before > landing and _death_warning_remaining_sec <= landing:
+			_show_heavy_landing(global_position - global_basis.z * (1.03 / DEFAULT_BASE_SIZE_MULTIPLIER))
 		if is_instance_valid(_death_warning_vfx):
 			_death_warning_vfx.sync_charge(_state_time)
 		if avatar != null:
-			avatar.sync_death_warning(_state_time, _death_warning_duration_sec)
+			_sync_blast_warning()
 		if _death_warning_remaining_sec <= 0.0:
 			_commit_death()
 		return
@@ -5309,6 +5313,7 @@ func take_damage(amount: int, critical := false, hit_direction := Vector3.ZERO, 
 	_last_hit_direction = hit_direction
 	_hit_knockback = maxf(0.0, hit_knockback)
 	_flash_body_hit(true, previous_hp > current_hp)
+	var weight := impact_weight(applied, critical, hit_knockback)
 	# 只留一处飘字。历史上这里还有一行 `_spawn_effect("VFX-DAMAGE-NUMBER-3D", 0.72)`
 	# 与下一行双发：它不带 context.text_value ⇒ 飘出一个 "0"（2026-09-21 审计 P0-1）。
 	if batch_number:
@@ -5326,7 +5331,7 @@ func take_damage(amount: int, critical := false, hit_direction := Vector3.ZERO, 
 			if critical:
 				AudioManager.play_crit_sfx()
 			else:
-				AudioManager.play_enemy_hit_sfx()
+				AudioManager.play_enemy_hit_sfx(weight > 0)
 		if _should_begin_elite_escape():
 			_begin_elite_escape()
 		elif monitor_combat != null:
@@ -5335,6 +5340,8 @@ func take_damage(amount: int, critical := false, hit_direction := Vector3.ZERO, 
 			chest_mimic_combat.on_hit(interrupt_movement and (critical or hit_knockback >= 0.8))
 		elif _crt_power_phase == "active" and interrupt_movement and (enemy_kind != "fat_zombie03" or critical or hit_knockback >= 0.8 or applied >= max_hp * 0.08):
 			transition_to("stagger")
+		if previous_hp > current_hp and ai_state not in ["telegraph", "attack"]:
+			avatar.show_impact(hit_direction, weight)
 
 
 func take_projectile_damage(
@@ -6611,7 +6618,10 @@ func _perform_boss_skill(skill_id: String, to_target: Vector3) -> void:
 	var accent: Color = enemy_data.get("boss_accent", Color(1.0, 0.20, 0.08)) as Color
 	match skill_id:
 		"summon", "summon_scribes", "summon_cinders", "summon_echoes":
-			summon_requested.emit(self, 2 if boss_phase < 3 else 3)
+			# 通用数据开关：关卡小 Boss 可以只保留普通 Boss 的行动/攻击技能，
+			# 关闭技能袋里的额外召唤；缺省仍保持原有召唤行为。
+			if not bool(enemy_data.get("suppress_boss_skill_summon", false)):
+				summon_requested.emit(self, 2 if boss_phase < 3 else 3)
 		"archive_fan":
 			_fire_projectile_volley(to_target, contact_damage, accent, 5, 0.16)
 		"index_beam":
@@ -6810,6 +6820,11 @@ func _death_warning_seconds() -> float:
 	return maxf(0.0, float(_death_explosion.get("warning_sec", 0.0)))
 
 
+func _sync_blast_warning() -> void:
+	var radius := maxf(0.5, float(_death_explosion.get("radius_m", 0.0)))
+	avatar.sync_death_warning(_death_warning_duration_sec - _death_warning_remaining_sec, _death_warning_duration_sec, radius)
+
+
 func _begin_death_warning(remaining: float, duration: float) -> void:
 	_death_warning_remaining_sec = remaining
 	_death_warning_duration_sec = duration
@@ -6831,7 +6846,7 @@ func _begin_death_warning(remaining: float, duration: float) -> void:
 	if _overhead_health_root != null:
 		_overhead_health_root.visible = false
 	if avatar != null:
-		avatar.sync_death_warning(duration - remaining, duration)
+		_sync_blast_warning()
 	_cancel_death_warning_vfx()
 	_death_warning_vfx = _spawn_fat_death_burst(duration, duration - remaining)
 
@@ -6935,7 +6950,9 @@ func _commit_death() -> void:
 	transition_to("dead")
 	var crt_death := CRT.WAKE_VISUALS.has(enemy_kind)
 	if AudioManager != null and not crt_death:
-		AudioManager.play_enemy_die_sfx()
+		AudioManager.play_enemy_die_sfx(impact_weight(0, false, 0.0) > 0)
+	if _asset_kind() == "fat_zombie03" and _death_warning_duration_sec <= 0.0:
+		_show_heavy_landing(global_position)
 	if elite_modifier_id == "Elite.SpawnOnDeath":
 		summon_requested.emit(self, 3)
 	elif elite_modifier_id == "Elite.Parasite":
@@ -7072,6 +7089,26 @@ func uses_no_corpse_death() -> bool:
 func hit_effect_size_scale() -> float:
 	var kind := _table_kind()
 	return LARGE_HIT_EFFECT_SIZE_SCALE if kind == "exploder" or ZOMBIE_KINDS.has(kind) else 1.0
+
+
+## Presentation only. Never feed these tiers back into stagger or knockback.
+func impact_weight(amount: int, critical: bool, knockback: float) -> int:
+	if enemy_kind != "boss" and elite_id.is_empty() and elite_modifier_id.is_empty() and _asset_kind() not in ["fat_zombie03", "fat_zombie21"]:
+		return 0
+	return 2 if critical or knockback >= 0.8 or amount >= max_hp * 0.08 else 1
+
+
+func _show_heavy_landing(point: Vector3) -> void:
+	if not is_visible_in_tree():
+		return
+	var pool := get_tree().get_first_node_in_group("vfx_pool_3d") as VfxPool3D
+	if pool != null:
+		pool.acquire(VfxPool3D.FX01_BOOKCASE_LANDING_DUST, point, Color.WHITE, 1.3, {"combat_landing":true, "forward":-global_basis.z.normalized()})
+	var player := get_tree().get_first_node_in_group("player_3d") as Player3D
+	if player != null:
+		var strength := 1.0 - smoothstep(3.0, 11.0, player.global_position.distance_to(point))
+		if strength > 0.0:
+			player.camera_feedback.request_environment_impact(strength, 0.15, 0.048)
 
 
 ## 把碰撞壳上的命中点**摆到模型面上**：`hit_point` 是物理相交点（落在碰撞壳表面），
@@ -7276,7 +7313,7 @@ func _spawn_zombie_death_effect(asset_id: StringName, size: float, visual_contex
 	var vfx_pools: Array = get_tree().get_nodes_in_group("vfx_pool_3d")
 	if not vfx_pools.is_empty() and vfx_pools[0] is VfxPool3D:
 		if asset_id == VfxPool3D.FX01_ZOMBIE_GOO_DEATH and visual_context.is_empty():
-			return (vfx_pools[0] as VfxPool3D).submit_death_splash(world_position, color, size, global_position.y)
+			return (vfx_pools[0] as VfxPool3D).submit_death_splash(world_position, color, size, global_position.y, _last_hit_direction)
 		return (vfx_pools[0] as VfxPool3D).acquire(asset_id, world_position, color, size, context)
 	var effect := VfxPool3D.create_unpooled(asset_id)
 	if effect != null:
@@ -7323,6 +7360,10 @@ func _begin_elite_defeat() -> void:
 
 
 func _tick_elite_defeat(delta: float) -> void:
+	# Smoothstep kneel has reached 97% of its travel. Loot has its own clock.
+	var contact := float(_elite_growth_profile.get("kneel_duration", 2.6)) * 0.9
+	if _elite_defeat_elapsed < contact and _elite_defeat_elapsed + delta >= contact:
+		_show_heavy_landing(global_position)
 	_elite_defeat_elapsed += delta
 	_elite_defeat_retry_elapsed += delta
 	velocity = Vector3.ZERO
@@ -7638,7 +7679,9 @@ func _update_boss_phase() -> void:
 		return
 	attack_cooldown *= 0.82
 	move_speed *= 1.10
-	if boss_phase == 3:
+	# 通用数据开关：某些 Boss（例如只做钩回+吞噬、没有额外召唤阶段的关卡 Boss）
+	# 需要关闭三阶段的固定增援；缺省仍保持原有召唤行为。
+	if boss_phase == 3 and not bool(enemy_data.get("suppress_boss_phase3_summon", false)):
 		summon_requested.emit(self, 3)
 	boss_phase_changed.emit(self, boss_phase)
 
@@ -7721,9 +7764,11 @@ func _spawn_damage_number(amount: int, critical: bool, element := "") -> void:
 	# FX02-01 伤害飘字：走 VfxPool3D 新体系
 	var vfx_pools: Array = get_tree().get_nodes_in_group("vfx_pool_3d")
 	if not vfx_pools.is_empty() and vfx_pools[0] is VfxPool3D:
+		var context := _damage_number_context(amount, critical, str(amount))
+		context["target_instance_id"] = get_instance_id()
 		(vfx_pools[0] as VfxPool3D).acquire(
 			VfxPool3D.FX02_DAMAGE_NUMBER, spawn_position, dmg_color, 1.0,
-			_damage_number_context(amount, critical, str(amount))
+			context
 		)
 		return
 	# 兼容旧 DAMAGE_NUMBER_SCRIPT（待 14.6 §6 迁移完成后删除）

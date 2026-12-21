@@ -43,6 +43,36 @@ uniform float core_boost = 0.18;
 // 核心的「白化」程度：1 = 纯白（丢颜色），0 = 完全用弹色。
 // 0.35 是实拍折中：核心仍读成发热的亮点，但红弹 / 紫弹 / 橙弹一眼分得出。
 uniform float core_whiteness = 0.35;
+uniform int mark = 0;
+uniform bool pistol_spindle = false;
+uniform bool speed_glint = false;
+
+// Extend only the back edge of the existing quad. Leave the circular
+// core and its contact point unchanged. No extra mesh, emitter or light.
+void vertex() {
+	if (speed_glint) {
+		float back = 1.35 * (1.0 - UV.x);
+		VERTEX.x -= back;
+		UV.x -= back;
+	}
+}
+
+// All marks stay inside the same silhouette. No trail, particles or extra pass.
+float insignia(vec2 p, float r) {
+	vec2 a = abs(p);
+	if (mark == 1) { return length(p - vec2(0.0, 0.08)) - 0.18 + min(p.y, 0.0) * 0.55; }
+	if (mark == 2) { return a.x + a.y * 0.76 - 0.18; }
+	if (mark == 3) { return min(length(vec2(a.x - 0.14, p.y - 0.08)), length(p + vec2(0.0, 0.14))) - 0.095; }
+	if (mark == 4) { return max(abs(p.x + p.y * 0.62 - sign(p.y) * 0.075) - 0.085, a.y - 0.26); }
+	if (mark == 5) { return max(abs(p.y - a.x + 0.09) - 0.075, a.x - 0.21); }
+	if (mark == 6) { return min(abs(r - 0.21) - 0.045, r - 0.075); }
+	if (mark == 7) { return max(abs(r - 0.19) - 0.075, min(p.x, -p.y)); }
+	if (mark == 8) { return a.x + a.y * 0.37 - 0.11; }
+	if (mark == 9) { return (a.x + 0.045) * (a.y + 0.045) * 4.0 - 0.067; }
+	if (mark == 10) { return r - 0.215; }
+	if (mark == 11) { return abs(r - 0.19) - 0.06; }
+	return max(a.x, a.y) - 0.155;
+}
 
 float coverage(float distance, float half_width) {
 	float edge = max(fwidth(distance), 0.00035) * edge_softness;
@@ -50,7 +80,11 @@ float coverage(float distance, float half_width) {
 }
 
 void fragment() {
-	float radius = length(UV - vec2(0.5));
+	vec2 p = UV - vec2(0.5);
+	if (pistol_spindle) {
+		p.y *= 1.0 + abs(p.x) * 1.65;
+	}
+	float radius = length(p);
 
 	// ① 白热核心
 	float a_core = coverage(radius - core_radius, 0.0);
@@ -69,10 +103,20 @@ void fragment() {
 	// 核心不是纯白，而是「弹色提亮」：纯白会让三发不同弹色的敌弹在屏幕上一模一样。
 	vec3 hot_core = mix(bullet_color.rgb, core_color.rgb, core_whiteness);
 	rgb = mix(rgb, hot_core, a_core);
+	if (mark != 0) {
+		float glyph = 1.0 - smoothstep(-0.03, 0.03, insignia(UV - vec2(0.5), radius));
+		rgb = mix(rgb, vec3(0.018, 0.032, 0.055), glyph * a_core * 0.86);
+	}
 	alpha = max(alpha, a_core);
 	rgb = mix(rgb, rim_color.rgb, a_rim * rim_color.a);
 	alpha = max(alpha, a_rim * rim_color.a);
 
+	if (speed_glint) {
+		float u = smoothstep(-1.35, 0.26, UV.x);
+		float beam = (1.0 - smoothstep(0.012, 0.032 + 0.094 * u, abs(UV.y - 0.5))) * u;
+		alpha = max(alpha, beam * 0.74);
+		rgb = mix(rgb, hot_core, beam * (1.0 - a_body));
+	}
 	ALBEDO = rgb * (glow + a_core * core_boost);
 	ALPHA = clamp(alpha, 0.0, 1.0);
 }

@@ -1,0 +1,553 @@
+{
+  "sha256": "f61512bd8cae6ea2691bbee4b82101b1cf22c537e3eafcef7d4b2ec6ff74e207",
+  "packed_color_sha256": "2e9a8952f965fecdc3f9e4184e2aa1addc6d7578cba9bf95fbc1a5ef70f24424",
+  "scenes": [
+    "01 · 夜班 | 3F 护士站剖视",
+    "02 · 护士站 | 整高原位",
+    "03 · 模块目录 | 逐件编辑",
+    "04 · 门诊 | 陈设研究"
+  ],
+  "modules": {
+    "1": {
+      "name": "01 Floor",
+      "size": [
+        5.0,
+        5.0,
+        0.252
+      ],
+      "base": -0.252,
+      "triangles": 12,
+      "bad_xyz_uv_slot": [
+        0,
+        0,
+        0
+      ],
+      "zones": [
+        "floor"
+      ]
+    },
+    "2": {
+      "name": "02 Straight",
+      "size": [
+        5.0,
+        0.4849,
+        12.0
+      ],
+      "base": 0.0,
+      "triangles": 1589,
+      "bad_xyz_uv_slot": [
+        0,
+        0,
+        0
+      ],
+      "zones": [
+        "brass",
+        "dark",
+        "rib",
+        "rubber",
+        "steel",
+        "teal",
+        "wall_L",
+        "wall_M",
+        "wall_U"
+      ]
+    },
+    "3": {
+      "name": "03 Corner",
+      "size": [
+        5.185,
+        5.185,
+        12.0
+      ],
+      "base": 0.0,
+      "triangles": 3178,
+      "bad_xyz_uv_slot": [
+        0,
+        0,
+        0
+      ],
+      "zones": [
+        "brass",
+        "dark",
+        "rib",
+        "rubber",
+        "steel",
+        "teal",
+        "wall_L",
+        "wall_M",
+        "wall_U"
+      ]
+    },
+    "4": {
+      "name": "04 Opening",
+      "size": [
+        5.0,
+        0.5455,
+        12.0
+      ],
+      "base": 0.0,
+      "triangles": 1113,
+      "bad_xyz_uv_slot": [
+        0,
+        0,
+        0
+      ],
+      "zones": [
+        "amber",
+        "dark",
+        "linen",
+        "rib",
+        "steel",
+        "teal",
+        "wall_L",
+        "wall_M",
+        "wall_U"
+      ]
+    },
+    "5": {
+      "name": "05 Leaf",
+      "size": [
+        2.2,
+        0.2347,
+        2.5
+      ],
+      "base": 0.0,
+      "triangles": 868,
+      "bad_xyz_uv_slot": [
+        0,
+        0,
+        0
+      ],
+      "zones": [
+        "dark",
+        "door",
+        "glass",
+        "rubber",
+        "steel"
+      ]
+    },
+    "6": {
+      "name": "06 CheckIn",
+      "size": [
+        2.62,
+        1.85,
+        2.3
+      ],
+      "base": 0.0,
+      "triangles": 508,
+      "bad_xyz_uv_slot": [
+        0,
+        0,
+        0
+      ],
+      "zones": [
+        "cabinet",
+        "dark",
+        "drape",
+        "enamel",
+        "glass",
+        "linen",
+        "steel",
+        "teal",
+        "wood"
+      ]
+    },
+    "7": {
+      "name": "07 Drugcase",
+      "size": [
+        1.905,
+        0.438,
+        2.1
+      ],
+      "base": 0.0,
+      "triangles": 252,
+      "bad_xyz_uv_slot": [
+        0,
+        0,
+        0
+      ],
+      "zones": [
+        "cabinet",
+        "dark",
+        "enamel",
+        "pills",
+        "steel",
+        "wood"
+      ]
+    },
+    "8": {
+      "name": "08 Dispensary",
+      "size": [
+        2.64,
+        0.965,
+        2.21
+      ],
+      "base": 0.0,
+      "triangles": 680,
+      "bad_xyz_uv_slot": [
+        0,
+        0,
+        0
+      ],
+      "zones": [
+        "cabinet",
+        "dark",
+        "drape",
+        "enamel",
+        "glass",
+        "lamp",
+        "pills",
+        "steel",
+        "teal"
+      ]
+    },
+    "9": {
+      "name": "09 Seats",
+      "size": [
+        2.32,
+        0.635,
+        0.966
+      ],
+      "base": 0.0,
+      "triangles": 612,
+      "bad_xyz_uv_slot": [
+        0,
+        0,
+        0
+      ],
+      "zones": [
+        "dark",
+        "navy",
+        "rubber",
+        "steel"
+      ]
+    },
+    "10": {
+      "name": "10 Curtain",
+      "size": [
+        1.828,
+        0.663,
+        1.84
+      ],
+      "base": 0.0,
+      "triangles": 1100,
+      "bad_xyz_uv_slot": [
+        0,
+        0,
+        0
+      ],
+      "zones": [
+        "dark",
+        "drape",
+        "rubber",
+        "steel",
+        "teal"
+      ]
+    },
+    "11": {
+      "name": "11 Bed",
+      "size": [
+        2.147,
+        1.06,
+        1.038
+      ],
+      "base": 0.0,
+      "triangles": 776,
+      "bad_xyz_uv_slot": [
+        0,
+        0,
+        0
+      ],
+      "zones": [
+        "dark",
+        "drape",
+        "enamel",
+        "linen",
+        "rubber",
+        "steel",
+        "teal"
+      ]
+    },
+    "12": {
+      "name": "12 Trolley",
+      "size": [
+        0.9,
+        0.55,
+        0.95
+      ],
+      "base": 0.0,
+      "triangles": 628,
+      "bad_xyz_uv_slot": [
+        0,
+        0,
+        0
+      ],
+      "zones": [
+        "dark",
+        "enamel",
+        "pills",
+        "rubber",
+        "steel"
+      ]
+    },
+    "13": {
+      "name": "13 Stool",
+      "size": [
+        0.5,
+        0.5,
+        0.75
+      ],
+      "base": 0.0,
+      "triangles": 492,
+      "bad_xyz_uv_slot": [
+        0,
+        0,
+        0
+      ],
+      "zones": [
+        "dark",
+        "enamel",
+        "linen",
+        "rubber",
+        "steel"
+      ]
+    },
+    "14": {
+      "name": "14 DeskRow",
+      "size": [
+        9.0,
+        3.0,
+        1.65
+      ],
+      "base": 0.0,
+      "triangles": 1052,
+      "bad_xyz_uv_slot": [
+        0,
+        0,
+        0
+      ],
+      "zones": [
+        "cabinet",
+        "dark",
+        "drape",
+        "enamel",
+        "glass",
+        "linen",
+        "steel",
+        "teal",
+        "wood"
+      ]
+    },
+    "15": {
+      "name": "15 BedRow",
+      "size": [
+        6.0,
+        2.4,
+        1.05
+      ],
+      "base": 0.0,
+      "triangles": 2328,
+      "bad_xyz_uv_slot": [
+        0,
+        0,
+        0
+      ],
+      "zones": [
+        "dark",
+        "drape",
+        "enamel",
+        "linen",
+        "rubber",
+        "steel",
+        "teal"
+      ]
+    },
+    "16": {
+      "name": "16 CabinetRow",
+      "size": [
+        5.0,
+        1.8,
+        2.15
+      ],
+      "base": 0.0,
+      "triangles": 2060,
+      "bad_xyz_uv_slot": [
+        0,
+        0,
+        0
+      ],
+      "zones": [
+        "cabinet",
+        "dark",
+        "enamel",
+        "rib",
+        "steel"
+      ]
+    },
+    "17": {
+      "name": "17 Screens",
+      "size": [
+        6.5,
+        1.0,
+        1.95
+      ],
+      "base": 0.0,
+      "triangles": 3092,
+      "bad_xyz_uv_slot": [
+        0,
+        0,
+        0
+      ],
+      "zones": [
+        "dark",
+        "drape",
+        "rubber",
+        "steel",
+        "teal"
+      ]
+    },
+    "18": {
+      "name": "18 Theatre",
+      "size": [
+        4.2,
+        2.0,
+        1.4
+      ],
+      "base": 0.0,
+      "triangles": 1544,
+      "bad_xyz_uv_slot": [
+        0,
+        0,
+        0
+      ],
+      "zones": [
+        "cabinet",
+        "dark",
+        "drape",
+        "enamel",
+        "lamp",
+        "linen",
+        "navy",
+        "pills",
+        "rubber",
+        "steel"
+      ]
+    },
+    "19": {
+      "name": "19 BenchRow",
+      "size": [
+        8.0,
+        2.2,
+        1.0
+      ],
+      "base": 0.0,
+      "triangles": 3256,
+      "bad_xyz_uv_slot": [
+        0,
+        0,
+        0
+      ],
+      "zones": [
+        "dark",
+        "navy",
+        "rubber",
+        "steel"
+      ]
+    },
+    "20": {
+      "name": "20 Notes",
+      "size": [
+        2.0635,
+        1.6449,
+        0.0078
+      ],
+      "base": 0.001,
+      "triangles": 372,
+      "bad_xyz_uv_slot": [
+        0,
+        0,
+        0
+      ],
+      "zones": [
+        "concrete",
+        "drape",
+        "enamel",
+        "linen"
+      ]
+    },
+    "21": {
+      "name": "21 Batten",
+      "size": [
+        2.05,
+        0.27,
+        0.249
+      ],
+      "base": -0.0005,
+      "triangles": 140,
+      "bad_xyz_uv_slot": [
+        0,
+        0,
+        0
+      ],
+      "zones": [
+        "dark",
+        "lamp",
+        "steel"
+      ]
+    },
+    "22": {
+      "name": "22 Ambulance",
+      "size": [
+        4.65,
+        2.18,
+        1.6
+      ],
+      "base": 0.0,
+      "triangles": 1168,
+      "bad_xyz_uv_slot": [
+        0,
+        0,
+        0
+      ],
+      "zones": [
+        "amber",
+        "dark",
+        "enamel",
+        "glass",
+        "lamp",
+        "red",
+        "rib",
+        "rubber",
+        "steel",
+        "teal"
+      ]
+    },
+    "23": {
+      "name": "23 Pillar",
+      "size": [
+        1.5,
+        1.5,
+        3.0
+      ],
+      "base": 0.0,
+      "triangles": 408,
+      "bad_xyz_uv_slot": [
+        0,
+        0,
+        0
+      ],
+      "zones": [
+        "concrete",
+        "dark",
+        "lamp",
+        "rust",
+        "steel",
+        "stripe"
+      ]
+    }
+  },
+  "room_key": "room_20_b4",
+  "furnishing_checks": 8,
+  "meshes": 62,
+  "errors": {}
+}

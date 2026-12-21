@@ -1,0 +1,113 @@
+{
+  "schema": "shellstorm2.battle.room_template_whitebox",
+  "schema_version": 1,
+  "template_id": "bridge_60x50",
+  "room_type": "COMMON_ROOM",
+  "size_m": [
+    30.0,
+    60.0
+  ],
+  "grid_unit_m": 5.0,
+  "asset_family": "expedition_02_hospital_h12",
+  "wall_height_m": 12.0,
+  "logical_wall_height_m": 12.0,
+  "visual_wall_height_m": 12.0,
+  "door_contract": {
+    "width_m": 2.2,
+    "height_m": 2.5,
+    "clear_floor_gap_m": 0.0,
+    "bottom_z_m": 0.0,
+    "lintel_bottom_z_m": 2.8
+  },
+  "openable_walls": [
+    "north",
+    "south",
+    "east",
+    "west"
+  ],
+  "wall_lane_table": {
+    "north": [
+      -7.5,
+      -2.5,
+      2.5,
+      7.5
+    ],
+    "south": [
+      -7.5,
+      -2.5,
+      2.5,
+      7.5
+    ],
+    "east": [
+      -22.5,
+      -17.5,
+      -12.5,
+      -7.5,
+      -2.5,
+      2.5,
+      7.5,
+      12.5,
+      17.5,
+      22.5
+    ],
+    "west": [
+      -22.5,
+      -17.5,
+      -12.5,
+      -7.5,
+      -2.5,
+      2.5,
+      7.5,
+      12.5,
+      17.5,
+      22.5
+    ]
+  },
+  "slots": [],
+  "variants": [],
+  "sunken_pit": {
+    "rect_m": {
+      "x": [
+        0.0,
+        30.0
+      ],
+      "y": [
+        15.0,
+        45.0
+      ]
+    },
+    "size_m": [
+      30.0,
+      30.0
+    ],
+    "depth_m": 12.0,
+    "depth_rule": "FLOOR_HEIGHT 整层（一件标准墙 11.9 m 可视高 + 0.1 m 沉降缝）",
+    "decision": "业主裁决 2026-09-24：坑深 12 m／下层不可达纯装饰／上层平台先做、下层用标准墙下延围合、坑底铺通用地砖",
+    "shape_rule": "工字型表达：坑 = **中间整段 30×30**（两轴等长）；跨桥 = 中央 10 m 宽条（沿 y 跨、与坑同深）。生成器把「坑四周壁（南北沿在桥口留空）+ 桥两侧护栏壁（沿桥长轴）+ 坑底地砖满铺」三层叠加后，上层平台自然呈「工」字 —— 南北两端各 15 m 满宽平台、中间段只留中央 10 m 跨桥、桥东西两侧各 10×30 为下层。",
+    "lower_platform": {
+      "enclosure": "通用墙 wall_standard_5m 沿坑壁四周下延至坑底",
+      "floor": "通用地砖 floor_tile_5m 满铺一层",
+      "accessible": false,
+      "note": "纯装饰：不做楼梯/坡道/梯井，玩家下不去"
+    }
+  },
+  "bridge_span": {
+    "rect_m": {
+      "x": [
+        10.0,
+        20.0
+      ],
+      "y": [
+        15.0,
+        45.0
+      ]
+    },
+    "width_m": 10.0,
+    "note": "中央跨桥，沿 y（南北）跨、与坑同深 30 m，把 30×30 坑分成东西两半（各 10×30）。桥宽按业主指示取 10 m（全宽三等分、全落 5 m 网格）；锁定模板原桥宽 5 m 缩到 30 m 宽带后会出现 12.5 m 非网格半宽，故取 10 m。"
+  },
+  "asset_ids": {
+    "room": "ENV-EXP02-HOSP-S1-BRIDGE_60X50",
+    "components": []
+  },
+  "note": "远征02破旧医院S1白盒锁定模板副本（几何沿用 bridge_60x50；墙高采用12.0m新制口径，桥坑/轮廓参数不变）。"
+}

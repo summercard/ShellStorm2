@@ -3,13 +3,13 @@
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/components/common_components/manor_wall_door/env_manor_wall_door_visual_top3d.glb" id="1"]
 
 [sub_resource type="BoxShape3D" id="Shape_0"]
-size = Vector3(1.4, 12.9, 0.3)
+size = Vector3(1.4, 12.0, 0.3)
 
 [sub_resource type="BoxShape3D" id="Shape_1"]
-size = Vector3(1.4, 12.9, 0.3)
+size = Vector3(1.4, 12.0, 0.3)
 
 [sub_resource type="BoxShape3D" id="Shape_2"]
-size = Vector3(2.2, 10.1, 0.3)
+size = Vector3(2.2, 9.2, 0.3)
 
 [node name="manor_wall_door" type="Node3D"]
 metadata/asset_id = "ENV-EXP03-MANOR-WALL-DOOR"
@@ -23,31 +23,37 @@ metadata/up_axis = "+Y"
 metadata/collision_owner = "godot_wrapper"
 metadata/collision_policy = "segmented_door_piers"
 metadata/collision_shape_count = 3
-metadata/bounds_size_m = Vector3(5, 12.9, 0.56)
+metadata/bounds_size_m = Vector3(5, 12.0, 0.56)
 metadata/room_owned_geometry = false
 metadata/preserve_authored_palette = true
 metadata/atlas_uv = true
 metadata/component_family = "wall"
 metadata/grid_unit_m = 5.0
-metadata/structural_height_m = 12.9
+metadata/structural_height_m = 12.0
 
 [node name="Visual" parent="." instance=ExtResource("1")]
+
+[node name="Part_High" parent="Visual/K05_01 普通门墙" index="0"]
+position = Vector3(0, 0.303133153, 0)
+scale = Vector3(1, 0.906733864, 1)
 
 [node name="CollisionBody" type="StaticBody3D" parent="."]
 collision_layer = 1
 collision_mask = 0
 
 [node name="Collision_0" type="CollisionShape3D" parent="CollisionBody"]
-position = Vector3(-1.8, 6.45, 0)
+position = Vector3(-1.8, 6.0, 0)
 shape = SubResource("Shape_0")
 
 [node name="Collision_1" type="CollisionShape3D" parent="CollisionBody"]
-position = Vector3(1.8, 6.45, 0)
+position = Vector3(1.8, 6.0, 0)
 shape = SubResource("Shape_1")
 
 [node name="Collision_2" type="CollisionShape3D" parent="CollisionBody"]
-position = Vector3(0, 7.85, 0)
+position = Vector3(0, 7.4, 0)
 shape = SubResource("Shape_2")
 
 [node name="Opening" type="Marker3D" parent="."]
 position = Vector3(0, 0, 0)
+
+[editable path="Visual"]

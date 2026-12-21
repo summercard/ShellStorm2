@@ -1,0 +1,40 @@
+{
+  "endpoint": "/v1/magpie/native/sofunnyaikey/v1beta/models/gemini-nano-banana-3:generateContent",
+  "model": "gemini-nano-banana-3",
+  "requestedModel": "gemini-nano-banana-3",
+  "httpStatus": 200,
+  "seconds": 24.9,
+  "inputCount": 2,
+  "promptFile": "09_wooden_stairs.txt",
+  "promptChars": 1215,
+  "returnedModelVersion": "gemini-nano-banana-3",
+  "responseId": "zwYka6D2Fp2I4vEPheiDgQo",
+  "createTime": "2026-12-17T15:59:11.375584Z",
+  "mimeType": "image/jpeg",
+  "usageMetadata": {
+    "promptTokenCount": 2486,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 5737,
+    "trafficType": "ON_DEMAND",
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 246
+      },
+      {
+        "modality": "IMAGE",
+        "tokenCount": 2240
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "IMAGE",
+        "tokenCount": 1680
+      }
+    ],
+    "thoughtsTokenCount": 1571
+  },
+  "output": "_scratch/lighthouse_island_3d/generated/09_wooden_stairs.jpg",
+  "sha256": "151f567f89b44a2d1f6ee8022aeef0cd3411542840444746d0da47fc34089d2b",
+  "text": ""
+}

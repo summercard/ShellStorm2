@@ -1,0 +1,294 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/01_worn.tscn" id="c01_worn"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/02_inner.tscn" id="c02_inner"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/04_inner.tscn" id="c04_inner"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/07.tscn" id="c07"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/08.tscn" id="c08"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/10.tscn" id="c10"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/11.tscn" id="c11"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/12.tscn" id="c12"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/13.tscn" id="c13"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/17.tscn" id="c17"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/18.tscn" id="c18"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/20.tscn" id="c20"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/21.tscn" id="c21"]
+
+[node name="WardArt" type="Node3D"]
+metadata/plan = "f03_room_20_a1"
+metadata/size_m = Vector2(20.0, 20.0)
+
+[node name="Kit_01_worn_1" parent="." instance=ExtResource("c01_worn")]
+position = Vector3(-7.5, 0, -7.5)
+rotation = Vector3(0, 3.14159265, 0)
+
+[node name="Kit_01_worn_2" parent="." instance=ExtResource("c01_worn")]
+position = Vector3(-7.5, 0, -2.5)
+
+[node name="Kit_01_worn_3" parent="." instance=ExtResource("c01_worn")]
+position = Vector3(-7.5, 0, 2.5)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="Kit_01_worn_4" parent="." instance=ExtResource("c01_worn")]
+position = Vector3(-7.5, 0, 7.5)
+rotation = Vector3(0, 3.14159265, 0)
+
+[node name="Kit_01_worn_5" parent="." instance=ExtResource("c01_worn")]
+position = Vector3(-2.5, 0, -7.5)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="Kit_01_worn_6" parent="." instance=ExtResource("c01_worn")]
+position = Vector3(-2.5, 0, -2.5)
+
+[node name="Kit_01_worn_7" parent="." instance=ExtResource("c01_worn")]
+position = Vector3(-2.5, 0, 2.5)
+rotation = Vector3(0, 3.14159265, 0)
+
+[node name="Kit_01_worn_8" parent="." instance=ExtResource("c01_worn")]
+position = Vector3(-2.5, 0, 7.5)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="Kit_01_worn_9" parent="." instance=ExtResource("c01_worn")]
+position = Vector3(2.5, 0, -7.5)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="Kit_01_worn_10" parent="." instance=ExtResource("c01_worn")]
+position = Vector3(2.5, 0, -2.5)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="Kit_01_worn_11" parent="." instance=ExtResource("c01_worn")]
+position = Vector3(2.5, 0, 2.5)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="Kit_01_worn_12" parent="." instance=ExtResource("c01_worn")]
+position = Vector3(2.5, 0, 7.5)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="Kit_01_worn_13" parent="." instance=ExtResource("c01_worn")]
+position = Vector3(7.5, 0, -7.5)
+rotation = Vector3(0, 3.14159265, 0)
+
+[node name="Kit_01_worn_14" parent="." instance=ExtResource("c01_worn")]
+position = Vector3(7.5, 0, -2.5)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="Kit_01_worn_15" parent="." instance=ExtResource("c01_worn")]
+position = Vector3(7.5, 0, 2.5)
+rotation = Vector3(0, 3.14159265, 0)
+
+[node name="Kit_01_worn_16" parent="." instance=ExtResource("c01_worn")]
+position = Vector3(7.5, 0, 7.5)
+
+[node name="Kit_02_inner_17" parent="." instance=ExtResource("c02_inner")]
+position = Vector3(-7.5, 0, -10)
+
+[node name="Kit_21_18" parent="." instance=ExtResource("c21")]
+position = Vector3(-7.5, 2.74, -9.74)
+
+[node name="Pool_18" type="OmniLight3D" parent="."]
+position = Vector3(-7.5, 2.71, -9.2)
+light_color = Color(0.62, 0.93, 1, 1)
+light_energy = 1.8
+omni_range = 6.3
+omni_attenuation = 1.1
+light_specular = 0.48
+distance_fade_enabled = true
+distance_fade_begin = 17.0
+distance_fade_length = 5.0
+
+[node name="Kit_02_inner_19" parent="." instance=ExtResource("c02_inner")]
+position = Vector3(-2.5, 0, -10)
+
+[node name="Kit_02_inner_20" parent="." instance=ExtResource("c02_inner")]
+position = Vector3(2.5, 0, -10)
+
+[node name="Kit_21_21" parent="." instance=ExtResource("c21")]
+position = Vector3(2.5, 2.74, -9.74)
+
+[node name="Pool_21" type="OmniLight3D" parent="."]
+position = Vector3(2.5, 2.71, -9.2)
+light_color = Color(0.62, 0.93, 1, 1)
+light_energy = 1.8
+omni_range = 6.3
+omni_attenuation = 1.1
+light_specular = 0.48
+distance_fade_enabled = true
+distance_fade_begin = 17.0
+distance_fade_length = 5.0
+
+[node name="Kit_02_inner_22" parent="." instance=ExtResource("c02_inner")]
+position = Vector3(7.5, 0, -10)
+
+[node name="Kit_04_inner_23" parent="." instance=ExtResource("c04_inner")]
+position = Vector3(10, 0, -2.5)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="Kit_02_inner_24" parent="." instance=ExtResource("c02_inner")]
+position = Vector3(10, 0, -7.5)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="Kit_02_inner_25" parent="." instance=ExtResource("c02_inner")]
+position = Vector3(10, 0, 2.5)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="Kit_02_inner_26" parent="." instance=ExtResource("c02_inner")]
+position = Vector3(10, 0, 7.5)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="Kit_21_27" parent="." instance=ExtResource("c21")]
+position = Vector3(9.74, 2.74, 7.5)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="Pool_27" type="OmniLight3D" parent="."]
+position = Vector3(9.2, 2.71, 7.5)
+light_color = Color(0.62, 0.93, 1, 1)
+light_energy = 1.8
+omni_range = 6.3
+omni_attenuation = 1.1
+light_specular = 0.48
+distance_fade_enabled = true
+distance_fade_begin = 17.0
+distance_fade_length = 5.0
+
+[node name="Kit_02_inner_28" parent="." instance=ExtResource("c02_inner")]
+position = Vector3(-7.5, 0, 10)
+rotation = Vector3(0, 3.14159265, 0)
+
+[node name="Kit_02_inner_29" parent="." instance=ExtResource("c02_inner")]
+position = Vector3(-2.5, 0, 10)
+rotation = Vector3(0, 3.14159265, 0)
+
+[node name="Kit_21_30" parent="." instance=ExtResource("c21")]
+position = Vector3(-2.5, 2.74, 9.74)
+rotation = Vector3(0, 3.14159265, 0)
+
+[node name="Pool_30" type="OmniLight3D" parent="."]
+position = Vector3(-2.5, 2.71, 9.2)
+light_color = Color(0.62, 0.93, 1, 1)
+light_energy = 1.8
+omni_range = 6.3
+omni_attenuation = 1.1
+light_specular = 0.48
+distance_fade_enabled = true
+distance_fade_begin = 17.0
+distance_fade_length = 5.0
+
+[node name="Kit_02_inner_31" parent="." instance=ExtResource("c02_inner")]
+position = Vector3(2.5, 0, 10)
+rotation = Vector3(0, 3.14159265, 0)
+
+[node name="Kit_02_inner_32" parent="." instance=ExtResource("c02_inner")]
+position = Vector3(7.5, 0, 10)
+rotation = Vector3(0, 3.14159265, 0)
+
+[node name="Kit_21_33" parent="." instance=ExtResource("c21")]
+position = Vector3(7.5, 2.74, 9.74)
+rotation = Vector3(0, 3.14159265, 0)
+
+[node name="Pool_33" type="OmniLight3D" parent="."]
+position = Vector3(7.5, 2.71, 9.2)
+light_color = Color(0.62, 0.93, 1, 1)
+light_energy = 1.8
+omni_range = 6.3
+omni_attenuation = 1.1
+light_specular = 0.48
+distance_fade_enabled = true
+distance_fade_begin = 17.0
+distance_fade_length = 5.0
+
+[node name="Kit_02_inner_34" parent="." instance=ExtResource("c02_inner")]
+position = Vector3(-10, 0, -7.5)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="Kit_21_35" parent="." instance=ExtResource("c21")]
+position = Vector3(-9.74, 2.74, -7.5)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="Pool_35" type="OmniLight3D" parent="."]
+position = Vector3(-9.2, 2.71, -7.5)
+light_color = Color(0.62, 0.93, 1, 1)
+light_energy = 1.8
+omni_range = 6.3
+omni_attenuation = 1.1
+light_specular = 0.48
+distance_fade_enabled = true
+distance_fade_begin = 17.0
+distance_fade_length = 5.0
+
+[node name="Kit_02_inner_36" parent="." instance=ExtResource("c02_inner")]
+position = Vector3(-10, 0, -2.5)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="Kit_02_inner_37" parent="." instance=ExtResource("c02_inner")]
+position = Vector3(-10, 0, 2.5)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="Kit_21_38" parent="." instance=ExtResource("c21")]
+position = Vector3(-9.74, 2.74, 2.5)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="Pool_38" type="OmniLight3D" parent="."]
+position = Vector3(-9.2, 2.71, 2.5)
+light_color = Color(0.62, 0.93, 1, 1)
+light_energy = 1.8
+omni_range = 6.3
+omni_attenuation = 1.1
+light_specular = 0.48
+distance_fade_enabled = true
+distance_fade_begin = 17.0
+distance_fade_length = 5.0
+
+[node name="Kit_02_inner_39" parent="." instance=ExtResource("c02_inner")]
+position = Vector3(-10, 0, 7.5)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="3f_room_20_a1_l08_medcab_1" parent="." instance=ExtResource("c08")]
+position = Vector3(9.168, 0, 6.67)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="3f_room_20_a1_l07_shelf_2" parent="." instance=ExtResource("c07")]
+position = Vector3(9.431, 0, 2.303)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="3f_room_20_a1_m11_bed_1" parent="." instance=ExtResource("c11")]
+position = Vector3(-9.12, 0, 6.423)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="3f_room_20_a1_m10_screen_2" parent="." instance=ExtResource("c10")]
+position = Vector3(-9.319, 0, 2.264)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="3f_room_20_a1_s12_trolley_1" parent="." instance=ExtResource("c12")]
+position = Vector3(-9.375, 0, -1.7)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="3f_room_20_a1_s13_stool_2" parent="." instance=ExtResource("c13")]
+position = Vector3(-7.4, 0, 9.4)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="3f_room_20_a1_l18_theatre_bank_1" parent="." instance=ExtResource("c18")]
+position = Vector3(4, 0, 7.55)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="3f_room_20_a1_l17_screen_bank_2" parent="." instance=ExtResource("c17")]
+position = Vector3(-2, 0, 9.15)
+
+[node name="Kit_20_48" parent="." instance=ExtResource("c20")]
+position = Vector3(-0.0807252, 0.005, -8.22903)
+rotation = Vector3(0, 5.20108117, 0)
+
+[node name="Kit_20_49" parent="." instance=ExtResource("c20")]
+position = Vector3(-4.97858, 0.005, -3.57355)
+rotation = Vector3(0, 2.82743339, 0)
+
+[node name="Kit_20_50" parent="." instance=ExtResource("c20")]
+position = Vector3(7.31654, 0.005, -1.24275)
+rotation = Vector3(0, 3.35103216, 0)
+
+[node name="Kit_20_51" parent="." instance=ExtResource("c20")]
+position = Vector3(-1.37398, 0.005, 1.35159)
+rotation = Vector3(0, 0.0872664626, 0)
+
+[node name="Kit_20_52" parent="." instance=ExtResource("c20")]
+position = Vector3(-8.02149, 0.005, 0.620216)
+rotation = Vector3(0, 4.11897703, 0)

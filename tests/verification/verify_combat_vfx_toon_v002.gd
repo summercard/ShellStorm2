@@ -696,10 +696,9 @@ func _check_muzzle_caller_wiring() -> void:
 	_expect(effect.call("has_follow_target"), "调用方接线：枪口特效未绑定 follow，角色一动就会残留")
 	var spawn_drift := effect.global_position.distance_to(muzzle.global_position)
 	_expect(spawn_drift < 0.01, "调用方接线：枪口特效生成位置偏离 muzzle 挂点 %.4f m" % spawn_drift)
-	_expect(absf(effect.effect_size - WeaponModel3D.MUZZLE_FLASH_EFFECT_SIZE) < 0.0001,
-		"调用方接线：枪口特效尺寸未取调用方基准 %.2f（实测 %.2f）"
-		% [WeaponModel3D.MUZZLE_FLASH_EFFECT_SIZE, effect.effect_size])
-	_expect(is_equal_approx(effect.effect_size, 1.0), "枪口闪光调用尺寸应为 1.0")
+	_expect(is_equal_approx(WeaponModel3D.MUZZLE_FLASH_EFFECT_SIZE, 1.0), "其它枪口线性尺寸必须保持 1.0")
+	_expect(is_equal_approx(effect.effect_size, 1.70), "玩家手枪的枪口闪光调用尺寸应为 1.70")
+	_expect(effect.get_node("PistolBurst").visible, "正式枪口未触发手枪喷闪")
 
 	# 真开火调用方还必须生成一枚弹壳，且从枪械右侧获得初速度。
 	# ⚠️ `_spawn_shell_casing(shooter: Node3D)` 的类型是硬约束：传 Node 会让 `call` 抛
@@ -838,7 +837,7 @@ func _check_muzzle_shot_color() -> void:
 		var expected: Color = sample[2]
 		_expect(shots.back().get_body_presentation_color().is_equal_approx(expected), "实际弹色与预期不符：%s" % sample[0])
 		_expect(flash.effect_color.is_equal_approx(expected), "枪口颜色没有取实际弹色：%s" % sample[0])
-		_expect(flash.library_effect.scale.is_equal_approx(Vector3.ONE * 0.4), "正式枪口子场景的缩放应为 0.40")
+		_expect(flash.library_effect.scale.is_equal_approx(Vector3.ONE * 0.68), "手枪枪口子场景的缩放应为 0.68")
 		_check_muzzle_particles(flash, expected)
 		_samples += 1
 		if flashes.size() == 2:

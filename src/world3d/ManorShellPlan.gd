@@ -373,7 +373,7 @@ static func instantiate_plan(plan: Array, parent: Node3D, owner_node: Node = nul
 		instance.position = entry.get("position", Vector3.ZERO) as Vector3
 		instance.rotation.y = deg_to_rad(float(entry.get("yaw", 0.0)))
 		if not bool(entry.get("floor", false)):
-			# Tile bottom is zero. Measure 12.9 m above the finished floor.
+			# Tile bottom is zero. Wall wrappers shorten only Part_High above the 3.250195 m seam to reach 12 m.
 			instance.position.y += 0.10
 		parent.add_child(instance)
 		if owner_node != null:

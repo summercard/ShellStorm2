@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/02_trim.res" id="1_dneg5"]
+
+[node name="Ward_02_trim" type="Node3D" unique_id=355296963]
+metadata/asset_id = "expedition_02_ward_02_trim"
+metadata/asset_version = "v001"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=1399029295]
+mesh = ExtResource("1_dneg5")

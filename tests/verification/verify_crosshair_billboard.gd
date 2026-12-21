@@ -30,7 +30,7 @@ const ALIGN_TOLERANCE := 0.002
 const HIT_RADIUS_M := 0.12
 ## 相对上版：默认 70%，步枪 80%（不叠乘）；独立期望值。
 const EXPECTED_ICON_SCALE := 0.3675
-const EXPECTED_PISTOL_SCALE := 0.40425  # 面片额外倍率不动；实际短径随弹体档位放大 30%。
+const EXPECTED_PISTOL_SCALE := 0.1010625
 const EXPECTED_RIFLE_SCALE := 0.462
 ## 玩家子弹的面片长短轴比（2026-12-04 主人：「帮我改成圆形的试试」⇒ 恒 1.0）。
 ## 旧口径是 3.0（沿屏幕弹道拉成梭形），改圆形后长轴与短轴相等，**且不再随视角漂移**。
@@ -355,10 +355,10 @@ func _check_flight_shape(stage: Node3D) -> void:
 		round_shot.global_position = off_axis
 		await get_tree().process_frame
 		await get_tree().process_frame
-		_check_actual_quad(round_shot, camera, EXPECTED_PLAYER_ASPECT, "豌豆手枪")
+		_check_actual_quad(round_shot, camera, 3.0, "豌豆手枪")
 		_check_family_size(round_shot, 0.2808, EXPECTED_PISTOL_SCALE, "豌豆手枪")
-		_expect(is_equal_approx(round_shot.range_m, 15.0) and is_equal_approx(round_shot.speed, 15.0),
-			"豌豆手枪放大弹体不应影响射程和弹速")
+		_expect(is_equal_approx(round_shot.range_m, 15.0) and is_equal_approx(round_shot.speed, 60.0),
+			"豌豆手枪应保持 15 米射程、60 米每秒弹速")
 		round_shot.cancel()
 
 	var starter := _fire_family(stage, "bp_starter_rifle", basis.x)

@@ -1,0 +1,414 @@
+{
+  "schema": "shellstorm2.expedition02.lower_gameplay",
+  "schema_version": 1,
+  "level_id": "expedition_02",
+  "floor_number": 2,
+  "events": [
+    {
+      "id": "intake",
+      "room_key": "west",
+      "packs": [
+        {
+          "kind": "zombie",
+          "points": [
+            [
+              0,
+              -0.7
+            ],
+            [
+              3,
+              0.6
+            ],
+            [
+              8,
+              -0.5
+            ]
+          ]
+        }
+      ],
+      "requires": [],
+      "seal_group": ""
+    },
+    {
+      "id": "ward",
+      "room_key": "n1",
+      "packs": [
+        {
+          "kind": "zombie",
+          "points": [
+            [
+              2,
+              -0.6
+            ],
+            [
+              5,
+              0.6
+            ]
+          ]
+        }
+      ],
+      "requires": [],
+      "seal_group": ""
+    },
+    {
+      "id": "beds",
+      "room_key": "n2",
+      "packs": [
+        {
+          "kind": "zombie",
+          "points": [
+            [
+              7,
+              -0.75
+            ],
+            [
+              10,
+              0.65
+            ]
+          ]
+        }
+      ],
+      "requires": [],
+      "seal_group": "",
+      "center": [
+        0,
+        0
+      ],
+      "radius": 2.4
+    },
+    {
+      "id": "transfer",
+      "room_key": "n3",
+      "packs": [
+        {
+          "kind": "zombie",
+          "points": [
+            [
+              2,
+              -0.6
+            ],
+            [
+              6,
+              0.75
+            ]
+          ]
+        },
+        {
+          "kind": "nurse",
+          "points": [
+            [
+              10,
+              -0.6
+            ]
+          ]
+        }
+      ],
+      "requires": [],
+      "seal_group": ""
+    },
+    {
+      "id": "pursuit",
+      "room_key": "cross",
+      "packs": [
+        {
+          "kind": "zombie",
+          "points": [
+            [
+              0,
+              -11
+            ],
+            [
+              0,
+              11
+            ]
+          ]
+        }
+      ],
+      "requires": [],
+      "seal_group": "",
+      "center": [
+        0,
+        0
+      ],
+      "radius": 2.4
+    },
+    {
+      "id": "south",
+      "room_key": "s1",
+      "packs": [
+        {
+          "kind": "zombie",
+          "points": [
+            [
+              0,
+              0.65
+            ],
+            [
+              4,
+              -0.65
+            ],
+            [
+              10,
+              0.25
+            ]
+          ]
+        }
+      ],
+      "requires": [],
+      "seal_group": ""
+    },
+    {
+      "id": "turn",
+      "room_key": "s2",
+      "packs": [
+        {
+          "kind": "zombie",
+          "points": [
+            [
+              -7,
+              0
+            ]
+          ]
+        }
+      ],
+      "requires": [],
+      "seal_group": "",
+      "center": [
+        0,
+        0
+      ],
+      "radius": 2.4
+    },
+    {
+      "id": "crossfire",
+      "room_key": "east",
+      "packs": [
+        {
+          "kind": "zombie",
+          "points": [
+            [
+              -3,
+              0.5
+            ]
+          ]
+        },
+        {
+          "kind": "nurse",
+          "points": [
+            [
+              -9,
+              -0.6
+            ]
+          ]
+        }
+      ],
+      "requires": [],
+      "seal_group": "",
+      "center": [
+        5.5,
+        0
+      ],
+      "radius": 2.2
+    },
+    {
+      "id": "preop",
+      "room_key": "branch_c",
+      "packs": [
+        {
+          "kind": "zombie",
+          "points": [
+            [
+              -4,
+              -2
+            ],
+            [
+              4,
+              -4
+            ]
+          ]
+        }
+      ],
+      "requires": [],
+      "seal_group": "",
+      "reward_item_id": "item_health_potion"
+    },
+    {
+      "id": "isolation",
+      "room_key": "branch_d",
+      "packs": [
+        {
+          "kind": "zombie",
+          "points": [
+            [
+              -3,
+              -4
+            ]
+          ]
+        }
+      ],
+      "requires": [],
+      "seal_group": "",
+      "center": [
+        2,
+        1
+      ],
+      "radius": 2.2
+    },
+    {
+      "id": "stock",
+      "room_key": "branch_e",
+      "packs": [
+        {
+          "kind": "zombie",
+          "points": [
+            [
+              3,
+              4
+            ]
+          ]
+        }
+      ],
+      "requires": [],
+      "seal_group": "",
+      "reward_item_id": "item_battery_s"
+    }
+  ],
+  "nurse_shadow": {
+    "trigger": "first_visible_ring",
+    "range_m": 7.5,
+    "reach_sec": 0.42,
+    "linger_sec": 1.85,
+    "escape_sec": 0.38,
+    "fade_sec": 0.15
+  },
+  "routes": {
+    "北线": {
+      "length_m": 125.0,
+      "points": [
+        [
+          37.5,
+          62.5
+        ],
+        [
+          72.5,
+          62.5
+        ],
+        [
+          72.5,
+          42.5
+        ],
+        [
+          97.5,
+          42.5
+        ],
+        [
+          97.5,
+          62.5
+        ],
+        [
+          122.5,
+          62.5
+        ]
+      ],
+      "keys": [
+        "entry",
+        "west",
+        "up",
+        "n2",
+        "n3",
+        "down",
+        "east",
+        "exit_stair"
+      ]
+    },
+    "南线": {
+      "length_m": 125.0,
+      "points": [
+        [
+          37.5,
+          62.5
+        ],
+        [
+          67.5,
+          62.5
+        ],
+        [
+          67.5,
+          82.5
+        ],
+        [
+          102.5,
+          82.5
+        ],
+        [
+          102.5,
+          62.5
+        ],
+        [
+          122.5,
+          62.5
+        ]
+      ],
+      "keys": [
+        "entry",
+        "west",
+        "sw",
+        "s1",
+        "s2",
+        "se",
+        "east",
+        "exit_stair"
+      ]
+    },
+    "换道": {
+      "length_m": 165.0,
+      "points": [
+        [
+          37.5,
+          62.5
+        ],
+        [
+          52.5,
+          62.5
+        ],
+        [
+          52.5,
+          42.5
+        ],
+        [
+          82.5,
+          42.5
+        ],
+        [
+          82.5,
+          82.5
+        ],
+        [
+          102.5,
+          82.5
+        ],
+        [
+          102.5,
+          62.5
+        ],
+        [
+          122.5,
+          62.5
+        ]
+      ],
+      "keys": [
+        "entry",
+        "west",
+        "nw",
+        "n1",
+        "n2",
+        "cross",
+        "s1",
+        "s2",
+        "se",
+        "east",
+        "exit_stair"
+      ]
+    }
+  }
+}

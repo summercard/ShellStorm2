@@ -1,0 +1,40 @@
+{
+  "endpoint": "/v1/magpie/native/sofunnyaikey/v1beta/models/gemini-nano-banana-3:generateContent",
+  "model": "gemini-nano-banana-3",
+  "requestedModel": "gemini-nano-banana-3",
+  "httpStatus": 200,
+  "seconds": 25.3,
+  "inputCount": 2,
+  "promptFile": "03_floor_tiles.txt",
+  "promptChars": 1263,
+  "returnedModelVersion": "gemini-nano-banana-3",
+  "responseId": "NgYka_mOBcink7QPnuDd0Qc",
+  "createTime": "2026-12-17T15:56:38.083833Z",
+  "mimeType": "image/jpeg",
+  "usageMetadata": {
+    "promptTokenCount": 2512,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 4967,
+    "trafficType": "ON_DEMAND",
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 272
+      },
+      {
+        "modality": "IMAGE",
+        "tokenCount": 2240
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "IMAGE",
+        "tokenCount": 1680
+      }
+    ],
+    "thoughtsTokenCount": 775
+  },
+  "output": "_scratch/lighthouse_island_3d/generated/03_floor_tiles.jpg",
+  "sha256": "5441444db3a435be5ef3cc7e900629f7cd47767f41abd4be26c2fb9f4cbd43d2",
+  "text": ""
+}

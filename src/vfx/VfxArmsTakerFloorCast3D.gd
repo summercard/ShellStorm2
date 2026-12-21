@@ -12,9 +12,10 @@ func _on_activate(_position: Vector3, _color: Color, _size: float, _context: Dic
 
 func _on_tick(elapsed: float, total: float) -> void:
 	var progress := clampf(elapsed / total, 0.0, 1.0)
-	var radius := lerpf(0.32, 1.8, progress) if _impact else lerpf(1.08, 0.83, progress)
+	# 八向刻度对齐母弹真实散射方向；前摇内收，发射前锁定，落地时沿弹道展开。
+	var lock := smoothstep(0.0, 0.86, progress)
+	var radius := lerpf(0.32, 1.8, progress) if _impact else lerpf(1.08, 0.83, lock)
 	$Ring.scale = Vector3.ONE * radius * effect_size
-	$Ticks.scale = $Ring.scale
-	$Ticks.rotation.y = progress * 0.42 if not _impact else 0.0
+	$Ticks.scale = $Ring.scale if _impact else Vector3.ONE * lerpf(1.63, 0.83, lock) * effect_size
 	$Ring.visible = not _impact or progress < 0.74
 	$Ticks.visible = not _impact or progress < 0.9

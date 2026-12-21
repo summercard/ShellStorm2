@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/verification/verify_expedition02_s1_walkthrough.gd" id="1_s1_verify"]
+
+[node name="Expedition02S1WalkthroughVerification" type="Node3D"]
+script = ExtResource("1_s1_verify")

@@ -730,6 +730,10 @@ var _character_fate_delivery: Dictionary = {}
 ## 轮次与倒计时随房间段快照保存；不使用裸 Timer，切房/续局不会重复启动或遗留回调。
 var _boss_reinforcement_states: Dictionary = {}
 var _narrative_spawned_keys: Dictionary = {}
+## 关卡专属玩法通过下面的通用入口登记；核心只认能力，不认关卡 ID。
+var _gameplay_stream_links: Dictionary = {}
+var _gameplay_spawned_keys: Dictionary = {}
+var _gameplay_keepalive: Dictionary = {}
 var _room_graph_runtime: RoomGraphRuntime = ROOM_GRAPH_RUNTIME_SCRIPT.new()
 
 
@@ -4954,6 +4958,13 @@ func _prepare_layout_rooms() -> void:
 			"authored_layout_room_id": str(record.get("authored_layout_room_id", "")),
 			"authored_layout_peaceful": bool(record.get("authored_layout_peaceful", false)),
 			"search_facilities_enabled": bool(record.get("search_facilities_enabled", true)),
+			"procedural_shell": bool(record.get("procedural_shell", false)),
+			"art_layer_keep_structure": bool(record.get("art_layer_keep_structure", false)),
+			"wall_contract": record.get("wall_contract", {}),
+			"floor_geometry": record.get("floor_geometry", {}),
+			"room_role": str(record.get("room_role", "")),
+			"room_name_zh": str(record.get("room_name_zh", "")),
+			"whitebox_furnishings": record.get("whitebox_furnishings", []),
 			# 程序化随机家具总开关：记录里没有这个键 ⇒ true（未声明关卡行为逐字不变）。
 			"procedural_furniture_enabled": bool(record.get("procedural_furniture_enabled", true)),
 			# 入口安全房中央五件固定易碎陈设：与上一条同一口径，记录里没有这个键 ⇒ true。
@@ -4977,6 +4988,10 @@ func _prepare_layout_rooms() -> void:
 			# 未写本段的关卡得到空字典 ⇒ 房间只摆固定件，行为逐字不变。
 			"interactive_clutter": record.get("interactive_clutter", {}),
 		})
+		if record.has("room_wall_height_m"):
+			room.set_meta("room_wall_height_m", float(record["room_wall_height_m"]))
+		if bool(record.get("whitebox_complete_shell", false)):
+			room.set_meta("whitebox_complete_shell", true)
 		room.position = record["position"]
 		$GeneratedRooms.add_child(room)
 		_rooms.append(room)
@@ -6421,6 +6436,131 @@ func get_room_encounter_enemies(room_id: String) -> Array[Enemy3D]:
 	return result
 
 
+## —— 关卡玩法装配用的通用能力（不携带任何关卡 ID）——
+
+func is_room_edge_open(a: String, b: String) -> bool:
+	return bool(_open_edges.get(_edge_key(a, b), false))
+
+
+## 可见性流送链接只让邻房保持可见壳体/角色，不会把门视为已开，也不推进房间清场。
+func register_gameplay_stream_link(a: String, b: String, group := "") -> void:
+	if a.is_empty() or b.is_empty() or a == b:
+		return
+	var key := _edge_key(a, b)
+	_gameplay_stream_links[key] = {"a": a, "b": b, "group": group}
+	if not _current_room_id.is_empty():
+		_update_room_streaming(_current_room_id)
+
+
+## 玩法要求某个非当前房在整段玩法期间不被休眠回收时登记；它只保持 SHELL_READY。
+func register_gameplay_keepalive_room(room_id: String, group: String) -> void:
+	if room_id.is_empty() or group.is_empty():
+		return
+	if not _gameplay_keepalive.has(group):
+		_gameplay_keepalive[group] = []
+	if room_id not in (_gameplay_keepalive[group] as Array):
+		(_gameplay_keepalive[group] as Array).append(room_id)
+	if not _current_room_id.is_empty():
+		_update_room_streaming(_current_room_id)
+
+
+func _gameplay_keepalive_room_ids() -> Array:
+	var ids: Array = []
+	for group_ids in _gameplay_keepalive.values():
+		for room_id in group_ids as Array:
+			if room_id not in ids:
+				ids.append(room_id)
+	return ids
+
+
+func clear_gameplay_stream_group(group: String) -> void:
+	if group.is_empty():
+		return
+	for key in _gameplay_stream_links.keys():
+		if str((_gameplay_stream_links[key] as Dictionary).get("group", "")) == group:
+			_gameplay_stream_links.erase(key)
+	_gameplay_keepalive.erase(group)
+	if not _current_room_id.is_empty():
+		_update_room_streaming(_current_room_id)
+
+
+func set_enemy_gameplay_gate(enemy: Enemy3D, awake: Variant) -> void:
+	if enemy == null or not is_instance_valid(enemy):
+		return
+	if awake == null:
+		enemy.remove_meta("gameplay_awake")
+	else:
+		enemy.set_meta("gameplay_awake", "active" if bool(awake) else "held")
+	_set_room_enemy_runtime(enemy, _room_by_id.get(enemy.room_id) as DungeonRoom3D, _current_room_id)
+
+
+func get_gameplay_enemy_count(room_id: String, persistent_prefix := "") -> int:
+	var count := 0
+	for enemy in get_room_encounter_enemies(room_id):
+		if persistent_prefix.is_empty() or enemy.get_persistent_id().begins_with(persistent_prefix):
+			count += 1
+	return count
+
+
+## 关卡玩法的唯一批量入口：预校验所有落点后复用常规批次实例化。
+## 只有整批实到才写幂等键；半批失败回滚，不留下隐藏的残兵。
+func gameplay_spawn_batch(room_key: String, configs: Array[Dictionary], local_points: Array, spawn_key: String) -> int:
+	if room_key.is_empty() or spawn_key.is_empty() or configs.is_empty() or configs.size() != local_points.size():
+		return 0
+	if _gameplay_spawned_keys.has(spawn_key):
+		return configs.size()
+	var room := _room_by_id.get(room_key) as DungeonRoom3D
+	if room == null:
+		return 0
+	# 可见壳体先建好；DATA_ONLY 只补壳体，不把整房提前标为 ACTIVE。
+	if not room.is_streamed():
+		room.set_stream_state(DungeonRoom3D.STREAM_SHELL_READY)
+	var requested: Array[Vector3] = []
+	for point in local_points:
+		if point is Vector2:
+			requested.append(room.to_global(Vector3(point.x, 0.05, point.y)))
+		elif point is Vector3:
+			requested.append(room.to_global(point))
+		else:
+			return 0
+	var occupied: Array[Vector3] = []
+	for other in _enemy_nodes_by_room.get(room_key, []):
+		if is_instance_valid(other) and other is Enemy3D and (other as Enemy3D).current_hp > 0:
+			occupied.append((other as Enemy3D).global_position)
+	var safe := room.resolve_narrative_floor_positions(requested, occupied, 10.0)
+	if safe.size() != configs.size():
+		return 0
+	var prepared: Array[Dictionary] = []
+	for index in configs.size():
+		var config := configs[index].duplicate(true)
+		config["enemy_type"] = str(config.get("enemy_type", config.get("kind", "melee_chaser")))
+		if not config.has("persistent_id"):
+			config["persistent_id"] = "%s:%d" % [spawn_key, index]
+		config["counts_for_room_clear"] = bool(config.get("counts_for_room_clear", true))
+		prepared.append(config)
+	var before: Array = (_enemy_nodes_by_room.get(room_key, []) as Array).duplicate()
+	var before_alive := int(_alive_by_room.get(room_key, 0))
+	var spawned := _spawn_enemy_batch(room, prepared, true, false, safe)
+	if spawned == configs.size():
+		_gameplay_spawned_keys[spawn_key] = true
+		return spawned
+	for node in _enemy_nodes_by_room.get(room_key, []) as Array:
+		if node not in before and is_instance_valid(node) and node is Enemy3D:
+			_enemy_nodes_by_room[room_key].erase(node)
+			(node as Node).queue_free()
+	_enemy_nodes_by_room[room_key] = before
+	_alive_by_room[room_key] = before_alive
+	return 0
+
+
+func gameplay_mark_boss_defeated(room_id: String) -> void:
+	_mark_room_boss_defeated(room_id)
+
+
+func gameplay_unseal_room(room_id: String) -> void:
+	set_room_seal(room_id, false)
+
+
 ## 只有声明了剧情伏击的房间可以使用此入口。沿用 CRT 自己的开机状态机。
 func wake_staged_ambush_crt(room_id: String) -> bool:
 	var room := _room_by_id.get(room_id) as DungeonRoom3D
@@ -7727,7 +7867,14 @@ func _room_requires_entry_activation(room: DungeonRoom3D) -> bool:
 func _set_room_enemy_runtime(enemy: Enemy3D, room: DungeonRoom3D, current_id: String) -> void:
 	var active := enemy.room_id == current_id
 	var presentation_ready := room != null and room.is_streamed()
-	enemy.set_runtime_active(active, presentation_ready, _room_requires_entry_activation(room))
+	var requires_entry := _room_requires_entry_activation(room)
+	# 关卡玩法可显式接管某只怪的觉醒时刻（例如手电门后冲出的伏兵）。
+	# 未登记时保持原规则；登记后仍由同一 set_runtime_active 落物理暂停与显隐。
+	var gate := str(enemy.get_meta("gameplay_awake", ""))
+	if not gate.is_empty():
+		active = gate == "active"
+		requires_entry = gate != "active"
+	enemy.set_runtime_active(active, presentation_ready, requires_entry)
 	# A dormant actor never reaches its first physics tick. Update the existing
 	# spatial bucket after its final spawn/restore transform so vision can find it.
 	if MonsterAIManager != null:
@@ -13712,7 +13859,11 @@ func _get_additional_room_stream_connections() -> Array[Dictionary]:
 
 func _update_room_streaming(current_id: String) -> void:
 	EnemyIllumination3D.begin_assembly_batch(get_tree())
-	_room_graph_runtime.configure(_records, _room_neighbors, _open_edges, _get_additional_room_stream_connections())
+	_room_graph_runtime.configure(
+		_records, _room_neighbors, _open_edges,
+		_get_additional_room_stream_connections(), _gameplay_stream_links.values(),
+		_gameplay_keepalive_room_ids()
+	)
 	for room in _rooms:
 		var state := _room_graph_runtime.resolve_stream_state(
 			room.room_id,

@@ -86,7 +86,8 @@ func run() -> void:
 	add_child(fx)
 	var burst := fx.get_node("LibraryBurst") as Node3D
 	var pool := fx.get_node("LibraryPool") as Node3D
-	check(fx.get_meta("asset_version") == "v005" and fx.get_child_count() == 2, "正式 Prefab 版本或结构错误")
+	check(fx.get_meta("asset_version") == "v006" and fx.get_child_count() == 3, "正式 Prefab 版本或结构错误")
+	check(not fx.get_node("CombatSplash").visible, "库源独立播放时不得叠加战斗溅痕")
 	fx.activate(ORIGIN + Vector3.UP * 0.65, Color.WHITE, 1.0, {"floor_y": ORIGIN.y})
 	check_source(burst, RAW_BURST, 2)
 	check_source(pool, RAW_POOL, 1)
@@ -274,7 +275,7 @@ func check_death_queue() -> void:
 	add_child(pool)
 	var kind := VfxPool3D.FX01_ZOMBIE_GOO_DEATH
 	for i in 8:
-		pool.submit_death_splash(ORIGIN + Vector3(i, 0.65, 0), Color.WHITE, 1.0, ORIGIN.y)
+		pool.submit_death_splash(ORIGIN + Vector3(i, 0.65, 0), Color.WHITE, 1.0, ORIGIN.y, Vector3.RIGHT)
 	pool._flush_splashes()
 	check(pool.active_count(kind) == 3 and pool._pending_splashes.size() == 5, "同帧重复冲刷不得超预算")
 	for count in [6, 8]:
@@ -284,6 +285,13 @@ func check_death_queue() -> void:
 	for i in pool.active_count(kind):
 		var fx := pool._active[kind][i] as Node3D
 		check(is_equal_approx(fx.global_position.x, ORIGIN.x + i), "死亡效果必须保持入队顺序和坐标")
+		var mark := fx.get_node("CombatSplash") as MeshInstance3D
+		check(not fx.get_node("LibraryPool").visible, "战斗溅痕与库源大圆池不得同时显示")
+		if not fx._burst_only:
+			check(mark.visible and (-mark.global_basis.z).is_equal_approx(Vector3.RIGHT), "排队后仍沿击杀方向展开")
+			check(is_equal_approx(mark.global_position.y, ORIGIN.y + 0.025), "战斗溅痕必须贴行走面")
+		else:
+			check(not mark.visible, "降级只保留飞溅")
 	for all_kinds in [false, true]:
 		for i in 5:
 			pool.submit_death_splash(ORIGIN, Color.WHITE, 1.0, ORIGIN.y)

@@ -604,6 +604,9 @@ var _central_light: WastelandLight3D
 var _room_lights: Array[WastelandLight3D] = []
 ## 显式登记的作者Light3D/室内补光；能量只缓存作者基线，开关事实仍归原灯组。
 var _supplemental_room_lights: Dictionary = {}
+var _whitebox_hospital_lights: Array[Dictionary] = []
+var _hospital_shell_active := false
+var _hospital_flicker_t := 0.0
 ## 补充灯进入零能量之前的 `shadow_enabled` 真值，用于恢复时还原。见
 ## `_apply_supplemental_shadow_state()`。
 const SUPPLEMENTAL_SHADOW_INTENT_META := "supplemental_shadow_intent"
@@ -859,6 +862,11 @@ func configure(config: Dictionary) -> void:
 	fixed_lobby_clutter_enabled = bool(config.get(
 		"fixed_lobby_clutter_enabled", fixed_lobby_clutter_enabled
 	))
+	wall_contract = (config.get("wall_contract", wall_contract) as Dictionary).duplicate(true)
+	floor_geometry = (config.get("floor_geometry", floor_geometry) as Dictionary).duplicate(true)
+	room_role = str(config.get("room_role", room_role))
+	room_name_zh = str(config.get("room_name_zh", room_name_zh))
+	whitebox_furnishings = (config.get("whitebox_furnishings", whitebox_furnishings) as Array).duplicate(true)
 	_index_door_openings()
 	# 「本房墙体由房间自己生成」。静态布局与程序化壳体都满足这条，
 	# 统一打成一个 meta，供走廊连接器判断要不要补 5m 塔楼墙
@@ -971,6 +979,10 @@ func get_dimensions() -> Vector2:
 func _room_wall_height_m() -> float:
 	if tower_module_shell:
 		return TOWER_GEOMETRY.FLOOR_HEIGHT_M
+	if not wall_contract.is_empty():
+		var contracted := maxf(float(wall_contract.get("visual_wall_height_m", 0.0)), float(wall_contract.get("logical_wall_height_m", 0.0)))
+		if contracted > 0.0:
+			return contracted
 	var declared := float(get_meta("room_wall_height_m", 0.0))
 	return declared if declared > 0.0 else 2.8
 
@@ -1394,6 +1406,7 @@ func set_stream_state(state: int) -> void:
 				door.set_open(door.is_open, true)
 	_set_room_light_runtime_state(self)
 	_sync_supplemental_room_lights()
+	_sync_hospital_whitebox_lighting()
 
 
 ## 应用一份房间细节状态（存档回灌 / 探针构造）。
@@ -1929,6 +1942,20 @@ func _on_light_switch_toggled(is_on: bool) -> void:
 	light_toggled.emit(self, is_on)
 
 
+func _process_hospital_light_flicker(delta: float) -> void:
+	_hospital_flicker_t += delta
+	for row in _whitebox_hospital_lights:
+		var lamp := row.get("light") as Light3D
+		if lamp == null or not is_instance_valid(lamp) or not lamp.visible:
+			continue
+		if not bool(row.get("flicker", false)):
+			continue
+		var phase := float(row.get("phase", 0.0))
+		var wave := sin(_hospital_flicker_t * 11.0 + phase) * sin(_hospital_flicker_t * 5.3 + phase * 1.7)
+		var dip := smoothstep(0.78, 0.97, wave)
+		lamp.light_energy = float(row.get("energy", 1.0)) * (1.0 - dip * 0.58)
+
+
 func _set_room_light_runtime_state(root: Node) -> void:
 	if root.is_inside_tree():
 		for light: WastelandLight3D in get_tree().get_nodes_in_group(WastelandLight3D.STREAM_LIGHT_GROUP):
@@ -2023,30 +2050,35 @@ func get_nearest_door(player_position: Vector3, max_distance := 3.4) -> Dictiona
 	var nearest: RoomDoor3D = null
 	var nearest_direction := ""
 	var nearest_target := ""
-	# The prebuilt lobby can still carry a legacy first-room target while its real port enters a corridor.
+	# A side may carry several ports (for example a long outpatient corridor has
+	# two separate barred cells on its north side). `_door_nodes` stores only one
+	# leaf per direction, so query every registered port first and keep its exact
+	# target. The direction fallback below must not overwrite that target with
+	# the last port that happened to be registered on the same side.
+	var visited_doors: Dictionary = {}
 	for port: Dictionary in connection_ports:
-		if not port.has("owns_leaf") and not art_layer_keep_structure:
-			continue
 		var candidate := get_door_node_by_port(str(port.get("port_id", "")))
-		if is_instance_valid(candidate):
-			var separation := player_position.distance_to(candidate.global_position)
-			if separation < nearest_distance:
-				nearest = candidate
-				nearest_distance = separation
-				nearest_direction = str(port.get("side", ""))
-				nearest_target = str(port.get("target_room_id", ""))
+		if not is_instance_valid(candidate):
+			continue
+		visited_doors[candidate.get_instance_id()] = true
+		var separation := player_position.distance_to(candidate.global_position)
+		if separation < nearest_distance:
+			nearest = candidate
+			nearest_distance = separation
+			nearest_direction = str(port.get("side", ""))
+			nearest_target = str(port.get("target_room_id", ""))
 	for direction_value in _door_nodes.keys():
 		var direction := str(direction_value)
 		var value: Variant = _door_nodes[direction_value]
 		var door := value as RoomDoor3D
-		if door == null:
+		if door == null or visited_doors.has(door.get_instance_id()):
 			continue
 		var distance := player_position.distance_to(door.global_position)
 		if distance < nearest_distance:
 			nearest_distance = distance
 			nearest = door
 			nearest_direction = direction
-			nearest_target = str(door_targets.get(direction, nearest.target_room_id))
+			nearest_target = str(door_targets.get(direction, door.target_room_id))
 	if nearest == null:
 		return {}
 	return {
@@ -2077,6 +2109,13 @@ func get_door_node(direction: String) -> RoomDoor3D:
 func get_door_links_snapshot() -> Dictionary:
 	return _door_nodes.duplicate()
 
+
+
+var wall_contract: Dictionary = {}
+var floor_geometry: Dictionary = {}
+var room_role := ""
+var room_name_zh := ""
+var whitebox_furnishings: Array = []
 
 
 func owns_door_endpoint(direction: String) -> bool:
@@ -2950,10 +2989,10 @@ func _has_authoritative_door_ports() -> bool:
 ## 该门宽是否要建**实体门扇**。
 ## 2.2m 标准门要；5m 通洞 / 坍塌门洞是纯开口，白盒里本来就没有墙件，不建。
 ## 与白盒门表同源：远征02 门宽 ≤3m 的端口 21 个 = 静态布局里 21 个 `wall_door` 件。
-func _port_creates_door_leaf(width_m: float) -> bool:
+func _port_creates_door_leaf(width_m: float, door_kind: String = "") -> bool:
 	if width_m <= 0.0:
 		return false
-	return width_m <= 3.0
+	return width_m <= 3.0 or door_kind in ["double_slide", "barred_slide", "wide_slide"]
 
 
 ## 门扇视觉二选一，两条都是正式美术，区别在语义而不是画质：
@@ -3023,7 +3062,9 @@ func _build_door_for_port(port: Dictionary, dimensions: Vector2) -> bool:
 	if port_id.is_empty() or side.is_empty():
 		# side 派生不出来时 `LevelPlanLoader` 已告警；这里不再静默补一扇位置不明的门。
 		return false
-	if not _port_creates_door_leaf(width):
+	var door_kind := str(port.get("door_kind", ""))
+	var ward_lift := has_meta("ward_scene") and door_kind == "standard_lift"
+	if bool(port.get("open_passage", false)) or not _port_creates_door_leaf(width, door_kind):
 		return false
 	if authored_layout_asset_id == "ENV-BATTLE-BLOCK00-ART-LAYOUT-3D" and Block00MasterOfficeLayout3D.is_removed_door_pair(room_id, target_id):
 		return false
@@ -3036,16 +3077,24 @@ func _build_door_for_port(port: Dictionary, dimensions: Vector2) -> bool:
 	if door == null:
 		push_error("通用RoomDoor3D Prefab实例化失败")
 		return false
-	door.set_opening_style(_door_opening_style_for_target(target_id))
-	if str(port.get("door_visual_scene", "")) == MANOR_PLAN.BOSS_PANEL:
-		door.set_presentation_opening(width, TOWER_GEOMETRY.DOOR_CLEAR_HEIGHT_M)
+	door.set_opening_style(
+		RoomDoor3D.OPENING_STYLE_SLIDE if door_kind in ["double_slide", "barred_slide", "wide_slide"]
+		else RoomDoor3D.OPENING_STYLE_LIFT if ward_lift else _door_opening_style_for_target(target_id)
+	)
+	door.set_door_semantics(door_kind, str(port.get("door_open_mode", "")) , door_kind == "barred_slide")
+	var declared_clear_height := float(port.get("door_clear_height_m", 0.0))
+	if declared_clear_height <= 0.0 and not wall_contract.is_empty():
+		declared_clear_height = float(wall_contract.get("door_clear_height_m", 0.0))
+	var clear_height := declared_clear_height if declared_clear_height > 0.0 else TOWER_GEOMETRY.DOOR_CLEAR_HEIGHT_M
+	door.set_presentation_opening(width, clear_height)
 	door.configure(
 		side,
 		target_id,
 		theme.accent_color,
-		_door_panel_visual(target_id, str(port.get("door_visual_scene", "")))
+		door_panel_visual_scene if ward_lift else _door_panel_visual(target_id, str(port.get("door_visual_scene", "")))
 	)
 	door.set_access_policy(door_policies.get(side, {}) as Dictionary)
+	door.set_manual_interaction_enabled(str(port.get("door_open_mode", "")) != "flashlight")
 	door.set_meta("camera_lower_wall", side in ["north", "south"])
 	door.set_meta("connection_port_id", port_id)
 	_strip_door_leaf_static_collision(door)
@@ -3084,8 +3133,14 @@ func get_door_node_towards(target_room_id: String) -> RoomDoor3D:
 	if target_room_id.is_empty():
 		return null
 	var port := get_connection_port_towards(target_room_id)
-	if port.has("owns_leaf"):
-		return get_door_node_by_port(str(port.get("port_id", "")))
+	if bool(port.get("open_passage", false)):
+		return null
+	if not port.is_empty():
+		# 一墙多门（长走廊同侧多个端口）时，方向索引只代表其中一扇；
+		# 未显式标 owns_leaf 的端口也必须先按端口精确取门，取不到再走回退链。
+		var by_port := get_door_node_by_port(str(port.get("port_id", "")))
+		if by_port != null:
+			return by_port
 	for value in _door_nodes.values():
 		var door := value as RoomDoor3D
 		if door != null and door.target_room_id == target_room_id:
@@ -3723,6 +3778,9 @@ func _build_shell() -> void:
 	# 单独覆盖），墙由 _get_wall_module_material 接管，trim 替换为深褐色装饰带。
 	if room_type == "FACILITY":
 		_trim_material = FACILITY_TRIM_MATERIAL
+	if not wall_contract.is_empty() and not tower_module_shell and procedural_shell and _has_authoritative_door_ports():
+		_build_hospital_whitebox_shell(dimensions)
+		return
 	if tower_module_shell:
 		# 授权布局优先：壳体由外部 5m 组件清单接管，程序化塔楼模块一律不生成。
 		# 顺序必须在 tower_module_shell 之前 —— 两个开关同时为真时（98F 区块00
@@ -6120,10 +6178,11 @@ func _add_camera_only_door_wall_proxy(
 	rotation_y: float,
 	module_index: int,
 	parent: Node = null,
-	height_m: float = TOWER_GEOMETRY.FLOOR_HEIGHT_M
-) -> void:
+	height_m: float = TOWER_GEOMETRY.FLOOR_HEIGHT_M,
+	width_m: float = TOWER_GEOMETRY.GRID_UNIT_M
+) -> StaticBody3D:
 	# 门洞打开后不能放置世界层实体碰撞，否则会挡住角色与子弹。使用独立
-	# camera-only层覆盖完整5m门墙，仅供TowerDescent3D的镜头探针命中。
+	# camera-only 层覆盖整段门墙，默认一格，宽门由装配器传入实际宽度。
 	var proxy := StaticBody3D.new()
 	proxy.name = "CameraOnlyDoorWall_%s_I%02d" % [
 		direction.capitalize(),
@@ -6141,11 +6200,12 @@ func _add_camera_only_door_wall_proxy(
 		proxy,
 		Vector3(0.0, height_m * 0.5, 0.0),
 		Vector3(
-			TOWER_GEOMETRY.GRID_UNIT_M,
+			width_m,
 			height_m,
 			0.08
 		)
 	)
+	return proxy
 
 
 func _add_collision_shape(body: StaticBody3D, local_position: Vector3, size: Vector3) -> void:
@@ -6569,7 +6629,9 @@ func _build_content() -> void:
 	# 内容生成使用独立稳定种子，卸载再载入后家具类型与搜索点不漂移。
 	_rng.seed = room_seed ^ 0x51A77E
 	var dimensions := get_dimensions()
-	_build_runtime_navigation_surface(dimensions)
+	# 白盒家具会形成整段回廊。等本次碰撞快照就绪再挂导航，避免服务保留穿墙的空房矩形。
+	if whitebox_furnishings.is_empty():
+		_build_runtime_navigation_surface(dimensions)
 	_room_lights.clear()
 	# 静态布局若已把房间灯与墙面开关固化成 TSCN 节点（美术可在编辑器里手调位置与数值），
 	# 这里优先认领它们、不再自建。见 `_adopt_authored_room_devices()`。
@@ -6752,7 +6814,7 @@ func _build_content() -> void:
 
 	if room_type in ["MERCHANT", "UPGRADE"]:
 		_create_service_station(room_type.to_lower(), dimensions)
-	elif room_type == "EVENT" and not (room_id == "room_09" or room_id.ends_with("_room_09")):
+	elif room_type == "EVENT" and not (room_id == "room_09" or room_id.ends_with("_room_09")) and not bool(get_meta("whitebox_complete_shell", false)):
 		_create_service_station("event", dimensions)
 	# 静态布局手摆的额外服务点（如普通战斗房里的局内贩卖机）：排在房型自建之后，
 	# `get_service_station()` 已能看见自建那一个，同类不会重复建。
@@ -6775,6 +6837,7 @@ func _build_content() -> void:
 	# 所以顺序必须是「宝箱先落地、摆件再避开它」，否则罐子会塞进箱子里。
 	_build_treasure_chests()
 	_build_interactive_clutter()
+	_build_whitebox_placement_furniture()
 	# 家具/设施/易碎件全部落位**之后**才算导航面：`_collect_spawn_blockers()` 量的是
 	# 真实碰撞体，早一步就只有一面空房。这是本函数最后一行，顺序依赖不能挪。
 	# 见 `_refresh_furnishing_navigation()` 头注释（矩形兜底导致的穿墙实测）。
@@ -9851,3 +9914,439 @@ func _get_door_snapshots() -> Array[Dictionary]:
 			)
 			result.append(snapshot)
 	return result
+
+
+# ---------------------------------------------------------------------------
+# Data-declared whitebox shells (hospital S1). Geometry is built from the room
+# contract, not from an asset ID; authored rooms with other contracts never
+# enter these helpers.
+# ---------------------------------------------------------------------------
+func _whitebox_box(parent: Node3D, box_name: String, point: Vector3, box_size: Vector3, material: StandardMaterial3D, shell_part := true) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = box_name
+	body.position = point
+	body.collision_layer = 1
+	body.collision_mask = 0
+	parent.add_child(body)
+	var box_mesh := BoxMesh.new()
+	box_mesh.size = Vector3.ONE
+	box_mesh.material = material
+	var visual := MeshInstance3D.new()
+	visual.name = "Visual"
+	visual.mesh = box_mesh
+	visual.scale = box_size
+	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	body.add_child(visual)
+	var collision := CollisionShape3D.new()
+	collision.name = "Collider"
+	var shape := BoxShape3D.new()
+	shape.size = box_size
+	collision.shape = shape
+	body.add_child(collision)
+	body.set_meta("whitebox_part", shell_part)
+	return body
+
+
+func _whitebox_material(color: Color, roughness := 0.72, metallic := 0.0, emission := Color(0, 0, 0, 1), emission_energy := 0.0) -> StandardMaterial3D:
+	var material := _material(color, metallic, roughness)
+	if emission_energy > 0.0:
+		material.emission_enabled = true
+		material.emission = emission
+		material.emission_energy_multiplier = emission_energy
+	return material
+
+
+func _build_hospital_whitebox_shell(dimensions: Vector2) -> void:
+	_hospital_shell_active = true
+	if wall_contract.has("ward_scene"):
+		set_meta("ward_scene", wall_contract["ward_scene"])
+		set_meta("floor_number", wall_contract["ward_floor"])
+	_floor_material = _whitebox_material(Color(0.36, 0.41, 0.40), 0.86)
+	_wall_material = _whitebox_material(Color(0.50, 0.55, 0.52), 0.78)
+	_trim_material = _whitebox_material(Color(0.36, 0.43, 0.43), 0.59)
+	var shell_root := Node3D.new()
+	shell_root.name = "WhiteboxShell"
+	add_child(shell_root)
+	if _is_bridge_pit_geometry():
+		_build_bridge_pit_floor(shell_root, dimensions)
+	else:
+		var floor_body := _whitebox_box(shell_root, "Floor", Vector3(0.0, -0.1, 0.0), Vector3(dimensions.x, 0.2, dimensions.y), _floor_material)
+		floor_body.get_node("CollisionShape3D" if floor_body.has_node("CollisionShape3D") else "Collider")
+		# Gameplay ownership and support queries identify the floor by FloorBody.
+		floor_body.name = "FloorBody"
+	var thickness := maxf(0.05, float(wall_contract.get("wall_thickness_m", 0.30)))
+	var height := _room_wall_height_m()
+	_build_hospital_full_height_side(shell_root, "north", dimensions, thickness, height)
+	_build_hospital_full_height_side(shell_root, "south", dimensions, thickness, height)
+	_build_hospital_full_height_side(shell_root, "west", dimensions, thickness, height)
+	_build_hospital_full_height_side(shell_root, "east", dimensions, thickness, height)
+	_build_runtime_doors_only()
+	if not has_meta("ward_scene"):
+		_build_hospital_lighting(shell_root, dimensions)
+	_install_ward_art(shell_root, dimensions)
+	_keep_structural_physics_active(self)
+	if bool(get_meta("whitebox_complete_shell", false)):
+		set_meta("whitebox_shell_geometry", true)
+
+
+## Load just the presentation. Existing shell bodies, door owners and streaming
+## detail bodies remain authoritative for camera lift, navigation and combat.
+func _install_ward_art(shell: Node3D, dimensions: Vector2) -> void:
+	var path := str(get_meta("ward_scene", ""))
+	if path.is_empty():
+		return
+	var scene := load(path) as PackedScene
+	if scene == null:
+		return
+	var art := scene.instantiate() as Node3D
+	if art == null or not dimensions.is_equal_approx(art.get_meta("size_m", Vector2.ZERO)):
+		push_error("Hospital visual footprint mismatch: " + path)
+		if art != null:
+			art.free()
+		return
+	var fade := float(wall_contract.get("near_wall_fade_m", 0.0))
+	preload("res://src/world3d/WardLighting3D.gd").install_room(art, dimensions, _room_wall_height_m())
+	var faded: Dictionary = {}
+	for node in art.get_children():
+		if node is Light3D:
+			var lamp := node as Light3D
+			if lamp.light_energy <= 0.0:
+				lamp.hide()
+				continue
+			lamp.light_cull_mask = GameDesignConfig.LIGHT_MASK_WORLD_AND_PLAYER
+			_whitebox_hospital_lights.append({"light": lamp, "energy": lamp.light_energy})
+			continue
+		if not node.name.begins_with("Kit_02_") and not node.name.begins_with("Kit_04_"):
+			continue
+		var visual := node.get_node("Visual") as MeshInstance3D
+		if fade > 0.0:
+			var original := visual.get_active_material(0) as BaseMaterial3D
+			if not faded.has(original):
+				var finish := original.duplicate() as BaseMaterial3D
+				finish.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+				finish.distance_fade_min_distance = fade - 0.6
+				finish.distance_fade_max_distance = fade
+				faded[original] = finish
+			visual.material_override = faded[original]
+	add_child(art)
+	_sync_hospital_whitebox_lighting()
+	for body in shell.get_children():
+		if body is StaticBody3D and body.has_node("Visual"):
+			body.get_node("Visual").hide()
+	for row in _whitebox_hospital_lights:
+		var fixture := row.get("fixture") as Node3D
+		if fixture != null:
+			fixture.hide()
+			row.erase("fixture")
+
+
+func _is_bridge_pit_geometry() -> bool:
+	return str(floor_geometry.get("schema", "")) == "shellstorm2.floor_opening.bridge_pit.v1"
+
+
+func _build_hospital_full_height_side(root: Node3D, side: String, dimensions: Vector2, thickness: float, height: float) -> void:
+	var horizontal := side in ["north", "south"]
+	var wall_length := dimensions.x if horizontal else dimensions.y
+	var sign_z := -1.0 if side == "north" else 1.0
+	var sign_x := -1.0 if side == "west" else 1.0
+	var axis := Vector3.RIGHT if horizontal else Vector3.BACK
+	var line_center := Vector3(0.0, 0.0, sign_z * dimensions.y * 0.5) if horizontal else Vector3(sign_x * dimensions.x * 0.5, 0.0, 0.0)
+	var openings: Array = []
+	for value in connection_ports:
+		var port := value as Dictionary
+		if str(port.get("side", "")) != side:
+			continue
+		var width := float(port.get("door_width_m", 0.0))
+		if width <= 0.0 or (not bool(port.get("open_passage", false)) and not _port_creates_door_leaf(width, str(port.get("door_kind", "")))):
+			continue
+		openings.append(port)
+	openings.sort_custom(func(left: Variant, right: Variant) -> bool: return float((left as Dictionary).get("lane_m", 0.0)) < float((right as Dictionary).get("lane_m", 0.0)))
+	var cursor := -wall_length * 0.5
+	for value in openings:
+		var port := value as Dictionary
+		var width := float(port.get("door_width_m", 2.2))
+		var lane := clampf(float(port.get("lane_m", 0.0)), -wall_length * 0.5 + width * 0.5, wall_length * 0.5 - width * 0.5)
+		var opening_from := lane - width * 0.5
+		var opening_to := lane + width * 0.5
+		_add_hospital_wall_block(root, side, line_center, axis, cursor, opening_from, thickness, height, "WallSegment")
+		cursor = opening_to
+		if bool(port.get("open_passage", false)):
+			continue
+		# One owner per shared doorway. The open leaf no longer intersects the low camera rays.
+		if side == "north" and bool(wall_contract.get("north_door_camera_proxy", false)):
+			var proxy := _add_camera_only_door_wall_proxy(
+				side, line_center + axis * lane, 0.0, openings.find(port), root, height, width
+			)
+			proxy.set_meta("camera_snap_at_threshold", true)
+		var clear_height := float(port.get("door_clear_height_m", wall_contract.get("door_clear_height_m", 2.5)))
+		var lintel_bottom := float(wall_contract.get("door_lintel_bottom_m", 2.8))
+		if lintel_bottom > clear_height:
+			_add_hospital_wall_block(root, side + "_Transom", line_center, axis, lane - width * 0.5, lane + width * 0.5, thickness, lintel_bottom - clear_height, "DoorTransom", clear_height)
+		_add_hospital_wall_block(root, side + "_Header", line_center, axis, lane - width * 0.5, lane + width * 0.5, thickness, height - maxf(clear_height, lintel_bottom), "DoorHeader", maxf(clear_height, lintel_bottom))
+	_add_hospital_wall_block(root, side, line_center, axis, cursor, wall_length * 0.5, thickness, height, "WallSegment")
+
+
+func _add_hospital_wall_block(root: Node3D, side: String, line_center: Vector3, axis: Vector3, from_along: float, to_along: float, thickness: float, block_height: float, kind: String, bottom := 0.0) -> void:
+	var block_length := to_along - from_along
+	if block_length <= 0.01 or block_height <= 0.01:
+		return
+	var center := line_center + axis * ((from_along + to_along) * 0.5) + Vector3.UP * (bottom + block_height * 0.5)
+	var size := Vector3(block_length, block_height, thickness) if axis.x > 0.0 else Vector3(thickness, block_height, block_length)
+	var material := _whitebox_material(Color(0.58, 0.63, 0.60), 0.68) if kind == "DoorTransom" else _wall_material
+	# 斜俯视时，近侧高墙会挡住窄廊岔路。只淡出靠近镜头的墙面像素，
+	# 保留原高墙、门楣碰撞和贴墙抬镜探针，远侧仍完整遮挡。
+	var fade_m := float(wall_contract.get("near_wall_fade_m", 0.0))
+	if fade_m > 0.0:
+		material.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+		material.distance_fade_min_distance = fade_m - 0.6
+		material.distance_fade_max_distance = fade_m
+	var block := _whitebox_box(root, kind, center, size, material)
+	block.set_meta("whitebox_wall_side", side)
+	block.set_meta("whitebox_wall_bottom_m", bottom)
+	block.set_meta("whitebox_wall_height_m", block_height)
+	block.set_meta("camera_lower_wall", side.begins_with("north") or side.begins_with("south"))
+
+
+func _build_bridge_pit_floor(root: Node3D, dimensions: Vector2) -> void:
+	var opening := floor_geometry.get("opening_size_m", [30.0, 30.0]) as Array
+	var opening_x := float(opening[0])
+	var opening_z := float(opening[1])
+	var deck_width := float(floor_geometry.get("deck_width_m", 10.0))
+	var deck_length := float(floor_geometry.get("deck_length_m", 30.0))
+	var depth := float(floor_geometry.get("pit_depth_m", 12.0))
+	var guard_height := float(floor_geometry.get("guard_height_m", 1.1))
+	var deck_axis := str(floor_geometry.get("deck_axis", "z"))
+	var concrete := _whitebox_material(Color(0.34, 0.40, 0.40), 0.89)
+	var lower := _whitebox_material(Color(0.22, 0.26, 0.27), 0.94)
+	var rail := _whitebox_material(Color(0.66, 0.58, 0.28), 0.48, 0.5)
+	if deck_axis == "x":
+		var platform_width := maxf(0.1, (dimensions.x - opening_x) * 0.5)
+		_whitebox_box(root, "BridgePlatformWest", Vector3(-dimensions.x * 0.5 + platform_width * 0.5, -0.10, 0.0), Vector3(platform_width, 0.20, dimensions.y), concrete)
+		_whitebox_box(root, "BridgePlatformEast", Vector3(dimensions.x * 0.5 - platform_width * 0.5, -0.10, 0.0), Vector3(platform_width, 0.20, dimensions.y), concrete)
+		_whitebox_box(root, "BridgeDeck", Vector3(0.0, -0.10, 0.0), Vector3(deck_length, 0.20, deck_width), concrete)
+	else:
+		var platform_depth := maxf(0.1, (dimensions.y - opening_z) * 0.5)
+		_whitebox_box(root, "BridgePlatformNorth", Vector3(0.0, -0.10, -dimensions.y * 0.5 + platform_depth * 0.5), Vector3(dimensions.x, 0.20, platform_depth), concrete)
+		_whitebox_box(root, "BridgePlatformSouth", Vector3(0.0, -0.10, dimensions.y * 0.5 - platform_depth * 0.5), Vector3(dimensions.x, 0.20, platform_depth), concrete)
+		_whitebox_box(root, "BridgeDeck", Vector3(0.0, -0.10, 0.0), Vector3(deck_width, 0.20, deck_length), concrete)
+	var pit_bottom := _whitebox_box(root, "PitBottom", Vector3(0.0, -depth - 0.10, 0.0), Vector3(opening_x, 0.20, opening_z), lower)
+	pit_bottom.set_meta("whitebox_part", "pit_floor")
+	if deck_axis == "x":
+		for sign_z in [-1.0, 1.0]:
+			var z_wall := _whitebox_box(root, "PitWallZ", Vector3(0.0, -depth * 0.5, sign_z * opening_z * 0.5), Vector3(opening_x, depth, 0.30), lower)
+			z_wall.set_meta("whitebox_part", "pit_wall")
+			var drop := _whitebox_box(root, "BridgeEdgeDrop", Vector3(0.0, -depth * 0.5, sign_z * deck_width * 0.5), Vector3(deck_length, depth, 0.30), concrete)
+			drop.set_meta("whitebox_part", "pit_wall")
+			var guard := _whitebox_box(root, "BridgeGuard", Vector3(0.0, 0.02 + guard_height * 0.5, sign_z * (deck_width * 0.5 - 0.08)), Vector3(deck_length, guard_height, 0.14), rail)
+			guard.set_meta("whitebox_part", "rail")
+		for sign_x in [-1.0, 1.0]:
+			var wing := (opening_z - deck_width) * 0.5
+			if wing <= 0.01:
+				continue
+			for sign_z in [-1.0, 1.0]:
+				var edge_wall := _whitebox_box(root, "PitWallX", Vector3(sign_x * opening_x * 0.5, -depth * 0.5, sign_z * (deck_width * 0.5 + wing * 0.5)), Vector3(0.30, depth, wing), lower)
+				edge_wall.set_meta("whitebox_part", "pit_wall")
+		return
+	for sign_x in [-1.0, 1.0]:
+		var x_wall := _whitebox_box(root, "PitWallX", Vector3(sign_x * opening_x * 0.5, -depth * 0.5, 0.0), Vector3(0.30, depth, opening_z), lower)
+		x_wall.set_meta("whitebox_part", "pit_wall")
+		var drop := _whitebox_box(root, "BridgeEdgeDrop", Vector3(sign_x * deck_width * 0.5, -depth * 0.5, 0.0), Vector3(0.30, depth, deck_length), concrete)
+		drop.set_meta("whitebox_part", "pit_wall")
+		var guard := _whitebox_box(root, "BridgeGuard", Vector3(sign_x * (deck_width * 0.5 - 0.08), 0.02 + guard_height * 0.5, 0.0), Vector3(0.14, guard_height, deck_length), rail)
+		guard.set_meta("whitebox_part", "rail")
+	for sign_z in [-1.0, 1.0]:
+		var wing := (opening_x - deck_width) * 0.5
+		if wing <= 0.01:
+			continue
+		for sign_x in [-1.0, 1.0]:
+			var edge_wall := _whitebox_box(root, "PitWallZ", Vector3(sign_x * (deck_width * 0.5 + wing * 0.5), -depth * 0.5, sign_z * opening_z * 0.5), Vector3(wing, depth, 0.30), lower)
+			edge_wall.set_meta("whitebox_part", "pit_wall")
+
+
+func _build_whitebox_placement_furniture() -> void:
+	if whitebox_furnishings.is_empty():
+		return
+	var root := Node3D.new()
+	root.name = "WhiteboxFurniture"
+	_add_runtime_detail_child(root)
+	for value in whitebox_furnishings:
+		if not value is Dictionary:
+			continue
+		var item := value as Dictionary
+		var category := str(item.get("category", "small"))
+		var fill := {"large": Color(0.16, 0.33, 0.55), "medium": Color(0.12, 0.42, 0.29), "small": Color(0.58, 0.37, 0.10)}.get(category, Color(0.42, 0.42, 0.42)) as Color
+		var size_values := item.get("size_m", [1.0, 1.0, 1.0]) as Array
+		var size: Vector3 = Vector3(float(size_values[0]), float(size_values[2]), float(size_values[1]))
+		var local_values := item.get("local_origin_m", [0.0, 0.0]) as Array
+		var origin: Vector3 = Vector3(float(local_values[0]), float(item.get("base_z_m", 0.0)), float(local_values[1]))
+		var material := _whitebox_material(fill, 0.70)
+		var body := _whitebox_box(root, str(item.get("instance_id", "furnishing")), origin + Vector3.UP * size.y * 0.5, size, material, false)
+		body.rotation.y = deg_to_rad(float(item.get("rotation_y_deg_godot", 0.0)))
+		if has_node("WardArt"):
+			body.get_node("Visual").hide()
+		body.set_meta("whitebox_furnishing", true)
+		body.set_meta("prototype_id", str(item.get("prototype_id", "")))
+		body.set_meta("furniture_category", category)
+		body.set_meta("whitebox_instance_id", str(item.get("instance_id", "")))
+		body.set_meta("tilted", bool(item.get("tilted", false)))
+
+
+func _build_hospital_lighting(root: Node3D, dimensions: Vector2) -> void:
+	var floor_num := int(get_meta("floor_number", 3))
+	var palette := _hospital_light_palette(floor_num)
+	var main_color := palette.get("main", Color(0.74, 0.89, 1.0)) as Color
+	var fill_color := palette.get("fill", Color(0.42, 0.63, 0.84)) as Color
+	var energy := float(palette.get("energy", 2.4))
+	var range_m := float(palette.get("range", 19.0))
+	var height := 8.8 if _room_wall_height_m() >= 8.0 else maxf(2.2, _room_wall_height_m() - 0.55)
+	var is_pit := _is_bridge_pit_geometry()
+	var positions: Array[Vector3] = []
+	if is_pit:
+		positions.append(Vector3(0.0, height, -dimensions.y * 0.5 + 7.5))
+		positions.append(Vector3(0.0, height, dimensions.y * 0.5 - 7.5))
+	else:
+		positions.append(Vector3.ZERO)
+		if maxf(dimensions.x, dimensions.y) > 32.0:
+			var span := maxf(dimensions.x, dimensions.y) * 0.26
+			positions.push_front(Vector3(-span if dimensions.x >= dimensions.y else 0.0, height, 0.0 if dimensions.x >= dimensions.y else -span))
+	var main_count := 0
+	for index in range(positions.size()):
+		var at := positions[index]
+		var role := "main" if index == positions.size() - 1 else "fill"
+		var lamp_color := main_color if role == "main" else fill_color
+		var lamp_kind := str(palette.get("fixture", "tube"))
+		var fixture := _make_hospital_fixture(root, at + Vector3.UP * 0.42, lamp_color, lamp_kind, role, index)
+		if is_pit:
+			fixture.rotation.y = 0.0
+		var light := OmniLight3D.new()
+		light.name = ("%sLight_%02d" % [role.capitalize(), index + 1])
+		light.position = at
+		light.light_color = lamp_color
+		light.light_energy = energy if role == "main" else energy * 0.62
+		light.omni_range = range_m if role == "main" else range_m * 0.74
+		light.omni_attenuation = 1.25
+		light.light_specular = 0.72 if role == "main" else 0.32
+		light.shadow_enabled = role == "main" and main_count == 0
+		light.shadow_bias = 0.035
+		light.shadow_normal_bias = 1.15
+		light.shadow_blur = 1.3
+		light.distance_fade_enabled = true
+		light.distance_fade_begin = 62.0
+		light.distance_fade_length = 14.0
+		light.light_cull_mask = GameDesignConfig.LIGHT_MASK_WORLD_AND_PLAYER
+		light.light_specular = 0.58
+		root.add_child(light)
+		if role == "main":
+			main_count += 1
+		_whitebox_hospital_lights.append({
+			"light": light, "fixture": fixture, "role": role,
+			"energy": float(light.light_energy), "floor_number": floor_num,
+			"flicker": floor_num == 2 and role == "main", "phase": float(room_seed % 97) * 0.13 + float(index),
+			"color": lamp_color,
+		})
+	# Emergency/warning marker fixtures at floor level. They light geometry, not the HUD.
+	if floor_num == 1:
+		var red_fixtures := [Vector3(-dimensions.x * 0.5 + 0.5, 2.4, -dimensions.y * 0.5 + 0.5), Vector3(dimensions.x * 0.5 - 0.5, 2.4, dimensions.y * 0.5 - 0.5)]
+		for index in range(red_fixtures.size()):
+			var red_pos: Vector3 = red_fixtures[index]
+			_hospital_marker_box(root, "EmergencyRed", red_pos, Vector3(0.22, 0.32, 0.12), Color(0.95, 0.16, 0.11), 3.2)
+			var red := OmniLight3D.new()
+			red.name = "EmergencyRedLight_%02d" % (index + 1)
+			red.position = red_pos + Vector3(0, -0.12, 0)
+			red.light_color = Color(1.0, 0.16, 0.11)
+			var red_energy := float(palette.get("red_energy", 1.75))
+			red.light_energy = red_energy
+			red.omni_range = palette.get("red_range", 14.0)
+			red.omni_attenuation = 1.35
+			red.shadow_enabled = false
+			root.add_child(red)
+			_whitebox_hospital_lights.append({"light": red, "role": "emergency", "energy": red_energy, "floor_number": floor_num, "flicker": false})
+		if energy > 0.2:
+			var cold_pos := Vector3(0.0, 2.1, dimensions.y * 0.5 - 0.48)
+			_hospital_marker_box(root, "ColdCabinetGlow", cold_pos, Vector3(1.5, 0.35, 0.12), Color(0.32, 0.70, 0.94), 1.8)
+			var cold := OmniLight3D.new()
+			cold.name = "ColdCabinetLight"
+			cold.position = cold_pos + Vector3(0, -0.10, 0)
+			cold.light_color = Color(0.30, 0.65, 0.95)
+			var cold_energy := float(palette.get("cold_energy", 1.6))
+			cold.light_energy = cold_energy
+			cold.omni_range = palette.get("cold_range", 13.0)
+			cold.omni_attenuation = 1.35
+			root.add_child(cold)
+			_whitebox_hospital_lights.append({"light": cold, "role": "cold", "energy": cold_energy, "floor_number": floor_num, "flicker": false})
+	if is_pit and depth_fixture_needed():
+		var deep_pos := Vector3(0.0, -float(height * 0.98), 0.0)
+		var deep := OmniLight3D.new()
+		deep.name = "PitDepthLight"
+		deep.position = deep_pos
+		deep.light_color = main_color.darkened(0.22)
+		deep.light_energy = energy * 0.50
+		deep.omni_range = 24.0
+		deep.omni_attenuation = 1.4
+		deep.shadow_enabled = false
+		root.add_child(deep)
+		_whitebox_hospital_lights.append({"light": deep, "role": "pit", "energy": energy * 0.50, "floor_number": floor_num, "flicker": false})
+	_sync_hospital_whitebox_lighting()
+
+
+func depth_fixture_needed() -> bool:
+	return _is_bridge_pit_geometry()
+
+
+func _hospital_light_palette(floor_num: int) -> Dictionary:
+	if floor_num == 3:
+		return {"main": Color(0.74, 0.89, 1.0), "fill": Color(0.48, 0.69, 0.88), "energy": 3.15, "range": 22.0, "fixture": "tube", "ambient": Color(0.20, 0.27, 0.32), "ambient_energy": 0.14, "sun_energy": 0.32, "sun_color": Color(0.78, 0.88, 1.0)}
+	if floor_num == 2:
+		return {"main": Color(1.0, 0.68, 0.35), "fill": Color(0.58, 0.37, 0.24), "energy": 2.75, "range": 20.5, "fixture": "pendant", "ambient": Color(0.17, 0.12, 0.085), "ambient_energy": 0.14, "sun_energy": 0.20, "sun_color": Color(1.0, 0.72, 0.45)}
+	return {"main": Color(0.45, 0.60, 0.76), "fill": Color(0.26, 0.38, 0.52), "energy": 3.35, "range": 23.0, "fixture": "cage", "ambient": Color(0.19, 0.24, 0.31), "ambient_energy": 0.21, "sun_energy": 0.24, "sun_color": Color(0.55, 0.65, 0.80), "red_energy": 1.75, "red_range": 14.0, "cold_energy": 1.6, "cold_range": 13.0}
+
+
+func _make_hospital_fixture(root: Node3D, point: Vector3, color: Color, kind: String, role: String, index: int) -> Node3D:
+	var fixture := Node3D.new()
+	fixture.name = "VisibleFixture_%s_%02d" % [role, index + 1]
+	fixture.position = point
+	fixture.set_meta("whitebox_fixture", true)
+	root.add_child(fixture)
+	var body_color := Color(0.16, 0.20, 0.22)
+	if kind == "tube":
+		_hospital_marker_box(fixture, "TubeHousing", Vector3(0, 0.12, 0), Vector3(2.05, 0.12, 0.30), Color(0.15, 0.19, 0.22), 0.0)
+		_hospital_marker_box(fixture, "TubeGlow", Vector3(0, 0.03, 0), Vector3(1.82, 0.10, 0.14), color, 3.4)
+		for sign_x in [-1.0, 1.0]:
+			_hospital_marker_box(fixture, "TubeClamp", Vector3(sign_x * 0.64, 0.14, 0), Vector3(0.06, 0.26, 0.24), body_color, 0.0)
+	elif kind == "pendant":
+		_hospital_marker_box(fixture, "PendantStem", Vector3(0, 0.75, 0), Vector3(0.09, 1.05, 0.09), body_color, 0.0)
+		_hospital_marker_box(fixture, "PendantShade", Vector3(0, 0.15, 0), Vector3(0.86, 0.16, 0.62), Color(0.28, 0.31, 0.29), 0.0)
+		_hospital_marker_box(fixture, "PendantGlow", Vector3(0, 0.045, 0), Vector3(0.57, 0.07, 0.37), color, 2.8)
+	else:
+		_hospital_marker_box(fixture, "CageStem", Vector3(0, 0.54, 0), Vector3(0.08, 0.68, 0.08), body_color, 0.0)
+		_hospital_marker_box(fixture, "CageGlow", Vector3(0, 0.11, 0), Vector3(0.35, 0.19, 0.35), color, 2.4)
+		for bar_x in [-0.19, 0.19]:
+			_hospital_marker_box(fixture, "CageBar", Vector3(bar_x, 0.08, 0), Vector3(0.035, 0.28, 0.38), body_color, 0.0)
+		_hospital_marker_box(fixture, "CageCap", Vector3(0, 0.24, 0), Vector3(0.44, 0.045, 0.44), body_color, 0.0)
+	return fixture
+
+
+func _hospital_marker_box(parent: Node3D, box_name: String, point: Vector3, box_size: Vector3, color: Color, glow: float) -> void:
+	var visual := MeshInstance3D.new()
+	visual.name = box_name
+	visual.position = point
+	var mesh := BoxMesh.new()
+	mesh.size = box_size
+	mesh.material = _whitebox_material(color, 0.56, 0.1, color, glow)
+	visual.mesh = mesh
+	parent.add_child(visual)
+
+
+func _sync_hospital_whitebox_lighting() -> void:
+	if not _hospital_shell_active:
+		return
+	var active := is_streamed() and _stream_state != STREAM_PREFETCHING
+	for row in _whitebox_hospital_lights:
+		var lamp := row.get("light") as Light3D
+		if lamp != null and is_instance_valid(lamp):
+			lamp.visible = active
+			if active:
+				lamp.light_energy = float(row.get("energy", 1.0))
+		var fixture := row.get("fixture") as Node3D
+		if fixture != null and is_instance_valid(fixture):
+			fixture.visible = active

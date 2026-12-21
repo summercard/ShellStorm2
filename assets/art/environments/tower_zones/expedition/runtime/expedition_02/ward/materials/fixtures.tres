@@ -1,0 +1,17 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/textures/albedo.png" id="1_5ofbe"]
+[ext_resource type="Texture2D" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/textures/metallic.png" id="2_e7mpg"]
+[ext_resource type="Texture2D" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/textures/normal_gl.png" id="3_1nrcx"]
+
+[resource]
+resource_name = "fixtures"
+albedo_texture = ExtResource("1_5ofbe")
+metallic = 0.83
+metallic_texture = ExtResource("2_e7mpg")
+roughness = 0.63
+normal_enabled = true
+normal_scale = 0.74
+normal_texture = ExtResource("3_1nrcx")
+texture_filter = 5
+texture_repeat = false

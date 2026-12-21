@@ -276,6 +276,12 @@ static func normalize_floor(level_id: String, floor_number: int) -> Dictionary:
 					# 会把 21 个门洞全部当成通洞、一扇门扇都不建（实测踩过）。
 					"door_width_m": float(port.get("door_width_m", 0.0)),
 						"height_m": float(port.get("height_m", 0.0)),
+					"door_clear_height_m": float(port.get("door_clear_height_m", 0.0)),
+					# Explicit port capability: absent means the historic <=3m rule.
+					"door_kind": str(port.get("door_kind", "")),
+					"open_passage": bool(port.get("open_passage", false)) or str(port.get("door_kind", "")) == "open_passage",
+					"door_open_mode": str(port.get("door_open_mode", "")),
+					"door_lintel_bottom_m": float(port.get("door_lintel_bottom_m", 0.0)),
 					"door_axis": str(port.get("door_axis", "")),
 					"door_line_m": float(port.get("door_line_m", 0.0)),
 					"door_center_m": float(port.get("door_center_m", 0.0)),
@@ -287,6 +293,7 @@ static func normalize_floor(level_id: String, floor_number: int) -> Dictionary:
 			"room_id": str(raw.get("room_id", "")),
 			"legacy_room_id": str(raw.get("legacy_room_id", "")),
 			"room_type": str(raw.get("room_type", "")),
+			"room_name_zh": str(raw.get("room_name_zh", "")),
 			"role": str(raw.get("role", "")),
 			"parent_key": str(raw.get("parent_key", "")),
 			"template_id": str(raw.get("template_id", "")),
@@ -317,6 +324,12 @@ static func normalize_floor(level_id: String, floor_number: int) -> Dictionary:
 			"authored_layout_version": str(raw.get("authored_layout_version", "")),
 			"authored_layout_room_id": str(raw.get("authored_layout_room_id", "")),
 			"authored_layout_peaceful": bool(raw.get("authored_layout_peaceful", false)),
+			"procedural_shell": bool(raw.get("procedural_shell", false)),
+			"room_role": str(raw.get("room_role", raw.get("role", ""))),
+			"floor_geometry": (
+				(raw.get("floor_geometry", {}) as Dictionary).duplicate(true)
+				if raw.get("floor_geometry", {}) is Dictionary else {}
+			),
 			"authored_layout_instances": authored_instances,
 			"camera_profile": camera_profile,
 			"connection_ports": connection_ports,
@@ -341,6 +354,17 @@ static func normalize_floor(level_id: String, floor_number: int) -> Dictionary:
 		"entry_side": str(floor_plan.get("entry_side", "east")),
 		"exit_side": str(floor_plan.get("exit_side", "west")),
 		"reservations": floor_plan.get("reservations", []),
+		"asset_family": str(floor_plan.get("asset_family", "")),
+		"wall_contract": (
+			(floor_plan.get("wall_contract", {}) as Dictionary).duplicate(true)
+			if floor_plan.get("wall_contract", {}) is Dictionary else {}
+		),
+		"preserved_exceptions": (
+			(floor_plan.get("preserved_exceptions", {}) as Dictionary).duplicate(true)
+			if floor_plan.get("preserved_exceptions", {}) is Dictionary else {}
+		),
+		"room_generation": str(floor_plan.get("room_generation", "")),
+		"lighting_theme": (floor_plan.get("lighting_theme", {}) as Dictionary).duplicate(true) if floor_plan.get("lighting_theme", {}) is Dictionary else {},
 		"rooms": rooms,
 		"main_path": _string_array(floor_plan.get("main_path", [])),
 		"edge_policy": floor_plan.get("edge_policy", []),

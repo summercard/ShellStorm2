@@ -183,11 +183,14 @@ func resolve_active_hit() -> void:
 		if _hit_target_ids.has(target_id):
 			continue
 		var points: Array[Vector3] = [target.global_position]
-		if target.has_method("get_melee_hit_points"):
+		var has_hit_points := target.has_method("get_melee_hit_points")
+		if has_hit_points:
 			points = target.call("get_melee_hit_points")
-		var direction := _find_melee_contact(points, origin, forward, reach, half_arc_cos)
-		if direction == Vector3.ZERO:
+		var contact := _find_melee_contact(points, origin, forward, reach, half_arc_cos)
+		if not contact.is_finite():
 			continue
+		var offset := (contact - origin).slide(Vector3.UP)
+		var direction := offset / offset.length()
 		_hit_target_ids[target_id] = true
 		var result := _apply_hit(target, direction)
 		if not bool(result.get("damage_applied", false)):
@@ -195,6 +198,15 @@ func resolve_active_hit() -> void:
 		if not _hit_stop_requested:
 			_hit_stop_requested = true
 			player.request_melee_hit_stop(4 if _attack_mode == "charged" else (2 if player.weapon.gun_id == "bp_waraxe" else 1))
+			_request_contact_impulse()
+		# 多段弱点直接取通过扇区和遮挡检查的那一节。普通怪沿实际入射方向贴近模型。
+		if has_hit_points:
+			result["hit_position"] = contact
+		elif target is Enemy3D and target.is_visible_in_tree():
+			var enemy := target as Enemy3D
+			var height := minf(0.72, enemy.get_world_body_height() * 0.65)
+			var entry := contact + Vector3.UP * height - direction * enemy.get_world_body_radius()
+			result["hit_position"] = enemy.hit_effect_anchor(entry, -direction)
 		_spawn_hit_feedback(target, result)
 		_last_hit_count += 1
 		hit_resolved.emit(result)
@@ -214,8 +226,18 @@ func _find_melee_contact(points: Array[Vector3], origin: Vector3, forward: Vecto
 			continue
 		var direction := offset / distance
 		if forward.dot(direction) >= half_arc_cos and not _is_wall_occluded(origin, point + Vector3.UP * 0.65):
-			return direction
-	return Vector3.ZERO
+			return point
+	return Vector3.INF
+
+
+func _request_contact_impulse() -> void:
+	# 每击只在首次扣血时触发。普通横扫和连续旋风只保留局部停顿。
+	if _attack_mode == "charged":
+		player.camera_feedback.request_environment_impact(1.0, 0.16, lerpf(0.043, 0.078, _charge_ratio))
+	elif player.weapon.gun_id == "bp_waraxe":
+		player.camera_feedback.request_environment_impact(1.0, 0.11, 0.038)
+	elif _attack_mode == "normal" and _combo_index == 2:
+		player.camera_feedback.request_environment_impact(1.0, 0.09, 0.025)
 
 
 func get_phase_progress() -> float:
@@ -362,7 +384,7 @@ func _spawn_hit_feedback(target: Node3D, result: Dictionary) -> void:
 	var critical := bool(result.get("critical", false))
 	var color := Color("ffd166") if critical else player.weapon.bullet_color
 	var size := (0.88 + float(combo_step - 1) * 0.18) * (1.18 if critical else 1.0)
-	var position := target.global_position + Vector3.UP * 0.65
+	var position: Vector3 = result.get("hit_position", target.global_position + Vector3.UP * 0.65)
 	var context := {
 		"forward": player.aim_direction,
 		"combo_step": combo_step,

@@ -1,0 +1,40 @@
+{
+  "endpoint": "/v1/magpie/native/sofunnyaikey/v1beta/models/gemini-nano-banana-3:generateContent",
+  "model": "gemini-nano-banana-3",
+  "requestedModel": "gemini-nano-banana-3",
+  "httpStatus": 200,
+  "seconds": 20.4,
+  "inputCount": 1,
+  "promptFile": "10_material_atlas.txt",
+  "promptChars": 1733,
+  "returnedModelVersion": "gemini-nano-banana-3",
+  "responseId": "Ggcka_GuOP2E4vEPwKWy2AE",
+  "createTime": "2026-12-17T16:00:26.923505Z",
+  "mimeType": "image/jpeg",
+  "usageMetadata": {
+    "promptTokenCount": 1623,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 5043,
+    "trafficType": "ON_DEMAND",
+    "promptTokensDetails": [
+      {
+        "modality": "IMAGE",
+        "tokenCount": 1120
+      },
+      {
+        "modality": "TEXT",
+        "tokenCount": 503
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "IMAGE",
+        "tokenCount": 1680
+      }
+    ],
+    "thoughtsTokenCount": 1740
+  },
+  "output": "_scratch/lighthouse_island_3d/generated/10_material_atlas.jpg",
+  "sha256": "cda26521e727f54fd37c0d8660595c0958ed7edca3c68581ba233093d57ea4fd",
+  "text": ""
+}

@@ -1,0 +1,40 @@
+{
+  "endpoint": "/v1/magpie/native/sofunnyaikey/v1beta/models/gemini-nano-banana-3:generateContent",
+  "model": "gemini-nano-banana-3",
+  "requestedModel": "gemini-nano-banana-3",
+  "httpStatus": 200,
+  "seconds": 20,
+  "inputCount": 2,
+  "promptFile": "06_rocks.txt",
+  "promptChars": 1055,
+  "returnedModelVersion": "gemini-nano-banana-3",
+  "responseId": "dQYka7qZJp2I4vEPv-mDgQo",
+  "createTime": "2026-12-17T15:57:41.625850Z",
+  "mimeType": "image/jpeg",
+  "usageMetadata": {
+    "promptTokenCount": 2465,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 4822,
+    "trafficType": "ON_DEMAND",
+    "promptTokensDetails": [
+      {
+        "modality": "IMAGE",
+        "tokenCount": 2240
+      },
+      {
+        "modality": "TEXT",
+        "tokenCount": 225
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "IMAGE",
+        "tokenCount": 1680
+      }
+    ],
+    "thoughtsTokenCount": 677
+  },
+  "output": "_scratch/lighthouse_island_3d/generated/06_rocks.jpg",
+  "sha256": "2f4fe0558c495975350f3ce507f1c2d9be6bead7339de19d3b7dc81a03aa265c",
+  "text": ""
+}

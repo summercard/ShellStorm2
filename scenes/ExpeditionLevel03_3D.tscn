@@ -34,7 +34,7 @@ indoor_camera_base_pullback_m = 2.6
 room_view_curtain_enabled = true
 room_view_curtain_wall_thickness_m = 0.3
 room_view_curtain_door_top_m = 2.8
-metadata/manor_finished_wall_height_m = 12.9
+metadata/manor_finished_wall_height_m = 12.0
 metadata/manor_floor_finish_m = 0.1
 ; 2026-11-03 主人指定：整关常驻雾值（距离雾 0.0200 / 体积雾 0.0057）。
 ; 比全塔基准 0.030/0.009 更通透 —— 公馆木质室内需要看清远景轮廓。

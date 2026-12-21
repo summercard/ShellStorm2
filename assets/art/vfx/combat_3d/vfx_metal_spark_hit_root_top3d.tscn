@@ -4,10 +4,19 @@
 
 [ext_resource type="Texture2D" path="res://assets/art/vfx/textures/projectile_enchant_hits.png" id="2_atlas"]
 
+[ext_resource type="Shader" path="res://assets/art/vfx/combat_3d/pistol_burst.gdshader" id="3_burst"]
+
+[sub_resource type="ShaderMaterial" id="BurstMaterial"]
+shader = ExtResource("3_burst")
+shader_parameter/muzzle = false
+
+[sub_resource type="QuadMesh" id="BurstQuad"]
+material = SubResource("BurstMaterial")
+
 [node name="VfxMetalSparkHit3D" type="Node3D"]
 script = ExtResource("1_metal_spark_hit")
 metadata/asset_id = "VFX-METAL-SPARK-HIT-3D"
-metadata/asset_version = "v002"
+metadata/asset_version = "v003"
 
 [node name="EnchantImpact" type="Sprite3D" parent="."]
 visible = false
@@ -41,3 +50,10 @@ texture_filter = 1
 texture = ExtResource("2_atlas")
 hframes = 6
 vframes = 14
+
+[node name="PistolBurst" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+gi_mode = 0
+extra_cull_margin = 1.0
+mesh = SubResource("BurstQuad")

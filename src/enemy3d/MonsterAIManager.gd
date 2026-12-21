@@ -326,6 +326,32 @@ func set_hunt_target(enemy: Node3D, target: Node3D, duration_msec := HUNT_REFRES
 	return true
 
 
+## 关卡玩法锁定追猎：允许明确指定的敌人跨已开放的房门追向玩家。
+## 与普通感知的“本房合法目标”并列，不会放宽其它敌人的目标合法性。
+func set_gameplay_target(enemy: Node3D, target: Node3D, duration_msec := 5000) -> bool:
+	if enemy == null or not is_instance_valid(enemy) or target == null or not is_instance_valid(target):
+		return false
+	if str(enemy.get("ai_state")) == "dead":
+		return false
+	var instance_id := enemy.get_instance_id()
+	if not _records.has(instance_id):
+		register_enemy(enemy)
+	var record := _records[instance_id] as Dictionary
+	var now := Time.get_ticks_msec()
+	var until := now + maxi(1, duration_msec)
+	var changed := (
+		int(record.get("gameplay_target_instance_id", 0)) != target.get_instance_id()
+		or int(record.get("gameplay_target_until_msec", 0)) < now + duration_msec / 2
+	)
+	record["gameplay_target_instance_id"] = target.get_instance_id()
+	record["gameplay_target_until_msec"] = until
+	record["gameplay_target_position"] = target.global_position
+	if changed:
+		record["next_update_msec"] = 0
+	_records[instance_id] = record
+	return changed
+
+
 func request_attack_token(enemy: Node3D, target: Node3D, channel := "melee") -> bool:
 	if enemy == null or target == null or not is_instance_valid(enemy) or not is_instance_valid(target):
 		return false
@@ -546,6 +572,20 @@ func _build_decision(enemy: CharacterBody3D, record: Dictionary, now: int) -> Di
 	# `target_visible = false` / `line_of_sight = false` 是**如实**报告：它们没看见你，
 	# 只是知道你在哪。Enemy3D 靠 `hunt_contact` 走 stimulus_tracking 这一档来行动。
 	var hunt_id := int(record.get("hunt_target_instance_id", 0))
+	var gameplay_target_id := int(record.get("gameplay_target_instance_id", 0))
+	if gameplay_target_id > 0 and now <= int(record.get("gameplay_target_until_msec", 0)):
+		var gameplay_target := instance_from_id(gameplay_target_id) as Node3D
+		if _target_is_legal(enemy, gameplay_target):
+			var gameplay_position := gameplay_target.global_position
+			record["gameplay_target_position"] = gameplay_position
+			record["last_known_target_position"] = gameplay_position
+			record["last_contact_msec"] = now
+			record["selected_target_instance_id"] = gameplay_target_id
+			return _decision(
+				"hunt_contact", gameplay_target_id, false, gameplay_position,
+				gameplay_position, "hunt", policy, false, "combat", vision_range,
+				"gameplay_target_locked", 995.0
+			)
 	if hunt_id > 0 and now <= int(record.get("hunt_until_msec", 0)):
 		var hunted := instance_from_id(hunt_id) as Node3D
 		if _target_is_legal(enemy, hunted):
@@ -750,6 +790,13 @@ func _target_is_legal(enemy: CharacterBody3D, target: Node3D, require_room := fa
 		return false
 	if absf(target.global_position.y - enemy.global_position.y) > 4.5:
 		return false
+	if player_target:
+		var gameplay_record: Dictionary = _records.get(enemy.get_instance_id(), {}) as Dictionary
+		if (
+			int(gameplay_record.get("gameplay_target_instance_id", 0)) == target.get_instance_id()
+			and Time.get_ticks_msec() <= int(gameplay_record.get("gameplay_target_until_msec", 0))
+		):
+			return true
 	var enemy_room := str(enemy.get("room_id"))
 	if enemy_room.is_empty():
 		return not require_room

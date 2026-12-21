@@ -15,9 +15,12 @@ const ReturnAction = preload("res://src/ui/unstuck/ReturnToBaseAction.gd")
 const TRAINING_RANGE_SCENE_PATH := "res://scenes/TrainingRange3D.tscn"
 
 const EXPEDITION_LOADING_SCENE := "res://scenes/ExpeditionLoadingScreen.tscn"
+const SERPENT_TRIAL := "res://scenes/Expedition02Serpent3D.tscn"
 const EXPEDITION_TEST_LABELS := {
 	"99": "远征99（测试）",
 	"expedition_00": "远征00（测试）",
+	"expedition_02": "远征02（测试）",
+	"serpent_trial": "断灯回廊 · 大蛇试战",
 	"expedition_03": "远征03（测试）",
 }
 
@@ -91,6 +94,7 @@ var _syncing_controls := false
 var _reset_in_progress := false
 var _return_to_base_request_in_progress := false
 var expedition_00_button: Button
+var expedition_02_button: Button
 var expedition_03_button: Button
 var _expedition_test_buttons: Dictionary[String, Button] = {}
 var _expedition_test_departing := false
@@ -1142,14 +1146,26 @@ func _setup_expedition_test_buttons() -> void:
 	expedition_00_button.hide()
 	scene_testing_page.add_child(expedition_00_button)
 	scene_testing_page.move_child(expedition_00_button, expedition_99_button.get_index() + 1)
+	expedition_02_button = Button.new()
+	expedition_02_button.name = "Expedition02Button"
+	expedition_02_button.hide()
+	scene_testing_page.add_child(expedition_02_button)
+	scene_testing_page.move_child(expedition_02_button, expedition_00_button.get_index() + 1)
 	expedition_03_button = Button.new()
 	expedition_03_button.name = "Expedition03Button"
 	expedition_03_button.hide()
 	scene_testing_page.add_child(expedition_03_button)
-	scene_testing_page.move_child(expedition_03_button, expedition_00_button.get_index() + 1)
+	scene_testing_page.move_child(expedition_03_button, expedition_02_button.get_index() + 1)
+	var trial := Button.new()
+	trial.name = "SerpentTrialButton"
+	trial.hide()
+	scene_testing_page.add_child(trial)
+	scene_testing_page.move_child(trial, expedition_02_button.get_index()+1)
 	_expedition_test_buttons = {
 		"99": expedition_99_button,
 		"expedition_00": expedition_00_button,
+		"expedition_02": expedition_02_button,
+		"serpent_trial": trial,
 		"expedition_03": expedition_03_button,
 	}
 	for level_id in _expedition_test_buttons:
@@ -1191,6 +1207,16 @@ func _request_expedition_test(level_id: String) -> void:
 		or not GameDesignConfig.pending_expedition_level_id.is_empty()
 	):
 		_expedition_test_error(level_id, "当前有演出或场景切换，不能出发。")
+		return
+	# The isolated encounter, like the range, owns only a temporary loadout.
+	if level_id == "serpent_trial":
+		if not ResourceLoader.exists(SERPENT_TRIAL, "PackedScene"):
+			_expedition_test_error(level_id, "场景缺失")
+			return
+		_expedition_test_departing = true
+		set_paused(false)
+		if get_tree().change_scene_to_file(SERPENT_TRIAL) != OK:
+			_expedition_test_error(level_id, "进入失败")
 		return
 	var entry := GameDesignConfig.expedition_level(level_id)
 	var target := str(entry.get("scene_3d", ""))

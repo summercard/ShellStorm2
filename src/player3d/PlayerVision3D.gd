@@ -614,6 +614,16 @@ func _target_collision_rids(target: Node3D) -> Array[RID]:
 		result.append((target as CollisionObject3D).get_rid())
 	for child in target.find_children("*", "CollisionObject3D", true, false):
 		result.append((child as CollisionObject3D).get_rid())
+	# 玩法声明的可透视遮挡体只作用于该目标：例如关闭铁栏门后面的敌人。
+	# 不修改碰撞层、不挡子弹，也不影响玩家对其它目标的视线。
+	if not target.has_meta("gameplay_occlusion_exclude_rids"):
+		target.set_meta(RID_CACHE_KEY, result)
+		return result
+	var transparent_occluders: Variant = target.get_meta("gameplay_occlusion_exclude_rids")
+	if transparent_occluders is Array:
+		for rid_value in transparent_occluders as Array:
+			if rid_value is RID and not result.has(rid_value):
+				result.append(rid_value)
 	target.set_meta(RID_CACHE_KEY, result)
 	target.set_meta(RID_STAMP_KEY, now)
 	return result

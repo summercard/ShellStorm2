@@ -3,7 +3,7 @@ extends Node
 ##
 ## ## 当前契约
 ## 打中**任何**目标 —— 墙面 / 掩体 / 地面 / 全部怪种（含僵尸三兄弟）—— 一律借
-## FX01-21 `VFX-METAL-SPARK-HIT-3D` v002：5 颗白方块 + 2 根金色长条火星，
+## FX01-21 `VFX-METAL-SPARK-HIT-3D` v003：5 颗白方块 + 2 根金色长条火星，
 ## 长条沿**切平面**擦出，消费 `context.normal`。
 ##
 ## ## 2026-12-10 业主裁决：FX01-20 退役
@@ -28,7 +28,7 @@ const METAL_ID := "VFX-METAL-SPARK-HIT-3D"
 ## 已退役的僵尸受击件。保留这个字符串**只用于反向断言**（池里不许再有它），
 ## 不得用来借出或 preload —— 资产文件已删除。
 const RETIRED_GOO_HIT_ID := "VFX-GOO-HIT-3D"
-const EXPECTED_METAL_VERSION := "v002"
+const EXPECTED_METAL_VERSION := "v003"
 
 ## 期望值硬编码（不引用被测常量）
 const EXPECTED_METAL_LIFETIME := 0.32
@@ -1186,7 +1186,9 @@ func _enemy_death_case_begin() -> void:
 		if fx != null:
 			var burst := fx.get_node("LibraryBurst") as Node3D
 			var ground := fx.get_node("LibraryPool") as Node3D
-			_expect(is_equal_approx(fx.effect_size, 1.0) and fx.get_child_count() == 2, "小僵尸应只借出两段库场景，不叠加旧效果")
+			_expect(is_equal_approx(fx.effect_size, 1.0) and fx.get_child_count() == 3, "小僵尸须保留两段库场景和唯一战斗溅痕")
+			var mark := fx.get_node("CombatSplash") as MeshInstance3D
+			_expect(mark.visible and is_equal_approx(mark.global_position.y, -1175.975), "战斗溅痕须在首帧贴合真实深层地面")
 			_expect(burst.visible and str(burst.get("source_id")) == "GreenBloodExplosionRound2", "致死同帧应启动新爆破")
 			_expect(not ground.visible and str(ground.get("source_id")) == "GreenBloodPoolGrowing"
 				and is_equal_approx(ground.global_position.y, -1175.975), "新地面池须错峰并锚定深层地面")

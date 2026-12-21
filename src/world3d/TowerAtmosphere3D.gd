@@ -87,6 +87,45 @@ var _debug_volumetric_fog_override := -1.0
 var _room_fog_profile_key := ""
 var _room_fog_tween: Tween
 var _room_fog_color := FOG_LIGHT_COLOR
+var _scene_lighting_override: Dictionary = {}
+
+## Floor themes are applied last so time and room fog events cannot overwrite
+## an authored interior look. Empty means the legacy tower lighting.
+func set_scene_lighting_override(theme: Dictionary) -> void:
+	_scene_lighting_override = theme.duplicate(true)
+	_apply_scene_lighting_override()
+
+
+func _apply_scene_lighting_override() -> void:
+	if _scene_lighting_override.is_empty():
+		return
+	var theme := _scene_lighting_override
+	if _sun != null:
+		_sun.light_color = _theme_color(theme.get("sun_color"), Color(0.70, 0.82, 0.92))
+		_sun.light_energy = float(theme.get("sun_energy", 0.16))
+	if _environment != null:
+		_environment.background_mode = Environment.BG_COLOR
+		_environment.background_color = _theme_color(theme.get("background_color"), Color(0.012, 0.016, 0.022))
+		_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		_environment.ambient_light_color = _theme_color(theme.get("ambient_color"), Color(0.18, 0.22, 0.26))
+		_environment.ambient_light_energy = float(theme.get("ambient_energy", 0.085))
+		_environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+		_environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+		_environment.tonemap_exposure = float(theme.get("tonemap_exposure", 1.16))
+		_environment.fog_enabled = true
+		_environment.fog_light_color = _theme_color(theme.get("fog_color"), Color(0.11, 0.14, 0.17))
+		_environment.fog_light_energy = float(theme.get("fog_light_energy", 0.13))
+		_environment.fog_density = float(theme.get("fog_density", 0.018))
+		_environment.set_meta("presentation_volumetric_fog_density", float(theme.get("volumetric_fog_density", 0.0)))
+		_environment.volumetric_fog_enabled = false
+
+
+func _theme_color(value: Variant, fallback: Color) -> Color:
+	if value is Color:
+		return value as Color
+	if value is Array and (value as Array).size() >= 3:
+		return Color(float((value as Array)[0]), float((value as Array)[1]), float((value as Array)[2]), 1.0)
+	return fallback
 
 ## Empty profile restores ordinary scene fog; room parameters remain editable in TSCN.
 func set_room_fog_profile(profile: Dictionary, immediate := false) -> void:
@@ -299,6 +338,7 @@ func _apply_fixed_lighting() -> void:
 		_apply_base_fog_density()
 	_apply_time_of_day()
 	_apply_expedition_dark_distant()
+	_apply_scene_lighting_override()
 	set_process(_time_source == null and time_scale > 0.0)
 
 
@@ -313,6 +353,7 @@ func _apply_fixed_lighting() -> void:
 func set_expedition_dark_distant(enabled: bool) -> void:
 	_expedition_dark_distant_enabled = enabled
 	_apply_expedition_dark_distant()
+	_apply_scene_lighting_override()
 
 
 func _apply_expedition_dark_distant() -> void:
@@ -430,6 +471,7 @@ func _apply_solar_snapshot(solar: Dictionary) -> void:
 			0.06, peak_energy, float(solar.get("daylight_factor", 0.0))
 		)
 	_apply_expedition_dark_distant()
+	_apply_scene_lighting_override()
 
 
 func get_snapshot() -> Dictionary:
@@ -513,6 +555,7 @@ func _apply_base_fog_density() -> void:
 	# GraphicsSettingsManager 会从该 meta 重放体积雾值；同步更新可避免切画质时闪回室外浓度。
 	_environment.set_meta("presentation_volumetric_fog_density", volumetric_density)
 	_environment.set("volumetric_fog_density", volumetric_density)
+	_apply_scene_lighting_override()
 
 
 func _sync_base_fog_debug_overrides(values: Dictionary) -> void:

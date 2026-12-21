@@ -61,6 +61,9 @@ var _catalog_planned := false
 var stream_misses := 0
 var _stream_loads: Dictionary = {}
 var _pending_deaths: Array[Dictionary] = []
+var _last_light_kill_ms := -1000
+var _light_kill_step := 0
+var _kill_scene_id := 0
 var _reported_missing_assets: Dictionary = {}
 var _feedback_request_counts: Dictionary = {}
 var _last_feedback_request: Dictionary = {}
@@ -312,12 +315,20 @@ func _play_stream(sfx_name: String, path: String, stream: AudioStream, volume_db
 			_report_missing_asset(sfx_name, "循环声缺少生命周期所有者 source_node")
 			return null
 		_voices = _voices.filter(func(voice): return is_instance_valid(voice) and not voice.is_queued_for_deletion())
+		# 只合并无空间声源的同帧同档命中。统计和轮播已按真实请求发生，
+		# 重击、暴击、近战接触主层和有序死亡队列不会被轻击吞掉。
+		var impact := (sfx_name == "enemy_hit" or sfx_name == "crit_hit") and context.is_empty()
 		var matching: Array[Node] = []
 		for voice in _voices:
 			if str(voice.get_meta("sound_set", "")) == sfx_name:
 				if looping and voice.get_parent() == source:
 					return voice
+				if impact and voice.get_meta("impact_frame", -1) == Engine.get_process_frames() \
+						and voice.get_parent() == get_tree().current_scene and is_equal_approx(voice.pitch_scale, pitch_scale):
+					return voice
 				matching.append(voice)
+		if impact:
+			volume_db -= minf(6.0, 2.0 * matching.size())
 		if matching.size() >= int(sound_set.get("max_voices", 4)):
 			# 连续同帧相同死亡声已经占满所有声部，避免销毁重建同一组播放器。
 			# 路径选择、请求统计仍逐次发生。变体、增益、所有者变化均按原规则替换。
@@ -338,9 +349,11 @@ func _play_stream(sfx_name: String, path: String, stream: AudioStream, volume_db
 			var victim: Node = null
 			var rank := str(sound_set.get("priority", "P2"))
 			for voice in _voices:
-				if str(voice.get_meta("priority", "P2")) >= rank:
+				# 优先回收最低优先级的旧声部，避免先到的预警给普通命中让位。
+				var candidate := str(voice.get_meta("priority", "P2"))
+				if candidate > rank or (candidate == rank and victim == null):
 					victim = voice
-					break
+					rank = candidate
 			if victim == null:
 				return null
 			stop_voice(victim)
@@ -370,6 +383,8 @@ func _play_stream(sfx_name: String, path: String, stream: AudioStream, volume_db
 			(player as AudioStreamPlayer3D).unit_size = float(context.get("unit_size", 1.0))
 		if sfx_name == "enemy_die":
 			player.set_meta("death_frame", Engine.get_process_frames())
+		if impact:
+			player.set_meta("impact_frame", Engine.get_process_frames())
 		_voices.append(player)
 		player.finished.connect(player.queue_free)
 		if stream != null:
@@ -399,6 +414,8 @@ func stop_voice(player: Node) -> void:
 
 
 func stop_all_sfx() -> void:
+	_last_light_kill_ms = -1000
+	_light_kill_step = 0
 	_pending_deaths.clear()
 	for voice in _voices.duplicate():
 		if is_instance_valid(voice):
@@ -523,8 +540,24 @@ func play_reload_sfx(gun_id: String) -> void:
 	_play_weapon_sound(gun_id, "reload")
 
 ## 怪物死亡音效
-func play_enemy_die_sfx() -> void:
-	_play_death_feedback("enemy_die", 0.0, 1.0)
+func play_enemy_die_sfx(heavy := false) -> void:
+	if heavy:
+		_last_light_kill_ms = -1000
+		_play_death_feedback("enemy_die", 0.0, 0.84)
+		return
+	# A short rising cadence on the existing voice. Simultaneous kills share
+	# one pitch. This is a mix envelope, independent of score and gameplay.
+	var now := Time.get_ticks_msec()
+	var scene := get_tree().current_scene
+	var scene_id := scene.get_instance_id() if scene != null else 0
+	var gap := now - _last_light_kill_ms
+	if scene_id != _kill_scene_id or gap > 620:
+		_light_kill_step = 0
+	elif gap >= 55:
+		_light_kill_step = mini(3, _light_kill_step + 1)
+	_kill_scene_id = scene_id
+	_last_light_kill_ms = now
+	_play_death_feedback("enemy_die", -1.5, 1.02 + 0.045 * _light_kill_step)
 
 
 func _play_death_feedback(sfx_name: String, volume_db: float, pitch_scale: float) -> void:
@@ -595,8 +628,8 @@ func _exit_tree() -> void:
 	_stream_loads.clear()
 
 ## 怪物受伤音效（非暴击）
-func play_enemy_hit_sfx() -> void:
-	play_sfx("enemy_hit")
+func play_enemy_hit_sfx(heavy := false) -> void:
+	play_sfx("enemy_hit", -1.0 if heavy else -3.0, 0.88 if heavy else 1.06)
 
 
 ## 近战挥空层：每段 active 只播放一次，连段与武器类型只改变播放参数。

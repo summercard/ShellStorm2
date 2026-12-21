@@ -1,7 +1,16 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/vfx/LibraryVfxAdapter3D.gd" id="1_adapter"]
 [ext_resource type="PackedScene" path="res://assets/art/vfx/library/UnityVFXLibrary/Prefabs/Combat/Muzzleflash/BulletMuzzle/BulletMuzzleFire.tscn" id="2_library"]
+
+[ext_resource type="Shader" path="res://assets/art/vfx/combat_3d/pistol_burst.gdshader" id="3_burst"]
+
+[sub_resource type="ShaderMaterial" id="BurstMaterial"]
+shader = ExtResource("3_burst")
+shader_parameter/muzzle = true
+
+[sub_resource type="QuadMesh" id="BurstQuad"]
+material = SubResource("BurstMaterial")
 
 [node name="VfxLibraryMuzzleFire3D" type="Node3D"]
 script = ExtResource("1_adapter")
@@ -10,6 +19,23 @@ source_to_game_scale = 0.4
 align_forward = true
 track_mount_rotation = true
 allow_shot_color = true
+metadata/asset_id = "VFX-MUZZLE-FLASH-3D"
+metadata/asset_version = "v003"
 
 [node name="LibraryEffect" parent="." instance=ExtResource("2_library")]
 auto_play = false
+
+[node name="PistolBurst" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+gi_mode = 0
+extra_cull_margin = 1.0
+mesh = SubResource("BurstQuad")
+
+[node name="MuzzleLight" type="OmniLight3D" parent="."]
+visible = false
+light_color = Color(1, 0.77, 0.42, 1)
+light_energy = 0.0
+light_specular = 0.0
+shadow_enabled = false
+omni_range = 3.1

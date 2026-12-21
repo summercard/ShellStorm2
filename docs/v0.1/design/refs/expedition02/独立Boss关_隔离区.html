@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>17 号病区 / 断灯回廊 · 独立 Boss 战</title>
+<style>
+:root{color-scheme:dark;--ice:#90ece1;--hot:#ffb59d;--muted:#a3b9bd;--edge:#304449;--tile:#13262c}
+*{box-sizing:border-box}body{margin:auto;padding:28px 4vw 44px;max-width:1190px;background:#0b151b;color:#edf7f7;font:15px/1.74 system-ui,"Microsoft YaHei",sans-serif}a{color:var(--ice)}small,.sub,figcaption{font-size:13px;color:var(--muted)}.eyebrow{font:600 12px/1.5 monospace;color:var(--ice);letter-spacing:.14em}h1,h2,h3,p{margin:0 0 .5em}h1{letter-spacing:.06em;line-height:1.28;font-size:clamp(30px,5vw,45px);margin:9px 0}h2{font-size:23px;line-height:1.45}h3{font-size:16px;color:#fff3d6}header{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:20px}header p{color:#b9ced0}aside{text-align:right;flex:none}b{color:var(--ice)}
+main{display:grid;grid-template-columns:1.08fr 1fr;gap:16px;align-items:start}
+figure,article{background:var(--tile);padding:20px;border:1px solid var(--edge);border-radius:12px;margin:0}figure{background:#0b1c21;padding:14px}canvas{display:block;width:100%;max-height:640px;object-fit:contain;margin:auto}
+button,select{font:inherit;line-height:1.3;cursor:pointer;color:#dbeaec;border:1px solid #456268;background:#13252c;border-radius:6px;padding:8px 11px;min-height:37px}
+@media(max-width:480px){nav button{flex:1 0 44%}}
+button:hover,button:focus-visible{border-color:var(--ice)}button[aria-pressed=true],#play{background:var(--ice);border-color:var(--ice);color:#0b252a;font-weight:700}
+.bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:8px 0}#scrub{width:100%;margin:9px 0;accent-color:var(--ice)}time{margin-left:auto;font:13px monospace}
+.chapter{padding:15px;border-left:3px solid var(--hot);background:#1c3137;margin:16px 0;min-height:147px}.chapter h2{margin:3px 0 8px}.chapter p{margin:0;font-size:15px}.tags{display:flex;gap:12px;flex-wrap:wrap;margin:5px auto;justify-content:center;font-size:12px}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:7px} .controls button{font-size:13px;padding:8px 3px}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px} .score div{background:#0b1e24;padding:12px;border-radius:7px}.score b{font:25px monospace;display:block}
+section{margin-top:28px}.triple{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.triple article{padding:17px}.triple p{color:#cee0e1}.triple article>small{color:var(--hot)}
+details{border-top:1px solid #36505b;padding:13px 0}summary{cursor:pointer;color:var(--ice);font-weight:600}details p{margin:10px 0}footer{margin-top:18px}
+@media(max-width:800px){main,.triple{grid-template-columns:1fr}header{display:block}aside{text-align:left}canvas{max-height:51vh}body{padding:20px 12px}.chapter{min-height:0}article{padding:14px}figure{padding:8px}}@media print{body{color:#111;background:white}article,figure{break-inside:avoid;print-color-adjust:exact;color:white}}
+</style>
+<style>
+nav{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}nav button{flex:1;white-space:nowrap}nav button[aria-pressed=true]{color:#0d2025;background:#ffc390;border-color:#ffc390}
+#steps{grid-template-columns:repeat(3,minmax(0,1fr))}#steps button{font-size:13px;min-height:34px}.chapter{min-height:135px;margin:12px 0}canvas{max-height:675px}.triple article{border-top:2px solid #8ebbb9}
+@media(max-width:800px){nav{gap:4px}nav button{font-size:13px;padding:6px 4px}canvas{max-height:55vh}#info{padding:13px}.tags{gap:8px}}
+</style>
+<header><div><div class="eyebrow">WARD 17　 /　 BOSS ENCOUNTER　06</div><h1>断灯回廊</h1><p>蛇头已经拐走。趴在它背上的护士却回过头，看着你。</p></div><aside><b>独立终局 · 两阶段设计推演</b><br><small>俯视路线与剖面演绎　/　无声</small></aside></header>
+<section><h2>Ⅰ　断灯回廊 · 51 × 74 m</h2><p>六个 18 × 18 m 隔间，墙高 12 m。通道净宽 5 m。蛇长 66 m，从第 33 m 起可破甲，断灯后有 24 秒绕行。</p><img style="width:100%" src="ward_h12/long_turn.png" alt="长蛇转入横廊"></section>
+<section style="padding:15px 0 28px">
+<div class="eyebrow">当前实机　 /　 Ⅱ　蛇背追击　 ·　36.4 秒 · 60 fps</div>
+<h2>枪口对准护士，还是越过她打蛇头？</h2>
+<video style="display:block;width:100%;max-height:70vh;background:#081217;border-radius:12px" src="ward_h12/serpent_ride.mp4" poster="ward_h12/basement_ride.png" controls playsinline muted preload="metadata" aria-label="二阶段实机录像，从地板断裂、蛇背疾行到大蛇反噬护士离去"></video>
+<details style="margin:16px 0"><summary style="cursor:pointer">展开同机位对照 · 连续鳞面和地下廊坍塌</summary>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px">
+<div><p>上版 · 车库与环形甲片</p><img alt="原机位" style="width:100%" src="ward_h12/ride_after.png"></div>
+<div><p>当前 · 24 米墙柱，撞击侧留下缺口</p><img alt="地下病区" style="width:100%" src="ward_h12/basement_ruin.png"></div>
+</div></details>
+<div class="triple">
+<article><h3>抽取 · 2 秒</h3><p>躲开绿弹。护士趴低取食，同一轮累计命中 5 发就能把她击落。</p></article>
+<article><h3>失控 · 撞柱</h3><p>吃完后蛇头猛转，撞碎厚柱和病区墙板。镜头短震，横梁下坠。离开黄圈，穿过左右交替的粉色弹幕缺口。</p></article>
+<article><h3>反攻 · 3.5 秒</h3><p>护士翻下蛇背，从对面重新爬上来。这段时间射击金圈蛇头，伤害翻倍。</p></article>
+</div>
+</section>
+<h2>早期路线推演 · 存档</h2>
+<p>下方保留早期的断灯路线与结尾分镜。现版坠落后全程进入地下病区，旧版停车场与车辆仅见于历史推演。</p>
+<nav><button id="p1">Ⅰ　回廊追逐</button><button id="drop">暴走 · 坠落</button><button id="p2">Ⅱ　旧版车库</button><button id="finale">尾声 · 反噬</button></nav>
+<main><figure><canvas id="map" width="1000" height="1240" aria-label="巨蛇挤满五米回廊，击穿地面坠落停车场，展开运动战，巨蛇甩下并吞掉怪物护士后离场"></canvas>
+<div class="tags"><span style="color:#96f5e4">● 玩家和移动路线</span><span style="color:#ffce83">◆ 第一阶段露出的后半身</span><span style="color:#d2ec70">◌ 预警　● 毒池</span><span style="color:#ffcf83">◇ 开关 / 火线</span><span style="color:#ebafff">✚ 护士与扑击点</span></div>
+<figcaption id="legend"></figcaption></figure>
+<article id="info"><div class="eyebrow" id="mode"></div>
+<div class="bar"><button id="first">提前开枪</button><button id="idle">原地等</button><button id="second">持续跑动</button></div>
+<div class="bar"><button id="west">关西灯</button><button id="east">关东灯</button><select id="weapon" aria-label="武器"><option value="4.345">手枪</option><option value="4.045" selected>长枪</option><option value="3.745">机枪</option></select></div>
+<div class="bar"><button id="play">播放</button><button id="restart">从头</button><button id="pace">1×</button><time id="clock"></time></div>
+<input type="range" id="scrub" min="0" max="50" step=".01" value="0" aria-label="推演时间">
+<div class="controls" id="steps"></div>
+<div class="chapter" aria-live="polite"><small id="number"></small><h2 id="heading"></h2><p id="story"></p></div>
+<div class="score"><div><small id="l1"></small><b id="travel"></b></div><div><small id="l2"></small><b id="spare"></b></div></div>
+<p class="sub" id="estimate"></p>
+<p id="tip"></p>
+<p class="sub">点选三种行动对比结果，也可切换关灯方向和武器，拖动时间轴，或点击章节逐段查看。演示压缩了重复追逐，实际转场由血量触发。以下为设计目标。Godot 白盒试战使用临时步枪，实机数值见主设计。</p>
+</article></main>
+<section><h2>白盒实机　/　99F 基地 → Esc → 场景测试 → 断灯回廊 · 大蛇试战</h2><video controls muted playsinline preload="none" style="width:100%" src="ward17_boss_runtime.mp4"></video><p>实机自动操控节选，省略重复追逐与部分交火。按 Q 关西灯，E 关东灯，走亮侧，横穿金线后边撤边打。按 R 换弹。</p></section><section><h2>Ⅰ　断灯回廊　·　100% → 55%</h2><div class="triple">
+<article><small>01　外圈追击</small><h3>长廊保持压力，横廊给你选择</h3>外围四面封闭，内部两列三排 9 × 9 m 实墙，墙间与外圈净宽均为 5 m。南北 47 m 长廊和东西 33 m 横廊围成六个回环。22 m 长的蛇跨过相隔 14 m 的两个路口后，仍有 8 m 身体留在前一个路口及其后方。蛇身最粗处宽 4.8 m，玩家无法贴墙或翻滚穿过。</article>
+<article><small>02　南横廊 A</small><h3>她盯的是你扣扳机的手</h3>关掉一侧灯，蛇就往暗处钻。亮侧墙上那道细长的影子，来自抓在蛇颈上的怪物护士。她戴着门诊层那顶白帽。此时回头打，子弹在闭合的鳞片上弹出白火。她会翻上墙，沿墙扑向开枪的位置。站着等蛇尾，她也会下来。地面紫圈一旦收紧，立刻跑出圈。</article>
+<article><small>03　北横廊 B</small><h3>把灯引到它身后</h3>沿亮侧跑，脚边的灯带一盏盏接力。转第二个弯，感应灯横照暗廊。受到强光刺激，蛇头往深处钻，后半身弓起，鳞片间露出金色缝隙。从横廊侧面打中这片蛇腰即可。第一枪会惊退蛇，也会引护士扑来。边退边补枪，让她扑空。蛇钻进暗井，消失 4 秒。观察另一侧渐暗的灯。第二次追逐从那里开始，南北横廊互换作用。</article>
+</div></section>
+<section><h2>暴走　·　这一次它没有逃</h2><article>
+<p><b>0–0.8 秒　假退。</b> 蛇血量首次降至 55% 或以下时立即结算命中，保留溢出伤害。它像前一轮一样缩回半截，突然绷紧，鳞片顶住两侧墙壁。灯带同时变红，毒池和未落地毒弹立即清除。护士收爪抱紧蛇颈，正在进行的扑击取消。</p>
+<p><b>0.8–1.6 秒　砸穿。</b> 蛇抬起上身猛砸地面。第一道裂缝从下颌窜到玩家脚下，第二次发力让整块承重板连同两边隔墙一起沉下去。演绎发生在实际命中区域，玩家无需走到特定坐标。</p>
+<p><b>1.6–2.8 秒　共同坠落。</b> 镜头跟着玩家向下，蛇和断板在同一个画面里落进低 6 m 的停车场。车辆和车位线从尘土中显出来。落点相距 12 m，玩家零坠伤，不撞断板。停车场提前加载，不切黑，不出现读取页。</p>
+<p><b>2.8–3.6 秒　交回火力。</b> 玩家触地就恢复移动、瞄准和开火，接住按住的射击输入，换弹进度与战斗增益保留。蛇重摔后外甲碎落。护士一条长肢滑脱，重新勾住颈甲后始终伏低，不再扑击。最后 0.8 秒的散尘与落地输出重叠。无二次抢镜。跳过演绎也落在同一状态。</p>
+</article></section>
+<section><h2>Ⅱ　停车场　·　55% → 0%</h2><div class="triple">
+<article><small>01　落地就能打</small><h3>正面开火也有回报</h3>44 × 48 m 开阔车库。中央 32 × 36 m 清空，车辆、立柱和坍塌碎块贴外圈。蛇头和蛇身常驻可伤，裂甲处 1.4 倍。落地至第一次蓄力共 3 秒，玩家可以先打完一轮。没有关灯、重新找背、钻井或额外杂兵。</article>
+<article><small>02　加速穿场</small><h3>把整条蛇送进枪线</h3>巡游升到约 7 m/s，抬头收颈时地面亮出冲刺带。方向固定 1.2 秒后以 12 m/s 贯穿约 21 m。朝侧面跑开，它 22 m 的身体依次滑过枪口。冲过头会侧滑，车挡碎裂，至少给 1.5 秒横向扫射机会。</article>
+<article><small>03　边跑边压火力</small><h3>用毒池逼一次换向</h3>横切后大蛇沿外圈甩身，向玩家运动前方扇射 4 团毒液。内侧和外侧保留连续空带。玩家切向空带，边跑边射。蛇快速切回，撞空后再次露出裂甲。连续命中可打断下一次喷射，触发 1.6 秒踉跄。血条清空时，蛇伏地喘息，护士从它颈上缓缓撑起。</article></div></section>
+<section><h2>尾声　·　它先回头看了她</h2><div class="triple">
+<article><small>0–1.2 秒　甩落</small><h3>上一回它抬头，砸穿了地板</h3>这次先清毒，关闭双方伤害，结算胜利。蛇猛地收颈，玩家会认出冲刺前的姿势。它横向甩头，把背上的护士掀到车位线上。镜头保留玩家和两只怪的相对位置。</article>
+<article><small>1.2–3.6 秒　吞下</small><h3>她又摆出了爬墙的姿势</h3>白帽一歪，护士用四肢撑地，朝墙边爬去。蛇的目光第一次从玩家身上移开。它追上去，张口将她整个吞下。颈部鼓起，白帽消失。全程只用动作、车位线和灯影交代去向。</article>
+<article><small>3.6–6 秒　离开</small><h3>等最后一截尾巴滑过灯下</h3>蛇沿坡道撤入黑暗，出口灯依次转绿。最后留半秒空车位。蛇仍然活着。退场后开放独立关卡出口，跳过演绎也进入同一状态。只结算一次，护士无独立掉落。</article>
+</div></section>
+<section><h2>碰撞、容错与试打</h2>
+<details open><summary>5 米廊里怎样留出活路</summary>
+<p>第一阶段直线追速约 4.8 m/s，复追时先以 4.2 m/s 出井。蛇身按头部走过的弧长逐节跟随，碰撞体首尾连续。头后肌肉的半径 2.4 m，最末端虽收尖，封路判定维持到尾尖离开。身体推挤只阻挡，不持续扣血。蛇头收颈后才有咬击。禁止在同一条廊前后同时截断退路。玩家还占据路口时先让蛇头减速蓄势，不把人挤进墙。</p>
+<p>关灯后留 1.2 秒进亮路。走错侧或原地逗留会继续被追，3 秒后可再次切换。断电 16 秒，低移速时延长至至少 48 ÷ 常态移速 + 3.5 秒。玩家沿亮侧外圈跑过 28 米处的感应带，且蛇头已过暗侧北口，横灯才照亮后半身。无需停下交互。错过这轮则灯光复位，从下一岔口再引。以 0.272 m 玩家半径检查首轮 3 个毒池，毒池半径 0.8 m、落地间隔 0.32 秒、预警 1.1 秒、存留 3.2 秒。同侧偏置，保留至少 1.8 m 净通路，开关 2 m 内不落毒。</p></details>
+<details open><summary>为什么第一个拐角打不穿</summary><p>沿脊线从头量，前 11 米一直覆甲，后 11 米在横灯亮起后张开。关灯只把头引走，停在 A 等尾巴也打不穿。后半段靠近腰部和尾尖同倍率，示范弹道落在头后 16 米处。命中后留 0.85 秒补射。按弹道最近可见体节结算，每颗弹丸一次，前甲与实墙都能挡弹。</p></details>
+<details open><summary>同一只怪物护士如何逼人跑</summary><p>第一阶段蛇在场追逐时，主动攻击或连续 1.2 秒未离开半径 1 米的范围，任一条件都会惊动她。打空也算，手电、切灯和换弹本身安全。白帽转向，墙缝有紫色爪痕，紫圈钉住当时的位置。0.85 秒后扑落，半径 1.35 米内只受一次伤。以最慢步速，反应后还剩 0.5 秒也足够脱离。射击先结算，跑动中打中弱点仍能躲掉反击。</p><p>全场只有这一只。她始终跟在蛇头后约 5 米。扑击、收爪、爬回合计 2.4 秒，期间连射和站定不会叠加扑击。重新抓稳后，下一次射击会再次惊动她。站定时间从抓稳时重算。可以打退她，不能提前消灭。蛇退入暗井时停判，复追后重计。转场取消残余判定，停车场全程自由扫射。</p></details>
+<details><summary>停车场怎样保持高速又能看清</summary><p>停车场沿用同一条蛇，主干宽度保持 4.8 m。高速突进开始前 1.2 秒锁定方向，最慢基准机枪步速可移动约 4.49 m，直线闪避需要 2.67 m。毒液预警与突进伤害错峰，四颗依次落地，单池半径 1.25 m，持续 2.6 秒。停止追踪后不能临时改向。头部、尾部扫过同一玩家时，同一招只结算一次。自动瞄准优先可见伤口，无需逐段切换。停车场不加伤害上限，允许高火力提前打退它。</p></details>
+<details><summary>阶段切换与独立重试</summary><p>按血量推进，不要求固定轮数。按常规装备每次有效截击约 18%–28% 总血量，预期 2–3 次迎来坍塌。血条归零代表击退。若溢出伤害已经清空血条，坠落后直接播放甩落、吞咽、撤离。只在第一次跨过阈值时切场。落地时为本次独立试打保留阶段快照，重试不重播坠落。清除上一阶段毒池、暗井、灯光计时和碰撞，保留玩家血量、弹药及已结算的有效伤害。医院原三层、3F 抢救室小 Boss 和 1F 后院撤离保持原状。</p></details>
+</section><footer><a href="ward17_boss_two_phases.mp4">30 秒双阶段动画</a>　 ·　<a href="最后一次叫号.html">← 返回三层医院</a>　 ·　<a href="ward17_silent.mp4">医院演绎实机片段</a></footer>
+<script>
+const $=x=>document.getElementById(x), c=$('map').getContext('2d'), mint='#8af6de',pink='#ff9584',lime='#d3f478',gold='#ffce83';
+const clamp=n=>Math.max(0,Math.min(1,n)),mix=(a,b,t)=>a+(b-a)*clamp(t);
+let west=true, t=0, playing=false, rate=1, last=0, phase=-1, timing, route, bossRoute, chapters;
+const walk=(path,d)=>{for(let j=1;j<path.length;j++){let [x,y]=path[j-1],[a,b]=path[j],l=Math.hypot(a-x,b-y);if(d<=l)return [mix(x,a,d/l),mix(y,b,d/l)];d-=l}return path.at(-1)};
+const bodyLength=22, segments=bodyLength*2;
+let mode='run';
+const rearAt=bodyLength/2,stillDelay=1.2,leapDelay=.85,leapRadius=1.35;
+function vulnerable(depth,open){return open && depth>=rearAt && depth<=bodyLength}
+function configure(){
+const v=+$('weapon').value,cut=(7.5+Math.hypot(1.65,3.5))/v;
+const aTime=cut+8/v,pause=mode==='idle'?2.3:0,trigger=mode==='idle'?aTime+stillDelay:mode==='early'?aTime:Infinity;
+const gate=cut+28/v+pause,shot=cut+48/v+pause,back=shot-.65,hide=shot+.85+(6+bodyLength)/9,ambush=hide+4,fall=ambush+bodyLength/4.2+.1,parking=fall+3.6,finale=parking+15.7,end=finale+6;
+const lightAt=Math.max(gate,1.4+(56-14)/4.8);
+timing={v,cut,aTime,pause,trigger,gate,lightAt,back,shot,hide,ambush,fall,parking,finale,end};
+route=[[14,28],[28,28],[28,14],[8,14]];
+bossRoute=[[0,42],[14,42],[14,28],[0,28],[0,0],[8,0]];
+for(let [id,key] of [['first','early'],['idle','idle'],['second','run']])$(id).setAttribute('aria-pressed',key===mode);
+const dark=west?'西':'东',lit=west?'东':'西';
+chapters=[
+[0,'躲毒','它堵住了整条路','前方三团毒液先后下落。沿'+lit+'侧移动，别指望贴墙挤过蛇身。你要在它到达前抢到十字口。',2.25],
+[cut,'断灯','关'+dark+'灯，走'+lit+'侧','蛇头偏向先熄灭的灯。立刻拐进亮路，蛇身横过路口时，整条横廊都会被封死。',cut+1.2],
+[aTime,'试探',mode==='idle'?'等蛇尾，护士会沿墙扑下':mode==='early'?'子弹被弹开，护士扑向枪口':'先忍住这一枪，沿灯带跑',mode==='idle'?'等蛇尾经过时，白帽转向了你。紫圈锁定原地，护士在 0.85 秒后扑中。受击后仍可以继续绕行。':mode==='early'?'蛇甲仍闭合。射击没有伤到蛇，却让护士离开了它的背。跑出紫圈，她会扑空。':'护士伏在颈甲，蛇身挡住了你来时的路。继续沿亮侧绕墙，别停下等蛇尾。',aTime+(mode==='idle'?2.08:.48)],
+[lightAt,'横灯','跑过亮侧，后半段露出金鳞','掠过感应带，横灯扫向暗廊。蛇头钻入远端，后半身翻起。接近再射，给自己留出横移距离。',gate+1.4],
+[back,'侧射','打中后半身，别停在枪口旁','距蛇头 16 米处的鳞片被击中。护士又瞄准了开火的位置。边退边打 0.85 秒，躲出紫圈。',shot+.35],
+[shot+.85,'逃逸','她扑空了，蛇也逃了','护士攀墙追上蛇。蛇尾钻入暗井，失去目标 4 秒。边换弹边观察下一处先灭的灯。',shot+1.02],
+[ambush-1.2,'复追','另一条暗廊出现鳞痕','眼睛先亮，蛇头再次钻出。示范在这里略过重复绕后，直接切到血量越过 55% 的一击。',ambush+2.3],
+[fall,'暴走','这次它没有逃','巨蛇绷紧身体，鳞片抵住两壁。先是地面开裂，然后它抬头砸碎玩家脚下的楼板。',fall+.98],
+[fall+1.6,'坠落','同一块地板，一起坠下','玩家、巨蛇和断板一起落进下方 6 米的车库。坠落无伤，落地恢复射击，蛇的外甲在撞击中散开。',fall+2.34],
+[parking,'落地','现在，朝正面开火','护士紧抱蛇颈，不再扑击。大蛇离你 12 米，甲片碎裂，全身都能打。利用落地硬直把第一梭子打完。',parking+.95],
+[parking+2.2,'突进','躲过蛇头，继续扫身体','冲刺方向已锁定。向侧面跑，蛇的 22 米身体会从准星下滑过。侧滑时追着破甲处扫射。',parking+4.2],
+[parking+7,'毒扇','毒液封前方，向内切','四团毒液封住你继续向前的路线。改向场心，横移射击。利用大蛇转弯时露出的长侧面。',parking+8.8],
+[parking+10.7,'反打','看它回切，迎着侧身压火','第二次冲刺从侧面穿场。边后撤边开枪，连续命中让它踉跄。蛇伏低了，护士却撑起了身子。',parking+12.7],
+[finale,'甩落','大蛇甩下背上的护士','毒池消散。蛇猛甩颈部，背上的白帽飞了出去。',finale+.87],
+[finale+1.2,'逃爬','她还想爬回墙上','护士撑开四肢，抓着车位线往墙边爬。蛇的目光越过了你。',finale+1.87],
+[finale+2.4,'吞下','蛇回头，一口吞下护士','颈部鼓起，白帽从视野里消失。',finale+2.99],
+[finale+3.6,'离开','最后一截尾巴滑进黑暗','蛇仍然活着。出口亮灯，留下空荡的车位。',finale+5.8]];
+$('steps').replaceChildren();chapters.forEach(([at,name,,,sample],i)=>{let b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+'  '+name;b.onclick=()=>seek(sample);$('steps').append(b)});
+$('scrub').max=end;$('west').setAttribute('aria-pressed',west);$('east').setAttribute('aria-pressed',!west);phase=-1;
+}
+function line(points,col,width,dash=[]){
+ c.beginPath();c.strokeStyle=col;c.lineWidth=width;c.setLineDash(dash);points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();c.setLineDash([])
+}
+function circle([x,y],r,col,border=null,w=.12){
+ c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=col;c.fill();if(border){c.lineWidth=w;c.strokeStyle=border;c.stroke()}
+}
+function label(x,y,s,col='#d2e3df',sz=.9){
+ c.save();c.translate(x,y);if(!west)c.scale(-1,1);c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;c.font='bold '+sz+'px system-ui,sans-serif';c.fillText(s,0,0);c.restore()
+}
+function glow([x,y],r,col){let grad=c.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,col);grad.addColorStop(1,'transparent');circle([x,y],r,grad)}
+function hud(){
+ const i=chapters.filter(q=>t>=q[0]).length-1,k=t<timing.fall?0:t<timing.parking?1:t<timing.finale?2:3;
+ $('clock').textContent=t.toFixed(1)+' / '+timing.end.toFixed(1)+' s';$('scrub').value=t;
+ if(phase===i)return;phase=i;
+ let [at,title,head,txt]=chapters[i];
+ $('heading').textContent=head;$('story').textContent=txt;$('number').textContent=String(i+1).padStart(2,'0')+' / '+chapters.length+'　'+title;
+ [...$('steps').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ ['p1','drop','p2','finale'].forEach((id,j)=>$(id).setAttribute('aria-pressed',k===j));
+ const props=[
+ ['Ⅰ　/　'+({early:'提前开枪',idle:'原地等',run:'持续跑动'})[mode],'绕行路程','48 m','断灯到开火',(timing.shot-timing.cut).toFixed(2)+' s','持枪移速 '+timing.v+' m/s。'+(mode==='idle'?'停留 2.3 秒会被扑中。':'跑动可在扑击前移出 '+(timing.v*.85).toFixed(2)+' 米。'),'前 11 米覆甲。绕到下一条横廊才能照出后 11 米的弱点。开枪就退，紫圈锁定后不会追踪。','33 × 47 m　/　A 引蛇转向　·　B 横灯照背'],
+ ['转场　/　剖面演绎','楼层落差','6 m','演绎时长','3.6 s','最后 0.8 秒已经可以射击。示意采用短暂的慢动作表现坠落。','转场只触发一次。未消失的毒池和飞行毒液先清场，落地再开启新的攻击循环。','剖面示意　/　断板、玩家与蛇一起坠落'],
+ ['Ⅱ　/　开阔运动战','直冲速度','12 m/s','可射击区域','全身','基准横移 1.2 秒可走 '+(timing.v*1.2).toFixed(2)+' 米。避开直冲中心线需要 2.67 米。','不用再找开关，不必等它转身。躲的是蛇头，打的是整条蛇。','44 × 48 m　/　外围停车，中央 32 × 36 m 净场'],
+ ['尾声　/　反噬','时长','6 秒','结局','击退','白帽、长肢和爬墙的姿势，把这只护士与医院里的身影连起来。','从最后一枪开始停伤害。蛇离开才开出口，跳过也能完成。','车库侧视　/　甩落　·　逃爬　·　吞下　·　离开']
+ ][k];['mode','l1','travel','l2','spare','estimate','tip','legend'].forEach((id,j)=>$(id).textContent=props[j])
+}
+const pools=[[13.25,35.4],[13.9,33.25],[13.5,31.1]];
+function state(time){
+ let {v,cut,shot,hide,ambush,pause,aTime,gate}=timing,u=time-cut,off=u>=0&&u<Math.max(16,48/v+3.5);
+ let pos=u<0?walk([[15.65,39],[15.65,31.5],[14,28]],time*v):walk(route,(u-Math.min(pause,Math.max(0,time-aTime)))*v);
+ if(time>shot)pos=walk([[8,14],[28,14]],(time-shot)*v);
+ const goal=72;
+ let h=Math.min(goal,14+Math.max(0,time-1.4)*4.8);
+ if(time>=shot+.85)h=goal+(time-shot-.85)*9;
+ return {pos,h,off,open:off&&time>=timing.lightAt&&time<shot+.85}
+}
+function serpent(sample,head,open,garage=false,alpha=1){
+ c.save();c.globalAlpha=alpha;
+ for(let j=segments;j>=0;j--){
+ let d=head-j*.5,p=sample(d);
+ if(!p)continue;
+ let z=sample(d-.1)||p,m=sample(d+.1)||p;
+ let angle=Math.atan2(m[1]-z[1],m[0]-z[0]),weak=vulnerable(j*.5,open);
+ let radius=2.4*(1-.48*clamp((j-segments+8)/8)**1.8);
+ c.save();c.translate(...p);c.rotate(angle);
+ let r=radius,shade=c.createLinearGradient(0,-r,0,r);
+ let colors=weak?['#9c3528','#ffb064','#ffed9c','#bd442a']:garage?['#6b3635','#df654a','#ffae70','#713735']:['#4a2835','#ac4a4b','#d17b64','#582e39'];
+ colors.forEach((v,i)=>shade.addColorStop([0,.33,.56,1][i],v));
+ circle([0,0],r,shade);
+ if(j>0&&j%2===0){for(let side of [-1,1])line([[-.6,0],[0,side*r*.45],[-.5,side*r*.85]],weak?'#ffeeb7':'#f2aa8266',.12)}
+ if(j===0){
+
+ for(let side of [-1,1]){line([[.32,side*1.82],[1.54,side*.86],[1.91,side*.6]],'#4f1f2c',.48);
+ circle([1.11,side*1.13],.28,'#fff4af');circle([1.14,side*1.13],.11,'#4f1420')}
+ line([[1.8,-.86],[2.1,0],[1.8,.86]],'#531823',.2)
+ }
+ c.restore()
+ }
+
+ for(let j=segments-1;j>=5;j-=2){
+ let d=head-j*.5,p=sample(d);if(!p)continue;
+ let z=sample(d-.25)||p,m=sample(d+.25)||p,rad=2.4*(1-.48*clamp((j-segments+8)/8)**1.8);
+ c.save();c.translate(...p);c.rotate(Math.atan2(m[1]-z[1],m[0]-z[0]));
+ for(let sign of [-1,1]){
+ const ridge=[[.25,0],[-.31,sign*rad*.42],[.06,sign*rad*.78]];
+ line(ridge,'#41172b85',.19);
+ line(ridge.map(([a,b])=>[a+.13,b]),vulnerable(j*.5,open)?'#ffeaa2':'#ffcfaf99',.07)
+ }
+ if(garage&&j%4===1)line([[.28,-.9],[-.27,-.3],[.23,.38],[-.12,.88]],'#ffe488',.15);
+ c.restore()
+ }
+ c.restore()
+}
+function player(p){
+ glow(p,1.9,'#6ef8e27d');circle(p,.63,'#0a403a',mint,.13);circle(p,.28,'#bafff4');
+}
+function rider(x,y,size,yaw,sec){
+ c.save();c.translate(x,y);c.rotate(yaw);c.scale(size,size);
+ for(let side of [-1,1])for(let front of [-1,1]){
+  const phase=Math.sin(8*sec+side*front*1.57);
+  const pts=[[front*.3,side*.27],[front*(.95+phase*.19),side*1.43],[front*(1.55+phase*.24),side*.82],[front*(1.66+phase*.24),side*.51]];
+  line(pts,'#190e2a',.43);line(pts,'#c491e5',.19);circle(pts[1],.18,'#f2ceff');
+ }
+ circle([-.28,0],.8,'#281637','#e6b4fb',.1);circle([.52,0],.62,'#341d41','#f8d1ff',.09);
+ for(let sign of [-1,1])circle([.9,sign*.22],.115,'#ff8cde');
+ c.fillStyle='#fff4f4';c.fillRect(-.04,-.64,.62,1.28);c.fillStyle='#c12848';c.fillRect(.17,-.44,.18,.88);c.fillRect(-.02,-.1,.58,.2);
+ c.restore()
+}
+function reaction(time){
+ const {shot,trigger}=timing,started=time>=shot?shot:trigger,dt=time-started;
+ if(dt<0||dt>=2.4)return null;
+ const lock=state(started).pos,actual=state(started+leapDelay).pos;
+ return {dt,lock,started,caught:Math.hypot(actual[0]-lock[0],actual[1]-lock[1])<=leapRadius+.272}
+}
+function riderMove(h){
+ const r=reaction(t),mount=walk(bossRoute,h-5),forward=walk(bossRoute,h-4.9);
+ if(!r){if(h-5<=78)rider(...mount,1.06,Math.atan2(forward[1]-mount[1],forward[0]-mount[0]),t);return}
+ const {dt,lock,started,caught}=r,b=started===timing.shot;
+ const origin=walk(bossRoute,state(started).h-5);
+ const via=b?[[6,2.45],[9,5],[9,11.55]]:[[16.5,27.9],[19,25.6],[22,25.6]];
+ const part=dt<1.15?clamp(dt/leapDelay):1-clamp((dt-1.15)/1.25);
+ const path=[dt<1.15?origin:mount,...via,lock],len=path.reduce((n,p,i)=>i?n+Math.hypot(p[0]-path[i-1][0],p[1]-path[i-1][1]):0,0);
+ let q=walk(path,len*part),p=walk(path,Math.max(0,len*part-.12));
+ const col=dt<leapDelay?'#ed9cff':caught?'#ff7756':'#aaffdf';
+ if(dt<1.55){
+ line(path,'#ce84ff93',.14,[.24,.28]);circle(lock,leapRadius,'#bd3ffe30',col,.13);
+ circle(lock,leapRadius*clamp(dt/leapDelay),'#df75ff49');
+ if(dt>=leapDelay)glow(lock,2.8,caught?'#ff443ba0':'#dfa9ff93');
+ label(b?7:21,b?19.05:18.65,dt<leapDelay?(b?'开枪 · 扑击':mode==='idle'?'站定 · 扑击':'弹开 · 扑击'):caught?'原地被扑中':'已躲开',col,1)
+ }
+ rider(...q,1.16,Math.atan2(q[1]-p[1],q[0]-p[0])+(dt>1.15?Math.PI:0),t*1.8)
+}
+function upper(){
+ const {cut,aTime,trigger,gate,back,shot,hide,ambush}=timing,u=t-cut,{pos,h,off,open}=state(t),alert=t>=ambush-1.2;
+ c.setTransform(west?22:-22,0,0,22,west?192:808,158);
+ c.fillStyle='#2c474e';c.fillRect(-2.5,-2.5,33,47);
+ for(let i=-2;i<=44;i++){if(i<=30)line([[i,-2.5],[i,44.5]],'#38575f',.035);line([[-2.5,i],[30.5,i]],'#38575f',.035)}
+ if(off){c.fillStyle='#07141de6';c.fillRect(-2.5,-2.5,5,33);c.fillRect(2.5,25.5,9,5)}
+ if(alert){c.fillStyle='#08151b';c.fillRect(25.5,28,5,16.5)}
+ // 连续四面外墙。所有开口都在内侧。
+ c.lineJoin='round';
+ const frame=[[-2.8,-2.8],[30.8,-2.8],[30.8,44.8],[-2.8,44.8],[-2.8,-2.8]];
+ line(frame,'#497370',.56);line(frame,'#8ecab5',.07);
+ for(let x of [7,21])for(let y of [7,21,35]){
+ c.fillStyle='#0c2027';c.fillRect(x-4.5,y-4.5,9,9);
+ for(let j=-7;j<8;j+=1.25)line([[x+Math.max(-4,j-4),y+Math.min(4,j+4)],[x+Math.min(4,j+4),y+Math.max(-4,j-4)]],'#173339',.11);
+ c.strokeStyle='#709c94';c.lineWidth=.16;c.strokeRect(x-4.42,y-4.42,8.84,8.84);
+ for(let a of [-1,1])for(let b of [-1,1])line([[x+4.38*a,y+3.35*b],[x+4.38*a,y+4.38*b],[x+3.35*a,y+4.38*b]],'#a3e1c1',.18)
+ }
+ for(let y of [0,14,28,42])for(let x of [0,14,28]){
+ const dim=(off&&x===0&&y<=28)||(alert&&x===28&&y>=28);
+ if(!dim)glow([x,y],3.3,'#e0ffff3f');
+ line([[x-.9,y-2.17],[x+.9,y-2.17]],dim?'#304e54':'#c2eeea',.19)
+ }
+ label(14,-5.25,'北    /    外圈长廊',mint,1.18);
+ label(14,46.97,'南    /    入口','#b6dcd9',1.12);
+ for(let y of [14,28]){
+ const on=(t>=gate)===(y===14);let col=on?gold:'#8faeae';
+ label(-5.35,y,y===14?'B':'A',col,1.52);label(33.35,y,y===14?'B':'A',col,1.52);
+ for(let x of [-5.35,33.35])circle([x,y],1.34,'transparent',col,.1)
+ }
+ label(7,7,off?'背光区':'暗井',off?pink:'#a6c8c6');label(21,7,'北横廊',mint);
+ label(7,20.5,west?'西灯':'东灯','#8cacab');label(7,22.05,off?'已关闭':'开启',off?pink:'#acded4',1.06);
+ label(21,20.5,west?'东灯':'西灯','#8cacab');label(21,22.05,'亮侧',mint,1.06);
+ label(7,35,'南横廊',mint);label(21,34.2,'蛇身',pink);label(21,36.05,'22 × 4.8 m','#ffdfb9',1.04);
+ if(t<shot){
+ line(route,'#adf7dce6',.14,[.54,.39]);
+ for(let [x,y,a] of [[21,28,0],[28,21,-Math.PI/2],[21,14,Math.PI],[12,14,Math.PI]]){
+ c.save();c.translate(x,y);c.rotate(a);line([[-.55,-.55],[0,0],[-.55,.55]],mint,.17);c.restore()}}
+ if(t<shot+.85){
+ const lamp=t>=timing.lightAt?gold:mint;
+ line([[25.65,14],[30.35,14]],lamp,.27,[.32,.24]);
+ if(t>=cut&&t<gate){for(let y=15;y<=27;y+=1.5)circle([29.75,y],.13,timing.v*(t-cut-Math.min(timing.pause,Math.max(0,t-aTime)))>=42-y?mint:'#4c8786')}
+ if(t>=timing.lightAt){c.fillStyle='#ffc67721';c.fillRect(0,11.6,29,4.8);line([[29,11.9],[0,11.9]],'#ffdc86aa',.14)}
+ label(21,9,t>=timing.lightAt?'横灯开启':t>=gate?'等蛇头过线':'感应灯带',lamp,.96)
+ }
+  for(let y of [14,28])line([[14,y-.83],[14.83,y],[14,y+.83],[13.17,y],[14,y-.83]],gold,.17);
+ for(const [i,q] of pools.entries()){
+ let a=t-.32*i;if(a<0||a>4.3)continue;
+ if(a<1.1){circle(q,.8,'#d7f33e18',lime);circle(q,.7*a/1.1,'#d7f33e40');let from=walk(bossRoute,14);let r=a/1.1;circle([mix(from[0],q[0],r)+Math.sin(Math.PI*r)*.7,mix(from[1],q[1],r)],.24,lime)}
+ else{circle(q,.8,'#809c2f',lime,.08);for(let j=0;j<3;j++)circle([q[0]+.42*Math.cos(2.1*j),q[1]+.36*Math.sin(2.1*j)],.1+Math.sin(t*6+j)*.04,lime)}
+ }
+
+ const shaft=78,contact=[2.4,14];
+ if(t>=shot&&t<hide)for(let j=0;j<6;j++){let p=walk(bossRoute,shaft-13+j*2);circle([p[0]+.44*Math.cos(j),p[1]+.42*Math.sin(j)],.11,gold)}
+ if(alert&&t<ambush)for(let j=0;j<4;j++)circle([28+.27*Math.sin(j),42-j*.8-(t-ambush+1.2)*3],.15,gold)
+ if(t<hide)serpent(d=>d<0?[0,42+d]:d<=shaft?walk(bossRoute,d):null,h,open);
+ if(t>=ambush){const head=(t-ambush)*4.2;serpent(d=>d<0?null:[28,42-d],head,false);if(head>=5)rider(28,47-head,clamp((head-5)*1.5),-Math.PI/2,t)}
+ if(t>=back&&t<shot+.85){
+ let hit=t>=shot;line([pos,contact],hit?'#fffad4':'#fff0cc',hit?.19:.14,hit?[]:[.4,.28]);
+ if(hit){glow(contact,2.7,'#fffde3');for(let j=0;j<9;j++){
+ const a=j*2.4,l=1+(t-shot)*1.7;
+ line([[contact[0]+Math.cos(a)*.52,contact[1]+Math.sin(a)*.52],[contact[0]+Math.cos(a)*l,contact[1]+Math.sin(a)*l]],'#fff2b5',.09)
+ }}
+ circle(contact,.68,'#ffbe6709','#ffffd9',.13)
+ label(7,9.35,hit?'后半身命中':'瞄准金鳞',gold,1.06);
+ }
+ if(mode==='early'&&t>=aTime&&t<aTime+.52){line([[22,28],[16.4,28]],'#fff5c9',.18);glow([16.4,28],2,'#ffffffaa');for(let i=-3;i<=3;i++)line([[16.4,28],[16.4+1.55*Math.cos(i*.41),28+1.55*Math.sin(i*.41)]],'#fff',.09)}
+ if(t<hide)riderMove(h);
+ player(pos);
+ if(reaction(t)?.caught&&t>=trigger+leapDelay&&t<trigger+1.3)circle(pos,.86,'#ff000036','#ff796b',.17);
+ if(t>hide&&t<ambush-1.2)label(14,7,'失去目标','#e8dad1',.92)
+}
+function drawFall(ctx,sec,flip){
+  const c=ctx,t=Math.max(0,Math.min(3.6,sec)),pi=Math.PI,hot='#ff977b',ice='#90ece1',dim='#90aeb4';
+  const u=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a))),ease=f=>f*f*(3-2*f),sm=(a,b)=>ease(u(a,b));
+  const line=(a,b,d,e,col,w=2)=>{c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.lineWidth=w;c.strokeStyle=col;c.stroke()};
+  const box=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+  const oval=(x,y,a,b,col)=>{c.beginPath();c.ellipse(x,y,a,b,0,0,pi*2);c.fillStyle=col;c.fill()};
+  function poly(pts,col){c.beginPath();for(const p of pts)c.lineTo(...p);c.closePath();c.fillStyle=col;c.fill()}
+  function txt(x,y,s,z,col,align='left'){c.fillStyle=col;c.textAlign=align;c.font='bold '+z+'px "Microsoft YaHei",sans-serif';c.fillText(s,x,y)}
+  function light(x,y,r,rgb){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,rgb);g.addColorStop(1,'#09171b00');box(x-r,y-r,r*2,r*2,g)}
+  const rnd=i=>{let a=Math.sin(i*17.47+5)*18392.438;return a-Math.floor(a)};
+  const floor=572,ground=932,charge=sm(0,.79),blow=u(.8,1.14)**2,fall=u(1.6,2.8),land=sm(2.8,3.52);
+  const shake=14*(u(1.12,1.15)-sm(1.15,1.46))+9*(u(2.78,2.8)-sm(2.8,3.12));
+  const mirror=x=>flip?1000-x:x;
+  c.save();c.lineCap='round';c.lineJoin='round';
+  box(0,0,1000,1240,'#0b171d');
+  for(let i=20;i<1000;i+=60)line(i,110,i,1090,'#203038',1);
+  for(let i=152;i<1090;i+=60)line(0,i,1000,i,'#203038',1);
+  light(500,440,490,'#214144aa');
+  c.save();c.translate(Math.sin(t*171)*shake,Math.cos(t*117)*shake);
+  if(flip){c.translate(1000,0);c.scale(-1,1)}
+  // Service conduits, lower supports and the foreshortened parking bays.
+  box(0,625,1000,302,'#101f26');
+  for(let y of [176,192,661,674])line(0,y,1000,y,'#34505a',7);
+  for(let x=50;x<1000;x+=144){box(x,169,7,33,'#668389');box(x,650,8,35,'#49616a')}
+  for(let x of [110,410,710]){
+    box(x,207,165,9,'#78c2bb');box(x+8,210,150,5,'#befff6');
+    poly([[x,216],[x+165,216],[x+250,561],[x-91,561]],'#83e2d409');
+    light(x+83,218,110,'#69f9eb24');
+  }
+  for(let x of [13,287,663,930]){
+    box(x,688,52,218,'#21373f');box(x,688,8,218,'#2c454b');
+    for(let j=0;j<4;j++)line(x+10,760+j*23,x+42,744+j*23,'#99734c',8);
+  }
+  poly([[0,856],[1000,856],[1000,1009],[0,1009]],'#20353b');
+  for(let x=-40;x<1100;x+=158){
+    let dx=(x-500)*.23;
+    line(x,862,x+dx,1003,'#5e7878',5);line(x+6,873,x+122,873,'#465e61',7);
+  }
+  box(0,1009,1000,15,'#49636b');box(0,1024,1000,30,'#132a32');
+  // Slabs are separate bodies. Each tilts about its own centre and falls under gravity.
+  const joins=[0,60,173,286,408,536,648,778,916,1000];
+  for(let i=0;i<joins.length-1;i++){
+    let x=joins[i],w=joins[i+1]-x,m=x+w/2,side=(m-500)/500;
+    let f=(i===0||i===8)?0:u(1.30+.27*Math.abs(side),2.43+.24*rnd(i));
+    c.save();c.translate(m+side*54*f,floor+f*f*(315+25*rnd(i))-Math.sin(f*pi)*17);
+    c.rotate((i%2?1:-1)*f*(.35+rnd(i+9)*.76));
+    let a=-w/2,b=w/2;
+    poly([[a,0],[b,0],[b-6,17],[b+5,32],[b-7,49],[a,49],[a+5,32],[a-6,17]],'#435a5d');
+    box(a,0,w,8,'#96b7ac');box(a+9,18,w-18,18,'#273d42');
+    if(t>1.12&&Math.abs(side)<u(1.12,1.55)*1.3){
+      line(a,0,a+6,18,hot,4);line(a+6,18,a-5,34,hot,3);line(a-5,34,a,49,hot,3);
+      line(a+6,18,a+24,12,hot,2);
+    }
+    c.restore();
+  }
+  if(t>1.08&&t<1.64){
+    let f=u(1.08,1.64);c.save();c.globalAlpha=1-f;
+    light(486,560,295,'#ff5528dc');
+    for(let i=0;i<28;i++){
+      const ang=rnd(i)*pi,rad=(45+250*rnd(i+22))*f;
+      line(490+rad*Math.cos(ang),570-rad*.56*Math.sin(ang),490+rad*1.32*Math.cos(ang),570-rad*.76*Math.sin(ang),'#ffd396',5);
+    }c.restore()
+  }
+  // Loose chips and two distinct dust fronts.
+  for(let i=1;i<75;i++){
+    let f=u(1.19+.52*rnd(i),2.48+.48*rnd(61+i)),x=500+(rnd(i+21)-.5)*(650+200*f),y=573+348*f*f-110*Math.sin(pi*f)*rnd(i+17);
+    if(!f)continue;
+    c.save();c.translate(x,y);c.rotate(i+f*8);box(-4,-6,3+12*rnd(i+42),5+21*rnd(i+11),i%5?'#658081':'#ffae7c');c.restore()
+  }
+  for(let [start,x,y] of [[1.14,490,569],[2.74,244,938],[2.8,742,938]]){
+    let f=u(start,start+.87);if(f===0)continue;
+    c.save();c.globalAlpha=.44*(1-f);
+    for(let j=0;j<39;j++)oval(x+f*(rnd(j)-.5)*630,y-148*rnd(j+4)*f,8+53*f,9+47*f,'#91b6af69');
+    c.restore()
+  }
+  const drop=fall*fall*360,bounce=Math.sin(pi*u(2.8,3.08)),px=264-61*fall-55*land;
+  const py=floor+drop-25*Math.sin(fall*pi)-12*bounce;
+  // Patient avatar, facing right. Limbs separate in free fall and bend on landing.
+  c.save();c.translate(px,py);light(0,-53,94,'#46efd747');
+  c.rotate(.24*Math.sin(pi*fall)-.14*bounce);
+  const spread=8+22*Math.sin(pi*fall),hip=-46+13*bounce;
+  for(let s of [-1,1]){
+    line(0,hip,s*spread,-22,'#41b6b0',13);line(s*spread,-22,s*(spread+4),-5,'#71d4cc',11);
+    line(s*(spread+4),-5,s*(spread+4)+9,-5,ice,7)
+  }
+  box(-16,hip-29,30,35,'#50c6bf');box(-22,hip-27,8,26,'#238781');
+  oval(0,hip-41,17,17,ice);box(0,hip-44,18,8,'#173440');
+  line(7,hip-21,32,hip-10-Math.sin(pi*fall)*31,ice,10);line(23,hip-15,54,hip-21,ice,8);
+  c.restore();
+  const recoil=sm(1.15,1.53),sx=676+50*fall+142*land,sy=floor+drop+9*bounce;
+  const hx=sx-155+71*charge-107*blow+63*recoil;
+  const hy=sy-147-118*charge+222*blow-55*recoil-121*land+24*Math.sin(fall*pi);
+  const neck=sx+23+22*Math.sin(t*7),top=sy-155-89*charge+145*blow-54*land;
+  c.save();light(sx-80,sy-102,306,'#ff49372b');
+  function spine(q){
+    const v=1-q;
+    return [v**3*(sx-220)+3*v*v*q*(sx+180)+3*v*q*q*neck+q**3*hx,
+      v**3*(sy-33)+3*v*v*q*(sy-14)+3*v*q*q*top+q**3*hy]
+  }
+  // Overlapping armour plates along the bent spine.
+  for(let j=0;j<=72;j++){
+    let q=j/72,[x,y]=spine(q),[nx,ny]=spine(q+.002),r=10+37*Math.sin(q*pi*.78);
+    c.save();c.translate(x,y);c.rotate(Math.atan2(ny-y,nx-x));
+    oval(0,0,22,r,'#672d37');oval(1,-1,20,r*.92,'#cd534c');
+    if(j%2===0){
+      poly([[-9,-r*.78],[8,-r*.45],[-5,0],[9,r*.5],[-8,r*.85],[1,r*.43],[-13,0],[0,-r*.45]],'#ff8f73');
+      line(-9,-r*.76,7,-r*.49,'#ffe0a1',2)
+    }c.restore()
+  }
+ const ride=spine(.72);rider(ride[0],ride[1]-54,34,0,sec);
+  c.translate(hx,hy);c.rotate(-.17-.32*charge+1.19*blow-.69*recoil-.25*land);
+  poly([[53,-15],[8,-48],[-45,-38],[-77,-9],[-70,15],[-25,32],[24,40],[57,12]],'#a43841');
+  poly([[50,-14],[8,-45],[-45,-37],[-75,-12],[-68,1],[-9,4],[18,-4]],'#f27360');
+  poly([[-69,6],[-23,9],[13,3],[-41,25]],'#2d1621');
+  for(let x of [-60,-44])poly([[x,5],[x+11,6],[x+7,23]],'#fff1c5');
+  oval(-23,-17,15,10,'#392231');oval(-23,-17,10,7,'#ffdf78');oval(-24,-17,2.5,7,'#25101b');
+  line(-40,-30,-7,-23,'#ffc194',5);oval(-62,-8,4,3,'#421c29');c.restore();c.restore();
+  // Non-mirrored annotation layer.
+  txt(44,65,'垂直剖面   /   '+(t<.8?'弓身蓄势':t<1.6?'击穿楼板':t<2.8?'同步坠落':'落地分离'),35,'#edf7f7');
+  txt(953,65,t.toFixed(2)+' s',30,ice,'right');line(43,92,957,92,'#324850',3);line(43,92,43+914*t/3.6,92,hot,4);
+  txt(44,143,'01    隔离区',26,dim);txt(44,654,'B1    地下车库',26,dim);
+  c.save();c.setLineDash([9,10]);line(32,572,968,572,'#8cbdbd78');line(32,932,968,932,'#8cbdbd78');c.restore();
+  let dx=mirror(53);line(dx,578,dx,926,ice,3);for(let y of [578,926])line(dx-10,y,dx+10,y,ice,3);
+  box(dx-36,725,76,42,'#0c2028');txt(dx+2,755,'6 m',26,ice,'center');
+  if(t<.8){txt(mirror(355),322,'4.8 m',30,hot,'center');line(mirror(390),338,mirror(476),hy,hot,2)}
+  if(t>2.8){
+    c.save();c.globalAlpha=land;
+    line(148,1074,868,1074,ice,2);for(let x of [148,868])line(mirror(x),1062,mirror(x),1086,ice,3);
+    box(392,1052,216,44,'#102027');txt(500,1085,'间距约 12 m',30,ice,'center');c.restore()
+  }
+  txt(44,1150,'●  玩家',26,ice);txt(220,1150,'◆  大蛇',26,hot);txt(952,1150,'侧视   /   同镜头',24,dim,'right');
+  for(let i=0;i<4;i++){
+    const a=[0,.8,1.6,2.8][i],b=[.8,1.6,2.8,3.6][i],x=44+231*i;
+    box(x,1191,217,7,'#324850');box(x,1191,217*u(a,b),7,i%2?ice:hot)
+  }
+  c.restore()
+}
+
+
+
+const garagePath=[[22,5],[22,40],[21,41.2],[19,42],[16,42],[13,41],[10,38],[9,35],[9,31],[9,27],[9,25],[32,25],[34,25.6],[35,27.1],[35,29.6]];
+const crossStart=garagePath.slice(1,11).reduce((d,b,i)=>d+Math.hypot(b[0]-garagePath[i][0],b[1]-garagePath[i][1]),0);
+function ghead(s){
+ if(s<3.4)return 14;
+ if(s<5.15)return 14+12*(s-3.4);
+ if(s<7.05)return mix(35,41,(s-5.15)/1.9);
+ if(s<10.7)return mix(41,crossStart,(s-7.05)/3.65);
+ if(s<11.9)return crossStart;
+ return crossStart+Math.min(28,(s-11.9)*12)
+}
+const spray=[[33.8,24.3],[31.3,21.7],[28,19.7],[24.6,18.8]];
+function gp(s){
+ if(s<2.2)return [22,31];
+ if(s<4.4)return [mix(22,29.6,(s-2.2)/2.2),31];
+ if(s<7.2)return [29.6,mix(31,22.9,(s-4.4)/2.8)];
+ if(s<10.7)return [mix(29.6,19,(s-7.2)/3.5),mix(22.9,25,(s-7.2)/3.5)];
+ return [19,mix(25,34,(s-10.7)/2.55)]
+}
+function garage(s){
+ c.setTransform(west?20:-20,0,0,20,west?60:940,140);
+ c.fillStyle='#2a404a';c.fillRect(0,0,44,48);
+ for(let j=0;j<=48;j+=2)line([[0,j],[44,j]],'#304854',.048);
+ for(let j=0;j<=44;j+=2)line([[j,0],[j,48]],'#334c58',.045);
+ for(let x of [0,38]){
+ for(let j=0;j<12;j++){
+ let y=2+3.8*j;
+ line([[x,y],[x+6,y]],'#7b9192',.1);
+ if([0,4,7,11].includes(j)){c.fillStyle='#111f29';c.fillRect(x+1.65,y+.6,2.15,1.92);line([[x+1.7,y+.65],[x+3.7,y+.65]],gold,.22,[.36,.22])}
+ else if((x+j)%3!==0){
+ c.fillStyle='#16232b';c.fillRect(x+.44,y+.6,4.94,2.42);c.fillStyle=j%2?'#5e7d85':'#785051';c.fillRect(x+.6,y+.76,4.6,2.1);
+ c.fillStyle='#1d3038';c.fillRect(x+1.4,y+.95,2.48,1.7);
+ c.fillStyle='#58717a';c.fillRect(x+1.8,y+1,1.45,1.6);line([[x+4.99,y+1.04],[x+4.99,y+2.5]],'#d1ae82',.16)
+ }}
+ }
+ for(let y of [2,46]){line([[6,y],[38,y]],'#a08555',.15,[1.2,.45]);line([[7,y],[37,y]],'#6e8792',.06)}
+ line([[22,2],[22,46]],'#739292',.1,[.97,.85]);
+ for(let j=0;j<33;j++){let a=j*1.5,d=3+Math.sin(j*1.3)*2;line([[22+Math.cos(a)*d,14+Math.sin(a)*d],[22+Math.cos(a)*(d+.72),14+Math.sin(a)*(d+.6)]],'#172833',.27)}
+ label(22,-4,'B2   /   地下停车场',mint,1.56);label(22,-1.84,'44 × 48 m     ·     中央无障碍区 32 × 36 m','#9bb5bd',1.0);
+ const p=gp(s),d=ghead(s),target=walk(garagePath,d-2.6-2.3*Math.sin(s*2.6));
+ if(s<1.7){for(let j=0;j<32;j++){
+ let a=j*1.82, r=(.9+s*2.1)*(2.4+.5*Math.cos(j*6));c.globalAlpha=clamp(1-s/1.7);glow([22+r*Math.cos(a),19+r*Math.sin(a)],2.8,'#ffdeaa6a')
+ }c.globalAlpha=1}
+ if((s>=2.2&&s<3.4)||(s>=10.7&&s<11.9)){
+ const path=s<4?[[22,19],[22,40]]:[[9,25],[33,25]];
+ line(path,'#ff795535',4.8);line(path,pink,.16,[.85,.4]);label(22,44,'冲刺锁定　·　横移',gold,1.1)
+ }
+ if(s<14.9)for(let i=0;i<4;i++){
+ const a=s-7.2-.23*i,q=spray[i];if(a<0||a>3.7)continue;
+ if(a<1.1){let origin=walk(garagePath,ghead(7.2+.23*i));let b=a/1.1;circle(q,1.25,'#cded7b22',lime);circle(q,b*1.16,'#c7eb7a66');circle([mix(origin[0],q[0],b),mix(origin[1],q[1],b)-Math.sin(b*Math.PI)*3],.33,lime)}
+ else circle(q,1.25,'#849732ad',lime)
+ }
+ serpent(v=>v<0?[22+v,5]:walk(garagePath,v),d,false,true);
+ const nest=walk(garagePath,d-5),next=walk(garagePath,d-4);rider(...nest,s<14.9?.9:1.16,Math.atan2(next[1]-nest[1],next[0]-nest[0]),.2*s);
+ if(s<14.9){
+ let angle=Math.atan2(target[1]-p[1],target[0]-p[0]);
+ for(let j=0;j<3;j++){let u=(s*4.6+j/3)%1, point=u=>[mix(p[0],target[0],u),mix(p[1],target[1],u)];
+ line([point(u),point(Math.min(1,u+.16))],j?'#ffcc7ba5':'#fff5ca',.13)}
+ glow(target,2.4,'#ffab45db');for(let j=0;j<9;j++){
+ let a=j*2.64+.3*s,r=(s*6+j*.4)%1*1.45;
+ line([[target[0]+Math.cos(a)*r,target[1]+Math.sin(a)*r],[target[0]+Math.cos(a)*(r+.53),target[1]+Math.sin(a)*(r+.53)]],gold,.11)
+ }
+ line([p,[p[0]+Math.cos(angle)*1.4,p[1]+Math.sin(angle)*1.4]],mint,.3)
+ }
+ player(p);
+ label(22,51.2,s<2.2?'外甲破碎    /    全身可伤':s<7?'闪开头部    /    扫射侧身':s<10.7?'向场心切入    /    避开扇形毒池':s<14.9?'侧向回冲    /    持续射击':'留意蛇背上的白帽',gold,1.3)
+}
+function drawFinale(ctx,sec,flip){
+  const c=ctx,t=Math.max(0,Math.min(6,sec)),pi=Math.PI,ice='#90ece1',hot='#ff977b',lilac='#f9abdf',dim='#90aeb4';
+  const u=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a))),sm=(a,b)=>{let z=u(a,b);return z*z*(3-2*z)};
+  const line=(x,y,X,Y,col,w=2)=>{c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=col;c.lineWidth=w;c.stroke()};
+  const box=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+  const oval=(x,y,a,b,col)=>{c.beginPath();c.ellipse(x,y,a,b,0,0,pi*2);c.fillStyle=col;c.fill()};
+  function poly(pts,col){c.beginPath();for(let p of pts)c.lineTo(...p);c.closePath();c.fillStyle=col;c.fill()}
+  function txt(x,y,s,z,col,align='left'){c.fillStyle=col;c.textAlign=align;c.font='bold '+z+'px "Microsoft YaHei",sans-serif';c.fillText(s,x,y)}
+  function light(x,y,r,col){let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'#08171b00');box(x-r,y-r,r*2,r*2,g)}
+  const stage=t<1.2?0:t<2.4?1:t<3.6?2:3,exit=sm(5.59,5.97);
+  c.save();c.lineCap='round';c.lineJoin='round';c.textBaseline='alphabetic';
+  box(0,0,1000,1240,'#0b171d');
+  for(let i=20;i<1000;i+=60)line(i,120,i,1040,'#203038',1);
+  for(let i=154;i<1060;i+=60)line(0,i,1000,i,'#203038',1);
+  c.save();
+  if(flip){c.translate(1000,0);c.scale(-1,1)}
+  // Garage section. The escape gate stays shut until the last body segment has cleared.
+  box(0,250,1000,615,'#102329');
+  for(let y of [195,212,251])line(0,y,1000,y,'#334b51',8);
+  for(let x=27;x<1000;x+=156)box(x,183,9,79,'#486468');
+  for(let x of [26,375,722]){
+    box(x,263,195,10,'#64a3a0');box(x+7,265,181,5,'#cafff4');
+    poly([[x,273],[x+195,273],[x+301,780],[x-120,780]],'#87ddd309');light(x+98,274,230,'#65c2bf24')
+  }
+  for(let x of [15,317,633,943]){
+    box(x,313,44,518,'#1c3038');box(x,313,8,518,'#2d454e');
+    for(let i=0;i<4;i++)line(x+8,603+22*i,x+35,587+22*i,'#967048',9)
+  }
+  box(73,437,214,378,'#081318');box(71,437,218,9,'#4b747c');
+  c.save();c.globalAlpha=exit;light(182,640,350,'#61d2a5ae');
+  poly([[95,598],[228,598],[228,574],[270,610],[228,647],[228,624],[95,624]],ice);c.restore();
+  for(let i=0;i<15;i++)box(77,449+i*23*(1-exit),206,21*(1-exit),'#2b4248');
+  line(142,420,218,420,exit>.32?ice:'#a95450',9);
+  box(0,813,1000,213,'#22353d');box(0,1026,1000,10,'#465e61');
+  for(let x=-20;x<1100;x+=170){line(x,833,x+(x-500)*.21,1016,'#5b797c',6);line(x+13,837,x+149,837,'#52686c',4)}
+  for(let x of [430,738]){
+    box(x,736,146,57,'#15242e');poly([[x+7,739],[x+30,682],[x+113,682],[x+140,739]],'#273e48');box(x+31,691,80,36,'#15252f');box(x+5,744,28,10,'#886d55');box(x+113,744,28,10,'#886d55')
+  }
+  const brace=sm(.05,.32)-sm(.32,.61),whip=sm(.31,.62)-sm(.62,1.15),launch=u(.6,1.2),pull=sm(2.92,3.39);
+  const bite=sm(2.47,2.98),lift=sm(2.96,3.45),run=sm(3.6,5.92),gap=sm(2.08,2.68)-sm(2.98,3.35);
+  const hx=526-74*brace+65*whip-90*sm(1.05,2.35)+318*bite-39*lift+1420*run;
+  const hy=586+77*brace-180*whip+64*sm(1.1,2.35)+113*bite-93*lift+62*run+23*Math.sin(12*t)*sm(3.58,4.05);
+  const back=d=>hy+(737-hy)*(1-Math.exp(-d/170))+Math.sin(t*5-d*.014)*26*(1-Math.exp(-d/100))-whip*80*Math.exp(-((d-181)**2)/16000);
+  // The nurse is anchored to the front body until the throw. All positions are time-addressable.
+  const rx=hx-186,ry=back(186)-114;
+  const nx=t<.60?rx:404+280*launch+140*sm(1.23,2.43)-149*pull;
+  const ny=t<.60?ry:456+332*launch-166*4*launch*(1-launch)-16*Math.sin(u(1.2,1.45)*pi)-12*Math.abs(Math.sin(19*t))*(sm(1.27,1.5)-sm(2.28,2.44))-116*pull;
+  const shadowX=Math.max(0,Math.min(1000,hx*.70));
+  oval(shadowX,836,Math.max(0,510-420*run),28,'#07101770');
+  if(t<3.1)oval(nx,838,76+20*launch,12,'#050914ac');
+  function nurse(){
+    if(t>=3.39)return;
+    const f=1-.60*pull,step=sm(1.21,1.4)-sm(2.3,2.52);
+    c.save();c.translate(nx,ny);c.rotate(-.18*brace+.12*whip+pi*2*launch-.35*pull);c.scale(f,f);
+    light(0,-6,109,'#ba80ed59');
+    function limb(sign,side){
+      const wave=Math.sin(18*t+side*pi+(sign<0?pi:0))*step;
+      let dx=sign*(78+8*side)+wave*25,dy=49-23*Math.max(0,wave);
+      const air=Math.sin(pi*launch);
+      const ex=sign*(47+10*wave),ey=-29+14*side+8*wave-air*38;
+      const tx=dx+21*air*sign,ty=dy-43*air+21*air*side;
+      const shaft=side?'#8a669d':'#614069';
+      for(let [col,w] of [['#211628',15],[shaft,9]]){
+        line(sign*20,1,ex,ey,col,w);line(ex,ey,tx,ty,col,w*.83)
+      }
+      oval(ex,ey,5,5,'#cca1ce');line(tx,ty,tx+8*sign,ty+2,'#dec3d9',4)
+    }
+    limb(-1,0);limb(1,0);
+    poly([[-42,8],[-34,-11],[9,-21],[32,0],[19,16],[-25,17]],'#26132e');
+    line(-26,-8,8,-15,'#875595',11);
+    poly([[-21,0],[9,-11],[16,8],[-16,13]],'#aba2b4');limb(-1,1);limb(1,1);
+    oval(26,-15,22,23,'#301c34');oval(30,-11,17,18,'#d5b9c8');
+    line(28,-12,46,-12,'#291932',10);oval(39,-12,4,4,'#ff83d2');
+    poly([[4,-47],[48,-47],[44,-23],[10,-23]],'#fff3ed');
+    box(22,-44,7,18,'#ef3f50');box(16,-39,19,7,'#ef3f50');c.restore()
+  }
+  // The opening behind both jaws is drawn before the prey. The closing jaw masks the last limb.
+  c.save();c.translate(hx,hy);
+  poly([[-17,-44],[43,-47-27*gap],[85,-29-36*gap],[52,37+27*gap],[-18,43]],'#2b1621');
+  c.restore();
+  if(t>2.28)nurse();
+  for(let d=1040;d>=0;d-=9){
+    const x=hx-d;if(x< -43||x>1043)continue;
+    const y=back(d),r=66-58*(d/1040)**3+18*Math.exp(-((d-430*sm(3.1,3.83))**2)/5000)*(sm(3.12,3.35)-sm(3.72,4.15));
+    c.save();c.translate(x,y);c.rotate(Math.atan((back(d-1)-back(d+1))*.5));
+    oval(0,0,24,r,'#682f34');oval(1,-r*.05,22,r*.91,'#c6544c');
+    if(d%27===14){poly([[-11,-r*.82],[7,-r*.42],[-5,0],[10,r*.53],[-9,r*.78],[0,r*.43],[-14,0],[-2,-r*.48]],'#f88f73');line(-11,-r*.82,6,-r*.42,'#ffdaac',2)}
+    c.restore()
+  }
+  c.save();c.translate(hx,hy);
+  c.save();c.rotate(.48*gap);
+  poly([[-16,10],[107,9],[124,23],[102,41],[3,53],[-25,36]],'#ab483c');
+  line(10,23,103,19,'#ffa47f',7);
+  for(let x of [52,83,105])poly([[x,11],[x+6,-5],[x+11,11]],'#fff3d8');c.restore();
+  c.save();c.rotate(-.54*gap);
+  poly([[-47,-43],[17,-68],[96,-47],[128,-16],[120,4],[16,2],[-31,25]],'#c04e41');
+  poly([[-43,-44],[17,-69],[95,-49],[125,-19],[52,-38],[-28,-13]],'#fb8366');
+  for(let x of [46,73,101])poly([[x,-2],[x+7,15],[x+15,-2]],'#ffebcb');
+  oval(51,-30,18,13,'#351b20');oval(50,-29,11,8,'#ffdf80');oval(52,-29,3,7,'#211114');
+  line(27,-39,72,-49,'#ffbf8a',6);oval(110,-15,6,4,'#3a2026');c.restore();c.restore();
+  if(t<=2.28)nurse();
+  // The survivor steps back, lowers the weapon and turns toward the unlocked gate.
+  const px=142-38*sm(.45,1.18)+36*exit;
+  c.save();c.translate(px,931);light(0,-55,91,'#3becd637');
+  for(let k of [-1,1]){
+    line(0,-44,k*12,-21,'#4bc4bb',12);line(k*12,-21,k*17,-3,'#76e5db',9);line(k*17,-3,k*17+9,-3,ice,6)
+  }
+  box(-14,-73,29,34,'#50c6bf');box(-22,-70,8,26,'#238781');
+  oval(0,-84,16,16,ice);box(0,-86,18,7,'#173440');
+  line(7,-65,30,-56,'#41b6b0',11);line(23,-54,53,-59+22*exit,ice,8);c.restore();c.restore();
+  txt(42,65,'车库侧视   /   '+['甩离蛇背','沿地逃窜','张口吞下','大蛇离开'][stage],35,'#edf7f7');
+  txt(952,65,t.toFixed(2)+' s',30,ice,'right');line(42,92,958,92,'#324850',3);
+  line(42,92,42+916*t/6,92,ice,4);
+  txt(46,150,'B2   地下停车场',25,dim);
+  if(exit>.28)txt(flip?820:180,393,'出口已开',27,ice,'center');
+  txt(500,1096,['蛇身骤然反弓，甩下护士','护士撑起四肢，爬向车库深处','大蛇猛扑，吞下护士','大蛇钻出车库，出口灯亮起'][stage],32,stage<3?hot:ice,'center');
+  for(let i=0;i<4;i++){
+    let a=[0,1.2,2.4,3.6,6],x=42+232*i;
+    txt(x,1163,['甩落','逃窜','吞下','离开'][i],25,i===stage?ice:dim);box(x,1190,217,6,'#31494d');box(x,1190,217*u(a[i],a[i+1]),6,i===stage?ice:hot)
+  }
+  c.restore()
+}
+function draw(){
+ hud();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,1000,1240);c.fillStyle='#0b1c21';c.fillRect(0,0,1000,1240);
+ c.lineJoin='round';c.lineCap='round';c.save();
+ if(t<timing.fall)upper();else if(t<timing.parking)drawFall(c,t-timing.fall,!west);else if(t<timing.finale)garage(t-timing.parking);else drawFinale(c,t-timing.finale,!west);
+ c.restore()
+}
+function setPlay(active){playing=active;$('play').textContent=active?'暂停':'播放';last=performance.now()}
+function seek(value){setPlay(false);t=value;draw()}
+function frame(now){if(playing){t=Math.min(timing.end,t+Math.min(.1,(now-last)/1000)*rate);draw();if(t>=timing.end)setPlay(false)}last=now;requestAnimationFrame(frame)}
+$('play').onclick=()=>{if(t>=timing.end)t=0;setPlay(!playing)};
+$('restart').onclick=()=>seek(0);$('scrub').oninput=e=>seek(+e.target.value);
+$('pace').onclick=()=>{rate=rate===1?.5:rate===.5?2:1;$('pace').textContent=rate+'×'};
+for(const id of ['west','east'])$(id).onclick=()=>{west=id==='west';configure();draw()};
+$('weapon').onchange=()=>{const near=t>=timing.fall?t-timing.fall:null;configure();seek(near==null?timing.back-.5:timing.fall+near)};
+$('p1').onclick=()=>seek(1.86);$('drop').onclick=()=>seek(timing.fall);$('p2').onclick=()=>seek(timing.parking);$('finale').onclick=()=>seek(timing.finale+.7);
+function chooseRoute(action){mode=action;configure();seek(mode==='idle'?timing.trigger+.93:mode==='early'?timing.aTime+.32:timing.shot+.25)}
+$('first').onclick=()=>chooseRoute('early');$('idle').onclick=()=>chooseRoute('idle');$('second').onclick=()=>chooseRoute('run');
+configure();seek(0);requestAnimationFrame(frame)
+</script></html>

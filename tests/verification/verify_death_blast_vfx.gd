@@ -253,6 +253,18 @@ func _check_blast_prefab() -> void:
 	var warmed: Dictionary = library.call("debug_exact")
 	_expect(not warmed.running and not audio.playing and warmed.audio_play_calls == 2, "预热不能播放原版音频或粒子")
 
+	blast.finish()
+	blast.activate(Vector3.ZERO, Color.WHITE, 1.0, {"blast_warning_sec": 0.0})
+	var instant: Dictionary = library.call("debug_exact")
+	_expect(is_equal_approx(float(instant.elapsed), VfxDeathBlast3D.SOURCE_CHARGE_SEC + 0.0001)
+		and int(instant.layers.ChargeupDust.live) == 0 and int(instant.layers.EndSparks.live) > 48,
+		"无预警首帧应直达爆点，跳过不可见的蓄力尘")
+	blast.finish()
+	blast.activate(Vector3.ZERO, Color.WHITE, 1.0, {"blast_warning_sec": 1.0})
+	blast.call("sync_charge", 0.5)
+	var rearmed: Dictionary = library.call("debug_exact")
+	_expect(int(rearmed.layers.ChargeupDust.live) > 0 and int(rearmed.layers.EndSparks.live) == 0,
+		"无预警复借到有预警时须恢复蓄力尘，爆点不提前")
 	blast.free()
 
 

@@ -2,14 +2,14 @@ extends Node
 ## 开场弹药口径验收（2026-11-09 语义已反转，文件名保留）。
 ##
 ## **旧行为**：入场白送 300 发 `item_ammo_pack`，本用例证明「真的发了、HUD 带出来、换弹按缺口扣」。
-## **现行行为**（业主 2026-11-09 两项要求，2026-12-03 弹匣改 20 发）：
+## **现行行为**（业主 2026-11-09 两项要求，2026-12-21 更新弹匣与换弹）：
 ##   1. 开场**不发**任何保底备弹 —— 入场背包只有基地带上来的东西；
 ##   2. 出厂豌豆手枪**备弹无限**（业主原话：「弹夹保持 10 发，打完后备弹无限」，12-03 改「弹夹 20 发」）——
-##      弹匣 20 发照常打空、照常换弹 1.4 s，但换弹**不扣备弹** ⇒ 每轮都白拿满匣。
+##      弹匣 32 发照常打空、照常换弹 0.8 s，但换弹**不扣备弹** ⇒ 每轮都白拿满匣。
 ##
 ## 本场景用「隔离存档 + test_mode=false」跑真实入场路径，证明四件事：
 ##   A 入场备弹为 0（主背包与换弹口径两个通道都为 0），且显式调用发放函数也不会加东西；
-##   B 出厂手枪 `infinite_reserve_ammo == true`，弹匣 **20** 发；
+##   B 出厂手枪 `infinite_reserve_ammo == true`，弹匣 **32** 发；
 ##   C 弹匣**照常消耗**：开火扣 1、空匣开火被拒并自动起换弹（不是「开火不扣弹」）；
 ##   D 无备弹时换弹成功且**不消耗备弹**，可无限重复（每轮都白拿满匣）；HUD 当前弹数真实、备弹段 `∞`。
 ## 存档恢复整格覆盖那条旧断言保留：它验的是「入场发放不会叠加到存档备弹上」，
@@ -95,9 +95,8 @@ func _verify_real_spawn_grant(failures: Array[String]) -> void:
 		failures.append(
 			"出厂手枪的 WeaponModel3D.infinite_reserve_ammo 不是 true（内容侧声明没走到运行时）"
 		)
-	# 2026-12-03 业主「弹夹增加到 20 发」：出厂手枪满匣 20 发。
-	if weapon.magazine_size != 20:
-		failures.append("出厂手枪弹匣容量应为 20，实际 %d" % weapon.magazine_size)
+	if weapon.magazine_size != 32 or not is_equal_approx(weapon.reload_time, 0.8):
+		failures.append("出厂手枪应为 32 发、换弹 0.8 s，实际 %d 发、%.3f s" % [weapon.magazine_size, weapon.reload_time])
 
 	# ---------- C 组：弹匣照常消耗（不是「开火不扣弹」）----------
 	weapon.call("cancel_reload")
@@ -191,7 +190,7 @@ func _report_and_quit(failures: Array[String]) -> void:
 	if not _probe_completed:
 		output.append("验收流程中途中断（脚本错误或提前返回），结果不可信")
 	if output.is_empty():
-		print("GUARANTEED_LOADOUT_AMMO_OK: 开场不再发放保底备弹；出厂手枪 20 发弹匣照常打空、无备弹可无限换弹（换弹不扣备弹）、HUD 备弹显示 ∞；存档恢复整格覆盖不叠加")
+		print("GUARANTEED_LOADOUT_AMMO_OK: 开场不再发放保底备弹；出厂手枪 32 发弹匣照常打空、无备弹可无限换弹（换弹不扣备弹）、HUD 备弹显示 ∞；存档恢复整格覆盖不叠加")
 		get_tree().quit(0)
 		return
 	for failure in output:

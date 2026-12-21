@@ -1,0 +1,267 @@
+{
+  "01": {
+    "asset_id": "expedition_02_ward_01",
+    "mesh": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/01.res",
+    "position_error_m": 0.0,
+    "scene": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/01.tscn",
+    "surface_materials": [
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/porcelain.tres"
+    ],
+    "triangles": 12
+  },
+  "02": {
+    "asset_id": "expedition_02_ward_02",
+    "mesh": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/02.res",
+    "position_error_m": 0.000000268220901489258,
+    "scene": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/02.tscn",
+    "surface_materials": [
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/fixtures.tres"
+    ],
+    "triangles": 1535
+  },
+  "02_inner": {
+    "asset_id": "expedition_02_ward_02_inner",
+    "mesh": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/02_inner.res",
+    "position_error_m": 0.000000268220901489258,
+    "scene": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/02_inner.tscn",
+    "surface_materials": [
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/fixtures.tres"
+    ],
+    "triangles": 1527
+  },
+  "02_trim": {
+    "asset_id": "expedition_02_ward_02_trim",
+    "mesh": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/02_trim.res",
+    "position_error_m": 0.0,
+    "scene": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/02_trim.tscn",
+    "surface_materials": [
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/fixtures.tres"
+    ],
+    "triangles": 514
+  },
+  "03": {
+    "asset_id": "expedition_02_ward_03",
+    "mesh": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/03.res",
+    "position_error_m": 0.0000000596046447753906,
+    "scene": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/03.tscn",
+    "surface_materials": [
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/fixtures.tres"
+    ],
+    "triangles": 3148
+  },
+  "04": {
+    "asset_id": "expedition_02_ward_04",
+    "mesh": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/04.res",
+    "position_error_m": 0.0,
+    "scene": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/04.tscn",
+    "surface_materials": [
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/fixtures.tres"
+    ],
+    "triangles": 967
+  },
+  "04_inner": {
+    "asset_id": "expedition_02_ward_04_inner",
+    "mesh": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/04_inner.res",
+    "position_error_m": 0.0,
+    "scene": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/04_inner.tscn",
+    "surface_materials": [
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/fixtures.tres"
+    ],
+    "triangles": 937
+  },
+  "05": {
+    "asset_id": "expedition_02_ward_05",
+    "mesh": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/05.res",
+    "position_error_m": 0.0,
+    "scene": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/05.tscn",
+    "surface_materials": [
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/fixtures.tres"
+    ],
+    "triangles": 832
+  },
+  "06": {
+    "asset_id": "expedition_02_ward_06",
+    "mesh": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/06.res",
+    "position_error_m": 0.0,
+    "scene": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/06.tscn",
+    "surface_materials": [
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/fixtures.tres"
+    ],
+    "triangles": 458
+  },
+  "07": {
+    "asset_id": "expedition_02_ward_07",
+    "mesh": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/07.res",
+    "position_error_m": 0.0,
+    "scene": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/07.tscn",
+    "surface_materials": [
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/fixtures.tres"
+    ],
+    "triangles": 228
+  },
+  "08": {
+    "asset_id": "expedition_02_ward_08",
+    "mesh": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/08.res",
+    "position_error_m": 0.0,
+    "scene": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/08.tscn",
+    "surface_materials": [
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/fixtures.tres",
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/bulbs.tres"
+    ],
+    "triangles": 624
+  },
+  "09": {
+    "asset_id": "expedition_02_ward_09",
+    "mesh": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/09.res",
+    "position_error_m": 0.0,
+    "scene": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/09.tscn",
+    "surface_materials": [
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/fixtures.tres"
+    ],
+    "triangles": 612
+  },
+  "10": {
+    "asset_id": "expedition_02_ward_10",
+    "mesh": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/10.res",
+    "position_error_m": 0.0,
+    "scene": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/10.tscn",
+    "surface_materials": [
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/fixtures.tres"
+    ],
+    "triangles": 1092
+  },
+  "11": {
+    "asset_id": "expedition_02_ward_11",
+    "mesh": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/11.res",
+    "position_error_m": 0.0,
+    "scene": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/11.tscn",
+    "surface_materials": [
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/fixtures.tres"
+    ],
+    "triangles": 774
+  },
+  "12": {
+    "asset_id": "expedition_02_ward_12",
+    "mesh": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/12.res",
+    "position_error_m": 0.0,
+    "scene": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/12.tscn",
+    "surface_materials": [
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/fixtures.tres"
+    ],
+    "triangles": 612
+  },
+  "13": {
+    "asset_id": "expedition_02_ward_13",
+    "mesh": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/13.res",
+    "position_error_m": 0.0,
+    "scene": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/13.tscn",
+    "surface_materials": [
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/fixtures.tres"
+    ],
+    "triangles": 484
+  },
+  "14": {
+    "asset_id": "expedition_02_ward_14",
+    "mesh": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/14.res",
+    "position_error_m": 0.0,
+    "scene": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/14.tscn",
+    "surface_materials": [
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/fixtures.tres"
+    ],
+    "triangles": 896
+  },
+  "15": {
+    "asset_id": "expedition_02_ward_15",
+    "mesh": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/15.res",
+    "position_error_m": 0.0,
+    "scene": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/15.tscn",
+    "surface_materials": [
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/fixtures.tres"
+    ],
+    "triangles": 2326
+  },
+  "16": {
+    "asset_id": "expedition_02_ward_16",
+    "mesh": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/16.res",
+    "position_error_m": 0.0,
+    "scene": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/16.tscn",
+    "surface_materials": [
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/fixtures.tres"
+    ],
+    "triangles": 1738
+  },
+  "17": {
+    "asset_id": "expedition_02_ward_17",
+    "mesh": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/17.res",
+    "position_error_m": 0.0,
+    "scene": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/17.tscn",
+    "surface_materials": [
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/fixtures.tres"
+    ],
+    "triangles": 3072
+  },
+  "18": {
+    "asset_id": "expedition_02_ward_18",
+    "mesh": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/18.res",
+    "position_error_m": 0.0,
+    "scene": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/18.tscn",
+    "surface_materials": [
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/fixtures.tres",
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/bulbs.tres"
+    ],
+    "triangles": 1514
+  },
+  "19": {
+    "asset_id": "expedition_02_ward_19",
+    "mesh": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/19.res",
+    "position_error_m": 0.0,
+    "scene": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/19.tscn",
+    "surface_materials": [
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/fixtures.tres"
+    ],
+    "triangles": 3248
+  },
+  "20": {
+    "asset_id": "expedition_02_ward_20",
+    "mesh": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/20.res",
+    "position_error_m": 0.000000347551804225077,
+    "scene": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/20.tscn",
+    "surface_materials": [
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/fixtures.tres"
+    ],
+    "triangles": 372
+  },
+  "21": {
+    "asset_id": "expedition_02_ward_21",
+    "mesh": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/21.res",
+    "position_error_m": 0.0000000149011611938477,
+    "scene": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/21.tscn",
+    "surface_materials": [
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/fixtures.tres",
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/bulbs.tres"
+    ],
+    "triangles": 140
+  },
+  "22": {
+    "asset_id": "expedition_02_ward_22",
+    "mesh": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/22.res",
+    "position_error_m": 0.0,
+    "scene": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/22.tscn",
+    "surface_materials": [
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/fixtures.tres",
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/bulbs.tres"
+    ],
+    "triangles": 1168
+  },
+  "23": {
+    "asset_id": "expedition_02_ward_23",
+    "mesh": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/models/23.res",
+    "position_error_m": 0.0,
+    "scene": "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/23.tscn",
+    "surface_materials": [
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/fixtures.tres",
+      "res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/bulbs.tres"
+    ],
+    "triangles": 402
+  }
+}

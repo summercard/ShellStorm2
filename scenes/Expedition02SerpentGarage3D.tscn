@@ -1,0 +1,866 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/01.tscn" id="kit_01"]
+
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/02.tscn" id="kit_02"]
+
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/20.tscn" id="kit_20"]
+
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/21.tscn" id="kit_21"]
+
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/components/23.tscn" id="kit_23"]
+
+[node name="WardArt" type="Node3D"]
+
+[node name="Tiles" type="Node3D" parent="."]
+
+[node name="Tile_001" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(-31, 0, 16)
+
+[node name="Tile_002" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(-31, 0, 21)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_003" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(-31, 0, 26)
+
+[node name="Tile_004" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(-26, 0, 16)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_005" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(-26, 0, 21)
+
+[node name="Tile_006" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(-26, 0, 26)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_007" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(-21, 0, 16)
+
+[node name="Tile_008" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(-21, 0, 21)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_009" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(-21, 0, 26)
+
+[node name="Tile_010" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(-16, 0, 16)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_011" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(-16, 0, 21)
+
+[node name="Tile_012" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(-16, 0, 26)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_013" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(-11, 0, 16)
+
+[node name="Tile_014" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(-11, 0, 21)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_015" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(-11, 0, 26)
+
+[node name="Tile_016" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(-6, 0, 16)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_017" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(-6, 0, 21)
+
+[node name="Tile_018" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(-6, 0, 26)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_019" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(-1, 0, 16)
+
+[node name="Tile_020" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(-1, 0, 21)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_021" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(-1, 0, 26)
+
+[node name="Tile_022" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(4, 0, 16)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_023" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(4, 0, 21)
+
+[node name="Tile_024" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(4, 0, 26)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_025" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(9, 0, -4)
+
+[node name="Tile_026" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(9, 0, 1)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_027" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(9, 0, 6)
+
+[node name="Tile_028" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(9, 0, 11)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_029" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(9, 0, 16)
+
+[node name="Tile_030" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(9, 0, 21)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_031" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(9, 0, 26)
+
+[node name="Tile_032" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(9, 0, 31)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_033" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(9, 0, 36)
+
+[node name="Tile_034" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(9, 0, 41)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_035" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(9, 0, 46)
+
+[node name="Tile_036" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(14, 0, -4)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_037" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(14, 0, 1)
+
+[node name="Tile_038" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(14, 0, 6)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_039" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(14, 0, 11)
+
+[node name="Tile_040" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(14, 0, 16)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_041" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(14, 0, 21)
+
+[node name="Tile_042" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(14, 0, 26)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_043" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(14, 0, 31)
+
+[node name="Tile_044" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(14, 0, 36)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_045" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(14, 0, 41)
+
+[node name="Tile_046" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(14, 0, 46)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_047" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(19, 0, -4)
+
+[node name="Tile_048" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(19, 0, 1)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_049" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(19, 0, 6)
+
+[node name="Tile_050" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(19, 0, 11)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_051" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(19, 0, 16)
+
+[node name="Tile_052" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(19, 0, 21)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_053" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(19, 0, 26)
+
+[node name="Tile_054" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(19, 0, 31)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_055" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(19, 0, 36)
+
+[node name="Tile_056" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(19, 0, 41)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_057" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(19, 0, 46)
+
+[node name="Tile_058" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(24, 0, 16)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_059" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(24, 0, 21)
+
+[node name="Tile_060" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(24, 0, 26)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_061" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(29, 0, 16)
+
+[node name="Tile_062" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(29, 0, 21)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_063" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(29, 0, 26)
+
+[node name="Tile_064" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(34, 0, 16)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_065" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(34, 0, 21)
+
+[node name="Tile_066" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(34, 0, 26)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_067" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(39, 0, 16)
+
+[node name="Tile_068" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(39, 0, 21)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_069" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(39, 0, 26)
+
+[node name="Tile_070" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(44, 0, 16)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_071" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(44, 0, 21)
+
+[node name="Tile_072" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(44, 0, 26)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_073" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(49, 0, 16)
+
+[node name="Tile_074" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(49, 0, 21)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_075" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(49, 0, 26)
+
+[node name="Tile_076" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(54, 0, 16)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_077" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(54, 0, 21)
+
+[node name="Tile_078" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(54, 0, 26)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_079" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(59, 0, 16)
+
+[node name="Tile_080" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(59, 0, 21)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tile_081" parent="Tiles" instance=ExtResource("kit_01")]
+position = Vector3(59, 0, 26)
+
+[node name="Perimeter" type="Node3D" parent="."]
+
+[node name="Span_01" type="Node3D" parent="Perimeter"]
+position = Vector3(7.6, 0, 4.6)
+rotation = Vector3(0, 1.5707963, 0)
+metadata/length_m = 20
+
+[node name="Bay_001" parent="Perimeter/Span_01" instance=ExtResource("kit_02")]
+position = Vector3(-7.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_002" parent="Perimeter/Span_01" instance=ExtResource("kit_02")]
+position = Vector3(-2.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_003" parent="Perimeter/Span_01" instance=ExtResource("kit_02")]
+position = Vector3(2.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_004" parent="Perimeter/Span_01" instance=ExtResource("kit_02")]
+position = Vector3(7.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Span_02" type="Node3D" parent="Perimeter"]
+position = Vector3(-12.4, 0, 14.6)
+rotation = Vector3(0, 0, 0)
+metadata/length_m = 40
+
+[node name="Bay_005" parent="Perimeter/Span_02" instance=ExtResource("kit_02")]
+position = Vector3(-17.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_006" parent="Perimeter/Span_02" instance=ExtResource("kit_02")]
+position = Vector3(-12.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_007" parent="Perimeter/Span_02" instance=ExtResource("kit_02")]
+position = Vector3(-7.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_008" parent="Perimeter/Span_02" instance=ExtResource("kit_02")]
+position = Vector3(-2.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_009" parent="Perimeter/Span_02" instance=ExtResource("kit_02")]
+position = Vector3(2.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_010" parent="Perimeter/Span_02" instance=ExtResource("kit_02")]
+position = Vector3(7.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_011" parent="Perimeter/Span_02" instance=ExtResource("kit_02")]
+position = Vector3(12.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_012" parent="Perimeter/Span_02" instance=ExtResource("kit_02")]
+position = Vector3(17.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Span_03" type="Node3D" parent="Perimeter"]
+position = Vector3(7.6, 0, 37.4)
+rotation = Vector3(0, 1.5707963, 0)
+metadata/length_m = 20
+
+[node name="Bay_013" parent="Perimeter/Span_03" instance=ExtResource("kit_02")]
+position = Vector3(-7.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_014" parent="Perimeter/Span_03" instance=ExtResource("kit_02")]
+position = Vector3(-2.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_015" parent="Perimeter/Span_03" instance=ExtResource("kit_02")]
+position = Vector3(2.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_016" parent="Perimeter/Span_03" instance=ExtResource("kit_02")]
+position = Vector3(7.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Span_04" type="Node3D" parent="Perimeter"]
+position = Vector3(-12.4, 0, 27.4)
+rotation = Vector3(0, 3.1415927, 0)
+metadata/length_m = 40
+
+[node name="Bay_017" parent="Perimeter/Span_04" instance=ExtResource("kit_02")]
+position = Vector3(-17.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_018" parent="Perimeter/Span_04" instance=ExtResource("kit_02")]
+position = Vector3(-12.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_019" parent="Perimeter/Span_04" instance=ExtResource("kit_02")]
+position = Vector3(-7.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_020" parent="Perimeter/Span_04" instance=ExtResource("kit_02")]
+position = Vector3(-2.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_021" parent="Perimeter/Span_04" instance=ExtResource("kit_02")]
+position = Vector3(2.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_022" parent="Perimeter/Span_04" instance=ExtResource("kit_02")]
+position = Vector3(7.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_023" parent="Perimeter/Span_04" instance=ExtResource("kit_02")]
+position = Vector3(12.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_024" parent="Perimeter/Span_04" instance=ExtResource("kit_02")]
+position = Vector3(17.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Span_05" type="Node3D" parent="Perimeter"]
+position = Vector3(14, 0, -5.4)
+rotation = Vector3(0, 0, 0)
+metadata/length_m = 12.8
+
+[node name="Bay_025" parent="Perimeter/Span_05" instance=ExtResource("kit_02")]
+position = Vector3(-4.2666667, 0, 0)
+scale = Vector3(0.8533333, 1, 1)
+
+[node name="Bay_026" parent="Perimeter/Span_05" instance=ExtResource("kit_02")]
+position = Vector3(0, 0, 0)
+scale = Vector3(0.8533333, 1, 1)
+
+[node name="Bay_027" parent="Perimeter/Span_05" instance=ExtResource("kit_02")]
+position = Vector3(4.2666667, 0, 0)
+scale = Vector3(0.8533333, 1, 1)
+
+[node name="Span_06" type="Node3D" parent="Perimeter"]
+position = Vector3(-32.4, 0, 21)
+rotation = Vector3(0, 1.5707963, 0)
+metadata/length_m = 12.8
+
+[node name="Bay_028" parent="Perimeter/Span_06" instance=ExtResource("kit_02")]
+position = Vector3(-4.2666667, 0, 0)
+scale = Vector3(0.8533333, 1, 1)
+
+[node name="Bay_029" parent="Perimeter/Span_06" instance=ExtResource("kit_02")]
+position = Vector3(0, 0, 0)
+scale = Vector3(0.8533333, 1, 1)
+
+[node name="Bay_030" parent="Perimeter/Span_06" instance=ExtResource("kit_02")]
+position = Vector3(4.2666667, 0, 0)
+scale = Vector3(0.8533333, 1, 1)
+
+[node name="Span_07" type="Node3D" parent="Perimeter"]
+position = Vector3(20.4, 0, 4.6)
+rotation = Vector3(0, -1.5707963, 0)
+metadata/length_m = 20
+
+[node name="Bay_031" parent="Perimeter/Span_07" instance=ExtResource("kit_02")]
+position = Vector3(-7.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_032" parent="Perimeter/Span_07" instance=ExtResource("kit_02")]
+position = Vector3(-2.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_033" parent="Perimeter/Span_07" instance=ExtResource("kit_02")]
+position = Vector3(2.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_034" parent="Perimeter/Span_07" instance=ExtResource("kit_02")]
+position = Vector3(7.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Span_08" type="Node3D" parent="Perimeter"]
+position = Vector3(40.4, 0, 14.6)
+rotation = Vector3(0, 0, 0)
+metadata/length_m = 40
+
+[node name="Bay_035" parent="Perimeter/Span_08" instance=ExtResource("kit_02")]
+position = Vector3(-17.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_036" parent="Perimeter/Span_08" instance=ExtResource("kit_02")]
+position = Vector3(-12.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_037" parent="Perimeter/Span_08" instance=ExtResource("kit_02")]
+position = Vector3(-7.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_038" parent="Perimeter/Span_08" instance=ExtResource("kit_02")]
+position = Vector3(-2.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_039" parent="Perimeter/Span_08" instance=ExtResource("kit_02")]
+position = Vector3(2.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_040" parent="Perimeter/Span_08" instance=ExtResource("kit_02")]
+position = Vector3(7.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_041" parent="Perimeter/Span_08" instance=ExtResource("kit_02")]
+position = Vector3(12.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_042" parent="Perimeter/Span_08" instance=ExtResource("kit_02")]
+position = Vector3(17.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Span_09" type="Node3D" parent="Perimeter"]
+position = Vector3(20.4, 0, 37.4)
+rotation = Vector3(0, -1.5707963, 0)
+metadata/length_m = 20
+
+[node name="Bay_043" parent="Perimeter/Span_09" instance=ExtResource("kit_02")]
+position = Vector3(-7.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_044" parent="Perimeter/Span_09" instance=ExtResource("kit_02")]
+position = Vector3(-2.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_045" parent="Perimeter/Span_09" instance=ExtResource("kit_02")]
+position = Vector3(2.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_046" parent="Perimeter/Span_09" instance=ExtResource("kit_02")]
+position = Vector3(7.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Span_10" type="Node3D" parent="Perimeter"]
+position = Vector3(40.4, 0, 27.4)
+rotation = Vector3(0, 3.1415927, 0)
+metadata/length_m = 40
+
+[node name="Bay_047" parent="Perimeter/Span_10" instance=ExtResource("kit_02")]
+position = Vector3(-17.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_048" parent="Perimeter/Span_10" instance=ExtResource("kit_02")]
+position = Vector3(-12.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_049" parent="Perimeter/Span_10" instance=ExtResource("kit_02")]
+position = Vector3(-7.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_050" parent="Perimeter/Span_10" instance=ExtResource("kit_02")]
+position = Vector3(-2.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_051" parent="Perimeter/Span_10" instance=ExtResource("kit_02")]
+position = Vector3(2.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_052" parent="Perimeter/Span_10" instance=ExtResource("kit_02")]
+position = Vector3(7.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_053" parent="Perimeter/Span_10" instance=ExtResource("kit_02")]
+position = Vector3(12.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bay_054" parent="Perimeter/Span_10" instance=ExtResource("kit_02")]
+position = Vector3(17.5, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Span_11" type="Node3D" parent="Perimeter"]
+position = Vector3(14, 0, 47.4)
+rotation = Vector3(0, 3.1415927, 0)
+metadata/length_m = 12.8
+
+[node name="Bay_055" parent="Perimeter/Span_11" instance=ExtResource("kit_02")]
+position = Vector3(-4.2666667, 0, 0)
+scale = Vector3(0.8533333, 1, 1)
+
+[node name="Bay_056" parent="Perimeter/Span_11" instance=ExtResource("kit_02")]
+position = Vector3(0, 0, 0)
+scale = Vector3(0.8533333, 1, 1)
+
+[node name="Bay_057" parent="Perimeter/Span_11" instance=ExtResource("kit_02")]
+position = Vector3(4.2666667, 0, 0)
+scale = Vector3(0.8533333, 1, 1)
+
+[node name="Span_12" type="Node3D" parent="Perimeter"]
+position = Vector3(60.4, 0, 21)
+rotation = Vector3(0, -1.5707963, 0)
+metadata/length_m = 12.8
+
+[node name="Bay_058" parent="Perimeter/Span_12" instance=ExtResource("kit_02")]
+position = Vector3(-4.2666667, 0, 0)
+scale = Vector3(0.8533333, 1, 1)
+
+[node name="Bay_059" parent="Perimeter/Span_12" instance=ExtResource("kit_02")]
+position = Vector3(0, 0, 0)
+scale = Vector3(0.8533333, 1, 1)
+
+[node name="Bay_060" parent="Perimeter/Span_12" instance=ExtResource("kit_02")]
+position = Vector3(4.2666667, 0, 0)
+scale = Vector3(0.8533333, 1, 1)
+
+[node name="Piers" type="Node3D" parent="."]
+
+[node name="Column_001" parent="Piers" instance=ExtResource("kit_23")]
+position = Vector3(7.6, 0, 14.6)
+scale = Vector3(1.8666667, 4, 1.8666667)
+
+[node name="Column_002" parent="Piers" instance=ExtResource("kit_23")]
+position = Vector3(7.6, 0, 4.6)
+scale = Vector3(1.8666667, 4, 1.8666667)
+
+[node name="Column_003" parent="Piers" instance=ExtResource("kit_23")]
+position = Vector3(-2.4, 0, 14.6)
+scale = Vector3(1.8666667, 4, 1.8666667)
+
+[node name="Column_004" parent="Piers" instance=ExtResource("kit_23")]
+position = Vector3(-12.4, 0, 14.6)
+scale = Vector3(1.8666667, 4, 1.8666667)
+
+[node name="Column_005" parent="Piers" instance=ExtResource("kit_23")]
+position = Vector3(-22.4, 0, 14.6)
+scale = Vector3(1.8666667, 4, 1.8666667)
+
+[node name="Column_006" parent="Piers" instance=ExtResource("kit_23")]
+position = Vector3(7.6, 0, 27.4)
+scale = Vector3(1.8666667, 4, 1.8666667)
+
+[node name="Column_007" parent="Piers" instance=ExtResource("kit_23")]
+position = Vector3(7.6, 0, 37.4)
+scale = Vector3(1.8666667, 4, 1.8666667)
+
+[node name="Column_008" parent="Piers" instance=ExtResource("kit_23")]
+position = Vector3(-2.4, 0, 27.4)
+scale = Vector3(1.8666667, 4, 1.8666667)
+
+[node name="Column_009" parent="Piers" instance=ExtResource("kit_23")]
+position = Vector3(-12.4, 0, 27.4)
+scale = Vector3(1.8666667, 4, 1.8666667)
+
+[node name="Column_010" parent="Piers" instance=ExtResource("kit_23")]
+position = Vector3(-22.4, 0, 27.4)
+scale = Vector3(1.8666667, 4, 1.8666667)
+
+[node name="Column_011" parent="Piers" instance=ExtResource("kit_23")]
+position = Vector3(20.4, 0, 14.6)
+scale = Vector3(1.8666667, 4, 1.8666667)
+
+[node name="Column_012" parent="Piers" instance=ExtResource("kit_23")]
+position = Vector3(20.4, 0, 4.6)
+scale = Vector3(1.8666667, 4, 1.8666667)
+
+[node name="Column_013" parent="Piers" instance=ExtResource("kit_23")]
+position = Vector3(30.4, 0, 14.6)
+scale = Vector3(1.8666667, 4, 1.8666667)
+
+[node name="Column_014" parent="Piers" instance=ExtResource("kit_23")]
+position = Vector3(40.4, 0, 14.6)
+scale = Vector3(1.8666667, 4, 1.8666667)
+
+[node name="Column_015" parent="Piers" instance=ExtResource("kit_23")]
+position = Vector3(50.4, 0, 14.6)
+scale = Vector3(1.8666667, 4, 1.8666667)
+
+[node name="Column_016" parent="Piers" instance=ExtResource("kit_23")]
+position = Vector3(20.4, 0, 27.4)
+scale = Vector3(1.8666667, 4, 1.8666667)
+
+[node name="Column_017" parent="Piers" instance=ExtResource("kit_23")]
+position = Vector3(20.4, 0, 37.4)
+scale = Vector3(1.8666667, 4, 1.8666667)
+
+[node name="Column_018" parent="Piers" instance=ExtResource("kit_23")]
+position = Vector3(30.4, 0, 27.4)
+scale = Vector3(1.8666667, 4, 1.8666667)
+
+[node name="Column_019" parent="Piers" instance=ExtResource("kit_23")]
+position = Vector3(40.4, 0, 27.4)
+scale = Vector3(1.8666667, 4, 1.8666667)
+
+[node name="Column_020" parent="Piers" instance=ExtResource("kit_23")]
+position = Vector3(50.4, 0, 27.4)
+scale = Vector3(1.8666667, 4, 1.8666667)
+
+[node name="Lighting" type="Node3D" parent="."]
+
+[node name="Lamp_001" parent="Lighting" instance=ExtResource("kit_21")]
+position = Vector3(7.97, 2.67, 9.6)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Pool_001" type="OmniLight3D" parent="Lighting"]
+position = Vector3(8.83, 2.69, 9.6)
+light_color = Color(0.46, 0.8, 0.92, 1)
+light_energy = 2.30
+omni_range = 7.7
+omni_attenuation = 1.28
+
+[node name="Lamp_002" parent="Lighting" instance=ExtResource("kit_21")]
+position = Vector3(7.97, 2.67, 32.4)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Pool_002" type="OmniLight3D" parent="Lighting"]
+position = Vector3(8.83, 2.69, 32.4)
+light_color = Color(1, 0.22, 0.095, 1)
+light_energy = 1.55
+omni_range = 7.7
+omni_attenuation = 1.28
+
+[node name="Lamp_003" parent="Lighting" instance=ExtResource("kit_21")]
+position = Vector3(2.6, 2.67, 14.97)
+
+[node name="Pool_003" type="OmniLight3D" parent="Lighting"]
+position = Vector3(2.6, 2.69, 15.83)
+light_color = Color(1, 0.22, 0.095, 1)
+light_energy = 1.55
+omni_range = 7.7
+omni_attenuation = 1.28
+
+[node name="Lamp_004" parent="Lighting" instance=ExtResource("kit_21")]
+position = Vector3(-7.4, 2.67, 27.03)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Pool_004" type="OmniLight3D" parent="Lighting"]
+position = Vector3(-7.4, 2.69, 26.17)
+light_color = Color(0.46, 0.8, 0.92, 1)
+light_energy = 2.30
+omni_range = 7.7
+omni_attenuation = 1.28
+
+[node name="Lamp_005" parent="Lighting" instance=ExtResource("kit_21")]
+position = Vector3(-17.4, 2.67, 14.97)
+
+[node name="Pool_005" type="OmniLight3D" parent="Lighting"]
+position = Vector3(-17.4, 2.69, 15.83)
+light_color = Color(1, 0.22, 0.095, 1)
+light_energy = 1.55
+omni_range = 7.7
+omni_attenuation = 1.28
+
+[node name="Lamp_006" parent="Lighting" instance=ExtResource("kit_21")]
+position = Vector3(-27.4, 2.67, 27.03)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Pool_006" type="OmniLight3D" parent="Lighting"]
+position = Vector3(-27.4, 2.69, 26.17)
+light_color = Color(0.46, 0.8, 0.92, 1)
+light_energy = 2.30
+omni_range = 7.7
+omni_attenuation = 1.28
+
+[node name="Lamp_007" parent="Lighting" instance=ExtResource("kit_21")]
+position = Vector3(20.03, 2.67, 9.6)
+rotation = Vector3(0, -1.5707963, 0)
+
+[node name="Pool_007" type="OmniLight3D" parent="Lighting"]
+position = Vector3(19.17, 2.69, 9.6)
+light_color = Color(1, 0.22, 0.095, 1)
+light_energy = 1.55
+omni_range = 7.7
+omni_attenuation = 1.28
+
+[node name="Lamp_008" parent="Lighting" instance=ExtResource("kit_21")]
+position = Vector3(20.03, 2.67, 32.4)
+rotation = Vector3(0, -1.5707963, 0)
+
+[node name="Pool_008" type="OmniLight3D" parent="Lighting"]
+position = Vector3(19.17, 2.69, 32.4)
+light_color = Color(0.46, 0.8, 0.92, 1)
+light_energy = 2.30
+omni_range = 7.7
+omni_attenuation = 1.28
+
+[node name="Lamp_009" parent="Lighting" instance=ExtResource("kit_21")]
+position = Vector3(25.4, 2.67, 27.03)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Pool_009" type="OmniLight3D" parent="Lighting"]
+position = Vector3(25.4, 2.69, 26.17)
+light_color = Color(1, 0.22, 0.095, 1)
+light_energy = 1.55
+omni_range = 7.7
+omni_attenuation = 1.28
+
+[node name="Lamp_010" parent="Lighting" instance=ExtResource("kit_21")]
+position = Vector3(35.4, 2.67, 14.97)
+
+[node name="Pool_010" type="OmniLight3D" parent="Lighting"]
+position = Vector3(35.4, 2.69, 15.83)
+light_color = Color(0.46, 0.8, 0.92, 1)
+light_energy = 2.30
+omni_range = 7.7
+omni_attenuation = 1.28
+
+[node name="Lamp_011" parent="Lighting" instance=ExtResource("kit_21")]
+position = Vector3(45.4, 2.67, 27.03)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Pool_011" type="OmniLight3D" parent="Lighting"]
+position = Vector3(45.4, 2.69, 26.17)
+light_color = Color(1, 0.22, 0.095, 1)
+light_energy = 1.55
+omni_range = 7.7
+omni_attenuation = 1.28
+
+[node name="Lamp_012" parent="Lighting" instance=ExtResource("kit_21")]
+position = Vector3(55.4, 2.67, 14.97)
+
+[node name="Pool_012" type="OmniLight3D" parent="Lighting"]
+position = Vector3(55.4, 2.69, 15.83)
+light_color = Color(0.46, 0.8, 0.92, 1)
+light_energy = 2.30
+omni_range = 7.7
+omni_attenuation = 1.28
+
+[node name="Lamp_013" parent="Lighting" instance=ExtResource("kit_21")]
+position = Vector3(14, 2.67, -5.03)
+
+[node name="Pool_013" type="OmniLight3D" parent="Lighting"]
+position = Vector3(14, 2.69, -4.17)
+light_color = Color(0.46, 0.8, 0.92, 1)
+light_energy = 2.30
+omni_range = 7.7
+omni_attenuation = 1.28
+
+[node name="Lamp_014" parent="Lighting" instance=ExtResource("kit_21")]
+position = Vector3(14, 2.67, 47.03)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Pool_014" type="OmniLight3D" parent="Lighting"]
+position = Vector3(14, 2.69, 46.17)
+light_color = Color(1, 0.22, 0.095, 1)
+light_energy = 1.55
+omni_range = 7.7
+omni_attenuation = 1.28
+
+[node name="Pool_015" type="OmniLight3D" parent="Lighting"]
+position = Vector3(14, 4.25, 20.1)
+light_color = Color(0.46, 0.8, 0.92, 1)
+light_energy = 1.75
+omni_range = 9.5
+omni_attenuation = 1.28
+
+[node name="Charts" type="Node3D" parent="."]
+
+[node name="Paper_001" parent="Charts" instance=ExtResource("kit_20")]
+position = Vector3(10, 0, 24)
+rotation = Vector3(0, -0.2, 0)
+
+[node name="Paper_002" parent="Charts" instance=ExtResource("kit_20")]
+position = Vector3(17.5, 0, 17.9)
+rotation = Vector3(0, 0.49, 0)
+
+[node name="Paper_003" parent="Charts" instance=ExtResource("kit_20")]
+position = Vector3(22.6, 0, 24.3)
+rotation = Vector3(0, 1.5, 0)
+
+[node name="Paper_004" parent="Charts" instance=ExtResource("kit_20")]
+position = Vector3(10.8, 0, 12)
+rotation = Vector3(0, 1.29, 0)
+
+[node name="Paper_005" parent="Charts" instance=ExtResource("kit_20")]
+position = Vector3(16.9, 0, 1.3)
+rotation = Vector3(0, -1.13, 0)
+
+[node name="Paper_006" parent="Charts" instance=ExtResource("kit_20")]
+position = Vector3(11.5, 0, 32)
+rotation = Vector3(0, 2, 0)

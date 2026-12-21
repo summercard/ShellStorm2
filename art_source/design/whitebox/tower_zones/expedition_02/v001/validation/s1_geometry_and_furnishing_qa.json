@@ -1,0 +1,1521 @@
+{
+  "schema": "shellstorm2.expedition02.s1_validation",
+  "schema_version": 1,
+  "level_id": "expedition_02",
+  "wall_height_m": 12.0,
+  "wall_thickness_m": 0.3,
+  "door_contract": {
+    "width_m": 2.2,
+    "clear_height_m": 2.5,
+    "lintel_bottom_m": 2.8
+  },
+  "floor_count": 3,
+  "room_count": 71,
+  "furniture_count": 338,
+  "base_per_room_category_rule": {
+    "small": 2,
+    "medium": 2,
+    "large": 2
+  },
+  "furniture_geometry_rules": [
+    "not_in_room_corners",
+    "not_in_door_clearance",
+    "not_in_bridge_pit",
+    "not_on_bridge_deck",
+    "grounded_z0",
+    "no_overlap_clearance_0.28m",
+    "all_room_footprints_rect_or_rect_union_after_explicit_rect_variant"
+  ],
+  "raster_connectivity": [
+    {
+      "floor_index": 0,
+      "floor": "3F",
+      "grid_step_m": 0.2,
+      "player_radius_m": 0.34,
+      "free_cells": 372498,
+      "reachable_cells": 372498,
+      "blocked_cells": 77747,
+      "unreachable_cells": 0,
+      "unreachable_cells_sample": [],
+      "all_doors_reachable": true,
+      "door_checks": [
+        {
+          "room": "entry",
+          "target": "room_01",
+          "reachable": true
+        },
+        {
+          "room": "room_01",
+          "target": "entry",
+          "reachable": true
+        },
+        {
+          "room": "room_01",
+          "target": "room_02",
+          "reachable": true
+        },
+        {
+          "room": "room_02",
+          "target": "room_01",
+          "reachable": true
+        },
+        {
+          "room": "room_02",
+          "target": "branch_a",
+          "reachable": true
+        },
+        {
+          "room": "room_02",
+          "target": "m1",
+          "reachable": true
+        },
+        {
+          "room": "branch_a",
+          "target": "room_02",
+          "reachable": true
+        },
+        {
+          "room": "t0",
+          "target": "t2",
+          "reachable": true
+        },
+        {
+          "room": "t0",
+          "target": "v5",
+          "reachable": true
+        },
+        {
+          "room": "t2",
+          "target": "t0",
+          "reachable": true
+        },
+        {
+          "room": "t2",
+          "target": "t1",
+          "reachable": true
+        },
+        {
+          "room": "t2",
+          "target": "v1",
+          "reachable": true
+        },
+        {
+          "room": "t2",
+          "target": "corner_hall",
+          "reachable": true
+        },
+        {
+          "room": "t1",
+          "target": "t2",
+          "reachable": true
+        },
+        {
+          "room": "t1",
+          "target": "v2",
+          "reachable": true
+        },
+        {
+          "room": "m0",
+          "target": "m2",
+          "reachable": true
+        },
+        {
+          "room": "m0",
+          "target": "v5",
+          "reachable": true
+        },
+        {
+          "room": "m0",
+          "target": "v6",
+          "reachable": true
+        },
+        {
+          "room": "m0",
+          "target": "room_20_b1",
+          "reachable": true
+        },
+        {
+          "room": "m2",
+          "target": "m0",
+          "reachable": true
+        },
+        {
+          "room": "m2",
+          "target": "m1",
+          "reachable": true
+        },
+        {
+          "room": "m2",
+          "target": "v1",
+          "reachable": true
+        },
+        {
+          "room": "m2",
+          "target": "v3",
+          "reachable": true
+        },
+        {
+          "room": "m2",
+          "target": "room_20_a3",
+          "reachable": true
+        },
+        {
+          "room": "m2",
+          "target": "room_20_b4",
+          "reachable": true
+        },
+        {
+          "room": "m1",
+          "target": "room_02",
+          "reachable": true
+        },
+        {
+          "room": "m1",
+          "target": "m2",
+          "reachable": true
+        },
+        {
+          "room": "m1",
+          "target": "v2",
+          "reachable": true
+        },
+        {
+          "room": "m1",
+          "target": "v4",
+          "reachable": true
+        },
+        {
+          "room": "m1",
+          "target": "room_20_a5",
+          "reachable": true
+        },
+        {
+          "room": "m1",
+          "target": "room_20_b5",
+          "reachable": true
+        },
+        {
+          "room": "b0",
+          "target": "b1",
+          "reachable": true
+        },
+        {
+          "room": "b0",
+          "target": "v6",
+          "reachable": true
+        },
+        {
+          "room": "b0",
+          "target": "room_20_b2",
+          "reachable": true
+        },
+        {
+          "room": "b0",
+          "target": "room_04",
+          "reachable": true
+        },
+        {
+          "room": "b1",
+          "target": "b0",
+          "reachable": true
+        },
+        {
+          "room": "b1",
+          "target": "b2",
+          "reachable": true
+        },
+        {
+          "room": "b1",
+          "target": "v3",
+          "reachable": true
+        },
+        {
+          "room": "b1",
+          "target": "room_20_b6",
+          "reachable": true
+        },
+        {
+          "room": "b2",
+          "target": "b1",
+          "reachable": true
+        },
+        {
+          "room": "b2",
+          "target": "v4",
+          "reachable": true
+        },
+        {
+          "room": "b2",
+          "target": "room_20_b7",
+          "reachable": true
+        },
+        {
+          "room": "b2",
+          "target": "room_20_b8",
+          "reachable": true
+        },
+        {
+          "room": "v5",
+          "target": "t0",
+          "reachable": true
+        },
+        {
+          "room": "v5",
+          "target": "m0",
+          "reachable": true
+        },
+        {
+          "room": "v5",
+          "target": "room_20_a1",
+          "reachable": true
+        },
+        {
+          "room": "v1",
+          "target": "t2",
+          "reachable": true
+        },
+        {
+          "room": "v1",
+          "target": "m2",
+          "reachable": true
+        },
+        {
+          "room": "v1",
+          "target": "corner_hall",
+          "reachable": true
+        },
+        {
+          "room": "v1",
+          "target": "room_20_a2",
+          "reachable": true
+        },
+        {
+          "room": "v2",
+          "target": "m1",
+          "reachable": true
+        },
+        {
+          "room": "v2",
+          "target": "t1",
+          "reachable": true
+        },
+        {
+          "room": "v2",
+          "target": "room_20_a4",
+          "reachable": true
+        },
+        {
+          "room": "v2",
+          "target": "room_20_a5",
+          "reachable": true
+        },
+        {
+          "room": "v6",
+          "target": "m0",
+          "reachable": true
+        },
+        {
+          "room": "v6",
+          "target": "b0",
+          "reachable": true
+        },
+        {
+          "room": "v3",
+          "target": "m2",
+          "reachable": true
+        },
+        {
+          "room": "v3",
+          "target": "b1",
+          "reachable": true
+        },
+        {
+          "room": "v3",
+          "target": "room_20_b3",
+          "reachable": true
+        },
+        {
+          "room": "v4",
+          "target": "m1",
+          "reachable": true
+        },
+        {
+          "room": "v4",
+          "target": "b2",
+          "reachable": true
+        },
+        {
+          "room": "v4",
+          "target": "room_20_b8",
+          "reachable": true
+        },
+        {
+          "room": "corner_hall",
+          "target": "t2",
+          "reachable": true
+        },
+        {
+          "room": "corner_hall",
+          "target": "v1",
+          "reachable": true
+        },
+        {
+          "room": "corner_hall",
+          "target": "room_20_a3",
+          "reachable": true
+        },
+        {
+          "room": "room_20_a1",
+          "target": "v5",
+          "reachable": true
+        },
+        {
+          "room": "room_20_a2",
+          "target": "v1",
+          "reachable": true
+        },
+        {
+          "room": "room_20_a3",
+          "target": "corner_hall",
+          "reachable": true
+        },
+        {
+          "room": "room_20_a3",
+          "target": "m2",
+          "reachable": true
+        },
+        {
+          "room": "room_20_a4",
+          "target": "v2",
+          "reachable": true
+        },
+        {
+          "room": "room_20_a5",
+          "target": "v2",
+          "reachable": true
+        },
+        {
+          "room": "room_20_a5",
+          "target": "m1",
+          "reachable": true
+        },
+        {
+          "room": "room_20_b1",
+          "target": "m0",
+          "reachable": true
+        },
+        {
+          "room": "room_20_b2",
+          "target": "b0",
+          "reachable": true
+        },
+        {
+          "room": "room_20_b3",
+          "target": "v3",
+          "reachable": true
+        },
+        {
+          "room": "room_20_b4",
+          "target": "m2",
+          "reachable": true
+        },
+        {
+          "room": "room_20_b5",
+          "target": "m1",
+          "reachable": true
+        },
+        {
+          "room": "room_20_b6",
+          "target": "b1",
+          "reachable": true
+        },
+        {
+          "room": "room_20_b7",
+          "target": "b2",
+          "reachable": true
+        },
+        {
+          "room": "room_20_b8",
+          "target": "v4",
+          "reachable": true
+        },
+        {
+          "room": "room_20_b8",
+          "target": "b2",
+          "reachable": true
+        },
+        {
+          "room": "room_04",
+          "target": "b0",
+          "reachable": true
+        },
+        {
+          "room": "room_04",
+          "target": "exit_stair",
+          "reachable": true
+        },
+        {
+          "room": "exit_stair",
+          "target": "room_04",
+          "reachable": true
+        }
+      ],
+      "rooms": [
+        {
+          "room": "entry",
+          "furniture_ok": true,
+          "instances": 6
+        },
+        {
+          "room": "room_01",
+          "furniture_ok": true,
+          "instances": 14
+        },
+        {
+          "room": "room_02",
+          "furniture_ok": true,
+          "instances": 14
+        },
+        {
+          "room": "branch_a",
+          "furniture_ok": true,
+          "instances": 9
+        },
+        {
+          "room": "t0",
+          "furniture_ok": true,
+          "instances": 6
+        },
+        {
+          "room": "t2",
+          "furniture_ok": true,
+          "instances": 6
+        },
+        {
+          "room": "t1",
+          "furniture_ok": true,
+          "instances": 6
+        },
+        {
+          "room": "m0",
+          "furniture_ok": true,
+          "instances": 6
+        },
+        {
+          "room": "m2",
+          "furniture_ok": true,
+          "instances": 6
+        },
+        {
+          "room": "m1",
+          "furniture_ok": true,
+          "instances": 6
+        },
+        {
+          "room": "b0",
+          "furniture_ok": true,
+          "instances": 6
+        },
+        {
+          "room": "b1",
+          "furniture_ok": true,
+          "instances": 6
+        },
+        {
+          "room": "b2",
+          "furniture_ok": true,
+          "instances": 6
+        },
+        {
+          "room": "v5",
+          "furniture_ok": true,
+          "instances": 6
+        },
+        {
+          "room": "v1",
+          "furniture_ok": true,
+          "instances": 6
+        },
+        {
+          "room": "v2",
+          "furniture_ok": true,
+          "instances": 6
+        },
+        {
+          "room": "v6",
+          "furniture_ok": true,
+          "instances": 6
+        },
+        {
+          "room": "v3",
+          "furniture_ok": true,
+          "instances": 6
+        },
+        {
+          "room": "v4",
+          "furniture_ok": true,
+          "instances": 6
+        },
+        {
+          "room": "corner_hall",
+          "furniture_ok": true,
+          "instances": 10
+        },
+        {
+          "room": "room_20_a1",
+          "furniture_ok": true,
+          "instances": 8
+        },
+        {
+          "room": "room_20_a2",
+          "furniture_ok": true,
+          "instances": 8
+        },
+        {
+          "room": "room_20_a3",
+          "furniture_ok": true,
+          "instances": 8
+        },
+        {
+          "room": "room_20_a4",
+          "furniture_ok": true,
+          "instances": 8
+        },
+        {
+          "room": "room_20_a5",
+          "furniture_ok": true,
+          "instances": 8
+        },
+        {
+          "room": "room_20_b1",
+          "furniture_ok": true,
+          "instances": 8
+        },
+        {
+          "room": "room_20_b2",
+          "furniture_ok": true,
+          "instances": 8
+        },
+        {
+          "room": "room_20_b3",
+          "furniture_ok": true,
+          "instances": 8
+        },
+        {
+          "room": "room_20_b4",
+          "furniture_ok": true,
+          "instances": 8
+        },
+        {
+          "room": "room_20_b5",
+          "furniture_ok": true,
+          "instances": 8
+        },
+        {
+          "room": "room_20_b6",
+          "furniture_ok": true,
+          "instances": 8
+        },
+        {
+          "room": "room_20_b7",
+          "furniture_ok": true,
+          "instances": 8
+        },
+        {
+          "room": "room_20_b8",
+          "furniture_ok": true,
+          "instances": 8
+        },
+        {
+          "room": "room_04",
+          "furniture_ok": true,
+          "instances": 13
+        },
+        {
+          "room": "exit_stair",
+          "furniture_ok": true,
+          "instances": 6
+        }
+      ],
+      "furniture_count": 266,
+      "ok": true
+    },
+    {
+      "floor_index": 1,
+      "floor": "2F",
+      "grid_step_m": 0.2,
+      "player_radius_m": 0.34,
+      "free_cells": 51890,
+      "reachable_cells": 51890,
+      "blocked_cells": 16256,
+      "unreachable_cells": 0,
+      "unreachable_cells_sample": [],
+      "all_doors_reachable": true,
+      "door_checks": [
+        {
+          "room": "entry",
+          "target": "west",
+          "reachable": true
+        },
+        {
+          "room": "west",
+          "target": "entry",
+          "reachable": true
+        },
+        {
+          "room": "west",
+          "target": "nw",
+          "reachable": true
+        },
+        {
+          "room": "west",
+          "target": "up",
+          "reachable": true
+        },
+        {
+          "room": "west",
+          "target": "sw",
+          "reachable": true
+        },
+        {
+          "room": "west",
+          "target": "cross",
+          "reachable": true
+        },
+        {
+          "room": "nw",
+          "target": "west",
+          "reachable": true
+        },
+        {
+          "room": "nw",
+          "target": "n1",
+          "reachable": true
+        },
+        {
+          "room": "up",
+          "target": "west",
+          "reachable": true
+        },
+        {
+          "room": "up",
+          "target": "n2",
+          "reachable": true
+        },
+        {
+          "room": "sw",
+          "target": "west",
+          "reachable": true
+        },
+        {
+          "room": "sw",
+          "target": "s1",
+          "reachable": true
+        },
+        {
+          "room": "cross",
+          "target": "west",
+          "reachable": true
+        },
+        {
+          "room": "cross",
+          "target": "n2",
+          "reachable": true
+        },
+        {
+          "room": "cross",
+          "target": "s1",
+          "reachable": true
+        },
+        {
+          "room": "n1",
+          "target": "nw",
+          "reachable": true
+        },
+        {
+          "room": "n1",
+          "target": "n2",
+          "reachable": true
+        },
+        {
+          "room": "n1",
+          "target": "branch_c",
+          "reachable": true
+        },
+        {
+          "room": "n2",
+          "target": "n1",
+          "reachable": true
+        },
+        {
+          "room": "n2",
+          "target": "up",
+          "reachable": true
+        },
+        {
+          "room": "n2",
+          "target": "n3",
+          "reachable": true
+        },
+        {
+          "room": "n2",
+          "target": "cross",
+          "reachable": true
+        },
+        {
+          "room": "s1",
+          "target": "sw",
+          "reachable": true
+        },
+        {
+          "room": "s1",
+          "target": "s2",
+          "reachable": true
+        },
+        {
+          "room": "s1",
+          "target": "cross",
+          "reachable": true
+        },
+        {
+          "room": "s1",
+          "target": "branch_e",
+          "reachable": true
+        },
+        {
+          "room": "branch_c",
+          "target": "n1",
+          "reachable": true
+        },
+        {
+          "room": "n3",
+          "target": "n2",
+          "reachable": true
+        },
+        {
+          "room": "n3",
+          "target": "down",
+          "reachable": true
+        },
+        {
+          "room": "n3",
+          "target": "ne",
+          "reachable": true
+        },
+        {
+          "room": "n3",
+          "target": "branch_d",
+          "reachable": true
+        },
+        {
+          "room": "s2",
+          "target": "s1",
+          "reachable": true
+        },
+        {
+          "room": "s2",
+          "target": "se",
+          "reachable": true
+        },
+        {
+          "room": "branch_e",
+          "target": "s1",
+          "reachable": true
+        },
+        {
+          "room": "down",
+          "target": "n3",
+          "reachable": true
+        },
+        {
+          "room": "down",
+          "target": "east",
+          "reachable": true
+        },
+        {
+          "room": "ne",
+          "target": "n3",
+          "reachable": true
+        },
+        {
+          "room": "ne",
+          "target": "east",
+          "reachable": true
+        },
+        {
+          "room": "branch_d",
+          "target": "n3",
+          "reachable": true
+        },
+        {
+          "room": "se",
+          "target": "east",
+          "reachable": true
+        },
+        {
+          "room": "se",
+          "target": "s2",
+          "reachable": true
+        },
+        {
+          "room": "east",
+          "target": "down",
+          "reachable": true
+        },
+        {
+          "room": "east",
+          "target": "ne",
+          "reachable": true
+        },
+        {
+          "room": "east",
+          "target": "se",
+          "reachable": true
+        },
+        {
+          "room": "east",
+          "target": "exit_stair",
+          "reachable": true
+        },
+        {
+          "room": "exit_stair",
+          "target": "east",
+          "reachable": true
+        }
+      ],
+      "rooms": [
+        {
+          "room": "entry",
+          "furniture_ok": true,
+          "instances": 6
+        },
+        {
+          "room": "west",
+          "furniture_ok": true,
+          "instances": 0
+        },
+        {
+          "room": "nw",
+          "furniture_ok": true,
+          "instances": 0
+        },
+        {
+          "room": "up",
+          "furniture_ok": true,
+          "instances": 0
+        },
+        {
+          "room": "sw",
+          "furniture_ok": true,
+          "instances": 0
+        },
+        {
+          "room": "cross",
+          "furniture_ok": true,
+          "instances": 0
+        },
+        {
+          "room": "n1",
+          "furniture_ok": true,
+          "instances": 0
+        },
+        {
+          "room": "n2",
+          "furniture_ok": true,
+          "instances": 0
+        },
+        {
+          "room": "s1",
+          "furniture_ok": true,
+          "instances": 0
+        },
+        {
+          "room": "branch_c",
+          "furniture_ok": true,
+          "instances": 8
+        },
+        {
+          "room": "n3",
+          "furniture_ok": true,
+          "instances": 0
+        },
+        {
+          "room": "s2",
+          "furniture_ok": true,
+          "instances": 0
+        },
+        {
+          "room": "branch_e",
+          "furniture_ok": true,
+          "instances": 8
+        },
+        {
+          "room": "down",
+          "furniture_ok": true,
+          "instances": 0
+        },
+        {
+          "room": "ne",
+          "furniture_ok": true,
+          "instances": 0
+        },
+        {
+          "room": "branch_d",
+          "furniture_ok": true,
+          "instances": 8
+        },
+        {
+          "room": "se",
+          "furniture_ok": true,
+          "instances": 0
+        },
+        {
+          "room": "east",
+          "furniture_ok": true,
+          "instances": 0
+        },
+        {
+          "room": "exit_stair",
+          "furniture_ok": true,
+          "instances": 6
+        }
+      ],
+      "furniture_count": 36,
+      "ok": true,
+      "routes": {
+        "北线": {
+          "length_m": 125.0,
+          "points": [
+            [
+              37.5,
+              62.5
+            ],
+            [
+              72.5,
+              62.5
+            ],
+            [
+              72.5,
+              42.5
+            ],
+            [
+              97.5,
+              42.5
+            ],
+            [
+              97.5,
+              62.5
+            ],
+            [
+              122.5,
+              62.5
+            ]
+          ],
+          "keys": [
+            "entry",
+            "west",
+            "up",
+            "n2",
+            "n3",
+            "down",
+            "east",
+            "exit_stair"
+          ]
+        },
+        "南线": {
+          "length_m": 125.0,
+          "points": [
+            [
+              37.5,
+              62.5
+            ],
+            [
+              67.5,
+              62.5
+            ],
+            [
+              67.5,
+              82.5
+            ],
+            [
+              102.5,
+              82.5
+            ],
+            [
+              102.5,
+              62.5
+            ],
+            [
+              122.5,
+              62.5
+            ]
+          ],
+          "keys": [
+            "entry",
+            "west",
+            "sw",
+            "s1",
+            "s2",
+            "se",
+            "east",
+            "exit_stair"
+          ]
+        },
+        "换道": {
+          "length_m": 165.0,
+          "points": [
+            [
+              37.5,
+              62.5
+            ],
+            [
+              52.5,
+              62.5
+            ],
+            [
+              52.5,
+              42.5
+            ],
+            [
+              82.5,
+              42.5
+            ],
+            [
+              82.5,
+              82.5
+            ],
+            [
+              102.5,
+              82.5
+            ],
+            [
+              102.5,
+              62.5
+            ],
+            [
+              122.5,
+              62.5
+            ]
+          ],
+          "keys": [
+            "entry",
+            "west",
+            "nw",
+            "n1",
+            "n2",
+            "cross",
+            "s1",
+            "s2",
+            "se",
+            "east",
+            "exit_stair"
+          ]
+        }
+      }
+    },
+    {
+      "floor_index": 2,
+      "floor": "1F",
+      "grid_step_m": 0.2,
+      "player_radius_m": 0.34,
+      "free_cells": 45221,
+      "reachable_cells": 45221,
+      "blocked_cells": 14527,
+      "unreachable_cells": 0,
+      "unreachable_cells_sample": [],
+      "all_doors_reachable": true,
+      "door_checks": [
+        {
+          "room": "entry",
+          "target": "e",
+          "reachable": true
+        },
+        {
+          "room": "e",
+          "target": "entry",
+          "reachable": true
+        },
+        {
+          "room": "e",
+          "target": "s",
+          "reachable": true
+        },
+        {
+          "room": "e",
+          "target": "ve",
+          "reachable": true
+        },
+        {
+          "room": "e",
+          "target": "theatre",
+          "reachable": true
+        },
+        {
+          "room": "s",
+          "target": "e",
+          "reachable": true
+        },
+        {
+          "room": "s",
+          "target": "w",
+          "reachable": true
+        },
+        {
+          "room": "s",
+          "target": "vm",
+          "reachable": true
+        },
+        {
+          "room": "ve",
+          "target": "e",
+          "reachable": true
+        },
+        {
+          "room": "ve",
+          "target": "m3",
+          "reachable": true
+        },
+        {
+          "room": "theatre",
+          "target": "e",
+          "reachable": true
+        },
+        {
+          "room": "w",
+          "target": "s",
+          "reachable": true
+        },
+        {
+          "room": "w",
+          "target": "vw",
+          "reachable": true
+        },
+        {
+          "room": "w",
+          "target": "branch_b",
+          "reachable": true
+        },
+        {
+          "room": "vm",
+          "target": "s",
+          "reachable": true
+        },
+        {
+          "room": "vm",
+          "target": "m2",
+          "reachable": true
+        },
+        {
+          "room": "m3",
+          "target": "ve",
+          "reachable": true
+        },
+        {
+          "room": "m3",
+          "target": "m2",
+          "reachable": true
+        },
+        {
+          "room": "m3",
+          "target": "rise",
+          "reachable": true
+        },
+        {
+          "room": "vw",
+          "target": "w",
+          "reachable": true
+        },
+        {
+          "room": "vw",
+          "target": "m1",
+          "reachable": true
+        },
+        {
+          "room": "branch_b",
+          "target": "w",
+          "reachable": true
+        },
+        {
+          "room": "m2",
+          "target": "vm",
+          "reachable": true
+        },
+        {
+          "room": "m2",
+          "target": "m3",
+          "reachable": true
+        },
+        {
+          "room": "m2",
+          "target": "m1",
+          "reachable": true
+        },
+        {
+          "room": "rise",
+          "target": "m3",
+          "reachable": true
+        },
+        {
+          "room": "rise",
+          "target": "top",
+          "reachable": true
+        },
+        {
+          "room": "m1",
+          "target": "vw",
+          "reachable": true
+        },
+        {
+          "room": "m1",
+          "target": "m2",
+          "reachable": true
+        },
+        {
+          "room": "m1",
+          "target": "fall",
+          "reachable": true
+        },
+        {
+          "room": "m1",
+          "target": "extraction",
+          "reachable": true
+        },
+        {
+          "room": "top",
+          "target": "rise",
+          "reachable": true
+        },
+        {
+          "room": "top",
+          "target": "fall",
+          "reachable": true
+        },
+        {
+          "room": "top",
+          "target": "branch_a",
+          "reachable": true
+        },
+        {
+          "room": "fall",
+          "target": "m1",
+          "reachable": true
+        },
+        {
+          "room": "fall",
+          "target": "top",
+          "reachable": true
+        },
+        {
+          "room": "extraction",
+          "target": "m1",
+          "reachable": true
+        },
+        {
+          "room": "branch_a",
+          "target": "top",
+          "reachable": true
+        }
+      ],
+      "rooms": [
+        {
+          "room": "entry",
+          "furniture_ok": true,
+          "instances": 6
+        },
+        {
+          "room": "e",
+          "furniture_ok": true,
+          "instances": 0
+        },
+        {
+          "room": "s",
+          "furniture_ok": true,
+          "instances": 0
+        },
+        {
+          "room": "ve",
+          "furniture_ok": true,
+          "instances": 0
+        },
+        {
+          "room": "theatre",
+          "furniture_ok": true,
+          "instances": 8
+        },
+        {
+          "room": "w",
+          "furniture_ok": true,
+          "instances": 0
+        },
+        {
+          "room": "vm",
+          "furniture_ok": true,
+          "instances": 0
+        },
+        {
+          "room": "m3",
+          "furniture_ok": true,
+          "instances": 0
+        },
+        {
+          "room": "vw",
+          "furniture_ok": true,
+          "instances": 0
+        },
+        {
+          "room": "branch_b",
+          "furniture_ok": true,
+          "instances": 8
+        },
+        {
+          "room": "m2",
+          "furniture_ok": true,
+          "instances": 0
+        },
+        {
+          "room": "rise",
+          "furniture_ok": true,
+          "instances": 0
+        },
+        {
+          "room": "m1",
+          "furniture_ok": true,
+          "instances": 0
+        },
+        {
+          "room": "top",
+          "furniture_ok": true,
+          "instances": 0
+        },
+        {
+          "room": "fall",
+          "furniture_ok": true,
+          "instances": 0
+        },
+        {
+          "room": "extraction",
+          "furniture_ok": true,
+          "instances": 6
+        },
+        {
+          "room": "branch_a",
+          "furniture_ok": true,
+          "instances": 8
+        }
+      ],
+      "furniture_count": 36,
+      "ok": true,
+      "routes": {
+        "中折": {
+          "length_m": 95.0,
+          "points": [
+            [
+              122.5,
+              62.5
+            ],
+            [
+              82.5,
+              62.5
+            ],
+            [
+              82.5,
+              42.5
+            ],
+            [
+              47.5,
+              42.5
+            ]
+          ],
+          "keys": [
+            "entry",
+            "e",
+            "s",
+            "vm",
+            "m2",
+            "m1",
+            "extraction"
+          ]
+        },
+        "西折": {
+          "length_m": 95.0,
+          "points": [
+            [
+              122.5,
+              62.5
+            ],
+            [
+              62.5,
+              62.5
+            ],
+            [
+              62.5,
+              42.5
+            ],
+            [
+              47.5,
+              42.5
+            ]
+          ],
+          "keys": [
+            "entry",
+            "e",
+            "s",
+            "w",
+            "vw",
+            "m1",
+            "extraction"
+          ]
+        },
+        "北绕": {
+          "length_m": 135.0,
+          "points": [
+            [
+              122.5,
+              62.5
+            ],
+            [
+              102.5,
+              62.5
+            ],
+            [
+              102.5,
+              42.5
+            ],
+            [
+              97.5,
+              42.5
+            ],
+            [
+              97.5,
+              22.5
+            ],
+            [
+              62.5,
+              22.5
+            ],
+            [
+              62.5,
+              42.5
+            ],
+            [
+              47.5,
+              42.5
+            ]
+          ],
+          "keys": [
+            "entry",
+            "e",
+            "ve",
+            "m3",
+            "rise",
+            "top",
+            "fall",
+            "m1",
+            "extraction"
+          ]
+        }
+      }
+    }
+  ],
+  "all_ok": true
+}

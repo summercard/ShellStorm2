@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/textures/albedo.png" id="1_m1y54"]
+[ext_resource type="Texture2D" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/textures/metallic.png" id="2_3o8pw"]
+[ext_resource type="Texture2D" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/textures/normal_gl.png" id="3_8tj3g"]
+
+[ext_resource type="Shader" path="res://assets/art/environments/tower_zones/expedition/runtime/expedition_02/ward/materials/damp.gdshader" id="wet"]
+
+[resource]
+shader = ExtResource("wet")
+shader_parameter/albedo_texture = ExtResource("1_m1y54")
+shader_parameter/metallic_texture = ExtResource("2_3o8pw")
+shader_parameter/normal_texture = ExtResource("3_8tj3g")

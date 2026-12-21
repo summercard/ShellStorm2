@@ -78,6 +78,7 @@ var _scene_color_debug: Dictionary = {}
 ## Session-only camera settings for the P debug menu.
 var _debug_tower_wall_camera_enabled := true
 var _debug_expedition_wall_camera_enabled := false
+var _debug_expedition_wall_camera_overrides: Dictionary = {}
 
 # 调试后处理覆盖：仅供 FlashlightColorTweaker 等临时调试工具写入，
 # 不进入 DEFAULT_SETTINGS / 持久化 cfg，不影响玩家画质档位。键名以
@@ -265,13 +266,20 @@ func _apply_color_grading(environment: Environment) -> void:
 	environment.adjustment_saturation = float(color["debug_postfx_adjustment_saturation"])
 
 
-func is_debug_south_wall_camera_enabled(in_expedition: bool) -> bool:
-	return _debug_expedition_wall_camera_enabled if in_expedition else _debug_tower_wall_camera_enabled
+func is_debug_south_wall_camera_enabled(in_expedition: bool, level_id: String = "") -> bool:
+	if not in_expedition:
+		return _debug_tower_wall_camera_enabled
+	if level_id == "expedition_02":
+		return bool(_debug_expedition_wall_camera_overrides.get(level_id, true))
+	return _debug_expedition_wall_camera_enabled
 
 
-func set_debug_south_wall_camera_enabled(in_expedition: bool, enabled: bool) -> void:
+func set_debug_south_wall_camera_enabled(in_expedition: bool, enabled: bool, level_id: String = "") -> void:
 	if in_expedition:
-		_debug_expedition_wall_camera_enabled = enabled
+		if level_id == "expedition_02":
+			_debug_expedition_wall_camera_overrides[level_id] = enabled
+		else:
+			_debug_expedition_wall_camera_enabled = enabled
 	else:
 		_debug_tower_wall_camera_enabled = enabled
 

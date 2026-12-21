@@ -1,0 +1,40 @@
+{
+  "endpoint": "/v1/magpie/native/sofunnyaikey/v1beta/models/gemini-nano-banana-3:generateContent",
+  "model": "gemini-nano-banana-3",
+  "requestedModel": "gemini-nano-banana-3",
+  "httpStatus": 200,
+  "seconds": 21.8,
+  "inputCount": 2,
+  "promptFile": "04_stone_steps.txt",
+  "promptChars": 1217,
+  "returnedModelVersion": "gemini-nano-banana-3",
+  "responseId": "NgYka8i_GquVk7QPxNSLiAo",
+  "createTime": "2026-12-17T15:56:38.434120Z",
+  "mimeType": "image/jpeg",
+  "usageMetadata": {
+    "promptTokenCount": 2485,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 4873,
+    "trafficType": "ON_DEMAND",
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 245
+      },
+      {
+        "modality": "IMAGE",
+        "tokenCount": 2240
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "IMAGE",
+        "tokenCount": 1680
+      }
+    ],
+    "thoughtsTokenCount": 708
+  },
+  "output": "_scratch/lighthouse_island_3d/generated/04_stone_steps.jpg",
+  "sha256": "28619bf9a87097d7e0ba2771900bb7420b9fdc018b08c3ca5706b999969022d8",
+  "text": ""
+}

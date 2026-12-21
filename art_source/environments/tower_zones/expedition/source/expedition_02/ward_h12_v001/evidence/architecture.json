@@ -1,0 +1,7 @@
+{
+  "model": "gemini-nano-banana-3",
+  "prompt": "Use ONLY this original isometric concept for style reference. Build a NEW distinctive orthographic technical concept reference sheet for its game assets. Four aligned rows. EACH row has front elevation on left, right side view in middle, overhead plan on right, orthogonal no perspective. Every item entirely visible. Cool grey plain paper, no lettering or sizes. Readable silhouettes, handpainted stylized desaturated worn painted metal, dark edge seams, soft chamfered low poly forms with sophisticated detailing, practical construction. No people, no room image. 01 building kit. Row1 hospital 5m square distressed square floor tile module, row2 wall with a deep dado, dark green guards, slim pipes and junction box, vertical pilasters, interrupted upper coat. Row3 sliding door wall with recessed distressed painted steel jamb head and safety frame and detached industrial sliding door slab with porthole. Row4 L corner wall with protective trim, warm alarm beacon and caged long tube wall sconce.",
+  "id": "416641c8-0bcb-45f0-8491-37be4d375b4f",
+  "uri": "cindy-media://blobs/2a1bf4fee6644418d5f8b9d0bcd0d6a42a853acb186c7977b105cb53601372fd.jpg",
+  "sha256": "2a1bf4fee6644418d5f8b9d0bcd0d6a42a853acb186c7977b105cb53601372fd"
+}

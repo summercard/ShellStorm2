@@ -1,0 +1,57 @@
+{
+  "schema": "shellstorm2.battle.room_template_whitebox",
+  "schema_version": 1,
+  "template_id": "extraction_25x25",
+  "room_type": "EXTRACTION_ROOM",
+  "size_m": [
+    25.0,
+    25.0
+  ],
+  "grid_unit_m": 5.0,
+  "asset_family": "expedition_02_hospital_h12",
+  "wall_height_m": 12.0,
+  "logical_wall_height_m": 12.0,
+  "visual_wall_height_m": 12.0,
+  "door_contract": {
+    "width_m": 2.2,
+    "height_m": 2.5,
+    "clear_floor_gap_m": 0.0,
+    "bottom_z_m": 0.0,
+    "lintel_bottom_z_m": 2.8
+  },
+  "openable_walls": [
+    "north",
+    "south",
+    "east",
+    "west"
+  ],
+  "wall_lane_table": {
+    "north": [
+      -5.0,
+      0.0,
+      5.0
+    ],
+    "south": [
+      -5.0,
+      0.0,
+      5.0
+    ],
+    "east": [
+      -5.0,
+      0.0,
+      5.0
+    ],
+    "west": [
+      -5.0,
+      0.0,
+      5.0
+    ]
+  },
+  "slots": [],
+  "variants": [],
+  "asset_ids": {
+    "room": "ENV-EXP02-HOSP-S1-EXTRACTION_25X25",
+    "components": []
+  },
+  "note": "远征02破旧医院S1白盒锁定模板副本（几何沿用 extraction_25x25；墙高采用12.0m新制口径，桥坑/轮廓参数不变）。"
+}

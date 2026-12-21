@@ -1,3 +1,11 @@
+- 2026-12-21 · WEAPON-COMBAT / VFX-POOL · [豌豆手枪连射、命中与弹道留烟](2026-12-21_pistol_burst.md)：20 发/秒、60 m/s，双渲染器实射通过；整关与手机未验。
+
+- 2026-12-19 · VFX-POOL / WEAPON-COMBAT / ENEMY-AI · [战斗受力、危险预警与四场实渲对照](2026-12-19_combat_feedback.md)。各模块维持 partial。
+
+- 2026-12-18 · WORLD-PLAN / WORLD-ENTRY / ENEMY-AI / WORLD-GATE / WORLD-LOOT · [远征02 3F 门诊层玩法接入](2026-12-18_expedition02_floor3_gameplay.md)：3F 由 8 房扩为 11 房（诊疗长走廊 + 4 铁栏诊疗室，全医院 28 房/168 件家具），首波、10 m 手电感应推拉门、红圈怪群、药房医药 AI 补给、四间铁栏房主动 E 分别唤醒、抢救室临时普通 Boss 钩回吞噬已实装；无头逻辑 90/13/153 项通过，未做渲染/手感、正式美术、2F/1F 玩法或持续存档。
+- 2026-12-17 · ASSET-PIPELINE · [低模灯塔海岛 v001](2026-12-17_lighthouse_island_3d.md)：Nano Banana 3 拆件、8 类三视图与颜色母图，Blender 低模/UV、独立重开验收、20 个 GLB 与整岛实渲；独立资产不接正式关卡。
+- 2026-12-17 · WORLD-PLAN / WORLD-ENTRY · [远征02 破旧医院 S1 正式白盒接入](2026-12-17_expedition02_whitebox_integration.md)：ESC 场景测试经正式读取页进入，3F→2F→1F 切层，25 房 150 件家具、正常光影、离线网页平面图；正式美术/怪物与 S2–S4 未完成。
+- 2026-12-17 · WORLD-PLAN / ASSET-PIPELINE · 远征02 破旧医院 S1 白盒（前置独立交付）：三层 25 房、每房 2 小/2 中/2 大共 150 件占位、12.9 m 墙高、Blender 与独立 Godot 走查；后续正式接入见下一行记录。
 - 2026-12-17 · WORLD-ENTRY / UI-HUD · [远征03迁入 ESC 场景测试](2026-12-17_expedition03_esc_test_entry.md)：正式情报室隐藏，基地地面 Esc → 场景测试可直通；正式权限、稀土钥匙与存档字段不变，测试不写权限。专项逻辑门禁通过，既有无关失败与未实渲项见记录。
 - 2026-12-16 · WORLD-PLAN / ASSET-PIPELINE · 远征03 [无限公馆 S3 v024](2026-12-16_exp03_manor_s3_v024.md)：20 种房间重排、7 种走廊保留，正式场景已接入，整关待 S4。
 - 2026-12-16 · WORLD-PLAN / ASSET-PIPELINE · 远征03 [无限公馆 S2 v024](2026-12-16_exp03_manor_s2_v024.md)：42 件与带色整房已交审，游戏内仍用存量资产。

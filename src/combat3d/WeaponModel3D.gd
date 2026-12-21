@@ -20,6 +20,9 @@ const PROJECTILE_SCRIPT := preload("res://src/combat3d/Projectile3D.gd")
 const EFFECT_SCENE: PackedScene = preload("res://assets/art/vfx/combat_3d/vfx_combat_kit_root_top3d.tscn")
 ## 枪口表现线性放大 25%：旧 0.8 × 1.25 = 1.0，不改共用 Prefab 的基础缩放。
 const MUZZLE_FLASH_EFFECT_SIZE := 1.0
+const PISTOL_MUZZLE_SIZE := 1.70
+## BulletMuzzleFire 两路都在第 0 秒单次发射。火芯 0.15 s，余星最长 0.5 s。
+const MUZZLE_FLASH_TAIL_SECONDS := 0.55
 ## 弹壳视觉尺寸（业主 2026-09-22 观感定档：缩到原基准的 80% = 0.8）。
 ## 口径：该值线性作用于弹壳三件（壳体/底缘/底火）的缩放，也同步决定贴地高度
 ## （VfxShellCasing3D 的实际半径 = SHELL_BASE_RADIUS × 此值）⇒ 缩小后仍精确贴地不浮空。
@@ -119,7 +122,7 @@ const GUN_PROFILES := {
 ## 压扁过零后变成「拉长变细」（squash → stretch），这正是业主说的「弹性」。
 const GUN_FIRE_FEEDBACK := {
 	# 手枪：单手轻枪，节奏最快。
-	"bp_pistol": {"kick_m": 0.130, "hz": 7.0, "punch": 0.62, "punch_hz": 3.4, "roll": 0.40},
+	"bp_pistol": {"kick_m": 0.190, "hz": 7.0, "punch": 0.0, "punch_hz": 3.4, "roll": 0.0},
 	# 霰弹：单发最重，压得最扁、弹得最慢。
 	"bp_shotgun": {"kick_m": 0.205, "hz": 5.0, "punch": 0.78, "punch_hz": 2.8, "roll": 0.52},
 	"bp_rifle": {"kick_m": 0.145, "hz": 6.2, "punch": 0.55, "punch_hz": 3.6, "roll": 0.34},
@@ -193,7 +196,7 @@ const BULLET_GEOMETRY_BY_GUN_TAG := {
 	"rifle": {"scale": 2.0, "axial": 1.0, "grow_from": 1.0, "grow_duration": 0.0, "billboard_icon_scale": 0.462},
 	# 豌豆手枪（bp_pistol）：线性尺寸 1.8 × 1.30。Projectile3D 用同一倍率计算视觉与水平碰撞半径；
 	# 2026-12-09 起普通碰撞体的世界 Y 厚度固定，不跟随枪身档位。面片倍率保持，避免二次放大。
-	"pistol": {"scale": 2.34, "axial": 1.0, "grow_from": 1.0, "grow_duration": 0.0, "billboard_icon_scale": 0.40425},
+	"pistol": {"pistol": true, "scale": 2.34, "axial": 1.0, "grow_from": 1.0, "grow_duration": 0.0, "billboard_icon_scale": 0.40425},
 	# 散射喷壶：一次 5 发散射，弹丸出生 42% 并在 0.30s 内长满 —— 打出「散开后铺开」的过程感。
 	# 2026-10-14 业主「子弹太小了，出生和结束都增加 2 倍」⇒ 整体 ×2。grow_from 是**比例**，
 	# 保持 0.42 即出生与长满两端同步翻倍（出生 0.42→0.84、长满 1.0→2.0），比例关系不变。
@@ -326,6 +329,9 @@ const BULLET_NAME_TO_ID := {
 
 
 func _ready() -> void:
+	# 手枪连射冷却在玩家读输入之前推进；空闲和其它枪不占物理帧。
+	process_physics_priority = -1
+	set_physics_process(false)
 	var weapon_item: Variant = get_meta("weapon_item_data", {})
 	if display_only and weapon_item is Dictionary and not (weapon_item as Dictionary).is_empty():
 		var instance := WeaponInstance.from_item(weapon_item as Dictionary)
@@ -342,6 +348,14 @@ func _ready() -> void:
 var _fate_mounts: Array[Dictionary] = []
 var _mount_pulse := 0.0
 var _mounted_melee_time := 0.0
+
+func _physics_process(delta: float) -> void:
+	_cooldown -= delta
+	# 50 ms = 3 个 60 Hz 物理步；不要让浮点尾差吃掉第四帧。
+	if _cooldown <= 0.000001:
+		_cooldown = 0.0
+		set_physics_process(false)
+
 
 func _process(delta: float) -> void:
 	_mount_pulse = maxf(0.0, _mount_pulse - delta)
@@ -363,7 +377,8 @@ func _process(delta: float) -> void:
 				for config in wave["configs"]:
 					var projectile := _acquire_projectile(wave["world"], config, wave["position"])
 					projectile_spawned.emit(projectile)
-	_cooldown = maxf(0.0, _cooldown - delta)
+	if not is_physics_processing():
+		_cooldown = maxf(0.0, _cooldown - delta)
 	if _reload_remaining > 0.0:
 		_reload_remaining = maxf(0.0, _reload_remaining - delta)
 		if _reload_remaining <= 0.0:
@@ -378,12 +393,15 @@ func _process(delta: float) -> void:
 				_talent_stored_rounds += 1
 				if _talent_stored_rounds < capacity:
 					_charge_elapsed = 0.0
+	var kick_before_tick := _recoil
 	_tick_fire_feedback(delta)
 	if _visual_root != null:
 		var reload_progress := get_reload_progress()
 		var reload_arch := sin(reload_progress * PI) if is_reloading() and not character_authored_reload else 0.0
 		var service_tick := sin(reload_progress * TAU * 2.0) * reload_arch
-		_visual_root.position = Vector3(0.0, -0.025 * reload_arch, _recoil + 0.04 * reload_arch)
+		# 手枪先显示完整后移，再在两个 60 Hz 帧内归位。
+		var offset := kick_before_tick if gun_id == "bp_pistol" else _recoil
+		_visual_root.position = Vector3(0.0, -0.025 * reload_arch, offset + 0.04 * reload_arch)
 		_visual_root.rotation = Vector3(
 			reload_arch * 0.24,
 			0.0,
@@ -424,6 +442,8 @@ func _process(delta: float) -> void:
 		if _visual_root != null:
 			# 停机时把缩放写回纯 fate 基准，避免最后一帧的残留形变被冻结在画面上。
 			_visual_root.scale = Vector3.ONE * _fate_visual_multiplier
+			if gun_id == "bp_pistol":
+				_visual_root.position.z = 0.0
 
 
 ## 后坐位移 + 压扁回弹的一次积分。两个通道都是欠阻尼弹簧，所以都会过零反冲：
@@ -431,6 +451,10 @@ func _process(delta: float) -> void:
 ## 不写 Player3D、不写弹道、不改冷却/射速/伤害、不参与命中判定。
 func _tick_fire_feedback(delta: float) -> void:
 	if delta <= 0.0:
+		return
+	if gun_id == "bp_pistol":
+		# 直接后移，下一发前匀速回位，不越过原点。
+		_recoil = move_toward(_recoil, 0.0, 5.7 * delta)
 		return
 	# —— 位移弹簧 ——
 	if absf(_recoil) < 0.0005 and absf(_recoil_velocity) < 0.005:
@@ -509,6 +533,7 @@ func configure(p_gun_id: String, p_bullet_id: String) -> bool:
 	cancel_reload()
 	cancel_charge()
 	_cooldown = 0.0
+	set_physics_process(false)
 	_reset_fire_feedback()
 	var gun_node := BlueprintRegistry.create_assembly_node(p_gun_id)
 	if gun_node == null:
@@ -560,6 +585,7 @@ func configure_from_tree(tree: WeaponAssemblyTree) -> bool:
 	cancel_reload()
 	cancel_charge()
 	_cooldown = 0.0
+	set_physics_process(false)
 	_reset_fire_feedback()
 	if tree == null or tree.get_root() == null:
 		clear_weapon()
@@ -904,6 +930,7 @@ func _fire_now(aim_direction: Vector3, shooter: Node3D, shot_damage_multiplier: 
 		muzzle_origin = shot_socket.global_position if shot_socket != null else muzzle_origin
 		attack.origin = muzzle_origin
 	_cooldown = period_scale / fire_rate
+	set_physics_process(gun_id == "bp_pistol" and not _firing_hostile)
 	current_ammo -= 1
 	_fire_sequence += 1
 	_mount_pulse = 0.14
@@ -1010,9 +1037,10 @@ func _fire_now(aim_direction: Vector3, shooter: Node3D, shot_damage_multiplier: 
 		)
 	if attack != null:
 		_talent_combat.finish_round(attack, primary_config, base_direction)
-	if not alternate_secondary and count > 0:
+	var primary_fired := not alternate_secondary and count > 0
+	if primary_fired:
 		_spawn_muzzle_effect(world, muzzle_color, shot_socket)
-	_spawn_shell_casing(shooter)
+	_spawn_shell_casing(shooter, primary_fired)
 	if AudioManager != null and not alternate_secondary:
 		AudioManager.play_fire_sfx(gun_id)
 	if MonsterAIManager != null:
@@ -1372,6 +1400,7 @@ func restore_runtime_state(state: Dictionary) -> void:
 		reserve_ammo = clampi(int(state["reserve_ammo"]), 0, reserve_ammo_max)
 		_mirror_reserve_to_tree()
 	_cooldown = maxf(0.0, float(state.get("cooldown", 0.0)))
+	set_physics_process(_cooldown > 0.0 and gun_id == "bp_pistol" and not _firing_hostile)
 	_reload_remaining = maxf(0.0, float(state.get("reload_remaining", 0.0)))
 	_active_reload_duration = maxf(0.0, float(state.get("active_reload_duration", 0.0)))
 	_charge_active = bool(state.get("charge_active", false))
@@ -1708,21 +1737,27 @@ func _spawn_muzzle_effect(world: Node, shot_color: Color, socket: Marker3D) -> v
 		return
 	# 跟随实际挂点，不跟武器根：后坐力和换弹会移动挂点。
 	var muzzle_world := socket.global_position
+	var pistol := gun_id == "bp_pistol" and not _firing_hostile
+	var flash_size := PISTOL_MUZZLE_SIZE if pistol else MUZZLE_FLASH_EFFECT_SIZE
 	var vfx_pool := _resolve_vfx_pool()
 	if vfx_pool != null:
-		vfx_pool.acquire(
-			VfxPool3D.FX01_MUZZLE_FLASH, muzzle_world, shot_color, MUZZLE_FLASH_EFFECT_SIZE,
-			{"forward": -socket.global_basis.z, "follow": socket, "use_shot_color": true}
+		var flash := vfx_pool.acquire(
+			VfxPool3D.FX01_MUZZLE_FLASH, muzzle_world, shot_color, flash_size,
+			{"pistol": pistol, "forward": -socket.global_basis.z, "follow": socket, "use_shot_color": true, "shot_index": _fire_sequence}
 		)
+		if flash != null:
+			# 高频连射保留主花和前段余星，避免连续多发在同一枪口叠加。
+			var tail := minf(MUZZLE_FLASH_TAIL_SECONDS, 1.65 / fire_rate) if fire_rate > 4.0 else MUZZLE_FLASH_TAIL_SECONDS
+			flash.lifetime = minf(flash.lifetime, tail)
 		return
 	# VfxPool 不可用时退回 CombatEffect3D，保持本发颜色和尺寸。
 	var effect := EFFECT_SCENE.instantiate() as CombatEffect3D
-	effect.configure("muzzle", shot_color, MUZZLE_FLASH_EFFECT_SIZE)
+	effect.configure("muzzle", shot_color, flash_size)
 	world.add_child(effect)
 	effect.global_position = muzzle_world
 
 
-func _spawn_shell_casing(shooter: Node3D) -> void:
+func _spawn_shell_casing(shooter: Node3D, fired := true) -> void:
 	if _ejection == null or is_melee_weapon():
 		return
 	var vfx_pool := _resolve_vfx_pool()
@@ -1748,6 +1783,11 @@ func _spawn_shell_casing(shooter: Node3D) -> void:
 	var ejection_spin_axis := (
 		right + up * randf_range(0.1, 0.9) + forward * randf_range(-0.4, 0.4)
 	).normalized()
+	var spin_speed := SHELL_EJECT_SPIN_SPEED * randf_range(1.0 - SHELL_EJECT_SPIN_SPREAD, 1.0 + SHELL_EJECT_SPIN_SPREAD)
+	var initial_basis := _random_shell_initial_basis()
+	# 交替开火时，副枪已从自己的挂点抛壳。保留原随机取样顺序，避免改变后续散射和暴击。
+	if not fired:
+		return
 	(vfx_pool).acquire(
 		VfxPool3D.FX01_SHELL_CASING,
 		_ejection.global_position,
@@ -1756,9 +1796,8 @@ func _spawn_shell_casing(shooter: Node3D) -> void:
 		{
 			"velocity": ejection_velocity,
 			"spin_axis": ejection_spin_axis,
-			"spin_speed": SHELL_EJECT_SPIN_SPEED
-				* randf_range(1.0 - SHELL_EJECT_SPIN_SPREAD, 1.0 + SHELL_EJECT_SPIN_SPREAD),
-			"initial_basis": _random_shell_initial_basis(),
+			"spin_speed": spin_speed,
+			"initial_basis": initial_basis,
 			"floor_y": _resolve_shell_floor_y(shooter),
 		}
 	)

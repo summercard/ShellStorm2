@@ -23,6 +23,16 @@ const ICON_SHADER: Shader = preload(
 ## 图标里白热核心的 UV 半径 —— 必须与 shader 的 `core_radius` 一致。
 ## 用它把「判定球直径」反算成面片世界边长。
 const CORE_UV_RADIUS := 0.30
+# Small negative-space marks inside the original disc. Enemy bullets keep
+# their full white core and sort above translucent combat decorations.
+const MARKS := {
+	"fire":1, "ice":2, "poison":3, "lightning":4, "bounce":5, "homing":6, "return":7,
+	"mod_bullet_bounce":5, "mod_bullet_homing":6, "mod_bullet_piercing":8,
+	"mod_bullet_explosive":9, "mod_bullet_blackhole":10, "mod_bullet_balloon":11, "mod_bullet_sticky":12,
+}
+var _mark := 0
+var _speed_glint := false
+var _glint_drawn := false
 ## 判定球基准半径（与 `Projectile3D` 的 0.12 同口径）。
 const HIT_RADIUS_M := 0.12
 const FLIGHT_ASPECT_MAX := 3.0
@@ -44,6 +54,7 @@ func ensure_built() -> void:
 		return
 	_material = ShaderMaterial.new()
 	_material.shader = ICON_SHADER
+	_material.render_priority = 8
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE
 	_icon = MeshInstance3D.new()
@@ -59,6 +70,25 @@ func ensure_built() -> void:
 func set_tint(color: Color) -> void:
 	ensure_built()
 	_material.set_shader_parameter("bullet_color", color)
+
+
+func set_pistol_spindle(enabled: bool) -> void:
+	_material.set_shader_parameter(&"pistol_spindle", enabled)
+
+
+func set_speed_glint(enabled: bool) -> void:
+	_speed_glint = enabled
+	if not enabled and _glint_drawn:
+		_material.set_shader_parameter(&"speed_glint", false)
+		_glint_drawn = false
+
+
+func set_mark(key: String) -> void:
+	var next: int = MARKS.get(key, 0)
+	if next == _mark:
+		return
+	_mark = next
+	_material.set_shader_parameter("mark", next)
 
 
 ## 逐发设置纯视觉尺寸和形状，不反写碰撞；复借不继承上一发。
@@ -98,7 +128,7 @@ func pose() -> void:
 	var parent := get_parent() as Node3D
 	var parent_basis := parent.global_transform.basis.orthonormalized() if parent != null else Basis.IDENTITY
 	var projected := Vector2.ZERO
-	if not _round_only:
+	if not _round_only or _speed_glint:
 		var inverse_camera_basis := camera_basis.transposed()
 		var flight := inverse_camera_basis * -parent_basis.z
 		projected = Vector2(flight.x, flight.y)
@@ -111,7 +141,11 @@ func pose() -> void:
 				projected = Vector2.ZERO
 	var projection_strength := projected.length()
 	var stretch := lerpf(1.0, FLIGHT_ASPECT_MAX, smoothstep(PROJECTION_FADE_START, PROJECTION_FADE_END, projection_strength))
-	var desired_length := _icon.scale.y * stretch
+	var glint := _speed_glint and projection_strength > PROJECTION_FADE_END
+	if _glint_drawn != glint:
+		_material.set_shader_parameter(&"speed_glint", glint)
+		_glint_drawn = glint
+	var desired_length := _icon.scale.y if _round_only else _icon.scale.y * stretch
 	if not is_equal_approx(_icon.scale.x, desired_length):
 		_icon.scale.x = desired_length
 	var wanted := camera_basis

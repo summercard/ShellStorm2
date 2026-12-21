@@ -102,6 +102,7 @@
         "docs/v0.1/04_技术施工_战斗与局内成长.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-21_pistol_burst.md",
         "docs/v0.1/development/2026-12-07_weapon_gdd_followup.md",
         "docs/v0.1/development/2026-12-07_weapon_fate_talent_tree.md",
         "docs/v0.1/development/history/04_战斗与局内成长_历史记录.md",
@@ -115,6 +116,7 @@
         "docs/v0.1/development/2026-11-17_weapon_link_aftercare.md"
       ],
       "verification": [
+        {"kind": "scene", "id": "verify_pistol_burst", "suite": "core"},
         {"kind": "scene", "id": "verify_weapon_talent_tree", "suite": "core"},
         {"kind": "scene", "id": "verify_weapon_talent_terminals", "suite": "core"},
         {"kind": "scene", "id": "verify_weapon_talent_encounters", "suite": "manual"},
@@ -413,6 +415,8 @@
         "docs/v0.1/design/远征墙高与场景资产路由规范.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-17_expedition02_whitebox_integration.md",
+        "docs/v0.1/development/2026-12-18_expedition02_floor3_gameplay.md",
         "docs/v0.1/development/2026-12-08_route_streaming.md",
         "docs/v0.1/development/2026-12-07_main_story_prologue_rebuild.md",
         "docs/v0.1/development/2026-11-30_expedition_doorway_camera.md",
@@ -437,6 +441,30 @@
         "docs/v0.1/development/2026-11-26_expedition_wall_height_contract.md"
       ],
       "verification": [
+        {
+          "kind": "scene",
+          "id": "verify_expedition02_whitebox",
+          "suite": "manual",
+          "requires": "Autoload前隔离APPDATA/LOCALAPPDATA/XDG_DATA_HOME/XDG_CONFIG_HOME；正式ExpeditionLevel02_3D三层东西向白盒、12.0m墙高、28房168件家具（3F 11房/66件、2F 9房/54件、1F 8房/48件）、2F东西向桥坑、共享门、撤离边界与3F→2F→1F正式读取切层；北/南墙camera_lower_wall标记、默认拉起、贴墙抬升/收近、P面板会话开关与其它关卡隔离；真实光影另走Forward+探针"
+        },
+        {
+          "kind": "scene",
+          "id": "verify_expedition02_floor3_gameplay",
+          "suite": "manual",
+          "requires": "Autoload前隔离APPDATA/LOCALAPPDATA/XDG_DATA_HOME/XDG_CONFIG_HOME；--headless逻辑验收；真实ExpeditionLevel02_3D上的3F玩法：5只首波、10m手电感应滑门四种拒绝与有效开启后8只伏兵、候诊长廊南北红圈各4只分别唤醒、药房0怪与医药AI一次性补给部分失败重试、诊疗长走廊四间铁栏房靠近不开/主动E分别唤醒、抢救室临时普通Boss与10小怪、封门、钩回吞噬、禁额外召唤、解封与正式存活账归零、离场释放；不等于渲染或手感验收"
+        },
+        {
+          "kind": "scene",
+          "id": "verify_expedition02_floor3_loading",
+          "suite": "manual",
+          "requires": "Autoload前隔离APPDATA/LOCALAPPDATA/XDG_DATA_HOME/XDG_CONFIG_HOME；--headless逻辑验收；正式ExpeditionLoadingScreen加载远征02，装配锁内不安装3F控制器，release_loading_scene后安装且数据已载入，玩家仍在entry安全区不提前出怪"
+        },
+        {
+          "kind": "scene",
+          "id": "verify_expedition02_s1_walkthrough",
+          "suite": "manual",
+          "requires": "独立S1几何走查场景；不等于正式运行时接入验收"
+        },
         {
           "kind": "scene",
           "id": "verify_floor97_access",
@@ -596,6 +624,8 @@
         "docs/v0.1/design/关卡进入与冷启动预热设计.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-17_expedition02_whitebox_integration.md",
+        "docs/v0.1/development/2026-12-18_expedition02_floor3_gameplay.md",
         "docs/v0.1/development/2026-12-17_expedition03_esc_test_entry.md",
         "docs/v0.1/development/2026-12-07_main_story_prologue_rebuild.md",
         "docs/v0.1/development/2026-09-18_level_teleport_entry_and_standalone_map.md",
@@ -615,7 +645,13 @@
           "kind": "scene",
           "id": "verify_pause_expedition99",
           "suite": "manual",
-          "requires": "编辑器引擎，启动前隔离用户目录；默认远征99、键盘；用户参数 --expedition-00 改测远征00，--expedition-03 改测远征03，--pad 切手柄事件；--allow-headless 仅逻辑验收，画面须真实窗口"
+          "requires": "编辑器引擎，启动前隔离用户目录；默认远征99、键盘；用户参数 --expedition-00 改测远征00，--expedition-02 改测远征02（正式ExpeditionLevel02_3D经读取页到达3F），--expedition-03 改测远征03，--pad 切手柄事件；--allow-headless 仅逻辑验收，画面须真实窗口"
+        },
+        {
+          "kind": "scene",
+          "id": "verify_expedition02_floor3_loading",
+          "suite": "manual",
+          "requires": "Autoload前隔离APPDATA/LOCALAPPDATA/XDG_DATA_HOME/XDG_CONFIG_HOME；--headless逻辑验收；正式ExpeditionLoadingScreen加载远征02，装配锁内不安装3F控制器，release_loading_scene后安装且数据已载入，玩家仍在entry安全区不提前出怪"
         },
         {
           "kind": "command",
@@ -1931,6 +1967,7 @@
         "docs/v0.1/design/scene_cyber_space.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-21_pistol_burst.md",
         "docs/v0.1/development/2026-11-26_cyber_void_fatal_design.md",
         "docs/v0.1/development/2026-11-25_cyber_void_collision.md",
         "docs/v0.1/development/2026-11-21_cyber_space.md",
@@ -1950,6 +1987,7 @@
         "docs/v0.1/development/2026-11-16_weapon_hologram_ui.md"
       ],
       "verification": [
+        {"kind": "scene", "id": "verify_pistol_burst", "suite": "core"},
         {
           "kind": "command",
           "path": "scripts/run_scene_void_erosion_qa.py",

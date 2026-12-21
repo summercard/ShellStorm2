@@ -89,6 +89,8 @@ var _visual_id := ""
 ## 决定弹体视觉尺寸/拉伸/生长包络，并同步决定水平碰撞半径。
 ## 2026-12-09 起普通弹 Y 全厚固定，只有实际特殊球形按原规则等比放大；不影响伤害与射程。
 var _gun_bullet_geometry: Dictionary = {}
+var _pistol_smoke_spacing_left := 0.0
+var _pistol_standard := false
 ## 调用方直给的**尺寸**倍率（2026-10-30，敌弹用）。
 ##
 ## 敌弹没有「枪身档位」这一层，尺寸只能由发射方声明；远征03 的业主指令是「怪物子弹放大一倍」
@@ -224,6 +226,9 @@ func configure(config: Dictionary) -> void:
 	_turret_shot_timer = 0.0
 	_attached_shot_timer = 0.12
 	_sync_visual_route(config)
+	_pistol_standard = not hostile and bool(_gun_bullet_geometry.get("pistol", false)) \
+		and _visual_id == "mod_bullet_standard" and _enchant_attributes.is_empty()
+	_pistol_smoke_spacing_left = 0.0
 	if _built:
 		_rebuild_carried_weapon()
 		_sync_visual_orientation()
@@ -258,7 +263,7 @@ func activate(config: Dictionary, world_position: Vector3) -> void:
 		var resolved_visual_color := _bullet_visual_color()
 		_visual.activate(global_position, resolved_visual_color, _visual_scale_factor(), _bullet_visual_context())
 		_sync_original_visual_body_visibility()
-	# 新出膛的子弹先默认点亮；池最迟 33 ms 内按相机距离重新分配名额。
+	# 独立实例默认点亮。池化实例由 acquire 在首绘前分配名额。
 	_light_budget_active = true
 	_apply_light_budget()
 	if _enchantment_visuals != null:
@@ -355,19 +360,22 @@ func _physics_process(delta: float) -> void:
 		step.y = move_toward(global_position.y, _level_flight_y, speed * delta * 0.36) - global_position.y
 	# 射程上限：按实际飞行路径长度累计（含反弹折线）。榴弹类到点自动引爆，其余直接消失。
 	# 回旋镖返航（_returning）不受射程限制，否则会被掐在半路。
+	var last_pistol_step := false
 	if not _returning and range_m > 0.0:
+		# 60 m/s 时最后一步长达 1 m。先扫完剩余距离，不能在 14 m 直接回收。
+		last_pistol_step = _pistol_standard and _traveled + step.length() >= range_m
+		if last_pistol_step:
+			step = step.limit_length(maxf(0.0, range_m - _traveled))
 		_traveled += step.length()
-		if _traveled >= range_m:
-			if _is_explosive_payload():
-				_explode()
-			else:
-				expired.emit()
-			_finish_flight()
+		if _traveled >= range_m and not last_pistol_step:
+			_expire_at_range()
 			return
 	var previous_position := global_position
 	var graze := _enemy_graze(step)
 	if not graze.is_empty():
 		global_position += step * float(graze["fraction"])
+		if _pistol_standard:
+			_leave_smoke(previous_position)
 		for oil_world: Node in get_tree().get_nodes_in_group("special_item_world_3d"):
 			oil_world.call("ignite_bullet_segment", previous_position, global_position)
 		_hit_target(graze["collider"], graze)
@@ -375,10 +383,15 @@ func _physics_process(delta: float) -> void:
 	var collision := _move_through_rock_targets(step) if _is_crushing_rock() and not _returning else move_and_collide(step)
 	if not _active or _rock_waiting:
 		return
+	if _pistol_standard:
+		_leave_smoke(previous_position)
 	if damage > 0:
 		for oil_world: Node in get_tree().get_nodes_in_group("special_item_world_3d"):
 			oil_world.call("ignite_bullet_segment", previous_position, global_position)
 	if collision == null:
+		if last_pistol_step:
+			_expire_at_range()
+			return
 		# Electric child projectiles are short-lived, low-speed radial bullets. Keep a
 		# narrow shape-query fallback for the rare frame where CharacterBody3D motion
 		# does not return a KinematicCollision3D (pool checkout / moving target / a
@@ -415,6 +428,14 @@ func _physics_process(delta: float) -> void:
 				_hit_surface(ground_collision.get_normal())
 		return
 	_hit_surface(collision.get_normal(), hit_context)
+
+
+func _expire_at_range() -> void:
+	if _is_explosive_payload():
+		_explode()
+	else:
+		expired.emit()
+	_finish_flight()
 
 
 ## 对敌擦边是连续形状查询，而不是第二个物理实体。只加水平半径，不能扩大垂直范围。
@@ -517,7 +538,7 @@ func _start_rock_hits(target: Node3D, collider: Node, hit_context: Dictionary) -
 		return
 	_hit_any = true
 	_rock_pending_hits[target_id] = {"count": 1, "next": _rock_clock + ROCK_HIT_INTERVAL, "direction": direction}
-	_apply_direct_damage(target, _rock_tick_damage, direction, hit_knockback)
+	var weight := _apply_direct_damage(target, _rock_tick_damage, direction, hit_knockback)
 	if not _active or not is_instance_valid(target):
 		return
 	var outbound_damage := damage
@@ -526,7 +547,7 @@ func _start_rock_hits(target: Node3D, collider: Node, hit_context: Dictionary) -
 	_apply_fate_on_hit(target)
 	damage = outbound_damage
 	hit_confirmed.emit(target, _rock_tick_damage, critical)
-	_spawn_hit_effect(collider, METAL_SPARK_SIZE_TARGET, hit_context)
+	_spawn_hit_effect(collider, METAL_SPARK_SIZE_TARGET, hit_context, null, weight)
 
 
 func _tick_rock_hits() -> void:
@@ -551,7 +572,11 @@ func _tick_rock_hits() -> void:
 			return
 
 
-func _apply_direct_damage(collider: Node, amount: int, hit_direction: Vector3, knockback: float) -> void:
+func _apply_direct_damage(collider: Node, amount: int, hit_direction: Vector3, knockback: float) -> int:
+	var body := collider as Enemy3D
+	if collider is EnemyHitVolume3D:
+		body = (collider as EnemyHitVolume3D).owner_enemy as Enemy3D
+	var before := body.current_hp if is_instance_valid(body) else 0
 	var attacker: Node3D = shooter if is_instance_valid(shooter) and not (hits_allies and _is_ally_target(collider)) else null
 	if collider.has_method("take_projectile_damage"):
 		collider.call("take_projectile_damage", amount, critical, hit_direction, bullet_tags, fate_behavior, attacker, knockback)
@@ -559,6 +584,10 @@ func _apply_direct_damage(collider: Node, amount: int, hit_direction: Vector3, k
 		if attacker != null and collider.has_method("notify_attacked_by"):
 			collider.call("notify_attacked_by", attacker)
 		collider.call("take_damage", amount, critical, hit_direction, knockback)
+	# Sample only direct damage, before any secondary triggers or talent callbacks.
+	if is_instance_valid(body) and body.current_hp < before:
+		return body.impact_weight(before - body.current_hp, critical, knockback)
+	return -1
 
 
 func _hit_target(collider: Node, hit_context: Dictionary = {}) -> void:
@@ -602,7 +631,7 @@ func _hit_target(collider: Node, hit_context: Dictionary = {}) -> void:
 				actual_knockback = resolver.knockback(_talent_attack, enemy, hit_knockback, bool(fate_behavior.get("talent_shock_front", false)))
 			if bool(fate_behavior.get("talent_close_pierce", false)) and _traveled > 7.0:
 				_pierces_left = 0
-		_apply_direct_damage(collider, damage, direction, actual_knockback)
+		var weight := _apply_direct_damage(collider, damage, direction, actual_knockback)
 		if is_instance_valid(enemy) and enemy.current_hp < hp_before:
 			_talent_hit_confirmed = true
 			_talent_attack.dispatch("hit", self, enemy, _talent_generation)
@@ -617,7 +646,7 @@ func _hit_target(collider: Node, hit_context: Dictionary = {}) -> void:
 			_retire()
 			return
 		hit_confirmed.emit(collider, damage, critical)
-		_spawn_hit_effect(collider, METAL_SPARK_SIZE_TARGET, hit_context)
+		_spawn_hit_effect(collider, METAL_SPARK_SIZE_TARGET, hit_context, null, weight)
 		if bool(fate_behavior.get("spawn_turret_on_land", false)):
 			_become_turret(true)
 			return
@@ -1167,8 +1196,20 @@ func _sync_original_visual_body_visibility() -> void:
 	_visual.visible = not uses_enchantment_body
 
 
-## 弹体几何 context：枪身档位决定的轴向拉伸与生长包络（纯视觉）。
+func _leave_smoke(start: Vector3) -> void:
+	var pool := _resolve_vfx_pool()
+	if pool != null:
+		_pistol_smoke_spacing_left = pool.leave_pistol_smoke(start, global_position, _pistol_smoke_spacing_left)
+
+
 func _bullet_visual_context() -> Dictionary:
+	var pistol := _pistol_standard
+	var mark := ""
+	if not hostile:
+		if _visual_id != "mod_bullet_standard":
+			mark = _visual_id
+		elif not _enchant_attributes.is_empty():
+			mark = _enchant_attributes[0]
 	return {
 		"axial_scale": float(_gun_bullet_geometry.get("axial", 1.0)),
 		"grow_from": float(_gun_bullet_geometry.get("grow_from", 1.0)),
@@ -1178,10 +1219,13 @@ func _bullet_visual_context() -> Dictionary:
 		"suppress_body_light": not _enchant_attributes.is_empty(),
 		"enchantment_body_enabled": _uses_enchantment_body_visual(),
 		"base_body_color": bullet_color,
+		"icon_mark": mark,
+		"pistol_spindle": pistol,
+		"speed_glint": not pistol and not hostile and _visual_id == "mod_bullet_standard" and _enchant_attributes.is_empty(),
 		"billboard": _is_round_bullet(),
-		"billboard_icon_scale": float(_gun_bullet_geometry.get("billboard_icon_scale", GameDesignConfig.ENEMY_BULLET_ICON_SCALE)),
+		"billboard_icon_scale": (0.25 if pistol else 1.0) * float(_gun_bullet_geometry.get("billboard_icon_scale", GameDesignConfig.ENEMY_BULLET_ICON_SCALE)),
 		# 玩家子弹走总开关（2026-12-04 主人：「帮我改成圆形的试试」）；敌弹保留飞行方向拉伸。
-		"billboard_round": (
+		"billboard_round": not pistol and (
 			bool(_gun_bullet_geometry.get("billboard_round", false))
 			or (not hostile and GameDesignConfig.PLAYER_BULLET_ICON_ROUND)
 		),
@@ -1318,7 +1362,8 @@ func _spawn_hit_effect(
 	collider: Node,
 	size: float,
 	hit_context: Dictionary = {},
-	world_position: Variant = null
+	world_position: Variant = null,
+	weight := -1
 ) -> void:
 	var spawn_position: Vector3 = global_position if world_position == null else world_position
 	if collider is Enemy3D:
@@ -1330,6 +1375,9 @@ func _spawn_hit_effect(
 	elif collider is EnemyHitVolume3D and world_position == null:
 		# 骨骼受击盒贴着肢体，火花落在接触点，避免留在弹体中心外侧。
 		spawn_position = hit_context.get("position", spawn_position)
+	if weight >= 0:
+		hit_context = hit_context.duplicate()
+		hit_context["weight"] = weight
 	_spawn_effect(VfxPool3D.FX01_METAL_SPARK_HIT, spawn_position, bullet_color, size, hit_context, true)
 
 
@@ -1711,6 +1759,8 @@ func _spawn_effect(
 		context["impact_attributes"] = _target_impact_attributes() if target_impact else _enchant_attributes
 		context["bullet_visual_id"] = _visual_id
 		context["impact_direction"] = direction
+		context["surface_hit"] = not target_impact
+		context["pistol"] = _pistol_standard
 	# 已注册 AssetID（FX01-* 战斗反馈）走全局 VfxPool 新体系，按 AssetID 路由。
 	var vfx_pool := _resolve_vfx_pool()
 	if vfx_pool != null and VfxPool3D.has_effect(effect_id):

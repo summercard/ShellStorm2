@@ -135,6 +135,8 @@ var _suppress_body_light := false
 var _light_energy_target := 0.0
 ## 是否拿到全局灯预算名额。false = 节点保留但能量归零（`ProjectilePool3D` 每帧按相机距离分配）。
 var _light_budget_active := true
+var _speed_glint := false
+var _pistol_spindle := false
 var _base_body_color := Color.WHITE
 
 # ── 敌方子弹 billboard 图标（2026-11-09 主人：「敌方子弹也一样 —— 一直面对摄像机的公告板」）
@@ -184,6 +186,8 @@ func _ready() -> void:
 ## 灯的实际点亮状态 = 已激活 ∧ 未被附魔接管 ∧ 拿到预算名额。
 ## 优先级：附魔接管（有附魔灯）> 预算名额（性能）> 默认点亮。
 func _apply_light_state() -> void:
+	if _icon != null:
+		_icon.set_speed_glint(_speed_glint and _active and _light_budget_active)
 	if _light == null:
 		return
 	var lit := _active and not _suppress_body_light and _light_budget_active
@@ -271,6 +275,7 @@ func _build_icon() -> void:
 	_icon.name = "BillboardIcon"
 	add_child(_icon)
 	_icon.ensure_built()
+	_icon.set_pistol_spindle(_pistol_spindle)
 
 
 ## 切换 3D 弹体与 billboard 图标的可见性。两者互斥，绝不叠着画。
@@ -409,6 +414,11 @@ func configure(color: Color, size: float = 1.0, context: Dictionary = {}) -> voi
 	_billboard = bool(context.get("billboard", false))
 	_billboard_icon_scale = float(context.get("billboard_icon_scale", GameDesignConfig.ENEMY_BULLET_ICON_SCALE))
 	_billboard_round = bool(context.get("billboard_round", false))
+	_pistol_spindle = bool(context.get("pistol_spindle", false))
+	if _icon != null:
+		_icon.set_pistol_spindle(_pistol_spindle)
+		_icon.set_mark(context.get("icon_mark", ""))
+	_speed_glint = context.get("speed_glint", false)
 	_has_configuration = true
 	_enchantment_body_tint = bool(context.get("tint_core", false))
 	_suppress_body_light = bool(context.get("suppress_body_light", false))
@@ -476,6 +486,9 @@ func deactivate() -> void:
 	# 隐藏灯与主体；灯能量归零（回收必须归零）。不 emit retired、不 queue_free，随宿主离树释放。
 	_light_energy_target = 0.0
 	_light_budget_active = true
+	_speed_glint = false
+	if _icon != null:
+		_icon.set_speed_glint(false)
 	if _light != null:
 		_light.light_energy = 0.0
 		_light.visible = false

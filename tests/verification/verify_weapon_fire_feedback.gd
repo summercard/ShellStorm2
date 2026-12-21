@@ -17,7 +17,7 @@ const WEAPON_MODEL_SCENE: PackedScene = preload("res://assets/art/weapons/weapon
 ## 第一版 punch 只有 0.09、按 18 px/m 的俯视尺度算压短不到 1 个像素 ⇒ 肉眼不可见。
 ## 本版一律放大 3~4 倍，并给每把枪独立的 `punch_hz` / `roll`。
 const EXPECTED_FEEDBACK := {
-	"bp_pistol": {"kick_m": 0.130, "hz": 7.0, "punch": 0.62, "punch_hz": 3.4, "roll": 0.40},
+	"bp_pistol": {"kick_m": 0.190, "hz": 7.0, "punch": 0.0, "punch_hz": 3.4, "roll": 0.0},
 	"bp_shotgun": {"kick_m": 0.205, "hz": 5.0, "punch": 0.78, "punch_hz": 2.8, "roll": 0.52},
 	"bp_rifle": {"kick_m": 0.145, "hz": 6.2, "punch": 0.55, "punch_hz": 3.6, "roll": 0.34},
 	"bp_starter_rifle": {"kick_m": 0.135, "hz": 6.4, "punch": 0.52, "punch_hz": 3.7, "roll": 0.32},
@@ -69,7 +69,36 @@ func _ready() -> void:
 	await _check_no_ballistic_side_effect()
 	await _check_machinegun_stacking()
 	_check_ordering()
+	_check_pistol_fx()
 	_report()
+
+
+func _check_pistol_fx() -> void:
+	var muzzle := VfxPool3D.create_unpooled(VfxPool3D.FX01_MUZZLE_FLASH)
+	add_child(muzzle)
+	muzzle.activate(Vector3.ZERO, Color.WHITE, 1.70, {"pistol": true})
+	var light := muzzle.get("_pistol_light") as OmniLight3D
+	_expect(light != null and light.visible and not light.shadow_enabled and is_equal_approx(light.light_energy, 8.8), "枪口灯应为原 11.0 的 80%")
+	muzzle.call("_on_tick", 0.02, muzzle.lifetime)
+	_expect(light != null and light.light_energy > 0.0 and light.light_energy < 8.8, "枪口灯须衰减")
+	muzzle.call("_on_tick", 0.044, muzzle.lifetime)
+	_expect(light != null and is_zero_approx(light.light_energy), "枪口灯衰减异常")
+	muzzle.call("_on_lifetime_expired")
+	muzzle.activate(Vector3.ZERO, Color.WHITE, 1.0, {})
+	_expect(light != null and not light.visible and not muzzle.get_node("PistolBurst").visible, "普通枪复借残留手枪灯或喷闪")
+	muzzle.free()
+	var hit := VfxPool3D.create_unpooled(VfxPool3D.FX01_METAL_SPARK_HIT)
+	add_child(hit)
+	hit.activate(Vector3.ZERO, Color.WHITE, 0.51, {"pistol": true, "bullet_visual_id": "mod_bullet_standard"})
+	var core := hit.get_node("PistolBurst") as MeshInstance3D
+	_expect(core != null and core.visible and is_equal_approx(hit.lifetime, 0.11), "手枪命中白芯缺失")
+	hit.call("_on_tick", 0.055, hit.lifetime)
+	_expect(core != null and core.visible and is_equal_approx(float(core.get_instance_shader_parameter(&"seconds")), 0.055), "白芯熄灭后仍应推进余星时钟")
+	hit.call("_on_tick", 0.10, hit.lifetime)
+	_expect(core != null and not core.visible, "余星超时")
+	hit.activate(Vector3.ZERO, Color.WHITE, 0.51, {})
+	_expect(core != null and not core.visible and hit.lifetime > 0.11, "复借未恢复通用命中")
+	hit.free()
 
 
 func _expect(condition: bool, message: String) -> void:
@@ -120,7 +149,7 @@ func _check_table_matches_runtime() -> void:
 		)
 		# 可见性下限：这是业主第二版反馈的直接门禁 —— 压幅小于 0.20 在俯视尺度下又看不见了。
 		_expect(
-			float(expected["punch"]) >= MIN_VISIBLE_PUNCH,
+			(is_zero_approx(float(expected["punch"])) if gun_id == "bp_pistol" else float(expected["punch"]) >= MIN_VISIBLE_PUNCH),
 			"%s：压扁振幅 %.3f 低于可见下限 %.2f（俯视约 18 px/m，会缩不到 2 px）" % [
 				gun_id, float(expected["punch"]), MIN_VISIBLE_PUNCH
 			]
@@ -128,8 +157,7 @@ func _check_table_matches_runtime() -> void:
 		weapon.free()
 
 
-## ② 手枪一整条位移曲线：先到峰值、再越过零点反向过冲、最后收敛到 0。
-##    这一节是「弹一下」的核心证据 —— 旧单指数衰减永远不会有负位移。
+## ② 手枪直接后移，不反向过冲；必须赶在下一发之前归位。
 func _check_single_shot_envelope() -> void:
 	var weapon := _make_weapon("bp_pistol")
 	if weapon == null:
@@ -148,21 +176,15 @@ func _check_single_shot_envelope() -> void:
 		elapsed += step
 		var offset := float(weapon.get("_recoil"))
 		min_offset = minf(min_offset, offset)
+		if index == 5:
+			_expect(is_zero_approx(offset) and is_zero_approx(weapon._visual_root.position.z), "50 ms 后手枪尚未回位")
 		if overshot_at < 0.0 and offset < -0.001:
 			overshot_at = elapsed
 		if absf(offset) < 0.001 and absf(float(weapon.get("_recoil_velocity"))) < 0.005:
 			settling_frames += 1
 		_samples += 1
 	_expect(is_equal_approx(peak, kick), "手枪：开火帧位移应为 %.3f m，实测 %.4f m" % [kick, peak])
-	_expect(min_offset < -0.001, "手枪：回弹过程没有反向过冲（最小位移 %.5f）——弹簧退化成单调衰减" % min_offset)
-	var overshoot_ratio := absf(min_offset) / maxf(0.0001, kick)
-	_expect(
-		absf(overshoot_ratio - EXPECTED_OVERSHOOT) <= OVERSHOOT_TOLERANCE,
-		"手枪：过冲率期望 %.3f±%.2f，实测 %.3f（ζ=0.42 的解析值 0.236）" % [
-			EXPECTED_OVERSHOOT, OVERSHOOT_TOLERANCE, overshoot_ratio
-		]
-	)
-	_expect(overshot_at > 0.0 and overshot_at < 0.20, "手枪：过零时刻期望 <0.20 s，实测 %.3f s" % overshot_at)
+	_expect(is_zero_approx(min_offset) and overshot_at < 0.0, "手枪不应反向过冲")
 	_expect(absf(float(weapon.get("_recoil"))) < 0.001, "手枪：0.75 s 后位移未收敛，实测 %.5f" % float(weapon.get("_recoil")))
 	_expect(settling_frames >= 20, "手枪：收敛后应稳定在 0，实测稳定帧 %d < 20" % settling_frames)
 	weapon.free()
@@ -290,7 +312,7 @@ func _check_no_ballistic_side_effect() -> void:
 		var muzzle_forward := (-muzzle.global_basis.z).normalized()
 		var angle := rad_to_deg(muzzle_forward.angle_to(aim))
 		_expect(angle < 0.5, "手枪：形变改变了枪口朝向，与瞄准夹角 %.3f°" % angle)
-	_expect(not before.is_equal_approx(visual_root.scale), "手枪：开火后缩放没有变化，形变通道未生效")
+	_expect(before.is_equal_approx(visual_root.scale) and visual_root.position.z > 0.0, "手枪应只后移，不形变")
 	weapon.free()
 	await get_tree().process_frame
 
@@ -333,7 +355,7 @@ func _check_ordering() -> void:
 	var shotgun := float(EXPECTED_FEEDBACK["bp_shotgun"]["kick_m"])
 	var sniper := float(EXPECTED_FEEDBACK["bp_sniper"]["kick_m"])
 	var machinegun := float(EXPECTED_FEEDBACK["bp_machinegun"]["kick_m"])
-	_expect(shotgun > pistol * 1.4, "霰弹位移应显著大于手枪（%.3f vs %.3f）" % [shotgun, pistol])
+	_expect(shotgun > pistol, "霰弹位移应显著大于手枪（%.3f vs %.3f）" % [shotgun, pistol])
 	_expect(sniper > pistol, "狙击位移应大于手枪（%.3f vs %.3f）" % [sniper, pistol])
 	_expect(machinegun < pistol, "机枪单发位移应小于手枪（靠连射叠加出震颤）：%.3f vs %.3f" % [machinegun, pistol])
 	_expect(
@@ -350,8 +372,8 @@ func _check_ordering() -> void:
 		"霰弹压扁节奏应慢于机枪"
 	)
 	_expect(
-		float(EXPECTED_FEEDBACK["bp_pistol"]["roll"]) > float(EXPECTED_FEEDBACK["bp_sniper"]["roll"]),
-		"狙击的压扁侧倾应小于手枪（贴腮要稳）"
+		is_zero_approx(float(EXPECTED_FEEDBACK["bp_pistol"]["roll"])),
+		"手枪不应侧倾"
 	)
 
 

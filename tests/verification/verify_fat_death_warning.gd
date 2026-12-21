@@ -78,6 +78,11 @@ func units() -> void:
 	check(not enemy.is_queued_for_deletion() and kill_ids.is_empty() and player.damage == 0, "预爆不先爆炸或结算掉落")
 	check(enemy.collision_layer == 0 and enemy.collision_mask == 0 and not enemy.is_physics_processing(), "预爆关闭碰撞和物理AI")
 	check(visual._clip == "idle", "致死当帧保持站姿")
+	var edge := enemy.avatar._tell_ring as MeshInstance3D
+	var outer := (edge.mesh as TorusMesh).outer_radius
+	check(edge.visible and is_equal_approx(outer * edge.global_basis.x.length(), 5.0)
+		and is_equal_approx(outer * edge.global_basis.z.length(), 5.0), "按世界半径标记爆炸外缘")
+	check(not peer.avatar._tell_ring.visible, "预爆不影响同模型邻居")
 	for material in visual._materials:
 		check(material.emission_enabled and is_zero_approx(material.emission_energy_multiplier), "预爆起点额外能量0且无致死闪白残留")
 	enemy.take_damage(9, true, Vector3.RIGHT, 20.0)
@@ -95,6 +100,9 @@ func units() -> void:
 	if OS.get_cmdline_user_args().has("--render"):
 		await capture(enemy, "warning_025.png")
 	enemy._process(0.5)
+	check(is_equal_approx(float(edge.get_instance_shader_parameter(&"charge_progress")), 0.75)
+		and is_equal_approx(outer * edge.global_basis.x.length(), 5.0), "亮段推进而危险边界不收缩")
+	check(enemy.avatar._impact_pose != null and enemy.avatar._impact_pose._fall > 0.8, "预爆后段进入蒙皮承重姿态")
 	check(visual.position.distance_to(shake_a) > 0.001 and enemy.global_transform == origin, "实际表现根颤抖而物理原点不动")
 	check(is_equal_approx(visual._materials[0].emission_energy_multiplier, 0.196875), "四分之三秒二次曲线实际材质渐亮")
 	var meshes: Array[Node] = visual.find_children("*", "MeshInstance3D", true, false)
@@ -235,6 +243,7 @@ func integration() -> void:
 	check(actors.size() == 1, "正式流送只恢复一个预爆者")
 	if actors.size() == 1:
 		var actor := actors[0] as Enemy3D
+		actor.ensure_body_presentation()
 		stop_clock(actor)
 		check(actor.ai_state == "death_warning" and is_equal_approx(actor.export_runtime_state().death_warning_remaining_sec, 0.6), "正式流送恢复不重置1秒")
 		actor._process(0.59)

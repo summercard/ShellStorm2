@@ -1,3 +1,52 @@
+- 2026-12-21 · WEAPON-COMBAT / VFX-POOL · [豌豆手枪连射、命中与弹道留烟](2026-12-21_pistol_burst.md)：20 发/秒、60 m/s，双渲染器实射通过；整关与手机未验。
+
+- 2026-12-19 · VFX-POOL / WEAPON-COMBAT / ENEMY-AI · [战斗受力、危险预警与四场实渲对照](2026-12-19_combat_feedback.md)。各模块维持 partial。
+
+- 2026-12-20 · WORLD-PLAN · [远征02断灯回廊二阶段蛇背战](exp02_serpent_ride_20261220.md)。地下高墙、受光扬尘、行进与撞击震动、60 帧实机录像。
+- 2026-12-20 · WORLD-PLAN · [远征02病区与独立大蛇战美术实机记录](exp02_ward_art_20261220.md)。三层逐房资源、战斗录像和性能范围。
+
+- 2026-12-20 · WORLD-PLAN · [远征02普通房间贴墙布置与中路通行](exp02_ward_edges_20261220.md)。24 间房保留直接入室路径，门禁、出生点及独立试战保持原样。
+
+- 2026-12-20 · WORLD-PLAN · [远征02独立两阶段大蛇试战、三层结构家具与布怪](exp02_serpent_20261220.md)。基地场景测试已接入，24 间房增加 68 组掩护。
+
+- 2026-12-19 · WORLD-PLAN · [远征02独立 Boss 关「断灯回廊」](2026-12-19_exp02_boss_corridor.md)。护士扑击逼玩家移动，绕行后侧射大蛇后半身。停车场击退后，大蛇甩落并吞下护士，随后撤离。附 30 秒无声设计动画。
+
+- 2026-12-19 · WORLD-PLAN · [远征02三层无声演绎与独立 Boss 设计](2026-12-19_exp02_silent.md)。
+
+- 2026-12-19 · WORLD-PLAN · [17 号病区的连续遭遇](2026-12-19_exp02_flow.md)。三层分歧引导、3F 廊间通行与分批追击、下层手电避战。
+
+- 2026-12-19 · WORLD-PLAN · [远征02《17 号病区》三层微恐怖设计](2026-12-19_exp02_last_call.md)。下两层改为 26 段 5 m 无门走廊和 6 间侧室，交互图已同步，3F 缩窄与切镜待实施。
+
+### 2026-12-19 · WORLD-PLAN / ENEMY-AI · 远征02 3F 怪物简模 + 布置/触发位置 + 平面图
+- 新增 `src/world3d/Expedition02SimpleMonster3D.gd`：病人僵尸（19 件方块/球体，1.78 m）与怪物护士（23 件，1.35 m×2.0 m 四足，可天花板倒挂）简模；`Expedition02Floor3Gameplay3D._spawn_group()` 为每只 3F 生成敌人叠加简模并隐藏 `EnemyAvatar3D`，N1–N6 爬行改为倒挂护士简模；玩法对象/碰撞/AI/存活账不变。
+- 控制器 `setup()` 生成 `TriggerVisuals`：红圈 2 个（5 m）、转诊厅踩点 1 个（2.5 m），触发后隐藏；snapshot 增加 `trigger_visuals`。
+- `Expedition02S1Whitebox.gd` 按 `floor_03_gameplay.json` + `floor_03.json` 在 3F 静态摆放怪物与触发标记（95 僵尸 + 11 护士 + 1 小 Boss 占位 + 红圈/踩点/手电门/爬行路线）；走查探针 241 项 0 失败（原 168→312 家具断言修正）。
+- `scripts/render_expedition02_plan_sheet.py` 新增 `collect_floor3_placement()`：3F 页叠加怪物、触发区、手电门触发、爬行路线与说明；设计稿 v3 重绘；《远征关卡02设计》§10 按迷宫版重写。
+- 验证：3F 玩法 153 项、白盒 201 项、读取页 13 项、走查 241 项均 0 失败（无头逻辑）；另取走查场景 Forward+ 真窗口截图目视确认转诊厅简模与踩点环。见[怪物简模与布置记录](2026-12-19_expedition02_floor3_monster_placement.md)。
+
+### 2026-12-18 · WORLD-PLAN / WORLD-ENTRY / ENEMY-AI · 远征02 3F 门诊层改迷宫（v3）
+- 3F 从 11 房扩为 35 房：前厅沿用 + 15 条 45×10 m 走廊（模板 `corridor_45x10`，竖廊旋转 90° 成 10×45 m，总长 675 m）+ 13 间 20×20 m 小房间（自定义模板 `room_20x20`，单门死胡同）+ 转诊厅 25×25 + 抢救室/楼梯间西移；全关 52 房 / 312 件家具（3F 210）。
+- 怪物口径：普通 = 病人僵尸（`melee_chaser` 占位），特殊 = 怪物护士（`ranged_caster` 占位，天花板爬行）；拐角遭遇 W1 4 僵尸+2 护士、W2 1 重型+3 护士，踩点封门/清完解封；N1 首波清房后爬行过场，N2–N6 走廊进段爬行过场（不可击杀、不进存活账）。
+- 验证：3F 玩法逻辑探针 145 项 0 失败；白盒 201 项、读取页 13 项、Blender 白盒/渲染/标注重建；高度契约远征02 项通过（既有庄园 6 项不属本关）。见[迷宫版记录](2026-12-18_expedition02_floor3_maze_v3.md)。
+
+### 2026-12-18 · WORLD-PLAN / WORLD-ENTRY / ENEMY-AI / WORLD-GATE / WORLD-LOOT · 远征02 破旧医院 3F 门诊层玩法接入
+
+3F 由 8 房扩为 11 房（诊疗长走廊 45×10 m + 南北 4 间铁栏诊疗室，全医院 28 房 / 168 件家具占位），按用户要求接入可玩流程：门诊大厅第一波 5 只普通感染体；10 m 手电感应双扇推拉门（拒绝关灯/耗尽/背向/超距，有效照射走正式门事务并触发 8 只伏兵）；候诊长廊南北两处红圈怪群（各 4 只，靠近各自半径才分别唤醒）；药房 0 怪、仅 1 个程序化非敌对医药 AI 兼一次性补给（药剂 + 电池，失败重试只补缺项）；诊疗长走廊两侧 4 间铁栏房（各 2 只 held，靠近不开、主动 E 走正式门事务后只唤醒该间）；抢救室临时小 Boss（复用普通 Boss `boss_abyss_archivist_95` 的移动/攻击 AI，520 HP，周期钩回并吞噬 10 只小怪、进房封门、击倒解封）。
+
+通用层修正：`DungeonRoom3D.get_nearest_door()`/`get_door_node_towards()` 在多门同侧时按端口精确取门；`Enemy3D` 新增通用数据开关 `suppress_boss_phase3_summon`、`suppress_boss_skill_summon`（缺省 false，其它 Boss 不变）。无头逻辑探针 `verify_expedition02_floor3_gameplay` 90/90、`verify_expedition02_floor3_loading` 13/13、白盒回归 `verify_expedition02_whitebox` 153/153 通过（隔离用户目录、退出码 0）。**未做 Forward+ 真渲染与手感验收、正式美术 S2–S4、专属 Boss 资产、持续存档恢复与 2F/1F 玩法**；这些不因本记录提升。见[3F 门诊层玩法接入记录](2026-12-18_expedition02_floor3_gameplay.md)。
+
+### 2026-12-17 · ASSET-PIPELINE · 低模灯塔海岛 v001
+
+按参考图生成 Nano Banana 3 组件拆件图、8 类逐件正交三视图与颜色母图，并按三视图重建低模、统一 `AtlasUV` 与 5×5 颜色格；独立重开 Blender 验收通过（20 个库网格、98 个链接实例 + 2 个角色、整岛 17,958 三角面，0 失败/0 警告），导出 20 个无嵌图 GLB，交付终稿主视、俯视与 24 张组件正交图。独立资产，不接正式关卡；细节差异见[灯塔海岛交付记录](2026-12-17_lighthouse_island_3d.md)。
+
+### 2026-12-17 · WORLD-PLAN / WORLD-ENTRY · 远征02 破旧医院 S1 正式白盒接入
+
+S1 白盒从独立走查接入正式运行时：ESC 场景测试 → 远征02（测试）经正式读取页进入 `ExpeditionLevel02_3D`，3F→2F→1F 走正式楼梯读取切层；25 房 150 件家具、2F 30×30 m 塌陷坑/10 m 桥、12.9 m 墙高、正常三级室内光影与离线网页平面图集同步落盘。正式美术/怪物与 S2–S4 未完成。见[接入范围、验证与遗留](2026-12-17_expedition02_whitebox_integration.md)。
+
+### 2026-12-17 · WORLD-PLAN / ASSET-PIPELINE · 远征02 破旧医院 S1 白盒
+
+按用户要求回到 S1：新版三层独立白盒、25 房、每房 2 小/2 中/2 大共 150 件占位，12.9 m 墙高、2F 塌陷连廊保留；独立 Blender 文件、Godot 走查场景、标注图与 60 秒真实窗口录像已交审。该独立交付已并入同日的[正式白盒接入记录](2026-12-17_expedition02_whitebox_integration.md)，正式运行时现为 `runtime_enabled=true`。
+
 ### 2026-12-17 · WORLD-ENTRY / UI-HUD · 远征03迁入 ESC 场景测试
 
 正式情报室隐藏 `expedition_03`，99F 基地地面 Esc → 场景测试新增「远征03（测试）」直通入口；不检查、不写入正式权限，稀土钥匙与 1/4 计数规则保留。见[目标边界、验证与未执行项](2026-12-17_expedition03_esc_test_entry.md)。

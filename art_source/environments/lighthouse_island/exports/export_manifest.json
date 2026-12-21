@@ -1,0 +1,109 @@
+{
+  "asset_family": "lighthouse_island",
+  "version": "v001",
+  "format": "glTF 2.0 binary",
+  "embedded_images": 0,
+  "external_atlas": "../textures/lighthouse_atlas.png",
+  "exports": [
+    {
+      "object": "01_Lighthouse",
+      "file": "01_Lighthouse.glb",
+      "bytes": 148204
+    },
+    {
+      "object": "02_FloorTile_Corner",
+      "file": "02_FloorTile_Corner.glb",
+      "bytes": 9196
+    },
+    {
+      "object": "02_FloorTile_Grass",
+      "file": "02_FloorTile_Grass.glb",
+      "bytes": 9196
+    },
+    {
+      "object": "02_FloorTile_LimestoneSlab",
+      "file": "02_FloorTile_LimestoneSlab.glb",
+      "bytes": 4828
+    },
+    {
+      "object": "02_FloorTile_RoseEdge",
+      "file": "02_FloorTile_RoseEdge.glb",
+      "bytes": 9204
+    },
+    {
+      "object": "03_StoneSteps",
+      "file": "03_StoneSteps.glb",
+      "bytes": 33364
+    },
+    {
+      "object": "03_StoneSteps_Short",
+      "file": "03_StoneSteps_Short.glb",
+      "bytes": 23292
+    },
+    {
+      "object": "04_Grass_MossClump",
+      "file": "04_Grass_MossClump.glb",
+      "bytes": 4288
+    },
+    {
+      "object": "04_Grass_Tuft",
+      "file": "04_Grass_Tuft.glb",
+      "bytes": 7724
+    },
+    {
+      "object": "05_Rock_GrayBoulder",
+      "file": "05_Rock_GrayBoulder.glb",
+      "bytes": 12476
+    },
+    {
+      "object": "05_Rock_LimestoneShard",
+      "file": "05_Rock_LimestoneShard.glb",
+      "bytes": 4300
+    },
+    {
+      "object": "05_Rock_PinkCliff",
+      "file": "05_Rock_PinkCliff.glb",
+      "bytes": 10420
+    },
+    {
+      "object": "05_Rock_RoseChunk",
+      "file": "05_Rock_RoseChunk.glb",
+      "bytes": 4284
+    },
+    {
+      "object": "06_StonePillar",
+      "file": "06_StonePillar.glb",
+      "bytes": 36184
+    },
+    {
+      "object": "07_CoastalTree",
+      "file": "07_CoastalTree.glb",
+      "bytes": 65448
+    },
+    {
+      "object": "08_WoodenBridge_Narrow",
+      "file": "08_WoodenBridge_Narrow.glb",
+      "bytes": 71232
+    },
+    {
+      "object": "08_WoodenDock_Short",
+      "file": "08_WoodenDock_Short.glb",
+      "bytes": 71212
+    },
+    {
+      "object": "08_WoodenLanding",
+      "file": "08_WoodenLanding.glb",
+      "bytes": 71216
+    },
+    {
+      "object": "08_WoodenStairs",
+      "file": "08_WoodenStairs.glb",
+      "bytes": 77088
+    },
+    {
+      "object": "08_WoodenStairs_Shore",
+      "file": "08_WoodenStairs_Shore.glb",
+      "bytes": 77120
+    }
+  ]
+}

@@ -40,6 +40,12 @@ func acquire(config: Dictionary, world_position: Vector3) -> Projectile3D:
 	_active += 1
 	_peak_active = maxi(_peak_active, _active)
 	projectile.activate(config, world_position)
+	# A salvo can land between two 30 Hz assignments. Admit new lights only
+	# into free slots, then let the normal camera ranking rebalance them.
+	var lit := _light_budget_lit < GameDesignConfig.bullet_light_budget()
+	projectile.set_light_budget(lit)
+	if lit:
+		_light_budget_lit += 1
 	if not _live.has(projectile):
 		_live.append(projectile)
 	return projectile
@@ -81,22 +87,27 @@ func _assign_light_budget() -> void:
 	var budget := GameDesignConfig.bullet_light_budget()
 	var camera := get_viewport().get_camera_3d()
 	var reference := camera.global_position if camera != null else global_position
-	# 原地排序（不算新数组）：比较次数 ~O(n log n)，n ≤ max_pool_size，30 Hz 下可忽略。
-	_live.sort_custom(func(a: Projectile3D, b: Projectile3D) -> bool:
-		return (
-			a.global_position.distance_squared_to(reference)
-			< b.global_position.distance_squared_to(reference)
-		)
-	)
-	_light_budget_lit = 0
-	for index in _live.size():
-		var projectile := _live[index]
-		if not is_instance_valid(projectile):
+	_light_budget_lit = mini(budget, _live.size())
+	if _live.size() <= budget:
+		for projectile in _live:
+			projectile.set_light_budget(true)
+		return
+	# Only 3–8 lights survive. Keep the nearest distances in a short sorted
+	# list instead of calling into GDScript twice per full-sort comparison.
+	var nearest: Array[Projectile3D] = []
+	var distances := PackedFloat32Array()
+	for projectile in _live:
+		var distance := projectile.global_position.distance_squared_to(reference)
+		if nearest.size() == budget and distance >= distances[budget - 1]:
 			continue
-		var lit := index < budget
-		projectile.set_light_budget(lit)
-		if lit:
-			_light_budget_lit += 1
+		var slot := distances.bsearch(distance, false)
+		nearest.insert(slot, projectile)
+		distances.insert(slot, distance)
+		if nearest.size() > budget:
+			nearest.pop_back()
+			distances.resize(budget)
+	for projectile in _live:
+		projectile.set_light_budget(nearest.has(projectile))
 
 
 ## Render one real pooled round behind the loading screen without a physics tick.
@@ -127,10 +138,11 @@ func finish_render_warmup(sample: Projectile3D) -> void:
 
 func _on_projectile_retired(projectile: Projectile3D) -> void:
 	_active = maxi(0, _active - 1)
-	for index in range(_live.size() - 1, -1, -1):
-		if _live[index] == projectile:
-			_live.remove_at(index)
-	_light_budget_lit = mini(_light_budget_lit, _live.size())
+	var index := _live.find(projectile)
+	if index >= 0:
+		_live.remove_at(index)
+		if projectile.is_light_budget_active():
+			_light_budget_lit = maxi(0, _light_budget_lit - 1)
 	if _inactive.size() >= max_pool_size:
 		projectile.queue_free()
 		_created = maxi(0, _created - 1)

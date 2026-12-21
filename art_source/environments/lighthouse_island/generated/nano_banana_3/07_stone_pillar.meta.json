@@ -1,0 +1,40 @@
+{
+  "endpoint": "/v1/magpie/native/sofunnyaikey/v1beta/models/gemini-nano-banana-3:generateContent",
+  "model": "gemini-nano-banana-3",
+  "requestedModel": "gemini-nano-banana-3",
+  "httpStatus": 200,
+  "seconds": 23.6,
+  "inputCount": 2,
+  "promptFile": "07_stone_pillar.txt",
+  "promptChars": 1079,
+  "returnedModelVersion": "gemini-nano-banana-3",
+  "responseId": "jgYka93qG9mJk7QPho370Ao",
+  "createTime": "2026-12-17T15:58:06.456029Z",
+  "mimeType": "image/jpeg",
+  "usageMetadata": {
+    "promptTokenCount": 2468,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 4813,
+    "trafficType": "ON_DEMAND",
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 228
+      },
+      {
+        "modality": "IMAGE",
+        "tokenCount": 2240
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "IMAGE",
+        "tokenCount": 1680
+      }
+    ],
+    "thoughtsTokenCount": 665
+  },
+  "output": "_scratch/lighthouse_island_3d/generated/07_stone_pillar.jpg",
+  "sha256": "db38050da0ebf5730287bf9f60a0556f68931cac335c932872fdf8559b44d30d",
+  "text": ""
+}

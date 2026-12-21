@@ -116,6 +116,11 @@ var _base_scales: Dictionary = {}
 var _base_rotations: Dictionary = {}
 var _base_colors: Dictionary = {}
 var _materials: Dictionary = {}
+var _last_body_tint := Color.TRANSPARENT
+var _last_hand_tint := Color.TRANSPARENT
+var _reload_click_until := 0.0
+var _hurt_flash_until := 0.0
+var _pending_melee_contact := ""
 var _locomotion_cycle := 0.0
 var _moving_animation_active := false
 var _reload_animation_active := false
@@ -444,7 +449,7 @@ func _apply_bunny_attachment_scale() -> void:
 
 
 func _ready() -> void:
-	_player = _find_player()
+	_bind_player_feedback()
 	_base_positions = {
 		"body": body.position,
 		"head": head.position,
@@ -545,13 +550,41 @@ func get_narrative_pose_snapshot() -> Dictionary:
 	}
 
 
+func _bind_player_feedback() -> void:
+	_player = _find_player()
+	if _player is Player3D:
+		var actor := _player as Player3D
+		if not actor.reload_ended.is_connected(_on_reload_ended):
+			actor.reload_ended.connect(_on_reload_ended)
+		if not actor.melee_hit_resolved.is_connected(_on_melee_hit):
+			actor.melee_hit_resolved.connect(_on_melee_hit)
+		if not actor.damage_received.is_connected(_on_damage_received):
+			actor.damage_received.connect(_on_damage_received)
+
+
+func _on_damage_received(_damage: int, _maximum: int) -> void:
+	# 护盾全额吸收和生命消耗也可能进入 hurt，只有实际战斗扣血触发红色冲击。
+	_hurt_flash_until = _elapsed + 0.14
+
+
+func _on_reload_ended(completed: bool) -> void:
+	_reload_click_until = _elapsed + 0.12 if completed else 0.0
+
+
+func _on_melee_hit(result: Dictionary) -> void:
+	_pending_melee_contact = str(result.get("attack_instance_id", ""))
+
+
 func _process(delta: float) -> void:
 	_elapsed += delta
 	_apply_bunny_attachment_scale()
 	if _player == null or not is_instance_valid(_player):
-		_player = _find_player()
+		_bind_player_feedback()
 	_read_player_state()
-	if _player != null and _player.is_melee_hit_stopped() and _state in ["idle", "moving"]:
+	# 两次物理更新可能共用一帧画面。先采到本击的接触姿势，再定格，避免冻在挥刀之前。
+	var sample_contact := not _pending_melee_contact.is_empty()
+	_pending_melee_contact = ""
+	if not sample_contact and _player != null and _player.is_melee_hit_stopped() and _state in ["idle", "moving"]:
 		return
 	_update_orientation(delta)
 	var assembly_version := str(get_meta("assembly_version", ""))
@@ -824,6 +857,12 @@ func _read_player_state() -> void:
 		_melee_animation_active = bool(action_snapshot.get("melee_active", false)) and _state != "dead"
 		_melee_phase = str(action_snapshot.get("melee_phase", "ready"))
 		_melee_progress = clampf(float(action_snapshot.get("melee_progress", 0.0)), 0.0, 1.0)
+		if not _pending_melee_contact.is_empty():
+			if _pending_melee_contact != action_snapshot.get("melee_attack_instance_id", ""):
+				_pending_melee_contact = ""
+			elif _melee_phase == "active":
+				# 三套 Blender 动作的武器经过身前帧。旋风沿用自己的连续旋转进度。
+				_melee_progress = 0.45
 		_melee_combo_step = int(action_snapshot.get("melee_combo_step", 0))
 		_melee_combo_count = int(action_snapshot.get("melee_combo_count", 0))
 	else:
@@ -1771,6 +1810,8 @@ func _ensure_wearable_nodes() -> void:
 func _apply_customization() -> void:
 	if _materials.is_empty():
 		return
+	_last_body_tint = Color.TRANSPARENT
+	_last_hand_tint = Color.TRANSPARENT
 	var uses_chibi_anime_head: bool = (
 		_is_bunny_avatar()
 		and _customization["head"] == CHIBI_ANIME_HEAD_VARIANT
@@ -2050,23 +2091,38 @@ func _get_avatar_shadow_caster_count() -> int:
 
 func _update_state_materials() -> void:
 	var tint := Color.WHITE
+	var hand_tint := Color.WHITE
 	if _state == "locked":
 		tint = Color(0.64, 0.68, 0.72)
 	elif _state == "dead":
 		tint = Color(0.34, 0.37, 0.40)
-	elif _state == "hurt":
-		var flash := 0.55 + (sin(_elapsed * 46.0) * 0.5 + 0.5) * 0.45
-		tint = Color(1.0, flash * 0.45, flash * 0.38)
-	elif _firing_animation_active:
-		tint = Color(1.0, 0.88, 0.66)
+	elif _elapsed < _hurt_flash_until:
+		tint = Color.WHITE.lerp(Color(1.0, 0.26, 0.19), smoothstep(0.0, 0.12, _hurt_flash_until - _elapsed))
+	elif _state == "dashing":
+		tint = Color(0.48, 0.92, 1.0).lerp(Color.WHITE, smoothstep(0.1, 0.95, _dash_animation_progress))
 	elif _charging_animation_active:
 		tint = Color(0.78, 0.72, 1.0)
 	elif _player != null and bool(_player.get("is_invincible")) and fmod(_elapsed, 0.13) < 0.055:
 		tint = Color(0.58, 0.94, 1.0)
+	elif _firing_animation_active:
+		# 连发时只让手部随出膛短促回暖，保留受伤、闪避和无敌的全身读色。
+		hand_tint = Color.WHITE.lerp(Color(1.30, 1.09, 0.68),
+			clampf(_fire_intensity, 0.0, 1.0) * (1.0 - smoothstep(0.0, 0.50, _fire_progress)))
+	elif _elapsed < _reload_click_until and not _reload_animation_active:
+		hand_tint = Color.WHITE.lerp(Color(0.62, 1.26, 1.38), (_reload_click_until - _elapsed) / 0.12)
+	hand_tint *= tint
+	if tint == _last_body_tint and hand_tint == _last_hand_tint:
+		return
 	for key in _materials:
+		var is_hand: bool = str(key).begins_with("bunny_slot/hand/") or key == "VisualRoot/Hand/Glove"
+		var multiplier := hand_tint if is_hand else tint
+		if multiplier == (_last_hand_tint if is_hand else _last_body_tint):
+			continue
 		var material := _materials[key] as StandardMaterial3D
 		var base: Color = _base_colors[key]
-		material.albedo_color = Color(base.r * tint.r, base.g * tint.g, base.b * tint.b, base.a)
+		material.albedo_color = base * multiplier
+	_last_body_tint = tint
+	_last_hand_tint = hand_tint
 
 
 func _prepare_unique_materials() -> void:

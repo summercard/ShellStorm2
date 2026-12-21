@@ -39,14 +39,8 @@ var _registry: Dictionary = {
 ## 回归哨兵在 `verify_starting_weapon_contract` 的 `_check_retired_factory_guns()` 里盯着。
 const DEFAULT_STARTING_GUN_ID := "bp_pistol"
 
-## 豌豆手枪的弹速目标（米/秒）。**业主 2026-10-31 直接指定 15 m/s**，不再由
-## 《挺进地牢》口径推算，所以这里写死米数、由它除基准 23 得到枪身倍率。
-##
-## 历史（别重复踩）：2026-10-30 先按 `Marine Sidearm` Shot Speed 25 直接当 25 m/s，
-## 业主说「偏快」；后来发现原作单位不是米（原作玩家 6.5 单位/秒 vs 本作 4.5 m/s
-## ⇒ 1 单位 ≈ 0.6923 m），换算成 17.31 m/s；2026-10-31 业主再点名 15 m/s。
-## 三段数字的换算过程记在 `docs/v0.1/reference/挺进地牢/初始手枪数据.md` §4。
-const PISTOL_BULLET_SPEED_MPS := 15.0
+## 默认手枪标准弹速度，枪身倍率相对基准计算。
+const PISTOL_BULLET_SPEED_MPS := 60.0
 ## 弹速基准：枪身/弹种倍率都乘在它上面（`WeaponModel3D._configure_common_stats`）。
 const BULLET_SPEED_BASE_MPS := 23.0
 
@@ -522,31 +516,19 @@ func is_unlocked(item_id: String) -> bool:
 ##   · `fire_rate` 2.3 → **4.6 发/秒**（= 提高一倍）、`magazine_size` 10 → **20**
 ##     （2026-12-03 业主：「射速提高一倍，弹夹增加到 20 发」）
 ##
-## 当前落地值（2026-12-03）：`damage 25 / fire_rate 4.6 / bullet_count 1 / range 15 /
-## spread 0.03 / reload_time 1.4 / magazine_size 20 / bullet_speed 0.6522 /
-## infinite_reserve_ammo true`。
-##
-## 单匣节奏：打空 `(20-1)/4.6 = 4.13 s`（首发生效无前摇）+ 换弹 `1.4 s` ⇒ 周期 **5.53 s**；
-## 因备弹无限，长期 DPS 只受换弹占比（1.4/5.53 ≈ 25%）限制，不再受弹药总量限制。
-## 两发间隔 `1/4.6 ≈ 0.217 s`。
-##
-## 弹速公式：`弹速 = 23 × 枪身倍率 × 弹种倍率 × 命运倍率`，所以枪身只声明**倍率**：
-## 15 / 23 ≈ **0.6522**，挂上标准弹（倍率 1.0）后仍是 15 m/s。
-##
-## 枪身倍率与弹种倍率是**相乘**（`AssemblyNode._combine_stats`），否则挂上标准弹
-## （倍率 1.0）会把枪身值覆盖掉——这条以前没人踩过，因为枪身从不声明弹速。
+## 每 50 ms 一发，首发至末发 1.55 秒，标准弹倍率 1.0。
 func _create_gunbody_pistol() -> AssemblyNode:
 	var node := AssemblyNode.new(AssemblyNode.NodeType.GUN_BODY, "GunBody_Pistol")
 	node.tags = ["pistol", "semi_auto", "sidearm"]
 	node.set_base_stats({
-		"damage": 25, "fire_rate": 4.6, "bullet_count": 1, "range": 15,
-		"spread": 0.03, "reload_time": 1.4, "magazine_size": 20,
+		"damage": 25, "fire_rate": 20.0, "bullet_count": 1, "range": 15,
+		"spread": 0.03, "reload_time": 0.8, "magazine_size": 32,
 		"bullet_speed": PISTOL_BULLET_SPEED_MPS / BULLET_SPEED_BASE_MPS,
 		# 2026-12-03 新备弹口径：备弹跟枪、每把枪固定 = 6 个满弹匣。
 		# 手枪是唯一例外（业主 2026-12-03 确认保留无限）：`infinite_reserve_ammo`
-		# 让换弹照常走 1.4 s 但不扣备弹 ⇒ 每次换弹白拿满匣；`reserve_ammo` 仍写全量，
+		# 让换弹照常走 0.8 s 但不扣备弹 ⇒ 每次换弹白拿满匣；`reserve_ammo` 仍写全量，
 		# 让 HUD / 存档 / 切枪三条路径有确定值，只是永远不会被扣。
-		"reserve_ammo": 120,
+		"reserve_ammo": 192,
 		"infinite_reserve_ammo": true,
 	})
 	return node

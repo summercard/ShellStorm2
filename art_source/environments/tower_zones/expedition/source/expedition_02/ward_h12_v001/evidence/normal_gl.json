@@ -1,0 +1,7 @@
+{
+  "model": "gemini-nano-banana-3",
+  "id": "f5f58d2d-76ae-424c-ab78-9ba5b1fdbab0",
+  "prompt": "Professional PBR game texture channel conversion. Exactly match input full square 2048x2048 atlas and every UV island with pixel alignment. No extra border, text, watermark or rearrangement. Preserve 8 by 8 tiling in top left quarter, all original lines and outlines. Return ONE full texture only. Output tangent space NORMAL map OpenGL +Y. Flat=(128,128,255) periwinkle. Subtle fine plaster cracks, peeling paint and scratches, shallow recessed mortar, crisp raised moldings, beveled tile edges, fabric folds, brass handles, small shallow insets on lower right drawers. No lighting, no albedo, no AO. Only surface normals.",
+  "uri": "cindy-media://blobs/b626f2d6c9d7e48948d6468398acd7f6f1394de2533f4f31731cfedfd122b1cf.jpg",
+  "sha256": "b626f2d6c9d7e48948d6468398acd7f6f1394de2533f4f31731cfedfd122b1cf"
+}

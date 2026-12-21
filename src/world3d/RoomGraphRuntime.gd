@@ -6,9 +6,13 @@ var _records: Array[Dictionary] = []
 var _neighbors: Dictionary = {}
 var _edge_states: Dictionary = {}
 var _stream_states: Dictionary = {}
+## 仅作呈现流送的链接：让指定邻房保持壳体可见，不参与开放边/房间清场/存档。
+var _visible_links: Dictionary = {}
+## 关卡玩法登记为需要保留壳体的房间；仍不获得 ACTIVE 或开放边。
+var _keepalive_rooms: Dictionary = {}
 
 
-func configure(records: Array[Dictionary], neighbors: Dictionary, edge_states: Dictionary, stream_connections: Array[Dictionary] = []) -> void:
+func configure(records: Array[Dictionary], neighbors: Dictionary, edge_states: Dictionary, stream_connections: Array[Dictionary] = [], visible_links: Array = [], keepalive_rooms: Array = []) -> void:
 	_records.clear()
 	var room_ids := {}
 	for record in records:
@@ -37,6 +41,17 @@ func configure(records: Array[Dictionary], neighbors: Dictionary, edge_states: D
 		if a not in (_neighbors[b] as Array):
 			(_neighbors[b] as Array).append(a)
 		_edge_states[key] = bool(connection.get("open", false))
+	_visible_links.clear()
+	for value in visible_links:
+		if value is Dictionary:
+			var link := value as Dictionary
+			var link_a := str(link.get("a", ""))
+			var link_b := str(link.get("b", ""))
+			if not link_a.is_empty() and not link_b.is_empty() and link_a != link_b:
+				_visible_links[edge_key(link_a, link_b)] = {"a": link_a, "b": link_b}
+	_keepalive_rooms.clear()
+	for room_id in keepalive_rooms:
+		_keepalive_rooms[str(room_id)] = true
 
 
 func sync_edge_states(edge_states: Dictionary) -> void:
@@ -69,6 +84,11 @@ func resolve_stream_state(
 	if room_id == current_room_id:
 		return active_state
 	if room_id in (_neighbors.get(current_room_id, []) as Array) and is_edge_open(current_room_id, room_id):
+		return shell_ready_state
+	var visible_link: Dictionary = _visible_links.get(edge_key(current_room_id, room_id), {})
+	if not visible_link.is_empty() and room_id in [str(visible_link.get("a", "")), str(visible_link.get("b", ""))]:
+		return shell_ready_state
+	if _keepalive_rooms.has(room_id):
 		return shell_ready_state
 	return data_only_state
 

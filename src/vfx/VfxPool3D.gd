@@ -12,6 +12,8 @@ const FX01_FATE_FROST := "VFX-FATE-FROST-3D"
 const FX01_FATE_POISON := "VFX-FATE-POISON-3D"
 const FX01_FATE_LIGHTNING := "VFX-FATE-LIGHTNING-3D"
 
+const FX01_PISTOL_SMOKE := "VFX-PISTOL-SMOKE-3D"
+const PistolSmoke = preload("res://src/vfx/VfxPistolSmoke3D.gd")
 const FX01_MUZZLE_FLASH := "VFX-MUZZLE-FLASH-3D"
 const FX01_IMPACT := "VFX-IMPACT-3D"
 const FX01_EXPLOSION := "VFX-EXPLOSION-3D"
@@ -101,6 +103,7 @@ const _REGISTRY := {
 	FX01_HOLOGRAM_ENTRY_MATERIALIZE: "res://assets/art/vfx/combat_3d/vfx_hologram_entry_materialize_root_top3d.tscn",
 	FX01_BULLET_ELECTRIC: "res://assets/art/vfx/combat_3d/vfx_bullet_electric_root_top3d.tscn",
 	FX01_ARMS_TAKER_FLOOR_CAST: "res://assets/art/vfx/combat_3d/vfx_arms_taker_floor_cast_root_top3d.tscn",
+	FX01_PISTOL_SMOKE: "res://assets/art/vfx/combat_3d/vfx_pistol_smoke_root_top3d.tscn",
 	FX01_MUZZLE_FLASH: "res://assets/art/vfx/combat_3d/vfx_library_muzzle_fire_root_top3d.tscn",
 	FX01_IMPACT: "res://assets/art/vfx/combat_3d/vfx_impact_root_top3d.tscn",
 	FX01_EXPLOSION: "res://assets/art/vfx/combat_3d/vfx_library_bullet_explosion_fire_root_top3d.tscn",
@@ -155,6 +158,18 @@ var _inactive: Dictionary = {}  # asset_id -> Array[VfxEffectBase3D]
 var _spawn_parent: Node3D
 # 只调度无伤害、无跟随的死亡飞溅。排队时不持有已死亡的角色。
 const SPLASHES_PER_FRAME := 3
+## Only transient decorations. No telegraph, damaging zone or enemy projectile
+## may be evicted. x = normal limit, y = barrage/slow-frame limit.
+const COSMETIC_LIMITS := {
+	FX01_SHELL_CASING: Vector2i(32, 12),
+	FX01_MUZZLE_FLASH: Vector2i(6, 3),
+	FX01_METAL_SPARK_HIT: Vector2i(24, 12),
+	FX01_MELEE_IMPACT: Vector2i(12, 6),
+	FX02_DAMAGE_NUMBER: Vector2i(24, 12),
+	FX01_ZOMBIE_GOO_DEATH: Vector2i(14, 8),
+	FX01_FATE_ROCK_SHATTER: Vector2i(8, 4),
+	FX01_BOARD_DEBRIS: Vector2i(6, 3),
+}
 var _pending_splashes: Array[Dictionary] = []
 var _splash_frame := -1
 var _splash_count := 0
@@ -238,14 +253,15 @@ func _reset_splash_budget() -> void:
 		_splash_count = 0
 
 
-func submit_death_splash(at: Vector3, color: Color, size: float, floor_y: float) -> VfxEffectBase3D:
+func submit_death_splash(at: Vector3, color: Color, size: float, floor_y: float, direction := Vector3.ZERO) -> VfxEffectBase3D:
 	_reset_splash_budget()
+	var context := {"floor_y":floor_y, "combat_splash":true, "direction":direction}
 	if _pending_splashes.is_empty() and _splash_count < SPLASHES_PER_FRAME:
 		_splash_count += 1
-		return acquire(FX01_ZOMBIE_GOO_DEATH, at, color, size, {"floor_y":floor_y})
+		return acquire(FX01_ZOMBIE_GOO_DEATH, at, color, size, context)
 	var scene := get_tree().current_scene
-	if scene != null and not scene.is_queued_for_deletion():
-		_pending_splashes.append({"scene_id":scene.get_instance_id(), "at":at, "color":color, "size":size, "floor_y":floor_y})
+	if scene != null and not scene.is_queued_for_deletion() and _pending_splashes.size() < SPLASHES_PER_FRAME * 2:
+		_pending_splashes.append({"scene_id":scene.get_instance_id(), "at":at, "color":color, "size":size, "context":context})
 		set_process(true)
 	return null
 
@@ -258,7 +274,7 @@ func _flush_splashes() -> void:
 		if not is_instance_valid(scene) or scene.is_queued_for_deletion() or scene.get_instance_id() != request.scene_id:
 			continue
 		_splash_count += 1
-		acquire(FX01_ZOMBIE_GOO_DEATH, request.at, request.color, request.size, {"floor_y":request.floor_y})
+		acquire(FX01_ZOMBIE_GOO_DEATH, request.at, request.color, request.size, request.context)
 
 
 func _process(_delta: float) -> void:
@@ -315,6 +331,7 @@ const COMBAT_PREWARM := [
 	FX01_METAL_SPARK_HIT,
 	FX02_DAMAGE_NUMBER,
 	FX01_MUZZLE_FLASH,
+	FX01_PISTOL_SMOKE,
 	FX01_SHELL_CASING,
 	FX01_MELEE_SLASH,
 	FX01_MELEE_IMPACT,
@@ -324,12 +341,59 @@ const COMBAT_PREWARM := [
 	FX01_TELEPORT_IN,
 	FX01_FAT_ENTRY_BREACH,
 	FX01_FAT_ZOMBIE_SLAM,
+	FX01_BOOKCASE_LANDING_DUST,
 ]
+
+## 一个池化批次接收所有弹道。只传值，不保存投射物引用，回收/复借不带走旧烟。
+func leave_pistol_smoke(start: Vector3, end: Vector3, spacing_left: float) -> float:
+	var live: Array = _active[FX01_PISTOL_SMOKE]
+	var smoke := live.back() as PistolSmoke if not live.is_empty() else null
+	if not is_instance_valid(smoke):
+		smoke = acquire(FX01_PISTOL_SMOKE, start, Color.WHITE) as PistolSmoke
+	if smoke == null:
+		return spacing_left
+	return smoke.deposit(start, end, spacing_left)
+
+
+func _combat_crowded() -> bool:
+	return get_tree().get_node_count_in_group("hostile_projectile_3d") >= 48 \
+		or active_count(FX01_METAL_SPARK_HIT) >= 10 \
+		or (get_process_delta_time() > 0.025 and (active_count(FX01_METAL_SPARK_HIT) >= 3 \
+			or active_count(FX01_ZOMBIE_GOO_DEATH) >= 3 or active_count(FX01_SHELL_CASING) >= 10))
+
+
+func _reserve_cosmetic(asset_id: StringName, context: Dictionary) -> bool:
+	var crowded := _combat_crowded()
+	var live: Array = _active[asset_id]
+	var limits: Vector2i = COSMETIC_LIMITS[asset_id]
+	var cap := limits.y if crowded else limits.x
+	if live.size() >= cap:
+		if asset_id == FX01_SHELL_CASING or context.get("surface_hit", false):
+			return false
+		# Keep the latest contact immediately. Shrink gradually at a quality
+		# transition instead of draining a whole bucket on the busiest frame.
+		for i in mini(2, live.size() - cap + 1):
+			var oldest := live.front() as VfxEffectBase3D
+			if asset_id == FX02_DAMAGE_NUMBER:
+				oldest = VfxDamageNumber3D.oldest_replaceable(live, int(context.get("target_instance_id", 0)))
+			if is_instance_valid(oldest):
+				oldest.finish()
+			else:
+				live.pop_front()
+	return true
 
 ## 按 AssetID 借出特效
 func acquire(asset_id: StringName, world_pos: Vector3, color: Color, size: float = 1.0, context: Dictionary = {}) -> VfxEffectBase3D:
 	if not _REGISTRY.has(asset_id):
 		push_error("VfxPool3D: unknown asset_id '%s'" % asset_id)
+		return null
+	if COSMETIC_LIMITS.has(asset_id) and not context.get("prewarm", false):
+		if not _reserve_cosmetic(asset_id, context):
+			return null
+		if asset_id == FX01_METAL_SPARK_HIT or asset_id == FX01_ZOMBIE_GOO_DEATH:
+			context = context.duplicate()
+			context["sparse"] = _combat_crowded() or active_count(asset_id) >= 5
+	elif context.get("combat_landing", false) and active_count(asset_id) >= 3:
 		return null
 	var eff: VfxEffectBase3D = null
 	var inactive_bucket: Array = _inactive[asset_id]

@@ -313,7 +313,40 @@ static func room_from_source(src: Dictionary) -> Dictionary:
 		# 本层只透传，不推导坐标、不校验墙面。空字典 = 本房无位点。
 		# **不进 `_data_driven_layout_id`**（指纹只含几何与端口），故加它不会让既有存档失配。
 		"secret_site": (src.get("secret_site", {}) as Dictionary).duplicate(true),
+		"room_role": str(src.get("room_role", src.get("role", ""))),
+		"room_name_zh": str(src.get("room_name_zh", "")),
+		"floor_geometry": (
+			(src.get("floor_geometry", {}) as Dictionary).duplicate(true)
+			if src.get("floor_geometry", {}) is Dictionary else {}
+		),
 	}
+
+
+## Authored whitebox occupancy is presentation data, never part of layout_id.
+## It is installed only for the matching displayed floor and room key.
+static func _attach_whitebox_furnishings(level_plan: Dictionary, rooms: Array[Dictionary], floor_number: int) -> void:
+	var root := str(level_plan.get("_data_root", ""))
+	if root.is_empty():
+		return
+	var placement := LEVEL_PLAN_LOADER.read_json("%s/furnishing_placement.json" % root)
+	if placement.is_empty():
+		return
+	var target_floor := {}
+	for floor_value in placement.get("floors", []):
+		if floor_value is Dictionary and int((floor_value as Dictionary).get("floor_number", -9999)) == floor_number:
+			target_floor = floor_value as Dictionary
+			break
+	if target_floor.is_empty():
+		return
+	var by_key := {}
+	for row_value in target_floor.get("rooms", []):
+		if row_value is Dictionary:
+			by_key[str((row_value as Dictionary).get("room_key", ""))] = row_value as Dictionary
+	for room: Dictionary in rooms:
+		var row: Dictionary = by_key.get(str(room.get("key", "")), {}) as Dictionary
+		if row.is_empty():
+			continue
+		room["whitebox_furnishings"] = (row.get("instances", []) as Array).duplicate(true)
 
 
 ## —— 房间级掉落计划 → 运行时 `reward_slots[]` 投影（05 §11）——
@@ -440,6 +473,7 @@ static func generate_from_level_plan(
 	# abci/absi 返回 int：^ 的左右操作数必须都是 int，absf 会让此处 parse error。
 	rng.seed = run_seed ^ absi(layout_seed_family.hash()) ^ (floor_number << 17)
 	_assign_content_types_data_driven(rooms, rng, boss_floor, policy)
+	_attach_whitebox_furnishings(level_plan, rooms, floor_number)
 	var main_path: Array[String] = []
 	for value in floor_source.get("main_path", []):
 		main_path.append(str(value))
@@ -506,6 +540,18 @@ static func generate_from_level_plan(
 		"area_budget": _calculate_area_budget(rooms, policy),
 		"room_size_catalog": catalog,
 		"terminal_mode": terminal_mode,
+		"asset_family": str(floor_source.get("asset_family", "")),
+		"wall_contract": (
+			(floor_source.get("wall_contract", {}) as Dictionary).duplicate(true)
+			if floor_source.get("wall_contract", {}) is Dictionary else {}
+		),
+		"preserved_exceptions": (
+			(floor_source.get("preserved_exceptions", {}) as Dictionary).duplicate(true)
+			if floor_source.get("preserved_exceptions", {}) is Dictionary else {}
+		),
+		"room_generation": str(floor_source.get("room_generation", "")),
+		"room_names_zh": (floor_source.get("room_names_zh", {}) as Dictionary).duplicate(true) if floor_source.get("room_names_zh", {}) is Dictionary else {},
+		"lighting_theme": (floor_source.get("lighting_theme", {}) as Dictionary).duplicate(true) if floor_source.get("lighting_theme", {}) is Dictionary else {},
 		# 掉落调度投影（05 §11）。房间 reward_plan 是逐房特例；monster_drop_table
 		# 是 L1 关卡级规则，必须留在 plan 顶层，不复制进每个 room record。
 		"reward_slots": reward_slots_from_rooms(rooms),

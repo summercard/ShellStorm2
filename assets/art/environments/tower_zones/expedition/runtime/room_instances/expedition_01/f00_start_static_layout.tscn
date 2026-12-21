@@ -1,10 +1,5 @@
 [gd_scene format=3 uid="uid://df8gbh67j2hy8"]
 
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/vault/armored_bin/env_vault_armored_bin_root_top3d.tscn" id="vk_armored_bin"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/vault/conduit/env_vault_conduit_root_top3d.tscn" id="vk_conduit"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/vault/data_core/env_vault_data_core_root_top3d.tscn" id="vk_data_core"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/vault/locker_bank/env_vault_locker_bank_root_top3d.tscn" id="vk_locker_bank"]
-[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/vault/robot_arm/env_vault_robot_arm_root_top3d.tscn" id="vk_robot_arm"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/common_components/wall_standard_5m/wall_standard_5m_root_top3d.tscn" id="1_2waf1"]
 [ext_resource type="PackedScene" uid="uid://dhwpsufxln0le" path="res://assets/art/environments/tower_zones/expedition/components/common_components/ceiling_deck_5m/ceiling_deck_5m_visual_top3d.glb" id="01_roof_visual"]
 [ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/battle/runtime/common_components/wall_door_5m/wall_door_5m_root_top3d.tscn" id="2_3jakm"]
@@ -15,15 +10,20 @@
 [ext_resource type="PackedScene" path="res://assets/art/props/dungeon_3d/prp_tower_door_leaf_5m.tscn" id="21_k60l7"]
 [ext_resource type="Script" uid="uid://dmwls48f10kdl" path="res://src/world3d/WastelandLight3D.gd" id="900_authored_light"]
 [ext_resource type="Script" uid="uid://dgieqgeh1moll" path="res://src/world3d/RoomLightSwitch3D.gd" id="901_authored_switch"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/vault/armored_bin/env_vault_armored_bin_root_top3d.tscn" id="vk_armored_bin"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/vault/conduit/env_vault_conduit_root_top3d.tscn" id="vk_conduit"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/vault/data_core/env_vault_data_core_root_top3d.tscn" id="vk_data_core"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/vault/locker_bank/env_vault_locker_bank_root_top3d.tscn" id="vk_locker_bank"]
+[ext_resource type="PackedScene" path="res://assets/art/environments/tower_zones/expedition/runtime/vault/robot_arm/env_vault_robot_arm_root_top3d.tscn" id="vk_robot_arm"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_room_roof_1"]
 size = Vector3(15, 0.26, 15)
 
 [node name="ExpeditionRoomStaticLayout" type="Node3D" unique_id=1285477218]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 0, 0, 0)
 metadata/vault_kit_version = "v001"
 metadata/interior_depth_below_walk_m = 0.0
 metadata/vault_furnishing_count = 7
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 0, 0, 0)
 metadata/room_wall_height_m = 12.0
 metadata/asset_id = "ENV-BATTLE-L01-SAFE-ENTRY"
 metadata/asset_version = "v007"
@@ -209,7 +209,7 @@ collision_mask = 0
 metadata/top_cover_occluder = true
 
 [node name="Deck" parent="RoomRoof/RoofSection1" unique_id=669485167 instance=ExtResource("01_roof_visual")]
-transform = Transform3D(3, 0, 0, 0, 1, 0, 0, 0, 3, -1.9706674e-07, 0, 16.525679)
+transform = Transform3D(3, 0, 0, 0, 1, 0, 0, 0, 3, -3.7994226e-09, 0, 0.31861305)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RoomRoof/RoofSection1" unique_id=1936356070]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
@@ -226,43 +226,43 @@ shadow_enabled = true
 omni_range = 12.728
 omni_attenuation = 1.944
 
-[node name="Vault_01_locker_bank" parent="." instance=ExtResource("vk_locker_bank")]
+[node name="Vault_01_locker_bank" parent="." unique_id=1639930079 instance=ExtResource("vk_locker_bank")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.16, 0, -6.52)
 metadata/authored_slot_role = "room_type_component"
 metadata/authored_instance_id = "start_Vault_01_locker_bank"
 metadata/authored_component_id = "ENV-EXPEDITION-VAULT-LOCKER-BANK"
 
-[node name="Vault_02_locker_bank" parent="." instance=ExtResource("vk_locker_bank")]
+[node name="Vault_02_locker_bank" parent="." unique_id=438296942 instance=ExtResource("vk_locker_bank")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.82, 0, -6.52)
 metadata/authored_slot_role = "room_type_component"
 metadata/authored_instance_id = "start_Vault_02_locker_bank"
 metadata/authored_component_id = "ENV-EXPEDITION-VAULT-LOCKER-BANK"
 
-[node name="Vault_03_data_core" parent="." instance=ExtResource("vk_data_core")]
+[node name="Vault_03_data_core" parent="." unique_id=199727316 instance=ExtResource("vk_data_core")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.69, 0, -2.36)
 metadata/authored_slot_role = "room_type_component"
 metadata/authored_instance_id = "start_Vault_03_data_core"
 metadata/authored_component_id = "ENV-EXPEDITION-VAULT-DATA-CORE"
 
-[node name="Vault_04_robot_arm" parent="." instance=ExtResource("vk_robot_arm")]
+[node name="Vault_04_robot_arm" parent="." unique_id=205700275 instance=ExtResource("vk_robot_arm")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5.84, 0, 4.54)
 metadata/authored_slot_role = "room_type_component"
 metadata/authored_instance_id = "start_Vault_04_robot_arm"
 metadata/authored_component_id = "ENV-EXPEDITION-VAULT-ROBOT-ARM"
 
-[node name="Vault_05_armored_bin" parent="." instance=ExtResource("vk_armored_bin")]
+[node name="Vault_05_armored_bin" parent="." unique_id=1581872834 instance=ExtResource("vk_armored_bin")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.55, 0, 6.37)
 metadata/authored_slot_role = "room_type_component"
 metadata/authored_instance_id = "start_Vault_05_armored_bin"
 metadata/authored_component_id = "ENV-EXPEDITION-VAULT-ARMORED-BIN"
 
-[node name="Vault_07_conduit" parent="." instance=ExtResource("vk_conduit")]
+[node name="Vault_07_conduit" parent="." unique_id=219676618 instance=ExtResource("vk_conduit")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 5.13, -6.8)
 metadata/authored_slot_role = "room_type_component"
 metadata/authored_instance_id = "start_Vault_07_conduit"
 metadata/authored_component_id = "ENV-EXPEDITION-VAULT-CONDUIT"
 
-[node name="Vault_08_conduit" parent="." instance=ExtResource("vk_conduit")]
+[node name="Vault_08_conduit" parent="." unique_id=665914700 instance=ExtResource("vk_conduit")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 5.13, -6.8)
 metadata/authored_slot_role = "room_type_component"
 metadata/authored_instance_id = "start_Vault_08_conduit"

@@ -1,0 +1,440 @@
+{
+  "schema": "shellstorm2.expedition02.lower_gameplay",
+  "schema_version": 1,
+  "level_id": "expedition_02",
+  "floor_number": 1,
+  "events": [
+    {
+      "id": "triage",
+      "room_key": "e",
+      "packs": [
+        {
+          "kind": "zombie",
+          "points": [
+            [
+              -5,
+              -0.7
+            ],
+            [
+              -1,
+              0.65
+            ],
+            [
+              3,
+              -0.65
+            ]
+          ]
+        },
+        {
+          "kind": "nurse",
+          "points": [
+            [
+              -9,
+              0.2
+            ]
+          ]
+        }
+      ],
+      "requires": [],
+      "seal_group": ""
+    },
+    {
+      "id": "morgue",
+      "room_key": "s",
+      "packs": [
+        {
+          "kind": "zombie",
+          "points": [
+            [
+              -5,
+              -0.7
+            ],
+            [
+              -1,
+              0.5
+            ]
+          ]
+        }
+      ],
+      "requires": [],
+      "seal_group": ""
+    },
+    {
+      "id": "flank",
+      "room_key": "ve",
+      "packs": [
+        {
+          "kind": "zombie",
+          "points": [
+            [
+              -0.7,
+              -5.5
+            ],
+            [
+              0.75,
+              -3.8
+            ]
+          ]
+        }
+      ],
+      "requires": [],
+      "seal_group": "",
+      "center": [
+        0,
+        0
+      ],
+      "radius": 2.3
+    },
+    {
+      "id": "middle",
+      "room_key": "vm",
+      "packs": [
+        {
+          "kind": "zombie",
+          "points": [
+            [
+              0.6,
+              -5.5
+            ],
+            [
+              -0.65,
+              5.5
+            ]
+          ]
+        }
+      ],
+      "requires": [],
+      "seal_group": "",
+      "center": [
+        0,
+        0
+      ],
+      "radius": 2.3
+    },
+    {
+      "id": "pathology",
+      "room_key": "w",
+      "packs": [
+        {
+          "kind": "zombie",
+          "points": [
+            [
+              -2,
+              -0.6
+            ],
+            [
+              2,
+              0.6
+            ]
+          ]
+        },
+        {
+          "kind": "nurse",
+          "points": [
+            [
+              -7,
+              0
+            ]
+          ]
+        }
+      ],
+      "requires": [],
+      "seal_group": ""
+    },
+    {
+      "id": "tail",
+      "room_key": "m3",
+      "packs": [
+        {
+          "kind": "zombie",
+          "points": [
+            [
+              -7,
+              0.6
+            ],
+            [
+              -3,
+              -0.6
+            ]
+          ]
+        }
+      ],
+      "requires": [],
+      "seal_group": ""
+    },
+    {
+      "id": "sweep",
+      "room_key": "m2",
+      "packs": [
+        {
+          "kind": "zombie",
+          "points": [
+            [
+              5,
+              0.7
+            ],
+            [
+              2,
+              -0.65
+            ]
+          ]
+        }
+      ],
+      "requires": [],
+      "seal_group": "",
+      "center": [
+        -4.5,
+        0
+      ],
+      "radius": 2.2
+    },
+    {
+      "id": "coldrun",
+      "room_key": "top",
+      "packs": [
+        {
+          "kind": "zombie",
+          "points": [
+            [
+              -11,
+              0.7
+            ],
+            [
+              -5,
+              -0.7
+            ]
+          ]
+        },
+        {
+          "kind": "nurse",
+          "points": [
+            [
+              3,
+              0
+            ]
+          ]
+        }
+      ],
+      "requires": [],
+      "seal_group": ""
+    },
+    {
+      "id": "last",
+      "room_key": "m1",
+      "packs": [
+        {
+          "kind": "zombie",
+          "points": [
+            [
+              -4,
+              0.7
+            ],
+            [
+              1,
+              -0.65
+            ]
+          ]
+        },
+        {
+          "kind": "nurse",
+          "points": [
+            [
+              -8,
+              0.3
+            ]
+          ]
+        }
+      ],
+      "requires": [],
+      "seal_group": ""
+    },
+    {
+      "id": "cold",
+      "room_key": "branch_a",
+      "packs": [
+        {
+          "kind": "zombie",
+          "points": [
+            [
+              -4,
+              -1
+            ],
+            [
+              3,
+              -4
+            ]
+          ]
+        }
+      ],
+      "requires": [],
+      "seal_group": "",
+      "reward_item_id": "item_health_potion"
+    },
+    {
+      "id": "tools",
+      "room_key": "branch_b",
+      "packs": [
+        {
+          "kind": "zombie",
+          "points": [
+            [
+              4,
+              3
+            ]
+          ]
+        }
+      ],
+      "requires": [],
+      "seal_group": "",
+      "reward_item_id": "item_battery_s"
+    },
+    {
+      "id": "surgery",
+      "room_key": "theatre",
+      "packs": [
+        {
+          "kind": "zombie",
+          "points": [
+            [
+              -4,
+              0
+            ],
+            [
+              4,
+              1
+            ]
+          ]
+        },
+        {
+          "kind": "nurse",
+          "points": [
+            [
+              1,
+              5
+            ]
+          ]
+        }
+      ],
+      "requires": [],
+      "seal_group": "or",
+      "reward_item_id": "item_health_potion"
+    }
+  ],
+  "nurse_shadow": {
+    "trigger": "last",
+    "reach_m": 3.6,
+    "linger_sec": 0.16,
+    "escape_sec": 0.76,
+    "fade_sec": 0.22
+  },
+  "routes": {
+    "中折": {
+      "length_m": 95.0,
+      "points": [
+        [
+          122.5,
+          62.5
+        ],
+        [
+          82.5,
+          62.5
+        ],
+        [
+          82.5,
+          42.5
+        ],
+        [
+          47.5,
+          42.5
+        ]
+      ],
+      "keys": [
+        "entry",
+        "e",
+        "s",
+        "vm",
+        "m2",
+        "m1",
+        "extraction"
+      ]
+    },
+    "西折": {
+      "length_m": 95.0,
+      "points": [
+        [
+          122.5,
+          62.5
+        ],
+        [
+          62.5,
+          62.5
+        ],
+        [
+          62.5,
+          42.5
+        ],
+        [
+          47.5,
+          42.5
+        ]
+      ],
+      "keys": [
+        "entry",
+        "e",
+        "s",
+        "w",
+        "vw",
+        "m1",
+        "extraction"
+      ]
+    },
+    "北绕": {
+      "length_m": 135.0,
+      "points": [
+        [
+          122.5,
+          62.5
+        ],
+        [
+          102.5,
+          62.5
+        ],
+        [
+          102.5,
+          42.5
+        ],
+        [
+          97.5,
+          42.5
+        ],
+        [
+          97.5,
+          22.5
+        ],
+        [
+          62.5,
+          22.5
+        ],
+        [
+          62.5,
+          42.5
+        ],
+        [
+          47.5,
+          42.5
+        ]
+      ],
+      "keys": [
+        "entry",
+        "e",
+        "ve",
+        "m3",
+        "rise",
+        "top",
+        "fall",
+        "m1",
+        "extraction"
+      ]
+    }
+  }
+}

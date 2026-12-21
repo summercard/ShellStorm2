@@ -15,6 +15,22 @@ var _manual_charge := false
 var _clip_time := 0.0
 var _bounds := Vector4(0.0, 0.0, 0.0, 5.0)
 
+func _enter_tree() -> void:
+	# Keep the authored emitter modules, time, maximum capacity and trails.
+	# Limit decorative births on this wrapper only, before the library prepares.
+	var source := get_node("LibraryBurst")
+	if source.get("source_sha256") != SEEK_SOURCE_SHA256:
+		return
+	for layer in ["ChargeupDust", "EndSparks", "EndSpikes"]:
+		var emitter := source.get_node(layer)
+		var local: Dictionary = emitter.get("source").duplicate(false)
+		local.emission = local.emission.duplicate(true)
+		if layer == "ChargeupDust":
+			local.emission.rate_over_time.multiplier = 92.0
+		else:
+			local.emission.bursts[0].count.constant = 64.0 if layer == "EndSparks" else 12.0
+		emitter.set("source", local)
+
 func _ready() -> void:
 	_library_burst.hide()
 	for layer in _library_burst.get_children():
@@ -42,7 +58,8 @@ func _adapt_draw(node: Node) -> void:
 		void fragment()""").replace("ALBEDO = result.rgb;", """
 			float r = length(blast_world.xz - blast_center_radius.xz) / blast_center_radius.w;
 			if (r >= 1.0) { discard; }
-			result.a *= 1.0 - smoothstep(0.94, 1.0, r);
+			// Thin the stacked core while preserving the outer hazard boundary.
+			result.a *= mix(0.24, 1.0, smoothstep(0.12, 0.64, r)) * (1.0 - smoothstep(0.94, 1.0, r));
 			float value = max(result.r, max(result.g, result.b));
 			ALBEDO = mix(blast_core.rgb, blast_hot.rgb, smoothstep(0.48, 1.0, value)) * value;""")
 		_variants[original] = adapted
@@ -76,12 +93,21 @@ func _on_activate(world_pos: Vector3, _color: Color, _size: float, context: Dict
 			_audio.play(_clip_time)
 	else:
 		# No-warning variants jump to the authored impact cue and play its tail.
-		_seek_unseen_charge()
+		# No danger window was authored for this variant. Do not simulate
+		# 105 invisible frames of dust before drawing the contact frame.
+		if context.get("retain_charge_dust", false):
+			_seek_unseen_charge()
+		elif _library_burst.get("source_sha256") == SEEK_SOURCE_SHA256:
+			# All five pre-cue layers have independent seeds. Suppress them
+			# only for instantaneous blasts. The five End layers still run
+			# their original delay and spawn at the authored cue.
+			for layer in ["ChargeupDust", "ChargeupGlow", "ChargeupRays", "ChargeupShell", "MegaExplosionBlue"]:
+				_library_burst.get_node(layer).call("stop", true)
 		detonate()
 		_audio.play(SOURCE_CHARGE_SEC)
 
 # Only this authored charge dust is independent, with no collision, noise, trails,
-# child effects or per-step random draws. Its maximum of 345/s over 1.6 s is
+# child effects or per-step random draws. The source maximum of 345/s over 1.6 s is
 # below the 1000-particle capacity even if every particle lived through the cue.
 # Keep births, seeds and fixed steps. Discard only particles that cannot survive
 # to the first visible frame, before computing their unseen motion.

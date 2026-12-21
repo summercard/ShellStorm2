@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>远征02 · 3F 门诊层 · 关卡设计稿 v1（草案）</title>
+<style>
+:root { --ink:#0f172a; --muted:#64748b; --line:#dbe3ec; --bg:#eef3f7; --card:#fff; --accent:#075985; --warn:#c2410c; }
+* { box-sizing:border-box; }
+body { margin:0; background:linear-gradient(180deg,#e7eff6 0,#f6f8fb 380px); color:var(--ink); font:14px/1.55 "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif; }
+.wrap { max-width:1320px; margin:0 auto; padding:26px 22px 60px; }
+header.hero { display:flex; justify-content:space-between; gap:20px; align-items:flex-end; margin-bottom:14px; }
+.eyebrow { color:#0e7490; font-size:11px; letter-spacing:.16em; font-weight:800; margin-bottom:3px; }
+h1 { font-size:28px; line-height:1.2; margin:0 0 6px; letter-spacing:-.02em; }
+.subtitle { color:#475569; margin:0; font-size:13px; }
+.draft-flag { display:inline-block; background:#fff7ed; color:#9a3412; border:1px solid #fed7aa; border-radius:999px; padding:2px 10px; font-size:11px; font-weight:800; margin-left:6px; vertical-align:3px; }
+.status { max-width:460px; background:#fff; border:1px solid var(--line); border-left:4px solid #ea580c; padding:10px 12px; border-radius:8px; font-size:12.2px; color:#334155; box-shadow:0 4px 14px rgba(15,23,42,.05); }
+.kpis { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; margin:16px 0 12px; }
+.kpi { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:11px 12px; }
+.kpi b { display:block; font-size:21px; letter-spacing:-.02em; }
+.kpi b i { font-style:normal; font-size:12px; color:#64748b; font-weight:600; margin-left:3px; }
+.kpi span { color:var(--muted); font-size:11.2px; }
+.kpi.new { border-color:#fdba74; background:#fffbf5; }
+.legend { display:flex; flex-wrap:wrap; gap:7px 13px; background:#fff; border:1px solid var(--line); border-radius:10px; padding:9px 12px; margin-bottom:14px; font-size:11.5px; align-items:center; }
+.legend strong { margin-right:2px; }
+.sw { display:inline-flex; align-items:center; gap:5px; color:#334155; }
+.sw i { width:13px; height:10px; border-radius:2px; display:inline-block; border:1px solid rgba(15,23,42,.25); }
+.sw svg { display:inline-block; vertical-align:-1px; }
+.panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-top:12px; box-shadow:0 6px 18px rgba(15,23,42,.04); }
+.panel h3 { margin:0 0 8px; font-size:14.5px; }
+.panel p { margin:5px 0; color:#475569; font-size:12.5px; }
+.svg-shell { border:1px solid #dbe3ec; border-radius:10px; background:#f8fafc; padding:4px; overflow:auto; }
+.svg-shell svg { display:block; width:100%; height:auto; min-width:820px; }
+.pacing-shell svg { display:block; width:100%; height:auto; }
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.table-scroll { overflow:auto; margin-top:6px; border:1px solid var(--line); border-radius:9px; background:#fff; }
+table { border-collapse:collapse; width:100%; font-size:12px; }
+th { text-align:left; background:#f1f5f9; color:#334155; font-size:11px; letter-spacing:.02em; padding:7px 8px; white-space:nowrap; border-bottom:1px solid var(--line); position:sticky; top:0; }
+td { padding:7px 8px; vertical-align:top; border-bottom:1px solid #eef2f6; }
+tr:last-child td { border-bottom:none; }
+tr.row-new td { background:#fffaf2; }
+.mono { font-family:"Cascadia Mono","SFMono-Regular",Consolas,monospace; font-size:11.3px; white-space:nowrap; }
+.sub { color:var(--muted); font-size:10.8px; margin-top:2px; white-space:normal; }
+.thin { font-size:11.6px; line-height:1.5; color:#334155; min-width:170px; }
+td.long { min-width:190px; }
+.tag { display:inline-block; border-radius:999px; padding:1px 7px; font-size:10.6px; font-weight:800; white-space:nowrap; }
+.tag-new { background:#ffedd5; color:#9a3412; }
+.tag-chg { background:#e0f2fe; color:#075985; }
+.tag-old { background:#f1f5f9; color:#475569; }
+.code { font-family:Consolas,monospace; font-size:11px; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:4px; padding:0 4px; }
+.big-num { font-size:24px; color:#b91c1c; }
+.muted { color:var(--muted); font-weight:500; font-size:12px; }
+.hint { color:#64748b; font-size:11.5px; margin:2px 0 10px; }
+.hbar { display:flex; align-items:center; gap:8px; margin:5px 0; font-size:11.8px; }
+.hbar-label { width:250px; flex:none; color:#334155; }
+.batch-table td:nth-child(2) { white-space:normal; min-width:150px; }
+.hbar-track { flex:1; height:11px; background:#eef2f7; border-radius:6px; overflow:hidden; }
+.hbar-track i { display:block; height:100%; background:#0e7490; border-radius:6px; }
+.hbar-val { width:26px; text-align:right; font-weight:800; color:#0f172a; font-variant-numeric:tabular-nums; }
+.totals-foot { display:flex; gap:16px; flex-wrap:wrap; margin-top:10px; padding-top:8px; border-top:1px dashed #dbe3ec; font-size:12px; color:#334155; }
+.callout { font-size:12.5px; background:#fff7ed; border:1px solid #fed7aa; border-left:4px solid #ea580c; padding:9px 12px; border-radius:8px; margin:10px 0 0; color:#7c2d12; }
+.diff-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.diff-grid ul { margin:4px 0 0; padding-left:18px; font-size:12.3px; color:#334155; }
+.diff-grid li { margin:4px 0; }
+footer { margin-top:18px; color:#64748b; font-size:11.5px; }
+@media(max-width:980px) { .kpis { grid-template-columns:repeat(3,1fr); } header.hero { flex-direction:column; align-items:flex-start; } .two-col,.diff-grid { grid-template-columns:1fr; } .hbar-label { width:150px; } }
+@media print { body { background:#fff; } .wrap { max-width:100%; padding:0; } .panel { box-shadow:none; } .table-scroll { overflow:visible; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <div class="eyebrow">EXPEDITION 02 · 3F OUTPATIENT · LEVEL DESIGN DRAFT v1</div>
+      <h1>远征02 · 3F 门诊层 · 关卡设计稿 <span class="draft-flag">草案 · 未落盘</span></h1>
+      <p class="subtitle">破旧医院 · 诊疗长走廊 45 → 90 m · 新增北折转角厅「转诊厅」+ 拐角遭遇 · 逐房设计目的 / 陷阱机制 / 战斗节奏 / 怪物布局</p>
+    </div>
+    <div class="status"><strong>范围：</strong>本页只是 3F 门诊层的<b>改版设计稿</b>，用于确认动线、遭遇与节奏；<b>不改</b>现有白盒数据、玩法控制器、测试和正式设计正文。确认后再统一落盘并重跑校验。</div>
+  </header>
+  <div class="kpis">
+    <div class="kpi"><b>13<i>房</i></b><span>原 11 房 · +room_03b / corner_hall</span></div>
+    <div class="kpi new"><b>90<i>m</i></b><span>诊疗长走廊 45 → 90 m（×2）</span></div>
+    <div class="kpi new"><b>25×25<i>m</i></b><span>新增北折转角厅（std_25x25）</span></div>
+    <div class="kpi"><b>6<i>间</i></b><span>主路内容房（原 4）· 支线 5</span></div>
+    <div class="kpi new"><b>50<i>只</i></b><span>计划战斗单位（原 40，+拐角遭遇 10）</span></div>
+    <div class="kpi"><b>12<i>条</i></b><span>门边（原 10）· 包络 x -35–160 / y 15–120 m</span></div>
+  </div>
+  <div class="legend">
+    <strong>图例</strong>
+    <span class="sw"><i style="background:#e7f3ea"></i>入口楼梯</span>
+    <span class="sw"><i style="background:#e4eef9"></i>主路</span>
+    <span class="sw"><i style="background:#efeaf9"></i>支线 / 铁栏诊疗室</span>
+    <span class="sw"><i style="background:#fff0c9;border-color:#ea580c"></i>新增转角厅</span>
+    <span class="sw"><i style="background:#fdecd4"></i>下行楼梯</span>
+    <span class="sw"><svg width="11" height="11"><circle cx="5.5" cy="5.5" r="4" fill="#dc2626"/></svg>新怪物 · 近战型</span>
+    <span class="sw"><svg width="11" height="11"><circle cx="5.5" cy="5.5" r="4" fill="#fff" stroke="#b91c1c" stroke-width="1.6"/></svg>空心 = 第 2 波</span>
+    <span class="sw"><svg width="11" height="11"><path d="M5.5 1 L10 5.5 L5.5 10 L1 5.5 Z" fill="#7c3aed"/></svg>新怪物 · 远程型</span>
+    <span class="sw"><svg width="13" height="13"><circle cx="6.5" cy="6.5" r="5" fill="#4d7c0f"/></svg>新怪物 · 重型</span>
+    <span class="sw"><svg width="14" height="14"><path d="M7 1 L13 7 L7 13 L1 7 Z" fill="#7f1d1d"/></svg>新小 Boss（占位）</span>
+    <span class="sw"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#dc2626" stroke-dasharray="2 2"/></svg>红圈唤醒区 5 m</span>
+    <span class="sw"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#fed7aa" stroke="#ea580c" stroke-dasharray="2 2"/></svg>踩点触发区</span>
+    <span class="sw"><i style="background:#f59e0b"></i>手电感应门</span>
+    <span class="sw"><i style="background:#0284c7"></i>5 m 手动双扇门</span>
+    <span class="sw"><i style="background:#0f766e"></i>铁栏门</span>
+    <span class="sw"><i style="background:#0891b2"></i>标准升降门</span>
+    <span class="sw">虚线 = 主路 / 支线示意</span>
+  </div>
+
+  <div class="panel" style="padding-top:10px;padding-bottom:10px">
+    <h3>3F 新平面（北 ↑ · 东 → 西 主路 · 西端向北拐入转角厅再向西）</h3>
+    <div class="svg-shell"><svg viewBox="0 0 1004.75 575.25" role="img" aria-label="远征02 3F 门诊层设计稿平面图" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0f5d99"/></marker><marker id="arrowOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c2410c"/></marker></defs>
+<rect x="0" y="0" width="1004.75" height="575.25" fill="#f8fafc" stroke="none" stroke-width="1" rx="10" />
+<line x1="46" y1="30" x2="46" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="46" y="15" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >-40</text>
+<line x1="68.75" y1="30" x2="68.75" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="91.5" y1="30" x2="91.5" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="91.5" y="15" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >-30</text>
+<line x1="114.25" y1="30" x2="114.25" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="137" y1="30" x2="137" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="137" y="15" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >-20</text>
+<line x1="159.75" y1="30" x2="159.75" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="182.5" y1="30" x2="182.5" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="182.5" y="15" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >-10</text>
+<line x1="205.25" y1="30" x2="205.25" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="228" y1="30" x2="228" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="228" y="15" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >0</text>
+<line x1="250.75" y1="30" x2="250.75" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="273.5" y1="30" x2="273.5" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="273.5" y="15" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >10</text>
+<line x1="296.25" y1="30" x2="296.25" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="319" y1="30" x2="319" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="319" y="15" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >20</text>
+<line x1="341.75" y1="30" x2="341.75" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="364.5" y1="30" x2="364.5" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="364.5" y="15" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >30</text>
+<line x1="387.25" y1="30" x2="387.25" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="410" y1="30" x2="410" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="410" y="15" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >40</text>
+<line x1="432.75" y1="30" x2="432.75" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="455.5" y1="30" x2="455.5" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="455.5" y="15" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >50</text>
+<line x1="478.25" y1="30" x2="478.25" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="501" y1="30" x2="501" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="501" y="15" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >60</text>
+<line x1="523.75" y1="30" x2="523.75" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="546.5" y1="30" x2="546.5" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="546.5" y="15" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >70</text>
+<line x1="569.25" y1="30" x2="569.25" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="592" y1="30" x2="592" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="592" y="15" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >80</text>
+<line x1="614.75" y1="30" x2="614.75" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="637.5" y1="30" x2="637.5" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="637.5" y="15" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >90</text>
+<line x1="660.25" y1="30" x2="660.25" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="683" y1="30" x2="683" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="683" y="15" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >100</text>
+<line x1="705.75" y1="30" x2="705.75" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="728.5" y1="30" x2="728.5" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="728.5" y="15" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >110</text>
+<line x1="751.25" y1="30" x2="751.25" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="774" y1="30" x2="774" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="774" y="15" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >120</text>
+<line x1="796.75" y1="30" x2="796.75" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="819.5" y1="30" x2="819.5" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="819.5" y="15" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >130</text>
+<line x1="842.25" y1="30" x2="842.25" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="865" y1="30" x2="865" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="865" y="15" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >140</text>
+<line x1="887.75" y1="30" x2="887.75" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="910.5" y1="30" x2="910.5" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="910.5" y="15" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >150</text>
+<line x1="933.25" y1="30" x2="933.25" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="956" y1="30" x2="956" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="956" y="15" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >160</text>
+<line x1="978.75" y1="30" x2="978.75" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="46" y1="30" x2="978.75" y2="30" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="22" y="30" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >10</text>
+<line x1="46" y1="52.75" x2="978.75" y2="52.75" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="46" y1="75.5" x2="978.75" y2="75.5" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="22" y="75.5" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >20</text>
+<line x1="46" y1="98.25" x2="978.75" y2="98.25" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="46" y1="121" x2="978.75" y2="121" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="22" y="121" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >30</text>
+<line x1="46" y1="143.75" x2="978.75" y2="143.75" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="46" y1="166.5" x2="978.75" y2="166.5" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="22" y="166.5" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >40</text>
+<line x1="46" y1="189.25" x2="978.75" y2="189.25" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="46" y1="212" x2="978.75" y2="212" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="22" y="212" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >50</text>
+<line x1="46" y1="234.75" x2="978.75" y2="234.75" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="46" y1="257.5" x2="978.75" y2="257.5" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="22" y="257.5" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >60</text>
+<line x1="46" y1="280.25" x2="978.75" y2="280.25" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="46" y1="303" x2="978.75" y2="303" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="22" y="303" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >70</text>
+<line x1="46" y1="325.75" x2="978.75" y2="325.75" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="46" y1="348.5" x2="978.75" y2="348.5" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="22" y="348.5" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >80</text>
+<line x1="46" y1="371.25" x2="978.75" y2="371.25" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="46" y1="394" x2="978.75" y2="394" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="22" y="394" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >90</text>
+<line x1="46" y1="416.75" x2="978.75" y2="416.75" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="46" y1="439.5" x2="978.75" y2="439.5" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="22" y="439.5" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >100</text>
+<line x1="46" y1="462.25" x2="978.75" y2="462.25" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="46" y1="485" x2="978.75" y2="485" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="22" y="485" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >110</text>
+<line x1="46" y1="507.75" x2="978.75" y2="507.75" stroke="#e9eef5" stroke-width="0.8"/>
+<line x1="46" y1="530.5" x2="978.75" y2="530.5" stroke="#e9eef5" stroke-width="0.8"/>
+<text x="22" y="530.5" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" >120</text>
+<line x1="46" y1="553.25" x2="978.75" y2="553.25" stroke="#e9eef5" stroke-width="0.8"/>
+<rect x="887.75" y="416.75" width="68.25" height="68.25" fill="#e7f3ea" stroke="#cbd5e1" stroke-width="0.6" />
+<rect x="751.25" y="348.5" width="136.5" height="182" fill="#e4eef9" stroke="#cbd5e1" stroke-width="0.6" />
+<rect x="683" y="166.5" width="204.75" height="182" fill="#e4eef9" stroke="#cbd5e1" stroke-width="0.6" />
+<rect x="728.5" y="52.75" width="113.75" height="113.75" fill="#efeaf9" stroke="#cbd5e1" stroke-width="0.6" />
+<rect x="478.25" y="234.75" width="204.75" height="45.5" fill="#e4eef9" stroke="#cbd5e1" stroke-width="0.6" />
+<rect x="273.5" y="234.75" width="204.75" height="45.5" fill="#e4eef9" stroke="#cbd5e1" stroke-width="0.6" />
+<rect x="546.5" y="166.5" width="68.25" height="68.25" fill="#efeaf9" stroke="#cbd5e1" stroke-width="0.6" />
+<rect x="546.5" y="280.25" width="68.25" height="68.25" fill="#efeaf9" stroke="#cbd5e1" stroke-width="0.6" />
+<rect x="410" y="166.5" width="68.25" height="68.25" fill="#efeaf9" stroke="#cbd5e1" stroke-width="0.6" />
+<rect x="319" y="280.25" width="68.25" height="68.25" fill="#efeaf9" stroke="#cbd5e1" stroke-width="0.6" />
+<rect x="273.5" y="121" width="113.75" height="113.75" fill="#fff0c9" stroke="#cbd5e1" stroke-width="0.6" />
+<rect x="137" y="52.75" width="136.5" height="182" fill="#e4eef9" stroke="#cbd5e1" stroke-width="0.6" />
+<rect x="68.75" y="143.75" width="68.25" height="68.25" fill="#fdecd4" stroke="#cbd5e1" stroke-width="0.6" />
+<rect x="275" y="236.25" width="201.75" height="42.5" fill="none" stroke="#ea580c" stroke-width="1.2" rx="3" stroke-dasharray="5 3" opacity="0.75"/>
+<rect x="275" y="122.5" width="110.75" height="110.75" fill="none" stroke="#ea580c" stroke-width="1.2" rx="3" stroke-dasharray="5 3" opacity="0.75"/>
+<line x1="785.38" y1="257.5" x2="785.38" y2="109.62" stroke="#7c5cc4" stroke-width="1.1" stroke-dasharray="3 4" opacity="0.45"/>
+<line x1="580.62" y1="257.5" x2="580.62" y2="200.62" stroke="#7c5cc4" stroke-width="1.1" stroke-dasharray="3 4" opacity="0.45"/>
+<line x1="580.62" y1="257.5" x2="580.62" y2="314.38" stroke="#7c5cc4" stroke-width="1.1" stroke-dasharray="3 4" opacity="0.45"/>
+<line x1="375.88" y1="257.5" x2="444.12" y2="200.62" stroke="#7c5cc4" stroke-width="1.1" stroke-dasharray="3 4" opacity="0.45"/>
+<line x1="375.88" y1="257.5" x2="353.12" y2="314.38" stroke="#7c5cc4" stroke-width="1.1" stroke-dasharray="3 4" opacity="0.45"/>
+<path d="M 921.88 450.88 L 887.75 450.88 L 819.5 439.5 L 830.88 348.5 L 785.38 257.5 L 683 268.88 L 580.62 257.5 L 478.25 268.88 L 375.88 257.5 L 330.38 234.75 L 330.38 177.88 L 273.5 177.88 L 205.25 143.75 L 137 177.88 L 102.88 177.88" fill="none" stroke="#0f5d99" stroke-width="1.9" stroke-dasharray="6 4" opacity="0.55" marker-end="url(#arrow)"/>
+<line x1="887.75" y1="416.75" x2="956" y2="416.75" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="887.75" y1="485" x2="956" y2="485" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="887.75" y1="416.75" x2="887.75" y2="445.87" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="887.75" y1="455.88" x2="887.75" y2="485" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="956" y1="416.75" x2="956" y2="485" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="751.25" y1="348.5" x2="808.12" y2="348.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="853.62" y1="348.5" x2="887.75" y2="348.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="751.25" y1="530.5" x2="887.75" y2="530.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="751.25" y1="348.5" x2="751.25" y2="530.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="887.75" y1="348.5" x2="887.75" y2="445.87" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="887.75" y1="455.88" x2="887.75" y2="530.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="683" y1="166.5" x2="780.37" y2="166.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="790.38" y1="166.5" x2="887.75" y2="166.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="683" y1="348.5" x2="808.12" y2="348.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="853.62" y1="348.5" x2="887.75" y2="348.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="683" y1="166.5" x2="683" y2="257.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="683" y1="280.25" x2="683" y2="348.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="887.75" y1="166.5" x2="887.75" y2="348.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="728.5" y1="52.75" x2="842.25" y2="52.75" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="728.5" y1="166.5" x2="780.37" y2="166.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="790.38" y1="166.5" x2="842.25" y2="166.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="728.5" y1="52.75" x2="728.5" y2="166.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="842.25" y1="52.75" x2="842.25" y2="166.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="478.25" y1="234.75" x2="575.62" y2="234.75" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="585.63" y1="234.75" x2="683" y2="234.75" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="478.25" y1="280.25" x2="575.62" y2="280.25" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="585.63" y1="280.25" x2="683" y2="280.25" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="478.25" y1="234.75" x2="478.25" y2="257.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="683" y1="234.75" x2="683" y2="257.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="273.5" y1="234.75" x2="325.37" y2="234.75" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="335.38" y1="234.75" x2="439.12" y2="234.75" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="449.13" y1="234.75" x2="478.25" y2="234.75" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="273.5" y1="280.25" x2="348.12" y2="280.25" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="358.13" y1="280.25" x2="478.25" y2="280.25" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="273.5" y1="234.75" x2="273.5" y2="280.25" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="478.25" y1="234.75" x2="478.25" y2="257.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="546.5" y1="166.5" x2="614.75" y2="166.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="546.5" y1="234.75" x2="575.62" y2="234.75" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="585.63" y1="234.75" x2="614.75" y2="234.75" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="546.5" y1="166.5" x2="546.5" y2="234.75" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="614.75" y1="166.5" x2="614.75" y2="234.75" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="546.5" y1="280.25" x2="575.62" y2="280.25" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="585.63" y1="280.25" x2="614.75" y2="280.25" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="546.5" y1="348.5" x2="614.75" y2="348.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="546.5" y1="280.25" x2="546.5" y2="348.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="614.75" y1="280.25" x2="614.75" y2="348.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="410" y1="166.5" x2="478.25" y2="166.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="410" y1="234.75" x2="439.12" y2="234.75" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="449.13" y1="234.75" x2="478.25" y2="234.75" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="410" y1="166.5" x2="410" y2="234.75" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="478.25" y1="166.5" x2="478.25" y2="234.75" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="319" y1="280.25" x2="348.12" y2="280.25" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="358.13" y1="280.25" x2="387.25" y2="280.25" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="319" y1="348.5" x2="387.25" y2="348.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="319" y1="280.25" x2="319" y2="348.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="387.25" y1="280.25" x2="387.25" y2="348.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="273.5" y1="121" x2="387.25" y2="121" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="273.5" y1="234.75" x2="325.37" y2="234.75" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="335.38" y1="234.75" x2="387.25" y2="234.75" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="273.5" y1="121" x2="273.5" y2="166.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="273.5" y1="189.25" x2="273.5" y2="234.75" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="387.25" y1="121" x2="387.25" y2="234.75" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="137" y1="52.75" x2="273.5" y2="52.75" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="137" y1="234.75" x2="273.5" y2="234.75" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="137" y1="52.75" x2="137" y2="172.87" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="137" y1="182.88" x2="137" y2="234.75" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="273.5" y1="52.75" x2="273.5" y2="166.5" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="273.5" y1="189.25" x2="273.5" y2="234.75" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="68.75" y1="143.75" x2="137" y2="143.75" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="68.75" y1="212" x2="137" y2="212" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="68.75" y1="143.75" x2="68.75" y2="212" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="137" y1="143.75" x2="137" y2="172.87" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="137" y1="182.88" x2="137" y2="212" stroke="#0f172a" stroke-width="2.6"/>
+<line x1="887.75" y1="445.87" x2="887.75" y2="455.88" stroke="#0891b2" stroke-width="4" stroke-linecap="round"/>
+<line x1="808.12" y1="348.5" x2="853.62" y2="348.5" stroke="#f59e0b" stroke-width="11" stroke-linecap="round" opacity="0.22"/>
+<rect x="809.12" y="346.3" width="20.75" height="4.4" fill="#f59e0b" stroke="#ffffff" stroke-width="0.7" rx="1.6" />
+<rect x="831.88" y="346.3" width="20.75" height="4.4" fill="#f59e0b" stroke="#ffffff" stroke-width="0.7" rx="1.6" />
+<line x1="780.37" y1="166.5" x2="790.38" y2="166.5" stroke="#0891b2" stroke-width="4" stroke-linecap="round"/>
+<rect x="680.8" y="258.5" width="4.4" height="9.38" fill="#0284c7" stroke="#ffffff" stroke-width="0.7" rx="1.6" />
+<rect x="680.8" y="269.88" width="4.4" height="9.38" fill="#0284c7" stroke="#ffffff" stroke-width="0.7" rx="1.6" />
+<rect x="476.05" y="258.5" width="4.4" height="9.38" fill="#ea580c" stroke="#ffffff" stroke-width="0.7" rx="1.6" />
+<rect x="476.05" y="269.88" width="4.4" height="9.38" fill="#ea580c" stroke="#ffffff" stroke-width="0.7" rx="1.6" />
+<line x1="575.62" y1="234.75" x2="585.63" y2="234.75" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/>
+<line x1="576.62" y1="229.25" x2="576.62" y2="240.25" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="578.62" y1="229.25" x2="578.62" y2="240.25" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="580.62" y1="229.25" x2="580.62" y2="240.25" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="582.63" y1="229.25" x2="582.63" y2="240.25" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="584.63" y1="229.25" x2="584.63" y2="240.25" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="575.62" y1="280.25" x2="585.63" y2="280.25" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/>
+<line x1="576.62" y1="274.75" x2="576.62" y2="285.75" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="578.62" y1="274.75" x2="578.62" y2="285.75" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="580.62" y1="274.75" x2="580.62" y2="285.75" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="582.63" y1="274.75" x2="582.63" y2="285.75" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="584.63" y1="274.75" x2="584.63" y2="285.75" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="439.12" y1="234.75" x2="449.13" y2="234.75" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/>
+<line x1="440.12" y1="229.25" x2="440.12" y2="240.25" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="442.12" y1="229.25" x2="442.12" y2="240.25" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="444.12" y1="229.25" x2="444.12" y2="240.25" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="446.13" y1="229.25" x2="446.13" y2="240.25" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="448.13" y1="229.25" x2="448.13" y2="240.25" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="348.12" y1="280.25" x2="358.13" y2="280.25" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/>
+<line x1="349.12" y1="274.75" x2="349.12" y2="285.75" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="351.12" y1="274.75" x2="351.12" y2="285.75" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="353.12" y1="274.75" x2="353.12" y2="285.75" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="355.13" y1="274.75" x2="355.13" y2="285.75" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="357.13" y1="274.75" x2="357.13" y2="285.75" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="325.37" y1="234.75" x2="335.38" y2="234.75" stroke="#b45309" stroke-width="4" stroke-linecap="round"/>
+<rect x="271.3" y="167.5" width="4.4" height="9.38" fill="#0284c7" stroke="#ffffff" stroke-width="0.7" rx="1.6" />
+<rect x="271.3" y="178.88" width="4.4" height="9.38" fill="#0284c7" stroke="#ffffff" stroke-width="0.7" rx="1.6" />
+<line x1="137" y1="172.87" x2="137" y2="182.88" stroke="#0891b2" stroke-width="4" stroke-linecap="round"/>
+<g><title>第一波 ×5</title><circle cx="811.31" cy="475.9" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>第一波 ×5</title><circle cx="817.68" cy="475.9" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>第一波 ×5</title><circle cx="824.05" cy="475.9" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>第一波 ×5</title><circle cx="830.42" cy="475.9" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>第一波 ×5</title><circle cx="836.79" cy="475.9" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<text x="824.05" y="503.2" font-size="8.6" font-weight="800" text-anchor="middle" dominant-baseline="middle" fill="#991b1b" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >① 首波 ×5 新怪物（进房即刷）</text>
+<g><title>手电门后伏兵 ×8</title><circle cx="807.22" cy="198.35" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>手电门后伏兵 ×8</title><circle cx="812.67" cy="198.35" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>手电门后伏兵 ×8</title><circle cx="818.13" cy="198.35" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>手电门后伏兵 ×8</title><circle cx="823.6" cy="198.35" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>手电门后伏兵 ×8</title><circle cx="829.05" cy="198.35" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>手电门后伏兵 ×8</title><circle cx="834.51" cy="198.35" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>手电门后伏兵 ×8</title><circle cx="839.98" cy="198.35" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>手电门后伏兵 ×8</title><circle cx="845.43" cy="198.35" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<text x="826.32" y="179.24" font-size="8.2" font-weight="800" text-anchor="middle" dominant-baseline="middle" fill="#991b1b" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >② 手电门伏兵 ×8 新怪物</text>
+<circle cx="812.67" cy="212" r="22.75" fill="#dc2626" fill-opacity="0.055" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="4 3"/>
+<g><title>红圈 north ×4（靠近中心 5 m 唤醒）</title><circle cx="804.14" cy="212" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>红圈 north ×4（靠近中心 5 m 唤醒）</title><circle cx="809.83" cy="212" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>红圈 north ×4（靠近中心 5 m 唤醒）</title><circle cx="815.52" cy="212" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>红圈 north ×4（靠近中心 5 m 唤醒）</title><circle cx="821.21" cy="212" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<text x="838.67" y="206.54" font-size="8" font-weight="800" text-anchor="start" dominant-baseline="middle" fill="#b91c1c" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >③ 红圈北</text>
+<text x="838.67" y="222.01" font-size="7.4" font-weight="700" text-anchor="start" dominant-baseline="middle" fill="#b91c1c" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >4 只 · 靠近 5 m 才醒</text>
+<circle cx="808.12" cy="303" r="22.75" fill="#dc2626" fill-opacity="0.055" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="4 3"/>
+<g><title>红圈 south ×4（靠近中心 5 m 唤醒）</title><circle cx="799.59" cy="303" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>红圈 south ×4（靠近中心 5 m 唤醒）</title><circle cx="805.28" cy="303" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>红圈 south ×4（靠近中心 5 m 唤醒）</title><circle cx="810.97" cy="303" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>红圈 south ×4（靠近中心 5 m 唤醒）</title><circle cx="816.66" cy="303" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<text x="781.12" y="328.48" font-size="7.8" font-weight="800" text-anchor="end" dominant-baseline="middle" fill="#b91c1c" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >③ 红圈南 · 4 只（靠近 5 m 才醒）</text>
+<circle cx="762.62" cy="91.42" r="7.5" fill="#0f766e" stroke="#ffffff" stroke-width="1.4"/><path d="M 759.62 91.42 h 6 M 762.62 88.42 v 6" stroke="#ffffff" stroke-width="1.7"/>
+<text x="785.38" y="65.49" font-size="7.6" font-weight="800" text-anchor="middle" dominant-baseline="middle" fill="#0f766e" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >④ 医药 AI · 0 怪 · 一次性补给</text>
+<g><title>cell_n1 铁栏内 ×2</title><circle cx="575.62" cy="217" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>cell_n1 铁栏内 ×2</title><circle cx="585.63" cy="217" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>cell_s1 铁栏内 ×2</title><circle cx="575.62" cy="330.75" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>cell_s1 铁栏内 ×2</title><circle cx="585.63" cy="330.75" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>cell_n2 铁栏内 ×2</title><circle cx="439.12" cy="217" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>cell_n2 铁栏内 ×2</title><circle cx="449.13" cy="217" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>cell_s2 铁栏内 ×2</title><circle cx="348.12" cy="330.75" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>cell_s2 铁栏内 ×2</title><circle cx="358.13" cy="330.75" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<circle cx="330.38" cy="177.88" r="11.38" fill="#f97316" fill-opacity="0.16" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="4 2.5"/>
+<circle cx="330.38" cy="177.88" r="2.4" fill="#ea580c"/>
+<g><title>拐角遭遇 W1 近战 ×4</title><circle cx="362.22" cy="146.02" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>拐角遭遇 W1 近战 ×4</title><circle cx="371.32" cy="155.12" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>拐角遭遇 W1 近战 ×4</title><circle cx="298.52" cy="146.02" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>拐角遭遇 W1 近战 ×4</title><circle cx="289.42" cy="155.12" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>拐角遭遇 W1 远程 ×2（远程压制）</title><path d="M 307.62 133.73 L 310.82 136.93 L 307.62 140.12 L 304.43 136.93 Z" fill="#7c3aed" stroke="#ffffff" stroke-width="1.1"/></g>
+<g><title>拐角遭遇 W1 远程 ×2（远程压制）</title><path d="M 353.12 133.73 L 356.32 136.93 L 353.12 140.12 L 349.93 136.93 Z" fill="#7c3aed" stroke="#ffffff" stroke-width="1.1"/></g>
+<g><title>拐角遭遇 W2 重型 ×1</title><circle cx="307.62" cy="159.67" r="5.2" fill="#4d7c0f" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>拐角遭遇 W2 近战 ×3</title><circle cx="357.68" cy="159.67" r="3" fill="#ffffff" stroke="#7f1d1d" stroke-width="1.5"/></g>
+<g><title>拐角遭遇 W2 近战 ×3</title><circle cx="366.77" cy="173.32" r="3" fill="#ffffff" stroke="#7f1d1d" stroke-width="1.5"/></g>
+<g><title>拐角遭遇 W2 近战 ×3</title><circle cx="362.22" cy="191.53" r="3" fill="#ffffff" stroke="#7f1d1d" stroke-width="1.5"/></g>
+<text x="330.38" y="54.57" font-size="8.8" font-weight="800" text-anchor="middle" dominant-baseline="middle" fill="#9a3412" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >⑥ 转诊厅 · 拐角遭遇</text>
+<text x="330.38" y="66.4" font-size="7.4" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#9a3412" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >corner_hall 25×25 · 新增</text>
+<text x="330.38" y="78.23" font-size="7.2" font-weight="800" text-anchor="middle" dominant-baseline="middle" fill="#c2410c" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >踩点触发 → 封门 → 清完解封</text>
+<text x="330.38" y="90.06" font-size="7.2" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#7c3aed" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >W1 近战 ×4 + 远程 ×2</text>
+<text x="330.38" y="100.98" font-size="7.2" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#4d7c0f" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >W2 重型 ×1 + 近战 ×3</text>
+<text x="327.18" y="211.09" font-size="7.2" font-weight="700" text-anchor="end" dominant-baseline="middle" fill="#c2410c" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >触发点（厅中心）</text>
+<rect x="347.21" y="212.91" width="34" height="13" fill="#b91c1c" stroke="none" stroke-width="0" rx="3" />
+<text x="364.21" y="219.61" font-size="7.4" font-weight="800" text-anchor="middle" dominant-baseline="middle" fill="#ffffff" >触发封门</text>
+<g><title>抢救室小怪 ×10</title><circle cx="218.9" cy="102.46" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>抢救室小怪 ×10</title><circle cx="218.9" cy="108.6" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>抢救室小怪 ×10</title><circle cx="218.9" cy="114.74" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>抢救室小怪 ×10</title><circle cx="218.9" cy="120.89" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>抢救室小怪 ×10</title><circle cx="218.9" cy="127.03" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>抢救室小怪 ×10</title><circle cx="218.9" cy="133.17" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>抢救室小怪 ×10</title><circle cx="218.9" cy="139.31" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>抢救室小怪 ×10</title><circle cx="218.9" cy="145.46" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>抢救室小怪 ×10</title><circle cx="218.9" cy="151.6" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>抢救室小怪 ×10</title><circle cx="218.9" cy="157.74" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1"/></g>
+<g><title>小 Boss 占位（新 Boss，520 HP）</title><path d="M 205.25 100.55 L 212.05 107.35 L 205.25 114.15 L 198.45 107.35 Z" fill="#7f1d1d" stroke="#ffffff" stroke-width="1.1"/></g>
+<text x="205.25" y="64.58" font-size="7.8" font-weight="800" text-anchor="middle" dominant-baseline="middle" fill="#7f1d1d" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >⑦ 抢救室 · 小Boss + 10 小怪</text>
+<text x="205.25" y="76.87" font-size="7.4" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#7f1d1d" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >新 Boss 占位 · 520 HP</text>
+<text x="205.25" y="89.15" font-size="7" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#7f1d1d" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >钩回吞噬 3.2 s / 16 m</text>
+<rect x="188.87" y="167.41" width="38" height="13" fill="#b91c1c" stroke="none" stroke-width="0" rx="3" />
+<text x="207.87" y="174.11" font-size="7.4" font-weight="800" text-anchor="middle" dominant-baseline="middle" fill="#ffffff" >进房封门</text>
+<text x="921.88" y="446.27" font-size="8.2" font-weight="800" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >▲ 入口楼梯间</text>
+<text x="921.88" y="454.27" font-size="7.2" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >entry</text>
+<text x="759.89" y="425.85" font-size="10" font-weight="800" text-anchor="start" dominant-baseline="middle" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >门诊大厅</text>
+<text x="759.89" y="451.33" font-size="7.6" font-weight="600" text-anchor="start" dominant-baseline="middle" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >room_01 · 30×40 · 战斗</text>
+<text x="691.64" y="182.88" font-size="9.8" font-weight="800" text-anchor="start" dominant-baseline="middle" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >候诊长廊</text>
+<text x="691.64" y="201.99" font-size="7.4" font-weight="600" text-anchor="start" dominant-baseline="middle" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >room_02 · 45×40 · 事件</text>
+<text x="737.14" y="134.65" font-size="9.8" font-weight="800" text-anchor="start" dominant-baseline="middle" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >药房</text>
+<text x="737.14" y="155.58" font-size="7.4" font-weight="600" text-anchor="start" dominant-baseline="middle" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >branch_a · 25×25 · 拾荒</text>
+<text x="486.44" y="255.1" font-size="9" font-weight="800" text-anchor="start" dominant-baseline="middle" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >诊疗长走廊·东段</text>
+<text x="486.44" y="260.1" font-size="7.4" font-weight="600" text-anchor="start" dominant-baseline="middle" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >room_03 · 45×10 · 陷阱（新增）</text>
+<text x="281.69" y="255.1" font-size="9" font-weight="800" text-anchor="start" dominant-baseline="middle" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >诊疗长走廊·西段</text>
+<text x="281.69" y="260.1" font-size="7.4" font-weight="600" text-anchor="start" dominant-baseline="middle" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >room_03b · 45×10 · 陷阱（新增）</text>
+<text x="555.14" y="181.97" font-size="8.4" font-weight="800" text-anchor="start" dominant-baseline="middle" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >⑤ 北侧诊疗室一</text>
+<text x="555.14" y="200.62" font-size="7.2" font-weight="600" text-anchor="start" dominant-baseline="middle" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >cell_n1 · 铁栏</text>
+<text x="555.14" y="295.72" font-size="8.4" font-weight="800" text-anchor="start" dominant-baseline="middle" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >⑤ 南侧诊疗室一</text>
+<text x="555.14" y="314.38" font-size="7.2" font-weight="600" text-anchor="start" dominant-baseline="middle" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >cell_s1 · 铁栏</text>
+<text x="418.65" y="181.97" font-size="8.4" font-weight="800" text-anchor="start" dominant-baseline="middle" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >⑤ 北侧诊疗室二</text>
+<text x="418.65" y="200.62" font-size="7.2" font-weight="600" text-anchor="start" dominant-baseline="middle" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >cell_n2 · 铁栏</text>
+<text x="327.64" y="295.72" font-size="8.4" font-weight="800" text-anchor="start" dominant-baseline="middle" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >⑤ 南侧诊疗室二</text>
+<text x="327.64" y="314.38" font-size="7.2" font-weight="600" text-anchor="start" dominant-baseline="middle" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >cell_s2 · 铁栏</text>
+<text x="145.64" y="202.9" font-size="9.8" font-weight="800" text-anchor="start" dominant-baseline="middle" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >抢救室</text>
+<text x="145.64" y="223.83" font-size="7.4" font-weight="600" text-anchor="start" dominant-baseline="middle" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >room_04 · 30×40 · 精英</text>
+<text x="102.88" y="173.28" font-size="8.2" font-weight="800" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >▼ 下行楼梯间</text>
+<text x="102.88" y="181.28" font-size="7.2" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >exit_stair</text>
+<text x="478.25" y="306.64" font-size="7.4" font-weight="800" text-anchor="middle" dominant-baseline="middle" fill="#c2410c" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >新增 5 m 闸口门</text>
+<text x="690.28" y="248.4" font-size="7.4" font-weight="700" text-anchor="start" dominant-baseline="middle" fill="#0369a1" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >5 m 手动双扇门</text>
+<text x="280.78" y="191.07" font-size="7.2" font-weight="700" text-anchor="start" dominant-baseline="middle" fill="#0369a1" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >5 m 双扇门</text>
+<text x="978.75" y="20" font-size="10" font-weight="800" text-anchor="middle" dominant-baseline="middle" fill="#334155" >N</text>
+<path d="M 978.75 26 L 978.75 46 M 978.75 26 L 973.75 33 M 978.75 26 L 983.75 33" stroke="#334155" stroke-width="1.6" fill="none"/>
+<path d="M 391.8 248.4 L 359.95 248.4 Q 341.75 248.4 341.75 225.65 L 341.75 207.45" fill="none" stroke="#c2410c" stroke-width="2.2" marker-end="url(#arrowOrange)" opacity="0.85"/>
+</svg></div>
+    <p class="hint" style="margin-top:8px">主路：entry → room_01（门诊大厅）→ 手电感应门 → room_02（候诊长廊）→ 5 m 门 → room_03（东段）→ 5 m 闸口门 → room_03b（西段）→ 2.2 m 普通门 → <strong>corner_hall（转诊厅 · 拐角遭遇）</strong>→ 5 m 门 → room_04（抢救室）→ exit_stair。北侧药房 branch_a 与四间铁栏诊疗室为支线。所有房门已按 5 m 网格吸附并通过门槽校验。</p>
+  </div>
+
+  <div class="panel">
+    <h3>3F 节奏曲线（设计压力 0–5，主观意图示意，非实测）</h3>
+    <div class="pacing-shell"><svg viewBox="0 0 980 238" role="img" aria-label="3F 设计节奏曲线" xmlns="http://www.w3.org/2000/svg">
+<line x1="46" y1="180" x2="958" y2="180" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="36" y="180" font-size="9" font-weight="600" text-anchor="middle" dominant-baseline="middle" fill="#64748b" >0</text>
+<line x1="46" y1="147.6" x2="958" y2="147.6" stroke="#e8eef5" stroke-width="0.8"/>
+<text x="36" y="147.6" font-size="9" font-weight="600" text-anchor="middle" dominant-baseline="middle" fill="#64748b" >1</text>
+<line x1="46" y1="115.2" x2="958" y2="115.2" stroke="#e8eef5" stroke-width="0.8"/>
+<text x="36" y="115.2" font-size="9" font-weight="600" text-anchor="middle" dominant-baseline="middle" fill="#64748b" >2</text>
+<line x1="46" y1="82.8" x2="958" y2="82.8" stroke="#e8eef5" stroke-width="0.8"/>
+<text x="36" y="82.8" font-size="9" font-weight="600" text-anchor="middle" dominant-baseline="middle" fill="#64748b" >3</text>
+<line x1="46" y1="50.4" x2="958" y2="50.4" stroke="#e8eef5" stroke-width="0.8"/>
+<text x="36" y="50.4" font-size="9" font-weight="600" text-anchor="middle" dominant-baseline="middle" fill="#64748b" >4</text>
+<line x1="46" y1="18" x2="958" y2="18" stroke="#e8eef5" stroke-width="0.8"/>
+<text x="36" y="18" font-size="9" font-weight="600" text-anchor="middle" dominant-baseline="middle" fill="#64748b" >5</text>
+<text x="14" y="99" font-size="9.5" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#475569" transform="rotate(-90 14 99)">压力</text>
+<path d="M 87.45 180 L 87.45 180 L 170.36 89.28 L 253.27 50.4 L 336.18 95.76 L 419.09 160.56 L 502 108.72 L 584.91 95.76 L 667.82 56.88 L 750.73 40.68 L 833.64 18 L 916.55 173.52 L 916.55 180 Z" fill="#0e7490" opacity="0.10"/>
+<path d="M 87.45 180 L 170.36 89.28 L 253.27 50.4 L 336.18 95.76 L 419.09 160.56 L 502 108.72 L 584.91 95.76 L 667.82 56.88 L 750.73 40.68 L 833.64 18 L 916.55 173.52" fill="none" stroke="#0e7490" stroke-width="2.2" stroke-linejoin="round"/>
+<g><title>入口楼梯：0 / 5 — 静默安全起点</title><circle cx="87.45" cy="180" r="4.6" fill="#ffffff" stroke="#64748b" stroke-width="2.2"/><circle cx="87.45" cy="180" r="1.7" fill="#64748b"/></g>
+<text x="87.45" y="194" font-size="8.8" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#334155" >入口楼梯</text>
+<g><title>大厅首波：2.8 / 5 — 进房 5×新怪物</title><circle cx="170.36" cy="89.28" r="4.6" fill="#ffffff" stroke="#0f766e" stroke-width="2.2"/><circle cx="170.36" cy="89.28" r="1.7" fill="#0f766e"/></g>
+<text x="170.36" y="194" font-size="8.8" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#334155" >大厅首波</text>
+<g><title>手电门伏兵：4 / 5 — 照射开门瞬间 8×伏兵冲出</title><circle cx="253.27" cy="50.4" r="4.6" fill="#ffffff" stroke="#b91c1c" stroke-width="2.2"/><circle cx="253.27" cy="50.4" r="1.7" fill="#b91c1c"/></g>
+<text x="253.27" y="194" font-size="8.8" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#334155" >手电门伏兵</text>
+<g><title>候诊红圈：2.6 / 5 — 两群各 4，靠近才醒（可绕/可分拉）</title><circle cx="336.18" cy="95.76" r="4.6" fill="#ffffff" stroke="#0f766e" stroke-width="2.2"/><circle cx="336.18" cy="95.76" r="1.7" fill="#0f766e"/></g>
+<text x="336.18" y="194" font-size="8.8" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#334155" >候诊红圈</text>
+<g><title>药房：0.6 / 5 — 可选支线：0 怪、医药 AI 一次性补给</title><circle cx="419.09" cy="160.56" r="4.6" fill="#ffffff" stroke="#64748b" stroke-width="2.2"/><circle cx="419.09" cy="160.56" r="1.7" fill="#64748b"/></g>
+<text x="419.09" y="194" font-size="8.8" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#334155" >药房</text>
+<g><title>走廊东段：2.2 / 5 — 两间铁栏房可选开，各 2 只</title><circle cx="502" cy="108.72" r="4.6" fill="#ffffff" stroke="#0f766e" stroke-width="2.2"/><circle cx="502" cy="108.72" r="1.7" fill="#0f766e"/></g>
+<text x="502" y="194" font-size="8.8" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#334155" >走廊东段</text>
+<g><title>走廊西段：2.6 / 5 — 再两间铁栏房；走向尽头拐角</title><circle cx="584.91" cy="95.76" r="4.6" fill="#ffffff" stroke="#0f766e" stroke-width="2.2"/><circle cx="584.91" cy="95.76" r="1.7" fill="#0f766e"/></g>
+<text x="584.91" y="194" font-size="8.8" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#334155" >走廊西段</text>
+<g><title>转角厅 W1：3.8 / 5 — 踩点封门：近战 ×4 + 远程 ×2</title><circle cx="667.82" cy="56.88" r="4.6" fill="#ffffff" stroke="#c2410c" stroke-width="2.2"/><circle cx="667.82" cy="56.88" r="1.7" fill="#c2410c"/></g>
+<text x="667.82" y="194" font-size="8.8" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#334155" >转角厅 W1</text>
+<g><title>转角厅 W2：4.3 / 5 — 重型 ×1 + 近战 ×3</title><circle cx="750.73" cy="40.68" r="4.6" fill="#ffffff" stroke="#b91c1c" stroke-width="2.2"/><circle cx="750.73" cy="40.68" r="1.7" fill="#b91c1c"/></g>
+<text x="750.73" y="194" font-size="8.8" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#334155" >转角厅 W2</text>
+<g><title>抢救室小Boss：5 / 5 — Boss + 10 小怪，钩回吞噬</title><circle cx="833.64" cy="18" r="4.6" fill="#ffffff" stroke="#b91c1c" stroke-width="2.2"/><circle cx="833.64" cy="18" r="1.7" fill="#b91c1c"/></g>
+<text x="833.64" y="194" font-size="8.8" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#334155" >抢救室小Boss</text>
+<g><title>下行楼梯：0.2 / 5 — 清完离层切 2F</title><circle cx="916.55" cy="173.52" r="4.6" fill="#ffffff" stroke="#64748b" stroke-width="2.2"/><circle cx="916.55" cy="173.52" r="1.7" fill="#64748b"/></g>
+<text x="916.55" y="194" font-size="8.8" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#334155" >下行楼梯</text>
+<text x="839.64" y="30" font-size="8.4" font-weight="800" text-anchor="middle" dominant-baseline="middle" fill="#b91c1c" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >5.0</text>
+<text x="251.27" y="38.4" font-size="8.4" font-weight="800" text-anchor="middle" dominant-baseline="middle" fill="#b91c1c" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" >4.0</text>
+</svg></div>
+    <p class="hint">峰值依次为：手电门伏兵 4.0 → 转角厅 W1 3.8 / W2 4.3 → 抢救室小 Boss 5.0；药房为可选 0 怪低谷。悬停节点可看该阶段说明。</p>
+  </div>
+
+  <div class="panel">
+    <h3>逐房设计：设计目的 · 陷阱机制 · 战斗节奏 · 怪物布局</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>#</th><th>房间</th><th>模板 / 尺寸 / 中心</th><th>内容</th><th>设计目的</th><th>陷阱与门机制</th><th>战斗节奏</th><th>怪物布局（批次 · 触发 · 位置）</th><th>对比现行</th></tr></thead>
+        <tbody><tr class=""><td class="mono">01</td><td><strong>入口楼梯间</strong><div class="sub mono">entry · start</div></td><td class="mono">safe_15x15<div class="sub">15×15 m · (152.5, 102.5)</div></td><td>—</td><td class="long thin">3F 安全起点与切层到达点；无怪缓冲，给玩家整理手电、确认「向西」主路方向。</td><td class="long thin">无陷阱。只有东侧通向 room_01 的 2.2 m 标准升降门；运行时保留来路/撤离端口。</td><td class="long thin">静默 → 推门进入门诊大厅后立刻起首波，形成「安全 → 突入」落差。</td><td class="long thin">无怪。</td><td><span class="tag tag-old">沿用</span></td></tr><tr class=""><td class="mono">02</td><td><strong>门诊大厅</strong><div class="sub mono">room_01 · f03_room_01</div></td><td class="mono">office_60x70<div class="sub">30×40 m · (130, 100)</div></td><td>战斗</td><td class="long thin">开门见山的第一场正面战斗；教学「进房即刷、清房再前进」，30×40 m 空间足够走位绕柱。</td><td class="long thin">无地面陷阱。北墙是 10 m 手电感应双扇推拉门（通往候诊长廊）：禁手动 E，只认玩家手电的实际开关、电量、距离 ≤7.5 m、朝门 ±47° 锥内；不满足不触发、不扣电。</td><td class="long thin">进房即起 5 只新怪物（近战）→ 清完短暂喘息 → 走到北门用手电照门 → 门滑开瞬间 8 只伏兵从候诊长廊冲出：本层第一个「突发峰值」。</td><td class="long thin">① 第一波 5×近战新怪物（暂用 melee_chaser 占位）：进入 room_01 首次 tick 生成即活跃，本地 (1, 8) 一带横排（间距 1.4 m）。② 门后伏兵 8×近战新怪物（暂用 melee_chaser 占位）：手电门经正式地图边开放后生成即唤醒，候诊长廊侧本地 (9, −13) 一带横排（间距 1.2 m）。</td><td><span class="tag tag-old">沿用</span></td></tr><tr class=""><td class="mono">03</td><td><strong>候诊长廊</strong><div class="sub mono">room_02 · f03_room_02</div></td><td class="mono">corridor_45x40<div class="sub">45×40 m · (122.5, 60)</div></td><td>事件</td><td class="long thin">3F 事件中枢：承接门后伏兵、放置南北两处红圈怪群、北侧支线药房；第一次给玩家「不确定哪群会醒」的探索压力。</td><td class="long thin">双红圈（半径 5 m）：进房时两群先整批生成但不活跃（held）；玩家靠近哪个红圈中心 5 m 内才唤醒哪群各 4 只，另一群仍 held；北墙 2.2 m 标准门通药房（0 怪 + 医药 AI）；西墙 5 m 手动双扇门通走廊东段。</td><td class="long thin">手电门伏兵 8 只接战 → 清完可选北侧药房补给（低压间歇）→ 返回后谨慎绕行或分两次各拉 4 只，也可一次拉醒两群 8 只 → 推西墙 5 m 门进入诊疗长走廊。</td><td class="long thin">③ 红圈 north 4×近战新怪物（占位 melee_chaser）中心本地 (6, −10) 半径 5 m；④ 红圈 south 4×近战新怪物（占位 melee_chaser）中心本地 (5, 10) 半径 5 m；两群均进房预生成但 held，各自靠近才醒，互不重复生成。② 门后伏兵落点在 room_02 本地 (9, −13)。</td><td><span class="tag tag-old">沿用</span></td></tr><tr class=""><td class="mono">04</td><td><strong>药房</strong><div class="sub mono">branch_a · f03_branch_a</div></td><td class="mono">std_25x25<div class="sub">25×25 m · (122.5, 27.5)</div></td><td>拾荒</td><td class="long thin">战斗之间的休息/补给点，也是「不全是怪」的心理调节；医药 AI 交代铁栏门与抢救室的台词线索。</td><td class="long thin">恒 0 怪，无战斗陷阱；只有 1 个非敌对程序化医药 AI「药房值班员」。补给一次性发放（治疗药水 ×1 + 小电池 ×1）；若后项失败不回收已成功项，下次交互只续补缺项、不重复发。</td><td class="long thin">0 怪静默房：节奏从候诊长廊的中压切到最低压；去/回都要穿过候诊长廊红圈区，返程风险略有重复暴露。</td><td class="long thin">0 怪。医药 AI 位于本地 (−5, −4)，经 E 交互发补给；药房永不刷战斗。</td><td><span class="tag tag-old">沿用</span></td></tr><tr class="row-new"><td class="mono">05</td><td><strong>诊疗长走廊·东段</strong><div class="sub mono">room_03 · f03_room_03</div></td><td class="mono">corridor_45x10<div class="sub">45×10 m · (77.5, 60)</div></td><td>陷阱</td><td class="long thin">加长后走廊的东段：铁栏诊疗室第一次亮相，45 m×10 m 纵深初显压迫；东端 5 m 门承接候诊长廊、西端 5 m 门是新增的走廊中段闸口。</td><td class="long thin">南北各 1 间 2.2 m 手动铁栏门（5 根竖杆，靠近不自动开，必须主动按 E）；门后各 2 只 held 新怪物（近战占位），开一扇只醒该间 2 只。两扇 5 m 手动双扇推拉门（东通候诊长廊、西通西段）。</td><td class="long thin">进走廊时两间铁栏房预生成但 held（安静、只有门栏视觉提示）→ 玩家自行决定开不开 n1/s1（每开一扇 2 只近战）→ 推西端 5 m 门进入第二段。</td><td class="long thin">⑤ cell_n1、cell_s1 各 2×melee_chaser：首次进入 room_03 时整批预生成并 held；仅当对应铁栏门 E 开且正式地图边开放后唤醒该间 2 只。</td><td><span class="tag tag-chg">重排</span></td></tr><tr class="row-new"><td class="mono">06</td><td><strong>诊疗长走廊·西段</strong><div class="sub mono">room_03b · f03_room_03b</div></td><td class="mono">corridor_45x10<div class="sub">45×10 m · (32.5, 60)</div></td><td>陷阱</td><td class="long thin">加长后的西段：后半程压力升级段——继续两间铁栏房（n2 北侧靠西、s2 南侧靠中），北墙开着通往转角厅的唯一 2.2 m 普通门；走到西端没有直路，必须向北拐。</td><td class="long thin">北侧 cell_n2、南侧 cell_s2 各 2.2 m 手动铁栏门（规则同东段：主动 E、只醒该间 2 只）；北墙 (22.5, 55) 2.2 m 标准门是转角厅唯一入口；东端 5 m 手推门（与东段相连）。</td><td class="long thin">东端 5 m 门推入 → 先过南侧 s2（27.5 处）、再遇北侧 n2（47.5 处）；两间都开即 4 只近战新怪的小连战 → 走到西北角看见转角厅门，发现路被拐向北。</td><td class="long thin">⑤ cell_n2、cell_s2 各 2×melee_chaser：首次进入 room_03b 时整批预生成并 held；各自 E 开铁栏门后唤醒对应 2 只。</td><td><span class="tag tag-new">新增</span></td></tr><tr class=""><td class="mono">07</td><td><strong>北侧诊疗室一</strong><div class="sub mono">cell_n1 · f03_cell_n1</div></td><td class="mono">safe_15x15<div class="sub">15×15 m · (77.5, 47.5)</div></td><td>陷阱</td><td class="long thin">东段北侧铁栏诊疗室：给玩家「开不开这扇铁栏门」的选择题；不开可跳过，开则多一场 2 只近战的小遭遇。</td><td class="long thin">2.2 m 手动铁栏门（5 根竖杆 barred_slide）：靠近不会自动开，必须主动按 E；门开且正式地图边开放后才唤醒本房 2 只，其他铁栏房保持关闭与 held。</td><td class="long thin">选做小遭遇（2 只近战新怪）：开门即战、不开即略过；不强制，不计入必经流程。</td><td class="long thin">2×近战新怪物（占位 melee_chaser）本地中心附近并排（间距 2.2 m）；首次进入对应走廊段（东段 room_03 / 西段 room_03b）时预生成并 held。</td><td><span class="tag tag-chg">重排</span></td></tr><tr class=""><td class="mono">08</td><td><strong>南侧诊疗室一</strong><div class="sub mono">cell_s1 · f03_cell_s1</div></td><td class="mono">safe_15x15<div class="sub">15×15 m · (77.5, 72.5)</div></td><td>陷阱</td><td class="long thin">东段南侧铁栏诊疗室：给玩家「开不开这扇铁栏门」的选择题；不开可跳过，开则多一场 2 只近战的小遭遇。</td><td class="long thin">2.2 m 手动铁栏门（5 根竖杆 barred_slide）：靠近不会自动开，必须主动按 E；门开且正式地图边开放后才唤醒本房 2 只，其他铁栏房保持关闭与 held。</td><td class="long thin">选做小遭遇（2 只近战新怪）：开门即战、不开即略过；不强制，不计入必经流程。</td><td class="long thin">2×近战新怪物（占位 melee_chaser）本地中心附近并排（间距 2.2 m）；首次进入对应走廊段（东段 room_03 / 西段 room_03b）时预生成并 held。</td><td><span class="tag tag-chg">重排</span></td></tr><tr class=""><td class="mono">09</td><td><strong>北侧诊疗室二</strong><div class="sub mono">cell_n2 · f03_cell_n2</div></td><td class="mono">safe_15x15<div class="sub">15×15 m · (47.5, 47.5)</div></td><td>陷阱</td><td class="long thin">西段北侧铁栏诊疗室：给玩家「开不开这扇铁栏门」的选择题；不开可跳过，开则多一场 2 只近战的小遭遇。</td><td class="long thin">2.2 m 手动铁栏门（5 根竖杆 barred_slide）：靠近不会自动开，必须主动按 E；门开且正式地图边开放后才唤醒本房 2 只，其他铁栏房保持关闭与 held。</td><td class="long thin">选做小遭遇（2 只近战新怪）：开门即战、不开即略过；不强制，不计入必经流程。</td><td class="long thin">2×近战新怪物（占位 melee_chaser）本地中心附近并排（间距 2.2 m）；首次进入对应走廊段（东段 room_03 / 西段 room_03b）时预生成并 held。</td><td><span class="tag tag-chg">重排</span></td></tr><tr class=""><td class="mono">10</td><td><strong>南侧诊疗室二</strong><div class="sub mono">cell_s2 · f03_cell_s2</div></td><td class="mono">safe_15x15<div class="sub">15×15 m · (27.5, 72.5)</div></td><td>陷阱</td><td class="long thin">西段南侧铁栏诊疗室：给玩家「开不开这扇铁栏门」的选择题；不开可跳过，开则多一场 2 只近战的小遭遇。</td><td class="long thin">2.2 m 手动铁栏门（5 根竖杆 barred_slide）：靠近不会自动开，必须主动按 E；门开且正式地图边开放后才唤醒本房 2 只，其他铁栏房保持关闭与 held。</td><td class="long thin">选做小遭遇（2 只近战新怪）：开门即战、不开即略过；不强制，不计入必经流程。</td><td class="long thin">2×近战新怪物（占位 melee_chaser）本地中心附近并排（间距 2.2 m）；首次进入对应走廊段（东段 room_03 / 西段 room_03b）时预生成并 held。</td><td><span class="tag tag-chg">重排</span></td></tr><tr class="row-new"><td class="mono">11</td><td><strong>转诊厅（北转角）</strong><div class="sub mono">corner_hall · f03_corner_hall</div></td><td class="mono">std_25x25<div class="sub">25×25 m · (22.5, 42.5)</div></td><td>事件</td><td class="long thin">新增的北转角厅：把「走廊直连抢救室」改成「走廊 → 向北拐入转诊厅 → 再向西进抢救室」的 L 形动线，作为进抢救室前的独立压力测试与节奏峰值。</td><td class="long thin">踩点触发式遭遇：玩家越过厅中心触发点（本地 (0,0) 半径 2.5 m）→ 房间封锁（南门回廊、西门抢救室都封锁，门扇关闭）→ 分两波刷怪，第一波清完才出第二波 → 两波全清后解封（set_room_seal → true / gameplay_unseal_room），西门仍需玩家主动按 E 开启。</td><td class="long thin">进厅无怪（3–5 秒安静）→ 踩点触发「封门警报」→ 第一波：北侧 2 只远程新怪压制 + 两角 4 只近战新怪扑脸（混合压力）→ 短暂间隙 → 第二波：1 只重型新怪正面压 + 3 只近战新怪侧翼收尾 → 清完解封 → 推 5 m 门进抢救室。</td><td class="long thin">⑥ 拐角遭遇（全部为新怪物，占位 kind）：第 1 波 近战 ×4（两角包夹）+ 远程 ×2（北侧站桩，占位 ranged_caster）；第 2 波 重型 ×1（正面，占位 fat_zombie03）+ 近战 ×3（侧翼）。触发前全厅 0 怪；W1 清完才出 W2。</td><td><span class="tag tag-new">新增</span></td></tr><tr class=""><td class="mono">12</td><td><strong>抢救室</strong><div class="sub mono">room_04 · f03_room_04</div></td><td class="mono">office_60x70<div class="sub">30×40 m · (-5, 35)</div></td><td>精英</td><td class="long thin">3F 高潮：新小 Boss（占位）+ 10 只小怪；钩回吞噬让「杂兵压力下降 vs Boss 压力持续」此消彼长，是进层最紧张的遭遇。</td><td class="long thin">进房即触发（进入 room_04 首次 tick）：整批生成 Boss + 10 小怪，房间封锁直到 Boss 击倒；Boss 每 3.2 s 对 16 m 内最近小怪甩钩，9 m/s 拖回 1.1 m 处、≤1.7 m 判定吞噬（走正式伤害与存活账，Boss 吞噬计数 +1）；关闭三阶段固定召唤与技能袋召唤，不产生计划外增援。Boss 死 → 解封（钩上小怪释放回正常 AI），残余小怪可继续清。</td><td class="long thin">进房同场 1 Boss + 10 小怪（全场最高压）→ 中期小怪约每 3.2 s 被吞掉一只，杂兵压力下降、Boss 压迫持续 → 击倒 Boss 解封 → 清残余 → 向西进下行楼梯间。</td><td class="long thin">⑦ 小 Boss ×1（新 Boss 占位，暂用 boss 通用 AI；520 HP / 18 伤 / 2.2 速 / 0.92 体型）位于本地 (0, −8)；小怪 10×近战新怪物（占位 melee_chaser）本地 (3, −3) 一带沿南北向排开（间距 1.35 m）。不沿用旧 Boss 名称与专属身份。</td><td><span class="tag tag-chg">位置变更</span></td></tr><tr class=""><td class="mono">13</td><td><strong>下行楼梯间</strong><div class="sub mono">exit_stair · f03_exit_stair</div></td><td class="mono">safe_15x15<div class="sub">15×15 m · (-27.5, 42.5)</div></td><td>—</td><td class="long thin">3F 终点：玩家进入后走正式读取页切到 2F 住院层，无怪；跨层保留玩家状态。</td><td class="long thin">无陷阱。2.2 m 标准升降门连 room_04 西墙（(−20, 42.5)）。</td><td class="long thin">静默收尾，与下一层入口形成转场。</td><td class="long thin">无怪。</td><td><span class="tag tag-chg">位置变更</span></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>怪物批次总表（3F 全部批次）</h3>
+    <div class="table-scroll">
+      <table class="batch-table">
+        <thead><tr><th>#</th><th>房间</th><th>批次 / 波次</th><th>种类 × 数量</th><th>触发条件</th><th>行为 / 备注</th><th>来源</th></tr></thead>
+        <tbody><tr class=""><td class="mono">①</td><td><strong>room_01</strong></td><td>第一波</td><td>新怪物 · 近战型 ×5</td><td>进入 room_01 首次 tick</td><td>生成即活跃、追击玩家；幂等不重复生成</td><td><span class="tag tag-old">原有位（怪种换新）</span></td></tr><tr class=""><td class="mono">②</td><td><strong>room_01 → room_02</strong></td><td>手电门后伏兵</td><td>新怪物 · 近战型 ×8</td><td>10 m 手电感应门经正式地图边开放后</td><td>整批生成即唤醒，从候诊长廊冲向玩家</td><td><span class="tag tag-old">原有位（怪种换新）</span></td></tr><tr class=""><td class="mono">③</td><td><strong>room_02</strong></td><td>红圈 north</td><td>新怪物 ×4</td><td>进房预生成 held；玩家距红圈中心 (6, −10) ≤ 5 m</td><td>只唤醒本群 4 只；南群仍 held</td><td><span class="tag tag-old">原有位（怪种换新）</span></td></tr><tr class=""><td class="mono">④</td><td><strong>room_02</strong></td><td>红圈 south</td><td>新怪物 ×4</td><td>玩家距红圈中心 (5, 10) ≤ 5 m</td><td>只唤醒本群 4 只；北群独立记账</td><td><span class="tag tag-old">原有位（怪种换新）</span></td></tr><tr class=""><td class="mono">④b</td><td><strong>branch_a 药房</strong></td><td>—（无怪 / 补给）</td><td>医药 AI「药房值班员」×1（非敌对）</td><td>进入药房生成 NPC；E 交互</td><td>恒 0 怪；一次性补给 治疗药水 ×1 + 小电池 ×1；失败只补缺项</td><td><span class="tag tag-old">原有</span></td></tr><tr class=""><td class="mono">⑤</td><td><strong>cell_n1 / cell_s1（room_03 东段）</strong></td><td>铁栏诊疗室（各 1 间）</td><td>新怪物 · 近战型 ×2 / 间</td><td>进入 room_03 预生成 held；对该铁栏门 E 且地图边开放</td><td>只醒该间 2 只；靠近不自动开</td><td><span class="tag tag-old">原有位；位置随走廊东移重排</span></td></tr><tr class=""><td class="mono">⑤</td><td><strong>cell_n2 / cell_s2（room_03b 西段）</strong></td><td>铁栏诊疗室（各 1 间）</td><td>新怪物 · 近战型 ×2 / 间</td><td>进入 room_03b 预生成 held；对该铁栏门 E 且地图边开放</td><td>只醒该间 2 只；靠近不自动开</td><td><span class="tag tag-old">原有位；位置随走廊西移重排</span></td></tr><tr class="row-new"><td class="mono">⑥-W1</td><td><strong>corner_hall 转诊厅</strong></td><td>拐角遭遇 · 第 1 波</td><td>新怪物：近战型 ×4 + 远程型 ×2</td><td>进厅踩点（厅中心半径 2.5 m）→ 先封门再出怪</td><td>近战两角包夹、远程北侧站桩（占位 ranged_caster）</td><td><span class="tag tag-new">新增</span></td></tr><tr class="row-new"><td class="mono">⑥-W2</td><td><strong>corner_hall 转诊厅</strong></td><td>拐角遭遇 · 第 2 波</td><td>新怪物：重型 ×1 + 近战型 ×3</td><td>第 1 波全部击杀后</td><td>重型正面压进 + 3 近战侧翼（占位 fat_zombie03）</td><td><span class="tag tag-new">新增</span></td></tr><tr class=""><td class="mono">⑦</td><td><strong>room_04 抢救室</strong></td><td>抢救室 · 小 Boss</td><td>新 Boss ×1（占位）+ 新怪物 · 近战型 ×10</td><td>进入 room_04 首次 tick，整批生成并封门</td><td>钩回吞噬 3.2 s / 16 m / 9 m/s / 1.7 m；禁额外召唤；击倒解封</td><td><span class="tag tag-old">原有位（怪种换新）</span></td></tr></tbody>
+      </table>
+    </div>
+    <p class="hint">保留全部已设计的触发机制：进房即刷、手电照射开门 + 伏兵、红圈靠近唤醒、铁栏门主动 E 单独唤醒、药房一次性补给、进房封门 + 钩回吞噬。新增仅 ⑥ 拐角遭遇（W1 + W2）。怪物均为新怪物：稿内只以「近战型 / 远程型 / 重型 / 小 Boss」区分角色，不写死旧怪名。</p>
+  </div>
+
+  <div class="panel"><h3>计划战斗单位合计：<span class="big-num">50</span> <span class="muted">（原 40，+10 拐角遭遇）</span></h3><p class="hint">普通感染体 49 只 + 临时小 Boss 1 只；条形长度 = 该批次数量，非实测。</p><div class="hbar"><span class="hbar-label">① 第一波</span><span class="hbar-track"><i style="width:45.5%"></i></span><span class="hbar-val">5</span></div><div class="hbar"><span class="hbar-label">② 手电门伏兵</span><span class="hbar-track"><i style="width:72.7%"></i></span><span class="hbar-val">8</span></div><div class="hbar"><span class="hbar-label">③④ 红圈两群</span><span class="hbar-track"><i style="width:72.7%"></i></span><span class="hbar-val">8</span></div><div class="hbar"><span class="hbar-label">⑤ 四间铁栏房</span><span class="hbar-track"><i style="width:72.7%"></i></span><span class="hbar-val">8</span></div><div class="hbar"><span class="hbar-label">⑥ 拐角遭遇（W1 6 + W2 4）</span><span class="hbar-track"><i style="width:90.9%"></i></span><span class="hbar-val">10</span></div><div class="hbar"><span class="hbar-label">⑦ 抢救室小 Boss + 小怪</span><span class="hbar-track"><i style="width:100.0%"></i></span><span class="hbar-val">11</span></div><div class="totals-foot"><span>普通 39 → <strong>49</strong></span><span>Boss 1 → <strong>1</strong></span><span>合计 40 → <strong>50</strong></span></div></div>
+
+  <div class="panel">
+    <h3>3F 门表（12 条边 · 20 → 24 条有向端口）</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>#</th><th>连接</th><th>净宽</th><th>door_kind / open_mode</th><th>交互规则</th><th>世界坐标 (x, y)</th><th>对比现行</th></tr></thead>
+        <tbody><tr><td class="mono">01</td><td><strong>entry</strong> ↔ <strong>room_01</strong></td><td class="mono">2.2 m</td><td><span class="code">standard_lift</span> / —</td><td>标准升降门</td><td class="mono">(145, 102.5)</td><td><span class='tag tag-old'>沿用</span></td></tr><tr><td class="mono">02</td><td><strong>room_01</strong> ↔ <strong>room_02</strong></td><td class="mono">10 m</td><td><span class="code">double_slide</span> / flashlight</td><td>手电感应双扇推拉门（10 m，禁止手动 E）</td><td class="mono">(132.5, 80)</td><td><span class='tag tag-old'>沿用</span></td></tr><tr><td class="mono">03</td><td><strong>room_02</strong> ↔ <strong>branch_a</strong></td><td class="mono">2.2 m</td><td><span class="code">standard_lift</span> / —</td><td>标准升降门</td><td class="mono">(122.5, 40)</td><td><span class='tag tag-old'>沿用</span></td></tr><tr><td class="mono">04</td><td><strong>room_02</strong> ↔ <strong>room_03</strong></td><td class="mono">5 m</td><td><span class="code">double_slide</span> / manual</td><td>手动双扇推拉门（5 m）</td><td class="mono">(100, 62.5)</td><td><span class='tag tag-old'>沿用</span></td></tr><tr><td class="mono">05</td><td><strong>room_03</strong> ↔ <strong>room_03b</strong></td><td class="mono">5 m</td><td><span class="code">double_slide</span> / manual</td><td>手动双扇推拉门（5 m）· 新增走廊中段闸口</td><td class="mono">(55, 62.5)</td><td><span class='tag tag-new'>新增边</span></td></tr><tr><td class="mono">06</td><td><strong>room_03</strong> ↔ <strong>cell_n1</strong></td><td class="mono">2.2 m</td><td><span class="code">barred_slide</span> / manual</td><td>5 杆铁栏门（2.2 m，主动 E）</td><td class="mono">(77.5, 55)</td><td><span class='tag tag-old'>沿用</span></td></tr><tr><td class="mono">07</td><td><strong>room_03</strong> ↔ <strong>cell_s1</strong></td><td class="mono">2.2 m</td><td><span class="code">barred_slide</span> / manual</td><td>5 杆铁栏门（2.2 m，主动 E）</td><td class="mono">(77.5, 65)</td><td><span class='tag tag-old'>沿用</span></td></tr><tr><td class="mono">08</td><td><strong>room_03b</strong> ↔ <strong>cell_n2</strong></td><td class="mono">2.2 m</td><td><span class="code">barred_slide</span> / manual</td><td>5 杆铁栏门（2.2 m，主动 E）</td><td class="mono">(47.5, 55)</td><td><span class='tag tag-old'>沿用</span></td></tr><tr><td class="mono">09</td><td><strong>room_03b</strong> ↔ <strong>cell_s2</strong></td><td class="mono">2.2 m</td><td><span class="code">barred_slide</span> / manual</td><td>5 杆铁栏门（2.2 m，主动 E）</td><td class="mono">(27.5, 65)</td><td><span class='tag tag-old'>沿用</span></td></tr><tr><td class="mono">10</td><td><strong>room_03b</strong> ↔ <strong>corner_hall</strong></td><td class="mono">2.2 m</td><td><span class="code">standard_lift</span> / —</td><td>标准升降门（新增：拐角厅入口）</td><td class="mono">(22.5, 55)</td><td><span class='tag tag-new'>新增边</span></td></tr><tr><td class="mono">11</td><td><strong>corner_hall</strong> ↔ <strong>room_04</strong></td><td class="mono">5 m</td><td><span class="code">double_slide</span> / manual</td><td>手动双扇推拉门（5 m）</td><td class="mono">(10, 42.5)</td><td><span class='tag tag-new'>位置变更</span></td></tr><tr><td class="mono">12</td><td><strong>room_04</strong> ↔ <strong>exit_stair</strong></td><td class="mono">2.2 m</td><td><span class="code">standard_lift</span> / —</td><td>标准升降门</td><td class="mono">(-20, 42.5)</td><td><span class='tag tag-new'>位置变更</span></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>与现行版（2026-12-18 落盘）的差异</h3>
+    <div class="diff-grid">
+      <div>
+        <strong>几何与动线</strong>
+        <ul>
+          <li><strong>诊疗长走廊 45 → 90 m</strong>：拆成 <code>room_03</code> 东段（45×10，中心 77.5, 60）+ 新增 <code>room_03b</code> 西段（45×10，中心 32.5, 60），都复用锁定模板 <code>corridor_45x10</code>；中段新增 5 m 手动双扇推拉门（世界 55, 62.5）作走廊闸口。</li>
+          <li><strong>新增北折转角厅 <code>corner_hall</code> 转诊厅</strong>（25×25，中心 22.5, 42.5，模板 <code>std_25x25</code>）：南门（22.5, 55，2.2 m 标准门）从西段北墙进入，西门（10, 42.5，5 m 手动双扇门）向西进抢救室；主路在西端向北拐再向西，不再直穿。</li>
+          <li><strong>四间铁栏诊疗室重排</strong>：东段 <code>cell_n1</code>(77.5, 47.5) / <code>cell_s1</code>(77.5, 72.5) 南北对门；西段 <code>cell_n2</code>(47.5, 47.5) 北侧 / <code>cell_s2</code>(27.5, 72.5) 南侧。</li>
+          <li><strong>抢救室与下行楼梯间西移</strong>：<code>room_04</code> 中心 (40,60) → (−5,35)；<code>exit_stair</code> 中心 (17.5,62.5) → (−27.5,42.5)。包络由 x 10–160 / y 15–120 扩为 x −35–160 / y 15–120。</li>
+          <li><strong>不动</strong>：entry、room_01、room_02、branch_a 的位置、尺寸、门位与你已设计的事件都不变；模板集合不新增/不改名。</li>
+        </ul>
+      </div>
+      <div>
+        <strong>玩法与内容</strong>
+        <ul>
+          <li><strong>战斗单位 40 → 50</strong>：原有 6 类批次（5 / 8 / 4+4 / 2×4 / Boss 1+小怪 10）的数量与触发全部保留；<strong>全部怪物按新怪物对待、不沿用旧怪名</strong>（稿中只按「近战型 / 远程型 / 重型 / 小 Boss」区分角色，落盘时再定正式怪种或先用占位 kind）。新增 <strong>⑥ 拐角遭遇</strong> 10 只：W1 = 近战 ×4 + 远程 ×2，W2 = 重型 ×1 + 近战 ×3。</li>
+          <li><strong>拐角遭遇机制</strong>：进厅踩点（厅中心半径 2.5 m）→ 房间封锁（南门回廊 + 西门抢救室）→ 第 1 波清完才出第 2 波 → 两波清完解封（门仍需玩家按 E 开）。状态、刷怪、封门/解封沿用 3F 控制器与 <code>Dungeon3D</code> 通用入口口径。</li>
+          <li><strong>门 10 → 12 条</strong>：新增 <code>room_03↔room_03b</code>（5 m 手动双扇）、<code>room_03b↔corner_hall</code>（2.2 m 标准）；原 <code>room_03↔room_04</code> 的 5 m 双扇门改为 <code>corner_hall↔room_04</code>；入口 10 m 手电门、候诊长廊 5 m 门、四扇铁栏门的门型规则不变。</li>
+          <li><strong>房间 11 → 13</strong>（全医院 28 → 30）；按现行「每房 6 件家具（2 小/2 中/2 大）」规则 3F 家具 66 → 78，全关 168 → 180（家具摆位需落盘时重跑生成器校验门净空/四角/可达性）。</li>
+          <li><strong>仍不在本轮</strong>：正式美术 S2–S4、专属小 Boss 模型/动画、2F/1F 玩法、持续存档、真窗口渲染与手感验收。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>待你确认的 5 个点（确认后再落盘）</h3>
+    <ol style="margin:4px 0 0;padding-left:20px;font-size:12.6px;color:#334155;line-height:1.7">
+      <li><strong>走廊 90 m 的实现方式</strong>：推荐用两段 45×10（<code>room_03</code> + <code>room_03b</code>，复用锁定模板 <code>corridor_45x10</code>，中段 5 m 闸口门）。若你更想要单一 90×10 房间，需要明示「改模板集合」（新增 <code>corridor_90x10</code> 或把 <code>corridor_45x10</code> 改尺寸）。</li>
+      <li><strong>新怪物的落盘口径</strong>：设计稿只用角色类型（近战 / 远程 / 重型 / 小 Boss），不写死怪名。落盘时是先接现有 <code>melee_chaser</code> / <code>ranged_caster</code> / <code>fat_zombie03</code> / <code>boss</code> 作占位 kind，还是登记全新怪种？</li>
+      <li><strong>转角厅命名</strong>：<code>corner_hall</code> 暂名「转诊厅（北转角）」，可改（如「会诊厅」「分诊厅」）。</li>
+      <li><strong>铁栏房是否扩容</strong>：本轮维持 4 间 × 2 只（共 8）；走廊加倍后西段南侧（x 17.5 / 32.5 一带）与东段仍有空位，可再挂 <code>cell_n3/cell_s3</code>（每加 1 间 +2 近战新怪）。</li>
+      <li><strong>落盘范围</strong>：确认后同步 <code>build_s1.py</code> 房表/门型/玩法 JSON、<code>floor_03*.json</code>、<code>data/level_plans/expedition_02/</code> 投影、3F 控制器（room_03b / corner_hall / 拐角遭遇）、验证探针与平面图集，并回写《远征关卡02设计》正文。</li>
+    </ol>
+  </div>
+  <footer>远征关卡02 · 破旧医院 · 3F 门诊层设计稿 v1（草案，未落盘）　|　本页由脚本生成（数据为设计提案，非运行时事实）；几何自检：网格吸附 / 无重叠 / 连通 / 门槽全部通过。　|　生成脚本：ShellStorm2-work/outputs/exp02_3f_redesign_draft/gen_draft.py</footer>
+</div>
+</body>
+</html>
