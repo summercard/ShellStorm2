@@ -74,10 +74,7 @@ const HIT_EFFECT_BITE_M := 0.03
 ## 精英同族（如「巨大化 · 小僵尸」）一并适用 —— 它们本来就没有倒地动画（走压扁回收），
 ## 统一成一套表现，避免「同一只怪换个词缀就换一种死法」。
 ##
-## ⚠ 2026-12-10 业主退役了僵尸专属受击件 FX01-20 `VFX-GOO-HIT-3D`（「这个特效先去掉……退役这个。」）
-## ⇒ 本条名单**不再管受击**：僵尸被枪击走 FX01-21、被近战走 FX01-05，与其它怪种同件。
-## 名单保留给死亡侧的 ①② 两条；粒子的「大一号」由 `hit_effect_size_scale()` 的 ×2.0 档位给，
-## 与选哪件资产无关。
+## FX01-20 仍退役。FX01-21 按僵尸族切换为背侧喷溅，近战和死亡独立。
 const ZOMBIE_KINDS: Array[String] = ["melee_chaser", "ranged_caster", "fat_zombie03", "fat_zombie21"]
 const LARGE_HIT_EFFECT_SIZE_SCALE := 2.0
 ## 死亡走 FX01-19 `VFX-ZOMBIE-GOO-DEATH-3D`（绿方块爆开 + 抛物线飞溅 + 地面液体 + 绿色冲击波）的怪种。
@@ -2210,8 +2207,13 @@ func set_runtime_active(active: bool, presentation_ready_when_inactive := false,
 	_runtime_ai_active = active
 	# 对明确要求进房激活的预置编成，流送就绪时升/降 ACTIVE 都保留
 	# PlayerVision3D 上一次视野裁决；新敌人由注册监听先隐藏。其它房间沿用原口径。
-	if not (presentation_ready_when_inactive and requires_entry_activation):
-		visible = active
+	if PlayerVision3D.TARGET_VISIBILITY_ENABLED:
+		if not (presentation_ready_when_inactive and requires_entry_activation):
+			visible = active
+	else:
+		# 2026-12-21 目标视野显隐总闸关闭后不再有 PlayerVision3D 接管显隐：
+		# 已流送房间（当前房与开放邻房）的敌人保持可见；未流送房间仍按 active 隐藏。
+		visible = active or presentation_ready_when_inactive
 	process_mode = (
 		Node.PROCESS_MODE_INHERIT
 		if active or presentation_ready_when_inactive
@@ -7078,6 +7080,10 @@ func uses_goo_death_burst() -> bool:
 ##   前者管「用哪个特效」，本函数管「要不要留一具躯干」。
 ## 胖子僵尸两条都为真值之一（自爆表现 + 不留尸体）。
 func uses_no_corpse_death() -> bool:
+	return is_zombie_family()
+
+
+func is_zombie_family() -> bool:
 	return chest_mimic_combat == null and not CRT.WAKE_VISUALS.has(enemy_kind) and ZOMBIE_KINDS.has(_asset_kind())
 
 
@@ -7109,6 +7115,29 @@ func _show_heavy_landing(point: Vector3) -> void:
 		var strength := 1.0 - smoothstep(3.0, 11.0, player.global_position.distance_to(point))
 		if strength > 0.0:
 			player.camera_feedback.request_environment_impact(strength, 0.15, 0.048)
+
+
+## 只取表现锚点，不发射穿透弹。保留命中高度及部分横向偏移；擦边时仍从躯干出血。
+func spray_anchors(contact: Vector3, travel: Vector3) -> PackedVector3Array:
+	ensure_body_presentation()
+	var box := _visual_world_hit_box(contact)
+	if box.size.is_zero_approx():
+		var pivot := Vector3(global_position.x, contact.y, global_position.z)
+		var half_span := travel * get_world_body_radius() * 0.5
+		return PackedVector3Array([pivot - half_span, pivot + half_span])
+	var center := box.get_center()
+	var side := travel.cross(Vector3.UP)
+	var offset := (contact - center).dot(side)
+	var extent := minf(box.size.x, box.size.z) * 0.30
+	center += side * clampf(offset, -extent, extent)
+	center.y = clampf(contact.y, box.position.y, box.end.y)
+	# 共用一次身体截面采样。入弹贴表面，背侧仍向内咬半段以免露缝。
+	var reach := box.size.length()
+	var front := _ray_box_enter_distance(box, center - travel * reach, travel)
+	var back := _ray_box_enter_distance(box, center + travel * reach, -travel)
+	var entry_depth := maxf(0.0, reach - front - HIT_EFFECT_BITE_M) if front >= 0.0 else 0.0
+	var exit_depth := maxf(0.0, reach - back) * 0.50 if back >= 0.0 else 0.0
+	return PackedVector3Array([center - travel * entry_depth, center + travel * exit_depth])
 
 
 ## 把碰撞壳上的命中点**摆到模型面上**：`hit_point` 是物理相交点（落在碰撞壳表面），

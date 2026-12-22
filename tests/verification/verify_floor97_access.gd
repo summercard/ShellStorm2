@@ -462,10 +462,16 @@ func _verify_visible_targets(id: String) -> int:
 	vision.force_refresh()
 	var count := 0
 	for enemy in _tower.get_room_encounter_enemies(id):
-		var expected := vision.is_position_visible(vision._get_target_sample_position(enemy), vision._target_collision_rids(enemy))
-		_check(enemy.is_visible_in_tree() == expected, "%s 的实体显隐遵守原距离/物理遮挡：%s" % [id, enemy.get_persistent_id()])
-		if expected and enemy.is_visible_in_tree():
-			count += 1
+		if PlayerVision3D.TARGET_VISIBILITY_ENABLED:
+			var expected := vision.is_position_visible(vision._get_target_sample_position(enemy), vision._target_collision_rids(enemy))
+			_check(enemy.is_visible_in_tree() == expected, "%s 的实体显隐遵守原距离/物理遮挡：%s" % [id, enemy.get_persistent_id()])
+			if expected and enemy.is_visible_in_tree():
+				count += 1
+		else:
+			# 2026-12-21 目标显隐总闸关闭：已流送房间实体保持可见，不再按墙或距离隐藏。
+			_check(enemy.is_visible_in_tree(), "%s 的目标显隐总闸关闭后实体仍被隐藏：%s" % [id, enemy.get_persistent_id()])
+			if enemy.is_visible_in_tree():
+				count += 1
 	print("F97_VISIBILITY target_room=", id, " current=", _tower.get_current_room_id(), " present=", _instance_ids(id).size(), " visible=", count)
 	return count
 

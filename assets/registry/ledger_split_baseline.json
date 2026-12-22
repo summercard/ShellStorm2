@@ -7639,7 +7639,7 @@
   "VFX-METAL-SPARK-HIT-3D": {
    "c": "特效",
    "d": "vfx",
-   "v": "24594f3d8a25465de4dedb0e9980a8adaaab0f765374791557f9ddcd8ff34cf1"
+   "v": "3e797f152fe49e91307b76b3eaae818b81088d3942b284d9197056e229de8f09"
   },
   "VFX-MONSTER-ROAR-ICON-3D": {
    "c": "特效",
@@ -7654,7 +7654,7 @@
   "VFX-MUZZLE-FLASH-3D": {
    "c": "特效",
    "d": "vfx",
-   "v": "b3513febb88517028764e0958fd2716a70ce0e1b2491e929a01db580378d5c45"
+   "v": "a3fda4a7edd39c8b23c9af9da0053fa20b7600366b697af66b95234bbee3689a"
   },
   "VFX-PLAYER-AIM-BEAM-3D": {
    "c": "特效",
@@ -8144,7 +8144,7 @@
   "VFX-PISTOL-SMOKE-3D": {
    "c": "特效",
    "d": "vfx",
-   "v": "8d6afbb425787e055e6477828246a3e019598ce852fbec4c228c2cd3fd52349e"
+   "v": "cec9aa05c698a2ad1e2906a9dbab616cacaf77dc4e7600bd9acd777de5257a94"
   }
  },
  "captured_at": "2026-12-18T13:18:40",
@@ -8172,15 +8172,15 @@
   "7": "261ff0ebcfc8b8daa4474abfa5b7efa6fe90a6583ca480d45e6689064b898d75",
   "8": "08df49733a09e880335a51687a78705f1fbd905ee0286eb18359e89ebe428af3",
   "9": "84ae40e96e0531ac2bca3dc5920d4927f4942db6fc0c6434036cac0f7d5a2af8",
-  "10": "f55de7d098c6cc472d631ca97a63992b140f4a0058f4963ababb5d0ed7824528",
+  "10": "653fef5273cb0478db8f7368c131980bc76840616d8b6004402188c03fe819a4",
   "11": "d9f95ced6304d325be9db6260a0bd442ca3f9237edf12b8faffa927981debcf2",
   "12": "3137cfdfd795835343cf140d5fa995e08ee8b094f17232d0cf6806a70481876b",
-  "13": "075bd8fa1e4ba64fd5760bb174dca3408c38f9eb9ca36d470737f4a1e69501a8",
-  "14": "3f8638353f79102f1b8aa8543c24718466930c32e9edd810d9cefe479bbe8b41",
+  "13": "a939ada05114a6a0f677aa0be6207ad9d98935779daf2f5240c693f4ec37230a",
+  "14": "74f9128ed94ba390fa5f143bdb8bccd004cb93a1505d35888b52f13b8e226a02",
   "15": "0fb4b854a73112827837c908012cca29c02504bbc19fd2ced4f48abd213015a0",
   "16": "b4912b67bc167754a6a008ae4a2899870f30e08c99ebe8bdb46a5f309e0e1689",
-  "17": "091d6717bc1c243bce7fa1e44bedbee45907d6df0a0f9c23c8e5a153d734c9d5",
-  "20": "1b418c77e2ab42cef3a2acc75c66501325d0a22f07f63699d9e89353213c81c2",
+  "17": "5374681ffa1596a5304f578b257e41e4d07f85f824c78e89f3cdbf3e19327bcb",
+  "20": "a04328fa068c9d0f8e63fd904c8d308df3eccf981b964f98d954055d19dd5ecc",
   "21": "15707e9a60ab9943310dcfc4be1fdb1d4a69e191ae463e852b90a9e4dfeabdb3",
   "22": "91ba7648cf610d04667cbbdb0f51d91d1301e651c58229e6ee1030877f23afb5",
   "23": "ef097102e4eb61612273da00e487a359d180aedaeb80015f7b9612b4371bb78e",
@@ -8311,6 +8311,35 @@
    "operation": "豌豆手枪喷闪、梭形面片、命中白芯与弹道留烟",
    "record": "docs/v0.1/development/2026-12-21_pistol_burst.md",
    "sheet": "3D-特效"
+  },
+  {
+   "asset_ids": [
+    "VFX-METAL-SPARK-HIT-3D",
+    "VFX-MUZZLE-FLASH-3D",
+    "VFX-PISTOL-SMOKE-3D"
+   ],
+   "date": "2026-12-21",
+   "operation": "豌豆手枪单发烟迹与四分之一速度反馈",
+   "record": "docs/v0.1/development/2026-12-21_pistol_ribbon.md",
+   "sheet": "3D-特效"
+  },
+  {
+   "asset_ids": [
+    "VFX-METAL-SPARK-HIT-3D"
+   ],
+   "date": "2026-12-21",
+   "operation": "僵尸背侧绿色喷溅",
+   "record": "docs/v0.1/development/2026-12-21_zombie_spray.md",
+   "sheet": "3D-特效"
+  },
+  {
+   "asset_ids": [
+    "VFX-METAL-SPARK-HIT-3D"
+   ],
+   "date": "2026-12-21",
+   "operation": "僵尸入弹闪与绿血",
+   "record": "docs/v0.1/development/2026-12-21_zombie_entry.md",
+   "sheet": "3D-特效"
   }
  ],
  "derived_columns": [
@@ -8396,7 +8425,7 @@
   "3D-敌人": "b1a67e0b8ae5663e0fe9f4fee18ca31b10385e20b1930ecb92adec6e26ffec82",
   "3D-武器": "05dddee38c1783af3b2a0b5d7ce29e51f3c3add44a81494ca918aab619be1310",
   "3D-物品": "9fc161a00357ebe1d3d2054de92ddcb04f16e1d8a7ba797e2da2183175a2845f",
-  "3D-特效": "b521011f532b50fd37c0ec7feea076a3fd753fb0f9ec7b598b6afde977eff9c1",
+  "3D-特效": "58282738f29ec9b81badf15a117f233dd651f9ca050dee76b0e56fba1f458c5b",
   "3D-角色": "3f2ee8eb49eab5f4986a636dce574020c47599ec49bd6e5525a914f334cb9411",
   "3D-设施": "441e34563cacabf454429e7fd7f80ca67cfc18c32a09c5e0c83d4bda7a5ed73a",
   "3D-道具": "9d67d6eeff6602ee85c58ec125fbc1231a803f8a030d324ede49619fd8967d25",

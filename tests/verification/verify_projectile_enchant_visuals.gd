@@ -94,6 +94,7 @@ func _ready() -> void:
 	_check_light_scale_and_growth()
 	_check_counts_and_module_identity()
 	_check_behavior_routing()
+	_check_player_plain_style()
 	_check_body_tints_and_restore()
 	_check_axial_material_isolation()
 	_check_pool_reuse_and_follow()
@@ -123,10 +124,95 @@ func _check(condition: bool, message: String) -> void:
 
 
 func _config(behavior: Dictionary, module: String = "standard") -> Dictionary:
+	# 2026-12-22：玩家附魔子弹默认改用普通子弹外观；本方附件/灯/染色回归用监控分支
+	# （hostile=true）验证旧附魔表现仍完整保留且怪物子弹不受玩家外观开关影响。
 	return {"visual_id": "mod_bullet_" + module, "speed": 23.0, "damage": 17,
 		"direction": Vector3.FORWARD, "behavior": behavior, "tags": [],
+		"hostile": true, "target_group": "player_3d",
 		"projectile_collision_mask": 0, "billboard": false,
 		"color": WeaponModel3D.BULLET_COLORS["mod_bullet_" + module]}
+
+
+func _player_config(behavior: Dictionary, module: String = "standard") -> Dictionary:
+	var config := _config(behavior, module)
+	config["hostile"] = false
+	config["target_group"] = "enemy_3d"
+	config["projectile_collision_mask"] = 0
+	return config
+
+
+## 2026-12-22 主人：「我说的是被命运卡附魔的子弹 不要用这些圆形的，也改成普通子弹的样式，
+## 功能不同而已。」玩家附魔子弹走普通弹体/图标；附魔属性仍在行为快照供功能读取，但不再
+## 创建飞行附件、独立灯、属性染色或属性图标标记。敌弹（上方 _config）保持旧附魔表现。
+func _check_player_plain_style() -> void:
+	for module in MODULES:
+		var plain := _pool.acquire(_player_config({}, module), ORIGIN)
+		plain.set_physics_process(false)
+		var baseline := plain.get_enchantment_snapshot()
+		var base_body: Dictionary = baseline.body_presentation
+		var plain_visual_id := plain._visual.get_instance_id()
+		var plain_host_id := plain.get_instance_id()
+		plain._retire()
+		for key in EXPECTED_TINTS:
+			var shot := _pool.acquire(_player_config(_render_behavior(key), module), ORIGIN)
+			shot.set_physics_process(false)
+			var label := "%s/%s" % [module, key]
+			# 普通外观必须与无附魔弹共用同一宿主与同一弹种视觉 Prefab，不得偷换视觉。
+			_check(shot.get_instance_id() == plain_host_id and shot._visual.get_instance_id() == plain_visual_id, "玩家附魔子弹复用无附魔宿主与弹种 Prefab：" + label)
+			var snap := shot.get_enchantment_snapshot()
+			_check(bool(snap.get("plain_bullet_visual", false)), "玩家附魔子弹标记为普通子弹外观：" + label)
+			_check(snap.get("attributes", []) == snapshot_attr(key), "玩家附魔子弹仍保留生效中的功能属性：" + label)
+			_check(snap.get("attribute_count", 0) == 1, "玩家附魔子弹属性计数只读保留：" + label)
+			_check(snap.attachments.is_empty() and snap.total_amount == 0 and not snap.emitting and not bool(snap.get("body_root_visible", true)), "玩家附魔子弹不创建/不显示飞行附件或粒子：" + label)
+			_check(snap.active_light_count == 0 and snap.enchantment_light.is_empty(), "玩家附魔子弹不创建独立附魔灯：" + label)
+			_check(not bool(snap.tint_core) and not bool(snap.body_tint_applied), "玩家附魔子弹不启用属性染色：" + label)
+			_check(snap.resolved_visual_color.is_equal_approx(shot.bullet_color), "玩家附魔子弹视觉主色保持弹种本色：" + label)
+			_check(snap.shell_tint.is_equal_approx(base_body.shell_tint) and snap.core_tint.is_equal_approx(base_body.core_tint), "玩家附魔子弹壳芯无属性染色且与无附魔一致：" + label)
+			var body: Dictionary = snap.body_presentation
+			_check(not bool(body.get("suppress_body_light", true)) and bool(body.get("light_visible", false)) and float(body.get("light_energy", 0.0)) > 0.0, "玩家附魔子弹恢复主体灯：" + label)
+			_check(not bool(body.get("enchantment_body_tint", true)), "玩家附魔子弹主体不染芯：" + label)
+			# 标准弹走 billboard 图标、3D 主体隐藏；其余弹种可见 3D 主体。两者都应是原弹种 Prefab 本体。
+			var visual_snap := shot.get_orientation_snapshot()
+			var uses_icon := bool(visual_snap.get("billboard", false))
+			_check(shot._visual.is_visible_in_tree() and (
+				bool(visual_snap.get("icon_visible", false)) if uses_icon else bool(body.get("body_visible", false))
+			), "玩家附魔子弹保留原弹种主体或公告板图标可见：" + label)
+			_check(shot.damage == 17 and shot.speed == 23.0 and shot.direction == Vector3.FORWARD, "玩家普通外观不改伤害/弹速/方向：" + label)
+			var collision := shot.get_orientation_snapshot()
+			_check(is_equal_approx(collision.collision_radius, 0.12) and collision.collision_shape == "cylinder" and is_equal_approx(float(collision.collision_height), 0.24), "玩家普通外观不改碰撞：" + label)
+			shot._retire()
+			_check_clean(shot)
+			# 无附魔复借：普通弹仍在同一宿主上正常显示，不残留上一发属性。
+			var clean := _pool.acquire(_player_config({}, module), ORIGIN)
+			clean.set_physics_process(false)
+			var clean_snap := clean.get_enchantment_snapshot()
+			_check(clean_snap.get("attributes", []).is_empty() and clean_snap.get("attachments", []).is_empty() and clean_snap.get("active_light_count", -1) == 0 and not bool(clean_snap.get("plain_bullet_visual", true)), "玩家附魔后复借无附魔弹状态清空：" + label)
+			_check(clean_snap.body_presentation.light_visible and clean_snap.resolved_visual_color.is_equal_approx(clean.bullet_color), "玩家附魔后复借无附魔弹恢复原弹外观：" + label)
+			clean._retire()
+			_check_clean(clean)
+	# 玩家普通外观 → 敌弹同属性复用：敌弹附魔附件/灯/染色必须完整保留，不串外观。
+	var player := _pool.acquire(_player_config(_render_behavior("fire")), ORIGIN)
+	player.set_physics_process(false)
+	_check(player.get_enchantment_snapshot().attachments.is_empty() and player.get_enchantment_snapshot().active_light_count == 0, "玩家普通外观无附魔附件与灯")
+	player._retire()
+	var enemy := _pool.acquire(_config(_render_behavior("fire")), ORIGIN)
+	enemy.set_physics_process(false)
+	var enemy_snap := enemy.get_enchantment_snapshot()
+	_check(not bool(enemy_snap.get("plain_bullet_visual", true)) and enemy_snap.attachments.size() == 1 and enemy_snap.total_amount == _amount("fire", 1) and enemy_snap.active_light_count == 1, "复借给敌弹后附魔附件与独立灯完整恢复")
+	_check(bool(enemy_snap.tint_core) and enemy_snap.resolved_visual_color.is_equal_approx(EXPECTED_TINTS.fire), "复借给敌弹后属性染色完整恢复")
+	enemy._retire()
+	_check_clean(enemy)
+	# 力量滚石是特殊判定路径，不套用标准弹普通外观。
+	var rock := _pool.acquire(_player_config({"rock_projectile": true, "fate_elements": {"fire": {}}}), ORIGIN)
+	rock.set_physics_process(false)
+	var rock_snap := rock.get_enchantment_snapshot()
+	_check(rock_snap.visual_id == "fate_rock" and not bool(rock_snap.get("plain_bullet_visual", true)) and rock_snap.attachments.size() == 1 and rock_snap.active_light_count == 1, "力量滚石保持原附魔特效路径")
+	rock._retire()
+	_check_clean(rock)
+
+
+func snapshot_attr(key: String) -> Array:
+	return [key]
 
 
 func _spawn(behavior: Dictionary, module: String = "standard") -> Projectile3D:
@@ -190,29 +276,32 @@ func _check_prefabs_and_textures() -> void:
 		_check(material.albedo_texture.resource_path == texture_path, "纹理稳定路径：" + key)
 		# 从PNG源字节解码，避免headless纹理回读阻塞渲染线程。
 		var image := Image.load_from_file(texture_path)
-		_check(image != null and image.get_format() == Image.FORMAT_RGBA8 and image.get_size() == Vector2i(256, 256), "真实256平方RGBA PNG：" + key)
+		var texture_loaded := image != null and image.get_format() == Image.FORMAT_RGBA8 and image.get_size() == Vector2i(256, 256)
+		_check(texture_loaded, "真实256平方RGBA PNG：" + key)
 		var additive: bool = key == "fire" or key == "lightning"
 		_check(material.blend_mode == (BaseMaterial3D.BLEND_MODE_ADD if additive else BaseMaterial3D.BLEND_MODE_MIX), "火/雷additive，其余alpha：" + key)
-		var content := 0
-		var transparent := 0
-		var opaque := 0
-		var colors: Dictionary = {}
-		for y in range(0, 256, 8):
-			for x in range(0, 256, 8):
-				var pixel := image.get_pixel(x, y)
-				if pixel.a > 0.1 and maxf(pixel.r, maxf(pixel.g, pixel.b)) > 0.02:
-					content += 1
-					colors[pixel.to_rgba32()] = true
-				if pixel.a < 0.1:
-					transparent += 1
-				if pixel.a == 1.0:
-					opaque += 1
-		_check(content > 12 and colors.size() > 8, "新库纹理非空且有内部层次：" + key)
-		if key == "fire":
-			_check(opaque == 1024 and image.get_pixel(0, 0).r < 0.02 and image.get_pixel(0, 0).g < 0.02 and image.get_pixel(0, 0).b < 0.02, "火原图alpha255黑底用additive零贡献，不要求抠图透明")
-		else:
-			_check(transparent > 80 and image.get_pixel(0, 0).a == 0.0 and image.get_pixel(255, 0).a == 0.0 and image.get_pixel(0, 255).a == 0.0 and image.get_pixel(255, 255).a == 0.0, "其他源图保留正常alpha及透明四角：" + key)
-		texture_families[key] = FileAccess.get_sha256(texture_path)
+		if texture_loaded:
+			var content := 0
+			var transparent := 0
+			var opaque := 0
+			var colors: Dictionary = {}
+			for y in range(0, 256, 8):
+				for x in range(0, 256, 8):
+					var pixel := image.get_pixel(x, y)
+					if pixel.a > 0.1 and maxf(pixel.r, maxf(pixel.g, pixel.b)) > 0.02:
+						content += 1
+						colors[pixel.to_rgba32()] = true
+					if pixel.a < 0.1:
+						transparent += 1
+					if pixel.a == 1.0:
+						opaque += 1
+			_check(content > 12 and colors.size() > 8, "新库纹理非空且有内部层次：" + key)
+			if key == "fire":
+				_check(opaque == 1024 and image.get_pixel(0, 0).r < 0.02 and image.get_pixel(0, 0).g < 0.02 and image.get_pixel(0, 0).b < 0.02, "火原图alpha255黑底用additive零贡献，不要求抠图透明")
+			else:
+				_check(transparent > 80 and image.get_pixel(0, 0).a == 0.0 and image.get_pixel(255, 0).a == 0.0 and image.get_pixel(0, 255).a == 0.0 and image.get_pixel(255, 255).a == 0.0, "其他源图保留正常alpha及透明四角：" + key)
+			texture_families[key] = FileAccess.get_sha256(texture_path)
+		# 缺少源图时仍登记 authored 读数，避免后续检查因字典缺键整段中断。
 		var authored: Dictionary = fx.call("get_enchantment_snapshot")
 		_authored[key] = authored.duplicate(true)
 		_check(authored.authored_amount == particles.amount and authored.particle_capacity == particles.amount and particles.amount >= 7, "首次reset前从Prefab捕获容量：" + key)
@@ -230,7 +319,7 @@ func _check_prefabs_and_textures() -> void:
 	var distinct: Dictionary = {}
 	for digest in texture_families.values():
 		distinct[digest] = true
-	_check(distinct.size() == 4 and texture_families.ice == texture_families.poison and texture_families.bounce == texture_families.homing and texture_families.homing == texture_families["return"], "七属性使用四张新库图：火/烟/电/机制")
+	_check(texture_families.size() == 7 and distinct.size() == 4 and texture_families.get("ice") == texture_families.get("poison") and texture_families.get("bounce") == texture_families.get("homing") and texture_families.get("homing") == texture_families.get("return"), "七属性使用四张新库图：火/烟/电/机制")
 	for key in ["fire", "poison"]:
 		_check(_authored.lightning.authored_amount > _authored[key].authored_amount, "雷数量必须高于火/毒：" + key)
 		_check(_authored.lightning.particle_lifetime < _authored[key].particle_lifetime, "雷寿命必须短于火/毒：" + key)
@@ -488,7 +577,8 @@ func _check_body_tints_and_restore() -> void:
 			if standard:
 				_check(not snapshot.core_tint.is_equal_approx(Color.WHITE) and not snapshot.core_tint.is_equal_approx(body.core_tint), "标准七色弹芯不留原白芯：" + key)
 				for entry in snapshot.attachments:
-					_check(entry.body_core.is_visible_in_tree() and not shot._visual.is_visible_in_tree(), "标准弹可见主体来自首属性：" + key)
+					# 2026-12-22：附魔子弹不再用附件弹体替换主体（_uses_enchantment_body_visual() 恒 false，原为 2026-11-18 的旧断言）；附件仍配置属性色供监控通道/历史快照核对。
+					_check(not entry.body_core.is_visible_in_tree() and shot._visual.is_visible_in_tree(), "附魔标准弹保留原主体且附件弹体隐藏：" + key)
 					var shell_color: Color = entry.body_shell.material_override.albedo_color
 					var core_color: Color = entry.body_core.material_override.albedo_color
 					_check(Color(shell_color, 1).is_equal_approx(expected) and core_color.is_equal_approx(expected_core), "实测可见弹壳与弹芯颜色：" + key)

@@ -29,9 +29,9 @@ const EXPECTED_PRICE := 70
 ## 本轮换回出厂枪时按现行事实收口为 4，不再留「8 vs 4」的假红。
 const EXPECTED_FATE_SLOTS := 4
 const EXPECTED_DAMAGE := 25
-## 连射 50 ms 一发，32 发后换弹 0.8 s，备弹无限。
-const EXPECTED_FIRE_RATE := 20.0
-const EXPECTED_MAGAZINE := 32
+## 连射 2/15 秒一发（7.5 发/秒），30 发后换弹 0.8 s，备弹无限。
+const EXPECTED_FIRE_RATE := 7.5
+const EXPECTED_MAGAZINE := 30
 ## 出厂树挂的子弹必须是标准弹。
 ##
 ## ⚠️ 2026-10-17 修的真 bug：`build_default_weapon_tree()` 旧实现「挑第一个不是标准弹的子弹」，
@@ -88,14 +88,15 @@ const EXPECTED_RANGES := {
 ## 2026-11-09 业主「改成 2.3 发每秒 / 装弹量 12 发 / 换弹 1.4 秒」⇒ 射速 2.3、换弹 1.4；
 ## 弹匣当天晚上又改回 **10**（「弹夹保持 10 发，打完后备弹无限」）。
 ## 2026-12-03 业主「射速提高一倍，弹夹增加到 20 发」⇒ 射速 **4.6**、弹匣 **20**。
-## 2026-12-21 现行：20 发/秒、32 发、0.8 s、60 m/s。
+## 2026-12-21 上版：5 发/秒、32 发、0.8 s、15 m/s。
+## 2026-12-21 现行：7.5 发/秒、30 发、0.8 s、22.5 m/s；枪口/命中本地上版节奏不变。
 const PISTOL_ASSEMBLY_ID := "bp_pistol"
 ## 出厂枪就是手枪，这三项直接复用上面的 EXPECTED_*，不另立第二份真源。
 const PISTOL_MAGAZINE := EXPECTED_MAGAZINE
 const PISTOL_FIRE_RATE := EXPECTED_FIRE_RATE
 const PISTOL_RELOAD_TIME := 0.8
 const BULLET_SPEED_BASE_MPS := 23.0
-const PISTOL_BULLET_SPEED_MPS := 60.0
+const PISTOL_BULLET_SPEED_MPS := 22.5
 const PISTOL_BULLET_SPEED_MULTIPLIER := PISTOL_BULLET_SPEED_MPS / BULLET_SPEED_BASE_MPS
 
 var _probe_completed := false
@@ -384,7 +385,7 @@ func _check_pistol_egt_baseline(failures: Array[String]) -> void:
 	var multiplier := float(stats.get("bullet_speed", 1.0))
 	if not is_equal_approx(multiplier, PISTOL_BULLET_SPEED_MULTIPLIER):
 		failures.append(
-			"豌豆手枪的枪身弹速倍率是 %.4f，期望 %.4f（= 60/23）"
+			"豌豆手枪的枪身弹速倍率是 %.4f，期望 %.4f（= 22.5/23）"
 			% [multiplier, PISTOL_BULLET_SPEED_MULTIPLIER]
 		)
 	node.free()

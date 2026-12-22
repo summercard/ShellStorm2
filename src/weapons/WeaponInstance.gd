@@ -485,6 +485,27 @@ static func _hydrate_and_migrate_root(root: AssemblyNode) -> void:
 	if root == null:
 		return
 	BlueprintRegistry.apply_runtime_contract(root)
+	# 旧枪实例会持久化整份枪身数值。只识别已发布过的默认射速/弹速组合，
+	# 不重建整枪，也不覆盖手调配装、命运倍率、挂载和剩余弹药。
+	if root.node_type == AssemblyNode.NodeType.GUN_BODY and root.node_name == "GunBody_Pistol":
+		var stats := root.get_base_stats()
+		var old_pair := Vector2(
+			float(stats.get("fire_rate", 0.0)),
+			float(stats.get("bullet_speed", 0.0)) * BlueprintRegistry.BULLET_SPEED_BASE_MPS
+		)
+		# 2026-12-21：当前已发布的 (5,15) 加入已知默认组合；命中这些组合时，
+		# 连同默认弹匣 32→30 与对应备弹 192→180 一起迁。手调射速/弹速、
+		# 非默认弹匣/备弹及挂件、命运倍率、剩余弹量不动。
+		for previous in [Vector2(20, 60), Vector2(10, 30), Vector2(4.6, 15), Vector2(5, 15)]:
+			if old_pair.is_equal_approx(previous):
+				stats["fire_rate"] = BlueprintRegistry.PISTOL_FIRE_RATE
+				stats["bullet_speed"] = BlueprintRegistry.PISTOL_BULLET_SPEED_MPS / BlueprintRegistry.BULLET_SPEED_BASE_MPS
+				if int(stats.get("magazine_size", 0)) == 32:
+					stats["magazine_size"] = BlueprintRegistry.PISTOL_MAGAZINE_SIZE
+				if int(stats.get("reserve_ammo", 0)) == 192:
+					stats["reserve_ammo"] = BlueprintRegistry.PISTOL_RESERVE_AMMO
+				root.set_base_stats(stats)
+				break
 	# v1 把枪托/瞄具/战术/特性配件都塞在 MOUNT。v2 按声明槽位搬迁，
 	# 只动普通 Attachment，绝不碰命运系统的递归枪身挂载。
 	var legacy := root.slots.get(AssemblyNode.SlotType.MOUNT) as AssemblyNode

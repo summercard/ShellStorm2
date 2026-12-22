@@ -164,6 +164,12 @@ func _detonate(projectile: Dictionary, at: Vector3) -> void:
 	var attacker := projectile.attacker as Node3D if is_instance_valid(projectile.attacker) else null
 	if str(definition.get("base_action", definition.id)) == SpecialItemCatalog.GRENADE:
 		_cue("special.blast", at, -3.0)
+		var center := at + Vector3.UP * 0.28
+		_effect(VfxPool3D.FX01_FLASH_EXPLOSION_YELLOW, center, 1.15, 0.2)
+		_effect(VfxPool3D.FX01_EXPLOSION, center, 1.55, 0.55)
+		if attacker is Player3D:
+			var strength := 1.0 - smoothstep(2.0, 18.0, attacker.global_position.distance_to(at))
+			attacker.camera_feedback.request_environment_impact(strength, 0.26, 0.22)
 		_effect(VfxPool3D.FX01_SPECIAL_BLAST, at, float(definition.radius), 0.65)
 		for candidate: Node in _damage_targets(false):
 			if _in_range(candidate, at, float(definition.radius)):

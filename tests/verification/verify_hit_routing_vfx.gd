@@ -3,7 +3,7 @@ extends Node
 ##
 ## ## 当前契约
 ## 打中**任何**目标 —— 墙面 / 掩体 / 地面 / 全部怪种（含僵尸三兄弟）—— 一律借
-## FX01-21 `VFX-METAL-SPARK-HIT-3D` v003：5 颗白方块 + 2 根金色长条火星，
+## FX01-21 `VFX-METAL-SPARK-HIT-3D` v006：5 颗白方块 + 2 根金色长条火星，
 ## 长条沿**切平面**擦出，消费 `context.normal`。
 ##
 ## ## 2026-12-10 业主裁决：FX01-20 退役
@@ -28,7 +28,7 @@ const METAL_ID := "VFX-METAL-SPARK-HIT-3D"
 ## 已退役的僵尸受击件。保留这个字符串**只用于反向断言**（池里不许再有它），
 ## 不得用来借出或 preload —— 资产文件已删除。
 const RETIRED_GOO_HIT_ID := "VFX-GOO-HIT-3D"
-const EXPECTED_METAL_VERSION := "v003"
+const EXPECTED_METAL_VERSION := "v006"
 
 ## 期望值硬编码（不引用被测常量）
 const EXPECTED_METAL_LIFETIME := 0.32
@@ -59,7 +59,7 @@ const EXPECTED_HIT_INSET_BITE_TOLERANCE := 0.05
 ## 实测：用旧的「先 max(0.20) 再 min」写法，胖子僵尸 X 向会被推深到 0.712+0.20=0.912 ⇒ 本条变红。
 
 ## 僵尸三兄弟（含胖子僵尸）；以及一个**反例**怪种（召唤者，不属于三兄弟）
-const ZOMBIE_KINDS: Array[String] = ["melee_chaser", "ranged_caster", "fat_zombie03"]
+const ZOMBIE_KINDS: Array[String] = ["melee_chaser", "ranged_caster", "fat_zombie03", "fat_zombie21"]
 const NON_ZOMBIE_KIND := "summoner"
 const DAMAGE_FLASH_SCRIPT := preload("res://src/enemy3d/DamageFlash3D.gd")
 
@@ -232,7 +232,7 @@ func _check_target_enchant_hits() -> void:
 			shot._hit_target(target, {"normal": Vector3.LEFT})
 			_expect(target.current_hp == 990, "%s 必须保持实际伤害" % label)
 			_expect(pool.active_count(RETIRED_GOO_HIT_ID) == 0, "%s 不应借出已退役的 FX01-20" % label)
-			_check_target_hit_visual(pool, hit_id, entry[2], entry[3], label)
+			_check_target_hit_visual(pool, hit_id, entry[2], entry[3], label, kind == "melee_chaser")
 			if entry[0] == "fire":
 				_expect(pool.active_count(VfxPool3D.FX01_FATE_FIRE) == 1,
 					"取消命中面片不应影响持续燃烧特效")
@@ -254,11 +254,10 @@ func _check_target_enchant_hits() -> void:
 	var turret := rounds.acquire({"behavior": {"spawn_turret_on_land": true, "fate_elements": {"fire": {}}}}, Vector3.ZERO)
 	turret._hit_target(zombie)
 	_expect(turret._turret_active, "目标命中后应继续生成炮台")
-	# 目标受击与炮台落点现在同走 FX01-21 ⇒ 同一个桶里可能出现两个实例；
-	# 判据退成「至少借出一个，且每个都不带附魔面片」，不再要求恰好 1 个。
+	# 炮台仍创建，但不得在绿色喷溅上补播一套落地火花。
 	var turret_hits: Array = pool._active.get(METAL_ID, [])
 	_samples += 1
-	_expect(turret_hits.size() >= 1, "炮台创建未借出 FX01-21 命中件")
+	_expect(turret_hits.size() == 1 and turret_hits[0].get_node("ZombieSpray").visible, "炮台创建重复播放火花或未喷溅")
 	for item in turret_hits:
 		var turret_fx := item as VfxEffectBase3D
 		if turret_fx != null:
@@ -273,7 +272,7 @@ func _check_target_enchant_hits() -> void:
 	rounds.queue_free()
 
 
-func _check_target_hit_visual(pool: VfxPool3D, hit_id: String, rows: Array, module_row: int, label: String) -> void:
+func _check_target_hit_visual(pool: VfxPool3D, hit_id: String, rows: Array, module_row: int, label: String, spray := false) -> void:
 	_samples += 1
 	var hits: Array = pool._active.get(hit_id, [])
 	_expect(hits.size() == 1, "%s 应借出唯一的 %s" % [label, hit_id])
@@ -298,6 +297,22 @@ func _check_target_hit_visual(pool: VfxPool3D, hit_id: String, rows: Array, modu
 		visible_cubes += int(effect.get_node("Cube%d" % i).visible)
 	for i in 2:
 		visible_streaks += int(effect.get_node("Streak%d" % i).visible)
+	var blood := effect.get_node("ZombieSpray") as MeshInstance3D
+	_expect(blood.visible == spray, "%s 喷溅路由错误" % label)
+	var entry := effect.get_node("ZombieEntry") as MeshInstance3D
+	_expect(entry.visible == spray, "%s 正面受击效果复借残留或缺失" % label)
+	if spray:
+		_expect(entry.global_basis.x.normalized().dot(Vector3.LEFT) > 0.999, "入弹血滴方向相反")
+		_expect(entry.global_position.x < blood.global_position.x, "入弹点与背侧顺序错误")
+		_expect(not effect.get_node("PistolBurst").visible and visible_cubes == 0 and visible_streaks == 0, "%s 有正面火花残留" % label)
+		_expect(blood.global_basis.x.normalized().dot(Vector3.RIGHT) > 0.999, "喷溅未沿入射方向")
+		if count == 0:
+			_expect(is_equal_approx(effect.lifetime, 0.18), "喷溅时长错误")
+			effect._on_tick(0.08, effect.lifetime)
+			_expect(entry.visible, "亮芯熄灭后入弹血滴过早消失")
+			effect._on_tick(0.131, effect.lifetime)
+			_expect(not entry.visible and blood.visible, "前后喷溅应分别收尾")
+		return
 	_expect(visible_cubes == (5 if count == 0 else maxi(1, 3 - count)) and visible_streaks == (2 if count == 0 else 0),
 		"%s 应按保留的动画数恢复普通反馈或保留材质碎屑" % label)
 	if count == 0:
@@ -551,6 +566,14 @@ func _check_routing_predicate() -> void:
 			_failures.append("%s 实例化失败" % kind)
 			continue
 		_samples += 1
+		_expect(enemy.is_zombie_family(), "%s 未归类为僵尸" % kind)
+		enemy.global_position = Vector3(8, -1176, 4)
+		var center := enemy.global_position + Vector3.UP * enemy.get_world_body_height() * 0.55
+		for axis: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3(1, 0, 1).normalized()]:
+			var anchors := enemy.spray_anchors(center - axis * 0.6, axis)
+			var exit := anchors[1]
+			_expect((anchors[0] - center).dot(axis) < -0.01 and absf(anchors[0].y - center.y) < 0.01, "%s 入弹点没有贴在正面" % kind)
+			_expect((exit - center).dot(axis) > 0.01 and absf(exit.y - center.y) < 0.01, "%s 出血点未在背侧 %s → %s" % [kind, axis, exit - center])
 		# 死亡侧口径不变（与本轮退役无关，一并守住）
 		_expect(enemy.uses_no_corpse_death(), "%s 死亡后不该留尸体 / 不该播倒地动画" % kind)
 		enemy.free()
@@ -1206,7 +1229,7 @@ func _report() -> void:
 	if _samples < MIN_SAMPLES:
 		_failures.append("防假绿哨兵：实际样本数 %d 少于预期 %d，验收未真正执行" % [_samples, MIN_SAMPLES])
 	if _failures.is_empty():
-		print("HIT_ROUTING_VFX_OK: fx01-21 metal spark single-kit + routing pass (samples=%d)" % _samples)
+		print("HIT_ROUTING_VFX_OK: fx01-21 metal / zombie spray + routing pass (samples=%d)" % _samples)
 		get_tree().quit(0)
 		return
 	for failure in _failures:

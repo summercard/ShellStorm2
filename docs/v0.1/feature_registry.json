@@ -102,6 +102,12 @@
         "docs/v0.1/04_技术施工_战斗与局内成长.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-22_player_bullet_scale30_tint.md",
+        "docs/v0.1/development/2026-12-22_player_enchant_normal_bullet.md",
+        "docs/v0.1/development/2026-12-21_pistol_150pct.md",
+        "docs/v0.1/development/2026-12-21_zombie_entry.md",
+        "docs/v0.1/development/2026-12-21_zombie_spray.md",
+        "docs/v0.1/development/2026-12-21_pistol_ribbon.md",
         "docs/v0.1/development/2026-12-21_pistol_burst.md",
         "docs/v0.1/development/2026-12-07_weapon_gdd_followup.md",
         "docs/v0.1/development/2026-12-07_weapon_fate_talent_tree.md",
@@ -1967,6 +1973,12 @@
         "docs/v0.1/design/scene_cyber_space.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-22_player_bullet_scale30_tint.md",
+        "docs/v0.1/development/2026-12-22_player_enchant_normal_bullet.md",
+        "docs/v0.1/development/2026-12-21_pistol_150pct.md",
+        "docs/v0.1/development/2026-12-21_zombie_entry.md",
+        "docs/v0.1/development/2026-12-21_zombie_spray.md",
+        "docs/v0.1/development/2026-12-21_pistol_ribbon.md",
         "docs/v0.1/development/2026-12-21_pistol_burst.md",
         "docs/v0.1/development/2026-11-26_cyber_void_fatal_design.md",
         "docs/v0.1/development/2026-11-25_cyber_void_collision.md",

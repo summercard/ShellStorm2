@@ -1,3 +1,12 @@
+- 2026-12-22 · WEAPON-COMBAT / VFX-POOL · [玩家附魔子弹改用普通子弹样式](2026-12-22_player_enchant_normal_bullet.md)：附魔标准弹恢复普通手枪梭形与标准弹色，附魔圆弹恢复普通圆弹样式；关闭属性混色/图标标记/飞行附件/独立灯，附魔功能与命中不变，敌弹与滚石不改。
+- 2026-12-22 · WEAPON-COMBAT / VFX-POOL · [玩家圆形子弹放大 30% 并使用弹体颜色](2026-12-22_player_bullet_scale30_tint.md)：玩家圆形弹图标视觉 ×1.30、核心/光刃去除白热混色改用本次弹色；敌弹保持原尺寸与白热核心，碰撞和战斗数值不变。
+- 2026-12-21 · WORLD-PLAN / EXPEDITION-02 · [远征02 办公桌白盒碰撞分段](2026-12-21_exp02_desk_collision_segmentation.md)：`L06_reception` / `L14_desk_bank` 改按 L/U 形分段碰撞盒，去掉拐角与 U 形空腔的误阻挡；白盒 867 项、S1 走查 382 项通过。
+- 2026-12-21 · WEAPON-COMBAT / WEAPON-OWNERSHIP · [豌豆手枪射速与弹速再升 50%、弹匣 30 发](2026-12-21_pistol_150pct.md)：7.5 发/秒、22.5 m/s、30 发；本地表现时钟不变，旧默认快照迁移默认容量。
+- 2026-12-21 · PLAYER-LIGHT / ENEMY-AI · [关闭目标被阻挡后不可见的视野显隐功能（可一键恢复）](2026-12-21_target_visibility_off.md)：`PlayerVision3D.TARGET_VISIBILITY_ENABLED=false`，遮挡射线与代码全保留，改回 true 即恢复。
+- 2026-12-21 · WEAPON-COMBAT / VFX-POOL · [僵尸入弹闪与绿血](2026-12-21_zombie_entry.md)：正面短闪和五滴绿血，保留背侧喷溅。
+- 2026-12-21 · WEAPON-COMBAT / VFX-POOL · [僵尸枪击背侧绿血](2026-12-21_zombie_spray.md)：FX01-21 v005，180 ms 喷溅替代正面火花。
+- 2026-12-21 · WEAPON-COMBAT / VFX-POOL · [手枪原速实射与单粒烟迹](2026-12-21_pistol_ribbon.md)：按上版慢放节奏实装 5 发/秒、15 m/s、轻微水平偏移，替代下条初版参数。
+
 - 2026-12-21 · WEAPON-COMBAT / VFX-POOL · [豌豆手枪连射、命中与弹道留烟](2026-12-21_pistol_burst.md)：20 发/秒、60 m/s，双渲染器实射通过；整关与手机未验。
 
 - 2026-12-19 · VFX-POOL / WEAPON-COMBAT / ENEMY-AI · [战斗受力、危险预警与四场实渲对照](2026-12-19_combat_feedback.md)。各模块维持 partial。

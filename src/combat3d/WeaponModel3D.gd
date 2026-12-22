@@ -21,6 +21,9 @@ const EFFECT_SCENE: PackedScene = preload("res://assets/art/vfx/combat_3d/vfx_co
 ## 枪口表现线性放大 25%：旧 0.8 × 1.25 = 1.0，不改共用 Prefab 的基础缩放。
 const MUZZLE_FLASH_EFFECT_SIZE := 1.0
 const PISTOL_MUZZLE_SIZE := 1.70
+const PISTOL_SETTLE_SECONDS := 0.35
+## 对已有散布角的倍率，非叠加随机角。默认第 4 发起上限 ±0.03 rad。
+const PISTOL_BURST_SPREAD := [0.0, 1.0, 1.5, 2.0]
 ## BulletMuzzleFire 两路都在第 0 秒单次发射。火芯 0.15 s，余星最长 0.5 s。
 const MUZZLE_FLASH_TAIL_SECONDS := 0.55
 ## 弹壳视觉尺寸（业主 2026-09-22 观感定档：缩到原基准的 80% = 0.8）。
@@ -266,6 +269,9 @@ var _secondary_guns: Array[Dictionary] = []
 var _source_tree: WeaponAssemblyTree
 var _fire_sequence := 0
 var _reload_first_shot := false
+var _pistol_burst_index := 0
+var _pistol_settle_left := 0.0
+var _pistol_standard_ammo := false
 var _pending_copy_waves: Array[Dictionary] = []
 var _pending_secondary_shots: Array[Dictionary] = []
 var _talent_combat: WeaponTalentCombat3D
@@ -351,10 +357,14 @@ var _mounted_melee_time := 0.0
 
 func _physics_process(delta: float) -> void:
 	_cooldown -= delta
-	# 50 ms = 3 个 60 Hz 物理步；不要让浮点尾差吃掉第四帧。
+	# 7.5 发/秒 = 2/15 s，恰好 8 个 60 Hz 物理步；消除浮点尾差。
 	if _cooldown <= 0.000001:
 		_cooldown = 0.0
-		set_physics_process(false)
+	_pistol_settle_left = maxf(0.0, _pistol_settle_left - delta)
+	if _pistol_settle_left <= 0.000001:
+		_pistol_burst_index = 0
+		if _cooldown == 0.0:
+			set_physics_process(false)
 
 
 func _process(delta: float) -> void:
@@ -399,7 +409,7 @@ func _process(delta: float) -> void:
 		var reload_progress := get_reload_progress()
 		var reload_arch := sin(reload_progress * PI) if is_reloading() and not character_authored_reload else 0.0
 		var service_tick := sin(reload_progress * TAU * 2.0) * reload_arch
-		# 手枪先显示完整后移，再在两个 60 Hz 帧内归位。
+		# 手枪先显示完整后移，再在下一发前归位（回复速率与 7.5 发/秒的发间隔对齐）。
 		var offset := kick_before_tick if gun_id == "bp_pistol" else _recoil
 		_visual_root.position = Vector3(0.0, -0.025 * reload_arch, offset + 0.04 * reload_arch)
 		_visual_root.rotation = Vector3(
@@ -454,7 +464,7 @@ func _tick_fire_feedback(delta: float) -> void:
 		return
 	if gun_id == "bp_pistol":
 		# 直接后移，下一发前匀速回位，不越过原点。
-		_recoil = move_toward(_recoil, 0.0, 5.7 * delta)
+		_recoil = move_toward(_recoil, 0.0, 5.7 * GameDesignConfig.PISTOL_SHOT_TEMPO * delta)
 		return
 	# —— 位移弹簧 ——
 	if absf(_recoil) < 0.0005 and absf(_recoil_velocity) < 0.005:
@@ -518,6 +528,8 @@ func _apply_fire_feedback() -> void:
 
 
 func _reset_fire_feedback() -> void:
+	_pistol_burst_index = 0
+	_pistol_settle_left = 0.0
 	_recoil = 0.0
 	_recoil_velocity = 0.0
 	_punch = 0.0
@@ -969,6 +981,11 @@ func _fire_now(aim_direction: Vector3, shooter: Node3D, shot_damage_multiplier: 
 				angle = lerpf(-shot_spread * 0.5, shot_spread * 0.5, float(index) / float(count - 1))
 		elif shot_spread > 0.0:
 			angle = randf_range(-shot_spread * 0.5, shot_spread * 0.5)
+			# 只改玩家标准单弹的水平初向；聚焦零散布、多弹阵型及暴击随机序列不变。
+			if _pistol_standard_ammo and not _firing_hostile:
+				angle *= float(PISTOL_BURST_SPREAD[_pistol_burst_index])
+				_pistol_burst_index = mini(_pistol_burst_index + 1, PISTOL_BURST_SPREAD.size() - 1)
+				_pistol_settle_left = PISTOL_SETTLE_SECONDS
 		var shot_direction := base_direction.rotated(Vector3.UP, angle).normalized()
 		var is_critical := forced_critical or randf() < _critical_chance + _character_critical_bonus(shooter)
 		var projectile_damage := maxi(1, int(damage * shot_damage_multiplier * _debug_shot_multiplier(shooter)))
@@ -1069,6 +1086,9 @@ func _resolve_bullet_geometry(gun_tags: Array) -> Dictionary:
 
 
 func _apply_gun_behavior_tags() -> void:
+	_pistol_standard_ammo = gun_id == "bp_pistol" and bullet_id == "mod_bullet_standard" \
+		and not _projectile_behavior.get("rock_projectile", false) \
+		and Projectile3D.PROJECTILE_ENCHANT_VISUALS.selected_attributes(_projectile_behavior).is_empty()
 	if gun_id == "bp_launcher" and "explosive" not in bullet_tags:
 		bullet_tags.append("explosive")
 	# 蓄力萝卜炮同样打出范围爆炸：命中即爆，中心范围伤害由枪身 explosion_damage_scale 决定。
@@ -1747,7 +1767,10 @@ func _spawn_muzzle_effect(world: Node, shot_color: Color, socket: Marker3D) -> v
 		)
 		if flash != null:
 			# 高频连射保留主花和前段余星，避免连续多发在同一枪口叠加。
-			var tail := minf(MUZZLE_FLASH_TAIL_SECONDS, 1.65 / fire_rate) if fire_rate > 4.0 else MUZZLE_FLASH_TAIL_SECONDS
+			# 仅手枪的防叠加预算按 7.5 发/秒重算为 2.5/fire_rate（7.5 发/秒时给足 0.333 s，
+			# 不把 0.30 s 主闪截成 0.22 s）；其它枪的 1.65/fire_rate 预算保持不变。
+			var tail_budget := 2.5 if pistol else 1.65
+			var tail := minf(MUZZLE_FLASH_TAIL_SECONDS, tail_budget / fire_rate) if fire_rate > 4.0 else MUZZLE_FLASH_TAIL_SECONDS
 			flash.lifetime = minf(flash.lifetime, tail)
 		return
 	# VfxPool 不可用时退回 CombatEffect3D，保持本发颜色和尺寸。

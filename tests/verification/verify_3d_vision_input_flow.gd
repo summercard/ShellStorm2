@@ -227,8 +227,11 @@ func _verify_true_vision(dungeon: Dungeon3D, failures: Array[String]) -> void:
 	decorative_light.light_energy = 12.0
 	hidden_target.add_child(decorative_light)
 	vision.force_refresh()
-	if hidden_target.visible:
-		failures.append("A bright scene light revealed a logically occluded target")
+	if PlayerVision3D.TARGET_VISIBILITY_ENABLED:
+		if hidden_target.visible:
+			failures.append("A bright scene light revealed a logically occluded target")
+	elif not hidden_target.visible:
+		failures.append("目标显隐总闸关闭后，遮挡后目标不应仍被视野隐藏")
 	hidden_target.position = Vector3(0, 0.2, -2.0)
 	vision.force_refresh()
 	if not hidden_target.visible:
@@ -253,8 +256,11 @@ func _verify_true_vision(dungeon: Dungeon3D, failures: Array[String]) -> void:
 		failures.append("Physical wall behind the player does not block 360-degree gameplay vision")
 	hidden_target.position = Vector3(0, 0.2, 8.0)
 	vision.force_refresh()
-	if hidden_target.visible:
-		failures.append("A real ground-loot target behind a rear wall remains visible")
+	if PlayerVision3D.TARGET_VISIBILITY_ENABLED:
+		if hidden_target.visible:
+			failures.append("A real ground-loot target behind a rear wall remains visible")
+	elif not hidden_target.visible:
+		failures.append("目标显隐总闸关闭后，后墙地面物不应仍被视野隐藏")
 
 
 func _tap_action(action: StringName) -> void:

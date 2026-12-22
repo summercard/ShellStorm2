@@ -345,14 +345,14 @@ const COMBAT_PREWARM := [
 ]
 
 ## 一个池化批次接收所有弹道。只传值，不保存投射物引用，回收/复借不带走旧烟。
-func leave_pistol_smoke(start: Vector3, end: Vector3, spacing_left: float) -> float:
+func leave_pistol_smoke(start: Vector3, end: Vector3, speed: float, trail_id: int) -> int:
 	var live: Array = _active[FX01_PISTOL_SMOKE]
 	var smoke := live.back() as PistolSmoke if not live.is_empty() else null
-	if not is_instance_valid(smoke):
+	if not is_instance_valid(smoke) and trail_id < 0:
 		smoke = acquire(FX01_PISTOL_SMOKE, start, Color.WHITE) as PistolSmoke
 	if smoke == null:
-		return spacing_left
-	return smoke.deposit(start, end, spacing_left)
+		return trail_id
+	return smoke.stretch(start, end, speed, trail_id)
 
 
 func _combat_crowded() -> bool:

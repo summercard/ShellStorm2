@@ -144,7 +144,7 @@ func _review_material(fill: Color, roughness: float = 0.82) -> StandardMaterial3
 	return result
 
 
-func _add_box(parent: Node, label: String, center_m: Array, size_m: Array, yaw_plan_deg: float, material: Material, collision: bool, layer_name: String) -> void:
+func _add_box(parent: Node, label: String, center_m: Array, size_m: Array, yaw_plan_deg: float, material: Material, collision: bool, layer_name: String, segment_boxes: Array = []) -> void:
 	var body := StaticBody3D.new()
 	body.name = label
 	body.position = Vector3(float(center_m[0]), float(center_m[2]), float(center_m[1]))
@@ -160,12 +160,42 @@ func _add_box(parent: Node, label: String, center_m: Array, size_m: Array, yaw_p
 	instance.mesh = mesh
 	body.add_child(instance)
 	if collision:
-		var shape := BoxShape3D.new()
-		shape.size = dimensions
-		var collider := CollisionShape3D.new()
-		collider.name = "Collider"
-		collider.shape = shape
-		body.add_child(collider)
+		if segment_boxes.is_empty():
+			var shape := BoxShape3D.new()
+			shape.size = dimensions
+			var collider := CollisionShape3D.new()
+			collider.name = "Collider"
+			collider.shape = shape
+			body.add_child(collider)
+		else:
+			var index := 0
+			for value in segment_boxes:
+				if not value is Dictionary:
+					continue
+				var entry := value as Dictionary
+				var seg_center := entry.get("center_m", []) as Array
+				var seg_size := entry.get("size_m", []) as Array
+				if seg_center.size() < 3 or seg_size.size() < 3:
+					continue
+				var seg_shape := BoxShape3D.new()
+				seg_shape.size = Vector3(float(seg_size[0]), float(seg_size[2]), float(seg_size[1]))
+				var seg_collider := CollisionShape3D.new()
+				seg_collider.name = "Collider" if index == 0 else "ColliderSegment_%d" % (index + 1)
+				seg_collider.position = Vector3(
+					float(seg_center[0]),
+					float(seg_center[2]) - float(center_m[2]),
+					float(seg_center[1])
+				)
+				seg_collider.shape = seg_shape
+				body.add_child(seg_collider)
+				index += 1
+			if index == 0:
+				var fallback := BoxShape3D.new()
+				fallback.size = dimensions
+				var collider := CollisionShape3D.new()
+				collider.name = "Collider"
+				collider.shape = fallback
+				body.add_child(collider)
 	body.set_meta("s1_layer", layer_name)
 	body.set_meta("s1_plan_center", [float(center_m[0]), float(center_m[1]), float(center_m[2])])
 
@@ -357,7 +387,10 @@ func _switch_floor(floor_index: int) -> void:
 		else:
 			continue
 		var object_name := "Box_%04d_%s" % [index, kind]
-		_add_box(target_parent, object_name, box.get("center_m", [0.0, 0.0, 0.0]) as Array, box.get("size_m", [1.0, 1.0, 1.0]) as Array, float(box.get("yaw_deg", 0.0)), box_material, use_collision, collision_layer)
+		var segment_boxes: Array = []
+		if kind == "furniture" and box.get("collision_boxes", null) is Array:
+			segment_boxes = box.get("collision_boxes", []) as Array
+		_add_box(target_parent, object_name, box.get("center_m", [0.0, 0.0, 0.0]) as Array, box.get("size_m", [1.0, 1.0, 1.0]) as Array, float(box.get("yaw_deg", 0.0)), box_material, use_collision, collision_layer, segment_boxes)
 		if kind == "furniture":
 			var furniture_body := target_parent.get_node(object_name) as StaticBody3D
 			furniture_body.set_meta("s1_prototype_id", str(box.get("prototype_id", "")))

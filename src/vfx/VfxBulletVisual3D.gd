@@ -85,6 +85,7 @@ var _billboard := false
 var _billboard_icon_scale := GameDesignConfig.ENEMY_BULLET_ICON_SCALE
 var _billboard_round := false
 var _suppress_body_light := false
+var _flat_color := false
 ## 本发子弹**声明**的灯能量（快照 `light_energy` 读它）。激活时=profile 值，回收时归 0。
 var _light_energy_target := 0.0
 ## 是否拿到全局灯预算名额。false = 节点保留但能量归零（`ProjectilePool3D` 每帧按相机距离分配）。
@@ -101,6 +102,7 @@ func _ready() -> void:
 			"suppress_body_light": _suppress_body_light,
 			"billboard_icon_scale": _billboard_icon_scale,
 			"billboard_round": _billboard_round,
+			"flat_color": _flat_color,
 		})
 
 
@@ -243,6 +245,7 @@ func configure(color: Color, size: float = 1.0, context: Dictionary = {}) -> voi
 	_billboard_icon_scale = float(context.get("billboard_icon_scale", GameDesignConfig.ENEMY_BULLET_ICON_SCALE))
 	_billboard_round = bool(context.get("billboard_round", false))
 	_suppress_body_light = bool(context.get("suppress_body_light", false))
+	_flat_color = bool(context.get("flat_color", false))
 	_has_configuration = true
 	_light_energy_target = 0.0 if _suppress_body_light else _LIGHT_ENERGY
 	_apply_light_state()
@@ -251,6 +254,7 @@ func configure(color: Color, size: float = 1.0, context: Dictionary = {}) -> voi
 	# 复借复色：外壳/拖尾用子弹色；亮芯保持白金；灯色跟随子弹色。图标同理逐发染色。
 	if _icon != null:
 		_icon.set_tint(color)
+		_icon.set_flat_color(_flat_color)
 	if _core_material != null:
 		_core_material.albedo_color = _CORE_COLOR
 		_core_material.emission = _CORE_COLOR
@@ -298,6 +302,9 @@ func deactivate() -> void:
 		_light.visible = false
 	_billboard = false
 	_suppress_body_light = false
+	_flat_color = false
+	if _icon != null:
+		_icon.set_flat_color(false)
 	_apply_billboard_mode()
 
 
@@ -400,5 +407,9 @@ func get_presentation_snapshot() -> Dictionary:
 		# 图标核心相对判定球的倍率（2026-11-10 起 0.70）。验收用它区分
 		# 「图标按倍率收缩」与「判定球被误改」。
 		"icon_size_scale": _icon.get_snapshot()["icon_size_scale"] if _icon != null else -1.0,
+		"icon_flat_color": _icon.get_snapshot()["icon_flat_color"] if _icon != null else false,
+		"icon_bullet_color": _icon.get_snapshot()["icon_bullet_color"] if _icon != null else Color.WHITE,
+		"icon_mark": "",
+		"icon_pistol_spindle": false,
 		"node_count": get_child_count(),
 	}

@@ -37,15 +37,7 @@ const BULLET_VISUAL_REGISTRY: Dictionary = {
 ## 爆炸弹命中特效统一走 VfxPool3D 的正式 AssetID；伤害半径与伤害结算仍由本脚本持有。
 const EXPLOSION_EFFECT_ASSET_ID := VfxPool3D.FX01_EXPLOSION
 
-## ── 命中特效路由（2026-12-10 收拢为单件）──────────────────────────────────
-## 打中**任何**目标（墙面 / 掩体 / 地面 / 全部怪种，含僵尸三兄弟）
-## ⇒ FX01-21 `VFX-METAL-SPARK-HIT-3D`（5 颗白方块 + 2 根金色长条火星）。
-##
-## ⚠ 2026-12-10 业主：「这个特效先去掉……包含账本也删除。退役这个。」
-## ⇒ **FX01-20 `VFX-GOO-HIT-3D` 整件退役**，原「打僵尸走绿件、其余走金件」的分流随之取消。
-## 绿件退役前与金件**同形**（`VfxGooHit3D` 只覆盖色板），所以造型 / 件数 / 寿命 / 朝向契约不变；
-## 一并消失的只有两点：绿色色板，以及「打僵尸比打其它目标大 10%」的派生尺寸（本轮删除）。
-##
+## FX01-21：僵尸直接扣血用背侧喷溅；其它命中保留金属反馈。FX01-20 仍退役。
 ## 下面这组仍是**唯一**的尺寸旋钮：僵尸与其它目标、枪击与环境撞击全部从它取值。
 ## 要再调大小**只动下面这一组数**，别去改特效内部的几何常量（那会连死亡件一起带动）。
 const HIT_EFFECT_SIZE_SCALE := 1.5
@@ -89,8 +81,10 @@ var _visual_id := ""
 ## 决定弹体视觉尺寸/拉伸/生长包络，并同步决定水平碰撞半径。
 ## 2026-12-09 起普通弹 Y 全厚固定，只有实际特殊球形按原规则等比放大；不影响伤害与射程。
 var _gun_bullet_geometry: Dictionary = {}
-var _pistol_smoke_spacing_left := 0.0
+var _pistol_trail_id := -1
 var _pistol_standard := false
+## 是否按普通子弹外观显示玩家附魔弹（纯视觉，不影响附魔功能与碰撞）。
+var _plain_enchant_visual := false
 ## 调用方直给的**尺寸**倍率（2026-10-30，敌弹用）。
 ##
 ## 敌弹没有「枪身档位」这一层，尺寸只能由发射方声明；远征03 的业主指令是「怪物子弹放大一倍」
@@ -228,7 +222,10 @@ func configure(config: Dictionary) -> void:
 	_sync_visual_route(config)
 	_pistol_standard = not hostile and bool(_gun_bullet_geometry.get("pistol", false)) \
 		and _visual_id == "mod_bullet_standard" and _enchant_attributes.is_empty()
-	_pistol_smoke_spacing_left = 0.0
+	_plain_enchant_visual = not hostile and GameDesignConfig.PLAYER_ENCHANT_BULLET_PLAIN_STYLE \
+		and not _enchant_attributes.is_empty() \
+		and not bool(fate_behavior.get("rock_projectile", false))
+	_pistol_trail_id = -1
 	if _built:
 		_rebuild_carried_weapon()
 		_sync_visual_orientation()
@@ -362,7 +359,7 @@ func _physics_process(delta: float) -> void:
 	# 回旋镖返航（_returning）不受射程限制，否则会被掐在半路。
 	var last_pistol_step := false
 	if not _returning and range_m > 0.0:
-		# 60 m/s 时最后一步长达 1 m。先扫完剩余距离，不能在 14 m 直接回收。
+		# 到达射程的最后一个物理步也需扫完剩余距离，再回收。
 		last_pistol_step = _pistol_standard and _traveled + step.length() >= range_m
 		if last_pistol_step:
 			step = step.limit_length(maxf(0.0, range_m - _traveled))
@@ -374,7 +371,7 @@ func _physics_process(delta: float) -> void:
 	var graze := _enemy_graze(step)
 	if not graze.is_empty():
 		global_position += step * float(graze["fraction"])
-		if _pistol_standard:
+		if _uses_pistol_plain_visual():
 			_leave_smoke(previous_position)
 		for oil_world: Node in get_tree().get_nodes_in_group("special_item_world_3d"):
 			oil_world.call("ignite_bullet_segment", previous_position, global_position)
@@ -383,7 +380,7 @@ func _physics_process(delta: float) -> void:
 	var collision := _move_through_rock_targets(step) if _is_crushing_rock() and not _returning else move_and_collide(step)
 	if not _active or _rock_waiting:
 		return
-	if _pistol_standard:
+	if _uses_pistol_plain_visual():
 		_leave_smoke(previous_position)
 	if damage > 0:
 		for oil_world: Node in get_tree().get_nodes_in_group("special_item_world_3d"):
@@ -573,9 +570,7 @@ func _tick_rock_hits() -> void:
 
 
 func _apply_direct_damage(collider: Node, amount: int, hit_direction: Vector3, knockback: float) -> int:
-	var body := collider as Enemy3D
-	if collider is EnemyHitVolume3D:
-		body = (collider as EnemyHitVolume3D).owner_enemy as Enemy3D
+	var body := _hit_body(collider)
 	var before := body.current_hp if is_instance_valid(body) else 0
 	var attacker: Node3D = shooter if is_instance_valid(shooter) and not (hits_allies and _is_ally_target(collider)) else null
 	if collider.has_method("take_projectile_damage"):
@@ -648,7 +643,8 @@ func _hit_target(collider: Node, hit_context: Dictionary = {}) -> void:
 		hit_confirmed.emit(collider, damage, critical)
 		_spawn_hit_effect(collider, METAL_SPARK_SIZE_TARGET, hit_context, null, weight)
 		if bool(fate_behavior.get("spawn_turret_on_land", false)):
-			_become_turret(true)
+			var body := _hit_body(collider)
+			_become_turret(true, weight >= 0 and is_instance_valid(body) and body.is_zombie_family())
 			return
 		if _returning:
 			if collider is PhysicsBody3D:
@@ -1173,13 +1169,24 @@ func _uses_enchantment_body_visual() -> bool:
 
 
 func _has_enchantment_body_tint() -> bool:
-	return _visual_id == "mod_bullet_standard" and not _enchant_attributes.is_empty()
+	return not _plain_enchant_visual and _visual_id == "mod_bullet_standard" and not _enchant_attributes.is_empty()
 
 
-## 出膛时的弹体主色。滚石使用真实石材色，不把普通弹色误当石材颜色。
+## 玩家普通标准手枪的视觉样式（梭形、短径 25%、留烟）；附魔后的玩家标准手枪弹
+## 在普通外观开关下也走同一套，只保留功能差异。不改射速/散布/射程/伤害。
+func _uses_pistol_plain_visual() -> bool:
+	return _pistol_standard or (_plain_enchant_visual \
+		and bool(_gun_bullet_geometry.get("pistol", false)) \
+		and _visual_id == "mod_bullet_standard")
+
+
+## 出膛时的弹体主色（枪口闪光取色用）。滚石使用真实石材色，不把普通弹色误当石材颜色。
+## 玩家附魔普通外观下，飞行弹体/图标使用普通弹色，但枪口仍保留附魔混色反馈。
 func get_body_presentation_color() -> Color:
 	if _visual is VfxFateRock3D:
 		return (_visual as VfxFateRock3D).get_body_color()
+	if _visual_id == "mod_bullet_standard" and not _enchant_attributes.is_empty():
+		return PROJECTILE_ENCHANT_VISUALS.body_tint(_enchant_attributes)
 	return _bullet_visual_color()
 
 
@@ -1199,31 +1206,40 @@ func _sync_original_visual_body_visibility() -> void:
 func _leave_smoke(start: Vector3) -> void:
 	var pool := _resolve_vfx_pool()
 	if pool != null:
-		_pistol_smoke_spacing_left = pool.leave_pistol_smoke(start, global_position, _pistol_smoke_spacing_left)
+		_pistol_trail_id = pool.leave_pistol_smoke(start, global_position, speed, _pistol_trail_id)
 
 
 func _bullet_visual_context() -> Dictionary:
-	var pistol := _pistol_standard
+	var pistol := _uses_pistol_plain_visual()
 	var mark := ""
 	if not hostile:
 		if _visual_id != "mod_bullet_standard":
 			mark = _visual_id
-		elif not _enchant_attributes.is_empty():
+		elif not _enchant_attributes.is_empty() and not _plain_enchant_visual:
 			mark = _enchant_attributes[0]
+	var player_round := not hostile and _is_round_bullet()
+	var icon_scale := (0.25 if pistol else 1.0) * float(_gun_bullet_geometry.get("billboard_icon_scale", GameDesignConfig.ENEMY_BULLET_ICON_SCALE))
+	if player_round:
+		icon_scale *= GameDesignConfig.PLAYER_BULLET_ICON_VISUAL_SCALE
+	var speed_glint := not hostile and _visual_id == "mod_bullet_standard" \
+		and (_enchant_attributes.is_empty() or _plain_enchant_visual)
 	return {
 		"axial_scale": float(_gun_bullet_geometry.get("axial", 1.0)),
 		"grow_from": float(_gun_bullet_geometry.get("grow_from", 1.0)),
 		"grow_duration": float(_gun_bullet_geometry.get("grow_duration", 0.0)),
 		"projectile": true,
 		"tint_core": _has_enchantment_body_tint(),
-		"suppress_body_light": not _enchant_attributes.is_empty(),
+		"suppress_body_light": not _enchant_attributes.is_empty() and not _plain_enchant_visual,
 		"enchantment_body_enabled": _uses_enchantment_body_visual(),
 		"base_body_color": bullet_color,
 		"icon_mark": mark,
 		"pistol_spindle": pistol,
-		"speed_glint": not pistol and not hostile and _visual_id == "mod_bullet_standard" and _enchant_attributes.is_empty(),
+		"speed_glint": not pistol and speed_glint,
 		"billboard": _is_round_bullet(),
-		"billboard_icon_scale": (0.25 if pistol else 1.0) * float(_gun_bullet_geometry.get("billboard_icon_scale", GameDesignConfig.ENEMY_BULLET_ICON_SCALE)),
+		# 玩家圆形子弹统一用弹体色平涂（不混白/不额外提亮），并在图标基础尺寸上视觉放大 30%。
+		# 敌弹两项都不启用，颜色、白热核心、拉伸和尺寸保持原样。
+		"flat_color": player_round,
+		"billboard_icon_scale": icon_scale,
 		# 玩家子弹走总开关（2026-12-04 主人：「帮我改成圆形的试试」）；敌弹保留飞行方向拉伸。
 		"billboard_round": not pistol and (
 			bool(_gun_bullet_geometry.get("billboard_round", false))
@@ -1321,7 +1337,13 @@ func _begin_return() -> void:
 	_sync_visual_orientation()
 
 
-func _become_turret(target_impact := false) -> void:
+func _hit_body(collider: Node) -> Enemy3D:
+	if collider is EnemyHitVolume3D:
+		return (collider as EnemyHitVolume3D).owner_enemy as Enemy3D
+	return collider as Enemy3D
+
+
+func _become_turret(target_impact := false, skip_landing_fx := false) -> void:
 	_turret_active = true
 	velocity = Vector3.ZERO
 	_turret_remaining = maxf(0.5, float(fate_behavior.get("turret_duration", 5.0)))
@@ -1333,6 +1355,8 @@ func _become_turret(target_impact := false) -> void:
 			_visual.call("set_trail_visible", false)
 		if _visual.has_method("apply_growth"):
 			_visual.call("apply_growth", 1.45)
+	if skip_landing_fx:
+		return
 	_spawn_effect(
 		VfxPool3D.FX01_METAL_SPARK_HIT, global_position, bullet_color,
 		METAL_SPARK_SIZE_SURFACE, {}, target_impact
@@ -1349,15 +1373,7 @@ func _target_impact_attributes() -> Array[String]:
 	return result
 
 
-## 命中特效：**所有**目标统一借 FX01-21 `VFX-METAL-SPARK-HIT-3D`。
-##
-## ⚠ 2026-12-10 此前这里是「打僵尸三兄弟走 FX01-20 绿件（尺寸 ×1.10）、其余走 FX01-21」的分流；
-## 业主当日退役了 FX01-20 整件，分流随之取消 —— 现在只剩一个尺寸入参。
-## `world_position` 缺省取弹体自身位置；链电那种「在别的怪身上炸」的场景要显式传。
-## ⚠ 命中点先经 `Enemy3D.hit_effect_anchor()` **收进模型 0.2m** —— 弹体是在碰撞壳表面判定
-## 命中的，而壳比模型大一圈，直接用交点会让特效悬在怪旁边（业主 2026-10-14：「受击的盒子
-## 没有贴着模型」）。只对怪收，墙面 / 掩体不收（那里收了会钻进墙里）。
-## 僵尸的「粒子更大」仍由 `Enemy3D.hit_effect_size_scale()` 的 ×2.0 档位给出，与选哪件资产无关。
+## 僵尸背侧取入射方向；其余目标仍从命中点按法线贴肉。
 func _spawn_hit_effect(
 	collider: Node,
 	size: float,
@@ -1366,10 +1382,22 @@ func _spawn_hit_effect(
 	weight := -1
 ) -> void:
 	var spawn_position: Vector3 = global_position if world_position == null else world_position
+	var body := _hit_body(collider)
+	if weight >= 0 and is_instance_valid(body) and body.is_zombie_family():
+		var travel := Vector3(direction.x, 0.0, direction.z).normalized()
+		if travel.is_zero_approx():
+			travel = Vector3.FORWARD
+		var contact: Vector3 = hit_context.get("position", spawn_position)
+		var anchors := body.spray_anchors(contact, travel)
+		var spray := hit_context.duplicate()
+		spray["spray_axis"] = travel
+		spray["entry_position"] = anchors[0]
+		spray["weight"] = weight
+		_spawn_effect(VfxPool3D.FX01_METAL_SPARK_HIT, anchors[1], bullet_color, size * body.hit_effect_size_scale(), spray, true)
+		return
 	if collider is Enemy3D:
-		var enemy := collider as Enemy3D
-		size *= enemy.hit_effect_size_scale()
-		spawn_position = enemy.hit_effect_anchor(
+		size *= body.hit_effect_size_scale()
+		spawn_position = body.hit_effect_anchor(
 			spawn_position, hit_context.get("normal", Vector3.ZERO) as Vector3
 		)
 	elif collider is EnemyHitVolume3D and world_position == null:
@@ -1612,6 +1640,11 @@ func _configure_enchantment_visuals() -> void:
 		_enchantment_visuals = PROJECTILE_ENCHANT_VISUALS.new()
 		_enchantment_visuals.name = "ProjectileEnchantments"
 		add_child(_enchantment_visuals)
+	# 玩家附魔子弹按普通子弹外观显示：不启动附魔飞行附件/独立灯/混色，
+	# 只清空上一发的视觉缓存，避免池化复借残留。附魔功能仍走 _enchant_attributes。
+	if _plain_enchant_visual:
+		_enchantment_visuals.reset()
+		return
 	_enchantment_visuals.configure(fate_behavior, _visual_scale_factor(), _bullet_visual_context())
 
 
@@ -1621,7 +1654,14 @@ func get_enchantment_snapshot() -> Dictionary:
 		snapshot = _enchantment_visuals.get_enchantment_snapshot()
 	snapshot["visual_id"] = _visual_id
 	snapshot["bullet_color"] = bullet_color
+	snapshot["plain_bullet_visual"] = _plain_enchant_visual
 	snapshot["behavior_attributes"] = PROJECTILE_ENCHANT_VISUALS.selected_attributes(fate_behavior)
+	if _plain_enchant_visual and _active and not _enchant_attributes.is_empty():
+		# 附魔行为仍然生效（命中/玩法读取 attributes）；飞行视觉附件保持关闭。
+		snapshot["attributes"] = _enchant_attributes.duplicate()
+		snapshot["selected"] = _enchant_attributes.duplicate()
+		snapshot["attribute_count"] = _enchant_attributes.size()
+		snapshot["total_amount"] = 0
 	snapshot["resolved_visual_color"] = _bullet_visual_color()
 	snapshot["tint_core"] = _has_enchantment_body_tint()
 	snapshot["body_tint_applied"] = _has_enchantment_body_tint()
@@ -1689,6 +1729,10 @@ func get_orientation_snapshot() -> Dictionary:
 		snapshot["icon_core_diameter"] = presentation.get("icon_core_diameter", 0.0)
 		snapshot["icon_camera_alignment"] = presentation.get("icon_camera_alignment", -1.0)
 		snapshot["icon_size_scale"] = presentation.get("icon_size_scale", -1.0)
+		snapshot["icon_flat_color"] = presentation.get("icon_flat_color", false)
+		snapshot["icon_bullet_color"] = presentation.get("icon_bullet_color", Color.WHITE)
+		snapshot["icon_mark"] = presentation.get("icon_mark", "")
+		snapshot["icon_pistol_spindle"] = presentation.get("icon_pistol_spindle", false)
 		snapshot["trail_visible"] = presentation.get("trail_visible", false)
 	return snapshot
 
@@ -1760,7 +1804,7 @@ func _spawn_effect(
 		context["bullet_visual_id"] = _visual_id
 		context["impact_direction"] = direction
 		context["surface_hit"] = not target_impact
-		context["pistol"] = _pistol_standard
+		context["pistol"] = _uses_pistol_plain_visual()
 	# 已注册 AssetID（FX01-* 战斗反馈）走全局 VfxPool 新体系，按 AssetID 路由。
 	var vfx_pool := _resolve_vfx_pool()
 	if vfx_pool != null and VfxPool3D.has_effect(effect_id):

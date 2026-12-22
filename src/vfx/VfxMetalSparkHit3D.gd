@@ -2,7 +2,8 @@ class_name VfxMetalSparkHit3D
 extends "res://src/vfx/VfxEffectBase3D.gd"
 ## FX01-21 / VFX-METAL-SPARK-HIT-3D 金属打击反馈特效（击中「非僵尸三兄弟」的一切目标）
 ##
-## 用途：子弹打到墙面 / 掩体 / 地面 / 非僵尸怪种时的命中反馈。
+## v006：僵尸入弹闪与背侧绿血与下述金属反馈互斥，沿弹道而非法线喷出。
+## 金属用途：子弹打到墙面 / 掩体 / 地面 / 非僵尸怪种时的命中反馈。
 ##
 ## 来历（业主 2026-10-14）：原本的口径是对旧 `VFX-IMPACT-3D`「缩小 60%」，
 ## 追问尺寸读数后业主改为「**重新制作一个**，通过一个打击到金属的粒子反馈的特效，
@@ -48,7 +49,7 @@ func _asset_id() -> String:
 
 ## 资产版本
 func _asset_version() -> String:
-	return "v003"
+	return "v006"
 
 
 ## 白方块基色
@@ -142,6 +143,10 @@ var _streak_dirs: Array[Vector3] = []
 
 @onready var _flash: MeshInstance3D = $PistolBurst
 var _pistol := false
+const SPRAY_SECONDS := 0.18 # 5 发/s × 0.18 s < 1 个常态同屏喷溅；前后各一张面片，无灯。
+const ENTRY_SECONDS := 0.13
+@onready var _entry: MeshInstance3D = $ZombieEntry
+@onready var _spray: MeshInstance3D = $ZombieSpray
 
 
 func _on_activate(_world_pos: Vector3, color: Color, _size: float, context: Dictionary) -> void:
@@ -170,21 +175,37 @@ func _on_activate(_world_pos: Vector3, color: Color, _size: float, context: Dict
 		for row in [_impact_row, _second_row, _module_row]:
 			if row >= 0:
 				lifetime = maxf(lifetime, IMPACT_DURATIONS[row])
-	_pistol = bool(context.get("pistol", false)) and count == 0
+	var axis: Vector3 = context.get("spray_axis", Vector3.ZERO)
+	_spray.visible = not axis.is_zero_approx()
+	_entry.visible = _spray.visible and context.has("entry_position")
+	if _spray.visible:
+		lifetime = maxf(SPRAY_SECONDS, lifetime if count > 0 else 0.0)
+	_pistol = not _spray.visible and bool(context.get("pistol", false)) and count == 0
 	if _pistol:
-		lifetime = 0.11
+		lifetime = 0.11 / GameDesignConfig.PISTOL_SHOT_TEMPO
 		_debris_span = lifetime
 		_flash.set_instance_shader_parameter(&"phase", fmod(_world_pos.x * 31.0 + _world_pos.z * 17.0, TAU))
 	_flash.visible = _pistol
 	_visible_cubes = CUBE_COUNT if count == 0 else maxi(1, 3 - count)
 	if _sparse:
 		_visible_cubes = mini(_visible_cubes, 2)
+	if _spray.visible:
+		_visible_cubes = 0
 	for i in _cubes.size():
 		_cubes[i].visible = i < _visible_cubes
 	for streak in _streaks:
-		streak.visible = count == 0 and not _sparse
+		streak.visible = count == 0 and not _sparse and not _spray.visible
 	# 朝向：局部 +Y 对齐 normal（同 VfxImpact3D 口径）⇒ 局部 XZ 平面就是被击表面
 	global_transform = Transform3D(Basis(Quaternion(Vector3.UP, _normal)), global_position)
+	if _spray.visible:
+		var reach := effect_size * (2.35 if _weight == 2 else 2.05)
+		_spray.global_basis = Basis(axis, Vector3.UP, axis.cross(Vector3.UP)).scaled(Vector3.ONE * reach)
+		var variation := fposmod(_world_pos.x * 5.7 + _world_pos.z * 7.3, TAU)
+		_spray.set_instance_shader_parameter(&"variation", variation)
+		if _entry.visible:
+			var facing := Basis(-axis, Vector3.UP, (-axis).cross(Vector3.UP))
+			_entry.global_transform = Transform3D(facing.scaled(Vector3.ONE * effect_size * 1.48), context["entry_position"])
+			_entry.set_instance_shader_parameter(&"variation", variation)
 	if count > 0:
 		_layout_stamps(count, context.get("impact_direction", Vector3.ZERO))
 	_impact.visible = _impact_row >= 0
@@ -292,6 +313,12 @@ func _reset_state(caller_color: Color) -> void:
 
 
 func _on_tick(elapsed: float, _total: float) -> void:
+	if _entry.visible:
+		_entry.visible = elapsed < ENTRY_SECONDS
+		_entry.set_instance_shader_parameter(&"seconds", elapsed)
+	if _spray.visible:
+		_spray.visible = elapsed < SPRAY_SECONDS
+		_spray.set_instance_shader_parameter(&"progress", elapsed / SPRAY_SECONDS)
 	var size: float = effect_size
 	# The glancing surface flecks skim the wall, the heavy fragments hang
 	# and fall back. Never move the contact pivot or a collision body.
@@ -299,13 +326,14 @@ func _on_tick(elapsed: float, _total: float) -> void:
 		size *= 0.76
 	elif _weight == 0:
 		size *= 0.82
+	var lt: float = clampf(elapsed / minf(_debris_span, lifetime), 0.0, 1.0)
 	if _pistol:
 		size *= 1.65
-		# 白芯在 46 ms 内熄灭，外围细火星继续向外飞，下一发仍能读出独立闪白。
+		# 归一化进度用真实寿命；着色器、碎屑旋转和重力都用原素材时钟。
+		elapsed *= GameDesignConfig.PISTOL_SHOT_TEMPO
 		_flash.visible = elapsed < 0.098
 		_flash.scale = Vector3.ONE * minf(3.5, size * (2.9 if _sparse else 3.85))
 		_flash.set_instance_shader_parameter(&"seconds", elapsed)
-	var lt: float = clampf(elapsed / minf(_debris_span, lifetime), 0.0, 1.0)
 	if _impact_row >= 0:
 		_tick_stamp(_impact, _impact_row, elapsed)
 	if _second_row >= 0:

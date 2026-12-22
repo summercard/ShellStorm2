@@ -79,9 +79,11 @@ func _check_pistol_fx() -> void:
 	muzzle.activate(Vector3.ZERO, Color.WHITE, 1.70, {"pistol": true})
 	var light := muzzle.get("_pistol_light") as OmniLight3D
 	_expect(light != null and light.visible and not light.shadow_enabled and is_equal_approx(light.light_energy, 8.8), "枪口灯应为原 11.0 的 80%")
-	muzzle.call("_on_tick", 0.02, muzzle.lifetime)
+	_expect(is_equal_approx(muzzle.lifetime, 0.3), "枪口寿命不是 300 ms")
+	muzzle._process(0.08)
+	_expect(muzzle.visible and is_equal_approx(float(muzzle.get_node("LibraryEffect").get("_elapsed")), 0.02), "枪口库素材没有使用四分之一速度")
 	_expect(light != null and light.light_energy > 0.0 and light.light_energy < 8.8, "枪口灯须衰减")
-	muzzle.call("_on_tick", 0.044, muzzle.lifetime)
+	muzzle.call("_on_tick", 0.176, muzzle.lifetime)
 	_expect(light != null and is_zero_approx(light.light_energy), "枪口灯衰减异常")
 	muzzle.call("_on_lifetime_expired")
 	muzzle.activate(Vector3.ZERO, Color.WHITE, 1.0, {})
@@ -91,13 +93,13 @@ func _check_pistol_fx() -> void:
 	add_child(hit)
 	hit.activate(Vector3.ZERO, Color.WHITE, 0.51, {"pistol": true, "bullet_visual_id": "mod_bullet_standard"})
 	var core := hit.get_node("PistolBurst") as MeshInstance3D
-	_expect(core != null and core.visible and is_equal_approx(hit.lifetime, 0.11), "手枪命中白芯缺失")
-	hit.call("_on_tick", 0.055, hit.lifetime)
+	_expect(core != null and core.visible and is_equal_approx(hit.lifetime, 0.44), "手枪命中白芯缺失")
+	hit.call("_on_tick", 0.22, hit.lifetime)
 	_expect(core != null and core.visible and is_equal_approx(float(core.get_instance_shader_parameter(&"seconds")), 0.055), "白芯熄灭后仍应推进余星时钟")
-	hit.call("_on_tick", 0.10, hit.lifetime)
+	hit.call("_on_tick", 0.40, hit.lifetime)
 	_expect(core != null and not core.visible, "余星超时")
 	hit.activate(Vector3.ZERO, Color.WHITE, 0.51, {})
-	_expect(core != null and not core.visible and hit.lifetime > 0.11, "复借未恢复通用命中")
+	_expect(core != null and not core.visible and is_equal_approx(hit.lifetime, 0.32), "复借未恢复通用命中")
 	hit.free()
 
 
@@ -176,8 +178,10 @@ func _check_single_shot_envelope() -> void:
 		elapsed += step
 		var offset := float(weapon.get("_recoil"))
 		min_offset = minf(min_offset, offset)
-		if index == 5:
-			_expect(is_zero_approx(offset) and is_zero_approx(weapon._visual_root.position.z), "50 ms 后手枪尚未回位")
+		if index == 7:
+			_expect(is_equal_approx(offset, 0.095), "手枪 66.7 ms 时应复位一半")
+		if index == 15:
+			_expect(is_zero_approx(offset) and is_zero_approx(weapon._visual_root.position.z), "2/15 s（16 个 120 Hz 步）后手枪尚未回位")
 		if overshot_at < 0.0 and offset < -0.001:
 			overshot_at = elapsed
 		if absf(offset) < 0.001 and absf(float(weapon.get("_recoil_velocity"))) < 0.005:
@@ -185,7 +189,7 @@ func _check_single_shot_envelope() -> void:
 		_samples += 1
 	_expect(is_equal_approx(peak, kick), "手枪：开火帧位移应为 %.3f m，实测 %.4f m" % [kick, peak])
 	_expect(is_zero_approx(min_offset) and overshot_at < 0.0, "手枪不应反向过冲")
-	_expect(absf(float(weapon.get("_recoil"))) < 0.001, "手枪：0.75 s 后位移未收敛，实测 %.5f" % float(weapon.get("_recoil")))
+	_expect(absf(float(weapon.get("_recoil"))) < 0.001, "手枪：后坐回复后位移未收敛，实测 %.5f" % float(weapon.get("_recoil")))
 	_expect(settling_frames >= 20, "手枪：收敛后应稳定在 0，实测稳定帧 %d < 20" % settling_frames)
 	weapon.free()
 	await get_tree().process_frame

@@ -137,6 +137,8 @@ var _light_energy_target := 0.0
 var _light_budget_active := true
 var _speed_glint := false
 var _pistol_spindle := false
+var _flat_color := false
+var _icon_mark := ""
 var _base_body_color := Color.WHITE
 
 # ── 敌方子弹 billboard 图标（2026-11-09 主人：「敌方子弹也一样 —— 一直面对摄像机的公告板」）
@@ -276,6 +278,8 @@ func _build_icon() -> void:
 	add_child(_icon)
 	_icon.ensure_built()
 	_icon.set_pistol_spindle(_pistol_spindle)
+	_icon.set_mark(_icon_mark)
+	_icon.set_flat_color(_flat_color)
 
 
 ## 切换 3D 弹体与 billboard 图标的可见性。两者互斥，绝不叠着画。
@@ -415,9 +419,12 @@ func configure(color: Color, size: float = 1.0, context: Dictionary = {}) -> voi
 	_billboard_icon_scale = float(context.get("billboard_icon_scale", GameDesignConfig.ENEMY_BULLET_ICON_SCALE))
 	_billboard_round = bool(context.get("billboard_round", false))
 	_pistol_spindle = bool(context.get("pistol_spindle", false))
+	_flat_color = bool(context.get("flat_color", false))
+	_icon_mark = str(context.get("icon_mark", ""))
 	if _icon != null:
 		_icon.set_pistol_spindle(_pistol_spindle)
-		_icon.set_mark(context.get("icon_mark", ""))
+		_icon.set_mark(_icon_mark)
+		_icon.set_flat_color(_flat_color)
 	_speed_glint = context.get("speed_glint", false)
 	_has_configuration = true
 	_enchantment_body_tint = bool(context.get("tint_core", false))
@@ -487,8 +494,14 @@ func deactivate() -> void:
 	_light_energy_target = 0.0
 	_light_budget_active = true
 	_speed_glint = false
+	_pistol_spindle = false
+	_flat_color = false
+	_icon_mark = ""
 	if _icon != null:
 		_icon.set_speed_glint(false)
+		_icon.set_pistol_spindle(false)
+		_icon.set_mark("")
+		_icon.set_flat_color(false)
 	if _light != null:
 		_light.light_energy = 0.0
 		_light.visible = false
@@ -673,5 +686,9 @@ func get_presentation_snapshot() -> Dictionary:
 		),
 		# 图标核心相对判定球的倍率（2026-11-10 起 0.70）。
 		"icon_size_scale": _icon.get_snapshot()["icon_size_scale"] if _icon != null else -1.0,
+		"icon_flat_color": _icon.get_snapshot()["icon_flat_color"] if _icon != null else false,
+		"icon_bullet_color": _icon.get_snapshot()["icon_bullet_color"] if _icon != null else Color.WHITE,
+		"icon_mark": _icon_mark,
+		"icon_pistol_spindle": _icon.get_snapshot()["icon_pistol_spindle"] if _icon != null else false,
 		"node_count": get_child_count(),
 	}

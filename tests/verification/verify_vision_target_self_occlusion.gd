@@ -71,8 +71,15 @@ func _ready() -> void:
 	dungeon.add_child(wall)
 	await get_tree().physics_frame
 	vision.force_refresh()
-	if station.visible:
-		failures.append("墙后面的改造台仍然可见 ⇒ 排除自身碰撞体时把第三方遮挡物一起放过了")
+	if PlayerVision3D.TARGET_VISIBILITY_ENABLED:
+		if station.visible:
+			failures.append("墙后面的改造台仍然可见 ⇒ 排除自身碰撞体时把第三方遮挡物一起放过了")
+	else:
+		# 2026-12-21 目标显隐总闸关闭：墙后目标不再被视野隐藏，但遮挡查询几何结果仍保留。
+		if not station.visible:
+			failures.append("目标显隐总闸关闭后，墙后的改造台仍被视野隐藏")
+		if vision.is_position_visible(vision._get_target_sample_position(station), vision._target_collision_rids(station)):
+			failures.append("目标显隐总闸关闭不应改变遮挡查询的几何结果（墙后仍判被挡）")
 
 	# ③ 事件终端本来就无实体体积（`ServiceStation3D` 对 event 不建 StationBody），
 	#    不能因为它「没被挡」而掩盖其它设施的问题 —— 这里顺带核对该约定。
@@ -98,27 +105,42 @@ func _ready() -> void:
 	var first_id := first.get_instance_id()
 	var second_id := second.get_instance_id()
 	var first_data := first.item_data.duplicate(true)
-	if first.visible or second.visible:
-		failures.append("剧情展示负控：墙后的两件普通地面物必须先被正常视野隐藏")
+	if PlayerVision3D.TARGET_VISIBILITY_ENABLED:
+		if first.visible or second.visible:
+			failures.append("剧情展示负控：墙后的两件普通地面物必须先被正常视野隐藏")
 	if vision.reveal_narrative_pickup(station):
 		failures.append("剧情道具展示接口不得接管普通设施")
 	if not vision.reveal_narrative_pickup(first):
 		failures.append("剧情展示接口未接管指定地面实体")
 	vision.force_refresh()
-	if not first.visible or second.visible or station.visible or vision.is_position_visible(first.global_position):
-		failures.append("剧情展示必须只显示指定实例，不能改变其它目标或玩法遮挡查询")
+	if PlayerVision3D.TARGET_VISIBILITY_ENABLED:
+		if not first.visible or second.visible or station.visible or vision.is_position_visible(first.global_position):
+			failures.append("剧情展示必须只显示指定实例，不能改变其它目标或玩法遮挡查询")
+	else:
+		if not first.visible or not second.visible or not station.visible:
+			failures.append("目标显隐总闸关闭后地面目标与设施保持可见")
+		if vision.is_position_visible(first.global_position):
+			failures.append("目标显隐总闸关闭不应改变遮挡查询的几何结果")
 	if first.item_data != first_data or first.is_pickup_accepted():
 		failures.append("剧情展示不能改写道具数据或采取消费动作")
 	if not vision.reveal_narrative_pickup(second):
 		failures.append("替换剧情展示目标失败")
 	vision.release_narrative_pickup_reveal(first_id)
 	vision.force_refresh()
-	if first.visible or not second.visible:
-		failures.append("更换展示目标后，旧实例须恢复遮挡，迟到的旧回调不能撤销新目标")
+	if PlayerVision3D.TARGET_VISIBILITY_ENABLED:
+		if first.visible or not second.visible:
+			failures.append("更换展示目标后，旧实例须恢复遮挡，迟到的旧回调不能撤销新目标")
+	else:
+		if not first.visible or not second.visible:
+			failures.append("目标显隐总闸关闭时释放展示不得隐藏任何地面物")
 	vision.release_narrative_pickup_reveal(second_id)
 	vision.force_refresh()
-	if first.visible or second.visible or station.visible:
-		failures.append("剧情收口后地面目标和设施应恢复原玩法视野判定")
+	if PlayerVision3D.TARGET_VISIBILITY_ENABLED:
+		if first.visible or second.visible or station.visible:
+			failures.append("剧情收口后地面目标和设施应恢复原玩法视野判定")
+	else:
+		if not first.visible or not second.visible or not station.visible:
+			failures.append("目标显隐总闸关闭时剧情收口后地面目标与设施仍保持可见")
 	print("VISION_PICKUP_REVEAL_CHECK: single-instance presentation, stale release, and normal occlusion restoration")
 	_finish(failures)
 

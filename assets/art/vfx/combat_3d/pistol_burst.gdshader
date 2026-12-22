@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 
 // Shared by the two pistol accents, never by the source library particles.
 uniform bool muzzle = false;
@@ -31,15 +31,17 @@ void fragment() {
 	float hot = 1.0 - smoothstep(0.013, muzzle ? 0.041 : 0.046, seconds);
 	float r = length(p);
 	float theta = atan(p.y, p.x + 0.00001);
-	float sector = (theta / 6.283185 + 0.5) * (muzzle ? 19.0 : 23.0);
+	float sector = (theta / 6.283185 + 0.5) * 23.0;
+	if (muzzle) { sector = theta / 0.68 + 1.5; }
 	float id = floor(sector);
 	float v = hash(id);
 	float lateral = abs(fract(sector) - (0.19 + 0.62 * hash(id + 40.0)));
-	float flank = muzzle ? smoothstep(-0.48, 0.44, cos(theta)) : 1.0;
+	float flank = muzzle ? step(0.0, id) * (1.0 - step(3.0, id)) : 1.0;
 	float radius = (0.25 + 0.63 * v) * (muzzle ? 0.83 : 1.0);
 	float travel = 1.0 - (1.0-t) * (1.0-t);
 	float tip = radius * (0.28 + travel * 0.72);
 	float width = (0.047 + hash(id + 70.0) * 0.092) * (1.0 - t * 0.52);
+	if (muzzle) { width *= 0.57; radius = 0.46 + 0.27 * v; tip = radius * (0.42 + travel * 0.58); }
 	float ray = 1.0 - smoothstep(width * 0.15, width, lateral);
 	float streak = 1.0 - smoothstep(0.0, 0.045 + 0.16 * (1.0-t) * v, abs(r - tip));
 	float sparks = ray * streak * flank * (1.0 - smoothstep(0.28, 1.0, t));

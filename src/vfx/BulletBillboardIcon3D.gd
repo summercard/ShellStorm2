@@ -11,7 +11,10 @@ extends Node3D
 ## 契约：
 ##   - **朝向**：面片正对相机，局部 X 轴对准视觉宿主 -Z 在屏幕上的投影。
 ##   - **尺寸**：短径按 `ENEMY_BULLET_ICON_SCALE`，长径最多为短径的 3 倍。
-##     白热核心的 UV 直径占 0.6；两轴都只影响视觉。
+##     白热核心的 UV 直径占 0.6；两轴都只影响视觉。玩家弹在调用方额外乘
+##     `PLAYER_BULLET_ICON_VISUAL_SCALE`，敌弹保持原倍率。
+##   - **配色**：默认保留敌弹的白热核心；玩家弹设 `flat_color = true`，核心与
+##     光刃都直接使用 `bullet_color`，不混白也不额外提亮。
 ##   - **池化安全**：节点恒建、靠 `visible` 切换，绝不重建 —— 重建会让调用方手里的引用失效。
 ##
 ## 为什么挂在 `self` 而不是弹体的 `_body_root`：`_body_root` 会被弹体的脉动 / 轴向拉伸缩放，
@@ -33,6 +36,9 @@ const MARKS := {
 var _mark := 0
 var _speed_glint := false
 var _glint_drawn := false
+var _flat_color := false
+var _bullet_color := Color(1.0, 0.36, 0.32, 1.0)
+var _pistol_spindle := false
 ## 判定球基准半径（与 `Projectile3D` 的 0.12 同口径）。
 const HIT_RADIUS_M := 0.12
 const FLIGHT_ASPECT_MAX := 3.0
@@ -69,14 +75,26 @@ func ensure_built() -> void:
 ## 逐发染色（池化复借会换色）。
 func set_tint(color: Color) -> void:
 	ensure_built()
+	_bullet_color = color
 	_material.set_shader_parameter("bullet_color", color)
 
 
 func set_pistol_spindle(enabled: bool) -> void:
+	ensure_built()
+	_pistol_spindle = enabled
 	_material.set_shader_parameter(&"pistol_spindle", enabled)
 
 
+## 玩家圆形子弹专用：true = 核心/光刃直接用 bullet_color，不混白、不额外提亮。
+## 池化复借逐发重写；敌弹调用方不传，保持默认白热核心。
+func set_flat_color(enabled: bool) -> void:
+	ensure_built()
+	_flat_color = enabled
+	_material.set_shader_parameter(&"flat_color", enabled)
+
+
 func set_speed_glint(enabled: bool) -> void:
+	ensure_built()
 	_speed_glint = enabled
 	if not enabled and _glint_drawn:
 		_material.set_shader_parameter(&"speed_glint", false)
@@ -84,6 +102,7 @@ func set_speed_glint(enabled: bool) -> void:
 
 
 func set_mark(key: String) -> void:
+	ensure_built()
 	var next: int = MARKS.get(key, 0)
 	if next == _mark:
 		return
@@ -188,5 +207,8 @@ func get_snapshot() -> Dictionary:
 		"icon_hit_diameter": _hit_diameter,
 		# 白热核短径相对判定球直径的倍率。
 		"icon_size_scale": _icon_size_scale,
+		"icon_flat_color": _flat_color,
+		"icon_bullet_color": _bullet_color,
+		"icon_pistol_spindle": _pistol_spindle,
 		"icon_camera_alignment": camera_alignment(),
 	}

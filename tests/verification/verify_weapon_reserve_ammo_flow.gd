@@ -55,7 +55,7 @@ func _expect(condition: bool, message: String) -> void:
 
 func _check_content_table() -> void:
 	var expected := {
-		"bp_pistol": 192, "bp_shotgun": 12, "bp_rifle": 180,
+		"bp_pistol": 180, "bp_shotgun": 12, "bp_rifle": 180,
 		"bp_machinegun": 360, "bp_sprinkler": 600, "bp_starter_rifle": 180,
 		"bp_sniper": 30, "bp_launcher": 18, "bp_charge": 24,
 	}

@@ -102,11 +102,18 @@ func _verify() -> void:
 	var vision := _vision()
 	_check(vision != null, "玩家视野系统存在")
 	if vision != null:
-		var forced := 0
-		for enemy: Enemy3D in _enemies("floor_01_entry"):
-			if enemy.visible and not bool(vision.call("is_enemy_currently_visible", enemy)):
-				forced += 1
-		_check(forced == 0, "可见实体全部由视野裁决放行（越权 %d）" % forced)
+		if PlayerVision3D.TARGET_VISIBILITY_ENABLED:
+			var forced := 0
+			for enemy: Enemy3D in _enemies("floor_01_entry"):
+				if enemy.visible and not bool(vision.call("is_enemy_currently_visible", enemy)):
+					forced += 1
+			_check(forced == 0, "可见实体全部由视野裁决放行（越权 %d）" % forced)
+		else:
+			# 2026-12-21 目标显隐总闸关闭：已流送房间的实体不再由视野裁决显隐；
+			# 这里仍守住“预生成不提前激活 AI”，且视野快照必须如实报告总闸已关。
+			var snapshot := vision.get_snapshot()
+			_check(not bool(snapshot.get("target_visibility_enabled", true)), "视野快照必须如实报告目标显隐总闸已关闭")
+			print("PRESTAGE_INFO 目标显隐总闸关闭，已流送房实体按自身表现显隐")
 
 	# —— 6. 幂等 + 清房不补刷 ——
 	var room := _room_record("floor_01_entry")

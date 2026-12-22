@@ -6,6 +6,22 @@
 
 [ext_resource type="Shader" path="res://assets/art/vfx/combat_3d/pistol_burst.gdshader" id="3_burst"]
 
+[ext_resource type="Shader" path="res://assets/art/vfx/combat_3d/zombie_spray.gdshader" id="4_spray"]
+
+[ext_resource type="Shader" path="res://assets/art/vfx/combat_3d/zombie_entry.gdshader" id="5_entry"]
+
+[sub_resource type="ShaderMaterial" id="EntryMaterial"]
+shader = ExtResource("5_entry")
+
+[sub_resource type="QuadMesh" id="EntryQuad"]
+material = SubResource("EntryMaterial")
+
+[sub_resource type="ShaderMaterial" id="SprayMaterial"]
+shader = ExtResource("4_spray")
+
+[sub_resource type="QuadMesh" id="SprayQuad"]
+material = SubResource("SprayMaterial")
+
 [sub_resource type="ShaderMaterial" id="BurstMaterial"]
 shader = ExtResource("3_burst")
 shader_parameter/muzzle = false
@@ -16,7 +32,7 @@ material = SubResource("BurstMaterial")
 [node name="VfxMetalSparkHit3D" type="Node3D"]
 script = ExtResource("1_metal_spark_hit")
 metadata/asset_id = "VFX-METAL-SPARK-HIT-3D"
-metadata/asset_version = "v003"
+metadata/asset_version = "v006"
 
 [node name="EnchantImpact" type="Sprite3D" parent="."]
 visible = false
@@ -57,3 +73,17 @@ cast_shadow = 0
 gi_mode = 0
 extra_cull_margin = 1.0
 mesh = SubResource("BurstQuad")
+
+[node name="ZombieSpray" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+gi_mode = 0
+extra_cull_margin = 3.0
+mesh = SubResource("SprayQuad")
+
+[node name="ZombieEntry" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+gi_mode = 0
+extra_cull_margin = 1.0
+mesh = SubResource("EntryQuad")

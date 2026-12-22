@@ -10180,7 +10180,18 @@ func _build_whitebox_placement_furniture() -> void:
 		var local_values := item.get("local_origin_m", [0.0, 0.0]) as Array
 		var origin: Vector3 = Vector3(float(local_values[0]), float(item.get("base_z_m", 0.0)), float(local_values[1]))
 		var material := _whitebox_material(fill, 0.70)
-		var body := _whitebox_box(root, str(item.get("instance_id", "furnishing")), origin + Vector3.UP * size.y * 0.5, size, material, false)
+		var local_boxes := _whitebox_collision_boxes(item)
+		var body: StaticBody3D
+		if local_boxes.is_empty():
+			body = _whitebox_box(root, str(item.get("instance_id", "furnishing")), origin + Vector3.UP * size.y * 0.5, size, material, false)
+		else:
+			body = _whitebox_box(root, str(item.get("instance_id", "furnishing")), origin, Vector3.ZERO, material, false)
+			body.get_node("Visual").hide()
+			var placeholder := body.get_node("Collider")
+			body.remove_child(placeholder)
+			placeholder.free()
+			for box in local_boxes:
+				_add_collision_shape(body, box.position, box.size)
 		body.rotation.y = deg_to_rad(float(item.get("rotation_y_deg_godot", 0.0)))
 		if has_node("WardArt"):
 			body.get_node("Visual").hide()
@@ -10189,6 +10200,31 @@ func _build_whitebox_placement_furniture() -> void:
 		body.set_meta("furniture_category", category)
 		body.set_meta("whitebox_instance_id", str(item.get("instance_id", "")))
 		body.set_meta("tilted", bool(item.get("tilted", false)))
+
+
+## 家具分段代孕盒：`collision_boxes` 每项 `{center_m:[x,y_plan,up], size_m:[w,d,h]}`
+## 用生成数据的平面局部坐标（与 `local_origin_m` 同系，原点在底心，未套绕 Y 朝向）；
+## 缺省返回空数组，调用方退回原来的整块包围盒。
+func _whitebox_collision_boxes(item: Dictionary) -> Array:
+	var result: Array = []
+	var raw: Variant = item.get("collision_boxes", null)
+	if not raw is Array:
+		return result
+	var base_y := float(item.get("base_z_m", 0.0))
+	for value in raw:
+		if not value is Dictionary:
+			continue
+		var entry := value as Dictionary
+		var center_values := entry.get("center_m", []) as Array
+		var size_values := entry.get("size_m", []) as Array
+		if center_values.size() < 3 or size_values.size() < 3:
+			continue
+		var box_size := Vector3(float(size_values[0]), float(size_values[2]), float(size_values[1]))
+		if box_size.x <= 0.0 or box_size.y <= 0.0 or box_size.z <= 0.0:
+			continue
+		var box_position := Vector3(float(center_values[0]), base_y + float(center_values[2]), float(center_values[1]))
+		result.append({"position": box_position, "size": box_size})
+	return result
 
 
 func _build_hospital_lighting(root: Node3D, dimensions: Vector2) -> void:

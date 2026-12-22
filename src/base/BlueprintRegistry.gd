@@ -39,8 +39,13 @@ var _registry: Dictionary = {
 ## 回归哨兵在 `verify_starting_weapon_contract` 的 `_check_retired_factory_guns()` 里盯着。
 const DEFAULT_STARTING_GUN_ID := "bp_pistol"
 
+## 出厂手枪的有效战斗数值：5 发/秒、15 m/s 基础上同时提高 50%（2026-12-21）。
+## `PISTOL_SHOT_TEMPO` 只保留给局部表现时钟，不再跟着改战斗射速/弹速。
 ## 默认手枪标准弹速度，枪身倍率相对基准计算。
-const PISTOL_BULLET_SPEED_MPS := 60.0
+const PISTOL_FIRE_RATE := 7.5
+const PISTOL_BULLET_SPEED_MPS := 22.5
+const PISTOL_MAGAZINE_SIZE := 30
+const PISTOL_RESERVE_AMMO := PISTOL_MAGAZINE_SIZE * 6
 ## 弹速基准：枪身/弹种倍率都乘在它上面（`WeaponModel3D._configure_common_stats`）。
 const BULLET_SPEED_BASE_MPS := 23.0
 
@@ -516,19 +521,21 @@ func is_unlocked(item_id: String) -> bool:
 ##   · `fire_rate` 2.3 → **4.6 发/秒**（= 提高一倍）、`magazine_size` 10 → **20**
 ##     （2026-12-03 业主：「射速提高一倍，弹夹增加到 20 发」）
 ##
-## 每 50 ms 一发，首发至末发 1.55 秒，标准弹倍率 1.0。
+## 2026-12-21 业主「子弹射速和发射频率再增加 50%，弹夹变 30 发」：
+## 5 发/秒 → **7.5 发/秒**，15 m/s → **22.5 m/s**，32 → **30 发**；备弹按固定 6 匣 = 180。
+## 每 2/15 秒一发（约 133.3 ms），射击 30 发用 29 个间隔，标准弹倍率 1.0。
 func _create_gunbody_pistol() -> AssemblyNode:
 	var node := AssemblyNode.new(AssemblyNode.NodeType.GUN_BODY, "GunBody_Pistol")
 	node.tags = ["pistol", "semi_auto", "sidearm"]
 	node.set_base_stats({
-		"damage": 25, "fire_rate": 20.0, "bullet_count": 1, "range": 15,
-		"spread": 0.03, "reload_time": 0.8, "magazine_size": 32,
+		"damage": 25, "fire_rate": PISTOL_FIRE_RATE, "bullet_count": 1, "range": 15,
+		"spread": 0.03, "reload_time": 0.8, "magazine_size": PISTOL_MAGAZINE_SIZE,
 		"bullet_speed": PISTOL_BULLET_SPEED_MPS / BULLET_SPEED_BASE_MPS,
 		# 2026-12-03 新备弹口径：备弹跟枪、每把枪固定 = 6 个满弹匣。
 		# 手枪是唯一例外（业主 2026-12-03 确认保留无限）：`infinite_reserve_ammo`
 		# 让换弹照常走 0.8 s 但不扣备弹 ⇒ 每次换弹白拿满匣；`reserve_ammo` 仍写全量，
 		# 让 HUD / 存档 / 切枪三条路径有确定值，只是永远不会被扣。
-		"reserve_ammo": 192,
+		"reserve_ammo": PISTOL_RESERVE_AMMO,
 		"infinite_reserve_ammo": true,
 	})
 	return node

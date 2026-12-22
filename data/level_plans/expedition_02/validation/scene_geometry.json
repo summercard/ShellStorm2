@@ -2800,7 +2800,35 @@
           ],
           "yaw_deg": 90.0,
           "rotation_y_deg_godot": -90.0,
-          "rotation_z_deg_blender": -90.0
+          "rotation_z_deg_blender": -90.0,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "3f_entry_l08_medcab_2",
@@ -2947,7 +2975,35 @@
           ],
           "yaw_deg": 90,
           "rotation_y_deg_godot": -90,
-          "rotation_z_deg_blender": -90
+          "rotation_z_deg_blender": -90,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "3f_room_01_m10_screen_1",
@@ -3052,7 +3108,48 @@
           ],
           "yaw_deg": 0,
           "rotation_y_deg_godot": 0,
-          "rotation_z_deg_blender": 0
+          "rotation_z_deg_blender": 0,
+          "collision_boxes": [
+            {
+              "name": "LeftArm",
+              "center_m": [
+                -4.0475,
+                0.0,
+                0.825
+              ],
+              "size_m": [
+                0.905,
+                3.0,
+                1.65
+              ]
+            },
+            {
+              "name": "RightArm",
+              "center_m": [
+                4.0475,
+                0.0,
+                0.825
+              ],
+              "size_m": [
+                0.905,
+                3.0,
+                1.65
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.0,
+                1.0424,
+                0.825
+              ],
+              "size_m": [
+                7.19,
+                0.9152,
+                1.65
+              ]
+            }
+          ]
         },
         {
           "id": "3f_room_01_l17_screen_bank_2",
@@ -3388,7 +3485,48 @@
           ],
           "yaw_deg": 0,
           "rotation_y_deg_godot": 0,
-          "rotation_z_deg_blender": 0
+          "rotation_z_deg_blender": 0,
+          "collision_boxes": [
+            {
+              "name": "LeftArm",
+              "center_m": [
+                -4.0475,
+                0.0,
+                0.825
+              ],
+              "size_m": [
+                0.905,
+                3.0,
+                1.65
+              ]
+            },
+            {
+              "name": "RightArm",
+              "center_m": [
+                4.0475,
+                0.0,
+                0.825
+              ],
+              "size_m": [
+                0.905,
+                3.0,
+                1.65
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.0,
+                1.0424,
+                0.825
+              ],
+              "size_m": [
+                7.19,
+                0.9152,
+                1.65
+              ]
+            }
+          ]
         },
         {
           "id": "3f_room_02_l17_screen_bank_4",
@@ -3514,7 +3652,35 @@
           ],
           "yaw_deg": 90,
           "rotation_y_deg_godot": -90,
-          "rotation_z_deg_blender": -90
+          "rotation_z_deg_blender": -90,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "3f_branch_a_l08_medcab_2",
@@ -3724,7 +3890,35 @@
           ],
           "yaw_deg": 90.0,
           "rotation_y_deg_godot": -90.0,
-          "rotation_z_deg_blender": -90.0
+          "rotation_z_deg_blender": -90.0,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "3f_t0_m10_screen_1",
@@ -3955,7 +4149,35 @@
           ],
           "yaw_deg": 90.0,
           "rotation_y_deg_godot": -90.0,
-          "rotation_z_deg_blender": -90.0
+          "rotation_z_deg_blender": -90.0,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "3f_t1_l08_medcab_2",
@@ -4102,7 +4324,35 @@
           ],
           "yaw_deg": 0.0,
           "rotation_y_deg_godot": -0.0,
-          "rotation_z_deg_blender": -0.0
+          "rotation_z_deg_blender": -0.0,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "3f_m0_m10_screen_1",
@@ -4333,7 +4583,35 @@
           ],
           "yaw_deg": 0.0,
           "rotation_y_deg_godot": -0.0,
-          "rotation_z_deg_blender": -0.0
+          "rotation_z_deg_blender": -0.0,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "3f_m1_l08_medcab_2",
@@ -4480,7 +4758,35 @@
           ],
           "yaw_deg": 0.0,
           "rotation_y_deg_godot": -0.0,
-          "rotation_z_deg_blender": -0.0
+          "rotation_z_deg_blender": -0.0,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "3f_b0_m10_screen_1",
@@ -4711,7 +5017,35 @@
           ],
           "yaw_deg": 0.0,
           "rotation_y_deg_godot": -0.0,
-          "rotation_z_deg_blender": -0.0
+          "rotation_z_deg_blender": -0.0,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "3f_b2_l08_medcab_2",
@@ -4858,7 +5192,35 @@
           ],
           "yaw_deg": 90.0,
           "rotation_y_deg_godot": -90.0,
-          "rotation_z_deg_blender": -90.0
+          "rotation_z_deg_blender": -90.0,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "3f_v5_m10_screen_1",
@@ -5089,7 +5451,35 @@
           ],
           "yaw_deg": 0.0,
           "rotation_y_deg_godot": -0.0,
-          "rotation_z_deg_blender": -0.0
+          "rotation_z_deg_blender": -0.0,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "3f_v2_l08_medcab_2",
@@ -5236,7 +5626,35 @@
           ],
           "yaw_deg": 90.0,
           "rotation_y_deg_godot": -90.0,
-          "rotation_z_deg_blender": -90.0
+          "rotation_z_deg_blender": -90.0,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "3f_v6_m10_screen_1",
@@ -5467,7 +5885,35 @@
           ],
           "yaw_deg": 0.0,
           "rotation_y_deg_godot": -0.0,
-          "rotation_z_deg_blender": -0.0
+          "rotation_z_deg_blender": -0.0,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "3f_v4_l08_medcab_2",
@@ -5614,7 +6060,35 @@
           ],
           "yaw_deg": 90,
           "rotation_y_deg_godot": -90,
-          "rotation_z_deg_blender": -90
+          "rotation_z_deg_blender": -90,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "3f_corner_hall_m10_screen_1",
@@ -5971,7 +6445,35 @@
           ],
           "yaw_deg": 0,
           "rotation_y_deg_godot": 0,
-          "rotation_z_deg_blender": 0
+          "rotation_z_deg_blender": 0,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "3f_room_20_a2_l08_medcab_2",
@@ -6160,7 +6662,35 @@
           ],
           "yaw_deg": 90,
           "rotation_y_deg_godot": -90,
-          "rotation_z_deg_blender": -90
+          "rotation_z_deg_blender": -90,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "3f_room_20_a3_m10_screen_1",
@@ -6475,7 +7005,35 @@
           ],
           "yaw_deg": 0,
           "rotation_y_deg_godot": 0,
-          "rotation_z_deg_blender": 0
+          "rotation_z_deg_blender": 0,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "3f_room_20_a5_l08_medcab_2",
@@ -6664,7 +7222,35 @@
           ],
           "yaw_deg": 90,
           "rotation_y_deg_godot": -90,
-          "rotation_z_deg_blender": -90
+          "rotation_z_deg_blender": -90,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "3f_room_20_b1_m10_screen_1",
@@ -6979,7 +7565,35 @@
           ],
           "yaw_deg": 0,
           "rotation_y_deg_godot": 0,
-          "rotation_z_deg_blender": 0
+          "rotation_z_deg_blender": 0,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "3f_room_20_b3_l08_medcab_2",
@@ -7168,7 +7782,35 @@
           ],
           "yaw_deg": 90,
           "rotation_y_deg_godot": -90,
-          "rotation_z_deg_blender": -90
+          "rotation_z_deg_blender": -90,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "3f_room_20_b4_m10_screen_1",
@@ -7483,7 +8125,35 @@
           ],
           "yaw_deg": 0,
           "rotation_y_deg_godot": 0,
-          "rotation_z_deg_blender": 0
+          "rotation_z_deg_blender": 0,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "3f_room_20_b6_l08_medcab_2",
@@ -7672,7 +8342,35 @@
           ],
           "yaw_deg": 90,
           "rotation_y_deg_godot": -90,
-          "rotation_z_deg_blender": -90
+          "rotation_z_deg_blender": -90,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "3f_room_20_b7_m10_screen_1",
@@ -7987,7 +8685,35 @@
           ],
           "yaw_deg": 90,
           "rotation_y_deg_godot": -90,
-          "rotation_z_deg_blender": -90
+          "rotation_z_deg_blender": -90,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "3f_room_04_l08_medcab_2",
@@ -8281,7 +9007,35 @@
           ],
           "yaw_deg": 0.0,
           "rotation_y_deg_godot": -0.0,
-          "rotation_z_deg_blender": -0.0
+          "rotation_z_deg_blender": -0.0,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "3f_exit_stair_m10_screen_1",
@@ -9779,7 +10533,35 @@
           ],
           "yaw_deg": 0.0,
           "rotation_y_deg_godot": -0.0,
-          "rotation_z_deg_blender": -0.0
+          "rotation_z_deg_blender": -0.0,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "2f_entry_m10_screen_1",
@@ -9905,7 +10687,35 @@
           ],
           "yaw_deg": 90,
           "rotation_y_deg_godot": -90,
-          "rotation_z_deg_blender": -90
+          "rotation_z_deg_blender": -90,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "2f_branch_c_m10_screen_1",
@@ -10073,7 +10883,35 @@
           ],
           "yaw_deg": 90,
           "rotation_y_deg_godot": -90,
-          "rotation_z_deg_blender": -90
+          "rotation_z_deg_blender": -90,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "2f_branch_e_m10_screen_1",
@@ -10241,7 +11079,35 @@
           ],
           "yaw_deg": 0,
           "rotation_y_deg_godot": 0,
-          "rotation_z_deg_blender": 0
+          "rotation_z_deg_blender": 0,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "2f_branch_d_m10_screen_1",
@@ -10409,7 +11275,35 @@
           ],
           "yaw_deg": 90.0,
           "rotation_y_deg_godot": -90.0,
-          "rotation_z_deg_blender": -90.0
+          "rotation_z_deg_blender": -90.0,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "2f_exit_stair_m10_screen_1",
@@ -11800,7 +12694,35 @@
           ],
           "yaw_deg": 90,
           "rotation_y_deg_godot": -90,
-          "rotation_z_deg_blender": -90
+          "rotation_z_deg_blender": -90,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "1f_theatre_l08_medcab_2",
@@ -12262,7 +13184,35 @@
           ],
           "yaw_deg": 0,
           "rotation_y_deg_godot": 0,
-          "rotation_z_deg_blender": 0
+          "rotation_z_deg_blender": 0,
+          "collision_boxes": [
+            {
+              "name": "SideBlock",
+              "center_m": [
+                -0.8548,
+                0.0,
+                1.15
+              ],
+              "size_m": [
+                0.9104,
+                1.85,
+                2.3
+              ]
+            },
+            {
+              "name": "FrontCounter",
+              "center_m": [
+                0.4552,
+                0.4676,
+                1.15
+              ],
+              "size_m": [
+                1.7096,
+                0.9148,
+                2.3
+              ]
+            }
+          ]
         },
         {
           "id": "1f_branch_a_l08_medcab_2",

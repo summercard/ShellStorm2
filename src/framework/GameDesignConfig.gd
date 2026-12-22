@@ -35,6 +35,11 @@ const VERSION := "0.1.0"
 ## 现在改为单一系数后，这类漂移不会再出现 —— 要改就改这一处。
 const PACE_SCALE := 0.85
 
+## 出厂手枪：保留上版演示的四分之一速度作为局部反馈时钟（枪口、命中、烟迹和回位）。
+## 实际射速/弹速由 BlueprintRegistry.PISTOL_FIRE_RATE / PISTOL_BULLET_SPEED_MPS 独立定值；
+## 改这两个战斗数值时，不连带改这里的表现节奏。不调整 Engine.time_scale、角色/敌人、换弹、音高或其它枪型。
+const PISTOL_SHOT_TEMPO := 0.25
+
 
 const MAIN_SCENE := "res://scenes/TowerDescent3D.tscn"
 const BASE_SCENE_3D := "res://scenes/BaseWorld3D.tscn"
@@ -445,6 +450,19 @@ const ENEMY_BULLET_ICON_SCALE := 0.525 * 0.70
 ## 只作用于**玩家**子弹（`hostile == false`）：敌弹的拉伸是"看威胁方向"的读法，另有
 ## 枪族级覆写 `billboard_round`（霰弹已是圆形）。两者互不覆盖。
 const PLAYER_BULLET_ICON_ROUND := true
+
+## 玩家圆形子弹图标的额外线性尺寸倍率（2026-12-22 主人：「子弹放大30%」）。
+## 只乘玩家子弹的 billboard 图标短径与轮廓，不改碰撞半径、弹道、射程或敌弹。
+const PLAYER_BULLET_ICON_VISUAL_SCALE := 1.30
+
+## 玩家命运卡附魔子弹的飞行外观（2026-12-22 主人：「我说的是被命运卡附魔的子弹
+## 不要用这些圆形的，也改成普通子弹的样式，功能不同而已。」）。
+## true = 玩家附魔子弹沿用同弹种无附魔时的普通子弹飞行外观（标准手枪仍是梭形、
+##        其它枪仍是普通圆弹；无属性标记、无属性混色、无独立附魔灯/飞行附件）；
+##        附魔功能（元素、连锁、追踪、返航、反弹等）与命中反馈不变。
+## false = 恢复 2026-11-18～2026-12-22 的附魔混色、图标标记与独立附魔灯。
+## 敌弹（hostile）不读取本开关，保持原样。
+const PLAYER_ENCHANT_BULLET_PLAIN_STYLE := true
 
 const ROOM_TYPES_WITH_HOSTILES: Array[String] = [
 	"COMBAT",

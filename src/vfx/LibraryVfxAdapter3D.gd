@@ -19,6 +19,7 @@ const PISTOL_LIGHT_PEAK := 8.8
 const PISTOL_LIGHT_SECONDS := 0.043
 @onready var _pistol_light := get_node_or_null("MuzzleLight") as OmniLight3D
 @onready var _pistol_burst := get_node_or_null("PistolBurst") as MeshInstance3D
+var _pistol := false
 var _forward := Vector3.FORWARD
 var _shot_gradients: Array[Dictionary] = []
 
@@ -89,12 +90,12 @@ func _ready() -> void:
 func _on_activate(_world_pos: Vector3, color: Color, size: float, context: Dictionary) -> void:
 	lifetime = source_lifetime
 	if _pistol_light != null:
-		var pistol := bool(context.get("pistol", false))
-		_pistol_burst.visible = pistol
-		_pistol_light.visible = pistol
-		_pistol_light.light_energy = PISTOL_LIGHT_PEAK if pistol else 0.0
-		if pistol:
-			lifetime = 0.075
+		_pistol = bool(context.get("pistol", false))
+		_pistol_burst.visible = _pistol
+		_pistol_light.visible = _pistol
+		_pistol_light.light_energy = PISTOL_LIGHT_PEAK if _pistol else 0.0
+		if _pistol:
+			lifetime = 0.075 / GameDesignConfig.PISTOL_SHOT_TEMPO
 			_pistol_light.light_cull_mask = GameDesignConfig.LIGHT_MASK_WORLD_AND_PLAYER
 			_pistol_burst.position = Vector3.FORWARD * size * 0.12
 			_pistol_burst.scale = Vector3.ONE * size * 1.46
@@ -106,10 +107,19 @@ func _on_activate(_world_pos: Vector3, color: Color, size: float, context: Dicti
 	library_effect.scale = Vector3(fit * swing_sign, fit, fit)
 	_update_pose()
 	library_effect.visible = true
+	if _pistol_light != null:
+		# Glow 与主发射器是兄弟节点，保留原始光晕。
+		var emitter := library_effect.get_node_or_null("Source/Particle_1") as Node3D
+		if emitter != null:
+			emitter.visible = not _pistol
+		_pistol_light.light_volumetric_fog_energy = 0.0
 	library_effect.call("stop_exact", true)
 	if allow_shot_color:
 		_apply_shot_color(color, bool(context.get("use_shot_color", false)))
 	library_effect.call("play_exact", -1)
+	if _pistol:
+		# 手枪只显示三束程序火星，保留素材 Glow；保留本地时钟；非手枪复借时 play_exact 自行恢复。
+		library_effect.set_physics_process(false)
 
 func _update_pose() -> void:
 	var forward := follow_forward() if track_mount_rotation and has_follow_target() else _forward
@@ -122,7 +132,8 @@ func _update_pose() -> void:
 	library_effect.position = Vector3.FORWARD * forward_offset_per_size * effect_size
 
 func _on_tick(elapsed_time: float, _total: float) -> void:
-	if _pistol_burst != null and _pistol_burst.visible:
+	if _pistol:
+		elapsed_time *= GameDesignConfig.PISTOL_SHOT_TEMPO
 		_pistol_burst.set_instance_shader_parameter(&"seconds", elapsed_time)
 		_pistol_light.light_energy = PISTOL_LIGHT_PEAK * (1.0 - smoothstep(0.0, PISTOL_LIGHT_SECONDS, elapsed_time))
 		_pistol_light.visible = elapsed_time < PISTOL_LIGHT_SECONDS
@@ -130,10 +141,12 @@ func _on_tick(elapsed_time: float, _total: float) -> void:
 		_update_pose()
 
 func _process(delta: float) -> void:
+	if _active and _pistol:
+		library_effect.call("advance_exact", delta * GameDesignConfig.PISTOL_SHOT_TEMPO)
 	super._process(delta)
 	# Both runtimes stop their own processing once authored playback ends.
 	# Check after the base timeout to avoid retiring twice on the same frame.
-	if _active and not library_effect.is_physics_processing():
+	if _active and not _pistol and not library_effect.is_physics_processing():
 		finish()
 
 func _on_lifetime_expired() -> void:

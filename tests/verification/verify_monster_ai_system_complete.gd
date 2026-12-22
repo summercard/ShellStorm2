@@ -287,8 +287,11 @@ func _verify_thirty_enemy_registry(failures: Array[String]) -> void:
 			"stress_room",
 			index
 		)
-		if enemy.visible:
-			failures.append("A newly registered far enemy was visible before the vision query admitted it")
+		if PlayerVision3D.TARGET_VISIBILITY_ENABLED:
+			if enemy.visible:
+				failures.append("A newly registered far enemy was visible before the vision query admitted it")
+		elif not enemy.visible:
+			failures.append("目标显隐总闸关闭后，新注册的敌人不应被视野系统默认隐藏")
 		enemy.set_runtime_active(false, true)
 		enemies.append(enemy)
 	await get_tree().process_frame

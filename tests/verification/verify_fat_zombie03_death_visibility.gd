@@ -85,7 +85,12 @@ func _ready() -> void:
 	await get_tree().physics_frame
 	vision._refresh_target_visibility()
 	check(enemy.visible, "live enemy not visible")
-	check(vision._tracked_enemy_ids.has(enemy.get_instance_id()), "live enemy not tracked before death")
+	if PlayerVision3D.TARGET_VISIBILITY_ENABLED:
+		check(vision._tracked_enemy_ids.has(enemy.get_instance_id()), "live enemy not tracked before death")
+	else:
+		# 2026-12-21 目标显隐总闸关闭：活体仍可见，但视野不再跟踪接管显隐。
+		check(enemy.visible, "live enemy hidden after target visibility switch off")
+		check(not vision._tracked_enemy_ids.has(enemy.get_instance_id()), "disabled vision still tracked live enemy")
 	check(enemy.uses_no_corpse_death(), "fat zombie not in the no-corpse list (falling animation must be gone)")
 	check(not enemy.uses_goo_death_burst(), "fat zombie must use its own blast, not FX01-19")
 	# 「倒地段」本来多长 —— 只有它确实存在时，「回收得比它快」才说明倒地动画真被去掉了

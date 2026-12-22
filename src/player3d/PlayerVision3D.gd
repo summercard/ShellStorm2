@@ -3,6 +3,15 @@ extends Node3D
 ## 独立于灯光的 3D 单位视野。
 ## 目标显隐使用 360° 逐目标遮挡；定向射线只驱动地面目光场，灯光不参与玩法判定。
 
+## 2026-12-21 业主指定：关闭「目标被阻挡/超出视野后不可见」这套目标显隐功能 ——
+## 暂时关掉，但**不删除**，后续要恢复直接改回 true。
+##
+## false ⇒ PlayerVision3D 不再接管任何目标的 `visible`（敌人、掉落、设施、尸体等
+## 保持各自的表现显隐）；遮挡射线与显示刷新停用，但遮挡查询
+## `is_position_visible()` / `is_enemy_currently_visible()` 的几何结果原样保留，
+## 供技能与验收继续使用。恢复：把 TARGET_VISIBILITY_ENABLED 改回 true，其余代码一行不动。
+const TARGET_VISIBILITY_ENABLED := false
+
 @export_range(6.0, 40.0, 0.5) var vision_range := 21.0
 @export_range(30.0, 160.0, 1.0) var vision_angle_degrees := 96.0
 @export_range(0.03, 0.25, 0.01) var visibility_interval := 0.04
@@ -79,9 +88,11 @@ func _ready() -> void:
 		GameplaySpatialRegistry3D.node_registered.connect(_on_spatial_node_registered)
 	# 玩家视野接管敌人显隐前先做一次初始化；后续新敌人由空间注册信号接管，
 	# 不需要在25Hz显隐循环里重新扫描整棵场景树。
-	for value in get_tree().get_nodes_in_group("enemy_3d"):
-		if value is Enemy3D:
-			(value as Enemy3D).visible = false
+	# TARGET_VISIBILITY_ENABLED=false 时不再接管敌人显隐，这段初始化也不执行。
+	if TARGET_VISIBILITY_ENABLED:
+		for value in get_tree().get_nodes_in_group("enemy_3d"):
+			if value is Enemy3D:
+				(value as Enemy3D).visible = false
 	_flashlight = get_node_or_null("../PlayerFlashlight3D") as PlayerFlashlight3D
 	if _flashlight != null:
 		_flashlight.light_enabled_changed.connect(_on_flashlight_enabled_changed)
@@ -90,6 +101,8 @@ func _ready() -> void:
 
 
 func _on_spatial_node_registered(node: Node3D, kind: String) -> void:
+	if not TARGET_VISIBILITY_ENABLED:
+		return
 	if kind == GameplaySpatialRegistry3D.KIND_ENEMY and node is Enemy3D:
 		# 默认不可见，直到下一次近场遮挡裁决明确放行。
 		(node as Enemy3D).visible = false
@@ -115,6 +128,8 @@ func _process(delta: float) -> void:
 			_geometry_sample_accumulator, GEOMETRY_SAMPLE_INTERVAL
 		)
 		_refresh_vision_samples(false)
+	if not TARGET_VISIBILITY_ENABLED:
+		return
 	_accumulator += delta
 	if _accumulator < visibility_interval:
 		return
@@ -146,7 +161,8 @@ func force_refresh() -> void:
 	_refresh_vision_samples(true)
 	_update_visual_transforms()
 	_smooth_and_draw_geometry(1.0)
-	_refresh_target_visibility()
+	if TARGET_VISIBILITY_ENABLED:
+		_refresh_target_visibility()
 
 
 ## 剧情取景只临时显示指定地面实体；不改变玩家的距离、遮挡或拾取判据。
@@ -171,8 +187,12 @@ func release_narrative_pickup_reveal(target_id: int) -> void:
 		return
 	_narrative_pickup_reveal_id = 0
 	var target := instance_from_id(target_id) as Node3D if is_instance_id_valid(target_id) else null
-	if is_instance_valid(target) and target.is_inside_tree() and target.is_in_group("ground_loot_3d") and is_instance_valid(_player) and _player.is_inside_tree():
-		target.visible = is_position_visible(_get_target_sample_position(target), _target_collision_rids(target))
+	if is_instance_valid(target) and target.is_inside_tree() and target.is_in_group("ground_loot_3d"):
+		# 目标显隐总闸关闭后，归还展示不得反过来把物品按遮挡藏起来。
+		if not TARGET_VISIBILITY_ENABLED:
+			return
+		if is_instance_valid(_player) and _player.is_inside_tree():
+			target.visible = is_position_visible(_get_target_sample_position(target), _target_collision_rids(target))
 
 
 func is_position_visible(world_position: Vector3, exclude_rids: Array[RID] = []) -> bool:
@@ -207,6 +227,7 @@ func get_snapshot() -> Dictionary:
 		"gameplay_angle_degrees": GAMEPLAY_ANGLE_DEGREES,
 		"presentation_angle_degrees": vision_angle_degrees,
 		"gameplay_omnidirectional": true,
+		"target_visibility_enabled": TARGET_VISIBILITY_ENABLED,
 		"visibility_mode": "omnidirectional_range_with_physical_occlusion",
 		"presentation_mode": "directional_gaze_and_flashlight",
 		"proximity_reveal": proximity_reveal,
@@ -521,6 +542,8 @@ func _update_visual_transforms() -> void:
 
 
 func _refresh_target_visibility() -> void:
+	if not TARGET_VISIBILITY_ENABLED:
+		return
 	if _narrative_pickup_reveal_id != 0 and not is_instance_id_valid(_narrative_pickup_reveal_id):
 		_narrative_pickup_reveal_id = 0
 	_visible_target_count = 0

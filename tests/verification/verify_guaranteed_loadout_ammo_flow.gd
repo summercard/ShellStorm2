@@ -5,7 +5,7 @@ extends Node
 ## **现行行为**（业主 2026-11-09 两项要求，2026-12-21 更新弹匣与换弹）：
 ##   1. 开场**不发**任何保底备弹 —— 入场背包只有基地带上来的东西；
 ##   2. 出厂豌豆手枪**备弹无限**（业主原话：「弹夹保持 10 发，打完后备弹无限」，12-03 改「弹夹 20 发」）——
-##      弹匣 32 发照常打空、照常换弹 0.8 s，但换弹**不扣备弹** ⇒ 每轮都白拿满匣。
+##      弹匣 30 发照常打空、照常换弹 0.8 s，但换弹**不扣备弹** ⇒ 每轮都白拿满匣。
 ##
 ## 本场景用「隔离存档 + test_mode=false」跑真实入场路径，证明四件事：
 ##   A 入场备弹为 0（主背包与换弹口径两个通道都为 0），且显式调用发放函数也不会加东西；
@@ -95,8 +95,8 @@ func _verify_real_spawn_grant(failures: Array[String]) -> void:
 		failures.append(
 			"出厂手枪的 WeaponModel3D.infinite_reserve_ammo 不是 true（内容侧声明没走到运行时）"
 		)
-	if weapon.magazine_size != 32 or not is_equal_approx(weapon.reload_time, 0.8):
-		failures.append("出厂手枪应为 32 发、换弹 0.8 s，实际 %d 发、%.3f s" % [weapon.magazine_size, weapon.reload_time])
+	if weapon.magazine_size != 30 or not is_equal_approx(weapon.reload_time, 0.8):
+		failures.append("出厂手枪应为 30 发、换弹 0.8 s，实际 %d 发、%.3f s" % [weapon.magazine_size, weapon.reload_time])
 
 	# ---------- C 组：弹匣照常消耗（不是「开火不扣弹」）----------
 	weapon.call("cancel_reload")
@@ -190,7 +190,7 @@ func _report_and_quit(failures: Array[String]) -> void:
 	if not _probe_completed:
 		output.append("验收流程中途中断（脚本错误或提前返回），结果不可信")
 	if output.is_empty():
-		print("GUARANTEED_LOADOUT_AMMO_OK: 开场不再发放保底备弹；出厂手枪 32 发弹匣照常打空、无备弹可无限换弹（换弹不扣备弹）、HUD 备弹显示 ∞；存档恢复整格覆盖不叠加")
+		print("GUARANTEED_LOADOUT_AMMO_OK: 开场不再发放保底备弹；出厂手枪 30 发弹匣照常打空、无备弹可无限换弹（换弹不扣备弹）、HUD 备弹显示 ∞；存档恢复整格覆盖不叠加")
 		get_tree().quit(0)
 		return
 	for failure in output:

@@ -43,6 +43,9 @@ uniform float core_boost = 0.18;
 // 核心的「白化」程度：1 = 纯白（丢颜色），0 = 完全用弹色。
 // 0.35 是实拍折中：核心仍读成发热的亮点，但红弹 / 紫弹 / 橙弹一眼分得出。
 uniform float core_whiteness = 0.35;
+// Player bullets use the bullet color itself for core and speed glint, without
+// the white-hot mix or core brightness boost. Keep false for enemy bullets.
+uniform bool flat_color = false;
 uniform int mark = 0;
 uniform bool pistol_spindle = false;
 uniform bool speed_glint = false;
@@ -101,7 +104,8 @@ void fragment() {
 	rgb = mix(rgb, bullet_color.rgb, a_body);
 	alpha = max(alpha, a_body * bullet_color.a);
 	// 核心不是纯白，而是「弹色提亮」：纯白会让三发不同弹色的敌弹在屏幕上一模一样。
-	vec3 hot_core = mix(bullet_color.rgb, core_color.rgb, core_whiteness);
+	// 玩家模式（flat_color）完全使用弹色，不混白也不额外提亮。
+	vec3 hot_core = flat_color ? bullet_color.rgb : mix(bullet_color.rgb, core_color.rgb, core_whiteness);
 	rgb = mix(rgb, hot_core, a_core);
 	if (mark != 0) {
 		float glyph = 1.0 - smoothstep(-0.03, 0.03, insignia(UV - vec2(0.5), radius));
@@ -117,6 +121,6 @@ void fragment() {
 		alpha = max(alpha, beam * 0.74);
 		rgb = mix(rgb, hot_core, beam * (1.0 - a_body));
 	}
-	ALBEDO = rgb * (glow + a_core * core_boost);
+	ALBEDO = flat_color ? rgb : rgb * (glow + a_core * core_boost);
 	ALPHA = clamp(alpha, 0.0, 1.0);
 }
