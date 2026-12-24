@@ -2,8 +2,12 @@
 
 > 跨会话硬结论；开发明细见 `.workbuddy/memory/<日期>.md` 与 `docs/v0.1/development/`。
 
+## 实机录制
+- 成片只保留游戏画面及原生HUD/对白/交互界面；禁止额外叠加录制说明条、阶段标题、调试文字或解说UI。编排边界放画面外，不遮挡游戏；已烘入说明层须关层重录，不裁切、打码或覆盖修补。
+- 用户要求暗场打开角色手电；确认灯具树可见、实际能量/电量及最终MP4分时抽帧，不能只检查开灯调用或HUD。普通效果镜头约5秒并跨不同关卡房间，漫游与Boss/精英技能过程可长一些；新救援及主线演出应纳入。录制工程/存档隔离，不改正式灯光，不靠后期提亮。
+
 ## Git / 工作区
-- 默认分支是 `0.1.2`，不是 `main`。先看 `git -c core.quotePath=false status --porcelain -uall`；完成以提交为准。
+- 当前已按用户要求切到 `0.2`（2026-11-09，`3c0de0991`），不再默认留在 `0.1.2`。先看 `git -c core.quotePath=false status --porcelain -uall`；完成以提交为准。
 - 远端已有提交时通常按「提交 → fetch → rebase origin/<分支> → push」；但用户明确要求不合并时，不 fetch/rebase，直接从当前 HEAD 建分支并推送。
 - `*.import` 是 Godot 重导入产物，不入库；提交用 `git add -A -- . ':(exclude)**/*.import'`，不要用 checkout 洗掉。
 - `.workbuddy/` 除 `tmp/`、`backup/` 外入库；三处技能镜像需逐字一致。修改前备份到 `.workbuddy/backup/<日期>_<主题>/`，备份不入库。
