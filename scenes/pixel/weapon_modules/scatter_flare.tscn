@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/pixel/pixel_weapon_sprite.gd" id="1_pixel"]
+
+[node name="ScatterFlare" type="Node3D"]
+
+[node name="Visual" type="Sprite3D" parent="."]
+pixel_size = 0.007
+script = ExtResource("1_pixel")
+item = "scatter_flare"
+mount_fraction = 1.11
+
+[node name="MuzzleSocket" type="Marker3D" parent="."]
+position = Vector3(0, 0, -0.170)

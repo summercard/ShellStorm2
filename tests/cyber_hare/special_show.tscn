@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/cyber_hare/special_show.gd" id="1"]
+
+[node name="PixelSpecial" type="Node3D"]
+script = ExtResource("1")

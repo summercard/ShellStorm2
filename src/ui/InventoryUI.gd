@@ -2005,7 +2005,7 @@ func _validate_board_drop(data: Dictionary, anchor: int) -> bool:
 	return _inventory_module.can_place_item_at(item, anchor, _drag_rotation if _drag_feedback_active else int(item.get("grid_rotation", 0)))
 
 func _create_character_preview() -> Node3D:
-	var scene := preload("res://src/ui/wardrobe/WardrobeMenu3D.gd").AVATAR_PREVIEW_SCENE
+	var scene := preload("res://scenes/pixel/avatar.tscn")
 	var avatar := scene.instantiate() as PlayerAvatar3D
 	var owner_avatar = _weapon_owner.get("avatar") if is_instance_valid(_weapon_owner) else null
 	if owner_avatar != null and owner_avatar.has_method("get_customization"):

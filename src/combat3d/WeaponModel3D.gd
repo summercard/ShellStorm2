@@ -12,9 +12,9 @@ signal reload_started(duration: float)
 signal reload_progress_changed(progress: float, remaining: float)
 signal reload_ended(completed: bool)
 
-## 材质管线 keeper：武器每换一次视图就新建 3 份材质（含 1 份自发光），
-## 不留长命引用的话，换枪时每次都要重编译变体（实测单变体 ~100ms）。
-const PipelineKeeper := preload("res://src/enemy3d/MaterialPipelineKeeper.gd")
+const PixelWeapons := preload("res://src/pixel/pixel_weapons.gd")
+const PixelSprite := preload("res://src/pixel/pixel_weapon_sprite.gd")
+const CombatSockets := preload("res://src/pixel/weapon_sockets.gd")
 
 const PROJECTILE_SCRIPT := preload("res://src/combat3d/Projectile3D.gd")
 const EFFECT_SCENE: PackedScene = preload("res://assets/art/vfx/combat_3d/vfx_combat_kit_root_top3d.tscn")
@@ -65,30 +65,6 @@ const SHELL_EJECT_FORWARD_JITTER := 0.30
 const SHELL_EJECT_SPIN_SPREAD := 0.50
 ## 初始姿态随机倾角上限（度）。> 45° 会像「被人乱扔」而不是「从抛壳窗崩出来」。
 const SHELL_INITIAL_TILT_DEG := 45.0
-const MELEE_VISUAL_SCENES := {
-	"bp_baseball_bat": preload("res://assets/art/items_weapons/weapons/melee_baseball_bat/runtime/wpn_melee_baseball_bat_ground_root_top3d.tscn"),
-	"bp_greatblade": preload("res://assets/art/items_weapons/weapons/melee_greatblade/runtime/wpn_melee_greatblade_ground_root_top3d.tscn"),
-	"bp_waraxe": preload("res://assets/art/items_weapons/weapons/melee_waraxe/runtime/wpn_melee_waraxe_ground_root_top3d.tscn"),
-}
-const AUTHORED_ATTACHMENT_SCENES := {
-	"Att_Fan": preload("res://assets/art/items_weapons/weapons/attachment_fan/runtime/wpn_attachment_fan_ground_root_top3d.tscn"),
-	"Att_CopySticker": preload("res://assets/art/items_weapons/weapons/copy_sticker/runtime/wpn_copy_sticker_ground_root_top3d.tscn"),
-}
-const GUN_VISUAL_SCENES := {
-	"bp_pistol": preload("res://assets/art/weapons/weapon_3d/runtime/hair_dryer/wpn_hair_dryer_root_top3d_v001.tscn"),
-	"bp_shotgun": preload("res://assets/art/weapons/weapon_3d/runtime/double_barrel_cannon/wpn_double_barrel_cannon_root_top3d_v001.tscn"),
-	"bp_rifle": preload("res://assets/art/weapons/weapon_3d/runtime/broom_rifle/wpn_broom_rifle_root_top3d_v001.tscn"),
-	"bp_machinegun": preload("res://assets/art/weapons/weapon_3d/runtime/water_tank_blaster/wpn_water_tank_blaster_root_top3d.tscn"),
-	# 花洒机枪是蜂窝机枪的出厂型号，共用同一份正式美术资产；它的独立身份
-	# 靠 assembly/bp ID 区分，不复制 GLB。
-	"bp_sprinkler": preload("res://assets/art/weapons/weapon_3d/runtime/water_tank_blaster/wpn_water_tank_blaster_root_top3d.tscn"),
-	# 初始步枪以步枪为原型，同样复用步枪的正式美术资产，不复制 GLB。
-	"bp_starter_rifle": preload("res://assets/art/weapons/weapon_3d/runtime/broom_rifle/wpn_broom_rifle_root_top3d_v001.tscn"),
-	"bp_sniper": preload("res://assets/art/weapons/weapon_3d/runtime/candy_sniper/wpn_candy_sniper_root_top3d_v001.tscn"),
-	"bp_launcher": preload("res://assets/art/weapons/weapon_3d/runtime/toaster_launcher/wpn_toaster_launcher_root_top3d_v001.tscn"),
-	"bp_charge": preload("res://assets/art/weapons/weapon_3d/runtime/gumball_cannon/wpn_gumball_cannon_root_top3d_v001.tscn"),
-}
-
 const GUN_PROFILES := {
 	"bp_pistol": {"length": 0.72, "barrel": 0.32, "width": 0.18, "height": 0.22, "color": Color(0.28, 0.34, 0.34)},
 	"bp_shotgun": {"length": 1.02, "barrel": 0.78, "width": 0.25, "height": 0.25, "color": Color(0.36, 0.25, 0.16)},
@@ -1056,7 +1032,10 @@ func _fire_now(aim_direction: Vector3, shooter: Node3D, shot_damage_multiplier: 
 		_talent_combat.finish_round(attack, primary_config, base_direction)
 	var primary_fired := not alternate_secondary and count > 0
 	if primary_fired:
-		_spawn_muzzle_effect(world, muzzle_color, shot_socket)
+		var flash_socket := shot_socket
+		if shooter is Player3D and shooter.weapon == self and shooter.avatar:
+			flash_socket = shooter.avatar.get_visual_muzzle_socket()
+		_spawn_muzzle_effect(world, muzzle_color, flash_socket)
 	_spawn_shell_casing(shooter, primary_fired)
 	if AudioManager != null and not alternate_secondary:
 		AudioManager.play_fire_sfx(gun_id)
@@ -1613,143 +1592,56 @@ func _rebuild_visual() -> void:
 	_punch = 0.0
 	_punch_velocity = 0.0
 	_punch_peak = 0.0
+	var player := _find_owner_player()
+	if player == null or player.weapon != self:
+		_add_pixel_item(_visual_root, gun_id, "PixelWeapon", .0112 if is_melee_weapon() else .016)
+	_muzzle = null
+	_ejection = null
 	if is_melee_weapon():
-		var melee_scene := MELEE_VISUAL_SCENES.get(gun_id) as PackedScene
-		if melee_scene != null:
-			var melee_visual := melee_scene.instantiate() as Node3D
-			_visual_root.add_child(melee_visual)
-			_apply_render_layers_recursive(melee_visual)
-			if melee_visual.has_method("configure"):
-				melee_visual.call("configure", render_layers)
-		_muzzle = null
-		_ejection = null
 		return
-	var profile: Dictionary = GUN_PROFILES.get(gun_id, GUN_PROFILES["bp_pistol"])
-	var length := float(profile["length"])
-	var barrel := float(profile["barrel"])
-	var width := float(profile["width"])
-	var height := float(profile["height"])
-	var body_color := profile["color"] as Color
-	var body_material := _material(body_color, 0.72, 0.34)
-	var dark_material := _material(Color(0.055, 0.07, 0.07), 0.84, 0.28)
-	var accent_material := _material(bullet_color.darkened(0.14), 0.32, 0.30, true)
-	var imported_scene := GUN_VISUAL_SCENES.get(gun_id) as PackedScene
-	if imported_scene != null:
-		var imported_asset := imported_scene.instantiate() as Node3D
-		_visual_root.add_child(imported_asset)
-		_apply_render_layers_recursive(imported_asset)
-		_muzzle = imported_asset.get_node_or_null("MuzzleSocket") as Marker3D
-		_ejection = imported_asset.get_node_or_null("EjectionSocket") as Marker3D
-		if _ejection == null:
-			_ejection = imported_asset.get_node_or_null("TacticalSocket") as Marker3D
-		_add_imported_attachment_visuals(imported_asset, accent_material)
+	# Keep the original combat offsets without loading the presentation scenes.
+	var coords: Dictionary = CombatSockets.DATA.get(gun_id, CombatSockets.DATA.bp_pistol)
+	for key in coords:
+		var marker := Marker3D.new()
+		marker.name = key
+		marker.position = coords[key]
+		_visual_root.add_child(marker)
+	_muzzle = _visual_root.get_node("MuzzleSocket") as Marker3D
+	_ejection = _visual_root.get_node("TacticalSocket") as Marker3D
+	if _source_tree == null or _source_tree.get_root() == null:
 		return
-	_add_box("Receiver", Vector3(0, 0, -length * 0.42), Vector3(width, height, length), body_material)
-	_add_box("Stock", Vector3(0, -0.03, 0.14), Vector3(width * 0.82, height * 0.82, length * 0.34), dark_material)
-	_add_box("Grip", Vector3(0, -height * 0.55, -length * 0.30), Vector3(width * 0.48, height * 0.75, 0.18), dark_material)
-	_add_cylinder("Barrel", Vector3(0, 0.01, -length - barrel * 0.48), width * (0.26 if gun_id != "bp_launcher" else 0.52), barrel, dark_material)
-	if gun_id in ["bp_sniper", "bp_charge"]:
-		_add_cylinder("Optic", Vector3(0, height * 0.72, -length * 0.55), width * 0.22, length * 0.48, accent_material)
-	if gun_id == "bp_machinegun":
-		_add_box("AmmoBox", Vector3(width * 0.70, -height * 0.18, -length * 0.45), Vector3(width * 0.72, height * 1.05, length * 0.42), accent_material)
-	if gun_id == "bp_charge":
-		for side in [-1.0, 1.0]:
-			_add_cylinder("ChargeCoil", Vector3(width * side, 0, -length * 0.72), width * 0.18, length * 0.52, accent_material)
-	if _source_tree != null and _source_tree.get_root() != null:
-		var source_root := _source_tree.get_root()
-		if source_root.slots.get(AssemblyNode.SlotType.MUZZLE) != null:
-			_add_cylinder("InstalledMuzzle", Vector3(0, 0.01, -length - barrel * 0.96), width * 0.34, barrel * 0.44, accent_material)
-		if source_root.slots.get(AssemblyNode.SlotType.MAGAZINE) != null:
-			_add_box("InstalledMagazine", Vector3(0, -height * 0.80, -length * 0.48), Vector3(width * 0.82, height * 1.10, length * 0.26), accent_material)
-		if source_root.slots.get(AssemblyNode.SlotType.SCOPE) != null:
-			_add_cylinder("InstalledScope", Vector3(0, height * 0.82, -length * 0.58), width * 0.22, length * 0.40, accent_material)
-		if source_root.slots.get(AssemblyNode.SlotType.STOCK) != null:
-			_add_box("InstalledStock", Vector3(0, -0.03, length * 0.30), Vector3(width * 0.92, height * 0.92, length * 0.42), accent_material)
-		if source_root.slots.get(AssemblyNode.SlotType.TACTICAL) != null:
-			_add_box("InstalledTactical", Vector3(width * 0.70, -height * 0.06, -length * 0.62), Vector3(width * 0.32, height * 0.32, length * 0.28), accent_material)
-		if source_root.slots.get(AssemblyNode.SlotType.MUTATOR) != null:
-			_add_box("InstalledMutator", Vector3(-width * 0.56, height * 0.10, -length * 0.42), Vector3(width * 0.12, height * 0.54, length * 0.36), accent_material)
-	var fate_used := maxi(0, int(get_meta("fate_slot_used", 0)))
-	for fate_index in mini(fate_used, 8):
-		var row := fate_index / 4
-		var column := fate_index % 4
-		_add_box(
-			"FateRune%02d" % (fate_index + 1),
-			Vector3(width * (-0.66 + float(column) * 0.44), height * (0.52 - float(row) * 0.34), -length * 0.42),
-			Vector3(width * 0.12, height * 0.12, length * 0.08),
-			accent_material,
-		)
-	_muzzle = Marker3D.new()
-	_muzzle.name = "Muzzle"
-	_muzzle.position = Vector3(0, 0, -length - barrel)
-	_visual_root.add_child(_muzzle)
-	_ejection = Marker3D.new()
-	_ejection.name = "EjectionSocket"
-	_ejection.position = Vector3(width * 0.62, height * 0.20, -length * 0.42)
-	_visual_root.add_child(_ejection)
+	var slots := _source_tree.get_root().slots
+	for mount in [
+		[AssemblyNode.SlotType.MUZZLE, "MuzzleAttachment", 1.0],
+		[AssemblyNode.SlotType.MAGAZINE, "Magazine", .24],
+		[AssemblyNode.SlotType.SCOPE, "Scope", .55],
+		[AssemblyNode.SlotType.STOCK, "Stock", -.15],
+		[AssemblyNode.SlotType.TACTICAL, "Tactical", .72],
+		[AssemblyNode.SlotType.MUTATOR, "Mutator", .16],
+	]:
+		var source := slots.get(mount[0]) as AssemblyNode
+		if source != null:
+			var socket := _visual_root.get_node(mount[1] + "Socket") as Marker3D
+			_add_pixel_item(socket, source.node_name, "Installed" + mount[1], .0055, mount[2])
+
+
+func _add_pixel_item(target: Node3D, id: String, label: String, size: float, fraction := -1.0) -> void:
+	if not PixelWeapons.has(id):
+		return
+	var view := PixelSprite.new()
+	view.item = id
+	view.name = label
+	view.layers = render_layers
+	view.pixel_size = size
+	view.mount_fraction = fraction
+	target.add_child(view)
 
 
 func _apply_render_layers_recursive(root: Node) -> void:
-	if root is MeshInstance3D:
-		var mesh_instance := root as MeshInstance3D
-		mesh_instance.layers = render_layers
-		mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	if root is GeometryInstance3D:
+		root.layers = render_layers
 	for child in root.get_children():
 		_apply_render_layers_recursive(child)
-
-
-func _socket_position(asset: Node3D, socket_name: String, fallback: Vector3) -> Vector3:
-	var socket := asset.get_node_or_null(socket_name) as Marker3D
-	return socket.position if socket != null else fallback
-
-
-func _add_authored_attachment(source: AssemblyNode, node_name: String, socket_position: Vector3, installed_extent: float) -> bool:
-	var scene := AUTHORED_ATTACHMENT_SCENES.get(source.node_name) as PackedScene
-	if scene == null:
-		return false
-	var wrapper := Node3D.new()
-	wrapper.name = node_name
-	wrapper.position = socket_position
-	var visual := scene.instantiate() as Node3D
-	var dimensions: Vector3 = visual.get_meta("dimensions_m", Vector3.ONE)
-	var factor := installed_extent / maxf(dimensions.x, maxf(dimensions.y, dimensions.z))
-	visual.scale = Vector3.ONE * factor
-	visual.position.y = -dimensions.y * factor * 0.5
-	wrapper.add_child(visual)
-	_visual_root.add_child(wrapper)
-	_apply_render_layers_recursive(wrapper)
-	return true
-
-
-func _add_imported_attachment_visuals(asset: Node3D, accent_material: StandardMaterial3D) -> void:
-	if _source_tree != null and _source_tree.get_root() != null:
-		var source_root := _source_tree.get_root()
-		if source_root.slots.get(AssemblyNode.SlotType.MUZZLE) != null:
-			_add_cylinder("InstalledMuzzle", _socket_position(asset, "MuzzleAttachmentSocket", Vector3(0, 0, -0.75)), 0.055, 0.16, accent_material)
-		if source_root.slots.get(AssemblyNode.SlotType.MAGAZINE) != null:
-			_add_box("InstalledMagazine", _socket_position(asset, "MagazineSocket", Vector3(0, -0.12, -0.20)), Vector3(0.14, 0.24, 0.18), accent_material)
-		if source_root.slots.get(AssemblyNode.SlotType.SCOPE) != null:
-			_add_cylinder("InstalledScope", _socket_position(asset, "ScopeSocket", Vector3(0, 0.24, -0.35)), 0.045, 0.28, accent_material)
-		if source_root.slots.get(AssemblyNode.SlotType.STOCK) != null:
-			_add_box("InstalledStock", _socket_position(asset, "StockSocket", Vector3(0, 0.05, 0.25)), Vector3(0.22, 0.22, 0.32), accent_material)
-		if source_root.slots.get(AssemblyNode.SlotType.TACTICAL) != null:
-			if not _add_authored_attachment(source_root.slots[AssemblyNode.SlotType.TACTICAL], "InstalledTactical", _socket_position(asset, "TacticalSocket", Vector3(0.14, 0.02, -0.35)), 0.20):
-				_add_box("InstalledTactical", _socket_position(asset, "TacticalSocket", Vector3(0.14, 0.02, -0.35)), Vector3(0.08, 0.08, 0.20), accent_material)
-		if source_root.slots.get(AssemblyNode.SlotType.MUTATOR) != null:
-			if not _add_authored_attachment(source_root.slots[AssemblyNode.SlotType.MUTATOR], "InstalledMutator", _socket_position(asset, "MutatorSocket", Vector3(-0.14, 0.02, -0.30)), 0.16):
-				_add_box("InstalledMutator", _socket_position(asset, "MutatorSocket", Vector3(-0.14, 0.02, -0.30)), Vector3(0.06, 0.16, 0.16), accent_material)
-	var fate_used := maxi(0, int(get_meta("fate_slot_used", 0)))
-	var rune_origin := _socket_position(asset, "MutatorSocket", Vector3(-0.14, 0.06, -0.28))
-	for fate_index in mini(fate_used, 8):
-		var row := fate_index / 4
-		var column := fate_index % 4
-		_add_box(
-			"FateRune%02d" % (fate_index + 1),
-			rune_origin + Vector3(float(column) * 0.035, float(row) * -0.035, 0.0),
-			Vector3(0.024, 0.024, 0.045),
-			accent_material,
-		)
 
 
 func _spawn_muzzle_effect(world: Node, shot_color: Color, socket: Marker3D) -> void:
@@ -1857,53 +1749,6 @@ func _resolve_shell_floor_y(shooter: Node3D) -> float:
 	return global_position.y
 
 
-func _add_box(node_name: String, position: Vector3, size: Vector3, material: StandardMaterial3D) -> void:
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	mesh.material = material
-	var instance := MeshInstance3D.new()
-	instance.name = node_name
-	instance.position = position
-	instance.mesh = mesh
-	instance.layers = render_layers
-	# 手持武器与角色相同：允许太阳/房间灯投影；玩家灯通过层遮罩避开 layer 2。
-	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	_visual_root.add_child(instance)
-
-
-func _add_cylinder(node_name: String, position: Vector3, radius: float, length: float, material: StandardMaterial3D) -> void:
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = radius
-	mesh.bottom_radius = radius
-	mesh.height = length
-	mesh.radial_segments = 14
-	mesh.material = material
-	var instance := MeshInstance3D.new()
-	instance.name = node_name
-	instance.position = position
-	instance.rotation_degrees.x = 90.0
-	instance.mesh = mesh
-	instance.layers = render_layers
-	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	_visual_root.add_child(instance)
-
-
-func _material(color: Color, metallic: float, roughness: float, emission := false) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.metallic = metallic
-	material.roughness = roughness
-	if emission:
-		material.emission_enabled = true
-		material.emission = color
-		material.emission_energy_multiplier = 1.6
-	PipelineKeeper.pin(material)
-	return material
-
-
-## Shared projection for carried and gun-mounted weapons: the actual source tree drives its own model and muzzle.
 static func create_mounted(snapshot: Dictionary, parent: Node3D) -> WeaponModel3D:
 	var tree := WeaponAssemblyTree.new()
 	var root := WeaponInstance._deserialize_node(snapshot)

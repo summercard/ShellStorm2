@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-29",
+  "asset_id": "WPN-GUN-KIT-PIXEL",
+  "name": "正式 2D 远程与近战武器、方向图集与图标。",
+  "sources": [
+    {
+      "path": "art_source/weapons/pixel/build.py",
+      "sha256": "14c399f69416834b086196445e4c6f26b8dd3243526d20e0fb2d1ca8458d079a",
+      "bytes": 9528
+    }
+  ],
+  "equippable": [
+    "bp_pistol",
+    "bp_sprinkler",
+    "bp_starter_rifle",
+    "bp_shotgun",
+    "bp_rifle",
+    "bp_machinegun",
+    "bp_sniper",
+    "bp_launcher",
+    "bp_charge",
+    "bp_baseball_bat",
+    "bp_greatblade",
+    "bp_waraxe"
+  ],
+  "production": true,
+  "status": "正式美术已接入",
+  "entry": "scenes/pixel/weapon.tscn",
+  "runtime_data": [
+    {
+      "path": "assets/art/pixel/weapons/arsenal.json",
+      "sha256": "1e7a26df919f73cb08f3f9b9d0aa859e5a81442ddc1affa54273f72895e51922",
+      "bytes": 13704
+    },
+    {
+      "path": "assets/art/pixel/weapons/arsenal.png",
+      "sha256": "2310495c2fef21b0abdedc48f0959d698fc8e4358153db61924fe5567f87ff36",
+      "bytes": 210066
+    },
+    {
+      "path": "assets/art/pixel/weapons/arsenal_normal.png",
+      "sha256": "d8e68290c717e2b78827d4f6613d44bf950bdadc74ab9175db3784fe62b9b1cd",
+      "bytes": 555294
+    }
+  ],
+  "scope_note": "正式 2D 远程与近战武器、方向图集与图标。"
+}

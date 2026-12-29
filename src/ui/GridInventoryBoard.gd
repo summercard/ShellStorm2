@@ -139,6 +139,14 @@ func render_items(entries: Array) -> void:
 			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			if icon.has_method("configure"):
 				icon.call("configure", item)
+			# Keep the pixel silhouette aligned with the occupied cells when a long item turns.
+			if size.x != size.y and int(entry.get("grid_rotation", 0)) % 2 == 1:
+				var room := (visual.size - Vector2(8, 24)).max(Vector2.ONE)
+				icon.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+				icon.size = Vector2(room.y, room.x)
+				icon.position = Vector2(4, 4) + (room - icon.size) * 0.5
+				icon.pivot_offset = icon.size * 0.5
+				icon.rotation = PI * 0.5
 			visual.add_child(icon)
 		var title := Label.new()
 		title.text = str(item.get("name", "物品"))

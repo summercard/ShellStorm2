@@ -59,7 +59,7 @@ const STEP_TEXTS: Array[String] = [
 
 ## —— 主角剪影 ——
 ## 与 Player3D.tscn 引用同一份正式母版，保证剪影和游戏内是同一只兔子。
-const BUNNY_SCENE := "res://assets/art/characters/player/chr_player_capsule01_3d/variants/bunny01/production/v021/runtime/chr_bunny01_root_v021.tscn"
+const BUNNY_SCENE := "res://scenes/pixel/avatar.tscn"
 ## 侧视跑动直接取动作库剪辑：`_state = "moving"` 且"未持械"时解析为
 ## `unarmed_moving_forward`（0.8s / 49 帧循环）。不改剪辑数据、不新增美术资产。
 const BUNNY_RUN_STATE := "moving"
@@ -198,7 +198,7 @@ var _wave_slots: Array[Dictionary] = []
 var _wave_time := 0.0
 var _showcase_viewport: SubViewport
 var _bunny: Node3D
-var _bunny_motion: CharacterMotionLibrary3D
+
 var _circle_mat: ShaderMaterial
 var _circle: ColorRect
 
@@ -1161,33 +1161,24 @@ func _build_showcase() -> void:
 	_bunny.set_physics_process(false)
 	_bunny.set("_state", BUNNY_RUN_STATE)
 	_showcase_viewport.add_child(_bunny)
-	_bunny_motion = _bunny.get("_authored_motion") as CharacterMotionLibrary3D
+	var pixel := (_bunny as PlayerAvatar3D).pixel
+	pixel.face = 4
+	pixel.run = 1.0
+	pixel.set_process(false)
+	pixel._process(0)
 	_paint_silhouette(_bunny)
 	_add_showcase_camera()
 
 
-## 把所有网格刷成纯白无光照材质 ⇒ 正侧面剪影；顺带关掉与角色无关的运行时特效。
 func _paint_silhouette(node: Node3D) -> void:
-	for path in [
-		"VisualRoot/StateVFX",
-		"ReloadProgress3D",
-		"VisualRoot/WeaponSocket/Weapon",
-	]:
-		var hidden := node.get_node_or_null(path)
-		if hidden is Node3D:
-			(hidden as Node3D).visible = false
+	var pixel := (node as PlayerAvatar3D).pixel
 	var white := StandardMaterial3D.new()
 	white.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	white.albedo_color = PAPER
-	white.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
+	white.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	white.albedo_texture = preload("res://assets/art/pixel/color.png")
+	white.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	white.cull_mode = BaseMaterial3D.CULL_DISABLED
-	white.disable_receive_shadows = true
-	for child in node.find_children("*", "MeshInstance3D", true, false):
-		var mesh := child as MeshInstance3D
-		if mesh == null:
-			continue
-		mesh.material_override = white
-		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pixel.material_override = white
 
 
 func _add_showcase_camera() -> void:
@@ -1209,9 +1200,9 @@ func _add_showcase_camera() -> void:
 
 
 func _drive_bunny(delta: float) -> void:
-	if _bunny == null or _bunny_motion == null:
+	if _bunny == null:
 		return
-	_bunny_motion.apply(_bunny, delta)
+	(_bunny as PlayerAvatar3D).pixel._process(delta)
 
 
 func _restore_world_render() -> void:

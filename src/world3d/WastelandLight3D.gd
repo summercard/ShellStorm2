@@ -24,6 +24,7 @@ var _pool_material: StandardMaterial3D
 var _elapsed := 0.0
 var _built := false
 var _runtime_active := true
+var _runtime_emission_allowed := true
 var _runtime_flicker := true
 var _runtime_shadow_allowed := true
 var _quality_shadow_allowed := true
@@ -42,7 +43,7 @@ func set_presentation_suppressed(suppressed: bool) -> void:
 
 
 func _is_emitting() -> bool:
-	return _runtime_active and light_enabled and not _presentation_suppressed
+	return _runtime_active and _runtime_emission_allowed and light_enabled and not _presentation_suppressed
 
 
 func configure(
@@ -107,8 +108,9 @@ func _process(delta: float) -> void:
 		_pool_material.albedo_color.a = 0.12 + clampf(factor, 0.0, 1.2) * 0.07
 
 
-func set_runtime_active(active: bool, allow_shadow := false, allow_flicker := true) -> void:
+func set_runtime_active(active: bool, allow_shadow := false, allow_flicker := true, allow_emission := true) -> void:
 	_runtime_active = active
+	_runtime_emission_allowed = allow_emission
 	_runtime_flicker = allow_flicker
 	_runtime_shadow_allowed = allow_shadow
 	_refresh_process_state()

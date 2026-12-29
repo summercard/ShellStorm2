@@ -163,8 +163,6 @@ func _tick_shared(delta: float) -> void:
 
 
 func _ready() -> void:
-	# 与首场景读取并行；首个角色绑定负责接收结果。
-	CharacterMotionLibrary3D.start_warmup()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	quality_profile = str(ProjectSettings.get_setting("performance/quality_profile", PROFILE_HIGH))
 	if quality_profile not in VALID_PROFILES:
@@ -182,8 +180,6 @@ func _exit_tree() -> void:
 		ResourceLoader.load_threaded_get(_preview_inflight)
 		_preview_inflight = ""
 	_preview_hold.clear()
-	# 未进入玩法就退出时也必须回收预读线程。
-	CharacterMotionLibrary3D.finish_warmup()
 
 
 func _notification(what: int) -> void:

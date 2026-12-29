@@ -1,3 +1,29 @@
+- 2026-12-29 · WORLD-PLAN · [远征 00 封顶室内漏光](development/2026-12-29_expedition00_light.md)。室外光隔离、待机顶灯与开关恢复。
+
+- 2026-12-29 · ENEMY-AI · [固定怪物面片与手电受光](development/2026-12-29_enemy_plane_light.md)。主视图、阴影和四侧手电照明验证。
+
+- 2026-12-29 · PLAYER-MOVE / ENEMY-AI / WEAPON-COMBAT / INVENTORY · [正式像素角色与装备](development/2026-12-29_pixel_release.md)。正式入口、武器与背包、预热和旧展示退役。
+
+- 2026-12-29 · PLAYER-MOVE / ENEMY-AI / WEAPON-COMBAT · [独立试玩像素资产登记](development/2026-12-29_pixel_asset_registry.md)。角色、敌人分账与母版索引，正式 3D 继续使用。
+
+- 2026-12-29 · PLAYER-MOVE / WEAPON-COMBAT · [枪身贴合右球手](development/2026-12-29_hero_trigger.md)。右手收至身侧，去掉可见枪柄，球手直贴扳机位。
+
+- 2026-12-29 · PLAYER-MOVE / WEAPON-COMBAT · [球手顶部握把挂点](development/2026-12-29_hero_grip_mount.md)。枪身与视觉枪口跟随右手顶部的握把节点。
+
+- 2026-12-29 · PLAYER-MOVE / WEAPON-COMBAT · [悬空球手与枪柄握点](development/2026-12-29_hero_floating.md)。去掉手臂与袖口，右球手握住枪柄，随枪同步后坐。
+
+- 2026-12-29 · PLAYER-MOVE / WEAPON-COMBAT · [球手与持枪动作](development/2026-12-29_hero_ballhand.md)。16 向固定右手持枪，补充后坐、耳朵回弹和跑动起伏。
+
+- 2026-12-29 · PLAYER-MOVE / WEAPON-COMBAT · [公馆主角 60° 俯视与转身](development/2026-12-29_hero_pitch.md)。重制主角 16 向，核对原地转身、移动瞄准和进房实战。
+
+- 2026-12-29 · ENEMY-AI / WEAPON-COMBAT · [公馆像素怪物实战与远征 00 首领保留](development/2026-12-29_manor_pixel_cast.md)。像素试玩按实际远征绑定，90 组怪物按 60° 俯视重绘，保留全关机枪塔、机械臂和地屏。
+
+- 2026-12-29 · PLAYER-MOVE / ENEMY-AI / WEAPON-COMBAT · [像素兔与怪物独立试玩](development/2026-12-29_pixel_cast.md)。双手持枪、连续法线、环境光与怪物表现。
+
+- 2026-12-29 · PLAYER-MOVE / WEAPON-COMBAT · [十六向赛博兔](development/2026-12-29_cyber_hare.md)。电子面具与法线独立实测。
+
+- 2026-12-29 · PLAYER-MOVE / WEAPON-COMBAT · [八向像素兔风格试验](development/2026-12-29_pixel_hare.md)。独立实渲与远征 01 实战，正式角色不变。
+
 - 2026-12-21 · WORLD-PLAN · [医院 3F 北门过门抬镜](development/exp02_north_camera_20261221.md)。门楣下保留整宽相机检测，跨门收镜。
 
 - 2026-12-21 · WORLD-PLAN · [远征02三层医院封顶与门灯](development/exp02_ward_lighting_20261221.md)。71 区室内照明已接入，独立大蛇试战不变。

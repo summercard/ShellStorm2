@@ -1,0 +1,382 @@
+{
+  "shielded": {
+    "name": "防暴队员",
+    "design": 4
+  },
+  "exploder": {
+    "name": "背罐工",
+    "design": 5
+  },
+  "ambusher": {
+    "name": "检修井工",
+    "design": 6
+  },
+  "fat_zombie21": {
+    "name": "破拆工",
+    "design": 13
+  },
+  "summoner": {
+    "name": "急诊电话",
+    "design": 14
+  },
+  "elite_rift_boar_armed": {
+    "name": "叉车司机",
+    "design": 15
+  },
+  "elite_arms_taker": {
+    "name": "磁力收缴员",
+    "design": 16
+  },
+  "egt_gripmaster": {
+    "name": "抓娃娃机",
+    "design": 17
+  },
+  "egt_mimic": {
+    "name": "大嘴售货机",
+    "design": 18
+  },
+  "egt_bullet_kin": {
+    "name": "打钉机",
+    "design": 19
+  },
+  "egt_bandana_kin": {
+    "name": "便衣巡逻员",
+    "design": 20
+  },
+  "egt_veteran_kin": {
+    "name": "老狙击手",
+    "design": 21
+  },
+  "egt_red_shotgun": {
+    "name": "破门消防员",
+    "design": 22
+  },
+  "egt_blue_shotgun": {
+    "name": "押运霰弹手",
+    "design": 23
+  },
+  "egt_veteran_shotgun": {
+    "name": "封锁队长",
+    "design": 24
+  },
+  "egt_blobulon": {
+    "name": "滚筒洗衣怪",
+    "design": 25
+  },
+  "egt_blobuloid": {
+    "name": "双桶洗衣怪",
+    "design": 26
+  },
+  "egt_blobulin": {
+    "name": "甩干小桶",
+    "design": 27
+  },
+  "egt_chancebulon": {
+    "name": "独眼扭蛋机",
+    "design": 28
+  },
+  "egt_pinhead": {
+    "name": "消防气瓶工",
+    "design": 29
+  },
+  "egt_nitra": {
+    "name": "废电池组",
+    "design": 30
+  },
+  "egt_bullat": {
+    "name": "外卖小电驴",
+    "design": 31
+  },
+  "egt_king_bullat": {
+    "name": "叠叠碰碰车",
+    "design": 32
+  },
+  "egt_shotgat": {
+    "name": "撞门队员",
+    "design": 33
+  },
+  "egt_grenat": {
+    "name": "爆破推手",
+    "design": 34
+  },
+  "egt_spirat": {
+    "name": "独轮追车怪",
+    "design": 35
+  },
+  "egt_confirmed": {
+    "name": "监控探头",
+    "design": 36
+  },
+  "egt_bookllet": {
+    "name": "拍立得",
+    "design": 37
+  },
+  "egt_blue_bookllet": {
+    "name": "磁带怪",
+    "design": 38
+  },
+  "egt_green_bookllet": {
+    "name": "喷洒器",
+    "design": 39
+  },
+  "egt_gunjurer": {
+    "name": "风扇怪",
+    "design": 40
+  },
+  "egt_gun_fairy": {
+    "name": "巡逻警灯",
+    "design": 41
+  },
+  "egt_hollowpoint": {
+    "name": "急救直升机",
+    "design": 42
+  },
+  "egt_gunsinger": {
+    "name": "输液搭档",
+    "design": 43
+  },
+  "egt_cardinal": {
+    "name": "消防警铃",
+    "design": 44
+  },
+  "egt_gigi": {
+    "name": "暴食微波炉",
+    "design": 45
+  },
+  "egt_keybullet_kin": {
+    "name": "钥匙柜",
+    "design": 46
+  },
+  "egt_chance_kin": {
+    "name": "提款机",
+    "design": 47
+  },
+  "exploder_strong": {
+    "name": "双罐泄压工",
+    "design": 52
+  },
+  "egt_gun_nut": {
+    "name": "重装防线",
+    "design": 53
+  },
+  "egt_chain_gunner": {
+    "name": "链锤工头",
+    "design": 54
+  },
+  "boss_abyss_archivist_95": {
+    "name": "吞纸复印机",
+    "design": 56
+  },
+  "boss_furnace_warden_90": {
+    "name": "暴走锅炉",
+    "design": 57
+  },
+  "boss_hollow_choir_85": {
+    "name": "尖叫音响",
+    "design": 58
+  },
+  "extra_73": {
+    "name": "断线兵蚁",
+    "design": 73,
+    "height": 1.72
+  },
+  "extra_74": {
+    "name": "血囊巨蚊",
+    "design": 74,
+    "height": 1.44
+  },
+  "extra_75": {
+    "name": "井盖巨蟑",
+    "design": 75,
+    "height": 1.85
+  },
+  "extra_76": {
+    "name": "双镰螳螂",
+    "design": 76,
+    "height": 2.34
+  },
+  "extra_77": {
+    "name": "夜班灯蛾",
+    "design": 77,
+    "height": 2.09
+  },
+  "extra_78": {
+    "name": "破城独角仙",
+    "design": 78,
+    "height": 3.69
+  },
+  "extra_79": {
+    "name": "禁行小鬼",
+    "design": 79,
+    "height": 1.05
+  },
+  "extra_80": {
+    "name": "扩音蝠魔",
+    "design": 80,
+    "height": 1.29
+  },
+  "extra_81": {
+    "name": "暴食桶魔",
+    "design": 81,
+    "height": 2.46
+  },
+  "extra_82": {
+    "name": "轮胎影魔",
+    "design": 82,
+    "height": 1.54
+  },
+  "extra_83": {
+    "name": "拆楼独眼魔",
+    "design": 83,
+    "height": 2.58
+  },
+  "extra_84": {
+    "name": "末班车魔王",
+    "design": 84,
+    "height": 3.94
+  },
+  "manor_85": {
+    "name": "迎宾蝠",
+    "design": 85,
+    "height": 0.94,
+    "hover": 0.43
+  },
+  "manor_86": {
+    "name": "红毯甲虫",
+    "design": 86,
+    "height": 0.96,
+    "hover": 0.0
+  },
+  "manor_87": {
+    "name": "床头灯怪",
+    "design": 87,
+    "height": 1.24,
+    "hover": 0.0
+  },
+  "manor_88": {
+    "name": "咬人登记簿",
+    "design": 88,
+    "height": 0.86,
+    "hover": 0.0
+  },
+  "manor_89": {
+    "name": "扫地小管家",
+    "design": 89,
+    "height": 0.7,
+    "hover": 0.0
+  },
+  "manor_90": {
+    "name": "逃跑行李箱",
+    "design": 90,
+    "height": 1.12,
+    "hover": 0.0
+  },
+  "manor_91": {
+    "name": "伯爵蝠",
+    "design": 91,
+    "height": 1.54,
+    "hover": 0.3
+  },
+  "manor_92": {
+    "name": "眼镜书虫",
+    "design": 92,
+    "height": 1.16,
+    "hover": 0.0
+  },
+  "manor_93": {
+    "name": "绿罩阅灯",
+    "design": 93,
+    "height": 1.3,
+    "hover": 0.0
+  },
+  "manor_94": {
+    "name": "扑页辞典",
+    "design": 94,
+    "height": 1.01,
+    "hover": 0.32
+  },
+  "manor_95": {
+    "name": "吞尘大管家",
+    "design": 95,
+    "height": 1.06,
+    "hover": 0.0
+  },
+  "manor_96": {
+    "name": "丝绒老爷",
+    "design": 96,
+    "height": 2.32,
+    "hover": 0.0
+  },
+  "manor_97": {
+    "name": "三烛台",
+    "design": 97,
+    "height": 1.18,
+    "hover": 0.0
+  },
+  "manor_98": {
+    "name": "红茶壶",
+    "design": 98,
+    "height": 1.12,
+    "hover": 0.0
+  },
+  "manor_99": {
+    "name": "蓝瓷瓶",
+    "design": 99,
+    "height": 1.2,
+    "hover": 0.0
+  },
+  "manor_100": {
+    "name": "双管座钟",
+    "design": 100,
+    "height": 1.4,
+    "hover": 0.0
+  },
+  "manor_101": {
+    "name": "迷你扫地机",
+    "design": 101,
+    "height": 0.52,
+    "hover": 0.0
+  },
+  "manor_102": {
+    "name": "扭蛋糖罐",
+    "design": 102,
+    "height": 1.3,
+    "hover": 0.0
+  },
+  "manor_103": {
+    "name": "爆裂香水瓶",
+    "design": 103,
+    "height": 1.0,
+    "hover": 0.0
+  },
+  "manor_104": {
+    "name": "发条闹钟",
+    "design": 104,
+    "height": 0.97,
+    "hover": 0.0
+  },
+  "manor_105": {
+    "name": "急救茶杯",
+    "design": 105,
+    "height": 1.08,
+    "hover": 0.0
+  },
+  "manor_106": {
+    "name": "金币钱袋",
+    "design": 106,
+    "height": 1.01,
+    "hover": 0.0
+  },
+  "manor_107": {
+    "name": "贪吃宝箱",
+    "design": 107,
+    "height": 1.37,
+    "hover": 0.0
+  },
+  "manor_108": {
+    "name": "垂爪吊灯",
+    "design": 108,
+    "height": 1.22,
+    "hover": 0.4
+  }
+}

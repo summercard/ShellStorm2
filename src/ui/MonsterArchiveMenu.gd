@@ -205,7 +205,7 @@ func _show_preview(record: Dictionary) -> void:
 	_preview_health_bar.max_value = maxi(1, max_hp)
 	_preview_health_bar.value = hp
 	if elite_id == _preview_id:
-		_preview_placeholder.text = "尚无可预览的精英" if elite_id.is_empty() else "暂无可用模型"
+		_preview_placeholder.text = "尚无可预览的精英" if elite_id.is_empty() else "暂无对应像素外观"
 		return
 	_preview_id = elite_id
 	if is_instance_valid(_preview_model):
@@ -216,7 +216,7 @@ func _show_preview(record: Dictionary) -> void:
 	_preview_host.hide()
 	_preview_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_preview_placeholder.show()
-	_preview_placeholder.text = "尚无可预览的精英" if elite_id.is_empty() else "暂无可用模型"
+	_preview_placeholder.text = "尚无可预览的精英" if elite_id.is_empty() else "暂无对应像素外观"
 	set_process(false)
 
 	var definition := EliteRosterService.get_definition(elite_id)
@@ -232,6 +232,10 @@ func _show_preview(record: Dictionary) -> void:
 		return
 	_preview_model = model as Node3D
 	_preview_slot.add_child(_preview_model)
+	if _preview_model is MeshInstance3D:
+		_preview_camera.set_cull_mask_value(2,true)
+		_preview_model.get("shadow").hide()
+		_preview_model.get("shadow").set_process(false)
 	_preview_bounds = _measure_preview_bounds(_preview_model)
 	_preview_placeholder.hide()
 	_preview_host.show()
@@ -267,7 +271,7 @@ func _fit_preview_camera() -> void:
 		return
 	var center := _preview_bounds.get_center()
 	var distance := _preview_bounds.size.length() + 3.0
-	_preview_camera.position = center + Vector3(0.32, 0.16, -1.0).normalized() * distance
+	_preview_camera.position = center + Vector3(0.0, 1.732, 1.0).normalized() * distance
 	_preview_camera.look_at(center)
 	var basis := _preview_camera.global_basis.inverse()
 	var viewport_size := _preview_viewport.size

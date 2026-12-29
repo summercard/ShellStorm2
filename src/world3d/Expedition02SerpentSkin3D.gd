@@ -9,8 +9,56 @@ const LIMBS := RIDER + 1
 const NECK := LIMBS + 4
 const MARROW := NECK + 1
 const TENDON := MARROW + 1
-const SIDES := 40
-const SCALE_SHADER := preload("res://assets/shaders/expedition02_serpent_skin.gdshader")
+const Pixel = preload("res://src/pixel/enemies/monster.gd")
+const CORNERS := [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN]
+var _geometry := []
+static var _shader: Shader
+const SURFACE := """
+shader_type spatial;
+render_mode skip_vertex_transform,cull_disabled;
+uniform sampler2D ink : source_color,filter_nearest,repeat_disable;
+uniform sampler2D relief : filter_nearest,repeat_disable;
+uniform float exposure = 0.;
+uniform float bite = 0.;
+uniform float wound = -10.;
+uniform float feeding = 0.;
+uniform float girth = 1.;
+varying vec3 flags;
+void vertex(){
+    flags = COLOR.rgb;
+    vec2 offset = UV2;
+    if (flags.r > .7) {
+        offset.x *= girth;
+        if (flags.b > .8) offset.y *= 1. + .08*bite;
+    }
+    VERTEX = (MODELVIEW_MATRIX * vec4(VERTEX,1.)).xyz;
+    VERTEX.xy += offset;
+    VERTEX.z += flags.b * 2.15;
+    NORMAL = vec3(0.,0.,1.);
+}
+void fragment(){
+    vec4 tex = texture(ink,UV);
+    if (tex.a<.5) discard;
+    vec3 rgb=tex.rgb;
+    vec3 n=texture(relief,UV).rgb*2.-1.;
+    NORMAL=normalize(n);
+    float segment = round(flags.g*66.);
+    float weak = exposure*step(33.,segment);
+    float hit = feeding*(1.-smoothstep(.1,2.5,abs(segment-wound)));
+    ALBEDO=mix(mix(rgb,vec3(1.,.51,.028),.58*weak),vec3(1.,.12,.015),clamp(.61*hit,0.,.9));
+    SPECULAR=.11;
+    ROUGHNESS=.84;
+}
+void light(){
+    // Local light reaches the depicted volume from either side of a fixed card.
+    // Preserve sun shading, distance falloff, cone cutoff and shadow attenuation.
+    float ndl = dot(NORMAL,LIGHT);
+    float diffuse = LIGHT_IS_DIRECTIONAL ? max(0.,ndl) : max(ndl,.12+.40*abs(ndl));
+    vec3 l=LIGHT_COLOR*ATTENUATION*diffuse/PI;
+    DIFFUSE_LIGHT+=(vec3(.94)-DIFFUSE_LIGHT)*(1.-exp(-l));
+}
+"""
+
 const NECK_ROOT := Vector3(0, 0.11, -0.30)
 const CLOSED := Vector3.ONE * 0.001
 
@@ -19,10 +67,6 @@ var _rig := Skeleton3D.new()
 var _nurse := MeshInstance3D.new()
 var _serpent := MeshInstance3D.new()
 var _scales := ShaderMaterial.new()
-var _features := StandardMaterial3D.new()
-var _cloth := StandardMaterial3D.new()
-var _sphere: Array
-var _box: Array
 var _rider_heading := Vector3.FORWARD
 var _last_nurse := Vector3.ZERO
 
@@ -46,41 +90,23 @@ func _ready() -> void:
 	if not nurse_only:
 		_rig.set_bone_pose_scale(MARROW, CLOSED)
 		_rig.set_bone_pose_scale(TENDON, CLOSED)
-	var ball := SphereMesh.new()
-	ball.radial_segments = 10
-	ball.rings = 5
-	_sphere = ball.get_mesh_arrays()
-	_box = BoxMesh.new().get_mesh_arrays()
-	_serpent.name = "Serpent"
-	_nurse.name = "Nurse"
+	Pixel.load_bank()
+	if not _shader:
+		_shader = Shader.new()
+		_shader.code = SURFACE
+	_serpent.name = "PixelSerpent"
+	_nurse.name = "PixelRider"
 	for part in [_serpent, _nurse]:
 		part.skin = skin
-		part.mesh = ArrayMesh.new()
 		part.skeleton = NodePath("..")
 		_rig.add_child(part)
-	_cloth.emission_enabled = true
-	var lights := StandardMaterial3D.new()
-	for mat in [_features, _cloth, lights]:
-		mat.vertex_color_use_as_albedo = true
-		mat.vertex_color_is_srgb = true
-		mat.roughness = 0.64
-	lights.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	if not nurse_only:
-		_scales.shader = SCALE_SHADER
-		var hide := _surface(_scales)
-		var features := _surface(_features)
-		var eyes := _surface(lights)
-		_body(hide)
-		_head(features, eyes)
-		for section in [hide, features, eyes]:
-			section.commit(_serpent.mesh)
-	var costume := _surface(_cloth)
-	var highlights := _surface(lights)
-	_attendant(costume, highlights)
-	costume.commit(_nurse.mesh)
-	highlights.commit(_nurse.mesh)
-	_sphere.clear()
-	_box.clear()
+		_snake()
+		_scales = _serpent.material_override
+	_begin()
+	_card(_rig, RIDER, "serpent_rider", 3.16, .52, .99)
+	_finish(_nurse)
+	_geometry.clear()
 	_serpent.visible = false
 	_nurse.visible = false
 
@@ -93,122 +119,65 @@ func _bone(bone_name: String, offset: Vector3, parent := -1) -> void:
 	_rig.reset_bone_pose(i)
 
 
-func _surface(mat: Material) -> SurfaceTool:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_material(mat)
-	return st
+func _begin() -> void:
+	_geometry = []
+	_geometry.resize(Mesh.ARRAY_MAX)
+	_geometry[Mesh.ARRAY_VERTEX] = PackedVector3Array()
+	_geometry[Mesh.ARRAY_COLOR] = PackedColorArray()
+	_geometry[Mesh.ARRAY_TEX_UV] = PackedVector2Array()
+	_geometry[Mesh.ARRAY_TEX_UV2] = PackedVector2Array()
+	_geometry[Mesh.ARRAY_BONES] = PackedInt32Array()
+	_geometry[Mesh.ARRAY_WEIGHTS] = PackedFloat32Array()
+	_geometry[Mesh.ARRAY_INDEX] = PackedInt32Array()
+
+func _card(rig: Skeleton3D, bone: int, key: String, width: float, kind: float, depth: float,
+		distance := 0.0) -> void:
+	var bounds: Array = Pixel.catalog[key].rect
+	var rect := Rect2(bounds[0],bounds[1],bounds[2],bounds[3])
+	var size := Vector2(width, width*rect.size.y/rect.size.x)
+	rect.position /= Pixel.ink.get_size()
+	rect.size /= Pixel.ink.get_size()
+	var anchor := rig.get_bone_global_rest(bone).origin
+	var start: int = _geometry[Mesh.ARRAY_VERTEX].size()
+	for uv: Vector2 in CORNERS:
+		_geometry[Mesh.ARRAY_VERTEX].append(anchor)
+		_geometry[Mesh.ARRAY_COLOR].append(Color(kind,distance/66.,depth))
+		_geometry[Mesh.ARRAY_TEX_UV].append(rect.position+uv*rect.size)
+		_geometry[Mesh.ARRAY_TEX_UV2].append((uv-Vector2(.5,.5))*size*Vector2(1,-1))
+		_geometry[Mesh.ARRAY_BONES].append_array([bone,0,0,0])
+		_geometry[Mesh.ARRAY_WEIGHTS].append_array([1.,0.,0.,0.])
+	for index in [0,1,2,0,2,3]:
+		_geometry[Mesh.ARRAY_INDEX].append(start+index)
+
+func _finish(piece: MeshInstance3D) -> void:
+	piece.mesh = ArrayMesh.new()
+	piece.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,_geometry)
+	piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	piece.layers = GameDesignConfig.RENDER_LAYER_WORLD
+	piece.extra_cull_margin = 4.0
+	var mat := ShaderMaterial.new()
+	mat.shader = _shader
+	mat.set_shader_parameter("ink",Pixel.ink)
+	mat.set_shader_parameter("relief",Pixel.relief)
+	piece.material_override = mat
 
 
-## 颌骨和五官用刚性权重，躯干在相邻脊椎间插值。
-func _weight(st: SurfaceTool, bone: int, frac := 0.0) -> void:
-	st.set_bones(PackedInt32Array([bone, bone + 1 if frac > 0 else bone, 0, 0]))
-	st.set_weights(PackedFloat32Array([1.0 - frac, frac, 0.0, 0.0]))
+func _snake() -> void:
+	_begin()
+	for i in range(66,0,-1):
+		if i<55 and i%2==0:
+			continue
+		var t := clampf((i-54.)/12.,0.,1.)
+		var diameter := lerpf(3.5,4.65,smoothstep(1.,6.,i))*(1.-.89*pow(t,1.42))
+		_card(_rig,i,"serpent_tail" if i>=55 else "serpent_scale",diameter,.75,.04,i)
+	_card(_rig,0,"serpent_head",5.38,.8,.95)
+	_finish(_serpent)
 
-
-func _piece(st: SurfaceTool, bone: int, center: Vector3, size: Vector3, tint: Color,
-		rotation := Vector3.ZERO, box := false) -> void:
-	var shape := _box if box else _sphere
-	var vertices: PackedVector3Array = shape[Mesh.ARRAY_VERTEX]
-	var normals: PackedVector3Array = shape[Mesh.ARRAY_NORMAL]
-	var indices: PackedInt32Array = shape[Mesh.ARRAY_INDEX]
-	var orient := Basis.from_euler(rotation)
-	var first := int(st.get_meta("offset", 0))
-	st.set_meta("offset", first + vertices.size())
-	_weight(st, bone)
-	st.set_color(tint)
-	for i in vertices.size():
-		st.set_normal(orient * (normals[i] / size).normalized())
-		st.add_vertex(center + orient * (vertices[i] * size))
-	for i in indices:
-		st.add_index(first + i)
-
-
-## Skull, neck, trunk and tail share vertices. Each ring is a sample of a
-## longitudinal profile, never a separate plate. Duplicate only the belly UV seam.
-func _body(st: SurfaceTool) -> void:
-	# z, half width, half height, vertical centre. Blunt snout, broad temples,
-	# constricted neck, a long load-bearing dorsal surface, then a tapered tail.
-	var rings: Array[Vector4] = [
-		Vector4(-2.70,.04,.05,.17), Vector4(-2.63,.53,.20,.20),
-		Vector4(-2.43,.91,.39,.28), Vector4(-2.03,1.25,.51,.35),
-		Vector4(-1.54,1.54,.62,.43), Vector4(-1.03,1.88,.76,.49),
-		Vector4(-.48,2.21,.90,.48), Vector4(.12,2.34,1.08,.38),
-		Vector4(.62,2.18,1.13,.24), Vector4(1.18,1.87,1.11,.13),
-		Vector4(1.84,1.69,1.09,.07), Vector4(2.42,1.73,1.15,.03)]
-	for j in range(8,199):
-		var z := j/3.0
-		var muscle := smoothstep(2.1,5.5,z)
-		var taper := 1.0 - 0.998*pow(clampf((z-54.0)/12.0,0,1),1.42)
-		rings.append(Vector4(z,(1.71+.68*muscle)*taper,(1.15+.16*muscle)*taper,0.0))
-	for j in rings.size():
-		var profile := rings[j]
-		var z := profile.x
-		var delta := rings[mini(j+1,rings.size()-1)] - rings[maxi(j-1,0)]
-		var bone_z := maxf(z,0.0)
-		_weight(st, floori(bone_z), fmod(bone_z,1.0))
-		for i in SIDES + 1:
-			var u := float(i)/SIDES
-			var angle := (u-.5)*TAU+PI*.5
-			var x := cos(angle)
-			var y := sin(angle)
-			var slope := Vector3(delta.y*x,delta.z*y+delta.w,delta.x)
-			var tangent := Vector3(-profile.y*y,profile.z*x,0)
-			st.set_normal(tangent.cross(slope).normalized())
-			st.set_uv(Vector2(u,z))
-			st.add_vertex(Vector3(x*profile.y,y*profile.z+profile.w,z))
-			if j>0 and i>0:
-				var k := j*(SIDES+1)+i
-				var above := k-SIDES-1
-				for idx in [k-1,k,above,above,above-1,k-1]:
-					st.add_index(idx)
-
-
-func _head(st: SurfaceTool, eyes: SurfaceTool) -> void:
-	# Lower jaw rotates around the hinge below the temples. A thin dark palate
-	# and recessed slit eyes keep the silhouette legible at a steep angle.
-	_piece(st,JAW,Vector3(0,-.43,-1.02),Vector3(2.42,.56,3.19),Color("797662"))
-	_piece(st,JAW,Vector3(0,-.20,-1.14),Vector3(2.29,.26,2.93),Color("421725"))
-	_piece(st,0,Vector3(0,-.09,-1.24),Vector3(2.47,.21,2.77),Color("28131e"))
-	for flank in [-1.0,1.0]:
-		var x: float = flank
-		var tilt := Vector3(-.16,.50*x,-.33*x)
-		_piece(st,0,Vector3(1.28*x,.917,-1.18),Vector3(.62,.25,.91),Color("151e20"),tilt)
-		_piece(st,0,Vector3(1.13*x,1.07,-1.12),Vector3(.42,.22,1.23),Color("666956"),tilt)
-		_piece(eyes,0,Vector3(1.34*x,1.023,-1.26),Vector3(.31,.19,.48),Color("ef982c"),tilt)
-		_piece(eyes,0,Vector3(1.35*x,1.101,-1.27),Vector3(.068,.086,.36),Color("170b08"),tilt)
-		_piece(st,0,Vector3(.55*x,.604,-2.315),Vector3(.16,.095,.26),Color("141613"),tilt)
-		_piece(st,0,Vector3(.83*x,-.34,-2.07),Vector3(.18,.94,.21),Color("dad2b2"),Vector3(.28,0,-.13*x))
-		for h in 4:
-			_piece(st,0,Vector3(x*(1.02+h*.16),.112,-2.10+h*.266),Vector3(.108,.134,.133),Color("231920"))
-
-
-func _attendant(st: SurfaceTool, lights: SurfaceTool) -> void:
-	_piece(st, RIDER, Vector3.ZERO, Vector3(1.1, 0.88, 1.75), Color("441c67"))
-	_piece(st, NECK, Vector3(0, 0.23, -0.53), Vector3(0.97, 1.02, 1.02), Color("241430"))
-	_piece(lights, NECK, Vector3(0, 0.76, -0.35), Vector3(1.06, 0.33, 0.72), Color("ffeefe"), Vector3.ZERO, true)
-	_piece(lights, NECK, Vector3(0, 0.93, -0.35), Vector3(0.6, 0.04, 0.18), Color("dd153b"), Vector3.ZERO, true)
-	_piece(lights, NECK, Vector3(0, 0.93, -0.35), Vector3(0.18, 0.05, 0.57), Color("dd153b"), Vector3.ZERO, true)
-	for x in [-0.21, 0.21]:
-		_piece(lights, NECK, Vector3(x, 0.45, -0.94), Vector3(0.27, 0.23, 0.22), Color("ff54de"))
-	if not nurse_only:
-		# 同一张蒙皮内，髓核由两爪拔出，髓丝留在鳞间直到绷断。
-		_piece(lights, MARROW, Vector3.ZERO, Vector3(0.70, 0.66, 0.72), Color("c7ff41"))
-		_piece(lights, MARROW, Vector3(0, 0.21, 0.03), Vector3(0.48, 0.39, 0.47), Color("ffffcb"))
-		_piece(lights, TENDON, Vector3.ZERO, Vector3(0.15, 1.0, 0.15), Color("f2e44d"))
-	for i in 4:
-		var x := 1.0 if i % 2 else -1.0
-		var z := 1.0 if i < 2 else -1.0
-		var elbow := Vector3(x * 1.02, 0.36, z * 0.61)
-		var hand := Vector3(x * 1.38, -0.58, z * 1.21)
-		var anchor := _rig.get_bone_rest(LIMBS + i).origin
-		for a in [anchor, hand]:
-			var axis: Vector3 = elbow - a
-			_piece(st, LIMBS + i, (elbow + a) * 0.5, Vector3(0.23, axis.length() + 0.15, 0.23),
-				Color("bf7ae9"), Basis(Quaternion(Vector3.UP, axis.normalized())).get_euler(), true)
-		_piece(st, LIMBS + i, elbow, Vector3.ONE * 0.32, Color("fde3fe"))
-		_piece(st, LIMBS + i, hand, Vector3(0.24, 0.27, 0.57), Color("fccafb"))
-
+func _process(_delta: float) -> void:
+	# Bones move the anchors. UV2 always expands in the same screen axes.
+	if not nurse_only and _serpent.is_visible_in_tree():
+		_scales.set_shader_parameter("girth",_rig.get_bone_pose_scale(0).x)
+		_scales.set_shader_parameter("bite",absf(_rig.get_bone_pose_rotation(JAW).x)*3.)
 
 func pose(points: PackedVector3Array, rear_open: bool, broken: bool, nurse: Vector3,
 		nurse_visible: bool, jaw: float, clock: float, girth := 1.0) -> void:
@@ -217,7 +186,7 @@ func pose(points: PackedVector3Array, rear_open: bool, broken: bool, nurse: Vect
 		_rig.set_bone_pose_scale(MARROW, CLOSED)
 		_rig.set_bone_pose_scale(TENDON, CLOSED)
 		_rig.reset_bone_pose(NECK)
-		_cloth.emission = Color.BLACK
+		_nurse.material_override.set_shader_parameter("bite",0.)
 	_serpent.visible = points.size() == SPINE
 	_nurse.visible = nurse_visible
 	if not _serpent.visible:
@@ -235,7 +204,7 @@ func pose(points: PackedVector3Array, rear_open: bool, broken: bool, nurse: Vect
 		bounds = bounds.expand(points[i])
 	_serpent.custom_aabb = bounds.grow(3.5 * girth)
 	_rig.set_bone_pose_rotation(JAW, Quaternion(Vector3.RIGHT, -0.67 * clampf(jaw, 0, 1)))
-	_scales.set_shader_parameter("exposed", 0.89 + 0.11*sin(clock*12.0) if rear_open else 0.0)
+	_scales.set_shader_parameter("exposure", 0.89 + 0.11*sin(clock*12.0) if rear_open else 0.0)
 	_scales.set_shader_parameter("feeding",0.0)
 	if not nurse_visible:
 		return
@@ -302,5 +271,5 @@ func ride_pose(facing: Vector3, extract: float, charged: float, roll: float, clo
 		_rig.set_bone_pose_rotation(TENDON, Quaternion(Vector3.UP, tether.normalized()))
 		_rig.set_bone_pose_scale(TENDON, Vector3(1, tether.length(), 1))
 	_scales.set_shader_parameter("feeding",pull-bite)
-	_scales.set_shader_parameter("wound_z",_last_nurse.z-8.55)
-	_cloth.emission = Color("c1ff39") * (0.57 * (bite - settle) + 0.36 * charged + 0.44 * pulse)
+	_scales.set_shader_parameter("wound",_last_nurse.z-8.55)
+	_nurse.material_override.set_shader_parameter("bite", (0.57 * (bite - settle) + 0.36 * charged + 0.44 * pulse))

@@ -284,7 +284,6 @@ const AUTO_FIRE_FALLBACK_RANGE_M := 18.0
 ## 敌人自身的命中体不在此层，因此不会被自己挡住。
 const AUTO_FIRE_LOS_MASK := 1
 var _backpack_model: Node3D = null
-var _backpack_follow: Node3D = null
 ## ── 背负贴合契约（全部在 BodyJoint 局部空间，v021 骨架实测值）─────────────────
 ## 躯干可见包络：y [0.000, 0.323]、z [-0.200, +0.200]；角色总高 1.5 m，BodyJoint 离地 0.155 m。
 ## 头部动作包络（91 个动作片段逐顶点求出的实际最坏值）：y_min = 0.272、z_max = 0.440。
@@ -2422,13 +2421,13 @@ func _ensure_weapon_model() -> void:
 	if avatar == null or avatar.weapon_socket == null:
 		return
 	if weapon == null or not is_instance_valid(weapon):
-		var scene := load("res://assets/art/weapons/weapon_3d/wpn_gun_kit_root_top3d_v001.tscn") as PackedScene
+		var scene := load("res://scenes/pixel/weapon.tscn") as PackedScene
 		if scene == null:
 			return
 		weapon = scene.instantiate() as WeaponModel3D
 		weapon.gun_id = ""
 		weapon.render_layers = 2
-		weapon.character_authored_reload = str(avatar.get_meta("assembly_version", "")) == "v021"
+		weapon.character_authored_reload = true
 		avatar.weapon_socket.add_child(weapon)
 		weapon.ammo_changed.connect(_on_weapon_ammo_changed)
 		weapon.reserve_ammo_changed.connect(_on_weapon_reserve_ammo_changed)
@@ -2437,6 +2436,7 @@ func _ensure_weapon_model() -> void:
 		weapon.reload_progress_changed.connect(_on_weapon_reload_progress_changed)
 		weapon.reload_ended.connect(_on_weapon_reload_ended)
 		weapon.shot_fired.connect(_on_weapon_shot_fired)
+		weapon.shot_fired.connect(avatar.pixel.fire)
 		if _reload_ammo_provider.is_valid():
 			weapon.set_reload_ammo_provider(_reload_ammo_provider)
 
@@ -2878,7 +2878,7 @@ func get_backpack_equipment_snapshot() -> Dictionary:
 		"socket_position": socket.position if socket != null else Vector3.ZERO,
 		"model_visible": _backpack_model != null and is_instance_valid(_backpack_model),
 		"model_kind": "backpack" if _backpack_model != null else "",
-		"mesh_count": ItemModelFactory3D.count_mesh_instances(_backpack_model) if _backpack_model != null else 0,
+		"mesh_count": int(is_instance_valid(_backpack_model)),
 	}
 
 
@@ -2994,44 +2994,26 @@ func is_player_inside_facility() -> bool:
 
 
 func _refresh_backpack_model() -> void:
-	if is_instance_valid(_backpack_follow):
-		_backpack_follow.queue_free()
-	_backpack_follow = null
-	if _backpack_model != null and is_instance_valid(_backpack_model):
+	if is_instance_valid(_backpack_model):
 		_backpack_model.queue_free()
 	_backpack_model = null
-	if equipped_backpack_item.is_empty() or avatar == null:
+	if equipped_backpack_item.is_empty() or not avatar:
 		return
-	var socket := avatar.get_backpack_socket()
-	if socket == null:
-		return
-	_backpack_model = ItemModelFactory3D.create_model(equipped_backpack_item)
-	_backpack_model.name = "EquippedBackpackModel3D"
-	_backpack_model.set_meta("equipment_item_id", str(equipped_backpack_item.get("id", "")))
-	_backpack_model.set_meta("extra_slots", int(equipped_backpack_item.get("extra_slots", 0)))
-	socket.add_child(_backpack_model)
-	# 模型仍由BackpackSocket持有；只让背负视觉继承躯干动作，不改变挂点或源资产。
-	var sizes := {2: Vector3(0.56, 0.60, 0.28), 4: Vector3(0.66, 0.74, 0.33), 8: Vector3(0.76, 0.88, 0.38)}
-	var size: Vector3 = sizes.get(int(equipped_backpack_item.get("extra_slots", 2)), sizes[2])
-	_backpack_follow = Node3D.new()
-	_backpack_follow.name = "BackpackBodyFollow"
-	avatar.body.add_child(_backpack_follow)
-	# BodyJoint 是背包真正的动作父级；模型仍由BackpackSocket持有。
-	# 该缩放只属于角色背负表现，世界掉落和UI继续使用源尺寸。
-	_backpack_model.scale = Vector3.ONE * BACKPACK_WORN_SCALE
-	# 顶对齐：包顶落在 BACKPACK_WORN_TOP_Y，包前脸贴在躯干背面之外。三档共用同一倍率，
-	# 越大的包只向下延伸更多；背面是 +Z，不是 -Z。
-	_backpack_follow.position = Vector3(
-		0.0,
-		BACKPACK_WORN_TOP_Y - size.y * BACKPACK_WORN_SCALE * 0.5,
-		BACKPACK_WORN_BODY_BACK_Z + size.z * BACKPACK_WORN_SCALE * 0.5 + BACKPACK_WORN_BACK_GAP
-	)
-	_sync_backpack_body_follow()
-
-func _sync_backpack_body_follow() -> void:
-	if not is_instance_valid(_backpack_model) or not is_instance_valid(_backpack_follow):
-		return
-	_backpack_model.global_transform = _backpack_follow.global_transform * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * BACKPACK_WORN_SCALE), Vector3.ZERO)
+	var extra := int(equipped_backpack_item.get("extra_slots",2))
+	var pack := Sprite3D.new()
+	pack.name = "EquippedPixelBackpack"
+	pack.texture = preload("res://src/pixel/pixel_items.gd").backpack(extra)
+	pack.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	pack.shaded = true
+	pack.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	pack.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	pack.pixel_size = (.35 + .025 * extra) / float(pack.texture.get_width())
+	pack.layers = 2
+	pack.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pack.set_meta("equipment_item_id",equipped_backpack_item.get("id",""))
+	pack.set_meta("extra_slots",extra)
+	avatar.get_backpack_socket().add_child(pack)
+	_backpack_model = pack
 
 
 func equip_weapon_item(item: Dictionary) -> Dictionary:
@@ -3305,7 +3287,7 @@ func _refresh_stowed_weapon_model(force := false) -> void:
 
 
 func _get_stowed_weapon_scene() -> PackedScene:
-	return load("res://assets/art/weapons/weapon_3d/wpn_gun_kit_root_top3d_v001.tscn") as PackedScene
+	return load("res://scenes/pixel/weapon.tscn") as PackedScene
 
 
 func _refresh_holstered_active_model() -> void:
@@ -3871,9 +3853,7 @@ func _init_expression_system() -> void:
 	_expression_state_adapter.configure(expression_system, get_presentation_state())
 	presentation_state_changed.connect(_expression_state_adapter.on_presentation_state_changed)
 	if avatar != null:
-		var display := avatar.head.get_node_or_null("FaceAccessorySocket/ElectronicMask")
-		if display != null and display.has_method("bind_expression_system"):
-			display.bind_expression_system(expression_system)
+		expression_system.expression_changed.connect(avatar.pixel.set_expression)
 
 
 func get_death_launch_direction() -> Vector3:

@@ -8,7 +8,7 @@ signal unlock_requested(talent_id: String, rank: int, revision: int)
 const ART := preload("res://src/ui/character_talents/CharacterTalentArt.gd")
 const GRAPH := preload("res://src/ui/character_talents/CharacterTalentGraph.gd")
 const PREVIEW := preload("res://src/ui/character_talents/CharacterTalentPreview.gd")
-const AVATAR := preload("res://src/ui/wardrobe/WardrobeMenu3D.gd").AVATAR_PREVIEW_SCENE
+const AVATAR := preload("res://scenes/pixel/avatar.tscn")
 const TOPICS: Array[String] = ["生存", "机动探索", "输出"]
 const TOPIC_GLYPHS := ["shield", "dash", "lamp"]
 const TOPIC_IDS := ["VITALITY", "MOBILITY", "ENERGY"]

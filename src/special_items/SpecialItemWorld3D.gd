@@ -7,10 +7,7 @@ const MAX_FIRE := 16
 const MAX_PROJECTILES := 16
 const GRAVITY := 18.0
 const GROUND_MASK := 1
-const MODEL_SCENES := {
-	SpecialItemCatalog.GRENADE: preload("res://assets/art/items_weapons/props/special_grenade/runtime/itm_special_grenade_ground_root_top3d.tscn"),
-	SpecialItemCatalog.MOLOTOV: preload("res://assets/art/items_weapons/props/special_molotov/runtime/itm_special_molotov_ground_root_top3d.tscn"),
-}
+const THROWABLES := [SpecialItemCatalog.GRENADE, SpecialItemCatalog.MOLOTOV]
 var projectiles: Array[Dictionary] = []
 var oil: Array[Dictionary] = []
 var fires: Array[Dictionary] = []
@@ -34,7 +31,7 @@ func _physics_process(delta: float) -> void:
 
 func launch(definition: Dictionary, attacker: Node3D, forward: Vector3) -> bool:
 	var content_id := str(definition.get("base_action", definition.id))
-	if not MODEL_SCENES.has(content_id):
+	if not THROWABLES.has(content_id):
 		return false
 	var reserved_fire := 0
 	for projectile: Dictionary in projectiles:
@@ -42,12 +39,9 @@ func launch(definition: Dictionary, attacker: Node3D, forward: Vector3) -> bool:
 			reserved_fire += 1
 	if projectiles.size() >= MAX_PROJECTILES or (content_id == SpecialItemCatalog.MOLOTOV and fires.size() + pending_fires.size() + reserved_fire >= MAX_FIRE):
 		return false
-	var body := (MODEL_SCENES[content_id] as PackedScene).instantiate() as Node3D
+	var body := preload("res://src/pixel/pixel_items.gd").sprite({"id": content_id}, 0.4)
 	add_child(body)
 	body.global_position = attacker.global_position + Vector3.UP * 0.95 + forward * 0.35
-	var visual := body.get_node_or_null("Visual") as Node3D
-	if visual != null:
-		visual.scale *= 1.6
 	var time := float(definition.flight_time)
 	var velocity := forward * float(definition.throw_distance) / time
 	velocity.y = (0.5 * GRAVITY * time * time - 0.95) / time
@@ -131,7 +125,7 @@ func _step_projectiles(delta: float) -> void:
 		if not segment_hit.is_empty():
 			fraction = minf(fraction, start.distance_to(segment_hit.position) / maxf(movement.length(), 0.00001))
 		body.global_position = start + movement * fraction
-		body.rotate_x(delta * 8.0)
+		(body as Sprite3D).rotation.z += delta * 8.0
 		projectile.velocity = velocity + Vector3.DOWN * GRAVITY * delta
 		projectile.age = float(projectile.age) + delta
 		if fraction < 1.0:

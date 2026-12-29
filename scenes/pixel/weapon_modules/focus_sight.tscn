@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/pixel/pixel_weapon_sprite.gd" id="1_pixel"]
+
+[node name="FocusSight" type="Node3D"]
+
+[node name="Visual" type="Sprite3D" parent="."]
+pixel_size = 0.007
+script = ExtResource("1_pixel")
+item = "focus_sight"
+mount_fraction = 0.44
+
+

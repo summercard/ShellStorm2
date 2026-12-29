@@ -63,10 +63,9 @@ const PLAYER_BASE_SIZE_MULTIPLIER := Player3D.DEFAULT_BASE_SIZE_MULTIPLIER
 ##
 ## 为什么不染绿：面饰不是皮肤。染色会把蓝色发光眼一起吃掉，NPC 又变回无脸。
 ## "全绿皮肤"指的是头壳/躯干/耳/手/脚这些本体几何，面饰保留自己的材质。
-const FACE_MASK_SCENE: PackedScene = preload(
-	"res://assets/art/characters/player/chr_player_capsule01_3d/variants/bunny01/components/face/electronic_mask/runtime/chr_bunny01_electronic_mask_root.tscn"
-)
-const FACE_MASK_NODE := "ElectronicMask"
+const NpcPixels := preload("res://src/pixel/actor.gd")
+var _pixels: NpcPixels
+
 
 const INTERACTION_GROUP := "base_npc_3d"
 ## 交互半径。2026-11-02 业主「e 交谈这个提示要接近才出来」：从 2.4m 收到 1.5m，
@@ -632,106 +631,22 @@ func _build_interaction_area() -> void:
 	_interaction_area.body_entered.connect(_on_body_entered)
 	_interaction_area.body_exited.connect(_on_body_exited)
 
-
-## 只借几何：从玩家场景里摘出 `Avatar3D/VisualRoot`，然后**整只扔掉玩家外壳**
-## （`CharacterBody3D` + 相机 + 手电 + 视觉代理，NPC 一个都用不上）。
-##
-## ⚠️ 顺序是硬要求：
-##   - 必须 `avatar.remove_child(visual)` ——VisualRoot 的父 `Avatar3D` 挂着
-##     `PlayerAvatar3D` 脚本，一旦它进树，`_ready()` 会跑整套玩家表现
-##     （换装、状态机、换弹环），NPC 会莫名其妙开始播玩家的动作。
-##   - `shell.free()` 在 `add_child(visual)` **之前** —— 先释放外壳，再把干净的
-##     `VisualRoot` 挂上来，避免任何一帧里玩家外壳还挂在树上。
-##   - 体型倍率取 `avatar.scale × PLAYER_BASE_SIZE_MULTIPLIER`：玩家那边是
-##     `Player3D` 在运行时乘上去的，实例化出来的场景还是原始尺寸，照抄这一步
-##     才能和玩家等高。
 func _build_visual() -> void:
-	var player_scene := load(PLAYER_SCENE_PATH) as PackedScene
-	if player_scene == null:
-		push_error("[NpcCharacter3D] 玩家角色场景加载失败：%s" % PLAYER_SCENE_PATH)
-		return
-	var shell := player_scene.instantiate()
-	var avatar := shell.get_node_or_null(PLAYER_AVATAR_NODE) as Node3D
-	var visual: Node3D = null
-	if avatar != null:
-		visual = avatar.get_node_or_null("VisualRoot") as Node3D
-	if visual == null:
-		push_error("[NpcCharacter3D] 玩家场景缺少 %s/VisualRoot，NPC 无模型。" % PLAYER_AVATAR_NODE)
-		shell.free()
-		return
-	var source_scale := avatar.scale
-	avatar.remove_child(visual)
-	shell.free()
-	visual.name = "VisualRoot"
-	visual.scale = source_scale * PLAYER_BASE_SIZE_MULTIPLIER
-	_visual_root = visual
-	add_child(_visual_root)
-	_attach_face_mask()
+	_pixels = NpcPixels.new()
+	_pixels.name = "VisualRoot"
+	_pixels.actor = self
+	_visual_root = _pixels
+	add_child(_pixels)
+	_pixels.layers = 1
 
-
-## 把主角的电子面具挂到头上。位置与玩家侧一致：直接挂在 `HeadJoint` 下
-## （面具源按 HeadJoint 静止原点导出，自己带偏移），不额外做变换。
-func _attach_face_mask() -> void:
-	if _visual_root == null:
-		return
-	var head := _visual_root.get_node_or_null("BunnyRig/HeadJoint") as Node3D
-	if head == null:
-		push_warning("[NpcCharacter3D] 模型缺少 HeadJoint，NPC 无面部。")
-		return
-	if FACE_MASK_SCENE == null:
-		push_warning("[NpcCharacter3D] 电子面具场景加载失败，NPC 无面部。")
-		return
-	var mask := FACE_MASK_SCENE.instantiate() as Node3D
-	if mask == null:
-		return
-	mask.name = FACE_MASK_NODE
-	head.add_child(mask)
-
-
-## 全绿皮肤：给**每一个本体网格**盖同一份材质。
-##
-## 用 `material_override` 而不是改原材质资源：原材质是共享的（玩家也在用），
-## 改了会把玩家一起染绿。覆盖是实例级的，天然不影响玩家。
-##
-## **面饰排除在外**（见 `FACE_MASK_SCENE` 的注释）：`_is_under_face_mask` 判断沿父链
-## 找面饰节点 —— 面具的网格是 GLB 内嵌的，没有稳定路径可写死，只能按祖先判定。
-##
-## **不做自发光**：第一版给 0.06→0.30 的自发光兜夜景可读性，结果是整只泛荧光，
-## 业主 2026-11-02 明确指出「为什么是自发光的绿色？荧光感太强了」。
-## 现在完全靠场景光照（99F 有日夜循环，白天/夜里都用实拍复核，见开发记录）。
 func _apply_skin() -> void:
 	var albedo := NpcCatalog.get_skin_albedo(npc_id)
-	var emission := NpcCatalog.get_skin_emission(npc_id)
 	_skin_material = StandardMaterial3D.new()
-	_skin_material.resource_name = "NPC_GreenSkin"
+	_skin_material.resource_name = "NPC_PixelSkin"
 	_skin_material.albedo_color = albedo
-	_skin_material.metallic = 0.04
-	_skin_material.roughness = 0.74
-	if emission > 0.0:
-		_skin_material.emission_enabled = true
-		_skin_material.emission = albedo.darkened(0.25)
-		_skin_material.emission_energy_multiplier = emission
-	_painted_mesh_count = 0
-	if _visual_root == null:
-		return
-	for node: Node in _visual_root.find_children("*", "MeshInstance3D", true, false):
-		var mesh_instance := node as MeshInstance3D
-		if mesh_instance == null:
-			continue
-		if _is_under_face_mask(mesh_instance):
-			continue
-		mesh_instance.material_override = _skin_material
-		_painted_mesh_count += 1
-
-
-func _is_under_face_mask(node: Node) -> bool:
-	var cursor := node.get_parent()
-	while cursor != null:
-		if cursor.name == FACE_MASK_NODE:
-			return true
-		cursor = cursor.get_parent()
-	return false
-
+	for part in ["Head","Suit","PawGrip","PawSupport","Ear1","Ear2","Boot1","Boot2"]:
+		_pixels.tint[part] = albedo
+	_pixels.previous.clear()
 
 func _capture_joints() -> void:
 	if _visual_root == null:
@@ -1251,6 +1166,7 @@ func _tick_pose(delta: float) -> void:
 	_yaw = lerp_angle(_yaw, _yaw_target, clampf(turn_speed * delta, 0.0, 1.0))
 	rotation.y = _yaw
 
+	_pixels.run = 1.0 if _moving else 0.0
 	if _moving:
 		_gait_phase += delta * 3.2
 	var wave := sin(_gait_phase * TAU)
@@ -1559,7 +1475,7 @@ func get_snapshot() -> Dictionary:
 		"yaw": rotation.y,
 		"painted_mesh_count": _painted_mesh_count,
 		"visual_scale": _visual_root.scale if _visual_root != null else Vector3.ZERO,
-		"has_face_mask": _visual_root != null and _visual_root.get_node_or_null("BunnyRig/HeadJoint/" + FACE_MASK_NODE) != null,
+		"has_face_mask": is_instance_valid(_pixels),
 		"skin_albedo": _skin_material.albedo_color if _skin_material != null else Color.BLACK,
 		"skin_emission": _skin_material.emission_energy_multiplier if _skin_material != null and _skin_material.emission_enabled else 0.0,
 		"skin_variant": NpcCatalog.get_skin_variant(npc_id),

@@ -1,0 +1,1015 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-29",
+  "asset_id": "CHR-PLY-CAPSULE01-2D-BUNNY01",
+  "name": "十六向赛博兔",
+  "parent_id": "CHR-PLY-CAPSULE01-3D-BUNNY01",
+  "status": "正式美术已接入",
+  "production": true,
+  "entry": "scenes/pixel/avatar.tscn",
+  "sources": [
+    {
+      "path": "art_source/characters/cyber_hare/board.png",
+      "bytes": 59016,
+      "sha256": "f16b14050e3bd588068ccb7062fd2feec1e09e6c524aa00c42fd6d8d226589c3"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/build16.py",
+      "bytes": 12090,
+      "sha256": "f1dadc99bca11cf5cf57cebad12ed2f60d5645aa8bb3fe96c66bdcc718b538d0"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/E/CyberHare_E.moc3",
+      "bytes": 23104,
+      "sha256": "1532cd053853c6de80ad045c1a3a8241a3c575ca51139c53aacdb4ac33a849e5"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/E/CyberHare_E.model3.json",
+      "bytes": 393,
+      "sha256": "84da507262fa56b81735aa7962705bf95e89c06a14205127460cd82541cd770f"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/E/fire.motion3.json",
+      "bytes": 684,
+      "sha256": "0efdac2734f3f81bf5b420694fc26440881b310cb4d6fe7b803ce26ecee546bf"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/E/idle.motion3.json",
+      "bytes": 694,
+      "sha256": "e9e5b7daa84c3daae82ad20b9571f0087703316d83764026cb5b426b8654b45a"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/E/normal.png",
+      "bytes": 28661,
+      "sha256": "d6d5ffac3840976e332bf8df117129d6cd04cd1b946daf2f796a2ae7f038f2c0"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/E/run.motion3.json",
+      "bytes": 960,
+      "sha256": "0411330ec0b530c976184141795e4e5de1d9c46cb9b0ac79530b5f1f95cddc1b"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/E/texture.png",
+      "bytes": 10202,
+      "sha256": "ae87f89a81405b19d888aa498b61cdf7d180ddbc711b0a590fb80f67abab88cb"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/E_NE/CyberHare_E_NE.moc3",
+      "bytes": 23104,
+      "sha256": "d792696f267e92fec105256bf4eef57c14b4349ee5882f4d7e2448713b83a2e5"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/E_NE/CyberHare_E_NE.model3.json",
+      "bytes": 396,
+      "sha256": "4f24e7e8e60cfe5ca2f981762a61b721ec01b445e86233bdb5f46910131ec13b"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/E_NE/fire.motion3.json",
+      "bytes": 684,
+      "sha256": "0efdac2734f3f81bf5b420694fc26440881b310cb4d6fe7b803ce26ecee546bf"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/E_NE/idle.motion3.json",
+      "bytes": 694,
+      "sha256": "e9e5b7daa84c3daae82ad20b9571f0087703316d83764026cb5b426b8654b45a"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/E_NE/normal.png",
+      "bytes": 29470,
+      "sha256": "35f94086a3a7e174adf8357205546e559beee383f50b751b029bc96ff18f7f20"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/E_NE/run.motion3.json",
+      "bytes": 960,
+      "sha256": "0411330ec0b530c976184141795e4e5de1d9c46cb9b0ac79530b5f1f95cddc1b"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/E_NE/texture.png",
+      "bytes": 10670,
+      "sha256": "d31fa43fb52139300fdb27c88292538a2a54aff9416a94f8e18f7a30c380ffc9"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/export_cubism.py",
+      "bytes": 12606,
+      "sha256": "3c94851c54374265ea303abf2aaa9c2b19da1237747a1ac9d6f8830e26c0e5a1"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/N/CyberHare_N.moc3",
+      "bytes": 21056,
+      "sha256": "53ccaca8e663958655dd17c7db1358f5c14d5d03e385216184de4cfd1c830a96"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/N/CyberHare_N.model3.json",
+      "bytes": 329,
+      "sha256": "8b2f9621e94615076936b3132f42d253ddd0a6e331d78004558072974d1be0f9"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/N/fire.motion3.json",
+      "bytes": 684,
+      "sha256": "0efdac2734f3f81bf5b420694fc26440881b310cb4d6fe7b803ce26ecee546bf"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/N/idle.motion3.json",
+      "bytes": 694,
+      "sha256": "e9e5b7daa84c3daae82ad20b9571f0087703316d83764026cb5b426b8654b45a"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/N/normal.png",
+      "bytes": 26143,
+      "sha256": "6a7adc7a37a087d92ad62b809e121ef1bd1412d493d5abcdee7170b54bfd80d3"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/N/run.motion3.json",
+      "bytes": 960,
+      "sha256": "0411330ec0b530c976184141795e4e5de1d9c46cb9b0ac79530b5f1f95cddc1b"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/N/texture.png",
+      "bytes": 8811,
+      "sha256": "4770ff3b4b6df8718a3d852bcdfef00ba1b91faef7f5ba424da02263f5e2c6d5"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/N_NW/CyberHare_N_NW.moc3",
+      "bytes": 21056,
+      "sha256": "2c98423b937853d4d03db25931a2b7d2b85001ca5f1c7678f25181f044185280"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/N_NW/CyberHare_N_NW.model3.json",
+      "bytes": 332,
+      "sha256": "7a93c304426459de4b0e490c362944828d898072f37ae2134bc1192e0154d311"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/N_NW/fire.motion3.json",
+      "bytes": 684,
+      "sha256": "0efdac2734f3f81bf5b420694fc26440881b310cb4d6fe7b803ce26ecee546bf"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/N_NW/idle.motion3.json",
+      "bytes": 694,
+      "sha256": "e9e5b7daa84c3daae82ad20b9571f0087703316d83764026cb5b426b8654b45a"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/N_NW/normal.png",
+      "bytes": 27683,
+      "sha256": "a7f36b91445cdb84b4f3919ca017df18d378232f4b36ea9f912fbe026e2c8b5d"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/N_NW/run.motion3.json",
+      "bytes": 960,
+      "sha256": "0411330ec0b530c976184141795e4e5de1d9c46cb9b0ac79530b5f1f95cddc1b"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/N_NW/texture.png",
+      "bytes": 10077,
+      "sha256": "547570307348b4e8b6516beb331bccf6dda1d79237f5898e25256bdb1fb243dd"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NE/CyberHare_NE.moc3",
+      "bytes": 21056,
+      "sha256": "9cd9bb52a6a1b87832acdbc8c6b6447c0851b9d5f3193df0132c05c987f7f67c"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NE/CyberHare_NE.model3.json",
+      "bytes": 330,
+      "sha256": "4bff27f38ad084d6efea990dd53118af856e87aa48c2cd02bb91c6c3a59adc00"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NE/fire.motion3.json",
+      "bytes": 684,
+      "sha256": "0efdac2734f3f81bf5b420694fc26440881b310cb4d6fe7b803ce26ecee546bf"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NE/idle.motion3.json",
+      "bytes": 694,
+      "sha256": "e9e5b7daa84c3daae82ad20b9571f0087703316d83764026cb5b426b8654b45a"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NE/normal.png",
+      "bytes": 28933,
+      "sha256": "7420a2f1ad39cdb9e5c39d3b9c6d73ae9fae41f40de8b8b10b563baf5cce3071"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NE/run.motion3.json",
+      "bytes": 960,
+      "sha256": "0411330ec0b530c976184141795e4e5de1d9c46cb9b0ac79530b5f1f95cddc1b"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NE/texture.png",
+      "bytes": 10258,
+      "sha256": "5aee0e39726ac42084f57c9e77f4216a6ae8251d6643ca85f35a28713d168010"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NE_N/CyberHare_NE_N.moc3",
+      "bytes": 21056,
+      "sha256": "2027083d902cf94c622ca236b93569a02ee86ae59731d80da19b6dc7f7a04740"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NE_N/CyberHare_NE_N.model3.json",
+      "bytes": 332,
+      "sha256": "b9e2a23305aede4b9bc30fc54b2031e451967dd04f864393f5f3167fdbcae543"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NE_N/fire.motion3.json",
+      "bytes": 684,
+      "sha256": "0efdac2734f3f81bf5b420694fc26440881b310cb4d6fe7b803ce26ecee546bf"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NE_N/idle.motion3.json",
+      "bytes": 694,
+      "sha256": "e9e5b7daa84c3daae82ad20b9571f0087703316d83764026cb5b426b8654b45a"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NE_N/normal.png",
+      "bytes": 28027,
+      "sha256": "c3a1452976540c3b067a00db05a15d174b5009221760bbb629f2decde879a72e"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NE_N/run.motion3.json",
+      "bytes": 960,
+      "sha256": "0411330ec0b530c976184141795e4e5de1d9c46cb9b0ac79530b5f1f95cddc1b"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NE_N/texture.png",
+      "bytes": 9878,
+      "sha256": "8cddf800e36bd6f37975899db22657c2ae4106ab9f604c5e40f7e80f02e648ef"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NW/CyberHare_NW.moc3",
+      "bytes": 21056,
+      "sha256": "29d09b2e14d6f5c5be3cc049e3d2b57e5bf2bf627ad4826c584efc1cafdabed4"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NW/CyberHare_NW.model3.json",
+      "bytes": 330,
+      "sha256": "f4f389b674a7a8a0b2311ad2672f699d242112873d6e1282b44d7e383e05ee54"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NW/fire.motion3.json",
+      "bytes": 684,
+      "sha256": "0efdac2734f3f81bf5b420694fc26440881b310cb4d6fe7b803ce26ecee546bf"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NW/idle.motion3.json",
+      "bytes": 694,
+      "sha256": "e9e5b7daa84c3daae82ad20b9571f0087703316d83764026cb5b426b8654b45a"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NW/normal.png",
+      "bytes": 28718,
+      "sha256": "fca9ca697b4b42b77a2d2079b96e523f5a32651f9ce0a532590f3698b2b0e69e"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NW/run.motion3.json",
+      "bytes": 960,
+      "sha256": "0411330ec0b530c976184141795e4e5de1d9c46cb9b0ac79530b5f1f95cddc1b"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NW/texture.png",
+      "bytes": 10342,
+      "sha256": "726618658818f6a1c68c686d9185d4559ad88fe5be84a0d92890cbde7ba7e8a5"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NW_W/CyberHare_NW_W.moc3",
+      "bytes": 23104,
+      "sha256": "cb145f37070a0b82ad59a743cd7de12346acdd209bc1fb69f36999a6ca293d93"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NW_W/CyberHare_NW_W.model3.json",
+      "bytes": 396,
+      "sha256": "66572e15ed818623b343a2ca864f16f743a51ce638574cf6e73b57dcd72fb103"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NW_W/fire.motion3.json",
+      "bytes": 684,
+      "sha256": "0efdac2734f3f81bf5b420694fc26440881b310cb4d6fe7b803ce26ecee546bf"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NW_W/idle.motion3.json",
+      "bytes": 694,
+      "sha256": "e9e5b7daa84c3daae82ad20b9571f0087703316d83764026cb5b426b8654b45a"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NW_W/normal.png",
+      "bytes": 29381,
+      "sha256": "d623ef2abd9de34283af029ce10a67cddade66ff65522833a425346ca60336e9"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NW_W/run.motion3.json",
+      "bytes": 960,
+      "sha256": "0411330ec0b530c976184141795e4e5de1d9c46cb9b0ac79530b5f1f95cddc1b"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/NW_W/texture.png",
+      "bytes": 10491,
+      "sha256": "02e2b34684100a459d2f33ad93f4b8bae833c7476aae317d7adee82ea0c2b57d"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/S/CyberHare_S.moc3",
+      "bytes": 23104,
+      "sha256": "8833f553315778888c6a018179cf373e0e44f2811b44c99f0127968333c2b30c"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/S/CyberHare_S.model3.json",
+      "bytes": 393,
+      "sha256": "94afb292999e5870ae45fdc42cb51b8eb41150d8d59c50978ac73e361d94b0c3"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/S/fire.motion3.json",
+      "bytes": 684,
+      "sha256": "0efdac2734f3f81bf5b420694fc26440881b310cb4d6fe7b803ce26ecee546bf"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/S/idle.motion3.json",
+      "bytes": 694,
+      "sha256": "e9e5b7daa84c3daae82ad20b9571f0087703316d83764026cb5b426b8654b45a"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/S/normal.png",
+      "bytes": 30115,
+      "sha256": "cec43953c31d29fb095a3c95530a4e4c2fab1309190092a557f56a3cb2fe13d4"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/S/run.motion3.json",
+      "bytes": 960,
+      "sha256": "0411330ec0b530c976184141795e4e5de1d9c46cb9b0ac79530b5f1f95cddc1b"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/S/texture.png",
+      "bytes": 10002,
+      "sha256": "d61c8874e94a44ed7e7c42affe599501d0227c70f9dc3fdc7cb4817472be9883"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/S_SE/CyberHare_S_SE.moc3",
+      "bytes": 23104,
+      "sha256": "f58c2ceca2b325179462eb46773edd480f77550e47559d6239a43b0d5e2a6f30"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/S_SE/CyberHare_S_SE.model3.json",
+      "bytes": 396,
+      "sha256": "843d2a8a856660a44200de822f32b9fc6f5c1184fb0ed15e6c8c39594098cd73"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/S_SE/fire.motion3.json",
+      "bytes": 684,
+      "sha256": "0efdac2734f3f81bf5b420694fc26440881b310cb4d6fe7b803ce26ecee546bf"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/S_SE/idle.motion3.json",
+      "bytes": 694,
+      "sha256": "e9e5b7daa84c3daae82ad20b9571f0087703316d83764026cb5b426b8654b45a"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/S_SE/normal.png",
+      "bytes": 31550,
+      "sha256": "c0b281fffc4c6a07a845e4390e647b89ab9b3bebbfee16113962150baf74c440"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/S_SE/run.motion3.json",
+      "bytes": 960,
+      "sha256": "0411330ec0b530c976184141795e4e5de1d9c46cb9b0ac79530b5f1f95cddc1b"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/S_SE/texture.png",
+      "bytes": 11168,
+      "sha256": "a4d7842b54f50c170cbfba683132e707c7e92a951b7eddb7bc7feec20a6c4777"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SE/CyberHare_SE.moc3",
+      "bytes": 23104,
+      "sha256": "a0cf0410bbb28baa6c5c4632b059c7db61c96f3422a557bc76e21a63de194ac5"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SE/CyberHare_SE.model3.json",
+      "bytes": 394,
+      "sha256": "585054fc2e028caa90cfa6ac1040592d8271e3fb2bfb9c0386b3d78b46874931"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SE/fire.motion3.json",
+      "bytes": 684,
+      "sha256": "0efdac2734f3f81bf5b420694fc26440881b310cb4d6fe7b803ce26ecee546bf"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SE/idle.motion3.json",
+      "bytes": 694,
+      "sha256": "e9e5b7daa84c3daae82ad20b9571f0087703316d83764026cb5b426b8654b45a"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SE/normal.png",
+      "bytes": 31340,
+      "sha256": "33873514d8b6d372f07911b17182319b3ee9228f34316ca0bf248324a824e116"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SE/run.motion3.json",
+      "bytes": 960,
+      "sha256": "0411330ec0b530c976184141795e4e5de1d9c46cb9b0ac79530b5f1f95cddc1b"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SE/texture.png",
+      "bytes": 11373,
+      "sha256": "6ec142d0fff246636e85c0e01ae9048c0e01e6410200037515ab060540c2cc21"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SE_E/CyberHare_SE_E.moc3",
+      "bytes": 23104,
+      "sha256": "41b3d1e35c53be721d1fca5aa87f12de8b09ca151f43c04ffdcc0b692830417a"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SE_E/CyberHare_SE_E.model3.json",
+      "bytes": 396,
+      "sha256": "30ef4304973ba2e0946fae3dfe2d05d2b287acd38ba16f811a72cd9afa2799f5"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SE_E/fire.motion3.json",
+      "bytes": 684,
+      "sha256": "0efdac2734f3f81bf5b420694fc26440881b310cb4d6fe7b803ce26ecee546bf"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SE_E/idle.motion3.json",
+      "bytes": 694,
+      "sha256": "e9e5b7daa84c3daae82ad20b9571f0087703316d83764026cb5b426b8654b45a"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SE_E/normal.png",
+      "bytes": 29976,
+      "sha256": "41b614421953ccd1b1113b85f63f261330bfc0a7c42d03649bda36df9c121d30"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SE_E/run.motion3.json",
+      "bytes": 960,
+      "sha256": "0411330ec0b530c976184141795e4e5de1d9c46cb9b0ac79530b5f1f95cddc1b"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SE_E/texture.png",
+      "bytes": 11223,
+      "sha256": "735f820246725008df6ebeedeb06f75063ae9d196875774555594a6f14644723"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SW/CyberHare_SW.moc3",
+      "bytes": 23104,
+      "sha256": "563e1b813e424d2994b0d0ce464f61a40b7b6b4b741cc3f10bf5d0d9e413c007"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SW/CyberHare_SW.model3.json",
+      "bytes": 394,
+      "sha256": "8c10d1434595c31945189e265fed41b315b26dfd8cadb5b1b07ee895315f698b"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SW/fire.motion3.json",
+      "bytes": 684,
+      "sha256": "0efdac2734f3f81bf5b420694fc26440881b310cb4d6fe7b803ce26ecee546bf"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SW/idle.motion3.json",
+      "bytes": 694,
+      "sha256": "e9e5b7daa84c3daae82ad20b9571f0087703316d83764026cb5b426b8654b45a"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SW/normal.png",
+      "bytes": 31360,
+      "sha256": "d25807972869da470bf86ef818d7cdf825d71068c0df2bd89541193f8a3d13f6"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SW/run.motion3.json",
+      "bytes": 960,
+      "sha256": "0411330ec0b530c976184141795e4e5de1d9c46cb9b0ac79530b5f1f95cddc1b"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SW/texture.png",
+      "bytes": 11178,
+      "sha256": "12795f2c684985a20f07f2180eefcac18457f51f68def031cfaff59b07b32ef8"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SW_S/CyberHare_SW_S.moc3",
+      "bytes": 23104,
+      "sha256": "a631ba535027818c79d95f05e987a4674fccfad7de6ed667cd50f25fce60239a"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SW_S/CyberHare_SW_S.model3.json",
+      "bytes": 396,
+      "sha256": "ab4c660c6db8cef235b9501f278a84110e63a9b494bcd64be879a35a75cd52ce"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SW_S/fire.motion3.json",
+      "bytes": 684,
+      "sha256": "0efdac2734f3f81bf5b420694fc26440881b310cb4d6fe7b803ce26ecee546bf"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SW_S/idle.motion3.json",
+      "bytes": 694,
+      "sha256": "e9e5b7daa84c3daae82ad20b9571f0087703316d83764026cb5b426b8654b45a"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SW_S/normal.png",
+      "bytes": 31474,
+      "sha256": "c3f6550259f70a02ae99da67d22c7d988eb53a05dade2a21cd8cc58307c71fbc"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SW_S/run.motion3.json",
+      "bytes": 960,
+      "sha256": "0411330ec0b530c976184141795e4e5de1d9c46cb9b0ac79530b5f1f95cddc1b"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/SW_S/texture.png",
+      "bytes": 11182,
+      "sha256": "2fade82a0098a519aedc9bc6d49bb8c60cb1c472a9653119cff480f21210fe99"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/verify_cubism.py",
+      "bytes": 3801,
+      "sha256": "96edc66db450934d2c394c1e7bcea2d00c67e563694900c91c7d2f2e3a35bcff"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/W/CyberHare_W.moc3",
+      "bytes": 23104,
+      "sha256": "d62247e1684b38819138d2ad9fc4f035be6539db74086eca6f3605e855bfe7de"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/W/CyberHare_W.model3.json",
+      "bytes": 393,
+      "sha256": "3db3fa94b8e66becdfefe36a2d260af6fefb9268401d45e649c1f27274c61246"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/W/fire.motion3.json",
+      "bytes": 684,
+      "sha256": "0efdac2734f3f81bf5b420694fc26440881b310cb4d6fe7b803ce26ecee546bf"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/W/idle.motion3.json",
+      "bytes": 694,
+      "sha256": "e9e5b7daa84c3daae82ad20b9571f0087703316d83764026cb5b426b8654b45a"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/W/normal.png",
+      "bytes": 28617,
+      "sha256": "44d5a55597e0e0b481f497d3249b78699a60f8fa1c5655625ceec6a9f05b0d34"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/W/run.motion3.json",
+      "bytes": 960,
+      "sha256": "0411330ec0b530c976184141795e4e5de1d9c46cb9b0ac79530b5f1f95cddc1b"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/W/texture.png",
+      "bytes": 10129,
+      "sha256": "99c2da69e9b5e0dc333e63a9da513247492c58841bb3da8dc56cc59cdd405788"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/W_SW/CyberHare_W_SW.moc3",
+      "bytes": 23104,
+      "sha256": "d42043c1ba021429684aa055253bfdaf7110241085ca1ec9fd471fce3a375ab0"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/W_SW/CyberHare_W_SW.model3.json",
+      "bytes": 396,
+      "sha256": "f9cffacccbcb5f09a62df606847b8c8092ff010ef0cf65b5e7f11e87c42c7650"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/W_SW/fire.motion3.json",
+      "bytes": 684,
+      "sha256": "0efdac2734f3f81bf5b420694fc26440881b310cb4d6fe7b803ce26ecee546bf"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/W_SW/idle.motion3.json",
+      "bytes": 694,
+      "sha256": "e9e5b7daa84c3daae82ad20b9571f0087703316d83764026cb5b426b8654b45a"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/W_SW/normal.png",
+      "bytes": 29536,
+      "sha256": "b96dd53181e1c9fb24de21535b6561c03cfac2c7b767280ba4ab6271ecc77cc3"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/W_SW/run.motion3.json",
+      "bytes": 960,
+      "sha256": "0411330ec0b530c976184141795e4e5de1d9c46cb9b0ac79530b5f1f95cddc1b"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/cubism/W_SW/texture.png",
+      "bytes": 10825,
+      "sha256": "894cfb41ca3813530c4e694de0ddcc120162620418838883c3714916dee325a4"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/E.psd",
+      "bytes": 310146,
+      "sha256": "7db479c9c3971915831651199f60b47318f512084e2da18a770067491f8ae4a6"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/E_NE.psd",
+      "bytes": 320434,
+      "sha256": "9ce6e37052f2f6da366dca017973a53a1ef1b9e823d8a1f32127acecbf9b884f"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/export_psd.py",
+      "bytes": 3630,
+      "sha256": "9832d41e0f9c34078d7fc926cf0ddc07a6b61ab6462a8a816631338f33097a1e"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/N.psd",
+      "bytes": 299664,
+      "sha256": "60cbc15ad5477dbfc094cc0269331b0803bf71c04b50bf679dc4046f2e653916"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/N_NW.psd",
+      "bytes": 316640,
+      "sha256": "3bd5e4edaa9a16bfd733dfce3f7ac6fb71e32b87c13cf51ca0df010db02154cf"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/nano.jpg",
+      "bytes": 1355274,
+      "sha256": "0ac2922412fcaf73fb56efb410529fdc87a15070e2c2b06e35949a3f715ed521"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/NE.psd",
+      "bytes": 323264,
+      "sha256": "0a8aff9687ab33adcb24742e8df2afb28adda906b750b7353cda55c48a30c594"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/NE_N.psd",
+      "bytes": 321408,
+      "sha256": "6307711b02d7b7e3dca27a4f4073a25677e8b483f2b325b4303f398ac377f1ef"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/NW.psd",
+      "bytes": 319344,
+      "sha256": "9ea88c3a85b61d30ba2072878ad90eaba0c69530cbcf72d79cadc708a1981535"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/NW_W.psd",
+      "bytes": 323250,
+      "sha256": "7eb6dbd429ff1cd271f66b46e0aa4c932b34ee8ec21eb4f155f996543b3355c7"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/S.psd",
+      "bytes": 345602,
+      "sha256": "c5ec5e4ed7140ea13016b9c408a373a3a9456ab6950ccc7f59b219bc00913c13"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/S_SE.psd",
+      "bytes": 359586,
+      "sha256": "e47df111876a0f2617e3d51f397aeec83a9c67e447d92de620d9273179d79272"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/SE.psd",
+      "bytes": 353970,
+      "sha256": "75edcf244196f7205dfe3229bcf5e18b37b35b9bdfcdaf1e4a04ea1fda0291da"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/SE_E.psd",
+      "bytes": 338210,
+      "sha256": "2a141c2cecd706476c0b1b882fe86ac608e1f38578bfe0888a46a506e94de220"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/sheet.png",
+      "bytes": 46005,
+      "sha256": "d6a147b856a3adede8a2e9344cfd599dc83060ec92f264b42cdbc7e1f1fe8f3d"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/SW.psd",
+      "bytes": 363426,
+      "sha256": "72a04a0e809313931bb0c44044b4950d89f0e95bd97328fe906c8bf25661f077"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/SW_S.psd",
+      "bytes": 368466,
+      "sha256": "04523d4c48a360487eaa5701eecb50b0a7bfd05b55ad701c29b6398d244a0e4e"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/W.psd",
+      "bytes": 315906,
+      "sha256": "8033903097940fd3f1bd4fa92acf1f6742db77a18410f8327b9da6d4d74dd503"
+    },
+    {
+      "path": "art_source/characters/cyber_hare/W_SW.psd",
+      "bytes": 341890,
+      "sha256": "4a7740970ef23097de1a4dae9aec0218c1f52ba14513a9c6460f6a676581d6ed"
+    }
+  ],
+  "directions": [
+    {
+      "label": "S",
+      "degrees": 0.0,
+      "psd": "art_source/characters/cyber_hare/S.psd",
+      "moc3": "art_source/characters/cyber_hare/cubism/S/CyberHare_S.moc3",
+      "parts": [
+        "Boot1",
+        "Boot2",
+        "Suit",
+        "PawSupport",
+        "PawGrip",
+        "Pistol",
+        "Head",
+        "Eyes",
+        "Ear2",
+        "Ear1"
+      ]
+    },
+    {
+      "label": "S_SE",
+      "degrees": 22.5,
+      "psd": "art_source/characters/cyber_hare/S_SE.psd",
+      "moc3": "art_source/characters/cyber_hare/cubism/S_SE/CyberHare_S_SE.moc3",
+      "parts": [
+        "Boot1",
+        "Boot2",
+        "Suit",
+        "PawSupport",
+        "PawGrip",
+        "Pistol",
+        "Head",
+        "Eyes",
+        "Ear2",
+        "Ear1"
+      ]
+    },
+    {
+      "label": "SE",
+      "degrees": 45.0,
+      "psd": "art_source/characters/cyber_hare/SE.psd",
+      "moc3": "art_source/characters/cyber_hare/cubism/SE/CyberHare_SE.moc3",
+      "parts": [
+        "Boot1",
+        "Boot2",
+        "Suit",
+        "PawSupport",
+        "PawGrip",
+        "Pistol",
+        "Head",
+        "Eyes",
+        "Ear2",
+        "Ear1"
+      ]
+    },
+    {
+      "label": "SE_E",
+      "degrees": 67.5,
+      "psd": "art_source/characters/cyber_hare/SE_E.psd",
+      "moc3": "art_source/characters/cyber_hare/cubism/SE_E/CyberHare_SE_E.moc3",
+      "parts": [
+        "Boot1",
+        "Boot2",
+        "Suit",
+        "PawSupport",
+        "PawGrip",
+        "Pistol",
+        "Head",
+        "Eyes",
+        "Ear2",
+        "Ear1"
+      ]
+    },
+    {
+      "label": "E",
+      "degrees": 90.0,
+      "psd": "art_source/characters/cyber_hare/E.psd",
+      "moc3": "art_source/characters/cyber_hare/cubism/E/CyberHare_E.moc3",
+      "parts": [
+        "Boot1",
+        "Boot2",
+        "Suit",
+        "PawSupport",
+        "PawGrip",
+        "Pistol",
+        "Head",
+        "Eyes",
+        "Ear2",
+        "Ear1"
+      ]
+    },
+    {
+      "label": "E_NE",
+      "degrees": 112.5,
+      "psd": "art_source/characters/cyber_hare/E_NE.psd",
+      "moc3": "art_source/characters/cyber_hare/cubism/E_NE/CyberHare_E_NE.moc3",
+      "parts": [
+        "Boot1",
+        "Boot2",
+        "Suit",
+        "PawSupport",
+        "PawGrip",
+        "Pistol",
+        "Head",
+        "Eyes",
+        "Ear2",
+        "Ear1"
+      ]
+    },
+    {
+      "label": "NE",
+      "degrees": 135.0,
+      "psd": "art_source/characters/cyber_hare/NE.psd",
+      "moc3": "art_source/characters/cyber_hare/cubism/NE/CyberHare_NE.moc3",
+      "parts": [
+        "Boot1",
+        "Boot2",
+        "Suit",
+        "PawSupport",
+        "PawGrip",
+        "Pistol",
+        "Head",
+        "Ear2",
+        "Ear1"
+      ]
+    },
+    {
+      "label": "NE_N",
+      "degrees": 157.5,
+      "psd": "art_source/characters/cyber_hare/NE_N.psd",
+      "moc3": "art_source/characters/cyber_hare/cubism/NE_N/CyberHare_NE_N.moc3",
+      "parts": [
+        "Boot1",
+        "Boot2",
+        "Suit",
+        "PawSupport",
+        "PawGrip",
+        "Pistol",
+        "Head",
+        "Ear2",
+        "Ear1"
+      ]
+    },
+    {
+      "label": "N",
+      "degrees": 180.0,
+      "psd": "art_source/characters/cyber_hare/N.psd",
+      "moc3": "art_source/characters/cyber_hare/cubism/N/CyberHare_N.moc3",
+      "parts": [
+        "Boot1",
+        "Boot2",
+        "Suit",
+        "PawSupport",
+        "PawGrip",
+        "Pistol",
+        "Head",
+        "Ear2",
+        "Ear1"
+      ]
+    },
+    {
+      "label": "N_NW",
+      "degrees": 202.5,
+      "psd": "art_source/characters/cyber_hare/N_NW.psd",
+      "moc3": "art_source/characters/cyber_hare/cubism/N_NW/CyberHare_N_NW.moc3",
+      "parts": [
+        "Boot1",
+        "Boot2",
+        "Suit",
+        "PawSupport",
+        "PawGrip",
+        "Pistol",
+        "Head",
+        "Ear1",
+        "Ear2"
+      ]
+    },
+    {
+      "label": "NW",
+      "degrees": 225.0,
+      "psd": "art_source/characters/cyber_hare/NW.psd",
+      "moc3": "art_source/characters/cyber_hare/cubism/NW/CyberHare_NW.moc3",
+      "parts": [
+        "Boot1",
+        "Boot2",
+        "Suit",
+        "PawSupport",
+        "PawGrip",
+        "Pistol",
+        "Head",
+        "Ear1",
+        "Ear2"
+      ]
+    },
+    {
+      "label": "NW_W",
+      "degrees": 247.5,
+      "psd": "art_source/characters/cyber_hare/NW_W.psd",
+      "moc3": "art_source/characters/cyber_hare/cubism/NW_W/CyberHare_NW_W.moc3",
+      "parts": [
+        "Boot1",
+        "Boot2",
+        "Suit",
+        "PawSupport",
+        "PawGrip",
+        "Pistol",
+        "Head",
+        "Eyes",
+        "Ear1",
+        "Ear2"
+      ]
+    },
+    {
+      "label": "W",
+      "degrees": 270.0,
+      "psd": "art_source/characters/cyber_hare/W.psd",
+      "moc3": "art_source/characters/cyber_hare/cubism/W/CyberHare_W.moc3",
+      "parts": [
+        "Boot1",
+        "Boot2",
+        "Suit",
+        "PawSupport",
+        "PawGrip",
+        "Pistol",
+        "Head",
+        "Eyes",
+        "Ear1",
+        "Ear2"
+      ]
+    },
+    {
+      "label": "W_SW",
+      "degrees": 292.5,
+      "psd": "art_source/characters/cyber_hare/W_SW.psd",
+      "moc3": "art_source/characters/cyber_hare/cubism/W_SW/CyberHare_W_SW.moc3",
+      "parts": [
+        "Boot1",
+        "Boot2",
+        "Suit",
+        "PawSupport",
+        "PawGrip",
+        "Pistol",
+        "Head",
+        "Eyes",
+        "Ear1",
+        "Ear2"
+      ]
+    },
+    {
+      "label": "SW",
+      "degrees": 315.0,
+      "psd": "art_source/characters/cyber_hare/SW.psd",
+      "moc3": "art_source/characters/cyber_hare/cubism/SW/CyberHare_SW.moc3",
+      "parts": [
+        "Boot1",
+        "Boot2",
+        "Suit",
+        "PawSupport",
+        "PawGrip",
+        "Pistol",
+        "Head",
+        "Eyes",
+        "Ear1",
+        "Ear2"
+      ]
+    },
+    {
+      "label": "SW_S",
+      "degrees": 337.5,
+      "psd": "art_source/characters/cyber_hare/SW_S.psd",
+      "moc3": "art_source/characters/cyber_hare/cubism/SW_S/CyberHare_SW_S.moc3",
+      "parts": [
+        "Boot1",
+        "Boot2",
+        "Suit",
+        "PawSupport",
+        "PawGrip",
+        "Pistol",
+        "Head",
+        "Eyes",
+        "Ear1",
+        "Ear2"
+      ]
+    }
+  ],
+  "runtime_data": [
+    {
+      "path": "assets/art/pixel/color.png",
+      "sha256": "fb0cd363ef6ae8fa7afb2c6d59db612f0d2d78c396914ae1fcf10e2478045ea0",
+      "bytes": 85623
+    },
+    {
+      "path": "assets/art/pixel/fire.motion3.json",
+      "sha256": "0efdac2734f3f81bf5b420694fc26440881b310cb4d6fe7b803ce26ecee546bf",
+      "bytes": 684
+    },
+    {
+      "path": "assets/art/pixel/idle.motion3.json",
+      "sha256": "e9e5b7daa84c3daae82ad20b9571f0087703316d83764026cb5b426b8654b45a",
+      "bytes": 694
+    },
+    {
+      "path": "assets/art/pixel/normal.png",
+      "sha256": "abff408d8b12058dc505c10b469127f308420547ec2eea909f95c8c5bc9327f5",
+      "bytes": 764781
+    },
+    {
+      "path": "assets/art/pixel/poses.json",
+      "sha256": "0759b9132d7328f0acb9a6ce8e1d46974d3bfd0459037704770d9b2b3a5f2540",
+      "bytes": 79999
+    },
+    {
+      "path": "assets/art/pixel/rig.json",
+      "sha256": "3b7ec96c3a471c75e281bda09bacd2c86c2b39ac90e05bd2629b30d8dcec9db6",
+      "bytes": 6789
+    },
+    {
+      "path": "assets/art/pixel/run.motion3.json",
+      "sha256": "0411330ec0b530c976184141795e4e5de1d9c46cb9b0ac79530b5f1f95cddc1b",
+      "bytes": 960
+    },
+    {
+      "path": "assets/art/pixel/sheet.png",
+      "sha256": "d6a147b856a3adede8a2e9344cfd599dc83060ec92f264b42cdbc7e1f1fe8f3d",
+      "bytes": 46005
+    }
+  ],
+  "scope_note": "正式十六向主角、基地 NPC、加载与换装。右球手绑定当前 2D 武器。"
+}

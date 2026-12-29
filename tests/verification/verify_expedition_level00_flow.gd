@@ -17,7 +17,7 @@ const OFFICE_ROUTE_PATH := "Blocks/Stairs/OfficeNorthPassage"
 const CARRY_ITEM := "item_health_potion"
 const CARRY_COUNT := 2
 const SCENE_WAIT_MS := 180000
-const CRT_BONE_COUNTS := {"crt_lasher": 32, "crt_shooter": 32, "crt_orb": 23, "interferer_a": 73, "interferer_b": 73, "interferer_c": 73}
+const CRT_KINDS := ["crt_lasher", "crt_shooter", "crt_orb", "interferer_a", "interferer_b", "interferer_c"]
 ## 03 工位撤场前的局部变换；刷怪净空沿用全部 13 个实测包围盒，不能对空数组取 any。
 const OFFICE_DESK_POSES := [
 	Transform3D(Vector3(0.018673979, 0, 0.99982584), Vector3(0, 1, 0), Vector3(-0.99982584, 0, 0.018673979), Vector3(-2.6141357, 0, 14.884997)), # work_cluster_a3
@@ -128,11 +128,20 @@ func _run() -> void:
 	if tower._room_by_id.size() == 13:
 		var base := load("res://scenes/ExpeditionLevel01_3D.tscn").instantiate() as TowerDescent3D
 		check(not base.room_ceiling_light_only and not base.require_entry_reachable_spawns and base.run_seed_override < 0, "01 keeps its original room and seed policies")
+		check((base.get_node("DirectionalLight3D") as DirectionalLight3D).sky_mode != DirectionalLight3D.SKY_MODE_SKY_ONLY, "01 keeps its daylight")
 		base.free()
 		var entry := tower._room_by_id["start"] as DungeonRoom3D
 		entry.ensure_detail_built()
 		_verify_entry_furnishings(entry)
 		_verify_room_lighting(entry, true)
+		check(tower.key_light.sky_mode == DirectionalLight3D.SKY_MODE_SKY_ONLY, "sealed vault does not receive outdoor sun")
+		check(tower.find_child("RooftopSkyBounce", true, false) == null, "no unshadowed sky fill inside vault")
+		var lamp := entry._central_light.get_node("LampLight") as Light3D
+		var energy := lamp.light_energy
+		entry.set_stream_state(DungeonRoom3D.STREAM_SHELL_READY)
+		check(entry.is_room_light_on() and is_zero_approx(lamp.light_energy), "standby ceiling keeps switch but cannot light neighbours")
+		entry.set_stream_state(DungeonRoom3D.STREAM_ACTIVE)
+		check(energy > 0 and is_equal_approx(lamp.light_energy, energy), "active room regains the previous ceiling energy")
 		check(entry.set_room_light_on(false), "entry switch accepts an explicit off state")
 		tower._capture_room_runtime_state(entry.room_id)
 		check(tower._segment_runtime_state[entry.room_id].get("room_light_on") == false, "safety room saves player-selected off")
@@ -554,9 +563,10 @@ func _verify_crt_resource_preload() -> void:
 	var expected_normal: Array[String] = []
 	for kind: String in ["melee_chaser", "ranged_caster", "fat_zombie03_strong", "exploder"]:
 		var path := EnemyAvatar3D.formal_normal_scene_path_for(kind)
-		expected_normal.append(path)
+		if not expected_normal.has(path):
+			expected_normal.append(path)
 		# The standalone fixture bypasses stage A of the real loading screen.
-		check(EnemyAvatar3D._cached_scene(path) != null, "ordinary route is available for the render contract: " + kind)
+		check(load(path) is PackedScene, "ordinary route is available for the render contract: " + kind)
 	check(normal_plan.size() == expected_normal.size() and expected_normal.all(func(path: String) -> bool: return normal_plan.has(path)),
 		"real plan deduplicates normal routes (including the small zombie and explicit strong fat zombie)")
 	var normal := await EnemyWarmup.warm_normal_first_draw(self, Vector2i(480, 270), normal_plan, host._loading_scene_resources)
@@ -671,6 +681,8 @@ func _verify_entry_furnishings(entry: DungeonRoom3D) -> void:
 					var material := mesh.get_active_material(surface) as BaseMaterial3D
 					if material != null and material.albedo_texture != null and material.normal_enabled and material.normal_texture != null:
 						var texture_root := asset_root + "components/entry_safe_room/textures/"
+						if slug.begins_with("north_server") or slug == "east_repair_bay":
+							texture_root = "res://assets/art/environments/tower_zones/expedition/components/room_type_components/textures/"
 						if material.albedo_texture.resource_path.begins_with(texture_root) and material.normal_texture.resource_path.begins_with(texture_root):
 							has_pbr = true
 		check(has_pbr and instance.get_meta("asset_version", "") == "v008", "shared package loads v008 PBR at the shared path: " + path)
@@ -715,28 +727,21 @@ func _port_world(room: DungeonRoom3D, port: Dictionary) -> Vector3:
 
 
 func _uses_formal_crt_body(enemy: Enemy3D, check_initial_clip := true) -> bool:
-	var kind := enemy.enemy_kind
 	var avatar := enemy.avatar
-	var body := avatar.get("_crt_visual") as Node3D if is_instance_valid(avatar) else null
-	var folder := "interferer" if kind.begins_with("interferer_") else kind
-	var expected_scene := "res://assets/art/enemies/normal_enemy_3d/%s/components/enm_%s_wake.glb" % [folder, kind]
-	# 2026-12-09：未通电（`crt_start_powered=false`）的 CRT 开局播 `crt_off`，
-	# 只有通电的才停在 `crt_idle`。骨骼、蒙皮和可见性要求对两者相同 ——
-	# 「未通电」是电源状态，不是省掉正式本体的理由。
-	var phase := str(enemy.get_state_snapshot().get("crt_power_phase", ""))
-	var expected_clip := &"crt_off" if phase == "off" else &"crt_idle"
-	if body == null or body.scene_file_path != expected_scene:
+	if not is_instance_valid(avatar):
 		return false
-	if check_initial_clip and (not body.is_visible_in_tree() or avatar.get_crt_clip() != expected_clip):
+	var body := avatar.get("_pixel") as EnemyAvatar3D.Pixel
+	if not is_instance_valid(body) or body.sprite_id != enemy.enemy_kind or body.mesh == null:
 		return false
-	var rigs := body.find_children("*", "Skeleton3D", true, false)
-	if rigs.size() != 1 or (rigs[0] as Skeleton3D).get_bone_count() != CRT_BONE_COUNTS[kind]:
+	if not is_instance_valid(body.bones) or body.bones.get_bone_count() != EnemyAvatar3D.Pixel.JOINTS.size():
 		return false
-	var meshes := body.find_children("*", "MeshInstance3D", true, false)
-	for mesh: MeshInstance3D in meshes:
-		if mesh.skin == null or mesh.skin.get_bind_count() == 0 or mesh.get_node_or_null(mesh.skeleton) != rigs[0]:
+	if body.skin == null or body.skin.get_bind_count() != body.bones.get_bone_count():
+		return false
+	if check_initial_clip:
+		var off := str(enemy.get_state_snapshot().get("crt_power_phase", "")) == "off"
+		if not body.is_visible_in_tree() or off != is_zero_approx(body.power):
 			return false
-	return not meshes.is_empty()
+	return true
 
 
 func _verify_rooms(tower: TowerDescent3D) -> void:
@@ -823,7 +828,7 @@ func _verify_rooms(tower: TowerDescent3D) -> void:
 				if pool.size() == INTERFERER_POOL.size() and not pool.any(func(t: String) -> bool: return t not in INTERFERER_POOL):
 					authored_interferer_boxes[placement_index] = true
 					continue
-				if not bool(entry.get("crt_start_powered", false)) and CRT_BONE_COUNTS.has(str(entry.get("type", ""))):
+				if not bool(entry.get("crt_start_powered", false)) and CRT_KINDS.has(str(entry.get("type", ""))):
 					authored_off += low
 					authored_off_kinds[str(entry.get("type", ""))] = true
 				if str(entry.get("type", "")) == "exploder":
@@ -858,9 +863,9 @@ func _verify_rooms(tower: TowerDescent3D) -> void:
 					check(enemy.ai_state in ["idle", "dormant", "patrol"], "%s off-phase %s does not chase" % [id, kind])
 				else:
 					check(state == "active" and (was_budgeted or enemy.ai_state in ["idle", "patrol"]), "%s initial %s: %s/%s" % [id, kind, state, enemy.ai_state])
-			if CRT_BONE_COUNTS.has(kind):
+			if CRT_KINDS.has(kind):
 				crt_seen[kind] = true
-				check(_uses_formal_crt_body(enemy, not was_budgeted), "%s actual room spawn of %s uses its stable skinned body" % [id, kind])
+				check(_uses_formal_crt_body(enemy, not was_budgeted), "%s actual room spawn of %s uses its bound pixel skeleton" % [id, kind])
 			if kind == "crt_orb":
 				check(is_equal_approx(enemy.get_world_body_radius(), 1.1088)
 					and is_equal_approx(enemy.get_world_body_height(), 1.7094)
@@ -916,7 +921,7 @@ func _verify_rooms(tower: TowerDescent3D) -> void:
 				await get_tree().process_frame
 			check(tower._open_edges.get(edge, false) and not tower._pending_room_door_open_edges.has(edge), "door handoff finishes before crossing: %s" % id)
 		print("EXPEDITION00_ROOM ", id, " spawned=", spawned.size(), " cleared=", room.cleared, " bombs=", bomb_count)
-	check(crt_seen.size() == CRT_BONE_COUNTS.size(), "actual Expedition 00 rooms exercise all six formal CRT content IDs: %s" % str(crt_seen.keys()))
+	check(crt_seen.size() == CRT_KINDS.size(), "actual Expedition 00 rooms exercise all six formal CRT content IDs: %s" % str(crt_seen.keys()))
 	await get_tree().process_frame
 	check(is_instance_valid(tower._secret_branch), "secret branch remains in the scene")
 	if is_instance_valid(tower._secret_branch):

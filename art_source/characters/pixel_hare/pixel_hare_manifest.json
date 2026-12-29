@@ -1,0 +1,582 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-29",
+  "asset_id": "CHR-PLY-CAPSULE01-2D-HARE08",
+  "name": "八向像素兔",
+  "parent_id": "CHR-PLY-CAPSULE01",
+  "status": "早期对照",
+  "production": false,
+  "entry": "tests/pixel_hare/show.tscn",
+  "sources": [
+    {
+      "path": "art_source/characters/pixel_hare/cubism/E/fire.motion3.json",
+      "bytes": 309,
+      "sha256": "bfab2b5e4c88b99cff4d763e19af52b53c4cc7863b845df365582a2010856452"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/E/Hare_E.moc3",
+      "bytes": 12864,
+      "sha256": "101d734fe888283838126da1b5ee68978ab243453199500dc7f285e8a5c6b895"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/E/Hare_E.model3.json",
+      "bytes": 388,
+      "sha256": "8127b5f959d1ccf00bf99d5261d5686df2ac2db79183c63420469912bd74ed03"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/E/idle.motion3.json",
+      "bytes": 380,
+      "sha256": "3cd333c52deaf82257d80b9d25c1e7ac1fbce54205d6b98167d87cfb47564d5e"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/E/normal.png",
+      "bytes": 14071,
+      "sha256": "cf9dfa9525cf9d997c16ceccc79feb4253ec63484dea10c2349a5ad6173a2422"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/E/run.motion3.json",
+      "bytes": 401,
+      "sha256": "f844a6447d33c5b9907e1cbad35e3ea65e155bd8901daed3f122a301eff51b72"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/E/texture.png",
+      "bytes": 4144,
+      "sha256": "87a32b6ea3ec663ab42515b4feb82605395b6aca8bfdd2bec2300a08c17e9aec"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/export_cubism.py",
+      "bytes": 9224,
+      "sha256": "9212051cb016f89ddd42c2359ef4782d982c17928fc93dbdc707f04c36e53479"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/N/fire.motion3.json",
+      "bytes": 309,
+      "sha256": "bfab2b5e4c88b99cff4d763e19af52b53c4cc7863b845df365582a2010856452"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/N/Hare_N.moc3",
+      "bytes": 12736,
+      "sha256": "dc2044d6d26442f4f9d47a4e6a51ed6920884499b473903dae5b3d3fd4e3203d"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/N/Hare_N.model3.json",
+      "bytes": 324,
+      "sha256": "198d2071d64d57c25dbee3a2db01ba833503f0472b0f1a055dd27758879fa406"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/N/idle.motion3.json",
+      "bytes": 380,
+      "sha256": "3cd333c52deaf82257d80b9d25c1e7ac1fbce54205d6b98167d87cfb47564d5e"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/N/normal.png",
+      "bytes": 14087,
+      "sha256": "c086b37965cf9f145bf200df5e4c6b600793549c04734d0ffd05cf39cce2fad0"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/N/run.motion3.json",
+      "bytes": 401,
+      "sha256": "f844a6447d33c5b9907e1cbad35e3ea65e155bd8901daed3f122a301eff51b72"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/N/texture.png",
+      "bytes": 3994,
+      "sha256": "f93107ae5115f9078bc34cfb794eec7bf08e03bcf6ab1e829042613228888ae1"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/NE/fire.motion3.json",
+      "bytes": 309,
+      "sha256": "bfab2b5e4c88b99cff4d763e19af52b53c4cc7863b845df365582a2010856452"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/NE/Hare_NE.moc3",
+      "bytes": 12416,
+      "sha256": "6e3fc71b60b5217a779685cfaf26ceecc1faca82e43e51dfba558af7f864f7de"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/NE/Hare_NE.model3.json",
+      "bytes": 325,
+      "sha256": "e22350de9c8dc70ee2686d49862d9452eae58ea421c4c05c99f3575aee3a2314"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/NE/idle.motion3.json",
+      "bytes": 380,
+      "sha256": "3cd333c52deaf82257d80b9d25c1e7ac1fbce54205d6b98167d87cfb47564d5e"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/NE/normal.png",
+      "bytes": 14331,
+      "sha256": "5c2d30b380c81cc664a4a2570592457864f24a6b6ca2b2c5ca8c357cbfcdd8f2"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/NE/run.motion3.json",
+      "bytes": 401,
+      "sha256": "f844a6447d33c5b9907e1cbad35e3ea65e155bd8901daed3f122a301eff51b72"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/NE/texture.png",
+      "bytes": 4358,
+      "sha256": "99d97bef2d9ba03ff2ca0903f01a0b865803b3d2c2f39d15fe833211f1fd943d"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/NW/fire.motion3.json",
+      "bytes": 309,
+      "sha256": "bfab2b5e4c88b99cff4d763e19af52b53c4cc7863b845df365582a2010856452"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/NW/Hare_NW.moc3",
+      "bytes": 12416,
+      "sha256": "6f7dc0e580f24ec71d0d2ab7b64a216967f3a391cf198d5eb19a6a718198782b"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/NW/Hare_NW.model3.json",
+      "bytes": 325,
+      "sha256": "f9f9ff5719f9664810904f9f6abe156f3f228e2653bea54d7e460e625fddeafc"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/NW/idle.motion3.json",
+      "bytes": 380,
+      "sha256": "3cd333c52deaf82257d80b9d25c1e7ac1fbce54205d6b98167d87cfb47564d5e"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/NW/normal.png",
+      "bytes": 14588,
+      "sha256": "5983671be5950b89dc972847a8d4bc1c62587aeb676996000ec1faeb859a0829"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/NW/run.motion3.json",
+      "bytes": 401,
+      "sha256": "f844a6447d33c5b9907e1cbad35e3ea65e155bd8901daed3f122a301eff51b72"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/NW/texture.png",
+      "bytes": 4248,
+      "sha256": "e2dc0fe8665cc77acf7f0ce7e750a5e4ea2f4008cdbee353dc3ecbd0c2f4b780"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/README.md",
+      "bytes": 2904,
+      "sha256": "bceff86cdd46c6e51678af9296febd44e818c5e0d619a8f41bb802bd45e36c53"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/S/fire.motion3.json",
+      "bytes": 309,
+      "sha256": "bfab2b5e4c88b99cff4d763e19af52b53c4cc7863b845df365582a2010856452"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/S/Hare_S.moc3",
+      "bytes": 12288,
+      "sha256": "26f1b8fa051a3c06c96a5a1be347bf058196c95b1a1859e947e4db7f6ef31b6b"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/S/Hare_S.model3.json",
+      "bytes": 388,
+      "sha256": "5e9642b50ac9a9d9acc4a2423fd76caac64cb44cccd19ae78d842344fb187807"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/S/idle.motion3.json",
+      "bytes": 380,
+      "sha256": "3cd333c52deaf82257d80b9d25c1e7ac1fbce54205d6b98167d87cfb47564d5e"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/S/normal.png",
+      "bytes": 13510,
+      "sha256": "4ce3722c3c15e4573c118bdae496f7999114ce431891591583ef21cb4d83e7fe"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/S/run.motion3.json",
+      "bytes": 401,
+      "sha256": "f844a6447d33c5b9907e1cbad35e3ea65e155bd8901daed3f122a301eff51b72"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/S/texture.png",
+      "bytes": 4179,
+      "sha256": "ebf593a9b5d3b0a11620bf4e431d576c529599f79c10dbb73e3400ba19255772"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/SE/fire.motion3.json",
+      "bytes": 309,
+      "sha256": "bfab2b5e4c88b99cff4d763e19af52b53c4cc7863b845df365582a2010856452"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/SE/Hare_SE.moc3",
+      "bytes": 12864,
+      "sha256": "c0649dbae286d395f7ec4d293ad6eb707a0afc6543ba83577177fac10b395a20"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/SE/Hare_SE.model3.json",
+      "bytes": 389,
+      "sha256": "95dad3c5a614fd393332b9d457f0dd170c35c40711cd2ea9b0d146f8e0f9d40f"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/SE/idle.motion3.json",
+      "bytes": 380,
+      "sha256": "3cd333c52deaf82257d80b9d25c1e7ac1fbce54205d6b98167d87cfb47564d5e"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/SE/normal.png",
+      "bytes": 14935,
+      "sha256": "5d9d0936ba9b5eaedcf88003db491a1ed14d6dd2bf5f648c47b2dae96d564c66"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/SE/run.motion3.json",
+      "bytes": 401,
+      "sha256": "f844a6447d33c5b9907e1cbad35e3ea65e155bd8901daed3f122a301eff51b72"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/SE/texture.png",
+      "bytes": 4556,
+      "sha256": "acdadcfe065bd135cb6b29b88d563cf13e6f8b11adb46ea9c4df45bc707a6ade"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/SW/fire.motion3.json",
+      "bytes": 309,
+      "sha256": "bfab2b5e4c88b99cff4d763e19af52b53c4cc7863b845df365582a2010856452"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/SW/Hare_SW.moc3",
+      "bytes": 12864,
+      "sha256": "da813138dd614f66e38ed4476a3a0078ae3fcd6ed382644d34d48e92c09c940e"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/SW/Hare_SW.model3.json",
+      "bytes": 389,
+      "sha256": "1d6aa5435d4a8d2d5569e17257586bd5286b685b0ec2a5ebc564df260f5b1856"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/SW/idle.motion3.json",
+      "bytes": 380,
+      "sha256": "3cd333c52deaf82257d80b9d25c1e7ac1fbce54205d6b98167d87cfb47564d5e"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/SW/normal.png",
+      "bytes": 15058,
+      "sha256": "9c90810429f815992949ec1685993fb58fbf8c206e48843ab6ff682d3d514b8b"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/SW/run.motion3.json",
+      "bytes": 401,
+      "sha256": "f844a6447d33c5b9907e1cbad35e3ea65e155bd8901daed3f122a301eff51b72"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/SW/texture.png",
+      "bytes": 4627,
+      "sha256": "657ff1f6bd18486c793a7c1dcf13a3a461bbd3f0e2076bbd7d007e9d8da49006"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/verify_cubism.py",
+      "bytes": 3574,
+      "sha256": "c393ce42d1732c8bbc358b3873b47c50ab49e7a0375fb159c9f65e8c008a9e4f"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/W/fire.motion3.json",
+      "bytes": 309,
+      "sha256": "bfab2b5e4c88b99cff4d763e19af52b53c4cc7863b845df365582a2010856452"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/W/Hare_W.moc3",
+      "bytes": 12864,
+      "sha256": "adfee2cb61c67f2dda7d7f7f0b03874ee550a6240dcb21843e63f02d5dd93b60"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/W/Hare_W.model3.json",
+      "bytes": 388,
+      "sha256": "0711858d36ffbb8e176d7c614b26e69caee604ab49806fbb25bb72973cb7e8fa"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/W/idle.motion3.json",
+      "bytes": 380,
+      "sha256": "3cd333c52deaf82257d80b9d25c1e7ac1fbce54205d6b98167d87cfb47564d5e"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/W/normal.png",
+      "bytes": 14175,
+      "sha256": "645cef25eea0e6ed640a9cc0a1d57db14b37e701238915c98d391d23a069d395"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/W/run.motion3.json",
+      "bytes": 401,
+      "sha256": "f844a6447d33c5b9907e1cbad35e3ea65e155bd8901daed3f122a301eff51b72"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/cubism/W/texture.png",
+      "bytes": 4120,
+      "sha256": "d7829f5b134a326bf1d6b1093ff5825aca734790d33aeb17d1cd3b6a8727b240"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/draw.py",
+      "bytes": 8528,
+      "sha256": "1b03d5ad7e79b7c1c7dec61358cf34420d81753ee673f70b2874249ca2fd1253"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/E.psd",
+      "bytes": 187768,
+      "sha256": "0fe08336c1dabe08703261979673a7bcf80ba27521171e116c145c8440643836"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/export_psd.py",
+      "bytes": 3630,
+      "sha256": "9832d41e0f9c34078d7fc926cf0ddc07a6b61ab6462a8a816631338f33097a1e"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/N.psd",
+      "bytes": 202520,
+      "sha256": "fadd7634c52c35fd151beceb05afca0ba4e4d6e03f9ec606b0c578f6c25700c9"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/NE.psd",
+      "bytes": 192774,
+      "sha256": "2305e288cadf700a680b55dfb2129b199f78dfeec77a2567f71783d4202cbcac"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/NW.psd",
+      "bytes": 192550,
+      "sha256": "6266a95cc85d2be676e1fd74b8830955bc3aabd21b40ead78c12034122b45324"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/README.md",
+      "bytes": 519,
+      "sha256": "6d39e40ae7eff5508507e433508c86fc6f3eb3dff2890edf292ae9ea952ff29d"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/S.psd",
+      "bytes": 192182,
+      "sha256": "17c86a08c52f5217458bc1ac476877904012afb23f43f61e129b4d88dea2529e"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/SE.psd",
+      "bytes": 203240,
+      "sha256": "c504c008b395fb3893ca037013202edd6f214919b53a54ffe73ae08af3eafe2a"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/SW.psd",
+      "bytes": 203176,
+      "sha256": "9b089139af68a19ccfabc5d8e67d5888afe656ca99808fc8b418d9b54072ed8d"
+    },
+    {
+      "path": "art_source/characters/pixel_hare/W.psd",
+      "bytes": 189880,
+      "sha256": "82713f707878aafc0bee26579ae66fd9a03e5ab67f2a22127bf6fea4da1a1404"
+    }
+  ],
+  "test_data": [
+    {
+      "path": "tests/pixel_hare/data/color.png",
+      "bytes": 23563,
+      "sha256": "ee8208fe490c10e8dfc8976d6ab5d4f78d95bc8cb7d2c3f80a5764d51c6e8c44"
+    },
+    {
+      "path": "tests/pixel_hare/data/fire.motion3.json",
+      "bytes": 309,
+      "sha256": "bfab2b5e4c88b99cff4d763e19af52b53c4cc7863b845df365582a2010856452"
+    },
+    {
+      "path": "tests/pixel_hare/data/idle.motion3.json",
+      "bytes": 380,
+      "sha256": "3cd333c52deaf82257d80b9d25c1e7ac1fbce54205d6b98167d87cfb47564d5e"
+    },
+    {
+      "path": "tests/pixel_hare/data/normal.png",
+      "bytes": 62229,
+      "sha256": "f670074f42dc024bdfb35daf9acff038f65704ed8c749bbe6d6fa33014d35277"
+    },
+    {
+      "path": "tests/pixel_hare/data/poses.json",
+      "bytes": 32846,
+      "sha256": "fa9769b2f72e082caf0272acdfdf55db6a9f2609d6177baf97a22e6d4abcef29"
+    },
+    {
+      "path": "tests/pixel_hare/data/rig.json",
+      "bytes": 7834,
+      "sha256": "8a1f7403a18221095e0b56386ce49eef5d1c759079ee6b75b0a3d24722245166"
+    },
+    {
+      "path": "tests/pixel_hare/data/run.motion3.json",
+      "bytes": 401,
+      "sha256": "f844a6447d33c5b9907e1cbad35e3ea65e155bd8901daed3f122a301eff51b72"
+    }
+  ],
+  "directions": [
+    {
+      "label": "S",
+      "degrees": 0.0,
+      "psd": "art_source/characters/pixel_hare/S.psd",
+      "moc3": "art_source/characters/pixel_hare/cubism/S/Hare_S.moc3",
+      "parts": [
+        "Scarf",
+        "Boot1",
+        "Boot3",
+        "Suit",
+        "Ear1",
+        "Ear3",
+        "Knot",
+        "Head",
+        "Eyes",
+        "Comms1",
+        "Comms3",
+        "Pistol",
+        "Paw0",
+        "Paw1"
+      ]
+    },
+    {
+      "label": "SE",
+      "degrees": 45.0,
+      "psd": "art_source/characters/pixel_hare/SE.psd",
+      "moc3": "art_source/characters/pixel_hare/cubism/SE/Hare_SE.moc3",
+      "parts": [
+        "Scarf",
+        "Pack",
+        "Boot1",
+        "Boot3",
+        "Suit",
+        "Ear1",
+        "Tail",
+        "Ear3",
+        "Knot",
+        "Head",
+        "Eyes",
+        "Comms1",
+        "Paw1",
+        "Pistol",
+        "Paw0"
+      ]
+    },
+    {
+      "label": "E",
+      "degrees": 90.0,
+      "psd": "art_source/characters/pixel_hare/E.psd",
+      "moc3": "art_source/characters/pixel_hare/cubism/E/Hare_E.moc3",
+      "parts": [
+        "Scarf",
+        "Boot1",
+        "Boot3",
+        "Suit",
+        "Pack",
+        "Ear1",
+        "Tail",
+        "Ear3",
+        "Knot",
+        "Head",
+        "Eyes",
+        "Comms1",
+        "Paw1",
+        "Pistol",
+        "Paw0"
+      ]
+    },
+    {
+      "label": "NE",
+      "degrees": 135.0,
+      "psd": "art_source/characters/pixel_hare/NE.psd",
+      "moc3": "art_source/characters/pixel_hare/cubism/NE/Hare_NE.moc3",
+      "parts": [
+        "Paw1",
+        "Pistol",
+        "Paw0",
+        "Boot1",
+        "Boot3",
+        "Suit",
+        "Pack",
+        "Ear1",
+        "Tail",
+        "Ear3",
+        "Knot",
+        "Scarf",
+        "Head",
+        "Comms1"
+      ]
+    },
+    {
+      "label": "N",
+      "degrees": 180.0,
+      "psd": "art_source/characters/pixel_hare/N.psd",
+      "moc3": "art_source/characters/pixel_hare/cubism/N/Hare_N.moc3",
+      "parts": [
+        "Pistol",
+        "Boot1",
+        "Boot3",
+        "Suit",
+        "Pack",
+        "Ear1",
+        "Tail",
+        "Ear3",
+        "Knot",
+        "Scarf",
+        "Head",
+        "Comms1",
+        "Comms3",
+        "Paw0",
+        "Paw1"
+      ]
+    },
+    {
+      "label": "NW",
+      "degrees": 225.0,
+      "psd": "art_source/characters/pixel_hare/NW.psd",
+      "moc3": "art_source/characters/pixel_hare/cubism/NW/Hare_NW.moc3",
+      "parts": [
+        "Paw1",
+        "Pistol",
+        "Paw0",
+        "Boot1",
+        "Boot3",
+        "Suit",
+        "Pack",
+        "Ear1",
+        "Tail",
+        "Ear3",
+        "Knot",
+        "Scarf",
+        "Head",
+        "Comms1"
+      ]
+    },
+    {
+      "label": "W",
+      "degrees": 270.0,
+      "psd": "art_source/characters/pixel_hare/W.psd",
+      "moc3": "art_source/characters/pixel_hare/cubism/W/Hare_W.moc3",
+      "parts": [
+        "Scarf",
+        "Boot1",
+        "Boot3",
+        "Suit",
+        "Pack",
+        "Ear1",
+        "Tail",
+        "Ear3",
+        "Knot",
+        "Head",
+        "Eyes",
+        "Comms1",
+        "Paw1",
+        "Pistol",
+        "Paw0"
+      ]
+    },
+    {
+      "label": "SW",
+      "degrees": 315.0,
+      "psd": "art_source/characters/pixel_hare/SW.psd",
+      "moc3": "art_source/characters/pixel_hare/cubism/SW/Hare_SW.moc3",
+      "parts": [
+        "Scarf",
+        "Pack",
+        "Boot1",
+        "Boot3",
+        "Suit",
+        "Ear1",
+        "Tail",
+        "Ear3",
+        "Knot",
+        "Head",
+        "Eyes",
+        "Comms1",
+        "Paw1",
+        "Pistol",
+        "Paw0"
+      ]
+    }
+  ]
+}

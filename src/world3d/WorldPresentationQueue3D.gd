@@ -99,7 +99,7 @@ func prepare_crt(kind: String) -> bool:
 				break
 		if _crt_stock.size() >= CRT_LIMIT:
 			return false
-	var item := EnemyAvatar3D.build_crt_body(kind, scene)
+	var item := {"visual":scene.instantiate()}
 	if item.is_empty():
 		return false
 	item.kind = kind

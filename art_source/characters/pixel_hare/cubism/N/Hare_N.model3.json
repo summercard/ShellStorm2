@@ -1,0 +1,1 @@
+{"Version":3,"FileReferences":{"Moc":"Hare_N.moc3","Textures":["texture.png"],"Motions":{"Idle":[{"File":"idle.motion3.json","FadeInTime":0,"FadeOutTime":0}],"Run":[{"File":"run.motion3.json","FadeInTime":0,"FadeOutTime":0}],"Fire":[{"File":"fire.motion3.json","FadeInTime":0,"FadeOutTime":0}]}},"Groups":[],"HitAreas":[]}

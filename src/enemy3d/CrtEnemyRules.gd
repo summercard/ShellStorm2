@@ -4,12 +4,12 @@ extends RefCounted
 const BOOT_SECONDS := 1.5
 const WAKE_RADIUS := 5.0
 const WAKE_VISUALS := {
-	"crt_lasher": "res://assets/art/enemies/normal_enemy_3d/crt_lasher/components/enm_crt_lasher_wake.glb",
-	"crt_shooter": "res://assets/art/enemies/normal_enemy_3d/crt_shooter/components/enm_crt_shooter_wake.glb",
-	"crt_orb": "res://assets/art/enemies/normal_enemy_3d/crt_orb/components/enm_crt_orb_wake.glb",
-	"interferer_a": "res://assets/art/enemies/normal_enemy_3d/interferer/components/enm_interferer_a_wake.glb",
-	"interferer_b": "res://assets/art/enemies/normal_enemy_3d/interferer/components/enm_interferer_b_wake.glb",
-	"interferer_c": "res://assets/art/enemies/normal_enemy_3d/interferer/components/enm_interferer_c_wake.glb",
+	"crt_lasher": "res://src/pixel/enemies/monster.tscn",
+	"crt_shooter": "res://src/pixel/enemies/monster.tscn",
+	"crt_orb": "res://src/pixel/enemies/monster.tscn",
+	"interferer_a": "res://src/pixel/enemies/monster.tscn",
+	"interferer_b": "res://src/pixel/enemies/monster.tscn",
+	"interferer_c": "res://src/pixel/enemies/monster.tscn",
 }
 const PAIR_BREAK_SCENE := "res://assets/art/vfx/combat_3d/vfx_crt_lasher_break_root_top3d.tscn"
 const ORB_BREAK_SCENE := "res://assets/art/vfx/combat_3d/vfx_crt_orb_break_root_top3d.tscn"

@@ -1,7 +1,7 @@
 class_name WeaponTalentCombat3D
 extends Node3D
 
-const MODULES := "res://assets/art/weapons/weapon_3d/runtime/pea_fate/"
+const MODULES := "res://scenes/pixel/weapon_modules/"
 const POD_SCENE := preload(MODULES + "cluster_pod.tscn")
 const DRONE_SCENE := preload(MODULES + "wing_drone.tscn")
 const TURRET_SCENE := preload(MODULES + "field_turret.tscn")
@@ -339,7 +339,7 @@ func _sync_barrels(force := false) -> void:
 func _mount(scene: PackedScene, parent: Node3D) -> Node3D:
 	var module := scene.instantiate() as Node3D
 	parent.add_child(module)
-	for mesh: MeshInstance3D in module.find_children("*", "MeshInstance3D", true, false):
+	for mesh: Sprite3D in module.find_children("*", "Sprite3D", true, false):
 		mesh.layers = _weapon.render_layers
 	return module
 

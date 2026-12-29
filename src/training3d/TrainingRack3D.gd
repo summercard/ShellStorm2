@@ -83,29 +83,11 @@ func _build_visual() -> void:
 	_glow_material = _material(accent_color, 0.18, 0.28, true)
 	_add_box("Pedestal", Vector3(0, 0.35, 0), Vector3(1.7, 0.7, 1.0), base_material)
 	_add_box("GlowStrip", Vector3(0, 0.60, -0.52), Vector3(1.28, 0.10, 0.05), _glow_material)
-	if category == "gunbody":
-		var weapon_scene := load("res://assets/art/weapons/weapon_3d/wpn_gun_kit_root_top3d_v001.tscn") as PackedScene
-		var weapon := weapon_scene.instantiate() as WeaponModel3D
-		weapon.display_only = true
-		weapon.gun_id = item_id
-		weapon.bullet_id = "mod_bullet_standard"
-		weapon.position = Vector3(0, 1.05, 0.28)
-		weapon.rotation.y = PI * 0.5
-		weapon.scale = Vector3.ONE * 0.62
-		add_child(weapon)
-	else:
-		var mesh := CylinderMesh.new()
-		mesh.top_radius = 0.16
-		mesh.bottom_radius = 0.16
-		mesh.height = 0.58
-		mesh.radial_segments = 12
-		mesh.material = _glow_material
-		var cartridge := MeshInstance3D.new()
-		cartridge.name = "BulletModule"
-		cartridge.position = Vector3(0, 1.0, 0)
-		cartridge.rotation_degrees.z = 90.0
-		cartridge.mesh = mesh
-		add_child(cartridge)
+	var display := preload("res://src/pixel/pixel_items.gd").sprite(
+		{"id": item_id}, 1.28 if category == "gunbody" else 0.70
+	)
+	display.position = Vector3(0, 1.15, 0.22)
+	add_child(display)
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(2.1, 2.2, 2.0)
 	var collision := CollisionShape3D.new()

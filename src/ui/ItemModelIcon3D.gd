@@ -1,24 +1,9 @@
 class_name ItemModelIcon3D
 extends Control
 
-const ITEM_ICON_MATERIAL_PRESET := preload("res://src/ui/ItemIconMaterialPreset.gd")
-## 将世界道具的同一 3D 模型投射为背包图标；配置后只渲染一次。
-##
-## 取景口径（2026-09-30 主人反馈「物品大于图标尺寸会被切、居中位置不对」后重写）：
-## 图标**永不切边、永远居中**。取景不再按模型种类写死米数 + 写死位移，而是
-##   ① 量出模型在取景空间里的投影包围盒（按种类可选只取其中一段 = 局部特写）；
-##   ② 正交相机尺寸 = 该包围盒投影进框所需的最小尺寸 ÷ FIT_FILL_RATIO × 追加余量；
-##   ③ 模型位移 = 把包围盒中心搬到相机视线轴上（正交投影 ⇒ 只需补横向与纵向）。
-## 于是模型换尺寸、换造型、换到别的宽高比图标格，都不会再被裁掉或跑偏；
-## 视口分辨率也跟着控件实际长宽比走，宽图标格不再把模型挤进一块正方形里。
-##
-## 投影包围盒的取法分两档（2026-09-30 第二轮修正）：
-##   - 整盒取景（武器/道具）：走**真实顶点支撑区间**。局部外接盒的 8 个角点是凸包
-##     顶点，但在斜视方向上常常没有几何落在角上，投影包围盒会偏胖且**不对称** ——
-##     实测霰弹枪因此偏心 4.5px / 96px，机枪 3.5px、发射器 2.9px、钥匙 2.2px。
-##     顶点支撑给出的是真实轮廓，尺寸与居中同时变准（图标也因此更饱满）。
-##   - 局部特写（avatar 部位按世界 Y 分段）：夹取没法用支撑区间表达，沿用外接盒角点。
-
+## All stack, shop, HUD and weapon icons share the loot sprite texture.
+## Only the live avatar dressing preview needs its own lit viewport.
+const PIXELS := preload("res://src/pixel/pixel_items.gd")
 @export_range(64, 512, 8) var icon_resolution := 96
 ## Optional canvas treatment for a caller's icon only (never modifies the shared model).
 var projection_material: Material:
@@ -48,7 +33,6 @@ var _model: Node3D
 var _configured := false
 var _camera_size_multiplier := 1.0
 var _rebuild_count := 0
-var _icon_material_cache: Dictionary = {}
 var _custom_model_factory := Callable()
 var _custom_model_kind := ""
 ## 最近一次取景实测（世界空间）。供 get_snapshot() 与验收读取，不参与渲染。
@@ -59,7 +43,16 @@ var _center_error_pixels := Vector2.ZERO
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_build_studio()
+	_preview_rect = TextureRect.new()
+	_preview_rect.name = "ProjectedTexture"
+	_preview_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_preview_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_preview_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_preview_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_preview_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_preview_rect.material = projection_material
+	add_child(_preview_rect)
+
 	resized.connect(_on_resized)
 	_sync_viewport_resolution()
 	if _configured:
@@ -89,6 +82,7 @@ func configure_custom_model(factory: Callable, model_kind: String) -> void:
 ## 故在此封口（调用方传小数不会再静默产生裁切）；要整体放大请改 FIT_FILL_RATIO。
 func set_camera_size_multiplier(multiplier: float) -> void:
 	_camera_size_multiplier = clampf(multiplier, 1.0, 2.0)
+	_size_item()
 	if _camera != null and _model != null and is_instance_valid(_model):
 		_fit_frame_to_model()
 		_request_render()
@@ -99,6 +93,8 @@ func clear_model() -> void:
 	_custom_model_factory = Callable()
 	_custom_model_kind = ""
 	_configured = false
+	if _preview_rect != null:
+		_preview_rect.texture = null
 	if _model != null and is_instance_valid(_model):
 		_model.queue_free()
 	_model = null
@@ -118,7 +114,8 @@ func get_snapshot() -> Dictionary:
 		"camera_size_multiplier": _camera_size_multiplier,
 		"rebuild_count": _rebuild_count,
 		"update_once": _viewport != null and _viewport.render_target_update_mode == SubViewport.UPDATE_ONCE,
-		"uses_world_model_factory": true,
+		"uses_world_model_factory": false,
+		"uses_pixel_icon": _preview_rect != null and _preview_rect.texture != null and not _custom_model_factory.is_valid(),
 		# 取景实测：投影是否出框（fit_ratio ≤ 1 = 完整可见）、中心偏差几像素。
 		"model_bounds_min": _model_bounds.position,
 		"model_bounds_size": _model_bounds.size,
@@ -140,17 +137,6 @@ func _build_studio() -> void:
 	_viewport.render_target_clear_mode = SubViewport.CLEAR_MODE_ALWAYS
 	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(_viewport)
-	_preview_rect = TextureRect.new()
-	_preview_rect.name = "ProjectedTexture"
-	_preview_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_preview_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_preview_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_preview_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_preview_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	_preview_rect.texture = _viewport.get_texture()
-	_preview_rect.material = projection_material
-	add_child(_preview_rect)
-
 	_camera = Camera3D.new()
 	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	_camera.size = 2.65
@@ -168,8 +154,7 @@ func _build_studio() -> void:
 
 
 func _rebuild_model() -> void:
-	if _viewport == null:
-		return
+	_preview_rect.texture = null
 	if _model != null and is_instance_valid(_model):
 		_model.queue_free()
 	_model = null
@@ -177,45 +162,41 @@ func _rebuild_model() -> void:
 		visible = false
 		return
 	_rebuild_count += 1
-	if _custom_model_factory.is_valid():
-		_model = _custom_model_factory.call() as Node3D
-	else:
-		_model = ItemModelFactory3D.create_model(_item_data, _item_tint(_item_data), ItemModelFactory3D.MODEL_ROLE_ICON)
+	if not _custom_model_factory.is_valid():
+		_preview_rect.texture = PIXELS.icon(_item_data)
+		_size_item()
+		visible = _preview_rect.texture != null
+		return
+	if _viewport == null:
+		_build_studio()
+	_preview_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_preview_rect.texture = _viewport.get_texture()
+	_model = _custom_model_factory.call() as Node3D
 	if _model == null:
 		visible = false
 		return
 	_model.name = "ProjectedItemModel"
-	ITEM_ICON_MATERIAL_PRESET.apply(_model, _icon_material_cache)
-	var kind := _resolved_model_kind()
-	_model.rotation_degrees = Vector3(0, 180, 0) if kind.begins_with("avatar_") else Vector3(-8, 18, 0)
+	_camera.look_at_from_position(Vector3(0, 4.7971, 2.25), Vector3(0, 0.9, 0), Vector3.UP)
 	_viewport.add_child(_model)
-	if kind == "avatar_full":
-		_camera.look_at_from_position(Vector3(0, 1.0, 4.5), Vector3(0, 0.9, 0), Vector3.UP)
-	if kind.begins_with("avatar_"):
-		_model.process_mode = Node.PROCESS_MODE_DISABLED
-	else:
-		_strip_preview_runtime_nodes(_model)
+	_model.process_mode = Node.PROCESS_MODE_DISABLED
 	_sync_viewport_resolution()
 	_fit_frame_to_model()
 	visible = true
 	_request_render()
 
 
-func _strip_preview_runtime_nodes(root: Node) -> void:
-	# 图标只需要最终网格；武器装配树与手位/挂点 Marker 属于世界交互契约，
-	# 放进单帧预览只会增加常驻节点。模型资产本身仍与世界表现共源。
-	for child in root.get_children():
-		if child is Marker3D or child.name == "PreviewAssemblyTree":
-			root.remove_child(child)
-			child.queue_free()
-			continue
-		_strip_preview_runtime_nodes(child)
-
-
-# --- 视口分辨率：跟随控件长宽比 -------------------------------------------
-
+func _size_item() -> void:
+	if _preview_rect == null or _custom_model_factory.is_valid():
+		return
+	var margin := size * (1.0 - FIT_FILL_RATIO / _camera_size_multiplier) * 0.5
+	_preview_rect.offset_left = margin.x
+	_preview_rect.offset_top = margin.y
+	_preview_rect.offset_right = -margin.x
+	_preview_rect.offset_bottom = -margin.y
+	_preview_rect.pivot_offset = _preview_rect.size * 0.5
 
 func _on_resized() -> void:
+	_size_item()
 	if not _sync_viewport_resolution():
 		return
 	if _model != null and is_instance_valid(_model):
@@ -514,17 +495,3 @@ func _resolved_model_kind() -> String:
 	if not _custom_model_kind.is_empty():
 		return _custom_model_kind
 	return ItemModelFactory3D.get_model_kind(_item_data) if not _item_data.is_empty() else ""
-
-
-func _item_tint(item: Dictionary) -> Color:
-	match str(item.get("rarity", "common")):
-		"legendary":
-			return Color(1.0, 0.54, 0.12)
-		"epic":
-			return Color(0.72, 0.38, 1.0)
-		"rare":
-			return Color(0.28, 0.68, 1.0)
-		"uncommon":
-			return Color(0.34, 0.92, 0.56)
-		_:
-			return Color(0.72, 0.80, 0.84)

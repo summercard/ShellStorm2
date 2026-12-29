@@ -1957,19 +1957,24 @@ func _process_hospital_light_flicker(delta: float) -> void:
 
 
 func _set_room_light_runtime_state(root: Node) -> void:
+	# Standby rooms lose shadows. Suppress only their main ceiling emitter, keeping
+	# the saved switch, fixture and independently authored children intact.
+	var standby_ceiling: WastelandLight3D
+	if room_ceiling_light_only and _stream_state == STREAM_SHELL_READY:
+		var layout := _authored_static_layout_root()
+		standby_ceiling = _authored_main_ceiling_light(layout) if layout != null else null
+		if standby_ceiling == null:
+			standby_ceiling = _central_light
+	var active := _stream_state == STREAM_ACTIVE
+	var ready_for_lights := active or _stream_state == STREAM_SHELL_READY
 	if root.is_inside_tree():
 		for light: WastelandLight3D in get_tree().get_nodes_in_group(WastelandLight3D.STREAM_LIGHT_GROUP):
 			if root.is_ancestor_of(light):
-				light.set_runtime_active(is_streamed() and _stream_state != STREAM_PREFETCHING,
-					_stream_state == STREAM_ACTIVE, _stream_state == STREAM_ACTIVE)
+				light.set_runtime_active(ready_for_lights, active, active, light != standby_ceiling)
 		return
 	for child in root.get_children():
 		if child is WastelandLight3D:
-			(child as WastelandLight3D).set_runtime_active(
-				_stream_state in [STREAM_SHELL_READY, STREAM_ACTIVE],
-				_stream_state == STREAM_ACTIVE,
-				_stream_state == STREAM_ACTIVE
-			)
+			(child as WastelandLight3D).set_runtime_active(ready_for_lights, active, active, child != standby_ceiling)
 		else:
 			_set_room_light_runtime_state(child)
 

@@ -1,5 +1,5 @@
 {
- "asset_count": 1629,
+ "asset_count": 1634,
  "assets": {
   "ART-PALETTE-FACILITY-LOWLIGHT-DOPAMINE": {
    "c": "场景",
@@ -1554,57 +1554,57 @@
   "CHR-PLY-BUNNY01-EXPR-ALERT": {
    "c": "角色",
    "d": "characters",
-   "v": "d6246245164e4154a61317ba09a725133012bbe15d3c27178f0a9c8ecb14ba03"
+   "v": "33b25b5040b6f1ab182e66ff10f9db42246bcff4d38afedfa27e0578af9179e2"
   },
   "CHR-PLY-BUNNY01-EXPR-ANGRY": {
    "c": "角色",
    "d": "characters",
-   "v": "0254d7224532f2f454eb285527c794c20ed67ae4d666f4ad0a9f31e7b85e9f4f"
+   "v": "5bad57c930229ff999a89baa34123f6040058b25f29e857b6b6be9fceef46fd2"
   },
   "CHR-PLY-BUNNY01-EXPR-HAPPY": {
    "c": "角色",
    "d": "characters",
-   "v": "ce620c0b9ffd77c25c44a6535e7a363ff360a1226d6cdeff74262f340a6ef043"
+   "v": "4d25da5f2c673539c2f870d5c3e1b165302d5da691f5f35d9c96b9805f436a7c"
   },
   "CHR-PLY-BUNNY01-EXPR-LOVE": {
    "c": "角色",
    "d": "characters",
-   "v": "e8c5422b584533060109d55c62dfe7bd127510886be2075abd620ebae09af2e2"
+   "v": "f93f6476fd8b47b18e9dece5026969b859ba5e0487749fa0d6de78ab4f1d91c1"
   },
   "CHR-PLY-BUNNY01-EXPR-NEUTRAL": {
    "c": "角色",
    "d": "characters",
-   "v": "4bab32524be405658cb8fa7c92e99af0e5ece6d8b25f8cec30fed0dd80f782c3"
+   "v": "4c4383aa29257b97449bce7d269effd8f8d2b2e87af7f9c5a08108b73e503fb0"
   },
   "CHR-PLY-BUNNY01-EXPR-QUESTION": {
    "c": "角色",
    "d": "characters",
-   "v": "b60481410f404d0b66430af14a3cad1c09547094adec30fdba6578e65709cccc"
+   "v": "47e7612fc041f919594091e45da61a3a72336bf87418977a7827377a9e7d4673"
   },
   "CHR-PLY-BUNNY01-EXPR-SAD": {
    "c": "角色",
    "d": "characters",
-   "v": "e1bf8fb5251904c40330e0817054dd6ca46ee0d4382e2ac4f5544847a3baf2cc"
+   "v": "ebde69085c8d18b34152c8fa20c20337942fc95718628477c74ad4fe5aaf3e1f"
   },
   "CHR-PLY-BUNNY01-EXPR-SURPRISED": {
    "c": "角色",
    "d": "characters",
-   "v": "900456ec9c907947619556a96cd8154a51bfdf4c32c9364b70464785d701c12e"
+   "v": "53f22b392a009599006d8c73a9cecd6f4b5c9e3e29ebee5344e4047c012fff5c"
   },
   "CHR-PLY-BUNNY01-FACE-ELECTRONIC-MASK": {
    "c": "角色",
    "d": "characters",
-   "v": "847c1f7bd8f2f09b150306dc5a324004659e554d9e100372f0ef2166603d0d59"
+   "v": "81efb133bccffe770340a334141b54e5ec52f0def410d70125ff1a4ff20faf9e"
   },
   "CHR-PLY-BUNNY01-HEAD-CHIBI-ANIME-3D": {
    "c": "角色",
    "d": "characters",
-   "v": "56561ca1d05e03dc6d2cbcdf1c1eae5fb2743f225a499ca255ab7e436925c913"
+   "v": "8c7f279fffe7535000291fb75614cea2a8ed7490f2e9999ff1fd8b74f5cac543"
   },
   "CHR-PLY-BUNNY01-NPC-GREEN": {
    "c": "角色",
    "d": "characters",
-   "v": "9140fd04575ac2769e57c69e26bc3086ab9f7fbf49d4674943250794506a70e8"
+   "v": "6823697b13c8a5c683973d66d5d49f30eda99630f230c420e4b70ed2f49e0dde"
   },
   "CHR-PLY-CAPSULE01": {
    "c": "角色",
@@ -1619,37 +1619,37 @@
   "CHR-PLY-CAPSULE01-3D-BUNNY01": {
    "c": "角色",
    "d": "characters",
-   "v": "427d743280cf49e274edc2c6b5bdf0c03ae476a156cd85bdf398ebc25f9ed732"
+   "v": "667af4d5c24c4e9b06ae2e26beeb9297586313f07f41ec864e06568d3870324d"
   },
   "CHR-PLY-CAPSULE01-3D-BUNNY01-BODY": {
    "c": "角色",
    "d": "characters",
-   "v": "b1da11a1c9f4a688585d210963c873c97a24f9a5aff1bf5ca5f42bb5f4e61275"
+   "v": "7740e40c29ddaa7c357cc4b90f47673629341a90c4b01509e4674af08339c4e1"
   },
   "CHR-PLY-CAPSULE01-3D-BUNNY01-EARS": {
    "c": "角色",
    "d": "characters",
-   "v": "2cc0157e1a7365bd44cc484c2d2f5df67fb9101e41ed656c480ab3f471d75d44"
+   "v": "9caa4c41f3dff34288cbe9d9d5b556547f13d8cdfc47fc73537c681023f3d03f"
   },
   "CHR-PLY-CAPSULE01-3D-BUNNY01-FOOT-L": {
    "c": "角色",
    "d": "characters",
-   "v": "84095025ee8c2a854748cd26c10236c3dc51eb9ee08b4c6d365d0995f4476ad3"
+   "v": "ac30264158e6ead5d58b1af11c7ab3cf3bb4eed9a73fed2d1a43a2c7d9a4c354"
   },
   "CHR-PLY-CAPSULE01-3D-BUNNY01-FOOT-R": {
    "c": "角色",
    "d": "characters",
-   "v": "7fdb5f124665059a00c57fa5fe0637c5ed2cc98ff86d93131ad5ea96acd712ef"
+   "v": "59e28599a9b19c7586a1572a7104038e080e88782b7699260337d87043d87acf"
   },
   "CHR-PLY-CAPSULE01-3D-BUNNY01-HAND": {
    "c": "角色",
    "d": "characters",
-   "v": "38aa3eb79f6cc8c646addef61aba7bd20e682a2475de3f06b92163d5d2718707"
+   "v": "16a512e1d5a7b5d51bf251130def12ad40186d535125fc6b73753edf8dc1ea09"
   },
   "CHR-PLY-CAPSULE01-3D-BUNNY01-HEAD": {
    "c": "角色",
    "d": "characters",
-   "v": "954ad853c425274244a28e2d50fab8202d26b51d2e3a3a2803bd5039ebec052e"
+   "v": "3cac3afc429548b9a9910ac211eb4739864803f566956ed3a9acd6b7913cbf29"
   },
   "CHR-PLY-CAPSULE01-BODY-SIDE": {
    "c": "角色",
@@ -6809,22 +6809,22 @@
   "ITM-EQUIPMENT-BACKPACK-3D": {
    "c": "道具",
    "d": "props",
-   "v": "e7c1a32e7014ab0d4d2ae136c1d7fbf7ccc2c68a74b3a1c7657689539c522030"
+   "v": "3ef577a6c32746859f189e1f21f5bfe8765e48e247ec7818c74b6c9e9d522f41"
   },
   "ITM-EQUIPMENT-BACKPACK-LARGE-3D": {
    "c": "道具",
    "d": "props",
-   "v": "7b8d623186881290d649ba368714946ddbc616e2e626191712afc8c3aeea8d76"
+   "v": "21faf6cd9caa1a4bbfd5c54f5de3275c32e4fb8417479b2385cfd3d01767ec26"
   },
   "ITM-EQUIPMENT-BACKPACK-MEDIUM-3D": {
    "c": "道具",
    "d": "props",
-   "v": "fbff8c25fb2f4aa56434a08a7b5dcc158a8a6314d45b16f3b08490d1d125c1ae"
+   "v": "1c3ab982b00fc1592ac93f3235c06a6a8b66ea604d86e1299061775aa9a29fef"
   },
   "ITM-EQUIPMENT-BACKPACK-SMALL-3D": {
    "c": "道具",
    "d": "props",
-   "v": "f1e47376279213f19c5b72e1e7717000d87958a0a80c7c453ea1b6415606fcc2"
+   "v": "d054b323372fc8e91ab7ff807d1be1bd94a682d2750b23f09fa85c9504ea3fb0"
   },
   "ITM-KEY-ITEM-ROOM-KEY": {
    "c": "道具",
@@ -8034,7 +8034,7 @@
   "WPN-GUN-KIT-3D": {
    "c": "武器",
    "d": "weapons",
-   "v": "43ef5c355c15262ec0f4ca918d81c512b8ed508ad268ac6ac4f4763567161a33"
+   "v": "ca4ef38439c832f48efe72a3816fff420239066e36f51e3783b296d6492de571"
   },
   "WPN-MELEE-BP-BASEBALL-BAT": {
    "c": "武器",
@@ -8145,6 +8145,31 @@
    "c": "特效",
    "d": "vfx",
    "v": "cec9aa05c698a2ad1e2906a9dbab616cacaf77dc4e7600bd9acd777de5257a94"
+  },
+  "CHR-PLY-CAPSULE01-2D-BUNNY01": {
+   "c": "角色",
+   "d": "characters",
+   "v": "11a777c51818e92914427f5a6d7b6e3630c6eb441832925cf0d8ea00eca21485"
+  },
+  "CHR-PLY-CAPSULE01-2D-HARE08": {
+   "c": "角色",
+   "d": "characters",
+   "v": "42dcd6015ac132db32be3bdc7423184dadbdd0fb4900480da501e6f268018924"
+  },
+  "ENM-ECOSYSTEM-KIT-PIXEL": {
+   "c": "敌人",
+   "d": "enemies",
+   "v": "67b4796d0353215d559e1e512b4eb9d63611c13d3a34bdf513125cf01a87f3af"
+  },
+  "ITM-EQUIPMENT-PIXEL": {
+   "c": "道具",
+   "d": "props",
+   "v": "f0f60415edf41198f8f786c97701a87545e020390feeefbd8df5ff18d8a73ad7"
+  },
+  "WPN-GUN-KIT-PIXEL": {
+   "c": "武器",
+   "d": "weapons",
+   "v": "7785d7859fb515caed7129ae1fc804d19b7cb4e3f80a9a219879ef7295ef934a"
   }
  },
  "captured_at": "2026-12-18T13:18:40",
@@ -8154,38 +8179,38 @@
   "场景道具": 52,
   "基地资产包": 114,
   "子弹特效": 11,
-  "敌人": 68,
-  "武器": 45,
+  "敌人": 69,
+  "武器": 46,
   "特效": 77,
-  "角色": 27,
-  "道具": 45,
+  "角色": 29,
+  "道具": 46,
   "音乐": 9,
   "音效": 185
  },
  "column_digests": {
-  "1": "5922da06b9d7887f3eba86b2a1ff820c1b7d885cb4173a5ce0f51d5f0d925a8d",
-  "2": "e12125354d44ee9b29f3b2c10c593b8a315a61d137e656fddab58a07852c8a7e",
-  "3": "ad82b8ae61aa5c9291eaa44655110996575f065bea30a7279ed3e6577bf04e1e",
-  "4": "2b7107eea5522e070c44699b9027c2395b5c42714472752d3d277de3999ca3d8",
-  "5": "64813a0dc98eae23482648048193d9725ce1acc5983d9d66e3a4aff3453b7a9b",
-  "6": "d3a78179c43ed4c5ada56047fa838c460ec10ac6ebce28fe542711848e4313eb",
-  "7": "261ff0ebcfc8b8daa4474abfa5b7efa6fe90a6583ca480d45e6689064b898d75",
-  "8": "08df49733a09e880335a51687a78705f1fbd905ee0286eb18359e89ebe428af3",
-  "9": "84ae40e96e0531ac2bca3dc5920d4927f4942db6fc0c6434036cac0f7d5a2af8",
-  "10": "653fef5273cb0478db8f7368c131980bc76840616d8b6004402188c03fe819a4",
-  "11": "d9f95ced6304d325be9db6260a0bd442ca3f9237edf12b8faffa927981debcf2",
-  "12": "3137cfdfd795835343cf140d5fa995e08ee8b094f17232d0cf6806a70481876b",
-  "13": "a939ada05114a6a0f677aa0be6207ad9d98935779daf2f5240c693f4ec37230a",
-  "14": "74f9128ed94ba390fa5f143bdb8bccd004cb93a1505d35888b52f13b8e226a02",
-  "15": "0fb4b854a73112827837c908012cca29c02504bbc19fd2ced4f48abd213015a0",
-  "16": "b4912b67bc167754a6a008ae4a2899870f30e08c99ebe8bdb46a5f309e0e1689",
-  "17": "5374681ffa1596a5304f578b257e41e4d07f85f824c78e89f3cdbf3e19327bcb",
-  "20": "a04328fa068c9d0f8e63fd904c8d308df3eccf981b964f98d954055d19dd5ecc",
-  "21": "15707e9a60ab9943310dcfc4be1fdb1d4a69e191ae463e852b90a9e4dfeabdb3",
-  "22": "91ba7648cf610d04667cbbdb0f51d91d1301e651c58229e6ee1030877f23afb5",
-  "23": "ef097102e4eb61612273da00e487a359d180aedaeb80015f7b9612b4371bb78e",
-  "24": "a91a3ac19c4847683b079ddfb2a77c96b13b326e8fdca3cdc8291186cfddbe78",
-  "25": "90a5c776de4cec78140e93ca6d33b9fb1c1aff482cfece7774a01422cbef4035"
+  "1": "fcf7e63ab7db38b4200d7d0fefbbb31d94cbea2e388a9654bdfd6886d88bb994",
+  "2": "287e54310f61ef353b2c0d5b06fd64a73abeda803527057a426c50c00b26d821",
+  "3": "ddd9a4a628ba2df005359c07a14a81285031db4913760a859d734a4bf3fe15b5",
+  "4": "a59adde22fc9ad62fcc2df3966c7c4e0516fd9dc6a44288390fab43dee87a737",
+  "5": "fb23ebb3146f80387e353189f877d2b2ed49bfc99e96995e8f0e9b09cf5b0168",
+  "6": "920f5b413aa15b8581e6c175a2e41e246af401b0fb0c05d227c58ad9379c2ff6",
+  "7": "a5670dd2bc0cb8038437784f172ac058b1ae24c70993a2759d12cc0f73cca7f1",
+  "8": "c4676fd2923841c33d6a700342eb674ca55df504fc12c122a6f27718e4a2c06a",
+  "9": "4d6c00b631e225441a778d5a1334d754f1dcc68e6dcc8c33ee5c6af09ec4cb06",
+  "10": "692acb506ccbb36605b9783fe7daaaeb97c4ad2c7960954312f9839dfb61d929",
+  "11": "e073d293041298a989274c13d71f753619d892fdba663cd11cb06c06e0de9f58",
+  "12": "d795710a1f26d459ebaff807849c0cc71f15cd4e332bfc660ab9158ae92c177e",
+  "13": "4a120aaccbaa44f2558ceb716d8766e227f845603d2c01dfae141c20b1003ada",
+  "14": "891e91f92e9debeacba5fc1fabe6c2dcda9a235720eb41f146854cfa951d7611",
+  "15": "6bcf4497f1d1d93cf918843cb9efe540d7221de3332a8b21167bde2518240609",
+  "16": "ec7f1b5264ee09cbd9b222f7c0b5ff6949070b57ce29e9ecc7dbc2a44faeae46",
+  "17": "fc0e4d15cd432bdeab200b6bc0bbd64450a786f14b1307615685c804fe8655da",
+  "20": "fee9437d86e27f7159e404fd9fb1d3b078246605b265c38a8b43fd086f8043ca",
+  "21": "1796cb6631585eb47590fe1f79ed67fd009f2d342895ae82f08cf901d4ea6328",
+  "22": "e99af1ae3c53524a830a35d9532d6c281e03156aff5441fba0a66b2f7ce9ba23",
+  "23": "7a0c93c031b65d3186348e989c8f885986a8b39733ffcc316ef138c575d3b26f",
+  "24": "63c74410c141e6355d4415cdac3b332f696eaea3e86c76f56c6c835adf97aa34",
+  "25": "73121877b8cc9b08baf27d525bbcd7201721fd6b1f2b88311ac199d3eceb09c7"
  },
  "columns": [
   "AssetID",
@@ -9333,6 +9358,116 @@
     "sessions/level_scene/expedition_03/manor_s3_v024/evidence/S3/cleanFinal.json": "b37b44c73eeee6a689cd403e9c13624584529f4c91a4ed1d8f6cb6a7224f7733",
     "sessions/level_scene/expedition_03/manor_s3_v024/evidence/S3/prefabFinal.json": "975fc420a09c15c0e0c19ec2f32c375326d63ab64a2df4d14b7b3356ec287bb6"
    }
+  },
+  {
+   "date": "2026-12-29",
+   "asset_ids": [
+    "CHR-PLY-CAPSULE01-2D-BUNNY01"
+   ],
+   "sheets": [
+    "资产主表",
+    "像素朝向明细"
+   ],
+   "scope": "独立试玩像素资产补登。正式 3D 沿用。",
+   "manifest": "art_source/characters/cyber_hare/cyber_hare_manifest.json",
+   "manifest_sha256": "f7aba684e9c39d3643dc09b1d1538503923d4a9bbc3ceadca542577c1ba40450"
+  },
+  {
+   "date": "2026-12-29",
+   "asset_ids": [
+    "CHR-PLY-CAPSULE01-2D-HARE08"
+   ],
+   "sheets": [
+    "资产主表",
+    "像素朝向明细"
+   ],
+   "scope": "独立试玩像素资产补登。正式 3D 沿用。",
+   "manifest": "art_source/characters/pixel_hare/pixel_hare_manifest.json",
+   "manifest_sha256": "45e882c85eab51b63ded2596156c668fe7e93cefb061fadc706f7113fee1b97e"
+  },
+  {
+   "date": "2026-12-29",
+   "asset_ids": [
+    "ENM-ECOSYSTEM-KIT-PIXEL"
+   ],
+   "sheets": [
+    "资产主表",
+    "像素图集明细"
+   ],
+   "scope": "独立试玩像素资产补登。正式 3D 沿用。",
+   "manifest": "art_source/enemies/cyber_pixels/cyber_pixels_manifest.json",
+   "manifest_sha256": "7fab95e9752c5224895ad2a65efb3251c9603364ab3f16be924c06b02fb2f5cb"
+  },
+  {
+   "date": "2026-12-29",
+   "asset_ids": [
+    "CHR-PLY-CAPSULE01-3D-BUNNY01",
+    "CHR-PLY-CAPSULE01-3D-BUNNY01-BODY",
+    "CHR-PLY-CAPSULE01-3D-BUNNY01-HEAD",
+    "CHR-PLY-CAPSULE01-3D-BUNNY01-EARS",
+    "CHR-PLY-CAPSULE01-3D-BUNNY01-HAND",
+    "CHR-PLY-CAPSULE01-3D-BUNNY01-FOOT-L",
+    "CHR-PLY-CAPSULE01-3D-BUNNY01-FOOT-R",
+    "CHR-PLY-BUNNY01-HEAD-CHIBI-ANIME-3D",
+    "CHR-PLY-BUNNY01-FACE-ELECTRONIC-MASK",
+    "CHR-PLY-BUNNY01-EXPR-NEUTRAL",
+    "CHR-PLY-BUNNY01-EXPR-HAPPY",
+    "CHR-PLY-BUNNY01-EXPR-SAD",
+    "CHR-PLY-BUNNY01-EXPR-ANGRY",
+    "CHR-PLY-BUNNY01-EXPR-SURPRISED",
+    "CHR-PLY-BUNNY01-EXPR-LOVE",
+    "CHR-PLY-BUNNY01-EXPR-QUESTION",
+    "CHR-PLY-BUNNY01-EXPR-ALERT",
+    "CHR-PLY-BUNNY01-NPC-GREEN",
+    "CHR-PLY-CAPSULE01-2D-BUNNY01"
+   ],
+   "sheets": [
+    "资产主表"
+   ],
+   "scope": "正式十六向主角、基地 NPC、加载与换装。右球手绑定当前 2D 武器。",
+   "manifest": "art_source/characters/cyber_hare/cyber_hare_manifest.json",
+   "manifest_sha256": "70b4aed7a6db7df177e39151c470e0c26afb08afabfcb3dc3fb545d5cce9dfbe"
+  },
+  {
+   "date": "2026-12-29",
+   "asset_ids": [
+    "ENM-ECOSYSTEM-KIT-PIXEL"
+   ],
+   "sheets": [
+    "资产主表"
+   ],
+   "scope": "正式怪物图集与公馆映射。远征 00 首领、机枪塔及机械臂保留 3D。",
+   "manifest": "art_source/enemies/cyber_pixels/cyber_pixels_manifest.json",
+   "manifest_sha256": "91113ce4eed0c62fb27db444a909d2e6dbbe82f5f26275c391b31d352b7302a1"
+  },
+  {
+   "date": "2026-12-29",
+   "asset_ids": [
+    "WPN-GUN-KIT-3D",
+    "WPN-GUN-KIT-PIXEL"
+   ],
+   "sheets": [
+    "资产主表"
+   ],
+   "scope": "正式 2D 远程与近战武器、方向图集与图标。",
+   "manifest": "art_source/weapons/pixel/weapon_pixel_manifest.json",
+   "manifest_sha256": "28e81a5d14f3ccd101c2da74b3d333bc007aadced11b8a6dad85c98f08816e3f"
+  },
+  {
+   "date": "2026-12-29",
+   "asset_ids": [
+    "ITM-EQUIPMENT-BACKPACK-3D",
+    "ITM-EQUIPMENT-BACKPACK-SMALL-3D",
+    "ITM-EQUIPMENT-BACKPACK-MEDIUM-3D",
+    "ITM-EQUIPMENT-BACKPACK-LARGE-3D",
+    "ITM-EQUIPMENT-PIXEL"
+   ],
+   "sheets": [
+    "资产主表"
+   ],
+   "scope": "背包三档及物品像素图集，拾取、背负与界面共用。",
+   "manifest": "art_source/props/pixel/items_pixel_manifest.json",
+   "manifest_sha256": "539db8cbe69c3bd3bdee02ad4c0aa8d60c15e70126153f8ac9dbb0f7144e0b63"
   }
  ]
 }

@@ -2,9 +2,8 @@ class_name DialoguePortraitCatalog
 extends RefCounted
 ## 纯显示目录；不读取演员、领域状态或用户档。
 
-const PLAYER_SOURCE := "res://scenes/Player3D.tscn"
-const FACE_MASK_SOURCE := "res://assets/art/characters/player/chr_player_capsule01_3d/variants/bunny01/components/face/electronic_mask/runtime/chr_bunny01_electronic_mask_root.tscn"
-const MONITOR_SOURCE := "res://assets/art/enemies/bosses/enm_boss_monitor002/runtime/enm_boss_monitor002/enm_boss_monitor002_root_top3d.tscn"
+const PLAYER_SOURCE := "res://assets/art/pixel/sheet.png"
+const MONITOR_SOURCE := "res://assets/art/pixel/monsters.png"
 const DISPLAY_IDS := {"主角": "player", "绿苔": "npc_base99_green"}
 # 对齐 NpcCatalog → AvatarCustomizationCatalog 的 suit_green 实际色；不依赖玩法类。
 const GREEN_SKIN := Color(0.16, 0.68, 0.30)
@@ -28,11 +27,10 @@ static func resolve(metadata: Dictionary) -> Dictionary:
 	result["expression"] = str(metadata.get("expression", "neutral"))
 	if id in ["player", "npc_base99_green"] or (metadata.has("skin_color") and str(metadata.get("source_path", "")).is_empty()):
 		result["source_path"] = PLAYER_SOURCE
-		result["source_node"] = "Avatar3D/VisualRoot"
+		result["source_node"] = "player"
 	elif id == "boss_monitor002":
-		# 借真实显示器Boss几何，不让其战斗/动画脚本进入UI场景树。
 		result["source_path"] = MONITOR_SOURCE
-		result["source_node"] = "Model"
+		result["source_node"] = "boss_monitor002"
 	elif str(metadata.get("source_path", "")).is_empty():
 		return {}
 	if id == "npc_base99_green" and not metadata.has("skin_color"):

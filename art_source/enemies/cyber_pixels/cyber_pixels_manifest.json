@@ -1,0 +1,4720 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-29",
+  "asset_id": "ENM-ECOSYSTEM-KIT-PIXEL",
+  "name": "像素怪物共用图集",
+  "parent_id": "ENM-ECOSYSTEM-KIT-3D",
+  "status": "正式美术已接入",
+  "production": true,
+  "entry": "src/enemy3d/EnemyAvatar3D.gd",
+  "sources": [
+    {
+      "path": "art_source/enemies/cyber_pixels/catalog.txt",
+      "bytes": 7949,
+      "sha256": "3df49f53b835ff6d991b73e9892d0082b0af356089f57d558056234ebc35c085"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/compile.py",
+      "bytes": 7161,
+      "sha256": "d5fa107f1c57c3a8f9f2c528bdcf8e1cbe64475aae678923f71fb5ab5bd63f5b"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/ambusher_back.png",
+      "bytes": 5826,
+      "sha256": "490dccc28d21d1280eaba1fac1e0b5c68797e2a5b1adc735a8992e5210877fa5"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/ambusher_front.png",
+      "bytes": 5655,
+      "sha256": "61a2147baa92bda80210f555809c807bd571c257b42ca9a8e2add96933361cd6"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/boss_abyss_archivist_95_back.png",
+      "bytes": 9409,
+      "sha256": "54139c4ce332b5d9945c7ad6d33ba61173e0bb569ff38236cc56d2620b766ae3"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/boss_abyss_archivist_95_front.png",
+      "bytes": 10023,
+      "sha256": "832fc5534c8bf53e33d6a3da717caefad06638ba5ca5a48b01038be42cfb0058"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/boss_back.png",
+      "bytes": 9526,
+      "sha256": "26813a8c6e26dc4cae8b8c9d1e4b4d4da787f91f19405ebe7c92608db84a5776"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/boss_front.png",
+      "bytes": 9622,
+      "sha256": "6c64899c6c0f04c37038cde2c3ae3c0edc0273ad5793efe0c430279aab5b4fac"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/boss_furnace_warden_90_back.png",
+      "bytes": 7668,
+      "sha256": "bfc8e0c49a6d1c67d173048b18f5b9919d0ce34dc1a84fbb6b5b2d8bf7a2af17"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/boss_furnace_warden_90_front.png",
+      "bytes": 7920,
+      "sha256": "c2661ebb194dfca03ae941e96a7e9e391df7788ce44642533d6fd72d3071291e"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/boss_hollow_choir_85_back.png",
+      "bytes": 8035,
+      "sha256": "fcd0eca5580e9d15153b645b6cb67d7d48ac2a3d20f5b1566d93f10efe5406b5"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/boss_hollow_choir_85_front.png",
+      "bytes": 9232,
+      "sha256": "76dc5d7ce871163e3def62fb3a0367e6c1312fef107dbdf2f2f89f8511715381"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/boss_monitor002_back.png",
+      "bytes": 8924,
+      "sha256": "938b3910d7b9fc1bb80c56dd2519b99c0a58f430d9b2a4761bc9d1886840e1c4"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/boss_monitor002_front.png",
+      "bytes": 8333,
+      "sha256": "96746fbeb252494dce5b70e696bee909a192a8b57cfd9a22e7e90024788586a1"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/crt_lasher_back.png",
+      "bytes": 7396,
+      "sha256": "2ff50b8db275fc4dcdc1234628f3f12609010c3ae2b59b3f1c2c62c87d7cedaf"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/crt_lasher_front.png",
+      "bytes": 8166,
+      "sha256": "93b60c746dbf9e0fcb58a1e884323c00e8b6ca07a3d77ea71e89c77fef01de58"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/crt_orb_back.png",
+      "bytes": 10261,
+      "sha256": "86e7f92e4a876b0e121a1c09cc51b5003d4912a3afcf4640cffbcc248816c771"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/crt_orb_front.png",
+      "bytes": 9119,
+      "sha256": "993204b13ebaaa4514c8d976f523489ddac11a3b29a032a07cd8b8af50bce3ba"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/crt_shooter_back.png",
+      "bytes": 6928,
+      "sha256": "44d89c6fa0a6befcdd8eca849d1bc434c00289cf2549d8976463c2ac8f5f81fe"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/crt_shooter_front.png",
+      "bytes": 7634,
+      "sha256": "b72c138b34a9846499ec5985a2efdf8687f691c28069762c2a976f475fb3dbc4"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/depth.json",
+      "bytes": 2203,
+      "sha256": "80def98c656aeb3a793684b72db2da40b3f9c3207e06343b61d04bee4b24b3bd"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_bandana_kin_back.png",
+      "bytes": 6961,
+      "sha256": "aa384ebe49e4ac0358a6b828e88f2919de43bd7909d4568d3479e7e33e728b2d"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_bandana_kin_front.png",
+      "bytes": 6789,
+      "sha256": "65e00ec4e41f3adee81ab0ec9719494dd77279dd96dd8dbf6f94d3d6a3c59e16"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_blobulin_back.png",
+      "bytes": 7418,
+      "sha256": "ced593fda30f6699a6d61f6a5e9522700c91511a14e673102f842c9df3fe9f11"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_blobulin_front.png",
+      "bytes": 7597,
+      "sha256": "8f6e802ca48a953b13b135453bd3988419d028ac667adfd5eb19750eafc7aaba"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_blobuloid_back.png",
+      "bytes": 8648,
+      "sha256": "fa9233d6487a75b205b97cfff8e9be71e86e3691b809c37e0798d4bf429da388"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_blobuloid_front.png",
+      "bytes": 8842,
+      "sha256": "34dd684c0fb799b4d6fa76fa673b4bdc7ffc554da352f50961bcc42a224f1b63"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_blobulon_back.png",
+      "bytes": 7689,
+      "sha256": "6e23152917daa22e2a10492037f113632d457e10b5ea61aa2426d0e0c76096a8"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_blobulon_front.png",
+      "bytes": 8795,
+      "sha256": "686037668f4d09767c3f612d468d8834bfef3723de38d29cfa02c3425855ddaa"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_blue_bookllet_back.png",
+      "bytes": 7989,
+      "sha256": "f319f0efd47639b82b1a750a760f1254498f683401533982cfcfa89ccadd4b46"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_blue_bookllet_front.png",
+      "bytes": 5770,
+      "sha256": "ee4ce2ab4a2d8624ef73798fc42a8b9fec94a4472ca6aa326c03379adb04b7b8"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_blue_shotgun_back.png",
+      "bytes": 7791,
+      "sha256": "60f8a6dc2c59a698e708b3c23a46dbe3e830d4dc4add14284111b283e2366fa0"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_blue_shotgun_front.png",
+      "bytes": 7161,
+      "sha256": "07b0aaa014789a503bc72e5db555dadd86c7ae774ed7137b9c0885c33ad6b89d"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_bookllet_back.png",
+      "bytes": 6449,
+      "sha256": "7935df430c701aeb405d5591822836cf1a2b7493af179fe130b52de114e5857f"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_bookllet_front.png",
+      "bytes": 7285,
+      "sha256": "9585a419d1921a8f757e251922b6ec97f192bb135d094650665bf3ee7a39fd33"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_bullat_back.png",
+      "bytes": 7247,
+      "sha256": "426e8c571b703021faa78fdd59d61062970bde6cad208cfb9270d5dd6aef356e"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_bullat_front.png",
+      "bytes": 6790,
+      "sha256": "a0c5740526827f52409b634e2e6de8470fb29216f46e87d481f8f1ad49fbead0"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_bullet_kin_back.png",
+      "bytes": 6494,
+      "sha256": "7ef4712c9ca78db0f9b246b67588996b30db1e3f00766bb88de4d92008180929"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_bullet_kin_front.png",
+      "bytes": 7557,
+      "sha256": "b826365ad91cd30ec83b93d8821ecbc1b7ab8368fcfca4f520b4628da4cf2737"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_cardinal_back.png",
+      "bytes": 6040,
+      "sha256": "047930f87a94447bb8c01a9b8c4f1794cf6b3a75559a6cb27c7dfe5fed38efef"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_cardinal_front.png",
+      "bytes": 5895,
+      "sha256": "32dcc9b7161261aeefb1d89881205a36b66eb6807af513b39310060153bf5c60"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_chain_gunner_back.png",
+      "bytes": 6448,
+      "sha256": "439944cbf05902764fb5582e706c64096f74442c3557b7352695143c41230a9c"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_chain_gunner_front.png",
+      "bytes": 8528,
+      "sha256": "4372d3eaa6152c71c26ebb7ba58ea91ef90a037207b1710e846d4187343ac396"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_chance_kin_back.png",
+      "bytes": 6046,
+      "sha256": "cf52871ae976d7a08e7b1e8dfb8cca842ae9d8f4d00ecc7840abf15e74908cb3"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_chance_kin_front.png",
+      "bytes": 7829,
+      "sha256": "58377e091fcfb2b11525fa079c7db945730097a7cb3502c769791169c8971f94"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_chancebulon_back.png",
+      "bytes": 6167,
+      "sha256": "4b83bd5ee2e8b9d5fe6c8f9adf846a91582c0fe9146778535f2196f8736d45f1"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_chancebulon_front.png",
+      "bytes": 6881,
+      "sha256": "3fc367eb44403e9077034ad3ab9ba523d77788886618fab2becf5eddabaea50d"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_confirmed_back.png",
+      "bytes": 6586,
+      "sha256": "4519bc144f3d2fa8312ba8b3f0d6a64811f6f355a7fe59553b290b7709f79440"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_confirmed_front.png",
+      "bytes": 6771,
+      "sha256": "f92c3ce21e80655b0e46ae926d8b4df1ae995d948ebfa3f1ae21794acb549153"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_gigi_back.png",
+      "bytes": 7248,
+      "sha256": "979b1c00bfaeac3753fb10060d96741f568fce136ca54a6fbc30304093b7c237"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_gigi_front.png",
+      "bytes": 7626,
+      "sha256": "16c63d9ed44681d494f6110cd9378b7206ff49e3c477e1b312e9910236c20ba8"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_green_bookllet_back.png",
+      "bytes": 5264,
+      "sha256": "f0c51e6cbb9efbde5cac749fbe185f70ebda3824825651d241529a84664e03e2"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_green_bookllet_front.png",
+      "bytes": 5046,
+      "sha256": "1e8e20204b74756541ab240a558f30f7368b9462722179ebcb55362582cf9bc2"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_grenat_back.png",
+      "bytes": 6509,
+      "sha256": "85f8f19bfb45e4839ceeccd24f8dd1fa887e8323b240dfe0ca18f51f9c4854d2"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_grenat_front.png",
+      "bytes": 6683,
+      "sha256": "3b7bf5fa88929143ba9773119464e4ae25b1ae07718c5bb7915a28024faa0524"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_gripmaster_back.png",
+      "bytes": 5827,
+      "sha256": "accc7fc791684e4d98553dbc0ee4936974126c4fd240f2ab7f29869e79d8b30d"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_gripmaster_front.png",
+      "bytes": 6630,
+      "sha256": "93ab41bb21f11762be83baa6bd20bc786bb0d4fac310857184fceaafc75842e6"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_gun_fairy_back.png",
+      "bytes": 5493,
+      "sha256": "b342254f9eb726306fa28cb10a84f578ed14079e1e77c1ec48218c061ee8786d"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_gun_fairy_front.png",
+      "bytes": 5724,
+      "sha256": "87b645281e429cffefed2988b526d162c459163c134e25fd0add84c1bcfa6430"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_gun_nut_back.png",
+      "bytes": 10206,
+      "sha256": "468a11173bb1613adcb8b9eccb119a26a95e84ac58340a45b506d145f8ac0c4b"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_gun_nut_front.png",
+      "bytes": 10003,
+      "sha256": "15b0b1694bb9cc0037bac8fe387cc86f53069668aa771cfeb7099edfc68108c0"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_gunjurer_back.png",
+      "bytes": 8003,
+      "sha256": "9329e2f953e7784b985190d6d336978b3de9c42f174e9b32408cb8a7e8f02440"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_gunjurer_front.png",
+      "bytes": 9558,
+      "sha256": "97da63741a41babfa2047158805710c3ad18221db01c3c816ffdcafae7b0ebce"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_gunsinger_back.png",
+      "bytes": 5606,
+      "sha256": "e1df5f34dbb92e94f0eec7e30f34e3a09d263a15ddcf27d8720ec6ca8c983f47"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_gunsinger_front.png",
+      "bytes": 6867,
+      "sha256": "7c171508dc596092dd4fba58f6b6170821f47b78c3e3b733d67c16177e56a2a2"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_hollowpoint_back.png",
+      "bytes": 6919,
+      "sha256": "d490f71c8143e3dc9b9f7bb9cbfc09e0fbfd4e5731401e812d62788359d209d7"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_hollowpoint_front.png",
+      "bytes": 8301,
+      "sha256": "13ab418b26f7dd39a39b0dd4f3041d121d1874978b3247889b752c7256568d48"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_keybullet_kin_back.png",
+      "bytes": 6092,
+      "sha256": "c33924248c09edb37702e594845c527427941f0008ab730eea840cf14324ba98"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_keybullet_kin_front.png",
+      "bytes": 6789,
+      "sha256": "8d32329e941b33459cc4312e84f05079997b2132a76fef205c1ccf4e1ac2402d"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_king_bullat_back.png",
+      "bytes": 6635,
+      "sha256": "4ed1fa6a254d3778674d88279560584c4e1e827cad10399e1fb446b9e58b0ba6"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_king_bullat_front.png",
+      "bytes": 7067,
+      "sha256": "229487176db5d585be3b6661dc72be6813d973bfea5f12c2f8403feb21ad1ed9"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_mimic_back.png",
+      "bytes": 5402,
+      "sha256": "21ec3f5b852fb086328d9861b0798705e2468e049e4e6e880896b0de17dae55e"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_mimic_front.png",
+      "bytes": 7302,
+      "sha256": "a2cf333030bf6488228329c747ae7be9b331066643bc5295431f706c96721884"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_nitra_back.png",
+      "bytes": 7889,
+      "sha256": "bf77c4420199fe75d1a8b300d5570c651dd17feab8356e27cf6111502f69b977"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_nitra_front.png",
+      "bytes": 8118,
+      "sha256": "411db092be558024ae583d7ae74b4b1a2ace701f5344caa7ecfdc684a7f5bc0c"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_pinhead_back.png",
+      "bytes": 6743,
+      "sha256": "83cc2c6692b50494fe1ad2b2509f09edd847c54ec4c3ea6128aa79373e2fd1e4"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_pinhead_front.png",
+      "bytes": 6983,
+      "sha256": "a1f9a09091e12912fad07a4469568af294902f75c8fd18b8a5ef118e85ccf98e"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_red_shotgun_back.png",
+      "bytes": 7526,
+      "sha256": "7d01909f8b4cb6eb495c9a938dea637ecbb8dca949484a659b87173c0af905d0"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_red_shotgun_front.png",
+      "bytes": 8171,
+      "sha256": "867467fd218d38607817a87ad5da7e2c6e363025383cf33599bf364702801ba1"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_shotgat_back.png",
+      "bytes": 8696,
+      "sha256": "28b9519d7d98c3e13765cea6799d6f90667e29f11c08582dae035cab7860236a"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_shotgat_front.png",
+      "bytes": 8700,
+      "sha256": "413f94461281702ef45add4e04b8c1963f2f5fbe9f5b2b60d8b99b52cd7d7ae1"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_spirat_back.png",
+      "bytes": 7859,
+      "sha256": "323f80052b1464bfeaf28cfc6b99e2bb71ac1af7adcc4ff4774cb9cdb8a3c704"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_spirat_front.png",
+      "bytes": 8257,
+      "sha256": "f46d1b2bc578fcb8d53ef4db944efc085e00376fceeae1c7a1c2ba47380cb7ca"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_veteran_kin_back.png",
+      "bytes": 7198,
+      "sha256": "98b1cdb9d16aeaf91ef88fd155921e60260db6d3bdf70c59a94dec9805a3a6f0"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_veteran_kin_front.png",
+      "bytes": 6545,
+      "sha256": "f2a54c7a21998a4a88f079026207ea1a994dbdf554db9684bf3c54ae5d8dce01"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_veteran_shotgun_back.png",
+      "bytes": 10055,
+      "sha256": "0b14eda9e94dddde7f8d5e0e6b28cd90b557fc86b6eda21d3d117c27b381fd2d"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/egt_veteran_shotgun_front.png",
+      "bytes": 9084,
+      "sha256": "bea0ac49749f26419618b408bc42ef2934d51e11e42467655a59973b7273fa6b"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/elite_arms_taker_back.png",
+      "bytes": 6485,
+      "sha256": "d75161b95f48e4ed82a455b303b182b5fb7eec3c51ae2326ea645844b7ecd1ab"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/elite_arms_taker_front.png",
+      "bytes": 6522,
+      "sha256": "34e2fdc0c45f10d131c93735484e795bf4189a68cb7847cb73d9cc9a8830bcc6"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/elite_rift_boar_armed_back.png",
+      "bytes": 9198,
+      "sha256": "1ce5311d207503c9f93ff96373318b34725bf75e4857c11ad46cd8a76a00acd7"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/elite_rift_boar_armed_front.png",
+      "bytes": 8679,
+      "sha256": "200cf9abd613b32a9b32dc055b109e471bd025cec2a276937ba1b5b6deb04208"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/exploder_back.png",
+      "bytes": 6472,
+      "sha256": "daa550caf61ea891ace5d7969f1d4cb891b500355a0b1ae73c80dc255c714043"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/exploder_front.png",
+      "bytes": 6908,
+      "sha256": "b2dd5af73cbd41368a33950179be6ffb78d5b689f10fb22d5c72b81f654a756a"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/exploder_strong_back.png",
+      "bytes": 9204,
+      "sha256": "c4d6611cc9f74a5cda851d9ef4d3c6fe8cf496ad65c2755cd93d87eee2b2089f"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/exploder_strong_front.png",
+      "bytes": 10332,
+      "sha256": "1225103d36a199eb74a613e51fac197f4e5eb0c95e60ba9e23ba735c0c44c192"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/extra_73_back.png",
+      "bytes": 5154,
+      "sha256": "4ee5d34f9ec77ae05cf15c5f4e1b1c43ff945a981c699edc8457b4d46cb9be34"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/extra_73_front.png",
+      "bytes": 5604,
+      "sha256": "76b12a2675f44173cc28d7855215ed8a52e0d5af6c9796351c8edb30cae7f695"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/extra_74_back.png",
+      "bytes": 5330,
+      "sha256": "dcdf28ec5ef3c080b70c2a6083ea1e11cfeca82b3b74e35dde363bbdf7ccf2dd"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/extra_74_front.png",
+      "bytes": 5421,
+      "sha256": "1537cfe5840c98b8a0f4a8e713c8119944d438265d7d41d65374042a7bebf8c6"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/extra_75_back.png",
+      "bytes": 5463,
+      "sha256": "ca2138b67fd37923f390827066850ed0830361ed6ff56f984e17afffb39e371a"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/extra_75_front.png",
+      "bytes": 6918,
+      "sha256": "277f254926a3e8b4d73803bf9c1f9d4bf1fdd41a4c8e676310a1d429f3d46dd8"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/extra_76_back.png",
+      "bytes": 4849,
+      "sha256": "86f03f6cabdced2d88421b1f65e04440e7d26097999df3bd53ae1ea4f41a87b3"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/extra_76_front.png",
+      "bytes": 5600,
+      "sha256": "a04a3eb70a2fbfe725312054d03142f4a1f3764f217bae7803961f8a496cf879"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/extra_77_back.png",
+      "bytes": 8242,
+      "sha256": "49120279b848b43487c4e833d01d925271b57e7cfc95b87147ac2b52b64d23df"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/extra_77_front.png",
+      "bytes": 8697,
+      "sha256": "4ecd4507ebc3adf8465d2eaece6a88af44bc96e73f34b8bddb67e3aa2e9bcd49"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/extra_78_back.png",
+      "bytes": 6769,
+      "sha256": "ca3bb487b866b252a14430890f0ca19b63a02e52bfa6a4ee2229148aba2dd40c"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/extra_78_front.png",
+      "bytes": 6733,
+      "sha256": "630356853471ed932d00affc08c8921bccedfa7160023190ed02e0dcb3d342d7"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/extra_82_back.png",
+      "bytes": 8996,
+      "sha256": "9a9dac5f15cf7375370196ebe037a8a81d21072a5996d2736f765da0a3f52d24"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/extra_82_front.png",
+      "bytes": 7015,
+      "sha256": "f5cf893a545ca12bbc7db733c65a2b80704e581e780d816116904e7a3a2c6276"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/extra_83_back.png",
+      "bytes": 7067,
+      "sha256": "b0538a3cfb420ffd2117cf66c07ebccc160cd8340c1816b6d774f9bbf73e4251"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/extra_83_front.png",
+      "bytes": 8106,
+      "sha256": "66578e068abdaf1b0b05362b3b734f73b136f6f8f447caa100c8b83564499138"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/fat_zombie03_back.png",
+      "bytes": 8505,
+      "sha256": "07bb522c1f1d86b8061177ccb0d82cc49d493759e3e2421d5ba095ed2a755d09"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/fat_zombie03_front.png",
+      "bytes": 8929,
+      "sha256": "d2a256a3bddeea6a19833e11adfdeab6428fb7a992949f499bf03844edf8873a"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/fat_zombie03_strong_back.png",
+      "bytes": 7203,
+      "sha256": "e4d79e455b971d79d2d62a19dfc9f0dd865e206cc1a25bb88e946ccd7e607017"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/fat_zombie03_strong_front.png",
+      "bytes": 8183,
+      "sha256": "ec6fa4f2de6aa857aad7879ba73422ce6b674d048b304f934827388f40ea848b"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/fat_zombie21_back.png",
+      "bytes": 6383,
+      "sha256": "b6740c89f732cc7b330ede16ad214f1ce8c4837880bde8d8274c215995d22fcf"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/fat_zombie21_front.png",
+      "bytes": 6907,
+      "sha256": "d6d240c2fab572a2deb0ea585cd08c66c65321db74e89e8597ddedec3e19ca30"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/interferer_a_back.png",
+      "bytes": 6725,
+      "sha256": "1b52895887af0c59b7b03b340c534abb3845b16c496072f868d0e2a33e54893f"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/interferer_a_front.png",
+      "bytes": 6798,
+      "sha256": "e871256fdd243d155eb7b1926c1d8f7c9645482bd005993847afb078c3eb22d2"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/interferer_b_back.png",
+      "bytes": 6849,
+      "sha256": "5efe6c34af1c17f07a60620f485e5a5373fa9d5486289bf9e541cffe64932c95"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/interferer_b_front.png",
+      "bytes": 6509,
+      "sha256": "24125670d06f8b1c9d4629bd37d83d02f30018b40dd7a768b4ad7b321aa0a6d1"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/interferer_c_back.png",
+      "bytes": 8619,
+      "sha256": "6422672e385203d0bb33b85e429ccee07274c51f96f13eed02ba68275aaf8115"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/interferer_c_front.png",
+      "bytes": 8908,
+      "sha256": "f00d169837d5153d80295bdf698ff5f4f95ac9482ca5ec60e7978bf419611dc7"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_100_back.png",
+      "bytes": 8197,
+      "sha256": "3bb9314c2aa1636632613439889c6216cb9b604aa6128e6c5d3bcec150e10a29"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_100_front.png",
+      "bytes": 9018,
+      "sha256": "42cd682b62e1f3164b9ce532feef67355afc1ce2b5fe1649b1da94164dc4f4ba"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_101_back.png",
+      "bytes": 7815,
+      "sha256": "ac4c63b3285328cc3d065ddccb744fcdf3ccd1da9bdbce77f1b39750f53c2227"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_101_front.png",
+      "bytes": 9007,
+      "sha256": "909e772d14174eab658faec4caf045d1ea1f6d2260ed1d00cd7df7550858d673"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_102_back.png",
+      "bytes": 6861,
+      "sha256": "0ac42c24535e80d2edc2ac05478a8721c848636b6f478b76d678801b211bbbd1"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_102_front.png",
+      "bytes": 7295,
+      "sha256": "eca321b0865ec0f5c28507b59a948e2419bbf9a8ea97c363e6948c2017158b22"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_103_back.png",
+      "bytes": 7118,
+      "sha256": "611af58cc0bd0ccf306b73763a1c02caed9b79161149deef4d5d87462cf1b236"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_103_front.png",
+      "bytes": 7847,
+      "sha256": "f3c23a4667cd4454d4d9b7ae2f42cb81cb2b354de6aed99e5ea5651ba4b1a9d2"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_104_back.png",
+      "bytes": 7149,
+      "sha256": "9b67a96a15125f94a6f39152603916722707fccc4636f14e8d68aa96fb721c5c"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_104_front.png",
+      "bytes": 8511,
+      "sha256": "960ab6155b011e7e79f68e26cf68f60915f223d34c8f920e54f24698ac5a534e"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_105_back.png",
+      "bytes": 7452,
+      "sha256": "99abe413e0e85410f6c4f1f8ad2a62be1c299807bdea3ea47ee04fe6ac396626"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_105_front.png",
+      "bytes": 7920,
+      "sha256": "8432a930215d995d888f24a79096bacb605492e217c808a9849e2f1a644a9f95"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_106_back.png",
+      "bytes": 8628,
+      "sha256": "daca6e00a177b71a5858d6550816b3a8e3ca1bd7eeae192ad5dc0dbbd6841496"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_106_front.png",
+      "bytes": 9262,
+      "sha256": "6c5c3f2c4c17943f45f11437d596dd8b5e333e0bdde9f67ee8e171d641c9f8c7"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_107_back.png",
+      "bytes": 9647,
+      "sha256": "d68e0f08f70b0b0e2caf9f2ffacaf1cd5f16aac8b03abb0954a0fde077733a58"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_107_front.png",
+      "bytes": 9351,
+      "sha256": "50d6dc8b01f5d1adb9c09181e988db5a150627a2beee78a5f5e136d9a2342e22"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_108_back.png",
+      "bytes": 7630,
+      "sha256": "5faf4b2ac83fe5cec73b5282e72fc59f689a27a039a54190f7af90c1a9bd14fc"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_108_front.png",
+      "bytes": 6928,
+      "sha256": "d176611d075340bfba4d482b5b622c876b48ed22bb30784a88b454104d56c39b"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_85_back.png",
+      "bytes": 5589,
+      "sha256": "247c93654410d17bc4f9037ddf54eb7ff5d84cf29e764dc0d737d8cf7f56e070"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_85_front.png",
+      "bytes": 5332,
+      "sha256": "28671e757b8cd2d6b112ca91ff2c5b475a0964b4c7f5f2d1ad4c3eba3cdb7d5e"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_86_back.png",
+      "bytes": 6195,
+      "sha256": "c20ee07cc457cb7d99ddad206609656c0e0a2fb2fce1c89a418853838ba7faef"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_86_front.png",
+      "bytes": 6763,
+      "sha256": "7d93e89aace87079bc5492020d8084a1bbf8cff337e26ffeb3725f61310d84f4"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_87_back.png",
+      "bytes": 7246,
+      "sha256": "5fd8f01bbef7844341ed17cada03047d5de90ab00261be3f138660c4201a44fd"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_87_front.png",
+      "bytes": 7208,
+      "sha256": "5f5edbdfc720ef8f35f5bb6ba82d5f955db87661b8963110ff5ae27268acda15"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_88_back.png",
+      "bytes": 6984,
+      "sha256": "30cde2a459b3e42c2c975626b6da6f2a0cf95926eb4e451ec81cb2c34b44f922"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_88_front.png",
+      "bytes": 8157,
+      "sha256": "1ae002037e207c8b3f2bed9a2f6de5f4a8ac83c58774d2d394111f7ee6763c7b"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_89_back.png",
+      "bytes": 8460,
+      "sha256": "b847776c7e37c12a6e9c9b3719ec49d0a70cc4b0baa1e8a691c4b0ee53f434f7"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_89_front.png",
+      "bytes": 8784,
+      "sha256": "5dfaaa2438f192ac5e83115b4560459d865090d37fad1543df976ce4631211bf"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_90_back.png",
+      "bytes": 7862,
+      "sha256": "19610bbab4d2124e42f8e81b07ee36c2bfb9b2fc584b209cc6689cb17da68668"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_90_front.png",
+      "bytes": 9052,
+      "sha256": "01852e7c886281f8020e4c57bcd87a6c08cea83d16fa016cd9a8645ee7019933"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_91_back.png",
+      "bytes": 6675,
+      "sha256": "1a91e857c93e5c9c9b190ff99b34bdf6949944e22e3a9fe6bf42b740a5e1d1ff"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_91_front.png",
+      "bytes": 7759,
+      "sha256": "edc1fe89b3802e568fb21c81a7be2100fc5514005a697f3c8bca5dbdfc4889d7"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_92_back.png",
+      "bytes": 6789,
+      "sha256": "572f901763ea0f452a96127e17cfd307f20e5966fb76b32f4a0d1354d1a5945c"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_92_front.png",
+      "bytes": 6860,
+      "sha256": "3ad1fcc8cc5472dc6c0fa6e7518a9acf1e2bd07cc2eeb50ab94ecb8853200c27"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_93_back.png",
+      "bytes": 6856,
+      "sha256": "49b64c7aa5b13fdb8789a663298dd3e44b12e37f382a992a804d0a34ca56e818"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_93_front.png",
+      "bytes": 6618,
+      "sha256": "9e2f9ef4c27ea0d4a235d9ac9a9d711dcdb54cd6812fe50f623c7d8b3123848e"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_94_back.png",
+      "bytes": 8025,
+      "sha256": "17f241bc577f57275479bef0211010493df7de68d941806eb7228f6f6ff35e5d"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_94_front.png",
+      "bytes": 8233,
+      "sha256": "4cd9706a78cb4aef0c011512fd8d25b34dc7dea40a043379a5d3804fce371272"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_95_back.png",
+      "bytes": 6988,
+      "sha256": "e8b1f4225c552cb3a6ffada0b369670cf782ee1bc914fab8e0431b54d5f9195a"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_95_front.png",
+      "bytes": 7906,
+      "sha256": "615e5a262dd0e87031a857143b66035e022983cf4dad96f9fc3e520ce60c2d8f"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_96_back.png",
+      "bytes": 7470,
+      "sha256": "a16313ab3815d35ef5b0d766aef864fa1b141e606a3a2f689e9e79142ff4c7fd"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_96_front.png",
+      "bytes": 8701,
+      "sha256": "bfca786d3ce611ddfd4ed3cc468d05ddb7c0c5454301ab265c6b8416daddc5f8"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_97_back.png",
+      "bytes": 6604,
+      "sha256": "868d433195e5fb6804e4ab654c79b73e81a292cee71d773f60b442e7bc97f5ab"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_97_front.png",
+      "bytes": 7318,
+      "sha256": "29a7b1ce1de8d1b644b925813118b50081cf19bc0d69167b9ac601ae3d943407"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_98_back.png",
+      "bytes": 6298,
+      "sha256": "84ff50c27fc2c1323c7f27660d4148c7cea4bbd6c9ea2b447f30050ca7ff0803"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_98_front.png",
+      "bytes": 7696,
+      "sha256": "b65843515ae082a78becf119cbb45ea7c623bc0865ec52031f965fc91e803370"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_99_back.png",
+      "bytes": 7139,
+      "sha256": "5c98fdfb7fe35cb9dcbc660bd12186392ab726bdfa511319d3ee45071d60723e"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/manor_99_front.png",
+      "bytes": 7469,
+      "sha256": "68aea72799eedac87e36324d595cbb8bf509d8f3866db404ad3d7a709fa33510"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/melee_chaser_back.png",
+      "bytes": 5901,
+      "sha256": "a518ed3cd5e2cf2b70c7329d5260001e8abe259bfdaf03ab6c212b5bff5786d5"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/melee_chaser_front.png",
+      "bytes": 6942,
+      "sha256": "23ae5183d0a522ea26a4195affdb40b75285ed57f15dc1d64526c6404ff1ba5b"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/melee_chaser_strong_back.png",
+      "bytes": 6061,
+      "sha256": "14c99838f9eff249ef9dc4706aba2ad7a921da8664f4e5991c3e0837b4b9677d"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/melee_chaser_strong_front.png",
+      "bytes": 6679,
+      "sha256": "71d5905af0da08109ec9f510f300c0e327906a2c0dd5346bf755789b416705aa"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/ranged_caster_back.png",
+      "bytes": 6568,
+      "sha256": "6fe1690aa82d381c06fc9b080ee52f8f6ca24cb57ee03a08d3deadd124e356ef"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/ranged_caster_front.png",
+      "bytes": 6427,
+      "sha256": "cbc2f276ad917e7673ce77c6410997d92b3a704e2f1fe1230c9a0c7ebac8de10"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/ranged_caster_strong_back.png",
+      "bytes": 6555,
+      "sha256": "5f3467fdc9d5c87963356aebe44cae73cdaa7c1c670d00b3cc0dea7e859c884b"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/ranged_caster_strong_front.png",
+      "bytes": 7360,
+      "sha256": "31254fc31b2f7aac05f26dc2ec3831d59d570bdb74edab86cae75a99c648d277"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/shielded_back.png",
+      "bytes": 8268,
+      "sha256": "925c23a4ea06f83e51dda6ae3f876ff3739c429f9bcf82f0b75f9f71a5e2dc5d"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/shielded_front.png",
+      "bytes": 8915,
+      "sha256": "060b8f3ac3b520302db92e2c1880c8f9d0d0348894819fc7ec71f1570559daf6"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/summoner_back.png",
+      "bytes": 7160,
+      "sha256": "4f735cf675ce4e482d21fe21af033d1a631f2d7cb020c36e50a78334846c1b19"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/overhead/summoner_front.png",
+      "bytes": 8346,
+      "sha256": "e24514479b05d75ed79e09345495441057f6ca2205c6bfb0ab45ad390b2177da"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/page0.jpg",
+      "bytes": 2270508,
+      "sha256": "77e9debc87278275bb43969386a2b5c53c0fa83052b2ab5f726a4eedfb2cf86c"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/page1.jpg",
+      "bytes": 2103434,
+      "sha256": "d940787e30d718642290fd75c049ebfe5005d7a80175d27a69470120e289d504"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/page2.jpg",
+      "bytes": 2325304,
+      "sha256": "c76dccb690e9d220e6d36c12c599b71af20627f52f014abd18cd65cb76a87fa4"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/page3.jpg",
+      "bytes": 2788996,
+      "sha256": "12cebfb6dbf464b5befd4d8c3ae9698fc96978e56c0db740f793628198773006"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/page4.jpg",
+      "bytes": 1568801,
+      "sha256": "5ccf215b0b56db8984ab992c861e3454950183bd87d12294572195b46525730b"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/ambusher.png",
+      "bytes": 10561,
+      "sha256": "99b4339faeb14abc0fc30d79333d67ccb2bdf43c67233cfd82636fcf421a51e3"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/boss_abyss_archivist_95.png",
+      "bytes": 20727,
+      "sha256": "b10a8af181ba184d7c808bffa7a692f1a716c4794ad4b73e2f14c0eccd220d45"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/boss_furnace_warden_90.png",
+      "bytes": 19945,
+      "sha256": "2089841b98b9c1db88df8a20ad2bba1a961107e11f2dceb7e6a82d0d5410afa9"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/boss_hollow_choir_85.png",
+      "bytes": 21658,
+      "sha256": "51ff88b29f55fa68ffb24db2506dcbdfef6536eb5200376e88eb42e96fa08102"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_bandana_kin.png",
+      "bytes": 13696,
+      "sha256": "f65cdd2e18c4432fff88193316a693fb10eaa476b62cd34ca507cb45f63c415f"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_blobulin.png",
+      "bytes": 15452,
+      "sha256": "384cfd25a7f2247294839d104101e83d34916557126dc79633e89cbb008d5a44"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_blobuloid.png",
+      "bytes": 15522,
+      "sha256": "546f2c22c052c339c6f63f8dac7dc98df47deb6a590e3ae82ed79e137f74a47f"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_blobulon.png",
+      "bytes": 15489,
+      "sha256": "81ac7bfc5d40d87afe4819caa9395b0803eb1ca05a9697f2103b3d310b71785d"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_blue_bookllet.png",
+      "bytes": 16666,
+      "sha256": "eeee84803bc4182e6dbaab29cf5c77fa5132a23b652bf443106afa046b400a80"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_blue_shotgun.png",
+      "bytes": 11837,
+      "sha256": "0255ee85a917c863745c821f8d31ae55ef46e344dbfcc5061aad62655475039a"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_bookllet.png",
+      "bytes": 15639,
+      "sha256": "6ea767ce40079204ea8a722f553e0d1bb5dddc9ebce2717baf7b934831fc0df2"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_bullat.png",
+      "bytes": 16550,
+      "sha256": "7ffaa9ee19dfdce00e279f3057d52e58ea3d51c5bdd1e2d9c64742239b8bb8d0"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_bullet_kin.png",
+      "bytes": 14448,
+      "sha256": "6971bebed1200dfbf080ea6e7c9a58fe91848487b5ad3f30d92d9cc28af3ef45"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_cardinal.png",
+      "bytes": 10795,
+      "sha256": "4e5dc60586d6ab502a98b104ee5372b328ce103483a43ad3fa98f7f914ded0a3"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_chain_gunner.png",
+      "bytes": 22115,
+      "sha256": "8b07dee64b50fec50d2093bab2bf10757d8530a29c633d6efb51cd22b585f4ab"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_chance_kin.png",
+      "bytes": 15267,
+      "sha256": "a1a22e16474cd3a6833567685dbf6f7622cbd0aad8abe9c7a031da5214aad1e3"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_chancebulon.png",
+      "bytes": 13179,
+      "sha256": "686074d4a4bd91fe50366e13c4240b865e06e5a514e074ee3af4a79f31ace38d"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_confirmed.png",
+      "bytes": 11746,
+      "sha256": "7ca20a241e8c1f0d9f88213eada9e9e30fb5bc1b51716da597567c875288a40d"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_gigi.png",
+      "bytes": 13497,
+      "sha256": "a766f76808b3d54bd0b9915261a561ea40590a4c72da1d5d77af69f9673c1288"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_green_bookllet.png",
+      "bytes": 11005,
+      "sha256": "259eeb5dc9dd40211462e46c4a8194fd7f8ab11086330c94c0454a9930a5cdd4"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_grenat.png",
+      "bytes": 12222,
+      "sha256": "155a5cd68672f82d81f4f59580016e1ac0693c2245891f80d78f0a7d1c53cd93"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_gripmaster.png",
+      "bytes": 9000,
+      "sha256": "003fb2763649f9598733afc8b5c25b87f73ead4b8472d1100bf1857d39e244db"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_gun_fairy.png",
+      "bytes": 10303,
+      "sha256": "6699fceb19e9a24cfbb3082b599d8638de4adefac95fd39fcb4b27251bf8853d"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_gun_nut.png",
+      "bytes": 23502,
+      "sha256": "4f76856171fd9c22aa12c579441596b1191d55f1e7c4d686f100e062e7de7267"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_gunjurer.png",
+      "bytes": 15765,
+      "sha256": "14ffc50a1b65631f27e27fef804227655c1523784242cbdc8d28caa1a96eb0c5"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_gunsinger.png",
+      "bytes": 11887,
+      "sha256": "30a9eb339098dd3cad5024f9c797e4839b0e19f8513c64e6272f9bd78ce7c89a"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_hollowpoint.png",
+      "bytes": 10960,
+      "sha256": "81ddfb3ebc0ce2b6f2f9068f516f62615246e072483dac6e8fa512389b2c5417"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_keybullet_kin.png",
+      "bytes": 12165,
+      "sha256": "1e035ce7874efd41f8988be06b7127b38ddac1f672979f4de63e9d68e7ff5cb0"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_king_bullat.png",
+      "bytes": 10167,
+      "sha256": "e2620f75f2af8e8330a4caa380560a1aaabe9d299c8d8bf65f88c3a694567664"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_mimic.png",
+      "bytes": 13395,
+      "sha256": "9646762d5b3c4c190df1ed36f37a0e48037e4c1e5e207f5dc1d5a54b536aab01"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_nitra.png",
+      "bytes": 18285,
+      "sha256": "2fcfcf2b17aa3b2753bc50631c6bd3e2e79e1c75e1c3e34c9c73a587dda69782"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_pinhead.png",
+      "bytes": 11821,
+      "sha256": "d8daa2249f94bbe7dc4bbc5f390ec26589560a01a26a2732f2899ff6ea6ff485"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_red_shotgun.png",
+      "bytes": 13806,
+      "sha256": "3480f06abb88d78b5bec34d60188b930132875b1b4e9a1eb8efad596b35268ff"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_shotgat.png",
+      "bytes": 13378,
+      "sha256": "92342676996018bbacba34319818f475629096757d499d0eb7e5f68fc93dcedf"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_spirat.png",
+      "bytes": 15399,
+      "sha256": "c88bea6244a24fed4c306a705a98b3c5a3528c5b8eb516ceae31ed327468d27b"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_veteran_kin.png",
+      "bytes": 12112,
+      "sha256": "4755e639193c5c9ac65bbf5eb34f8205cf2426ae68548902f9800188f50b5fc2"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/egt_veteran_shotgun.png",
+      "bytes": 13712,
+      "sha256": "074739a32c891e8330d87cf9cb6d68ca6ed293f45ff8406ea9f2dba9d6ab3770"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/elite_arms_taker.png",
+      "bytes": 14176,
+      "sha256": "9f7f37b9cb98c22d21d49a16b21fa97c35051a3572be37a20eb835349416a512"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/elite_rift_boar_armed.png",
+      "bytes": 13947,
+      "sha256": "8158f73573a4c5dfabf42e998fc8d51499799efe61decd3c810228296dce8261"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/exploder.png",
+      "bytes": 13114,
+      "sha256": "421d9b09c7d45943d0329ff22dc2eb314abbd4de94f45869cc9498cc8be35be6"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/exploder_strong.png",
+      "bytes": 18471,
+      "sha256": "dc1d7c57da0f8d0bf0b08f4ae344047fed2fe329340126a1b3c561760cecc192"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/extra_73.png",
+      "bytes": 13515,
+      "sha256": "363ab1cf63c4aa7b73810c912f18e4d5a03dce62015373246db3e70b00e77c0b"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/extra_74.png",
+      "bytes": 15997,
+      "sha256": "ea5bbf9ed2770843292933588f126de3774ce9fe3a93fbd4bef895c37c75e78e"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/extra_75.png",
+      "bytes": 13345,
+      "sha256": "d132c6d4e6cefc413190ca25b65d6cd7b708bd0857775a81ba40af6de45aa195"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/extra_76.png",
+      "bytes": 12969,
+      "sha256": "a0e6796cd4f263869bb41cb55793e1e4b174b5de5b94a5993b08f3986fe4282c"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/extra_77.png",
+      "bytes": 16751,
+      "sha256": "da296ebc2ae54174af7630d1cfee16c44b30f1b0a408eeaad5443e8d5386a5af"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/extra_78.png",
+      "bytes": 20986,
+      "sha256": "25b80163fe4ca936e1b3383fe8a415d851cdf8b29f9366de2f16725f867cca63"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/extra_79.png",
+      "bytes": 15412,
+      "sha256": "ba22d0c933e71fbcc554dde203cd0866c35693c8d8d2d469e37b61d4a604e692"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/extra_80.png",
+      "bytes": 15649,
+      "sha256": "a2ffdb14c4459fc8cc3eb3fd7488c028b545ee8168e5d8c6afe5b175a95787c6"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/extra_81.png",
+      "bytes": 18713,
+      "sha256": "48f5e807c955f93c26bc42078f3e8693a83c57d3f6f6586d391f961f2ea3ff64"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/extra_82.png",
+      "bytes": 14099,
+      "sha256": "6c66e915b1289c733e00887fcc0be0b623c233baa2a21f84f1212f27820f422f"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/extra_83.png",
+      "bytes": 17798,
+      "sha256": "2c66748222dfdcc790cf1776e688bb5190c559e63ed02ce38834886d34ec222e"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/extra_84.png",
+      "bytes": 28793,
+      "sha256": "d2f3311799d90bca395ae056a5fba1594125f948553b1ef0357b9d13a78c792f"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/fat_zombie21.png",
+      "bytes": 15293,
+      "sha256": "90ba1d2e515b78b4ca01dae5efe20855e7e86b84167d9d622977bfb78445adc3"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/manor_100.png",
+      "bytes": 7596,
+      "sha256": "d07b6a79e8da9c6a21ecca71c382a0f3ee356d9969114cd50063f146e6908e1d"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/manor_101.png",
+      "bytes": 5846,
+      "sha256": "89763a41ce8b731cde8dc300cab4dc27b27b7f166b6e44846f99fb99c75a9766"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/manor_102.png",
+      "bytes": 5771,
+      "sha256": "16b414024002bc2d1737e6c58f0b29dbcaba96016b58e431aa1454ec944fdcb6"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/manor_103.png",
+      "bytes": 5593,
+      "sha256": "28fb5b825b6190eea2aa643792162b84705e768455b5c27df8a074d4448055c2"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/manor_104.png",
+      "bytes": 6481,
+      "sha256": "218c8832d45087bc7203bb22e572b06002ded6eeb7bffa8a4e048b3bd3c4cb7d"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/manor_105.png",
+      "bytes": 5371,
+      "sha256": "ce23d048eaa6972938b03d116414a6dc0859a6f2300dddcd809b54c298158cac"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/manor_106.png",
+      "bytes": 6633,
+      "sha256": "0cbe6063a913e389ea80528e0db6141d7ad0bdbafdc77d29af7678ae2da42fbf"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/manor_107.png",
+      "bytes": 8193,
+      "sha256": "3e9e6621a0600ce94d4eb89565455b02d9df5964839538181834cdeeb448c47f"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/manor_108.png",
+      "bytes": 7492,
+      "sha256": "7333fee5bd213d07fa59942515ea8a63d420880ee76c3e353f2333b03d937fe0"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/manor_85.png",
+      "bytes": 5233,
+      "sha256": "38244316f00af8e1a7f53ce36cacfee5a61d6344ff86f093fb12b1fd9ca5c5f1"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/manor_86.png",
+      "bytes": 4922,
+      "sha256": "47fa05b158b2e967b29a9acf89547b92df97e2bc16f64e0ec404522a334083ac"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/manor_87.png",
+      "bytes": 4914,
+      "sha256": "c9287d20714e4b7208a8305895b3d34d2cf9e2d39367320740ecf0298a231f6d"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/manor_88.png",
+      "bytes": 6343,
+      "sha256": "2fda2de91035faa3a70014f62aabaaf86a374c8e1218423807c9bd4d0f259296"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/manor_89.png",
+      "bytes": 5514,
+      "sha256": "a41f26d4a543733ee88e37fca0c125c399903de841c28a9cab928be46ebf42bf"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/manor_90.png",
+      "bytes": 7835,
+      "sha256": "941159b1ddf662653dd56358e3fa63c63113e744360216eb45359cae890bdfff"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/manor_91.png",
+      "bytes": 6425,
+      "sha256": "cbe5f0f980c769a9f334de83d42d59583d2967970108c456835f0c38215a7c15"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/manor_92.png",
+      "bytes": 6431,
+      "sha256": "9007d03aafd72566cf2c3f112fa7035f707b04652e5c1db59108640a5aade64a"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/manor_93.png",
+      "bytes": 4900,
+      "sha256": "347d1a9b9799d111bb005190da1b38db904f5771892d5e5e9288e1b1fc19fd08"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/manor_94.png",
+      "bytes": 4485,
+      "sha256": "eae1bcb01c4060d909ca5ac42b534e1f11b62c8b914e89e884158666f18eeb5d"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/manor_95.png",
+      "bytes": 5243,
+      "sha256": "1d3484352a87743502070b1ec0da96fe227d8126e7947ed04e580a391c367f38"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/manor_96.png",
+      "bytes": 10057,
+      "sha256": "4f0f57b0bb18de88bc9a30f68eebb40a3b243791167a3fc4a9772a4e2fbba00c"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/manor_97.png",
+      "bytes": 4906,
+      "sha256": "b1ae060549e95535cf20c87acf39ce4fb6d44eb059616109293b22a6c5b2d18d"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/manor_98.png",
+      "bytes": 5120,
+      "sha256": "d4b8cb0f234fa32b3396f2a1f2faf152984d29051515a7df386acd0ebb7c2ec6"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/manor_99.png",
+      "bytes": 6063,
+      "sha256": "2dccfcb6ba225905ec9583dcbc8946bef0c21e085f627d2587448c409f8cc967"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/shielded.png",
+      "bytes": 13091,
+      "sha256": "09f848e6e09767a4e4d435b2de9fbd6828222f5936525bd71d5b575fde255650"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins/summoner.png",
+      "bytes": 13855,
+      "sha256": "13cb3de11987e7a50745f39b81083e605e6f1bd8bbeccf4df75c9759673faca5"
+    },
+    {
+      "path": "art_source/enemies/cyber_pixels/skins.json",
+      "bytes": 6724,
+      "sha256": "a7681e7cf1f16a05ec9102e9dcf5087001e34662228a3132e9d03d9c2af80cd5"
+    }
+  ],
+  "counts": {
+    "total": 110,
+    "default": 58,
+    "reserve": 16,
+    "protected": 2,
+    "serpent": 4,
+    "manor": 30,
+    "double_sided": 90,
+    "manor_rules": 34,
+    "manor_shared": 4,
+    "with_parent": 90
+  },
+  "manor_rules": {
+    "egt_bullet_kin": "manor_87",
+    "egt_bandana_kin": "manor_97",
+    "egt_veteran_kin": "manor_93",
+    "egt_cardinal": "egt_cardinal",
+    "egt_hollowpoint": "manor_85",
+    "egt_red_shotgun": "manor_98",
+    "egt_blue_shotgun": "manor_99",
+    "egt_veteran_shotgun": "manor_100",
+    "egt_blobulon": "manor_95",
+    "egt_blobuloid": "manor_89",
+    "egt_blobulin": "manor_101",
+    "egt_chancebulon": "manor_102",
+    "egt_pinhead": "manor_103",
+    "egt_nitra": "manor_104",
+    "egt_bullat": "manor_86",
+    "egt_king_bullat": "manor_91",
+    "egt_bookllet": "manor_88",
+    "egt_blue_bookllet": "manor_94",
+    "egt_green_bookllet": "extra_77",
+    "egt_gunsinger": "manor_105",
+    "egt_gunjurer": "egt_gunjurer",
+    "egt_gigi": "manor_92",
+    "egt_shotgat": "extra_75",
+    "egt_grenat": "extra_73",
+    "egt_spirat": "extra_82",
+    "egt_keybullet_kin": "manor_90",
+    "egt_chance_kin": "manor_106",
+    "egt_confirmed": "egt_confirmed",
+    "egt_mimic": "manor_107",
+    "egt_gun_fairy": "extra_74",
+    "egt_gripmaster": "manor_108",
+    "egt_gun_nut": "manor_96",
+    "egt_chain_gunner": "extra_83",
+    "elite_arms_taker": "elite_arms_taker"
+  },
+  "items": [
+    {
+      "key": "melee_chaser",
+      "name": "小僵尸",
+      "design": null,
+      "category": "default",
+      "bindings": [
+        "melee_chaser"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-MELEE-FUNGBOAR01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/melee_chaser_front.png",
+        "art_source/enemies/cyber_pixels/overhead/melee_chaser_back.png"
+      ],
+      "rect": [
+        4,
+        4,
+        79,
+        96
+      ],
+      "rear": [
+        260,
+        2132,
+        77,
+        96
+      ]
+    },
+    {
+      "key": "ranged_caster",
+      "name": "保安僵尸",
+      "design": null,
+      "category": "default",
+      "bindings": [
+        "ranged_caster"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-RANGED-SPORESHOOTER01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/ranged_caster_front.png",
+        "art_source/enemies/cyber_pixels/overhead/ranged_caster_back.png"
+      ],
+      "rect": [
+        132,
+        4,
+        79,
+        96
+      ],
+      "rear": [
+        388,
+        2132,
+        81,
+        96
+      ]
+    },
+    {
+      "key": "fat_zombie03",
+      "name": "胖子僵尸",
+      "design": null,
+      "category": "default",
+      "bindings": [
+        "fat_zombie03"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-NORMAL-FAT-ZOMBIE03"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/fat_zombie03_front.png",
+        "art_source/enemies/cyber_pixels/overhead/fat_zombie03_back.png"
+      ],
+      "rect": [
+        260,
+        4,
+        96,
+        91
+      ],
+      "rear": [
+        516,
+        2132,
+        96,
+        91
+      ]
+    },
+    {
+      "key": "fat_zombie21",
+      "name": "破拆工",
+      "design": 13,
+      "category": "default",
+      "bindings": [
+        "fat_zombie21"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-NORMAL-FAT-ZOMBIE21"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/fat_zombie21_front.png",
+        "art_source/enemies/cyber_pixels/overhead/fat_zombie21_back.png"
+      ],
+      "rect": [
+        388,
+        4,
+        94,
+        96
+      ],
+      "rear": [
+        644,
+        2132,
+        96,
+        95
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/fat_zombie21.png"
+    },
+    {
+      "key": "exploder",
+      "name": "背罐工",
+      "design": 5,
+      "category": "default",
+      "bindings": [
+        "exploder"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-BOMBER-FRUIT01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/exploder_front.png",
+        "art_source/enemies/cyber_pixels/overhead/exploder_back.png"
+      ],
+      "rect": [
+        516,
+        4,
+        81,
+        96
+      ],
+      "rear": [
+        772,
+        2132,
+        80,
+        96
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/exploder.png"
+    },
+    {
+      "key": "summoner",
+      "name": "急诊电话",
+      "design": 14,
+      "category": "default",
+      "bindings": [
+        "summoner"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-SUMMON-HIVE01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/summoner_front.png",
+        "art_source/enemies/cyber_pixels/overhead/summoner_back.png"
+      ],
+      "rect": [
+        644,
+        4,
+        96,
+        95
+      ],
+      "rear": [
+        900,
+        2132,
+        96,
+        76
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/summoner.png"
+    },
+    {
+      "key": "shielded",
+      "name": "防暴队员",
+      "design": 4,
+      "category": "default",
+      "bindings": [
+        "shielded"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-TANK-SHELLGUARD01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/shielded_front.png",
+        "art_source/enemies/cyber_pixels/overhead/shielded_back.png"
+      ],
+      "rect": [
+        772,
+        4,
+        89,
+        96
+      ],
+      "rear": [
+        1028,
+        2132,
+        86,
+        96
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/shielded.png"
+    },
+    {
+      "key": "ambusher",
+      "name": "检修井工",
+      "design": 6,
+      "category": "default",
+      "bindings": [
+        "ambusher"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-TRAP-SPIKEWORM01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/ambusher_front.png",
+        "art_source/enemies/cyber_pixels/overhead/ambusher_back.png"
+      ],
+      "rect": [
+        900,
+        4,
+        96,
+        81
+      ],
+      "rear": [
+        1156,
+        2132,
+        96,
+        91
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/ambusher.png"
+    },
+    {
+      "key": "crt_lasher",
+      "name": "甩线怪",
+      "design": null,
+      "category": "default",
+      "bindings": [
+        "crt_lasher"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-CRT-LASHER"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/crt_lasher_front.png",
+        "art_source/enemies/cyber_pixels/overhead/crt_lasher_back.png"
+      ],
+      "rect": [
+        1028,
+        4,
+        85,
+        96
+      ],
+      "rear": [
+        4,
+        2260,
+        77,
+        96
+      ]
+    },
+    {
+      "key": "crt_shooter",
+      "name": "黄眼射手",
+      "design": null,
+      "category": "default",
+      "bindings": [
+        "crt_shooter"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-CRT-SHOOTER"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/crt_shooter_front.png",
+        "art_source/enemies/cyber_pixels/overhead/crt_shooter_back.png"
+      ],
+      "rect": [
+        1156,
+        4,
+        96,
+        96
+      ],
+      "rear": [
+        132,
+        2260,
+        86,
+        96
+      ]
+    },
+    {
+      "key": "crt_orb",
+      "name": "滚屏球",
+      "design": null,
+      "category": "default",
+      "bindings": [
+        "crt_orb"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-CRT-ORB"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/crt_orb_front.png",
+        "art_source/enemies/cyber_pixels/overhead/crt_orb_back.png"
+      ],
+      "rect": [
+        4,
+        132,
+        96,
+        94
+      ],
+      "rear": [
+        260,
+        2260,
+        96,
+        96
+      ]
+    },
+    {
+      "key": "interferer_a",
+      "name": "干扰者A",
+      "design": null,
+      "category": "default",
+      "bindings": [
+        "interferer_a"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-INTERFERER-A"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/interferer_a_front.png",
+        "art_source/enemies/cyber_pixels/overhead/interferer_a_back.png"
+      ],
+      "rect": [
+        132,
+        132,
+        85,
+        96
+      ],
+      "rear": [
+        388,
+        2260,
+        84,
+        96
+      ]
+    },
+    {
+      "key": "interferer_b",
+      "name": "干扰者B",
+      "design": null,
+      "category": "default",
+      "bindings": [
+        "interferer_b"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-INTERFERER-B"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/interferer_b_front.png",
+        "art_source/enemies/cyber_pixels/overhead/interferer_b_back.png"
+      ],
+      "rect": [
+        260,
+        132,
+        86,
+        96
+      ],
+      "rear": [
+        516,
+        2260,
+        85,
+        96
+      ]
+    },
+    {
+      "key": "interferer_c",
+      "name": "干扰者C",
+      "design": null,
+      "category": "default",
+      "bindings": [
+        "interferer_c"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-INTERFERER-C"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/interferer_c_front.png",
+        "art_source/enemies/cyber_pixels/overhead/interferer_c_back.png"
+      ],
+      "rect": [
+        388,
+        132,
+        96,
+        93
+      ],
+      "rear": [
+        644,
+        2260,
+        92,
+        96
+      ]
+    },
+    {
+      "key": "elite_rift_boar_armed",
+      "name": "叉车司机",
+      "design": 15,
+      "category": "default",
+      "bindings": [
+        "elite_rift_boar_armed"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-ELITE-RIFT-BOAR-ARMED-3D"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/elite_rift_boar_armed_front.png",
+        "art_source/enemies/cyber_pixels/overhead/elite_rift_boar_armed_back.png"
+      ],
+      "rect": [
+        516,
+        132,
+        92,
+        96
+      ],
+      "rear": [
+        772,
+        2260,
+        96,
+        96
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/elite_rift_boar_armed.png"
+    },
+    {
+      "key": "elite_arms_taker",
+      "name": "磁力收缴员",
+      "design": 16,
+      "category": "default",
+      "bindings": [
+        "elite_arms_taker"
+      ],
+      "manor_bindings": [
+        "elite_arms_taker"
+      ],
+      "parent_ids": [
+        "ENM-ELITE-ARMS-TAKER-3D"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/elite_arms_taker_front.png",
+        "art_source/enemies/cyber_pixels/overhead/elite_arms_taker_back.png"
+      ],
+      "rect": [
+        644,
+        132,
+        96,
+        96
+      ],
+      "rear": [
+        900,
+        2260,
+        94,
+        96
+      ],
+      "expedition_03": "elite_arms_taker",
+      "design_source": "art_source/enemies/cyber_pixels/skins/elite_arms_taker.png"
+    },
+    {
+      "key": "egt_bullet_kin",
+      "name": "打钉机",
+      "design": 19,
+      "category": "default",
+      "bindings": [
+        "egt_bullet_kin"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-RANGED-BULLETKIN01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_bullet_kin_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_bullet_kin_back.png"
+      ],
+      "rect": [
+        772,
+        132,
+        96,
+        92
+      ],
+      "rear": [
+        1028,
+        2260,
+        88,
+        96
+      ],
+      "expedition_03": "manor_87",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_bullet_kin.png"
+    },
+    {
+      "key": "egt_bandana_kin",
+      "name": "便衣巡逻员",
+      "design": 20,
+      "category": "default",
+      "bindings": [
+        "egt_bandana_kin"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-RANGED-BANDANAKIN01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_bandana_kin_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_bandana_kin_back.png"
+      ],
+      "rect": [
+        900,
+        132,
+        96,
+        83
+      ],
+      "rear": [
+        1156,
+        2260,
+        95,
+        96
+      ],
+      "expedition_03": "manor_97",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_bandana_kin.png"
+    },
+    {
+      "key": "egt_veteran_kin",
+      "name": "老狙击手",
+      "design": 21,
+      "category": "default",
+      "bindings": [
+        "egt_veteran_kin"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-RANGED-VETERANKIN01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_veteran_kin_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_veteran_kin_back.png"
+      ],
+      "rect": [
+        1028,
+        132,
+        96,
+        92
+      ],
+      "rear": [
+        4,
+        2388,
+        96,
+        95
+      ],
+      "expedition_03": "manor_93",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_veteran_kin.png"
+    },
+    {
+      "key": "egt_cardinal",
+      "name": "消防警铃",
+      "design": 44,
+      "category": "default",
+      "bindings": [
+        "egt_cardinal"
+      ],
+      "manor_bindings": [
+        "egt_cardinal"
+      ],
+      "parent_ids": [
+        "ENM-RANGED-CARDINAL01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_cardinal_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_cardinal_back.png"
+      ],
+      "rect": [
+        1156,
+        132,
+        96,
+        93
+      ],
+      "rear": [
+        132,
+        2388,
+        95,
+        96
+      ],
+      "expedition_03": "egt_cardinal",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_cardinal.png"
+    },
+    {
+      "key": "egt_hollowpoint",
+      "name": "急救直升机",
+      "design": 42,
+      "category": "default",
+      "bindings": [
+        "egt_hollowpoint"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-RANGED-HOLLOWPOINT01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_hollowpoint_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_hollowpoint_back.png"
+      ],
+      "rect": [
+        4,
+        260,
+        95,
+        90
+      ],
+      "rear": [
+        260,
+        2388,
+        96,
+        84
+      ],
+      "expedition_03": "manor_85",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_hollowpoint.png"
+    },
+    {
+      "key": "egt_red_shotgun",
+      "name": "破门消防员",
+      "design": 22,
+      "category": "default",
+      "bindings": [
+        "egt_red_shotgun"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-RANGED-REDSHOTGUN01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_red_shotgun_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_red_shotgun_back.png"
+      ],
+      "rect": [
+        132,
+        260,
+        92,
+        96
+      ],
+      "rear": [
+        388,
+        2388,
+        93,
+        96
+      ],
+      "expedition_03": "manor_98",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_red_shotgun.png"
+    },
+    {
+      "key": "egt_blue_shotgun",
+      "name": "押运霰弹手",
+      "design": 23,
+      "category": "default",
+      "bindings": [
+        "egt_blue_shotgun"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-RANGED-BLUESHOTGUN01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_blue_shotgun_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_blue_shotgun_back.png"
+      ],
+      "rect": [
+        260,
+        260,
+        96,
+        79
+      ],
+      "rear": [
+        516,
+        2388,
+        96,
+        88
+      ],
+      "expedition_03": "manor_99",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_blue_shotgun.png"
+    },
+    {
+      "key": "egt_veteran_shotgun",
+      "name": "封锁队长",
+      "design": 24,
+      "category": "default",
+      "bindings": [
+        "egt_veteran_shotgun"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-RANGED-VETSHOTGUN01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_veteran_shotgun_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_veteran_shotgun_back.png"
+      ],
+      "rect": [
+        388,
+        260,
+        96,
+        83
+      ],
+      "rear": [
+        644,
+        2388,
+        96,
+        88
+      ],
+      "expedition_03": "manor_100",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_veteran_shotgun.png"
+    },
+    {
+      "key": "egt_blobulon",
+      "name": "滚筒洗衣怪",
+      "design": 25,
+      "category": "default",
+      "bindings": [
+        "egt_blobulon"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-MELEE-BLOBULON01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_blobulon_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_blobulon_back.png"
+      ],
+      "rect": [
+        516,
+        260,
+        84,
+        96
+      ],
+      "rear": [
+        772,
+        2388,
+        78,
+        96
+      ],
+      "expedition_03": "manor_95",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_blobulon.png"
+    },
+    {
+      "key": "egt_blobuloid",
+      "name": "双桶洗衣怪",
+      "design": 26,
+      "category": "default",
+      "bindings": [
+        "egt_blobuloid"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-MELEE-BLOBULOID01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_blobuloid_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_blobuloid_back.png"
+      ],
+      "rect": [
+        644,
+        260,
+        96,
+        94
+      ],
+      "rear": [
+        900,
+        2388,
+        96,
+        96
+      ],
+      "expedition_03": "manor_89",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_blobuloid.png"
+    },
+    {
+      "key": "egt_blobulin",
+      "name": "甩干小桶",
+      "design": 27,
+      "category": "default",
+      "bindings": [
+        "egt_blobulin"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-MELEE-BLOBULIN01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_blobulin_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_blobulin_back.png"
+      ],
+      "rect": [
+        772,
+        260,
+        96,
+        91
+      ],
+      "rear": [
+        1028,
+        2388,
+        96,
+        89
+      ],
+      "expedition_03": "manor_101",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_blobulin.png"
+    },
+    {
+      "key": "egt_chancebulon",
+      "name": "独眼扭蛋机",
+      "design": 28,
+      "category": "default",
+      "bindings": [
+        "egt_chancebulon"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-MELEE-CHANCEBULON01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_chancebulon_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_chancebulon_back.png"
+      ],
+      "rect": [
+        900,
+        260,
+        64,
+        96
+      ],
+      "rear": [
+        1156,
+        2388,
+        64,
+        96
+      ],
+      "expedition_03": "manor_102",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_chancebulon.png"
+    },
+    {
+      "key": "egt_pinhead",
+      "name": "消防气瓶工",
+      "design": 29,
+      "category": "default",
+      "bindings": [
+        "egt_pinhead"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-BOMBER-PINHEAD01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_pinhead_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_pinhead_back.png"
+      ],
+      "rect": [
+        1028,
+        260,
+        86,
+        96
+      ],
+      "rear": [
+        4,
+        2516,
+        84,
+        96
+      ],
+      "expedition_03": "manor_103",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_pinhead.png"
+    },
+    {
+      "key": "egt_nitra",
+      "name": "废电池组",
+      "design": 30,
+      "category": "default",
+      "bindings": [
+        "egt_nitra"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-BOMBER-NITRA01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_nitra_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_nitra_back.png"
+      ],
+      "rect": [
+        1156,
+        260,
+        96,
+        90
+      ],
+      "rear": [
+        132,
+        2516,
+        96,
+        84
+      ],
+      "expedition_03": "manor_104",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_nitra.png"
+    },
+    {
+      "key": "egt_bullat",
+      "name": "外卖小电驴",
+      "design": 31,
+      "category": "default",
+      "bindings": [
+        "egt_bullat"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-BOMBER-BULLAT01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_bullat_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_bullat_back.png"
+      ],
+      "rect": [
+        4,
+        388,
+        91,
+        96
+      ],
+      "rear": [
+        260,
+        2516,
+        87,
+        96
+      ],
+      "expedition_03": "manor_86",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_bullat.png"
+    },
+    {
+      "key": "egt_king_bullat",
+      "name": "叠叠碰碰车",
+      "design": 32,
+      "category": "default",
+      "bindings": [
+        "egt_king_bullat"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-BOMBER-KINGBULLAT01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_king_bullat_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_king_bullat_back.png"
+      ],
+      "rect": [
+        132,
+        388,
+        72,
+        96
+      ],
+      "rear": [
+        388,
+        2516,
+        59,
+        96
+      ],
+      "expedition_03": "manor_91",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_king_bullat.png"
+    },
+    {
+      "key": "egt_bookllet",
+      "name": "拍立得",
+      "design": 37,
+      "category": "default",
+      "bindings": [
+        "egt_bookllet"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-SUMMON-BOOKLLET01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_bookllet_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_bookllet_back.png"
+      ],
+      "rect": [
+        260,
+        388,
+        75,
+        96
+      ],
+      "rear": [
+        516,
+        2516,
+        90,
+        96
+      ],
+      "expedition_03": "manor_88",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_bookllet.png"
+    },
+    {
+      "key": "egt_blue_bookllet",
+      "name": "磁带怪",
+      "design": 38,
+      "category": "default",
+      "bindings": [
+        "egt_blue_bookllet"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-SUMMON-BLUEBOOK01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_blue_bookllet_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_blue_bookllet_back.png"
+      ],
+      "rect": [
+        388,
+        388,
+        96,
+        86
+      ],
+      "rear": [
+        644,
+        2516,
+        96,
+        95
+      ],
+      "expedition_03": "manor_94",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_blue_bookllet.png"
+    },
+    {
+      "key": "egt_green_bookllet",
+      "name": "喷洒器",
+      "design": 39,
+      "category": "default",
+      "bindings": [
+        "egt_green_bookllet"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-SUMMON-GREENBOOK01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_green_bookllet_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_green_bookllet_back.png"
+      ],
+      "rect": [
+        516,
+        388,
+        96,
+        67
+      ],
+      "rear": [
+        772,
+        2516,
+        96,
+        65
+      ],
+      "expedition_03": "extra_77",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_green_bookllet.png"
+    },
+    {
+      "key": "egt_gunsinger",
+      "name": "输液搭档",
+      "design": 43,
+      "category": "default",
+      "bindings": [
+        "egt_gunsinger"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-SUMMON-GUNSINGER01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_gunsinger_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_gunsinger_back.png"
+      ],
+      "rect": [
+        644,
+        388,
+        84,
+        96
+      ],
+      "rear": [
+        900,
+        2516,
+        66,
+        96
+      ],
+      "expedition_03": "manor_105",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_gunsinger.png"
+    },
+    {
+      "key": "egt_gunjurer",
+      "name": "风扇怪",
+      "design": 40,
+      "category": "default",
+      "bindings": [
+        "egt_gunjurer"
+      ],
+      "manor_bindings": [
+        "egt_gunjurer"
+      ],
+      "parent_ids": [
+        "ENM-SUMMON-GUNJURER01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_gunjurer_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_gunjurer_back.png"
+      ],
+      "rect": [
+        772,
+        388,
+        95,
+        96
+      ],
+      "rear": [
+        1028,
+        2516,
+        87,
+        96
+      ],
+      "expedition_03": "egt_gunjurer",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_gunjurer.png"
+    },
+    {
+      "key": "egt_gigi",
+      "name": "暴食微波炉",
+      "design": 45,
+      "category": "default",
+      "bindings": [
+        "egt_gigi"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-SUMMON-GIGI01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_gigi_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_gigi_back.png"
+      ],
+      "rect": [
+        900,
+        388,
+        96,
+        88
+      ],
+      "rear": [
+        1156,
+        2516,
+        96,
+        90
+      ],
+      "expedition_03": "manor_92",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_gigi.png"
+    },
+    {
+      "key": "egt_shotgat",
+      "name": "撞门队员",
+      "design": 33,
+      "category": "default",
+      "bindings": [
+        "egt_shotgat"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-BOMBER-SHOTGAT01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_shotgat_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_shotgat_back.png"
+      ],
+      "rect": [
+        1028,
+        388,
+        86,
+        96
+      ],
+      "rear": [
+        4,
+        2644,
+        94,
+        96
+      ],
+      "expedition_03": "extra_75",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_shotgat.png"
+    },
+    {
+      "key": "egt_grenat",
+      "name": "爆破推手",
+      "design": 34,
+      "category": "default",
+      "bindings": [
+        "egt_grenat"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-BOMBER-GRENAT01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_grenat_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_grenat_back.png"
+      ],
+      "rect": [
+        1156,
+        388,
+        96,
+        82
+      ],
+      "rear": [
+        132,
+        2644,
+        96,
+        85
+      ],
+      "expedition_03": "extra_73",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_grenat.png"
+    },
+    {
+      "key": "egt_spirat",
+      "name": "独轮追车怪",
+      "design": 35,
+      "category": "default",
+      "bindings": [
+        "egt_spirat"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-BOMBER-SPIRAT01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_spirat_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_spirat_back.png"
+      ],
+      "rect": [
+        4,
+        516,
+        96,
+        81
+      ],
+      "rear": [
+        260,
+        2644,
+        96,
+        81
+      ],
+      "expedition_03": "extra_82",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_spirat.png"
+    },
+    {
+      "key": "egt_keybullet_kin",
+      "name": "钥匙柜",
+      "design": 46,
+      "category": "default",
+      "bindings": [
+        "egt_keybullet_kin"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-MELEE-KEYBULLET01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_keybullet_kin_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_keybullet_kin_back.png"
+      ],
+      "rect": [
+        132,
+        516,
+        96,
+        75
+      ],
+      "rear": [
+        388,
+        2644,
+        96,
+        76
+      ],
+      "expedition_03": "manor_90",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_keybullet_kin.png"
+    },
+    {
+      "key": "egt_chance_kin",
+      "name": "提款机",
+      "design": 47,
+      "category": "default",
+      "bindings": [
+        "egt_chance_kin"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-MELEE-CHANCEKIN01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_chance_kin_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_chance_kin_back.png"
+      ],
+      "rect": [
+        260,
+        516,
+        96,
+        96
+      ],
+      "rear": [
+        516,
+        2644,
+        96,
+        91
+      ],
+      "expedition_03": "manor_106",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_chance_kin.png"
+    },
+    {
+      "key": "egt_confirmed",
+      "name": "监控探头",
+      "design": 36,
+      "category": "default",
+      "bindings": [
+        "egt_confirmed"
+      ],
+      "manor_bindings": [
+        "egt_confirmed"
+      ],
+      "parent_ids": [
+        "ENM-RANGED-CONFIRMED01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_confirmed_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_confirmed_back.png"
+      ],
+      "rect": [
+        388,
+        516,
+        95,
+        96
+      ],
+      "rear": [
+        644,
+        2644,
+        94,
+        96
+      ],
+      "expedition_03": "egt_confirmed",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_confirmed.png"
+    },
+    {
+      "key": "egt_mimic",
+      "name": "大嘴售货机",
+      "design": 18,
+      "category": "default",
+      "bindings": [
+        "egt_mimic"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-NORMAL-MIMIC01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_mimic_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_mimic_back.png"
+      ],
+      "rect": [
+        516,
+        516,
+        70,
+        96
+      ],
+      "rear": [
+        772,
+        2644,
+        70,
+        96
+      ],
+      "expedition_03": "manor_107",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_mimic.png"
+    },
+    {
+      "key": "egt_gun_fairy",
+      "name": "巡逻警灯",
+      "design": 41,
+      "category": "default",
+      "bindings": [
+        "egt_gun_fairy"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-RANGED-GUNFAIRY01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_gun_fairy_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_gun_fairy_back.png"
+      ],
+      "rect": [
+        644,
+        516,
+        94,
+        83
+      ],
+      "rear": [
+        900,
+        2644,
+        94,
+        82
+      ],
+      "expedition_03": "extra_74",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_gun_fairy.png"
+    },
+    {
+      "key": "egt_gripmaster",
+      "name": "抓娃娃机",
+      "design": 17,
+      "category": "default",
+      "bindings": [
+        "egt_gripmaster"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-SUMMON-GRIPMASTER01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_gripmaster_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_gripmaster_back.png"
+      ],
+      "rect": [
+        772,
+        516,
+        67,
+        96
+      ],
+      "rear": [
+        1028,
+        2644,
+        67,
+        96
+      ],
+      "expedition_03": "manor_108",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_gripmaster.png"
+    },
+    {
+      "key": "egt_gun_nut",
+      "name": "重装防线",
+      "design": 53,
+      "category": "default",
+      "bindings": [
+        "egt_gun_nut"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-NORMAL-GUNNUT01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_gun_nut_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_gun_nut_back.png"
+      ],
+      "rect": [
+        900,
+        516,
+        96,
+        81
+      ],
+      "rear": [
+        1156,
+        2644,
+        96,
+        87
+      ],
+      "expedition_03": "manor_96",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_gun_nut.png"
+    },
+    {
+      "key": "egt_chain_gunner",
+      "name": "链锤工头",
+      "design": 54,
+      "category": "default",
+      "bindings": [
+        "egt_chain_gunner"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-NORMAL-CHAINGUNNER01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/egt_chain_gunner_front.png",
+        "art_source/enemies/cyber_pixels/overhead/egt_chain_gunner_back.png"
+      ],
+      "rect": [
+        1028,
+        516,
+        96,
+        86
+      ],
+      "rear": [
+        4,
+        2772,
+        96,
+        78
+      ],
+      "expedition_03": "extra_83",
+      "design_source": "art_source/enemies/cyber_pixels/skins/egt_chain_gunner.png"
+    },
+    {
+      "key": "melee_chaser_strong",
+      "name": "强化小僵尸",
+      "design": null,
+      "category": "default",
+      "bindings": [
+        "melee_chaser_strong"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-MELEE-FUNGBOAR01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/melee_chaser_strong_front.png",
+        "art_source/enemies/cyber_pixels/overhead/melee_chaser_strong_back.png"
+      ],
+      "rect": [
+        1156,
+        516,
+        63,
+        96
+      ],
+      "rear": [
+        132,
+        2772,
+        66,
+        96
+      ]
+    },
+    {
+      "key": "ranged_caster_strong",
+      "name": "强化保安",
+      "design": null,
+      "category": "default",
+      "bindings": [
+        "ranged_caster_strong"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-RANGED-SPORESHOOTER01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/ranged_caster_strong_front.png",
+        "art_source/enemies/cyber_pixels/overhead/ranged_caster_strong_back.png"
+      ],
+      "rect": [
+        4,
+        644,
+        79,
+        96
+      ],
+      "rear": [
+        260,
+        2772,
+        78,
+        96
+      ]
+    },
+    {
+      "key": "fat_zombie03_strong",
+      "name": "强化胖子",
+      "design": null,
+      "category": "default",
+      "bindings": [
+        "fat_zombie03_strong"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-NORMAL-FAT-ZOMBIE03"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/fat_zombie03_strong_front.png",
+        "art_source/enemies/cyber_pixels/overhead/fat_zombie03_strong_back.png"
+      ],
+      "rect": [
+        132,
+        644,
+        96,
+        86
+      ],
+      "rear": [
+        388,
+        2772,
+        96,
+        88
+      ]
+    },
+    {
+      "key": "exploder_strong",
+      "name": "双罐泄压工",
+      "design": 52,
+      "category": "default",
+      "bindings": [
+        "exploder_strong"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-BOMBER-FRUIT01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/exploder_strong_front.png",
+        "art_source/enemies/cyber_pixels/overhead/exploder_strong_back.png"
+      ],
+      "rect": [
+        260,
+        644,
+        95,
+        96
+      ],
+      "rear": [
+        516,
+        2772,
+        92,
+        96
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/exploder_strong.png"
+    },
+    {
+      "key": "boss_monitor002",
+      "name": "显示器Boss",
+      "design": null,
+      "category": "default",
+      "bindings": [
+        "boss_monitor002"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-BOSS-MONITOR002-3D"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/boss_monitor002_front.png",
+        "art_source/enemies/cyber_pixels/overhead/boss_monitor002_back.png"
+      ],
+      "rect": [
+        388,
+        644,
+        96,
+        88
+      ],
+      "rear": [
+        644,
+        2772,
+        96,
+        92
+      ],
+      "expedition_00": "3D"
+    },
+    {
+      "key": "boss_abyss_archivist_95",
+      "name": "吞纸复印机",
+      "design": 56,
+      "category": "default",
+      "bindings": [
+        "boss_abyss_archivist_95"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-BOSS-ARCHIVIST-95"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/boss_abyss_archivist_95_front.png",
+        "art_source/enemies/cyber_pixels/overhead/boss_abyss_archivist_95_back.png"
+      ],
+      "rect": [
+        516,
+        644,
+        96,
+        85
+      ],
+      "rear": [
+        772,
+        2772,
+        96,
+        89
+      ],
+      "expedition_00": "3D",
+      "design_source": "art_source/enemies/cyber_pixels/skins/boss_abyss_archivist_95.png"
+    },
+    {
+      "key": "boss_furnace_warden_90",
+      "name": "暴走锅炉",
+      "design": 57,
+      "category": "default",
+      "bindings": [
+        "boss_furnace_warden_90"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-BOSS-FURNACE-WARDEN-90"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/boss_furnace_warden_90_front.png",
+        "art_source/enemies/cyber_pixels/overhead/boss_furnace_warden_90_back.png"
+      ],
+      "rect": [
+        644,
+        644,
+        96,
+        88
+      ],
+      "rear": [
+        900,
+        2772,
+        96,
+        93
+      ],
+      "expedition_00": "3D",
+      "design_source": "art_source/enemies/cyber_pixels/skins/boss_furnace_warden_90.png"
+    },
+    {
+      "key": "boss_hollow_choir_85",
+      "name": "尖叫音响",
+      "design": 58,
+      "category": "default",
+      "bindings": [
+        "boss_hollow_choir_85"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-BOSS-HOLLOW-CHOIR-85"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/boss_hollow_choir_85_front.png",
+        "art_source/enemies/cyber_pixels/overhead/boss_hollow_choir_85_back.png"
+      ],
+      "rect": [
+        772,
+        644,
+        84,
+        96
+      ],
+      "rear": [
+        1028,
+        2772,
+        92,
+        96
+      ],
+      "expedition_00": "3D",
+      "design_source": "art_source/enemies/cyber_pixels/skins/boss_hollow_choir_85.png"
+    },
+    {
+      "key": "boss",
+      "name": "巨岩首领",
+      "design": null,
+      "category": "default",
+      "bindings": [
+        "boss"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-BOSS-ABYSS01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/boss_front.png",
+        "art_source/enemies/cyber_pixels/overhead/boss_back.png"
+      ],
+      "rect": [
+        900,
+        644,
+        96,
+        74
+      ],
+      "rear": [
+        1156,
+        2772,
+        96,
+        87
+      ],
+      "expedition_00": "3D"
+    },
+    {
+      "key": "elite_spore_devourer",
+      "name": "吞弹者",
+      "design": null,
+      "category": "reserve",
+      "bindings": [],
+      "manor_bindings": [],
+      "parent_ids": [],
+      "sources": [
+        "art_source/enemies/cyber_pixels/page3.jpg"
+      ],
+      "rect": [
+        1028,
+        644,
+        100,
+        112
+      ],
+      "rear": null,
+      "source_box_ltrb": [
+        0,
+        908,
+        454,
+        1363
+      ]
+    },
+    {
+      "key": "elite_iron_carapace",
+      "name": "铁壁",
+      "design": null,
+      "category": "reserve",
+      "bindings": [],
+      "manor_bindings": [],
+      "parent_ids": [],
+      "sources": [
+        "art_source/enemies/cyber_pixels/page3.jpg"
+      ],
+      "rect": [
+        1156,
+        644,
+        112,
+        109
+      ],
+      "rear": null,
+      "source_box_ltrb": [
+        454,
+        908,
+        909,
+        1363
+      ]
+    },
+    {
+      "key": "elite_ninth_hive_queen",
+      "name": "第九巢",
+      "design": null,
+      "category": "reserve",
+      "bindings": [],
+      "manor_bindings": [],
+      "parent_ids": [],
+      "sources": [
+        "art_source/enemies/cyber_pixels/page3.jpg"
+      ],
+      "rect": [
+        4,
+        772,
+        112,
+        105
+      ],
+      "rear": null,
+      "source_box_ltrb": [
+        909,
+        908,
+        1363,
+        1363
+      ]
+    },
+    {
+      "key": "elite_emberfruit",
+      "name": "焦雷果",
+      "design": null,
+      "category": "reserve",
+      "bindings": [],
+      "manor_bindings": [],
+      "parent_ids": [],
+      "sources": [
+        "art_source/enemies/cyber_pixels/page3.jpg"
+      ],
+      "rect": [
+        132,
+        772,
+        86,
+        112
+      ],
+      "rear": null,
+      "source_box_ltrb": [
+        1363,
+        908,
+        1818,
+        1363
+      ]
+    },
+    {
+      "key": "elite_blackneedle",
+      "name": "黑针",
+      "design": null,
+      "category": "reserve",
+      "bindings": [],
+      "manor_bindings": [],
+      "parent_ids": [],
+      "sources": [
+        "art_source/enemies/cyber_pixels/page3.jpg"
+      ],
+      "rect": [
+        260,
+        772,
+        112,
+        98
+      ],
+      "rear": null,
+      "source_box_ltrb": [
+        1818,
+        908,
+        2272,
+        1363
+      ]
+    },
+    {
+      "key": "elite_mirror_shell",
+      "name": "镜壳",
+      "design": null,
+      "category": "reserve",
+      "bindings": [],
+      "manor_bindings": [],
+      "parent_ids": [],
+      "sources": [
+        "art_source/enemies/cyber_pixels/page3.jpg"
+      ],
+      "rect": [
+        388,
+        772,
+        112,
+        84
+      ],
+      "rear": null,
+      "source_box_ltrb": [
+        0,
+        1363,
+        454,
+        1817
+      ]
+    },
+    {
+      "key": "elite_seven_signs",
+      "name": "七签",
+      "design": null,
+      "category": "reserve",
+      "bindings": [],
+      "manor_bindings": [],
+      "parent_ids": [],
+      "sources": [
+        "art_source/enemies/cyber_pixels/page3.jpg"
+      ],
+      "rect": [
+        516,
+        772,
+        108,
+        112
+      ],
+      "rear": null,
+      "source_box_ltrb": [
+        454,
+        1363,
+        909,
+        1817
+      ]
+    },
+    {
+      "key": "elite_echo_brood",
+      "name": "回声",
+      "design": null,
+      "category": "reserve",
+      "bindings": [],
+      "manor_bindings": [],
+      "parent_ids": [],
+      "sources": [
+        "art_source/enemies/cyber_pixels/page3.jpg"
+      ],
+      "rect": [
+        644,
+        772,
+        112,
+        104
+      ],
+      "rear": null,
+      "source_box_ltrb": [
+        909,
+        1363,
+        1363,
+        1817
+      ]
+    },
+    {
+      "key": "elite_returning_king",
+      "name": "折返者",
+      "design": null,
+      "category": "reserve",
+      "bindings": [],
+      "manor_bindings": [],
+      "parent_ids": [],
+      "sources": [
+        "art_source/enemies/cyber_pixels/page3.jpg"
+      ],
+      "rect": [
+        772,
+        772,
+        77,
+        112
+      ],
+      "rear": null,
+      "source_box_ltrb": [
+        1363,
+        1363,
+        1818,
+        1817
+      ]
+    },
+    {
+      "key": "elite_nameless_crown",
+      "name": "无名王冠",
+      "design": null,
+      "category": "reserve",
+      "bindings": [],
+      "manor_bindings": [],
+      "parent_ids": [],
+      "sources": [
+        "art_source/enemies/cyber_pixels/page3.jpg"
+      ],
+      "rect": [
+        900,
+        772,
+        106,
+        112
+      ],
+      "rear": null,
+      "source_box_ltrb": [
+        1818,
+        1363,
+        2272,
+        1817
+      ]
+    },
+    {
+      "key": "sentinel_claw",
+      "name": "平台巨爪",
+      "design": null,
+      "category": "protected",
+      "bindings": [],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-BOSS-PLATFORM-SENTINEL-ARTICULATED-GRAPPLE"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/page4.jpg"
+      ],
+      "rect": [
+        1028,
+        772,
+        82,
+        92
+      ],
+      "rear": null,
+      "protected_3d": "boss_exp01_platform_sentinel_articulated_grapple",
+      "source_box_ltrb": [
+        0,
+        0,
+        832,
+        832
+      ]
+    },
+    {
+      "key": "sentinel_turret",
+      "name": "平台炮塔",
+      "design": null,
+      "category": "protected",
+      "bindings": [],
+      "manor_bindings": [],
+      "parent_ids": [
+        "ENM-BOSS-PLATFORM-SENTINEL-PERIMETER-SENTRY"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/page4.jpg"
+      ],
+      "rect": [
+        1156,
+        772,
+        92,
+        78
+      ],
+      "rear": null,
+      "protected_3d": "boss_exp01_platform_sentinel_perimeter_sentry",
+      "source_box_ltrb": [
+        832,
+        0,
+        1664,
+        832
+      ]
+    },
+    {
+      "key": "serpent_head",
+      "name": "大蛇头",
+      "design": null,
+      "category": "serpent",
+      "bindings": [
+        "serpent_head"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [],
+      "sources": [
+        "art_source/enemies/cyber_pixels/page4.jpg"
+      ],
+      "rect": [
+        4,
+        900,
+        92,
+        82
+      ],
+      "rear": null,
+      "source_box_ltrb": [
+        1664,
+        0,
+        2496,
+        832
+      ]
+    },
+    {
+      "key": "serpent_scale",
+      "name": "大蛇鳞节",
+      "design": null,
+      "category": "serpent",
+      "bindings": [
+        "serpent_scale"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [],
+      "sources": [
+        "art_source/enemies/cyber_pixels/page4.jpg"
+      ],
+      "rect": [
+        132,
+        900,
+        92,
+        92
+      ],
+      "rear": null,
+      "source_box_ltrb": [
+        0,
+        832,
+        832,
+        1664
+      ]
+    },
+    {
+      "key": "serpent_rider",
+      "name": "蜘蛛护士",
+      "design": null,
+      "category": "serpent",
+      "bindings": [
+        "serpent_rider"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [],
+      "sources": [
+        "art_source/enemies/cyber_pixels/page4.jpg"
+      ],
+      "rect": [
+        260,
+        900,
+        92,
+        77
+      ],
+      "rear": null,
+      "source_box_ltrb": [
+        832,
+        832,
+        1664,
+        1664
+      ]
+    },
+    {
+      "key": "serpent_tail",
+      "name": "大蛇尾节",
+      "design": null,
+      "category": "serpent",
+      "bindings": [
+        "serpent_tail"
+      ],
+      "manor_bindings": [],
+      "parent_ids": [],
+      "sources": [
+        "art_source/enemies/cyber_pixels/page4.jpg"
+      ],
+      "rect": [
+        388,
+        900,
+        92,
+        77
+      ],
+      "rear": null,
+      "source_box_ltrb": [
+        1664,
+        832,
+        2496,
+        1664
+      ]
+    },
+    {
+      "key": "extra_73",
+      "name": "断线兵蚁",
+      "design": 73,
+      "category": "manor",
+      "bindings": [
+        "egt_grenat"
+      ],
+      "manor_bindings": [
+        "egt_grenat"
+      ],
+      "parent_ids": [
+        "ENM-BOMBER-GRENAT01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/extra_73_front.png",
+        "art_source/enemies/cyber_pixels/overhead/extra_73_back.png"
+      ],
+      "rect": [
+        4,
+        1028,
+        96,
+        90
+      ],
+      "rear": [
+        516,
+        2004,
+        96,
+        95
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/extra_73.png"
+    },
+    {
+      "key": "extra_74",
+      "name": "血囊巨蚊",
+      "design": 74,
+      "category": "manor",
+      "bindings": [
+        "egt_gun_fairy"
+      ],
+      "manor_bindings": [
+        "egt_gun_fairy"
+      ],
+      "parent_ids": [
+        "ENM-RANGED-GUNFAIRY01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/extra_74_front.png",
+        "art_source/enemies/cyber_pixels/overhead/extra_74_back.png"
+      ],
+      "rect": [
+        148,
+        1028,
+        95,
+        96
+      ],
+      "rear": [
+        644,
+        2004,
+        96,
+        89
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/extra_74.png"
+    },
+    {
+      "key": "extra_75",
+      "name": "井盖巨蟑",
+      "design": 75,
+      "category": "manor",
+      "bindings": [
+        "egt_shotgat"
+      ],
+      "manor_bindings": [
+        "egt_shotgat"
+      ],
+      "parent_ids": [
+        "ENM-BOMBER-SHOTGAT01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/extra_75_front.png",
+        "art_source/enemies/cyber_pixels/overhead/extra_75_back.png"
+      ],
+      "rect": [
+        292,
+        1028,
+        96,
+        95
+      ],
+      "rear": [
+        772,
+        2004,
+        94,
+        96
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/extra_75.png"
+    },
+    {
+      "key": "extra_76",
+      "name": "双镰螳螂",
+      "design": 76,
+      "category": "reserve",
+      "bindings": [],
+      "manor_bindings": [],
+      "parent_ids": [],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/extra_76_front.png",
+        "art_source/enemies/cyber_pixels/overhead/extra_76_back.png"
+      ],
+      "rect": [
+        436,
+        1028,
+        96,
+        90
+      ],
+      "rear": [
+        900,
+        2004,
+        90,
+        96
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/extra_76.png"
+    },
+    {
+      "key": "extra_77",
+      "name": "夜班灯蛾",
+      "design": 77,
+      "category": "manor",
+      "bindings": [
+        "egt_green_bookllet"
+      ],
+      "manor_bindings": [
+        "egt_green_bookllet"
+      ],
+      "parent_ids": [
+        "ENM-SUMMON-GREENBOOK01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/extra_77_front.png",
+        "art_source/enemies/cyber_pixels/overhead/extra_77_back.png"
+      ],
+      "rect": [
+        580,
+        1028,
+        96,
+        82
+      ],
+      "rear": [
+        1028,
+        2004,
+        96,
+        85
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/extra_77.png"
+    },
+    {
+      "key": "extra_78",
+      "name": "破城独角仙",
+      "design": 78,
+      "category": "reserve",
+      "bindings": [],
+      "manor_bindings": [],
+      "parent_ids": [],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/extra_78_front.png",
+        "art_source/enemies/cyber_pixels/overhead/extra_78_back.png"
+      ],
+      "rect": [
+        724,
+        1028,
+        96,
+        84
+      ],
+      "rear": [
+        132,
+        2132,
+        96,
+        96
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/extra_78.png"
+    },
+    {
+      "key": "extra_79",
+      "name": "禁行小鬼",
+      "design": 79,
+      "category": "reserve",
+      "bindings": [],
+      "manor_bindings": [],
+      "parent_ids": [],
+      "sources": [
+        "art_source/enemies/cyber_pixels/skins/extra_79.png"
+      ],
+      "rect": [
+        868,
+        1028,
+        104,
+        108
+      ],
+      "rear": null,
+      "design_source": "art_source/enemies/cyber_pixels/skins/extra_79.png"
+    },
+    {
+      "key": "extra_80",
+      "name": "扩音蝠魔",
+      "design": 80,
+      "category": "reserve",
+      "bindings": [],
+      "manor_bindings": [],
+      "parent_ids": [],
+      "sources": [
+        "art_source/enemies/cyber_pixels/skins/extra_80.png"
+      ],
+      "rect": [
+        1012,
+        1028,
+        108,
+        82
+      ],
+      "rear": null,
+      "design_source": "art_source/enemies/cyber_pixels/skins/extra_80.png"
+    },
+    {
+      "key": "extra_81",
+      "name": "暴食桶魔",
+      "design": 81,
+      "category": "reserve",
+      "bindings": [],
+      "manor_bindings": [],
+      "parent_ids": [],
+      "sources": [
+        "art_source/enemies/cyber_pixels/skins/extra_81.png"
+      ],
+      "rect": [
+        4,
+        1172,
+        108,
+        101
+      ],
+      "rear": null,
+      "design_source": "art_source/enemies/cyber_pixels/skins/extra_81.png"
+    },
+    {
+      "key": "extra_82",
+      "name": "轮胎影魔",
+      "design": 82,
+      "category": "manor",
+      "bindings": [
+        "egt_spirat"
+      ],
+      "manor_bindings": [
+        "egt_spirat"
+      ],
+      "parent_ids": [
+        "ENM-BOMBER-SPIRAT01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/extra_82_front.png",
+        "art_source/enemies/cyber_pixels/overhead/extra_82_back.png"
+      ],
+      "rect": [
+        148,
+        1172,
+        96,
+        96
+      ],
+      "rear": [
+        1156,
+        2004,
+        96,
+        96
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/extra_82.png"
+    },
+    {
+      "key": "extra_83",
+      "name": "拆楼独眼魔",
+      "design": 83,
+      "category": "manor",
+      "bindings": [
+        "egt_chain_gunner"
+      ],
+      "manor_bindings": [
+        "egt_chain_gunner"
+      ],
+      "parent_ids": [
+        "ENM-NORMAL-CHAINGUNNER01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/extra_83_front.png",
+        "art_source/enemies/cyber_pixels/overhead/extra_83_back.png"
+      ],
+      "rect": [
+        292,
+        1172,
+        92,
+        96
+      ],
+      "rear": [
+        4,
+        2132,
+        96,
+        96
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/extra_83.png"
+    },
+    {
+      "key": "extra_84",
+      "name": "末班车魔王",
+      "design": 84,
+      "category": "reserve",
+      "bindings": [],
+      "manor_bindings": [],
+      "parent_ids": [],
+      "sources": [
+        "art_source/enemies/cyber_pixels/skins/extra_84.png"
+      ],
+      "rect": [
+        436,
+        1172,
+        130,
+        124
+      ],
+      "rear": null,
+      "design_source": "art_source/enemies/cyber_pixels/skins/extra_84.png"
+    },
+    {
+      "key": "manor_85",
+      "name": "迎宾蝠",
+      "design": 85,
+      "category": "manor",
+      "bindings": [
+        "egt_hollowpoint"
+      ],
+      "manor_bindings": [
+        "egt_hollowpoint"
+      ],
+      "parent_ids": [
+        "ENM-RANGED-HOLLOWPOINT01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/manor_85_front.png",
+        "art_source/enemies/cyber_pixels/overhead/manor_85_back.png"
+      ],
+      "rect": [
+        580,
+        1172,
+        96,
+        75
+      ],
+      "rear": [
+        4,
+        1748,
+        96,
+        71
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/manor_85.png"
+    },
+    {
+      "key": "manor_86",
+      "name": "红毯甲虫",
+      "design": 86,
+      "category": "manor",
+      "bindings": [
+        "egt_bullat"
+      ],
+      "manor_bindings": [
+        "egt_bullat"
+      ],
+      "parent_ids": [
+        "ENM-BOMBER-BULLAT01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/manor_86_front.png",
+        "art_source/enemies/cyber_pixels/overhead/manor_86_back.png"
+      ],
+      "rect": [
+        724,
+        1172,
+        96,
+        88
+      ],
+      "rear": [
+        132,
+        1748,
+        96,
+        93
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/manor_86.png"
+    },
+    {
+      "key": "manor_87",
+      "name": "床头灯怪",
+      "design": 87,
+      "category": "manor",
+      "bindings": [
+        "egt_bullet_kin"
+      ],
+      "manor_bindings": [
+        "egt_bullet_kin"
+      ],
+      "parent_ids": [
+        "ENM-RANGED-BULLETKIN01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/manor_87_front.png",
+        "art_source/enemies/cyber_pixels/overhead/manor_87_back.png"
+      ],
+      "rect": [
+        868,
+        1172,
+        90,
+        96
+      ],
+      "rear": [
+        260,
+        1748,
+        90,
+        96
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/manor_87.png"
+    },
+    {
+      "key": "manor_88",
+      "name": "咬人登记簿",
+      "design": 88,
+      "category": "manor",
+      "bindings": [
+        "egt_bookllet"
+      ],
+      "manor_bindings": [
+        "egt_bookllet"
+      ],
+      "parent_ids": [
+        "ENM-SUMMON-BOOKLLET01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/manor_88_front.png",
+        "art_source/enemies/cyber_pixels/overhead/manor_88_back.png"
+      ],
+      "rect": [
+        1012,
+        1172,
+        96,
+        87
+      ],
+      "rear": [
+        388,
+        1748,
+        94,
+        96
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/manor_88.png"
+    },
+    {
+      "key": "manor_89",
+      "name": "扫地小管家",
+      "design": 89,
+      "category": "manor",
+      "bindings": [
+        "egt_blobuloid"
+      ],
+      "manor_bindings": [
+        "egt_blobuloid"
+      ],
+      "parent_ids": [
+        "ENM-MELEE-BLOBULOID01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/manor_89_front.png",
+        "art_source/enemies/cyber_pixels/overhead/manor_89_back.png"
+      ],
+      "rect": [
+        4,
+        1316,
+        95,
+        96
+      ],
+      "rear": [
+        516,
+        1748,
+        96,
+        87
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/manor_89.png"
+    },
+    {
+      "key": "manor_90",
+      "name": "逃跑行李箱",
+      "design": 90,
+      "category": "manor",
+      "bindings": [
+        "egt_keybullet_kin"
+      ],
+      "manor_bindings": [
+        "egt_keybullet_kin"
+      ],
+      "parent_ids": [
+        "ENM-MELEE-KEYBULLET01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/manor_90_front.png",
+        "art_source/enemies/cyber_pixels/overhead/manor_90_back.png"
+      ],
+      "rect": [
+        148,
+        1316,
+        92,
+        96
+      ],
+      "rear": [
+        644,
+        1748,
+        92,
+        96
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/manor_90.png"
+    },
+    {
+      "key": "manor_91",
+      "name": "伯爵蝠",
+      "design": 91,
+      "category": "manor",
+      "bindings": [
+        "egt_king_bullat"
+      ],
+      "manor_bindings": [
+        "egt_king_bullat"
+      ],
+      "parent_ids": [
+        "ENM-BOMBER-KINGBULLAT01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/manor_91_front.png",
+        "art_source/enemies/cyber_pixels/overhead/manor_91_back.png"
+      ],
+      "rect": [
+        292,
+        1316,
+        94,
+        96
+      ],
+      "rear": [
+        772,
+        1748,
+        79,
+        96
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/manor_91.png"
+    },
+    {
+      "key": "manor_92",
+      "name": "眼镜书虫",
+      "design": 92,
+      "category": "manor",
+      "bindings": [
+        "egt_gigi"
+      ],
+      "manor_bindings": [
+        "egt_gigi"
+      ],
+      "parent_ids": [
+        "ENM-SUMMON-GIGI01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/manor_92_front.png",
+        "art_source/enemies/cyber_pixels/overhead/manor_92_back.png"
+      ],
+      "rect": [
+        436,
+        1316,
+        96,
+        79
+      ],
+      "rear": [
+        900,
+        1748,
+        96,
+        87
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/manor_92.png"
+    },
+    {
+      "key": "manor_93",
+      "name": "绿罩阅灯",
+      "design": 93,
+      "category": "manor",
+      "bindings": [
+        "egt_veteran_kin"
+      ],
+      "manor_bindings": [
+        "egt_veteran_kin"
+      ],
+      "parent_ids": [
+        "ENM-RANGED-VETERANKIN01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/manor_93_front.png",
+        "art_source/enemies/cyber_pixels/overhead/manor_93_back.png"
+      ],
+      "rect": [
+        580,
+        1316,
+        96,
+        92
+      ],
+      "rear": [
+        1028,
+        1748,
+        96,
+        96
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/manor_93.png"
+    },
+    {
+      "key": "manor_94",
+      "name": "扑页辞典",
+      "design": 94,
+      "category": "manor",
+      "bindings": [
+        "egt_blue_bookllet"
+      ],
+      "manor_bindings": [
+        "egt_blue_bookllet"
+      ],
+      "parent_ids": [
+        "ENM-SUMMON-BLUEBOOK01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/manor_94_front.png",
+        "art_source/enemies/cyber_pixels/overhead/manor_94_back.png"
+      ],
+      "rect": [
+        724,
+        1316,
+        96,
+        81
+      ],
+      "rear": [
+        1156,
+        1748,
+        96,
+        78
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/manor_94.png"
+    },
+    {
+      "key": "manor_95",
+      "name": "吞尘大管家",
+      "design": 95,
+      "category": "manor",
+      "bindings": [
+        "egt_blobulon"
+      ],
+      "manor_bindings": [
+        "egt_blobulon"
+      ],
+      "parent_ids": [
+        "ENM-MELEE-BLOBULON01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/manor_95_front.png",
+        "art_source/enemies/cyber_pixels/overhead/manor_95_back.png"
+      ],
+      "rect": [
+        868,
+        1316,
+        96,
+        88
+      ],
+      "rear": [
+        4,
+        1876,
+        96,
+        85
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/manor_95.png"
+    },
+    {
+      "key": "manor_96",
+      "name": "丝绒老爷",
+      "design": 96,
+      "category": "manor",
+      "bindings": [
+        "egt_gun_nut"
+      ],
+      "manor_bindings": [
+        "egt_gun_nut"
+      ],
+      "parent_ids": [
+        "ENM-NORMAL-GUNNUT01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/manor_96_front.png",
+        "art_source/enemies/cyber_pixels/overhead/manor_96_back.png"
+      ],
+      "rect": [
+        1012,
+        1316,
+        83,
+        96
+      ],
+      "rear": [
+        132,
+        1876,
+        96,
+        93
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/manor_96.png"
+    },
+    {
+      "key": "manor_97",
+      "name": "三烛台",
+      "design": 97,
+      "category": "manor",
+      "bindings": [
+        "egt_bandana_kin"
+      ],
+      "manor_bindings": [
+        "egt_bandana_kin"
+      ],
+      "parent_ids": [
+        "ENM-RANGED-BANDANAKIN01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/manor_97_front.png",
+        "art_source/enemies/cyber_pixels/overhead/manor_97_back.png"
+      ],
+      "rect": [
+        4,
+        1460,
+        96,
+        95
+      ],
+      "rear": [
+        260,
+        1876,
+        90,
+        96
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/manor_97.png"
+    },
+    {
+      "key": "manor_98",
+      "name": "红茶壶",
+      "design": 98,
+      "category": "manor",
+      "bindings": [
+        "egt_red_shotgun"
+      ],
+      "manor_bindings": [
+        "egt_red_shotgun"
+      ],
+      "parent_ids": [
+        "ENM-RANGED-REDSHOTGUN01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/manor_98_front.png",
+        "art_source/enemies/cyber_pixels/overhead/manor_98_back.png"
+      ],
+      "rect": [
+        148,
+        1460,
+        96,
+        84
+      ],
+      "rear": [
+        388,
+        1876,
+        96,
+        73
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/manor_98.png"
+    },
+    {
+      "key": "manor_99",
+      "name": "蓝瓷瓶",
+      "design": 99,
+      "category": "manor",
+      "bindings": [
+        "egt_blue_shotgun"
+      ],
+      "manor_bindings": [
+        "egt_blue_shotgun"
+      ],
+      "parent_ids": [
+        "ENM-RANGED-BLUESHOTGUN01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/manor_99_front.png",
+        "art_source/enemies/cyber_pixels/overhead/manor_99_back.png"
+      ],
+      "rect": [
+        292,
+        1460,
+        96,
+        88
+      ],
+      "rear": [
+        516,
+        1876,
+        93,
+        96
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/manor_99.png"
+    },
+    {
+      "key": "manor_100",
+      "name": "双管座钟",
+      "design": 100,
+      "category": "manor",
+      "bindings": [
+        "egt_veteran_shotgun"
+      ],
+      "manor_bindings": [
+        "egt_veteran_shotgun"
+      ],
+      "parent_ids": [
+        "ENM-RANGED-VETSHOTGUN01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/manor_100_front.png",
+        "art_source/enemies/cyber_pixels/overhead/manor_100_back.png"
+      ],
+      "rect": [
+        436,
+        1460,
+        83,
+        96
+      ],
+      "rear": [
+        644,
+        1876,
+        85,
+        96
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/manor_100.png"
+    },
+    {
+      "key": "manor_101",
+      "name": "迷你扫地机",
+      "design": 101,
+      "category": "manor",
+      "bindings": [
+        "egt_blobulin"
+      ],
+      "manor_bindings": [
+        "egt_blobulin"
+      ],
+      "parent_ids": [
+        "ENM-MELEE-BLOBULIN01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/manor_101_front.png",
+        "art_source/enemies/cyber_pixels/overhead/manor_101_back.png"
+      ],
+      "rect": [
+        580,
+        1460,
+        91,
+        96
+      ],
+      "rear": [
+        772,
+        1876,
+        96,
+        76
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/manor_101.png"
+    },
+    {
+      "key": "manor_102",
+      "name": "扭蛋糖罐",
+      "design": 102,
+      "category": "manor",
+      "bindings": [
+        "egt_chancebulon"
+      ],
+      "manor_bindings": [
+        "egt_chancebulon"
+      ],
+      "parent_ids": [
+        "ENM-MELEE-CHANCEBULON01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/manor_102_front.png",
+        "art_source/enemies/cyber_pixels/overhead/manor_102_back.png"
+      ],
+      "rect": [
+        724,
+        1460,
+        77,
+        96
+      ],
+      "rear": [
+        900,
+        1876,
+        77,
+        96
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/manor_102.png"
+    },
+    {
+      "key": "manor_103",
+      "name": "爆裂香水瓶",
+      "design": 103,
+      "category": "manor",
+      "bindings": [
+        "egt_pinhead"
+      ],
+      "manor_bindings": [
+        "egt_pinhead"
+      ],
+      "parent_ids": [
+        "ENM-BOMBER-PINHEAD01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/manor_103_front.png",
+        "art_source/enemies/cyber_pixels/overhead/manor_103_back.png"
+      ],
+      "rect": [
+        868,
+        1460,
+        96,
+        96
+      ],
+      "rear": [
+        1028,
+        1876,
+        96,
+        96
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/manor_103.png"
+    },
+    {
+      "key": "manor_104",
+      "name": "发条闹钟",
+      "design": 104,
+      "category": "manor",
+      "bindings": [
+        "egt_nitra"
+      ],
+      "manor_bindings": [
+        "egt_nitra"
+      ],
+      "parent_ids": [
+        "ENM-BOMBER-NITRA01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/manor_104_front.png",
+        "art_source/enemies/cyber_pixels/overhead/manor_104_back.png"
+      ],
+      "rect": [
+        1012,
+        1460,
+        88,
+        96
+      ],
+      "rear": [
+        1156,
+        1876,
+        86,
+        96
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/manor_104.png"
+    },
+    {
+      "key": "manor_105",
+      "name": "急救茶杯",
+      "design": 105,
+      "category": "manor",
+      "bindings": [
+        "egt_gunsinger"
+      ],
+      "manor_bindings": [
+        "egt_gunsinger"
+      ],
+      "parent_ids": [
+        "ENM-SUMMON-GUNSINGER01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/manor_105_front.png",
+        "art_source/enemies/cyber_pixels/overhead/manor_105_back.png"
+      ],
+      "rect": [
+        4,
+        1604,
+        96,
+        92
+      ],
+      "rear": [
+        4,
+        2004,
+        96,
+        92
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/manor_105.png"
+    },
+    {
+      "key": "manor_106",
+      "name": "金币钱袋",
+      "design": 106,
+      "category": "manor",
+      "bindings": [
+        "egt_chance_kin"
+      ],
+      "manor_bindings": [
+        "egt_chance_kin"
+      ],
+      "parent_ids": [
+        "ENM-MELEE-CHANCEKIN01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/manor_106_front.png",
+        "art_source/enemies/cyber_pixels/overhead/manor_106_back.png"
+      ],
+      "rect": [
+        148,
+        1604,
+        88,
+        96
+      ],
+      "rear": [
+        132,
+        2004,
+        85,
+        96
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/manor_106.png"
+    },
+    {
+      "key": "manor_107",
+      "name": "贪吃宝箱",
+      "design": 107,
+      "category": "manor",
+      "bindings": [
+        "egt_mimic"
+      ],
+      "manor_bindings": [
+        "egt_mimic"
+      ],
+      "parent_ids": [
+        "ENM-NORMAL-MIMIC01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/manor_107_front.png",
+        "art_source/enemies/cyber_pixels/overhead/manor_107_back.png"
+      ],
+      "rect": [
+        292,
+        1604,
+        90,
+        96
+      ],
+      "rear": [
+        260,
+        2004,
+        90,
+        96
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/manor_107.png"
+    },
+    {
+      "key": "manor_108",
+      "name": "垂爪吊灯",
+      "design": 108,
+      "category": "manor",
+      "bindings": [
+        "egt_gripmaster"
+      ],
+      "manor_bindings": [
+        "egt_gripmaster"
+      ],
+      "parent_ids": [
+        "ENM-SUMMON-GRIPMASTER01"
+      ],
+      "sources": [
+        "art_source/enemies/cyber_pixels/overhead/manor_108_front.png",
+        "art_source/enemies/cyber_pixels/overhead/manor_108_back.png"
+      ],
+      "rect": [
+        436,
+        1604,
+        80,
+        96
+      ],
+      "rear": [
+        388,
+        2004,
+        94,
+        96
+      ],
+      "design_source": "art_source/enemies/cyber_pixels/skins/manor_108.png"
+    }
+  ],
+  "scope": {
+    "default": "通用外观",
+    "manor": "公馆专用",
+    "serpent": "大蛇分件",
+    "reserve": "候选未投放",
+    "protected": "保留 3D"
+  },
+  "rules": [
+    "src/pixel/enemies/monster.gd",
+    "src/pixel/enemies/skin_rules.gd"
+  ],
+  "keep_3d": [
+    "远征 00 首领",
+    "机枪塔",
+    "机械臂"
+  ],
+  "runtime_data": [
+    {
+      "path": "assets/art/pixel/monsters.json",
+      "sha256": "4821403d69d4bfe8eb447ae0b88e3e58f73b12375e85945ed7095343329948df",
+      "bytes": 21712
+    },
+    {
+      "path": "assets/art/pixel/monsters.png",
+      "sha256": "999f4135fc38df66d1fd7d5ad07b25185a35b357ee21fd89c0218fa8d07563df",
+      "bytes": 1826655
+    },
+    {
+      "path": "assets/art/pixel/monsters_normal.png",
+      "sha256": "98e341e8cc92c62e394e560524958f3757c84f6e5ce90e4603e3185f03a651a9",
+      "bytes": 3011044
+    }
+  ],
+  "scope_note": "正式怪物图集与公馆映射。远征 00 首领、机枪塔及机械臂保留 3D。"
+}

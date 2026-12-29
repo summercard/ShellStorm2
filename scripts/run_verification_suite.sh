@@ -567,6 +567,7 @@ visual_scenes=(
 
 # 必须由人工操控/观察才能得出可靠结论；登记但不进入自动套件。
 manual_scenes=(
+  verify_pixel_release
   # Isolate APPDATA/LOCALAPPDATA before Autoload and set SHELLSTORM_WEAPON_TALENT_ISOLATED=1.
   verify_weapon_talent_return
   verify_weapon_talent_encounters

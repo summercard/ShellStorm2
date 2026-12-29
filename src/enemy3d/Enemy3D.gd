@@ -1363,9 +1363,6 @@ func apply_profile(kind: String, build_visual := true, defer_body := false) -> v
 	_body_attachment_pending = defer_body
 	if chest_mimic_combat != null:
 		chest_mimic_combat.cancel()
-		if is_instance_valid(chest_mimic_combat.visual):
-			chest_mimic_combat.visual.hide()
-			chest_mimic_combat.visual.queue_free()
 		chest_mimic_combat = null
 	if is_instance_valid(avatar):
 		avatar.show()
@@ -1448,7 +1445,7 @@ func apply_profile(kind: String, build_visual := true, defer_body := false) -> v
 	_ensure_overhead_health_bar()
 	_crt_power_phase = "active"
 	_crt_boot_elapsed = 0.0
-	if build_visual and avatar != null and (avatar.has_crt_visual() if prefer_crt else avatar.prepare_crt_visual()):
+	if build_visual and avatar != null and avatar.has_crt_visual():
 		if not bool(enemy_data.get("crt_start_powered", false)):
 			_crt_power_phase = "off"
 		_sync_crt_power_presentation()
@@ -1581,12 +1578,10 @@ func configure_from_enemy_data(data: Dictionary, prepared_elite_visual: Node3D =
 		and EnemyAvatar3D.can_attach_without_loading(kind)
 	if queue != null:
 		queue.cancel(self, BODY_PRESENTATION_SLOT)
-	apply_profile(kind, not chest_mimic, defer_body)
+	apply_profile(kind, true, defer_body)
 	if chest_mimic:
 		chest_mimic_combat = (load(CHEST_MIMIC_COMBAT_PATH) as GDScript).new(self)
 		_disguised = false
-		if avatar != null:
-			avatar.hide()
 	var profile_hp := max_hp
 	var profile_damage := contact_damage
 	var source_hp_base := float(_active_profile["hp"]) if CRT.PROFILES.has(enemy_kind) else float(SOURCE_HP_BASE.get(_table_kind(), profile_hp))
@@ -2310,9 +2305,11 @@ func _sync_ordinary_body(delta: float) -> void:
 func _ensure_monitor_hit_volumes() -> void:
 	if is_instance_valid(_animated_hit_body):
 		return
-	var presentation := avatar.get_animated_boss_root() as MonitorBossPresentation
-	if presentation != null and presentation.skeleton != null:
+	var presentation := avatar.get_animated_boss_root()
+	if presentation is MonitorBossPresentation and presentation.skeleton != null:
 		_build_animated_hit_volumes(presentation, MonitorBossPresentation.get_hit_volume_spec(), "MonitorHitVolumes")
+	elif presentation != null and presentation.has_method("get_hit_volume_spec"):
+		_build_animated_hit_volumes(presentation, presentation.call("get_hit_volume_spec"), "MonitorHitVolumes")
 
 
 func _ensure_elite_hit_volumes() -> void:
@@ -7272,6 +7269,8 @@ func _visual_local_aabb(local_y := INF) -> AABB:
 ##      警察僵尸 +Z 虚胖到 1.54，**正面打仍差 0.18~0.24m**。
 ## 刻意**不**看 `avatar` 自身的可见性 —— 它在出生弹出 / 死亡收起时会整体关掉。
 func _is_shown_under_avatar(mesh_node: MeshInstance3D) -> bool:
+	if is_instance_valid(avatar._pixel) and mesh_node != avatar._pixel:
+		return false
 	if not mesh_node.visible:
 		return false
 	var node := mesh_node.get_parent()

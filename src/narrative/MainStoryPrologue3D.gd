@@ -773,21 +773,13 @@ func _stop_mask_movie() -> void:
 
 
 func _ensure_mask_shell() -> bool:
-	if is_instance_valid(_mask_shell) and _mask_shell_material != null:
-		return true
-	var mask := _resolve_mask_adapter()
-	if mask == null:
+	var screen := _resolve_mask_pixels()
+	if not screen:
 		return false
-	_mask_shell = mask.get_node_or_null("Visual/MaskShell") as MeshInstance3D
-	if _mask_shell == null:
-		return false
-	var shader := Shader.new()
-	shader.code = MASK_MOVIE_SHADER
-	_mask_shell_material = ShaderMaterial.new()
-	_mask_shell_material.shader = shader
-	_mask_original_material = _mask_shell.material_override
-	_mask_shell.material_override = _mask_shell_material
-	return true
+	_mask_shell = screen
+	_mask_shell_material = screen.material_override as ShaderMaterial
+	_mask_original_material = screen.material_override
+	return _mask_shell_material != null
 
 
 func _restore_mask_state() -> void:
@@ -1243,34 +1235,14 @@ func _resolve_npc() -> Node3D:
 
 
 func _resolve_mask_pixels() -> MeshInstance3D:
-	var player := _player()
-	if player == null:
-		return null
-	var found := player.find_child("ExpressionPixels", true, false) as MeshInstance3D
-	return found
+	var player := _player() as Player3D
+	return player.avatar.pixel if player and player.avatar else null
 
 
 func _resolve_mask_adapter() -> Node:
-	var player := _player()
-	if player == null:
-		return null
-	if not is_instance_valid(_mask_pixels):
-		_mask_pixels = _resolve_mask_pixels()
-	var pixels := _mask_pixels
-	if pixels == null:
-		return null
-	# 面罩 prefab 的脚本挂在屏幕网格的祖先上（`ElectronicMaskExpression3D` 在根节点，
-	# 网格是它的子节点 `Visual/ExpressionPixels`）。沿祖先找**实现 `apply_expression`
-	# 的那一个**，不按节点名猜路径 —— 换一版面罩美术时路径会变，能力不会。
-	var walker: Node = pixels
-	while walker != null:
-		if walker.has_method("apply_expression") and walker.has_method("bind_expression_system"):
-			return walker
-		walker = walker.get_parent()
-	return null
+	return _resolve_mask_pixels()
 
 
-## 面具是否带玻璃反光通道。按脚本成员判，不按节点名/版本号判。
 func _mask_has_glass_channel(mask: Node) -> bool:
 	for value in mask.get_property_list():
 		if str((value as Dictionary).get("name", "")) == "glass_reflection_strength":
@@ -1280,11 +1252,12 @@ func _mask_has_glass_channel(mask: Node) -> bool:
 
 ## 取黑玻璃曲面上投影的中心和真实面部坐标轴，而不是角色或附件的空节点原点。
 func _mask_screen_point() -> Variant:
-	var mask := _resolve_mask_adapter()
-	var shell := mask.get_node_or_null("Visual/MaskShell") as MeshInstance3D if mask != null else null
-	if shell == null:
+	var player := _player() as Player3D
+	if not player or not player.avatar:
 		return null
-	return {"position": shell.to_global(Vector3(0.0, 0.255, -0.3315)), "basis": shell.global_basis.orthonormalized()}
+	var pixel := player.avatar.pixel
+	var frame := player.avatar.visual_root.global_basis.orthonormalized()
+	return {"position": pixel.to_global(pixel._project(Vector2(80,89),pixel.rig[pixel.face].ground)), "basis":frame}
 
 
 func _mask_view_point(distance: float, lift: float) -> Variant:

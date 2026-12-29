@@ -25,7 +25,7 @@ const DEFINITIONS: Array[Dictionary] = [
 			"bounty_currency_by_tier":[45, 75, 115, 165, 230],
 		},
 		"presentation_asset_id":"ENM-ELITE-RIFT-BOAR-ARMED-3D",
-		"presentation_scene":"res://assets/art/enemies/elite_3d/rift_boar_armed/runtime/enm_elite_rift_boar_armed_root_top3d_v001.tscn",
+		"presentation_scene":"res://src/pixel/enemies/elite_rift_boar_armed.tscn",
 		"health_bar_profile":{
 			"display_name":"背枪的裂口爬虫", "size":Vector2(2.05, 0.23),
 			"visual_height":2.0,
@@ -79,7 +79,7 @@ const DEFINITIONS: Array[Dictionary] = [
 			"bounty_currency_by_tier":[45, 75, 115, 165, 230],
 		},
 		"presentation_asset_id":"ENM-ELITE-ARMS-TAKER-3D",
-		"presentation_scene":"res://assets/art/enemies/elite_3d/enm_elite_arms_taker/runtime/enm_elite_arms_taker/enm_elite_arms_taker_root_top3d.tscn",
+		"presentation_scene":"res://src/pixel/enemies/elite_arms_taker.tscn",
 		"health_bar_profile":{
 			"display_name":"夺械者“收租人”", "size":Vector2(2.05, 0.12),
 			"visual_height":3.5,

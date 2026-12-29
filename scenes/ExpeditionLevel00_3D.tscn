@@ -13,6 +13,9 @@ require_entry_reachable_spawns = true
 expedition_extraction_defense_enabled = false
 main_story_profile = "boss_test"
 
+[node name="DirectionalLight3D" parent="." index="1"]
+sky_mode = 2
+
 [node name="Expedition" parent="Blocks" index="0"]
 metadata/display_name = "远征00 · CloseAI数据库"
 metadata/level_code = "远征关卡00"

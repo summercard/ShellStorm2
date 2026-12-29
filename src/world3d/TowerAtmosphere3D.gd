@@ -709,6 +709,10 @@ func get_city_layout() -> Array[Dictionary]:
 
 
 func _build_rooftop_sky_bounce() -> void:
+	# A fully enclosed scene opts out of outdoor surface lighting on its sun.
+	# This unshadowed rooftop fill would pass through the roof even with the sun occluded.
+	if _sun != null and _sun.sky_mode == DirectionalLight3D.SKY_MODE_SKY_ONLY:
+		return
 	# Compatibility 渲染器没有实时天空 GI；太阳背面的特殊楼梯墙会因此
 	# 压成纯黑。单个局部光放在特殊墙顶以上，只模拟楼顶开阔
 	# 天空的漫反射；太阳、环境参数和室内灯体系保持不变，楼板与墙仍

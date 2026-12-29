@@ -1,11 +1,13 @@
 class_name DialoguePortrait3D
 extends TextureRect
-## 独立世界中的纯几何半身像；所有角色外壳均在进树前释放。
+## The player and monitor read their runtime sprites directly. Custom NPCs can still provide a scene.
 
 const Catalog = preload("res://src/ui/dialogue/DialoguePortraitCatalog.gd")
 const HOLOGRAM_SHADER := """
 shader_type canvas_item;
 render_mode unshaded;
+uniform bool tint_eyes = false;
+uniform vec4 eye_ink : source_color = vec4(0.1,0.75,1.,1.);
 uniform bool hologram = false;
 uniform bool reduced_motion = false;
 uniform float clock = 0.0;
@@ -19,6 +21,7 @@ void fragment() {
 	float band = hologram && !reduced_motion ? step(0.985, sin(uv.y * 43.0 + clock * 1.4)) : 0.0;
 	uv.x += band * 0.004 * sin(clock * 2.0);
 	vec4 src = texture(TEXTURE, uv);
+	if (tint_eyes && src.b-src.r > 0.45) src.rgb = eye_ink.rgb * src.b;
 	if (hologram) {
 		float scan = 0.94 + 0.06 * sin(uv.y * 330.0 + clock * 2.5);
 		vec2 px = TEXTURE_PIXEL_SIZE * 1.5;
@@ -46,7 +49,6 @@ var _visual: Node3D
 var _camera: Camera3D
 var _head: Node3D
 var _head_base := Vector3.ZERO
-var _pixels: MeshInstance3D
 var _expression := ""
 var _config: Dictionary = {}
 var _focused := false
@@ -60,7 +62,7 @@ var _shader: ShaderMaterial
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	stretch_mode = TextureRect.STRETCH_SCALE
+	stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	var shader := Shader.new()
 	shader.code = HOLOGRAM_SHADER
 	_shader = ShaderMaterial.new()
@@ -132,6 +134,25 @@ func _build_geometry(config: Dictionary) -> bool:
 	if not ResourceLoader.exists(source_path):
 		_clear_geometry()
 		return false
+	if source_path in [Catalog.PLAYER_SOURCE,Catalog.MONITOR_SOURCE]:
+		_clear_geometry()
+		var frame := AtlasTexture.new()
+		frame.atlas = load(source_path)
+		if source_path == Catalog.PLAYER_SOURCE:
+			var tile := frame.atlas.get_width()/4.0
+			frame.region = Rect2(0,0,tile,tile)
+		else:
+			const Pixel := preload("res://src/pixel/enemies/monster.gd")
+			Pixel.load_bank()
+			var rect: Array = Pixel.catalog["boss_monitor002"].rect
+			frame.region = Rect2(rect[0],rect[1],rect[2],rect[3])
+		texture = frame
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		var skin_value: Variant = config.get("skin_color",Color.WHITE)
+		modulate = skin_value if skin_value is Color else Color.from_string(str(skin_value),Color.WHITE)
+		mesh_count = 1
+		return true
+	modulate = Color.WHITE
 	var packed := load(source_path) as PackedScene
 	if packed == null:
 		_clear_geometry()
@@ -150,16 +171,7 @@ func _build_geometry(config: Dictionary) -> bool:
 	_clear_geometry()
 	_ensure_viewport()
 	_visual = visual
-	if source_path == Catalog.PLAYER_SOURCE:
-		var head := visual.get_node_or_null("BunnyRig/HeadJoint") as Node3D
-		if head != null and ResourceLoader.exists(Catalog.FACE_MASK_SOURCE):
-			var mask_scene := load(Catalog.FACE_MASK_SOURCE) as PackedScene
-			if mask_scene != null:
-				var mask := mask_scene.instantiate() as Node3D
-				if mask != null:
-					_sanitize(mask)
-					mask.name = "ElectronicMask"
-					head.add_child(mask)
+	texture = _viewport.get_texture()
 	var skin: StandardMaterial3D
 	if config.has("skin_color"):
 		skin = StandardMaterial3D.new()
@@ -182,7 +194,6 @@ func _build_geometry(config: Dictionary) -> bool:
 	_head = visual.get_node_or_null("BunnyRig/HeadJoint") as Node3D
 	if _head != null:
 		_head_base = _head.rotation
-		_pixels = _head.get_node_or_null("ElectronicMask/Visual/ExpressionPixels") as MeshInstance3D
 	_frame_upper_body()
 	return mesh_count > 0
 
@@ -215,7 +226,6 @@ func _clear_geometry() -> void:
 		_visual.free()
 	_visual = null
 	_head = null
-	_pixels = null
 	_expression = ""
 	mesh_count = 0
 
@@ -278,21 +288,15 @@ func _frame_upper_body() -> void:
 
 
 func _apply_expression(expression: String) -> void:
-	if _pixels == null or expression == _expression:
+	if _expression == expression:
 		return
-	var definition := CharacterExpressionCatalog.get_definition(expression)
-	if definition.is_empty():
-		definition = CharacterExpressionCatalog.get_definition("neutral")
+	var entry := CharacterExpressionCatalog.get_definition(expression)
+	if entry.is_empty():
 		expression = "neutral"
-	var face := (definition["scene"] as PackedScene).instantiate()
-	var meshes := face.find_children("*", "MeshInstance3D", true, false)
-	if meshes.size() == 1:
-		_pixels.mesh = (meshes[0] as MeshInstance3D).mesh
-		var source_material := _pixels.mesh.surface_get_material(0)
-		if source_material != null:
-			_pixels.material_override = source_material.duplicate()
-		_expression = expression
-	face.free()
+		entry = CharacterExpressionCatalog.get_definition(expression)
+	_expression = expression
+	_shader.set_shader_parameter("tint_eyes",source_path==Catalog.PLAYER_SOURCE)
+	_shader.set_shader_parameter("eye_ink",entry.get("color",Color("#21bfff")))
 
 
 func _resize_viewport() -> void:
@@ -327,6 +331,9 @@ func _process(delta: float) -> void:
 	if _tick_left > 0.0:
 		return
 	_tick_left = 1.0 / (15.0 if _focused else 8.0)
+	if _visual == null:
+		_shader.set_shader_parameter("clock",_clock)
+		return
 	_pivot.position.y = sin(_clock * 1.7) * 0.006
 	_pivot.scale = Vector3.ONE * (1.012 if _focused else 1.0)
 	if _head != null:

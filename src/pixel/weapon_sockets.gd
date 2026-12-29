@@ -1,0 +1,121 @@
+extends RefCounted
+## Locked combat socket positions in metres, relative to the equipped hand.
+const DATA := {
+	"bp_pistol": {
+		"GripSocket": Vector3( 0.0, 0.0, 0.0 ),
+		"SupportHandSocket": Vector3( 0.0, 0.010701, -0.52798 ),
+		"MuzzleSocket": Vector3( 0.0, 0.173914, -0.859545 ),
+		"MuzzleAttachmentSocket": Vector3( 0.0, 0.173914, -0.859545 ),
+		"ScopeSocket": Vector3( 0.0, 0.619043, -0.431274 ),
+		"MagazineSocket": Vector3( 0.0, -0.228332, -0.362198 ),
+		"StockSocket": Vector3( 0.0, 0.025538, 0.375455 ),
+		"TacticalSocket": Vector3( 0.247424, 0.062632, -0.50035 ),
+		"MutatorSocket": Vector3( -0.247424, 0.062632, -0.403643 ),
+		"GroundPivot": Vector3( 0.0, -0.269357, -0.168785 ),
+		"IconPivot": Vector3( 0.0, 0.174843, -0.242045 )
+	},
+	"bp_shotgun": {
+		"GripSocket": Vector3( 0.0, 0.0, 0.0 ),
+		"SupportHandSocket": Vector3( 0.0, 0.153309, -0.593087 ),
+		"MuzzleSocket": Vector3( 0.0, 0.340688, -1.140552 ),
+		"MuzzleAttachmentSocket": Vector3( 0.0, 0.340688, -1.140552 ),
+		"ScopeSocket": Vector3( 0.0, 0.851719, -0.43341 ),
+		"MagazineSocket": Vector3( 0.0, -0.058276, -0.319354 ),
+		"StockSocket": Vector3( 0.0, 0.170344, 0.614448 ),
+		"TacticalSocket": Vector3( 0.231648, 0.21293, -0.547465 ),
+		"MutatorSocket": Vector3( -0.231648, 0.21293, -0.387788 ),
+		"GroundPivot": Vector3( 0.0, -0.080939, 0.0 ),
+		"IconPivot": Vector3( 0.0, 0.38539, -0.263052 )
+	},
+	"bp_rifle": {
+		"GripSocket": Vector3( 0.0, 0.0, 0.0 ),
+		"SupportHandSocket": Vector3( 0.0, 0.080672, -0.595252 ),
+		"MuzzleSocket": Vector3( 0.0, 0.179272, -1.144715 ),
+		"MuzzleAttachmentSocket": Vector3( 0.0, 0.179272, -1.144715 ),
+		"ScopeSocket": Vector3( 0.0, 0.448179, -0.434992 ),
+		"MagazineSocket": Vector3( 0.0, -0.185982, -0.32052 ),
+		"StockSocket": Vector3( 0.0, 0.089636, 0.610285 ),
+		"TacticalSocket": Vector3( 0.176556, 0.112045, -0.549463 ),
+		"MutatorSocket": Vector3( -0.176556, 0.112045, -0.389203 ),
+		"GroundPivot": Vector3( 0.0, -0.258308, 0.0 ),
+		"IconPivot": Vector3( 0.0, 0.094935, -0.267215 )
+	},
+	"bp_machinegun": {
+		"GripSocket": Vector3( 0.0, 0.0, 0.0 ),
+		"SupportHandSocket": Vector3( 0.0, 0.156364, -0.623804 ),
+		"MuzzleSocket": Vector3( 0.0, 0.347476, -1.199623 ),
+		"MuzzleAttachmentSocket": Vector3( 0.0, 0.347476, -1.199623 ),
+		"ScopeSocket": Vector3( 0.0, 0.86869, -0.455857 ),
+		"MagazineSocket": Vector3( 0.0, -0.234194, -0.335895 ),
+		"StockSocket": Vector3( 0.0, 0.173738, 0.620377 ),
+		"TacticalSocket": Vector3( 0.340864, 0.217172, -0.575819 ),
+		"MutatorSocket": Vector3( -0.340864, 0.217172, -0.407872 ),
+		"GroundPivot": Vector3( 0.0, -0.325269, 0.0 ),
+		"IconPivot": Vector3( 0.0, 0.27171, -0.289623 )
+	},
+	"bp_sprinkler": {
+		"GripSocket": Vector3( 0.0, 0.0, 0.0 ),
+		"SupportHandSocket": Vector3( 0.0, 0.156364, -0.623804 ),
+		"MuzzleSocket": Vector3( 0.0, 0.347476, -1.199623 ),
+		"MuzzleAttachmentSocket": Vector3( 0.0, 0.347476, -1.199623 ),
+		"ScopeSocket": Vector3( 0.0, 0.86869, -0.455857 ),
+		"MagazineSocket": Vector3( 0.0, -0.234194, -0.335895 ),
+		"StockSocket": Vector3( 0.0, 0.173738, 0.620377 ),
+		"TacticalSocket": Vector3( 0.340864, 0.217172, -0.575819 ),
+		"MutatorSocket": Vector3( -0.340864, 0.217172, -0.407872 ),
+		"GroundPivot": Vector3( 0.0, -0.325269, 0.0 ),
+		"IconPivot": Vector3( 0.0, 0.27171, -0.289623 )
+	},
+	"bp_starter_rifle": {
+		"GripSocket": Vector3( 0.0, 0.0, 0.0 ),
+		"SupportHandSocket": Vector3( 0.0, 0.080672, -0.595252 ),
+		"MuzzleSocket": Vector3( 0.0, 0.179272, -1.144715 ),
+		"MuzzleAttachmentSocket": Vector3( 0.0, 0.179272, -1.144715 ),
+		"ScopeSocket": Vector3( 0.0, 0.448179, -0.434992 ),
+		"MagazineSocket": Vector3( 0.0, -0.185982, -0.32052 ),
+		"StockSocket": Vector3( 0.0, 0.089636, 0.610285 ),
+		"TacticalSocket": Vector3( 0.176556, 0.112045, -0.549463 ),
+		"MutatorSocket": Vector3( -0.176556, 0.112045, -0.389203 ),
+		"GroundPivot": Vector3( 0.0, -0.258308, 0.0 ),
+		"IconPivot": Vector3( 0.0, 0.094935, -0.267215 )
+	},
+	"bp_sniper": {
+		"GripSocket": Vector3( 0.0, 0.0, 0.0 ),
+		"SupportHandSocket": Vector3( 0.0, 0.121301, -0.639593 ),
+		"MuzzleSocket": Vector3( 0.0, 0.269558, -1.229986 ),
+		"MuzzleAttachmentSocket": Vector3( 0.0, 0.269558, -1.229986 ),
+		"ScopeSocket": Vector3( 0.0, 0.673896, -0.467395 ),
+		"MagazineSocket": Vector3( 0.0, -0.270866, -0.344396 ),
+		"StockSocket": Vector3( 0.0, 0.134779, 0.785014 ),
+		"TacticalSocket": Vector3( 0.163941, 0.168474, -0.590393 ),
+		"MutatorSocket": Vector3( -0.163941, 0.168474, -0.418195 ),
+		"GroundPivot": Vector3( 0.0, -0.376203, 0.0 ),
+		"IconPivot": Vector3( 0.0, 0.148846, -0.222486 )
+	},
+	"bp_launcher": {
+		"GripSocket": Vector3( 0.0, 0.0, 0.0 ),
+		"SupportHandSocket": Vector3( 0.0, 0.220903, -0.60074 ),
+		"MuzzleSocket": Vector3( 0.0, 0.490895, -1.15527 ),
+		"MuzzleAttachmentSocket": Vector3( 0.0, 0.490895, -1.15527 ),
+		"ScopeSocket": Vector3( 0.0, 1.227238, -0.439003 ),
+		"MagazineSocket": Vector3( 0.0, -0.047271, -0.323476 ),
+		"StockSocket": Vector3( 0.0, 0.245448, 0.59973 ),
+		"TacticalSocket": Vector3( 0.311304, 0.306809, -0.55453 ),
+		"MutatorSocket": Vector3( -0.311304, 0.306809, -0.392792 ),
+		"GroundPivot": Vector3( 0.0, -0.065655, 0.0 ),
+		"IconPivot": Vector3( 0.0, 0.580792, -0.27777 )
+	},
+	"bp_charge": {
+		"GripSocket": Vector3( 0.0, 0.0, 0.0 ),
+		"SupportHandSocket": Vector3( 0.0, 0.296275, -0.541891 ),
+		"MuzzleSocket": Vector3( 0.0, 0.65839, -1.042097 ),
+		"MuzzleAttachmentSocket": Vector3( 0.0, 0.65839, -1.042097 ),
+		"ScopeSocket": Vector3( 0.0, 1.645974, -0.395997 ),
+		"MagazineSocket": Vector3( 0.0, -0.094808, -0.291787 ),
+		"StockSocket": Vector3( 0.0, 0.329195, 0.712903 ),
+		"TacticalSocket": Vector3( 0.536899, 0.411494, -0.500207 ),
+		"MutatorSocket": Vector3( -0.536899, 0.411494, -0.354313 ),
+		"GroundPivot": Vector3( 0.0, -0.131678, 0.0 ),
+		"IconPivot": Vector3( 0.0, 0.757148, -0.164597 )
+	}
+}

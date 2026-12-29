@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-29",
+  "asset_id": "ITM-EQUIPMENT-PIXEL",
+  "name": "背包三档及物品像素图集",
+  "sources": [
+    {
+      "path": "art_source/props/pixel/build_items.py",
+      "sha256": "fce268bac1a5224f02944e629a72704f50e4239ca7229162b19c91d99ae66a76",
+      "bytes": 4725
+    }
+  ],
+  "backpacks": [
+    2,
+    4,
+    8
+  ],
+  "production": true,
+  "status": "正式美术已接入",
+  "entry": "src/pixel/pixel_items.gd",
+  "runtime_data": [
+    {
+      "path": "assets/art/pixel/items/pixel_items.png",
+      "sha256": "060731b8fb2a87b1a36a56b2f50ab1f208628c21b9f37b0540d3242a708e3d1d",
+      "bytes": 6867
+    }
+  ],
+  "scope_note": "背包三档及物品像素图集，拾取、背负与界面共用。"
+}

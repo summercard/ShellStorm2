@@ -39,7 +39,8 @@ const GUN_COOLDOWN := 4.25
 const AUTHORED_FIRE := 20.0 / 30.0
 const SHUTDOWN_TIME := 0.6
 const SIDE_LABELS := ["入口", "东", "后", "西"]
-const MONITOR_VISUAL := preload("res://assets/art/enemies/bosses/enm_boss_monitor002/runtime/enm_boss_monitor002/enm_boss_monitor002_root_top3d.tscn")
+const MONITOR_VISUAL := preload("res://src/pixel/enemies/boss_monitor002.tscn")
+const PixelMonitor := preload("res://src/pixel/enemies/monster.gd")
 const REAR := 2
 const FULL_DEPLOY := 3.15
 const DEFEAT_BEAT := 0.55
@@ -215,11 +216,11 @@ func _start_rear() -> void:
 
 func _spawn_proxy(proxy_scale := Vector3.ONE) -> void:
 	_clear_proxy()
-	_proxy = MONITOR_VISUAL.instantiate() as MonitorBossPresentation
+	_proxy = MONITOR_VISUAL.instantiate() as PixelMonitor
 	add_child(_proxy)
 	_proxy.position = MONITOR_MARK
 	_proxy.scale = proxy_scale
-	(_proxy as MonitorBossPresentation).sync_context({"action_id": "stun_loop", "time": 0.22}, false)
+	(_proxy as PixelMonitor).sync_context({"action_id": "stun_loop", "time": 0.22}, false)
 
 
 func _start_monitor_strike() -> void:
@@ -243,7 +244,6 @@ func _strike_monitor() -> void:
 	AudioManager.play_sfx("melee_impact", -2.0, 0.69)
 	_fx(VfxPool3D.FX01_METAL_SPARK_HIT, _proxy.global_position + Vector3.UP, 1.8)
 	var from := _proxy.position
-	var start_basis := _proxy.basis
 	var out := Vector3(-9.8, -14.0, -22.0)
 	# Clear the rear lip before falling; don't pass through the solid deck on the way out.
 	var clear_edge_at := clampf(inverse_lerp(from.z, out.z, -DECK_HALF_WIDTH - 1.1), 0.0, 0.95)
@@ -253,8 +253,7 @@ func _strike_monitor() -> void:
 			return
 		var fall := clampf(inverse_lerp(clear_edge_at, 1.0, t), 0.0, 1.0)
 		_proxy.position = from.lerp(out, t)
-		_proxy.position.y = lerpf(from.y, out.y, fall * fall) + 4.0 * t * (1.0 - t)
-		_proxy.basis = Basis.from_euler(Vector3(2.4, -0.8, 2.0) * t) * start_basis,
+		_proxy.position.y = lerpf(from.y, out.y, fall * fall) + 4.0 * t * (1.0 - t),
 		0.0, 1.0, STRIKE_DURATION)
 	_proxy_motion.tween_callback(_clear_proxy)
 
@@ -375,9 +374,9 @@ func _physics_process(delta: float) -> void:
 	match stage:
 		Stage.TAKEOVER:
 			if is_instance_valid(_proxy) and _clock < DEFEAT_BEAT:
-				(_proxy as MonitorBossPresentation).sync_context({"action_id": "hurt", "time": _clock}, false)
-			elif is_instance_valid(_proxy) and (_proxy as MonitorBossPresentation).action_id == "hurt":
-				(_proxy as MonitorBossPresentation).sync_context({"action_id": "stun_loop", "time": 0.22}, false)
+				(_proxy as PixelMonitor).sync_context({"action_id": "hurt", "time": _clock}, false)
+			elif is_instance_valid(_proxy) and (_proxy as PixelMonitor).action_id == "hurt":
+				(_proxy as PixelMonitor).sync_context({"action_id": "stun_loop", "time": 0.22}, false)
 			if _deployment_started_at >= 0.0:
 				var deploying := _clock - _deployment_started_at
 				deck.sample_launch_lift(deploying)

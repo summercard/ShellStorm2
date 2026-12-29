@@ -1,8 +1,6 @@
 extends RefCounted
 ## 只给已开箱生成的 egt_mimic 使用。旧编成里的伪装怪仍走通用复刻怪路径。
 
-const NORMAL := preload("res://assets/art/items_weapons/props/reward_chests/runtime/prp_reward_chest_normal_root_top3d.tscn")
-const ADVANCED := preload("res://assets/art/items_weapons/props/reward_chests/runtime/prp_reward_chest_advanced_root_top3d.tscn")
 const POUNCE_MIN_RANGE := 7.0
 const POUNCE_RANGE := 10.0
 const POUNCE_MOVE_START := 0.23
@@ -18,10 +16,7 @@ const MOUTH_RADIUS := 0.34
 
 # 只在物理帧推进动画。枪口、嘴部判定和片段切换因此共用同一时钟。
 var enemy: Enemy3D
-var visual: RewardChestVisual3D
-var player: AnimationPlayer
-var mouth: BoneAttachment3D
-var muzzles: Array[BoneAttachment3D] = []
+var visual: MeshInstance3D
 var phase := "idle"
 var elapsed := 0.0
 var duration := 0.0
@@ -50,41 +45,28 @@ func _init(host: Enemy3D) -> void:
 
 func ensure_visual(tier := "normal") -> void:
 	if not is_instance_valid(visual):
-		attach((ADVANCED if tier == "advanced" else NORMAL).instantiate() as RewardChestVisual3D)
+		_bind_pixel(TreasureChest3D.body_dimensions(tier))
 
 
 func attach(model: RewardChestVisual3D) -> void:
 	if not is_instance_valid(model):
 		return
-	if is_instance_valid(visual) and model != visual:
-		visual.hide()
-		visual.queue_free()
-	visual = model
-	if model.get_parent() == null:
-		enemy.add_child(model)
-	elif model.get_parent() != enemy:
-		model.reparent(enemy, false)
-	# 交接后仍是原箱的米制尺寸；不要乘一次怪物代理模型的缩放。
-	model.transform = Transform3D.IDENTITY
-	model.scale = Vector3.ONE / enemy.scale
-	# 闭箱与现形复用同一个米制盒；抵消 Enemy3D 的代理体型倍率。
+	var dimensions: Vector3 = model.get_meta("dimensions_m", TreasureChest3D.body_dimensions("normal"))
+	model.hide()
+	model.queue_free()
+	_bind_pixel(dimensions)
+
+
+func _bind_pixel(dimensions: Vector3) -> void:
+	# Treasure is still a world prop until activation. Only its footprint crosses
+	# into combat. The two projectiles and capture use the enemy's own basis.
+	visual = enemy.avatar._pixel
+	enemy.avatar.show()
 	if enemy.collision_shape != null:
-		var body_size: Vector3 = model.get_meta("dimensions_m", TreasureChest3D.body_dimensions("normal"))
 		var body_box := BoxShape3D.new()
-		body_box.size = body_size / enemy.global_basis.get_scale().abs()
+		body_box.size = dimensions / enemy.global_basis.get_scale().abs()
 		enemy.collision_shape.shape = body_box
-		enemy.collision_shape.position = Vector3.UP * body_box.size.y * 0.5
-	model.show()
-	model.set_visual_visible(true)
-	if model.glow != null:
-		model.glow.hide()
-	player = model.animation_player
-	mouth = model.socket_node(&"MouthSocket")
-	muzzles = [model.socket_node(&"Muzzle_L"), model.socket_node(&"Muzzle_R")]
-	if player == null or mouth == null or muzzles.has(null):
-		push_error("宝箱拟态缺少骨骼剪辑播放器或骨骼挂点")
-	if enemy.avatar != null:
-		enemy.avatar.hide()
+		enemy.collision_shape.position = Vector3.UP * body_box.size.y * .5
 	duration = _play(&"mimic_idle", 1.8)
 
 
@@ -306,8 +288,7 @@ func _tick_shots() -> void:
 	var target := _from_ref(_aimed_player)
 	while _shot_index < SHOT_TIMES.size() and elapsed >= SHOT_TIMES[_shot_index]:
 		if _live(target):
-			var socket := muzzles[_shot_index]
-			var origin := visual.socket_world_position(socket) if is_instance_valid(socket) else enemy.global_position + Vector3.UP + enemy.global_basis.z.normalized() * 0.8
+			var origin := _mouth_position() + enemy.global_basis.x.normalized() * (-.29 if _shot_index==0 else .29)
 			# 交错分给两只炮，整轮合起来仍是原图案，不把 8/12 发翻倍。
 			for index in range(_shot_index, _shot_directions.size(), SHOT_TIMES.size()):
 				enemy._fire_projectile(_shot_directions[index], enemy.effective_contact_damage(), enemy._egt_projectile_color(), false, {}, 0.0, origin)
@@ -345,29 +326,7 @@ func play_death() -> float:
 	cancel()
 	ensure_visual()
 	phase = "dead"
-	_anchor_debris_to_floor()
-	return _play(&"mimic_death", 1.25, false)
-
-
-func _anchor_debris_to_floor() -> void:
-	if not is_instance_valid(visual) or not enemy.is_inside_tree():
-		return
-	# Blender's settled debris rests at local Y = 0. Align that plane to the actual
-	# floor. The CharacterBody origin can still be above it at the instant of death.
-	var origin := visual.global_position
-	var excluded: Array[RID] = [enemy.get_rid()]
-	var space := enemy.get_world_3d().direct_space_state
-	for _pass in range(8):
-		var query := PhysicsRayQueryParameters3D.create(origin + Vector3.UP * 0.10, origin - Vector3.UP * 2.0, 1, excluded)
-		var hit := space.intersect_ray(query)
-		if hit.is_empty():
-			return
-		var floor_normal: Vector3 = hit["normal"]
-		if hit["collider"] is StaticBody3D and floor_normal.dot(Vector3.UP) >= cos(enemy.floor_max_angle):
-			var support: Vector3 = hit["position"]
-			visual.global_position = Vector3(origin.x, support.y, origin.z)
-			return
-		excluded.append(hit["rid"])
+	return _play(&"mimic_death", .38, false)
 
 
 func _recover() -> void:
@@ -386,16 +345,14 @@ func _enter(next: String, state: String, clip: StringName, fallback_length: floa
 	enemy.transition_to(state, "mimic_" + phase)
 
 
-func _play(clip: StringName, fallback_length: float, manual := true) -> float:
-	if not is_instance_valid(visual):
-		return fallback_length
-	var length := visual.play_clip(clip, manual)
-	return length if length > 0.0 else fallback_length
+func _play(_clip: StringName, authored_length: float, _manual := true) -> float:
+	_sample(0.)
+	return authored_length
 
 
 func _sample(time: float) -> void:
-	if is_instance_valid(player) and player.is_playing() and duration > 0.0:
-		player.seek(fposmod(time, duration) if phase == "idle" else minf(time, duration), true)
+	if is_instance_valid(visual) and phase == "transform":
+		enemy.avatar._pixel.fall = .51*(1.-smoothstep(.0,.86,time))
 
 
 func _stand(delta: float) -> void:
@@ -413,7 +370,7 @@ func _clear_exception() -> void:
 
 
 func _mouth_position() -> Vector3:
-	return visual.socket_world_position(mouth) if is_instance_valid(mouth) else enemy.global_position + Vector3.UP + enemy.global_basis.z.normalized() * MOUTH_REACH
+	return enemy.global_position + Vector3.UP + enemy.global_basis.z.normalized() * MOUTH_REACH
 
 
 func _face(direction: Vector3) -> void:

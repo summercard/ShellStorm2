@@ -1,0 +1,74 @@
+melee_chaser 小僵尸 mint zombie kid, big green head, big yellow oval eyes, one tooth, torn rusty-red hoodie, short dark pants, forward grabbing hands
+ranged_caster 保安僵尸 cyan zombie security guard with navy peaked cap, badge, and a little silver ray pistol held close
+fat_zombie03 胖子僵尸 lime zombie sumo with tiny topknot, extra wide bare belly, blue overalls, big fists
+fat_zombie21 胖子僵尸21 olive zombie bruiser with black pigtails and torn orange construction vest and striped belly
+exploder 炸弹果 plump orange exploding plant fruit with tiny feet, lit fuse stem, red cheeks, scared eyes
+summoner 蜂巢召唤师 purple honeycomb witch with tiny bee wings and a honey dipper
+shielded 壳甲卫兵 dark jade beetle holding a yellow striped shell shield and big heavy helmet
+ambusher 潜伏者 sneaky teal-black mole ninja with twin needle claws and cute large round red goggles
+crt_lasher 甩线怪 small dark copper old CRT TV, one glowing amber cyclops eye, two antennas and six curly cable feet
+crt_shooter 黄眼射手 banana yellow CRT TV on six cable legs with one huge yellow aiming eye and antennas
+crt_orb 滚屏球 bulky round cluster ball made of seven little gray yellow and orange CRT monitor faces
+interferer_a 干扰者A red six retro TV monitors stacked on cable feet, red screens with white plus icons
+interferer_b 干扰者B emerald mint tower of six stacked CRT TV monitors on cable feet, bright green faces with chevrons
+interferer_c 干扰者C royal blue tower of six stacked CRT TV monitors on cable feet, blue faces with lightning sparks
+elite_rift_boar_armed 裂口爬虫 squat orange tusked boar with a wide grin and a big double barrel turret on its back
+elite_arms_taker 夺械者 chunky purple collector robot with gold visor, huge horseshoe magnet pincer hands and gun backpack
+egt_bullet_kin 青壳枪手 cyan pistachio beetle trooper with big glassy black goggles, round bug antennae, small compact sidearm
+egt_bandana_kin 蓝巾枪手 sky blue beetle trooper, red scarf tails, round goggles and sidearm
+egt_veteran_kin 橙甲老兵 orange stag beetle trooper with battle scar, one eyed goggles and double sidearm
+egt_cardinal 绯红祭司 red velvet cardinal bird priest with white ruff, red crest feathers and golden wand
+egt_hollowpoint 空心幽灵 lavender translucent flying manta ray specter, black face with bright eyes and comet tail
+egt_red_shotgun 赤铳兵 crab in crimson riveted armor with one wide loudspeaker cannon claw
+egt_blue_shotgun 蓝铳兵 blue hermit crab wearing sailor cap with two cannon claws
+egt_veteran_shotgun 金铳老兵 angry gold crab general with a drill shell, three barrel cannon claw
+egt_blobulon 大凝胶 giant round crimson strawberry jelly monster with a tiny mint leaf, bubble freckles and little fangs
+egt_blobuloid 中凝胶 middle size red strawberry jelly with a tiny leaf and angry frown
+egt_blobulin 小凝胶 tiny bright red single drop jelly, two little black eyes, tiny leaf
+egt_chancebulon 幸运凝胶 pink and yellow caramel pudding slime with a die on its head
+egt_pinhead 引信怪 goofy orange fuse cactus with tiny hop boots and one big eye
+egt_nitra 硝石怪 yellow green acid vial frog with a caution stripe and an ignition wick
+egt_bullat 突击蝠 round yellow bat pufferfish with spiky cheeks and little wings
+egt_king_bullat 蝠王 regal violet bat pufferfish with a chunky gold crown and little wings
+egt_bookllet 纸页灵 cream origami owl with paper wings spread, little orange beak
+egt_blue_bookllet 蓝页灵 blue book owl, blue folded paper wings and blue spectacles
+egt_green_bookllet 绿页灵 green book owl with emerald folded paper wings, yellow bookmark
+egt_gunsinger 歌者 magenta moth diva singer with headphone antennae and a star microphone
+egt_gunjurer 咒术师 lilac sea wizard with a spiral conch hat and little glowing star wand
+egt_gigi 咒印灵 cream colored fortune cat with red seal, levitating scroll and tiny bells
+egt_shotgat 冲撞者 teal ram skull on two wheels with huge forward horns
+egt_grenat 榴弹怪 tangerine flying pumpkin grenade with dark stubby wings and little explosive wick
+egt_spirat 螺旋怪 bright turquoise spinning spiral shell snail with a mischievous grin and drill
+egt_keybullet_kin 钥匙精 golden windup mouse with a large brass key on its back and running shoes
+egt_chance_kin 骰子精 pink lucky hamster with a white dice helmet and coin purse
+egt_confirmed 追踪者 violet mechanical hound with a targeting reticle eye, pointed ears, little radar
+egt_mimic 拟态宝箱 red and brass toolbox monster with big cartoon ivory teeth and a pink tongue
+egt_gun_fairy 枪械精灵 turquoise glow fairy dragonfly with butterfly wings and a small blaster
+egt_gripmaster 抓握者 chunky purple hovering claw machine grabber with a single orange camera eye
+egt_gun_nut 重甲骑士 silver armored rhinoceros knight with an enormous battery powered cleaver
+egt_chain_gunner 链枪手 dark heavy mechanical pangolin with yellow stripes and a rotary cannon
+melee_chaser_strong 强化小僵尸 angry mint zombie kid with giant yellow eyes red hoodie and two gold shoulder plates
+ranged_caster_strong 强化保安 cyan zombie navy riot officer, peaked cap, golden visor and heavy blaster
+fat_zombie03_strong 强化胖子 huge lime green zombie sumo with topknot and golden mechanical gauntlets, blue overalls
+exploder_strong 强化炸弹果 orange spiny explosive fruit with two fuses and golden armor shell
+boss_monitor002 显示器Boss gigantic aged ivory CRT monitor robot with a cheeky cyan LED face, fists on coiled cable arms, keyboard shield
+boss_abyss_archivist_95 深渊档案官 imposing cyan luminous deep sea anglerfish archivist wizard with open book and lamp
+boss_furnace_warden_90 熔炉狱监 hulking dark cast iron furnace golem with glowing orange grate mouth and a hammer
+boss_hollow_choir_85 空洞合唱团 three pale ghost masks on a single floating violet conductor robe with golden batons
+boss 巨岩首领 giant angular stone guardian with scarlet runes, huge jagged fists and little glowing eyes
+elite_spore_devourer 吞弹者 purple spore cannon mushroom toad with huge suction mouth and tiny eyes
+elite_iron_carapace 铁壁 massive spiny steel beetle with cyan shield and a horned metal helmet
+elite_ninth_hive_queen 第九巢 honey bee queen with a little tiara, honeycomb staff, striped body
+elite_emberfruit 焦雷果 molten fire fruit with a charred orange shell, leaf flame and boots
+elite_blackneedle 黑针 black masked hedgehog rogue with two long turquoise sewing needles
+elite_mirror_shell 镜壳 shiny pink mirror turtle with a prismatic crystal carapace
+elite_seven_signs 七签 golden fox oracle with a fan of seven little floating paper tags
+elite_echo_brood 回声 lilac alien mother octopus carrying tiny copied baby faces
+elite_returning_king 折返者 jade jackrabbit bandit king with gold crown and boomerang
+elite_nameless_crown 无名王冠 ominous purple floating armored king with three gold crowns and huge gauntlets
+sentinel_claw 平台巨爪 hovering industrial large red and black chunky mechanical gripper claw, fingers point DOWN, amber warning stripes
+sentinel_turret 平台炮塔 crimson and black heavy squat industrial gun turret with two chunky barrels pointing RIGHT, amber hazard chevrons and a glowing red eye
+serpent_head 大蛇头 formidable broad flat emerald green viper HEAD, 3/4 front, amber slit pupils, ivory fangs, open mouth, no neck or body
+serpent_scale 大蛇鳞节 one round green armored snake body segment like a ball, dark emerald with a golden V chevron on top and pale cream belly, NO head, smooth rounded edges
+serpent_rider 蜘蛛护士 cute purple spider nurse monster with white nurse cap, red cross, luminous pink eyes, four clawed spider legs
+serpent_tail 大蛇尾节 one round dark green snake tail scale, near spherical with golden chevron and tiny point, ivory belly, NO head
