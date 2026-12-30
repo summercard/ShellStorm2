@@ -52,19 +52,23 @@ void vertex() {
     VERTEX = (VIEW_MATRIX * vec4(p, 1.0)).xyz;
 }
 void fragment() {
+    if (!contact && opacity <= 0.0) discard;
     if (!contact && (abs(UV2.y-1.)<.1 ? texture(weapon_ink,UV).a : texture(ink, UV).a) < 0.5) discard;
     float z = textureLod(depth_map, SCREEN_UV, 0.0).r;
     vec4 hit = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, z, 1.0);
     float receiver_y = (INV_VIEW_MATRIX * hit).y / hit.w;
     if (abs(receiver_y - plane_y) > 0.16) discard;
+    // Fog over an unlit floor must not reveal actors as black footprints.
+    vec3 color = textureLod(scene, SCREEN_UV, 0.0).rgb;
+    float light = smoothstep(0.012, 0.065, dot(color, vec3(0.2126, 0.7152, 0.0722)));
+    if (light <= 0.0) discard;
     if (contact) {
         ALBEDO = vec3(0.002, 0.004, 0.009);
-        ALPHA = 0.61 * (1.0 - smoothstep(0.09, 0.5, length(UV - vec2(0.5))));
+        ALPHA = 0.61 * light * (1.0 - smoothstep(0.09, 0.5, length(UV - vec2(0.5))));
     } else {
         // Every overlapping piece samples the same opaque frame, so a stack
         // of hands, ears, face and body darkens a receiver exactly once.
-        vec3 color = textureLod(scene, SCREEN_UV, 0.0).rgb;
-        ALBEDO = color * (vec3(1.0) - vec3(1.0, 0.96, 0.85) * opacity);
+        ALBEDO = color * (vec3(1.0) - vec3(1.0, 0.96, 0.85) * opacity * light);
         ALPHA = 1.0;
     }
 }
@@ -133,6 +137,15 @@ static func _forget_light(node: Node) -> void:
 	if node is Light3D:
 		_lights.erase(node)
 
+# A projected silhouette needs light on both the sprite and the floor.
+# The sky sun and avatar-only fill can be bright even in a dark room.
+func _lights_ground(lamp: Light3D) -> bool:
+	return (
+		not (lamp is DirectionalLight3D and lamp.sky_mode == DirectionalLight3D.SKY_MODE_SKY_ONLY)
+		and (lamp.light_cull_mask & GameDesignConfig.RENDER_LAYER_WORLD) != 0
+		and (lamp.light_cull_mask & _sprite.layers) != 0
+	)
+
 func _pick() -> Light3D:
 	var score := 0.012
 	var best: Light3D
@@ -140,7 +153,7 @@ func _pick() -> Light3D:
 		var lamp := node as Light3D
 		if not is_instance_valid(lamp) or not lamp.is_visible_in_tree() or lamp.light_negative:
 			continue
-		if (lamp.light_cull_mask & _sprite.layers) == 0 or lamp.get_world_3d() != get_world_3d():
+		if not _lights_ground(lamp) or lamp.get_world_3d() != get_world_3d():
 			continue
 		var power := lamp.light_energy
 		if lamp is DirectionalLight3D:
@@ -185,7 +198,7 @@ func _process(delta: float) -> void:
 		_next_pick = frame + 10 + int(get_instance_id() % 4)
 	var target := Vector2(0.43, -0.51)
 	var strength := 0.0
-	if is_instance_valid(_light) and _light.is_visible_in_tree() and _light.light_energy > 0.0:
+	if is_instance_valid(_light) and _light.is_visible_in_tree() and _light.light_energy > 0.0 and _lights_ground(_light):
 		var ray := -_light.global_basis.z
 		if not _light is DirectionalLight3D:
 			ray = global_position - _light.global_position

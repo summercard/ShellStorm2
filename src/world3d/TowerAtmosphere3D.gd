@@ -13,6 +13,7 @@ const AMBIENT_COLOR := Color(0.45, 0.52, 0.60)
 const AMBIENT_ENERGY := 0.01
 const FOG_LIGHT_COLOR := Color(0.40, 0.48, 0.55)
 const FOG_DENSITY := 0.030
+const SEALED_FOG_ENERGY := 0.26
 const VOLUMETRIC_FOG_DENSITY := 0.009
 ## 99F 基地壳体内降低空气浑浊度；壳体外继续使用上面的全塔参数。
 const BASE_INTERIOR_FOG_DENSITY := 0.012
@@ -456,7 +457,13 @@ func _apply_solar_snapshot(solar: Dictionary) -> void:
 	if _environment != null:
 		_environment.background_color = solar.get("background_color", BACKGROUND_COLOR) as Color
 		_environment.ambient_light_color = solar.get("ambient_color", AMBIENT_COLOR) as Color
-		_environment.ambient_light_energy = float(solar.get("ambient_energy", AMBIENT_ENERGY))
+		# The sealed interior keeps atmospheric depth, without daylight on
+		# surfaces or a bright exterior fog layer behind unlit actors.
+		if _sun != null and _sun.sky_mode == DirectionalLight3D.SKY_MODE_SKY_ONLY:
+			_environment.ambient_light_energy = 0.0
+			_environment.fog_light_energy = SEALED_FOG_ENERGY
+		else:
+			_environment.ambient_light_energy = float(solar.get("ambient_energy", AMBIENT_ENERGY))
 	if _rooftop_sky_bounce != null:
 		var indirect_quality := (
 			GraphicsSettingsManager.get_indirect_diffuse_quality()

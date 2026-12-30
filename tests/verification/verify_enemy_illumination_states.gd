@@ -25,6 +25,11 @@ func _ready() -> void:
 	enemy.force_refresh_illumination()
 	_verify_state(enemy, EnemyIllumination3D.STATE_SUNLIGHT, "unoccluded sunlight", failures)
 
+	sun.sky_mode = DirectionalLight3D.SKY_MODE_SKY_ONLY
+	enemy.force_refresh_illumination()
+	_verify_state(enemy, EnemyIllumination3D.STATE_DARKNESS, "sky-only sun", failures)
+	sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY
+
 	# 只让头顶一条采样漏光，模拟楼梯洞/门缝/碰撞接缝；不能把整只怪判为太阳。
 	var seam_blocker := _make_blocker("SunSeamBlocker", Vector3(0, 0.45, 3.0), Vector3(5.0, 0.90, 0.6))
 	await get_tree().physics_frame

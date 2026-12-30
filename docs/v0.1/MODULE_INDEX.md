@@ -1,4 +1,5 @@
 - 2026-12-29 · WORLD-PLAN · [远征 00 封顶室内漏光](development/2026-12-29_expedition00_light.md)。室外光隔离、待机顶灯与开关恢复。
+- 2026-12-30 · WORLD-PLAN / ENEMY-AI · [远征 00 暗室投影与顶灯](development/2026-12-30_vault_shadows.md)。天空光过滤、雾光与屋顶下的发光点。
 
 - 2026-12-29 · ENEMY-AI · [固定怪物面片与手电受光](development/2026-12-29_enemy_plane_light.md)。主视图、阴影和四侧手电照明验证。
 

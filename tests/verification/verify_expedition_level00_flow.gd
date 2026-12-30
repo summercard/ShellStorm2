@@ -135,6 +135,9 @@ func _run() -> void:
 		_verify_entry_furnishings(entry)
 		_verify_room_lighting(entry, true)
 		check(tower.key_light.sky_mode == DirectionalLight3D.SKY_MODE_SKY_ONLY, "sealed vault does not receive outdoor sun")
+		var vault_env := tower.world_environment.environment
+		check(is_zero_approx(vault_env.ambient_light_energy), "no outdoor ambient light inside vault")
+		check(is_equal_approx(vault_env.fog_light_energy, TowerAtmosphere3D.SEALED_FOG_ENERGY), "sealed vault keeps dim interior fog")
 		check(tower.find_child("RooftopSkyBounce", true, false) == null, "no unshadowed sky fill inside vault")
 		var lamp := entry._central_light.get_node("LampLight") as Light3D
 		var energy := lamp.light_energy
@@ -980,6 +983,9 @@ func _verify_room_lighting(room: DungeonRoom3D, starts_on := false) -> void:
 	var art := room._authored_static_layout_root()
 	if art != null and art.get_node_or_null("RoomCeilingLight") is WastelandLight3D:
 		check(ceiling == art.get_node("RoomCeilingLight"), "original upper fixture is the bound light: %s" % id)
+		if room.has_meta("room_ceiling_bottom_m") and ceiling.fixture_style == "ceiling":
+			var emitter := ceiling.get_node("LampLight") as OmniLight3D
+			check(art.to_local(emitter.global_position).y < float(room.get_meta("room_ceiling_bottom_m")), "emitter below roof: %s" % id)
 	if art != null and art.has_meta("shared_layout_source"):
 		check(art.is_ancestor_of(ceiling) and ceiling.get_parent().get_parent() == art
 			and str(ceiling.get_parent().get_meta("room_id", "")) == str(art.get_meta("authored_layout_room_id", "")),

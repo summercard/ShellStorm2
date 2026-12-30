@@ -1632,6 +1632,16 @@ func _adopt_authored_room_devices() -> bool:
 	if room_ceiling_light_only:
 		var main := _authored_main_ceiling_light(static_root)
 		if main != null:
+			# Ceiling fixtures add a local 2.34 m offset. A high authored anchor
+			# can put the emitter above the deck. Leave the fixture and child lamps in place.
+			if main.fixture_style == "ceiling" and has_meta("room_ceiling_bottom_m"):
+				var emitter := main.get_node_or_null("LampLight") as OmniLight3D
+				if emitter != null:
+					var point := static_root.to_local(emitter.global_position)
+					var ceiling := float(get_meta("room_ceiling_bottom_m"))
+					if point.y >= ceiling:
+						point.y = ceiling - 0.30
+						emitter.global_position = static_root.to_global(point)
 			lights.append(main)
 	else:
 		lights = _collect_wasteland_lights(static_root)

@@ -100,6 +100,21 @@ func _check_facing(e: Enemy3D) -> void:
 	e.avatar._process(0.0)
 	sprite._process(0.0)
 
+func _check_shadow_source(sprite: Pixel) -> void:
+	var shadow := sprite.shadow
+	assert(shadow._pick() == key)
+	shadow._process(0.0)
+	assert(shadow._shade.get_shader_parameter("opacity") > 0.0)
+	key.sky_mode = DirectionalLight3D.SKY_MODE_SKY_ONLY
+	assert(shadow._pick() == null)
+	# The previously selected sun must stop projecting before the next scan.
+	shadow._process(0.0)
+	assert(shadow._shade.get_shader_parameter("opacity") == 0.0)
+	assert(shadow._foot.is_visible_in_tree())
+	key.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY
+	shadow._process(0.0)
+	assert(shadow._shade.get_shader_parameter("opacity") > 0.0)
+
 func _run() -> void:
 	var ids := Enemy3D.PROFILES.keys()+Enemy3D.CRT.PROFILES.keys()+MonsterVariants.all_variant_ids()
 	for row in EliteContentCatalog.get_all():
@@ -126,6 +141,8 @@ func _run() -> void:
 				var expect := Rules.resolve(id,stage,false)
 				assert(p and p.sprite_id==expect and p.skin.get_bind_count()==6 and p.mesh.get_surface_count()==1 and p.shadow.mesh==p.mesh,str(id))
 				assert(e.current_hp==hp and e.collision_shape.shape==hull)
+				if tested == 0:
+					_check_shadow_source(p)
 				_check_facing(e)
 				e.avatar.flash_hit(true,true)
 				assert(p.hurt>0.)

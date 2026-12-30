@@ -259,7 +259,7 @@ func _evaluate_sunlight(samples: Array[Vector3]) -> Dictionary:
 		# Validate before passing it to a typed helper or reading its transform.
 		if not is_instance_valid(sun):
 			continue
-		if not _is_active_light(sun):
+		if sun.sky_mode == DirectionalLight3D.SKY_MODE_SKY_ONLY or not _is_active_light(sun):
 			continue
 		var toward_sun := sun.global_transform.basis.z.normalized()
 		if toward_sun.is_zero_approx():
